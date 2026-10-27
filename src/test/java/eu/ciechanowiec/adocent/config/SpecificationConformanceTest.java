@@ -20,7 +20,6 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -84,19 +83,6 @@ class SpecificationConformanceTest {
         String written = Files.readString(Path.of(".adocent", "adocent.yaml"));
         assertDoesNotThrow(() -> new ConfiguredVersion(new YamlText(written).parsed()).validated());
         assertEquals("version: " + new JarVersion().reported(), written.lines().findFirst().orElseThrow());
-    }
-
-    @ParameterizedTest
-    @ValueSource(
-        strings = {"adocent.schema.json", "built-in-rules.json", "wording.json", "wording.schema.json",
-            "language-parity.json"}
-    )
-    @SneakyThrows
-    void includesTheSameReferencesTheRuntimeCarries(String name) {
-        String manual = Files.readString(Path.of("README.adoc"));
-        String source = "src/main/resources/reference/" + name;
-        assertTrue(manual.contains("include::" + source + "[]"), name);
-        assertEquals(Files.readString(Path.of(source)), new CarriedResource("/reference/" + name).text());
     }
 
     @Test

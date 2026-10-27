@@ -2,11 +2,14 @@ package eu.ciechanowiec.adocent.registry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.Severity;
+import eu.ciechanowiec.adocent.host.CarriedJson;
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -14,6 +17,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 class RuleCatalogTest {
 
@@ -137,6 +142,13 @@ class RuleCatalogTest {
     @Test
     void findsNoRuleOutsideTheCatalog() {
         assertEquals(Optional.empty(), new RuleCatalog().rule(new RuleId("Prose", "NoSuchRule")));
+    }
+
+    @Test
+    void refusesAnIdentifierThatDisagreesWithItsComponents() {
+        JsonNode entries = new CarriedJson("built-in-rules").parsed();
+        ((ObjectNode) entries.get(0)).put("id", "Structure.WrongName");
+        assertThrows(FailedRunException.class, () -> new RuleCatalog(entries));
     }
 
     private static BuiltInRule rule(String written) {

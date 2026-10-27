@@ -1,15 +1,13 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import java.text.Normalizer;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 /**
  * Shared universal identities with dictionary-derived Polish inflections.
@@ -20,8 +18,6 @@ import java.util.stream.Collectors;
  * @param language the language whose universal words are recognized
  */
 record UniversalLexicon(Language language) {
-
-    private static final Pattern FIELDS = Pattern.compile("\\|");
 
     private static final Map<Language, Map<String, String>> WORDS = Map.of(
         Language.ENGLISH, loaded(Language.ENGLISH), Language.POLISH, loaded(Language.POLISH)
@@ -48,16 +44,6 @@ record UniversalLexicon(Language language) {
     }
 
     private static Map<String, String> loaded(Language language) {
-        return new CarriedResource("/embedded/universals/%s.txt".formatted(language.label())).text().lines()
-            .map(UniversalLexicon::fields)
-            .collect(Collectors.toUnmodifiableMap(List::getFirst, List::getLast));
-    }
-
-    private static List<String> fields(String line) {
-        List<String> fields = FIELDS.splitAsStream(line).toList();
-        if (fields.size() != 2) {
-            throw new IllegalStateException("Invalid universal lexicon entry: " + line);
-        }
-        return fields;
+        return new LexicalCorpus("citation/universals-%s".formatted(language.label())).identities();
     }
 }

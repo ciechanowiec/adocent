@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
+import eu.ciechanowiec.adocent.lexicon.SpellingVariants;
 import eu.ciechanowiec.adocent.vocabulary.TermText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
@@ -22,10 +24,6 @@ import java.util.stream.Stream;
  */
 public record SpellingPair(Pattern either, Pattern alternative, Optional<String> preferred) {
 
-    private static final String SEPARATOR = "[=>]";
-
-    private static final int SIDES = 2;
-
     /**
      * Reads every pair one corpus holds.
      *
@@ -33,7 +31,7 @@ public record SpellingPair(Pattern either, Pattern alternative, Optional<String>
      * @return the pairs, in the order the corpus writes them
      */
     public static List<SpellingPair> all(String corpus) {
-        return new WordingCorpus(corpus).entries().stream().map(SpellingPair::of).toList();
+        return new LexicalCorpus(corpus).variants().stream().map(SpellingPair::of).toList();
     }
 
     /**
@@ -53,12 +51,11 @@ public record SpellingPair(Pattern either, Pattern alternative, Optional<String>
             .orElseGet(List::of);
     }
 
-    private static SpellingPair of(String entry) {
-        String[] forms = entry.split(SEPARATOR, SIDES);
+    private static SpellingPair of(SpellingVariants entry) {
         return new SpellingPair(
-            WordingCorpus.anyOf(List.of(forms), WordingCase.ANY_SCRIPT),
-            Pattern.compile(WordingCase.ANY_SCRIPT.flagged(forms[1])),
-            entry.contains(">") ? Optional.of(forms[1]) : Optional.empty()
+            WordingCorpus.anyOf(List.of(entry.first(), entry.second()), WordingCase.ANY_SCRIPT),
+            Pattern.compile(WordingCase.ANY_SCRIPT.flagged(entry.second())),
+            entry.preferred() ? Optional.of(entry.second()) : Optional.empty()
         );
     }
 

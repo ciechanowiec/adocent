@@ -7,6 +7,8 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
+import eu.ciechanowiec.adocent.lexicon.LexicalReplacement;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.rule.wording.WordingCase;
@@ -46,16 +48,12 @@ import java.util.stream.Stream;
  */
 record Contractions() implements BuiltInCheck {
 
-    private static final String SWAP = "=";
-
-    private static final int SIDES = 2;
-
     private static final String BOUNDARIES = ",.?!";
 
     private static final String PRONOUN_COPULA = "it is";
 
-    private static final List<Form> FORMS = new WordingCorpus("english/contractions")
-        .entries()
+    private static final List<Form> FORMS = new LexicalCorpus("english/contractions")
+        .contractions()
         .stream()
         .map(Form::of)
         .toList();
@@ -208,10 +206,9 @@ record Contractions() implements BuiltInCheck {
 
     private record Form(String expanded, Pattern expandedPattern, String contracted) {
 
-        static Form of(String entry) {
-            String[] sides = entry.split(SWAP, SIDES);
+        static Form of(LexicalReplacement entry) {
             return new Form(
-                sides[0], Pattern.compile(WordingCase.ANY.flagged(sides[0])), sides[1]
+                entry.pattern(), Pattern.compile(WordingCase.ANY.flagged(entry.pattern())), entry.replacement()
             );
         }
 

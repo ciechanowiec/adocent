@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AuthoredSentence;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -21,9 +23,10 @@ import java.util.stream.Stream;
  */
 record BuriedVerb() implements BuiltInCheck {
 
-    private static final Map<String, String> DIRECT = Map.of(
-        "analysis", "analyze", "assessment", "assess", "decision", "decide"
-    );
+    private static final Map<String, String> DIRECT = new LexicalCorpus("english/action-constructions").actions()
+        .stream().collect(
+            Collectors.toUnmodifiableMap(action -> action.noun().word(), action -> action.noun().replacement())
+        );
 
     private static final Pattern GAPS = Pattern.compile("\\s+");
 

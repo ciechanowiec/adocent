@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.terminology;
 
+import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.MatchResult;
@@ -57,11 +58,7 @@ record TermLine(String wording, String written, boolean dictated) {
     /*
      * The short words title case leaves in lowercase, in English and in Polish.
      */
-    private static final Set<String> MINOR = Set.of(
-        "a", "an", "the", "and", "or", "nor", "but", "of", "for", "to", "in", "on", "at", "by", "from", "with",
-        "as", "into", "via", "vs", "per", "than", "i", "oraz", "lub", "albo", "w", "we", "z", "ze", "na", "do",
-        "od", "dla", "po", "przy", "o", "u", "za", "pod", "nad", "bez", "przez"
-    );
+    private static final Set<String> MINOR = Set.copyOf(new LexicalCorpus("terminology/title-minor-words").strings());
 
     /**
      * Cuts the terms out of the line.

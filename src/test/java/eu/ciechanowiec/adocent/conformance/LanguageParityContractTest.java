@@ -9,6 +9,7 @@ import eu.ciechanowiec.adocent.config.RuleSelection;
 import eu.ciechanowiec.adocent.config.YamlText;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.host.CarriedJson;
 import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCatalog;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
@@ -60,7 +61,7 @@ class LanguageParityContractTest {
     }
 
     private static List<JsonNode> entries() {
-        return JsonMapper.shared().readTree(new CarriedResource("/reference/language-parity.json").text())
+        return new CarriedJson("language-parity").parsed()
             .valueStream().toList();
     }
 

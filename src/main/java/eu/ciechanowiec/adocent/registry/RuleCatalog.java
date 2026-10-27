@@ -2,16 +2,14 @@ package eu.ciechanowiec.adocent.registry;
 
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.Severity;
-import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.host.CarriedJson;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The complete catalog of built-in rules the JAR carries.
@@ -22,7 +20,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 public final class RuleCatalog {
 
-    private static final String RESOURCE = "/reference/built-in-rules.json";
+    private static final JsonNode CATALOG = new CarriedJson("built-in-rules").parsed();
 
     private final List<BuiltInRule> rules;
 
@@ -32,22 +30,23 @@ public final class RuleCatalog {
      * Reads the catalog the JAR carries.
      */
     public RuleCatalog() {
-        this.rules = read();
+        this(CATALOG);
+    }
+
+    RuleCatalog(JsonNode entries) {
+        this.rules = entries.valueStream().map(RuleCatalog::declared).toList();
         this.byIdentifier = this.rules.stream()
             .collect(Collectors.toMap(BuiltInRule::id, Function.identity()));
     }
 
-    private static List<BuiltInRule> read() {
-        String carried = new CarriedResource(RESOURCE).text();
-        try {
-            JsonNode entries = JsonMapper.builder().build().readTree(carried);
-            return entries.valueStream().map(RuleCatalog::declared).toList();
-        } catch (JacksonException _) {
-            throw new FailedRunException("The adocent JAR carries no readable rule catalog");
-        }
-    }
-
     private static BuiltInRule declared(JsonNode entry) {
+        String identifier = entry.get("group").asString() + "." + entry.get("name").asString();
+        String written = entry.get("id").asString();
+        if (!identifier.equals(written)) {
+            throw new FailedRunException(
+                "The built-in rule identifier disagrees with its group and name: " + identifier
+            );
+        }
         return new BuiltInRule(
             new RuleId(entry.get("group").asString(), entry.get("name").asString()),
             entry.get("languages").asString(),

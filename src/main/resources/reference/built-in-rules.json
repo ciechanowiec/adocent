@@ -741,7 +741,17 @@
     "summary": "Phrase with a shorter equivalent of the same meaning",
     "rationale": "A long phrase and its short equivalent make the same claim, so the extra length is paid for nothing.",
     "reference": "README-guideline-writing.adoc#razor-sentences",
-    "failingExample": "a number of connections"
+    "failingExample": "a number of connections",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/too-wordy-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/too-wordy-pl"
+      }
+    ]
   },
   {
     "id": "Prose.Cliches",
@@ -752,7 +762,17 @@
     "summary": "Worn phrase carrying no information of its own",
     "rationale": "A worn phrase is read as a unit rather than as words, so a reader takes nothing from it beyond the fact that it was written.",
     "reference": "README-guideline-writing.adoc#natural-phrasing",
-    "failingExample": "back to square one"
+    "failingExample": "back to square one",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/cliches-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/cliches-pl"
+      }
+    ]
   },
   {
     "id": "Prose.Jargon",
@@ -763,7 +783,17 @@
     "summary": "Office idiom in place of a plain statement",
     "rationale": "An office idiom names a maneuver rather than a fact, so two readers can take two different things from the same sentence.",
     "reference": "README-guideline-writing.adoc#plain-names-for-plain-things",
-    "failingExample": "Let us circle back around."
+    "failingExample": "Let us circle back around.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/jargon-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/jargon-pl"
+      }
+    ]
   },
   {
     "id": "Prose.Apologizing",
@@ -785,7 +815,17 @@
     "summary": "Complete ordinary action phrase with a direct-verb equivalent",
     "rationale": "Complete unmodified analysis, assessment and decision constructions have direct verbs when their bounded objects and predicate boundaries retain the action. Noun suffixes alone establish no such equivalence.",
     "reference": "README-guideline-writing.adoc#direct-verbs",
-    "failingExample": "The analyst performs an analysis of the data."
+    "failingExample": "The analyst performs an analysis of the data.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "english/action-constructions"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "polish/light-verbs"
+      }
+    ]
   },
   {
     "id": "Prose.Uncomparables",
@@ -796,7 +836,17 @@
     "summary": "Degree modifier on an absolute adjective",
     "rationale": "An absolute adjective names a state a thing is either in or not, so a degree modifier asks the reader to imagine a scale that does not exist.",
     "reference": "README-guideline-writing.adoc#no-false-universals",
-    "failingExample": "a very unique identifier"
+    "failingExample": "a very unique identifier",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/uncomparables-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/uncomparables-pl"
+      }
+    ]
   },
   {
     "id": "Prose.WeakeningWords",
@@ -818,7 +868,17 @@
     "summary": "Phrase that announces a statement instead of making it",
     "rationale": "A phrase such as note that or in other words, at the start of a sentence or a clause, says that a statement follows. The statement after it is complete without it.",
     "reference": "README-guideline-writing.adoc#no-filler-phrases",
-    "failingExample": "Note that the museum is closed on Mondays."
+    "failingExample": "Note that the museum is closed on Mondays.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/empty-lead-in-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/empty-lead-in-pl"
+      }
+    ]
   },
   {
     "id": "Prose.Hyperbole",
@@ -840,7 +900,17 @@
     "summary": "Phrase whose words don't carry the intended sense",
     "rationale": "A malapropism lands on a word that sounds like the intended one and means something else, leaving the reader to guess which reading was meant.",
     "reference": "README-guideline-writing.adoc#concrete-vocabulary",
-    "failingExample": "a serial experience"
+    "failingExample": "a serial experience",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/malapropisms-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/malapropisms-pl"
+      }
+    ]
   },
   {
     "id": "Prose.Oxymorons",
@@ -851,7 +921,17 @@
     "summary": "Pairing whose two halves contradict",
     "rationale": "When the two halves of a phrase cancel, the phrase names no state and the reader has to decide which half to believe.",
     "reference": "README-guideline-writing.adoc#concrete-vocabulary",
-    "failingExample": "an exact estimate"
+    "failingExample": "an exact estimate",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/oxymorons-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/oxymorons-pl"
+      }
+    ]
   },
   {
     "id": "Prose.Nonwords",
@@ -862,7 +942,17 @@
     "summary": "Form that isn't standard in the document's language",
     "rationale": "A form outside the standard costs the reader a stop to work out what was meant and puts the sentence in doubt while they do.",
     "reference": "README-guideline-writing.adoc#natural-phrasing",
-    "failingExample": "irregardless of the pool size"
+    "failingExample": "irregardless of the pool size",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/nonwords-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/nonwords-pl"
+      }
+    ]
   },
   {
     "id": "Prose.Needless",
@@ -873,7 +963,17 @@
     "summary": "Longer variant where a shorter standard form exists",
     "rationale": "Two spellings of one word make a reader wonder whether two things were meant.",
     "reference": "README-guideline-writing.adoc#natural-phrasing",
-    "failingExample": "the abolishment of the queue"
+    "failingExample": "the abolishment of the queue",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/needless-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/needless-pl"
+      }
+    ]
   },
   {
     "id": "Prose.Archaisms",
@@ -884,7 +984,17 @@
     "summary": "Word no practitioner would say aloud today",
     "rationale": "An archaism dates the document rather than the claim, and a reader translating it has stopped reading the sentence.",
     "reference": "README-guideline-writing.adoc#natural-phrasing",
-    "failingExample": "Enclosed please find the report."
+    "failingExample": "Enclosed please find the report.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/archaisms-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/archaisms-pl"
+      }
+    ]
   },
   {
     "id": "Prose.Formal",
@@ -895,7 +1005,21 @@
     "summary": "Formal wording with a plain expression of the same meaning",
     "rationale": "The retained corpus supplies lexical mappings. Contextual commence and herein checks require complete constructions, preserve protected wording, and retain the intended scope.",
     "reference": "README-guideline-writing.adoc#plain-names-for-plain-things",
-    "failingExample": "whilst the pool drains"
+    "failingExample": "whilst the pool drains",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/formal-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/formal-pl"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "english/commencement"
+      }
+    ]
   },
   {
     "id": "Prose.Slang",
@@ -906,7 +1030,17 @@
     "summary": "Internet abbreviation in place of the phrase",
     "rationale": "An abbreviation of this kind is read by those who know it and skipped by those who do not, splitting the audience for no gain.",
     "reference": "README-guideline-writing.adoc#natural-phrasing",
-    "failingExample": "tl;dr the pool is warm"
+    "failingExample": "tl;dr the pool is warm",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/slang-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/slang-pl"
+      }
+    ]
   },
   {
     "id": "Prose.RelativeTime",
@@ -917,7 +1051,17 @@
     "summary": "Time word whose meaning depends on the day of writing",
     "rationale": "A fact said to hold currently or recently holds on the day of writing, and a later reader can't tell whether it still does.",
     "reference": "README-guideline-writing.adoc#dates-and-times",
-    "failingExample": "The pool is currently closed."
+    "failingExample": "The pool is currently closed.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/relative-time-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/relative-time-pl"
+      }
+    ]
   },
   {
     "id": "Prose.GenderedPronoun",
@@ -928,7 +1072,13 @@
     "summary": "Compound pronoun standing in for a gender-neutral one",
     "rationale": "A compound pronoun asks the reader to read two words as one and still names only two possibilities.",
     "reference": "README-guideline-writing.adoc#inclusive-language",
-    "failingExample": "he/she runs the probe"
+    "failingExample": "he/she runs the probe",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/gendered-pronoun"
+      }
+    ]
   },
   {
     "id": "Prose.GenderedTerms",
@@ -939,7 +1089,13 @@
     "summary": "Occupation or role term carrying a gender the role doesn't have",
     "rationale": "A role term naming a gender says something untrue about the role and tells a reader who does not match it that the role is not theirs.",
     "reference": "README-guideline-writing.adoc#inclusive-language",
-    "failingExample": "the fireman on duty"
+    "failingExample": "the fireman on duty",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/gendered-terms"
+      }
+    ]
   },
   {
     "id": "Prose.OffensiveTerms",
@@ -950,7 +1106,17 @@
     "summary": "Term that demeans a group",
     "rationale": "A term of this kind tells part of the audience the document was not written for them, and no technical point needs it.",
     "reference": "README-guideline-writing.adoc#inclusive-language",
-    "failingExample": "the gay agenda"
+    "failingExample": "the gay agenda",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/offensive-terms-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/offensive-terms-pl"
+      }
+    ]
   },
   {
     "id": "Prose.Cursing",
@@ -961,7 +1127,17 @@
     "summary": "Profanity",
     "rationale": "Profanity reports how the author felt rather than what the system did.",
     "reference": "README-guideline-writing.adoc#inclusive-language",
-    "failingExample": "the turd of a workaround"
+    "failingExample": "the turd of a workaround",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/cursing-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/cursing-pl"
+      }
+    ]
   },
   {
     "id": "Prose.Exclamation",
@@ -1038,7 +1214,13 @@
     "summary": "Editing marker such as TODO or FIXME left in the text",
     "rationale": "An editing marker tells a reader the document is unfinished without telling them what is missing.",
     "reference": "README-guideline-writing.adoc#dont-annotate-rule-application",
-    "failingExample": "TODO measure the delay"
+    "failingExample": "TODO measure the delay",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/annotations"
+      }
+    ]
   },
   {
     "id": "Prose.LyHyphens",
@@ -1060,7 +1242,17 @@
     "summary": "Shortened word in prose where the full word belongs",
     "rationale": "A shortened word saves the writer four characters and costs every reader who has to guess which word was shortened, so prose writes the word out.",
     "reference": "README-guideline-writing.adoc#strict-nomenclature",
-    "failingExample": "The parser reads the attr before the run starts."
+    "failingExample": "The parser reads the attr before the run starts.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "terminology/abbreviations-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "terminology/abbreviations-pl"
+      }
+    ]
   },
   {
     "id": "Terminology.Acronyms",
@@ -1077,7 +1269,37 @@
       "type": "boolean",
       "en": true,
       "pl": true
-    }
+    },
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "terminology/acronyms"
+      },
+      {
+        "catalog": "embedded-vocabulary",
+        "entry": "en/base"
+      },
+      {
+        "catalog": "embedded-vocabulary",
+        "entry": "en/products"
+      },
+      {
+        "catalog": "embedded-vocabulary",
+        "entry": "en/technical"
+      },
+      {
+        "catalog": "embedded-vocabulary",
+        "entry": "neutral/base"
+      },
+      {
+        "catalog": "embedded-vocabulary",
+        "entry": "neutral/products"
+      },
+      {
+        "catalog": "embedded-vocabulary",
+        "entry": "pl/technical"
+      }
+    ]
   },
   {
     "id": "Terminology.WordList",
@@ -1088,7 +1310,17 @@
     "summary": "Term outside the spelling the word list fixes",
     "rationale": "One concept named two ways reads as two concepts, so the word list fixes one spelling for each of the terms it covers.",
     "reference": "README-guideline-writing.adoc#strict-nomenclature",
-    "failingExample": "The operator restarts the node in order to clear the queue."
+    "failingExample": "The operator restarts the node in order to clear the queue.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "terminology/word-list-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "terminology/word-list-pl"
+      }
+    ]
   },
   {
     "id": "Terminology.Diacritical",
@@ -1099,7 +1331,13 @@
     "summary": "Borrowed word stripped of its diacritics",
     "rationale": "A borrowed word stripped of its diacritics is a different word or no word at all, so it keeps the marks the language it was borrowed from writes it with.",
     "reference": "README-guideline-writing.adoc#concrete-vocabulary",
-    "failingExample": "The report calls the outcome a cliche."
+    "failingExample": "The report calls the outcome a cliche.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "terminology/diacritical"
+      }
+    ]
   },
   {
     "id": "Terminology.DenizenLabels",
@@ -1110,7 +1348,13 @@
     "summary": "Wrong demonym for a place",
     "rationale": "A place has one demonym its residents use, and any other coinage tells the reader the writer has not met them.",
     "reference": "README-guideline-writing.adoc#concrete-vocabulary",
-    "failingExample": "The reviewer is a Michiganite."
+    "failingExample": "The reviewer is a Michiganite.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "terminology/denizen-labels"
+      }
+    ]
   },
   {
     "id": "Terminology.AnimalLabels",
@@ -1121,7 +1365,13 @@
     "summary": "Descriptive phrase where a single adjective exists",
     "rationale": "A descriptive phrase written where one adjective exists spends four words on what one word says exactly.",
     "reference": "README-guideline-writing.adoc#concrete-vocabulary",
-    "failingExample": "The logo shows a bird-like outline."
+    "failingExample": "The logo shows a bird-like outline.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "terminology/animal-labels"
+      }
+    ]
   },
   {
     "id": "Terminology.GroupTerms",
@@ -1132,7 +1382,17 @@
     "summary": "Wrong collective noun for a group",
     "rationale": "An animal group paired with an incompatible collective term misidentifies its members. Ordinary group descriptions and valid alternatives remain accepted. Polish guidance names a dictionary form to inflect for the sentence.",
     "reference": "README-guideline-writing.adoc#concrete-vocabulary",
-    "failingExample": "The photograph shows a school of wolves."
+    "failingExample": "The photograph shows a school of wolves.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "terminology/group-terms-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "terminology/group-terms-pl"
+      }
+    ]
   },
   {
     "id": "Terminology.RASSyndrome",
@@ -1143,7 +1403,17 @@
     "summary": "Word beside an acronym that repeats a word already expressed by the acronym",
     "rationale": "Repeating a word already expressed by an acronym states the same information twice. English and Polish use separate expressions and word orders.",
     "reference": "README-guideline-writing.adoc#no-restatement",
-    "failingExample": "The form asks for a PIN number."
+    "failingExample": "The form asks for a PIN number.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "terminology/ras-syndrome-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "terminology/ras-syndrome-pl"
+      }
+    ]
   },
   {
     "id": "Terminology.TermForm",
@@ -1154,7 +1424,13 @@
     "summary": "One term or word written in different forms in one document",
     "rationale": "A reader who meets the same words capitalized, hyphenated or spelled another way has to decide whether the document means the same thing, and nothing in the text tells them it does.",
     "reference": "README-guideline-writing.adoc#strict-nomenclature",
-    "failingExample": "The Error Log is rotated daily. Operators check the error log after a restart."
+    "failingExample": "The Error Log is rotated daily. Operators check the error log after a restart.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "terminology/title-minor-words"
+      }
+    ]
   },
   {
     "id": "Convention.DateFormat",
@@ -1432,7 +1708,21 @@
       "type": "integer",
       "en": 69,
       "pl": 58
-    }
+    },
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "readability/complex-prepositions-pl"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "readability/function-words-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "readability/function-words-pl"
+      }
+    ]
   },
   {
     "id": "Readability.Index",
@@ -1669,7 +1959,45 @@
     "summary": "Inferred claim citing premises without the inference prefix",
     "rationale": "A count, a universal, an aggregate or a superlative that no cited quote states is content the author synthesized, so the claim is an inference and says so rather than passing as a reported claim its quote cannot support.",
     "reference": "README-guideline-writing.adoc#claim-classes",
-    "failingExample": "The specification defines eight endpoints.footnote:spec[<<storage-spec>>, p. 4: \"+the export endpoint accepts a date range+\".]"
+    "failingExample": "The specification defines eight endpoints.footnote:spec[<<storage-spec>>, p. 4: \"+the export endpoint accepts a date range+\".]",
+    "datasets": [
+      {
+        "catalog": "citation-lexicons",
+        "entry": "citation/ability-qualifiers-en"
+      },
+      {
+        "catalog": "citation-lexicons",
+        "entry": "citation/inference-signals-en"
+      },
+      {
+        "catalog": "citation-lexicons",
+        "entry": "citation/inference-signals-pl"
+      },
+      {
+        "catalog": "citation-lexicons",
+        "entry": "citation/counting-en"
+      },
+      {
+        "catalog": "citation-lexicons",
+        "entry": "citation/counting-pl"
+      },
+      {
+        "catalog": "citation-lexicons",
+        "entry": "citation/superlatives-en"
+      },
+      {
+        "catalog": "citation-lexicons",
+        "entry": "citation/superlatives-pl"
+      },
+      {
+        "catalog": "citation-lexicons",
+        "entry": "citation/universals-en"
+      },
+      {
+        "catalog": "citation-lexicons",
+        "entry": "citation/universals-pl"
+      }
+    ]
   },
   {
     "id": "Citation.BibliographyFormat",
@@ -1702,7 +2030,45 @@
     "summary": "Possible overreach where a claim asserts a count, universal, aggregate, or superlative that none of the claim's cited quotes contains",
     "rationale": "A quote of one item cannot support a claim about the whole set, so a claim asserting a count, a universal, an aggregate or a superlative that none of its quotes carries is the shape an overstated source takes.",
     "reference": "README-guideline-writing.adoc#verify-citations",
-    "failingExample": "All tenants keep their records.footnote:retention[<<storage-spec>>, p. 12: \"+records are retained for 90 calendar days+\".]"
+    "failingExample": "All tenants keep their records.footnote:retention[<<storage-spec>>, p. 12: \"+records are retained for 90 calendar days+\".]",
+    "datasets": [
+      {
+        "catalog": "citation-lexicons",
+        "entry": "citation/ability-qualifiers-en"
+      },
+      {
+        "catalog": "citation-lexicons",
+        "entry": "citation/inference-signals-en"
+      },
+      {
+        "catalog": "citation-lexicons",
+        "entry": "citation/inference-signals-pl"
+      },
+      {
+        "catalog": "citation-lexicons",
+        "entry": "citation/counting-en"
+      },
+      {
+        "catalog": "citation-lexicons",
+        "entry": "citation/counting-pl"
+      },
+      {
+        "catalog": "citation-lexicons",
+        "entry": "citation/superlatives-en"
+      },
+      {
+        "catalog": "citation-lexicons",
+        "entry": "citation/superlatives-pl"
+      },
+      {
+        "catalog": "citation-lexicons",
+        "entry": "citation/universals-en"
+      },
+      {
+        "catalog": "citation-lexicons",
+        "entry": "citation/universals-pl"
+      }
+    ]
   },
   {
     "id": "Citation.UnrenderedQuote",
@@ -1889,7 +2255,17 @@
     "summary": "British spelling",
     "rationale": "A document that spells one word the British way and the next the American way reads as the work of two hands, and the reader starts watching the spelling instead of the argument.",
     "reference": "README-guideline-writing.adoc#american-spelling",
-    "failingExample": "The colour of the label was recognised by the team."
+    "failingExample": "The colour of the label was recognised by the team.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "english/american-spelling"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "english/american-forms"
+      }
+    ]
   },
   {
     "id": "English.ConsistentSpelling",
@@ -1900,7 +2276,13 @@
     "summary": "Two accepted spellings of one word in one document",
     "rationale": "Both spellings are correct English, so neither is a mistake on its own; what a reader notices is the document using one of them and then the other.",
     "reference": "README-guideline-writing.adoc#consistent-spelling",
-    "failingExample": "The colour of the label matches the color of the border."
+    "failingExample": "The colour of the label matches the color of the border.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "english/consistent-spelling"
+      }
+    ]
   },
   {
     "id": "English.Contractions",
@@ -1911,7 +2293,13 @@
     "summary": "Expanded form where a contraction is spoken, except under its own emphasis, in a heading, in a sentence that opens with Do not or Never or carries shall or must, and in a relative that is after a noun; or a positive contraction immediately before a comma, period, question mark, or exclamation mark",
     "rationale": "Technical prose read aloud is full of contractions, while a positive contraction stranded at a clause boundary cannot be spoken as one; keeping each form where speech puts it avoids both stiffness and broken grammar.",
     "reference": "README-guideline-writing.adoc#natural-phrasing",
-    "failingExample": "The cache does not expire, and the value is not refreshed."
+    "failingExample": "The cache does not expire, and the value is not refreshed.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "english/contractions"
+      }
+    ]
   },
   {
     "id": "English.HeadingTitleCase",
@@ -1922,7 +2310,17 @@
     "summary": "Heading outside title case",
     "rationale": "An English heading is a title, and a title capitalizes the words it is built from; a document that title-cases some headings and not others makes its table of contents look unfinished.",
     "reference": "README.adoc#built-in-rules",
-    "failingExample": "== Configuring the cache eviction policy"
+    "failingExample": "== Configuring the cache eviction policy",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "english/title-case-exceptions"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "english/heading-minor-words"
+      }
+    ]
   },
   {
     "id": "English.InterrogativeHeadings",
@@ -1933,7 +2331,13 @@
     "summary": "Heading opening with an interrogative word",
     "rationale": "A heading that opens with an interrogative word asks its section rather than naming it, so a reader scanning the table of contents is given a teaser where a label was due.",
     "reference": "README-guideline-writing.adoc#declarative-headings",
-    "failingExample": "== How Does The Cache Evict Entries"
+    "failingExample": "== How Does The Cache Evict Entries",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "english/interrogative-openers"
+      }
+    ]
   },
   {
     "id": "Polish.HeadingSentenceCase",
@@ -1955,7 +2359,13 @@
     "summary": "Heading opening with an interrogative word",
     "rationale": "A heading that opens with an interrogative word asks its section rather than naming it, so a reader scanning the table of contents is given a teaser where a label was due.",
     "reference": "README-guideline-writing.adoc#declarative-headings",
-    "failingExample": "== Jak działa usuwanie wpisów"
+    "failingExample": "== Jak działa usuwanie wpisów",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "polish/interrogative-openers"
+      }
+    ]
   },
   {
     "id": "Polish.BadWords",
@@ -1966,7 +2376,13 @@
     "summary": "Filler phrase that carries no content",
     "rationale": "A filler phrase costs the reader a clause and repays nothing, because the sentence says exactly the same thing with the phrase struck out.",
     "reference": "README-guideline-writing.adoc#no-filler-phrases",
-    "failingExample": "Tak naprawdę ten parametr w zasadzie nie ma znaczenia."
+    "failingExample": "Tak naprawdę ten parametr w zasadzie nie ma znaczenia.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "polish/bad-words"
+      }
+    ]
   },
   {
     "id": "Polish.Substitutions",
@@ -1977,7 +2393,13 @@
     "summary": "Common misspelling of a fixed phrase",
     "rationale": "Each of these is a fixed phrase written in a spelling Polish does not have, and a reader who meets one stops trusting the rest of the page.",
     "reference": "README-guideline-writing.adoc#strict-nomenclature",
-    "failingExample": "Napewno warto to sprawdzić conajmniej dwa razy."
+    "failingExample": "Napewno warto to sprawdzić conajmniej dwa razy.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "polish/substitutions"
+      }
+    ]
   },
   {
     "id": "Polish.ConsistentSpelling",
@@ -1988,7 +2410,13 @@
     "summary": "Two accepted spelling variants of one word in Polish authored prose",
     "rationale": "The first occurrence chooses between accepted spelling variants. Inflections of that spelling remain consistent, and exact names and quotations preserve their own spelling.",
     "reference": "README-guideline-writing.adoc#consistent-spelling",
-    "failingExample": "Przygotowano pospieszny raport. Drugi raport był pośpieszny."
+    "failingExample": "Przygotowano pospieszny raport. Drugi raport był pośpieszny.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "polish/consistent-spelling"
+      }
+    ]
   },
   {
     "id": "Polish.SubjectVerbAgreement",

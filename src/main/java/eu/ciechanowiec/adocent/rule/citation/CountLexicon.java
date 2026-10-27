@@ -1,15 +1,13 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
-import java.math.BigInteger;
 import java.text.Normalizer;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.languagetool.AnalyzedToken;
 
@@ -22,14 +20,6 @@ import org.languagetool.AnalyzedToken;
  * @param language the language whose cardinal forms are read
  */
 record CountLexicon(Language language) {
-
-    private static final Pattern FIELDS = Pattern.compile("\\|");
-
-    private static final int FIELD_COUNT = 4;
-
-    private static final int STANDALONE = 3;
-
-    private static final List<String> FLAGS = List.of("true", "false");
 
     private static final Map<Language, Map<String, CountWord>> WORDS = Map.of(
         Language.ENGLISH, loaded(Language.ENGLISH), Language.POLISH, loaded(Language.POLISH)
@@ -66,27 +56,14 @@ record CountLexicon(Language language) {
     }
 
     private static Map<String, CountWord> loaded(Language language) {
-        return new CarriedResource("/embedded/counting/%s.txt".formatted(language.label())).text().lines()
-            .map(CountLexicon::fields)
+        return new LexicalCorpus("citation/counting-%s".formatted(language.label())).counts().entrySet().stream()
             .collect(
                 Collectors.toUnmodifiableMap(
-                    List::getFirst,
-                    values -> new CountWord(
-                        new BigInteger(values.get(1)), CountWord.Kind.valueOf(values.get(2)),
-                        Boolean.parseBoolean(values.get(STANDALONE))
+                    Map.Entry::getKey, entry -> new CountWord(
+                        entry.getValue().value(), CountWord.Kind.valueOf(entry.getValue().kind()), entry.getValue()
+                            .standalone()
                     )
                 )
             );
-    }
-
-    private static List<String> fields(String line) {
-        List<String> fields = FIELDS.splitAsStream(line).toList();
-        if (fields.size() != FIELD_COUNT) {
-            throw new IllegalStateException("Invalid cardinal lexicon entry: " + line);
-        }
-        if (!FLAGS.contains(fields.get(STANDALONE))) {
-            throw new IllegalStateException("Invalid standalone cardinal flag: " + line);
-        }
-        return fields;
     }
 }

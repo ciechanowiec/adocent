@@ -441,6 +441,23 @@ Really Simple Security
 . [[exact-name]]An exact multiword name in the xref:#project-vocabulary[project vocabulary] has broader protection within that whole phrase. It preserves its prose wording, dates, character choices, and English spelling choices. `Polish.CurrencyCode` and `Polish.DateLeadIn` retain the scopes stated in the section xref:#polish-legal-writing[]. List case and spelling checks also preserve an exact name. An exact article-and-name phrase can override the English article check. A partial name or a name in another case keeps the ordinary checks.
 . A shortened word inside an xref:#exact-name[exact multiword name], such as `init` in `init container`, isn't reported. Neither is one inside the name with an ending on its last word, as in `init containers`.
 
+[[embedded-vocabulary]]
+=== Embedded Vocabulary
+
+. The xref:#embedded-vocabulary-catalog[embedded vocabulary catalog] lists the terms supplied with the application. Each group declares its language and purpose. A document reads the shared groups marked `any` and the groups for its own language, together with its xref:#project-vocabulary[project vocabulary].
+. Entries retain the case and exact-name notation described in the section xref:#vocabulary[]. The catalog doesn't replace the spelling dictionary or the large word-rating datasets used by readability checks. It isn't a project setting.
++
+.Embedded vocabulary catalog
+[%collapsible]
+====
+[[embedded-vocabulary-catalog]]
+.JSON
+[source,json]
+----
+include::src/main/resources/reference/embedded-vocabulary.json[]
+----
+====
+
 [[rules-and-exceptions]]
 == Rules and Exceptions
 
@@ -482,6 +499,25 @@ Really Simple Security
 [source,json]
 ----
 include::src/main/resources/reference/built-in-rules.json[]
+----
+====
+
+[[rule-wording]]
+=== Rule Wording
+
+. The xref:#rule-wording-catalog[rule wording catalog] contains the expressions, replacement pairs, spelling variants, and word sets used by the built-in xref:#rule[rules]. A rule's `datasets` entries in the xref:#built-in-rule-catalog[built-in catalog] identify its data by catalog and entry name. These references describe the rule's data. They don't select which checks run.
+. Each entry declares its `kind` and `language`. The value `any` identifies shared wording. An entry of kind `patterns` contains regular expressions. An entry of kind `terms` contains terms read by its check. Their interpretation stays separate: a word set doesn't become a regular expression merely because it contains punctuation.
+. A `replacements` entry separates the recognized `pattern` from the proposed `replacement`. A `transformations` entry uses replacement expressions for American spelling. A `variants` entry names two spelling families. The value `preferred: true` gives the second family dialect precedence when it occurs in the document. Otherwise, the first occurrence selects the variant. A `contractions` entry separates the expanded expression from the contracted form. A `verbForms` entry names the base, present, past, and progressive forms with their proposed replacements. Entry order is retained when expressions overlap.
+. The `actions` and `lightVerbs` entries pair verbs with supported action nouns. They supply wording for the checks described in the xref:#built-in-rule-catalog[built-in catalog]. The checks still establish grammatical context and preserve protected names and quotations. A listed expression alone doesn't establish a defect in every context.
++
+.Rule wording catalog
+[%collapsible]
+====
+[[rule-wording-catalog]]
+.JSON
+[source,json]
+----
+include::src/main/resources/reference/rule-wording.json[]
 ----
 ====
 
@@ -681,6 +717,24 @@ Not archived:: Hypothetical record supplied for this example.
 ------
 . The example records illustrate markup and supply no evidence for a real delivery. Use the actual source class, fields, and xref:#quote[quotes] in a real document. The section xref:#export-settings[] explains how named footnote reuse appears in each xref:#output-format[export format].
 . Escape a closing square bracket inside a footnote xref:#quote[quotation] as `\]`. Preserve the quote's original characters otherwise. Ordinary footnotes that don't begin with a source reference follow ordinary sentence punctuation.
+
+[[citation-lexicons]]
+=== Citation Word Sets
+
+. The xref:#citation-lexicons-catalog[citation word catalog] declares the words used when comparing claims and quoted evidence. Its entries cover inference signals, ability qualifiers, cardinal numbers, superlatives, and universal expressions. Each set identifies its language. A trailing asterisk in an inference signal marks a stem whose letter endings are recognized. It isn't a general regular expression.
+. A cardinal entry supplies its exact integer `value`, composition `kind`, and `standalone` flag. The flag states whether a magnitude can mean one of itself without a coefficient. A superlative or universal entry supplies a shared meaning through `identity`. English and Polish forms can therefore express the same comparison while retaining their own wording.
+. The checks combine these entries with grammatical readings and the surrounding text. A plural magnitude doesn't become a count of one merely because its lemma names a magnitude. A recognized comparison doesn't establish that a source supports the whole claim. Verify the evidence under the writing guideline.
++
+.Citation word catalog
+[%collapsible]
+====
+[[citation-lexicons-catalog]]
+.JSON
+[source,json]
+----
+include::src/main/resources/reference/citation-lexicons.json[]
+----
+====
 
 [[polish-legal-writing]]
 === Polish Legal Writing

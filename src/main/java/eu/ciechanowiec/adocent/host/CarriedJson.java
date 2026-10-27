@@ -8,6 +8,7 @@ import java.util.List;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.core.json.JsonFactory;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -44,7 +45,8 @@ public record CarriedJson(String name) {
      */
     JsonNode parsed(String text) {
         JsonFactory factory = JsonFactory.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build();
-        JsonMapper mapper = JsonMapper.builder(factory).build();
+        JsonMapper mapper = JsonMapper.builder(factory).enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+            .build();
         try {
             JsonNode value = mapper.readTree(text);
             List<Error> errors = SCHEMA.validate(mapper.createObjectNode().set(this.name(), value));

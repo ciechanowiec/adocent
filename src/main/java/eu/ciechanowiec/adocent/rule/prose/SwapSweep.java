@@ -2,6 +2,8 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
+import eu.ciechanowiec.adocent.lexicon.LexicalReplacement;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -24,10 +26,6 @@ import java.util.stream.Stream;
  */
 record SwapSweep(Pattern pattern, List<String> replacements, String message) {
 
-    private static final String SWAP = "=";
-
-    private static final int SIDES = 2;
-
     /**
      * Copies the replacements so that the corpus stays the corpus the rule declared.
      */
@@ -43,17 +41,14 @@ record SwapSweep(Pattern pattern, List<String> replacements, String message) {
      * @return the sweep, ready to read a document
      */
     static SwapSweep of(String corpus, String message) {
-        List<String[]> entries = new ProseCorpus(corpus).entries()
-            .stream()
-            .map(entry -> entry.split(SWAP, SIDES))
-            .toList();
+        List<LexicalReplacement> entries = new LexicalCorpus("prose/" + corpus).replacements();
         return new SwapSweep(
             Pattern.compile(
                 ProseCorpus.CASELESS + ProseCorpus.WHOLE.formatted(
-                    entries.stream().map(sides -> "(%s)".formatted(sides[0])).collect(Collectors.joining("|"))
+                    entries.stream().map(sides -> "(%s)".formatted(sides.pattern())).collect(Collectors.joining("|"))
                 )
             ),
-            entries.stream().map(sides -> sides[1]).toList(),
+            entries.stream().map(LexicalReplacement::replacement).toList(),
             message
         );
     }

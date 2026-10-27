@@ -4,8 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.host.CarriedDirectory;
-import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
@@ -21,10 +20,6 @@ import org.junit.jupiter.api.Test;
  */
 class ProseCorpusTest {
 
-    private static final String DIRECTORY = "/rule/prose";
-
-    private static final String SUFFIX = ".txt";
-
     private static final int CORPORA = 33;
 
     @Test
@@ -34,12 +29,12 @@ class ProseCorpusTest {
 
     @Test
     void readsEveryCorpusAsAnExpressionThatCompiles() {
-        names().forEach(name -> assertTrue(ProseCorpus.words(name).pattern().contains("|"), name));
+        patterns().forEach(name -> assertTrue(ProseCorpus.words(name).pattern().contains("|"), name));
     }
 
     @Test
     void readsEveryCorpusIntoAShapeOfItsOwnAndCaseForCase() {
-        names().forEach(
+        patterns().forEach(
             name -> {
                 Pattern shaped = ProseCorpus.shaped("^(?:%s)$", name);
                 assertTrue(shaped.pattern().startsWith(ProseCorpus.CASELESS + "^"), name);
@@ -51,19 +46,21 @@ class ProseCorpusTest {
     @Test
     void carriesEveryCorpusTheRulesOfTheGroupAskFor() {
         assertEquals(CORPORA, names().size());
-        names().forEach(name -> assertFalse(new ProseCorpus(name).entries().isEmpty(), name));
+        names().forEach(name -> assertFalse(new LexicalCorpus("prose/" + name).kind().isBlank(), name));
     }
 
     private static List<String> blank() {
-        return names().stream()
+        return patterns().stream()
             .filter(name -> new ProseCorpus(name).entries().stream().anyMatch(String::isBlank))
             .toList();
     }
 
     private static List<String> names() {
-        return new CarriedDirectory(DIRECTORY).files(SUFFIX).stream()
-            .map(CarriedResource::path)
-            .map(path -> path.substring(DIRECTORY.length() + 1, path.length() - SUFFIX.length()))
-            .toList();
+        return LexicalCorpus.names().stream().filter(name -> name.startsWith("prose/"))
+            .map(name -> name.substring("prose/".length())).toList();
+    }
+
+    private static List<String> patterns() {
+        return names().stream().filter(name -> "patterns".equals(new LexicalCorpus("prose/" + name).kind())).toList();
     }
 }

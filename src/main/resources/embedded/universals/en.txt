@@ -1,5 +1,0 @@
-all|scope:all
-each|scope:each
-every|scope:each
-none|scope:none
-nothing|scope:none

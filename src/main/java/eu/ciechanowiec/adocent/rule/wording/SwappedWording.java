@@ -4,6 +4,8 @@ import eu.ciechanowiec.adocent.document.FormattingMarks;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
+import eu.ciechanowiec.adocent.lexicon.LexicalReplacement;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -30,10 +32,6 @@ import java.util.stream.Stream;
  *                and the quoted alternatives filled into it, or nothing to say the message there too
  */
 public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String message, Optional<String> choices) {
-
-    private static final Pattern SWAP = Pattern.compile("(?<!\\(\\?)(?<!\\(\\?<)=");
-
-    private static final int SIDES = 2;
 
     private static final String ALTERNATIVE = " or ";
 
@@ -81,9 +79,9 @@ public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String messa
     }
 
     private static SwappedWording of(String corpus, WordingCase regard, String message, Optional<String> choices) {
-        List<String> entries = new WordingCorpus(corpus).entries();
+        List<LexicalReplacement> entries = new LexicalCorpus(corpus).replacements();
         return new SwappedWording(
-            WordingCorpus.anyOf(entries.stream().map(SwappedWording::sought).toList(), regard),
+            WordingCorpus.anyOf(entries.stream().map(LexicalReplacement::pattern).toList(), regard),
             entries.stream().map(entry -> swap(entry, regard)).toList(),
             message,
             choices
@@ -149,19 +147,9 @@ public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String messa
      * An entry recognizes itself by being matched whole rather than by being anchored, so the
      * expression it is written as needs no wrapping of its own to keep an alternation together.
      */
-    private static WordSwap swap(String entry, WordingCase regard) {
+    private static WordSwap swap(LexicalReplacement entry, WordingCase regard) {
         return new WordSwap(
-            Pattern.compile(regard.flagged(sought(entry))), SWAP.split(entry, SIDES)[1]
+            Pattern.compile(regard.flagged(entry.pattern())), entry.replacement()
         );
-    }
-
-    /*
-     * The wording an entry objects to stands in front of the first separator, and the wording due
-     * in its place stands behind it, so a replacement that itself carries a separator stays whole.
-     * The sign that opens a lookaround, such as the one that lets an entry object to a word only
-     * before certain other words, belongs to the expression and separates nothing.
-     */
-    private static String sought(String entry) {
-        return SWAP.split(entry, SIDES)[0];
     }
 }

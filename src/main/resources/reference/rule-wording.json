@@ -1,0 +1,6183 @@
+{
+  "corpora": {
+    "english/american-spelling": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "colour(?:s|ed|ing|ful|fully|less)?",
+        "labour(?:s|ed|ing|er|ers)?",
+        "centre(?:s|d)?",
+        "centring",
+        "(?:kilo|centi|milli)?metre(?:s)?",
+        "(?:milli)?litre(?:s)?",
+        "fibre(?:s)?",
+        "theatre(?:s)?",
+        "(?:\\w{2,})nis(?:e|ed|ing|er|ers|ation|ations)",
+        "(?:cancel|channel|counsel|dial|equal|fuel|refuel|funnel|initial|jewel|label|level|libel|marshal|marvel|model|panel|parcel|pencil|quarrel|revel|rival|shovel|signal|spiral|total|travel|tunnel|unravel)(?:led|ling|ler|lers|lor|lors)",
+        "marvellous",
+        "pretence(?:s)?",
+        "smoulder(?:s|ed|ing)?",
+        "storey(?:s)?",
+        "acknowledgement(?:s)?",
+        "fulfil(?:s)?",
+        "learnt",
+        "spelt",
+        "dreamt",
+        "spoilt"
+      ]
+    },
+    "english/consistent-spelling": {
+      "kind": "variants",
+      "language": "en",
+      "entries": [
+        {
+          "first": "advisor",
+          "second": "adviser",
+          "preferred": false
+        },
+        {
+          "first": "centre",
+          "second": "center",
+          "preferred": true
+        },
+        {
+          "first": "colour",
+          "second": "color",
+          "preferred": true
+        },
+        {
+          "first": "emphasise",
+          "second": "emphasize",
+          "preferred": true
+        },
+        {
+          "first": "finalise",
+          "second": "finalize",
+          "preferred": true
+        },
+        {
+          "first": "focussed",
+          "second": "focused",
+          "preferred": true
+        },
+        {
+          "first": "labour",
+          "second": "labor",
+          "preferred": true
+        },
+        {
+          "first": "learnt",
+          "second": "learned",
+          "preferred": true
+        },
+        {
+          "first": "organise",
+          "second": "organize",
+          "preferred": true
+        },
+        {
+          "first": "organised",
+          "second": "organized",
+          "preferred": true
+        },
+        {
+          "first": "organising",
+          "second": "organizing",
+          "preferred": true
+        },
+        {
+          "first": "recognise",
+          "second": "recognize",
+          "preferred": true
+        }
+      ]
+    },
+    "english/contractions": {
+      "kind": "contractions",
+      "language": "en",
+      "entries": [
+        {
+          "expanded": "are not",
+          "contracted": "aren't"
+        },
+        {
+          "expanded": "cannot",
+          "contracted": "can't"
+        },
+        {
+          "expanded": "could not",
+          "contracted": "couldn't"
+        },
+        {
+          "expanded": "did not",
+          "contracted": "didn't"
+        },
+        {
+          "expanded": "do not",
+          "contracted": "don't"
+        },
+        {
+          "expanded": "does not",
+          "contracted": "doesn't"
+        },
+        {
+          "expanded": "has not",
+          "contracted": "hasn't"
+        },
+        {
+          "expanded": "have not",
+          "contracted": "haven't"
+        },
+        {
+          "expanded": "how is",
+          "contracted": "how's"
+        },
+        {
+          "expanded": "is not",
+          "contracted": "isn't"
+        },
+        {
+          "expanded": "it is",
+          "contracted": "it's"
+        },
+        {
+          "expanded": "should not",
+          "contracted": "shouldn't"
+        },
+        {
+          "expanded": "that is",
+          "contracted": "that's"
+        },
+        {
+          "expanded": "they are",
+          "contracted": "they're"
+        },
+        {
+          "expanded": "was not",
+          "contracted": "wasn't"
+        },
+        {
+          "expanded": "we are",
+          "contracted": "we're"
+        },
+        {
+          "expanded": "we have",
+          "contracted": "we've"
+        },
+        {
+          "expanded": "were not",
+          "contracted": "weren't"
+        },
+        {
+          "expanded": "what is",
+          "contracted": "what's"
+        },
+        {
+          "expanded": "when is",
+          "contracted": "when's"
+        },
+        {
+          "expanded": "where is",
+          "contracted": "where's"
+        },
+        {
+          "expanded": "will not",
+          "contracted": "won't"
+        }
+      ]
+    },
+    "english/interrogative-openers": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "how",
+        "what's",
+        "what",
+        "why",
+        "when",
+        "where",
+        "whom",
+        "whose",
+        "who's",
+        "who",
+        "which",
+        "do",
+        "does",
+        "did",
+        "is",
+        "are",
+        "was",
+        "were",
+        "can",
+        "could",
+        "should",
+        "shall",
+        "will",
+        "would",
+        "am"
+      ]
+    },
+    "english/title-case-exceptions": {
+      "kind": "terms",
+      "language": "en",
+      "entries": [
+        "Azure",
+        "CLI",
+        "Cosmos",
+        "Docker",
+        "Emmet",
+        "gRPC",
+        "Kubernetes",
+        "Linux",
+        "macOS",
+        "Marketplace",
+        "MongoDB",
+        "README",
+        "REPL",
+        "Studio",
+        "TypeScript",
+        "URLs",
+        "Visual",
+        "VS",
+        "Windows",
+        "JSON"
+      ]
+    },
+    "polish/bad-words": {
+      "kind": "patterns",
+      "language": "pl",
+      "entries": [
+        "tak naprawdę",
+        "w zasadzie",
+        "w sumie",
+        "tak jakby",
+        "jak gdyby",
+        "no więc",
+        "ogólnie rzecz biorąc",
+        "generalnie rzecz biorąc",
+        "że tak powiem",
+        "w każdym bądź razie",
+        "swoją drogą",
+        "prawdę mówiąc",
+        "rzecz jasna(?=\\s*,)",
+        "w gruncie rzeczy",
+        "jak wiadomo",
+        "poniekąd",
+        "niejako"
+      ]
+    },
+    "polish/consistent-spelling": {
+      "kind": "variants",
+      "language": "pl",
+      "entries": [
+        {
+          "first": "pospieszn(?:y|a|e|i|ego|ej|emu|ą|ym|ych|ymi)",
+          "second": "pośpieszn(?:y|a|e|i|ego|ej|emu|ą|ym|ych|ymi)",
+          "preferred": false
+        },
+        {
+          "first": "pospiesznie",
+          "second": "pośpiesznie",
+          "preferred": false
+        }
+      ]
+    },
+    "polish/interrogative-openers": {
+      "kind": "patterns",
+      "language": "pl",
+      "entries": [
+        "jak",
+        "jaki",
+        "jaka",
+        "jakie",
+        "co(?!\\s+(?:najmniej|najwyżej|do|prawda|roku|miesiąc|tydzień|dzień)(?![\\p{L}\\p{N}_]))",
+        "czemu",
+        "dlaczego",
+        "kiedy",
+        "gdzie",
+        "kto",
+        "kogo",
+        "komu",
+        "czym",
+        "czego",
+        "który",
+        "która",
+        "które",
+        "czy",
+        "ile",
+        "skąd",
+        "dokąd",
+        "po co"
+      ]
+    },
+    "polish/substitutions": {
+      "kind": "replacements",
+      "language": "pl",
+      "entries": [
+        {
+          "pattern": "napewno",
+          "replacement": "na pewno"
+        },
+        {
+          "pattern": "conajmniej",
+          "replacement": "co najmniej"
+        },
+        {
+          "pattern": "conajwyżej",
+          "replacement": "co najwyżej"
+        },
+        {
+          "pattern": "wogóle",
+          "replacement": "w ogóle"
+        },
+        {
+          "pattern": "po za tym",
+          "replacement": "poza tym"
+        },
+        {
+          "pattern": "na codzień",
+          "replacement": "na co dzień"
+        },
+        {
+          "pattern": "wziąść",
+          "replacement": "wziąć"
+        },
+        {
+          "pattern": "włanczać",
+          "replacement": "włączać"
+        },
+        {
+          "pattern": "ztąd",
+          "replacement": "stąd"
+        },
+        {
+          "pattern": "zpowrotem",
+          "replacement": "z powrotem"
+        },
+        {
+          "pattern": "na przeciwko",
+          "replacement": "naprzeciwko"
+        }
+      ]
+    },
+    "prose/annotations": {
+      "kind": "patterns",
+      "language": "any",
+      "entries": [
+        "XXX",
+        "FIXME",
+        "TODO",
+        "NOTE"
+      ]
+    },
+    "prose/archaisms-en": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "alack",
+        "anent",
+        "begat",
+        "belike",
+        "betimes",
+        "boughten",
+        "brocage",
+        "brokage",
+        "camarade",
+        "chiefer",
+        "chiefest",
+        "Christiana",
+        "completely obsolescent",
+        "cozen",
+        "deflexion",
+        "fain",
+        "forsooth",
+        "foreclose from",
+        "haply",
+        "howbeit",
+        "illumine",
+        "in sooth",
+        "maugre",
+        "meseems",
+        "methinks",
+        "nigh",
+        "peradventure",
+        "perchance",
+        "saith",
+        "shew",
+        "sistren",
+        "spake",
+        "to wit",
+        "verily",
+        "whilom",
+        "withal",
+        "wot",
+        "enclosed please find",
+        "please find enclosed",
+        "enclosed herewith",
+        "enclosed herein",
+        "inforce",
+        "ex postfacto",
+        "foreclose from",
+        "forewent",
+        "for ever",
+        "inter alia",
+        "scilicet",
+        "scire licet",
+        "sine die",
+        "hors de combat",
+        "locus classicus",
+        "the undersigned"
+      ]
+    },
+    "prose/archaisms-pl": {
+      "kind": "patterns",
+      "language": "pl",
+      "entries": [
+        "albowiem",
+        "atoli",
+        "aliści",
+        "azali",
+        "azaliż",
+        "iżby",
+        "jeno",
+        "wżdy",
+        "zaiste",
+        "onegdaj",
+        "ongiś",
+        "tedy",
+        "wszelako",
+        "iście",
+        "jakow(?:y|a|e|ego|ej|emu|ym|ymi|ych|ą)"
+      ]
+    },
+    "prose/cliches-en": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "a chip off the old block",
+        "a clean slate",
+        "a dark and stormy night",
+        "a far cry",
+        "a fine kettle of fish",
+        "a loose cannon",
+        "a penny saved is a penny earned",
+        "a tough row to hoe",
+        "a word to the wise",
+        "ace in the hole",
+        "add insult to injury",
+        "after all is said and done",
+        "against all odds",
+        "air your dirty laundry",
+        "all fun and games",
+        "all in a day's work",
+        "all talk, no action",
+        "all thumbs",
+        "all your eggs in one basket",
+        "all's fair in love and war",
+        "all's well that ends well",
+        "almighty dollar",
+        "American as apple pie",
+        "an axe to grind",
+        "another day, another dollar",
+        "armed to the teeth",
+        "as luck would have it",
+        "as old as time",
+        "as the crow flies",
+        "at loose ends",
+        "at my wits end",
+        "avoid like the plague",
+        "babe in the woods",
+        "back against the wall",
+        "back in the saddle",
+        "back to square one",
+        "back to the drawing board",
+        "bad to the bone",
+        "badge of honor",
+        "bald faced liar",
+        "ballpark figure",
+        "banging your head against a brick wall",
+        "baptism by fire",
+        "barking up the wrong tree",
+        "bat out of hell",
+        "be all and end all",
+        "beat a dead horse",
+        "beat around the bush",
+        "been there, done that",
+        "beggars can't be choosers",
+        "behind the eight ball",
+        "bend over backwards",
+        "benefit of the doubt",
+        "bent out of shape",
+        "best thing since sliced bread",
+        "bet your bottom dollar",
+        "better half",
+        "better late than never",
+        "better mousetrap",
+        "better safe than sorry",
+        "between a rock and a hard place",
+        "beyond the pale",
+        "bide your time",
+        "big as life",
+        "big cheese",
+        "big fish in a small pond",
+        "big man on campus",
+        "bigger they are the harder they fall",
+        "bird in the hand",
+        "bird's eye view",
+        "birds and the bees",
+        "birds of a feather flock together",
+        "bit the hand that feeds you",
+        "bite the bullet",
+        "bite the dust",
+        "bitten off more than he can chew",
+        "black as coal",
+        "black as pitch",
+        "black as the ace of spades",
+        "blast from the past",
+        "bleeding heart",
+        "blessing in disguise",
+        "blind ambition",
+        "blind as a bat",
+        "blind leading the blind",
+        "blood is thicker than water",
+        "blood sweat and tears",
+        "blow off steam",
+        "blow your own horn",
+        "blushing bride",
+        "boils down to",
+        "bolt from the blue",
+        "bone to pick",
+        "bored stiff",
+        "bored to tears",
+        "bottomless pit",
+        "boys will be boys",
+        "bright and early",
+        "brings home the bacon",
+        "broad across the beam",
+        "broken record",
+        "brought back to reality",
+        "bull by the horns",
+        "bull in a china shop",
+        "burn the midnight oil",
+        "burning question",
+        "burning the candle at both ends",
+        "burst your bubble",
+        "bury the hatchet",
+        "busy as a bee",
+        "by and large",
+        "by hook or by crook",
+        "call a spade a spade",
+        "called onto the carpet",
+        "calm before the storm",
+        "can of worms",
+        "can't cut the mustard",
+        "can't hold a candle to",
+        "case of mistaken identity",
+        "cat got your tongue",
+        "cat's meow",
+        "caught in the crossfire",
+        "caught red-handed",
+        "checkered past",
+        "chomping at the bit",
+        "cleanliness is next to godliness",
+        "clear as a bell",
+        "clear as mud",
+        "close to the vest",
+        "cock and bull story",
+        "cold shoulder",
+        "come hell or high water",
+        "cool as a cucumber",
+        "cool, calm, and collected",
+        "cost a king's ransom",
+        "count your blessings",
+        "crack of dawn",
+        "crash course",
+        "creature comforts",
+        "cross that bridge when you come to it",
+        "crushing blow",
+        "cry like a baby",
+        "cry me a river",
+        "cry over spilt milk",
+        "crystal clear",
+        "curiosity killed the cat",
+        "cut and dried",
+        "cut through the red tape",
+        "cut to the chase",
+        "cute as a bugs ear",
+        "cute as a button",
+        "cute as a puppy",
+        "cuts to the quick",
+        "dark before the dawn",
+        "day in, day out",
+        "dead as a doornail",
+        "devil is in the details",
+        "dime a dozen",
+        "dog and pony show",
+        "dog days",
+        "dog eat dog",
+        "dog tired",
+        "don't burn your bridges",
+        "don't count your chickens",
+        "don't look a gift horse in the mouth",
+        "don't rock the boat",
+        "don't step on anyone's toes",
+        "don't take any wooden nickels",
+        "down and out",
+        "down at the heels",
+        "down in the dumps",
+        "down the hatch",
+        "down to earth",
+        "draw the line",
+        "dressed to kill",
+        "dressed to the nines",
+        "drives me up the wall",
+        "dull as dishwater",
+        "dyed in the wool",
+        "eagle eye",
+        "ear to the ground",
+        "early bird catches the worm",
+        "easier said than done",
+        "easy as pie",
+        "eat your heart out",
+        "eat your words",
+        "eleventh hour",
+        "even the playing field",
+        "every dog has its day",
+        "every fiber of my being",
+        "everything but the kitchen sink",
+        "eye for an eye",
+        "face the music",
+        "facts of life",
+        "fair weather friend",
+        "fall by the wayside",
+        "fan the flames",
+        "feast or famine",
+        "feather your nest",
+        "feathered friends",
+        "few and far between",
+        "fifteen minutes of fame",
+        "filthy vermin",
+        "fine kettle of fish",
+        "fish out of water",
+        "fishing for a compliment",
+        "fit as a fiddle",
+        "fit the bill",
+        "fit to be tied",
+        "flash in the pan",
+        "flat as a pancake",
+        "flip your lid",
+        "flog a dead horse",
+        "fly by night",
+        "fly the coop",
+        "follow your heart",
+        "for all intents and purposes",
+        "for the birds",
+        "for what it's worth",
+        "force of nature",
+        "force to be reckoned with",
+        "forgive and forget",
+        "fox in the henhouse",
+        "free and easy",
+        "free as a bird",
+        "fresh as a daisy",
+        "full steam ahead",
+        "fun in the sun",
+        "garbage in, garbage out",
+        "gentle as a lamb",
+        "get a kick out of",
+        "get a leg up",
+        "get down and dirty",
+        "get the lead out",
+        "get to the bottom of",
+        "get your feet wet",
+        "gets my goat",
+        "gilding the lily",
+        "give and take",
+        "go against the grain",
+        "go at it tooth and nail",
+        "go for broke",
+        "go him one better",
+        "go the extra mile",
+        "go with the flow",
+        "goes without saying",
+        "good as gold",
+        "good deed for the day",
+        "good things come to those who wait",
+        "good time was had by all",
+        "good times were had by all",
+        "greased lightning",
+        "greek to me",
+        "green thumb",
+        "green-eyed monster",
+        "grist for the mill",
+        "growing like a weed",
+        "hair of the dog",
+        "hand to mouth",
+        "happy as a clam",
+        "happy as a lark",
+        "hasn't a clue",
+        "have a nice day",
+        "have high hopes",
+        "have the last laugh",
+        "haven't got a row to hoe",
+        "head honcho",
+        "head over heels",
+        "hear a pin drop",
+        "heard it through the grapevine",
+        "heart's content",
+        "heavy as lead",
+        "hem and haw",
+        "high and dry",
+        "high and mighty",
+        "high as a kite",
+        "hit paydirt",
+        "hold your head up high",
+        "hold your horses",
+        "hold your own",
+        "hold your tongue",
+        "honest as the day is long",
+        "horns of a dilemma",
+        "horse of a different color",
+        "hot under the collar",
+        "hour of need",
+        "I beg to differ",
+        "icing on the cake",
+        "if the shoe fits",
+        "if the shoe were on the other foot",
+        "in a jam",
+        "in a jiffy",
+        "in a nutshell",
+        "in a pig's eye",
+        "in a pinch",
+        "in a word",
+        "in hot water",
+        "in the gutter",
+        "in the nick of time",
+        "in the thick of it",
+        "in your dreams",
+        "it ain't over till the fat lady sings",
+        "it goes without saying",
+        "it takes all kinds",
+        "it takes one to know one",
+        "it's a small world",
+        "it's only a matter of time",
+        "ivory tower",
+        "Jack of all trades",
+        "jockey for position",
+        "jog your memory",
+        "joined at the hip",
+        "judge a book by its cover",
+        "jump down your throat",
+        "jump in with both feet",
+        "jump on the bandwagon",
+        "jump the gun",
+        "jump to conclusions",
+        "just a hop, skip, and a jump",
+        "just the ticket",
+        "justice is blind",
+        "keep a stiff upper lip",
+        "keep an eye on",
+        "keep it simple, stupid",
+        "keep the home fires burning",
+        "keep up with the Joneses",
+        "keep your chin up",
+        "keep your fingers crossed",
+        "kick the bucket",
+        "kick up your heels",
+        "kick your feet up",
+        "kid in a candy store",
+        "kill two birds with one stone",
+        "kiss of death",
+        "knock it out of the park",
+        "knock on wood",
+        "knock your socks off",
+        "know him from Adam",
+        "know the ropes",
+        "know the score",
+        "knuckle down",
+        "knuckle sandwich",
+        "knuckle under",
+        "labor of love",
+        "ladder of success",
+        "land on your feet",
+        "lap of luxury",
+        "last but not least",
+        "last hurrah",
+        "last-ditch effort",
+        "law of the jungle",
+        "law of the land",
+        "lay down the law",
+        "leaps and bounds",
+        "let sleeping dogs lie",
+        "let the cat out of the bag",
+        "let the good times roll",
+        "let your hair down",
+        "let's talk turkey",
+        "letter perfect",
+        "lick your wounds",
+        "lies like a rug",
+        "life's a bitch",
+        "life's a grind",
+        "light at the end of the tunnel",
+        "lighter than a feather",
+        "lighter than air",
+        "like clockwork",
+        "like father like son",
+        "like taking candy from a baby",
+        "like there's no tomorrow",
+        "lion's share",
+        "live and learn",
+        "live and let live",
+        "long and short of it",
+        "long lost love",
+        "look before you leap",
+        "look down your nose",
+        "look what the cat dragged in",
+        "looking a gift horse in the mouth",
+        "looks like death warmed over",
+        "loose cannon",
+        "lose your head",
+        "lose your temper",
+        "loud as a horn",
+        "lounge lizard",
+        "loved and lost",
+        "low man on the totem pole",
+        "luck of the draw",
+        "luck of the Irish",
+        "make hay while the sun shines",
+        "make money hand over fist",
+        "make my day",
+        "make the best of a bad situation",
+        "make the best of it",
+        "make your blood boil",
+        "man of few words",
+        "man's best friend",
+        "mark my words",
+        "meaningful dialogue",
+        "missed the boat on that one",
+        "moment in the sun",
+        "moment of glory",
+        "moment of truth",
+        "money to burn",
+        "more power to you",
+        "more than one way to skin a cat",
+        "movers and shakers",
+        "moving experience",
+        "naked as a jaybird",
+        "naked truth",
+        "neat as a pin",
+        "needle in a haystack",
+        "neither here nor there",
+        "never look back",
+        "never say never",
+        "nip and tuck",
+        "nip it in the bud",
+        "no guts, no glory",
+        "no love lost",
+        "no pain, no gain",
+        "no skin off my back",
+        "no stone unturned",
+        "no time like the present",
+        "no use crying over spilled milk",
+        "nose to the grindstone",
+        "not a hope in hell",
+        "not a minute's peace",
+        "not in my backyard",
+        "not playing with a full deck",
+        "not the end of the world",
+        "not written in stone",
+        "nothing to sneeze at",
+        "nothing ventured nothing gained",
+        "now we're cooking",
+        "off the top of my head",
+        "off the wagon",
+        "off the wall",
+        "old hat",
+        "older and wiser",
+        "older than dirt",
+        "older than Methuselah",
+        "on a roll",
+        "on cloud nine",
+        "on pins and needles",
+        "on the bandwagon",
+        "on the money",
+        "on the nose",
+        "on the rocks",
+        "on the spot",
+        "on the tip of my tongue",
+        "on the wagon",
+        "on thin ice",
+        "once bitten, twice shy",
+        "one bad apple doesn't spoil the bushel",
+        "one born every minute",
+        "one brick short",
+        "one foot in the grave",
+        "one in a million",
+        "one red cent",
+        "only game in town",
+        "open a can of worms",
+        "open and shut case",
+        "open the flood gates",
+        "opportunity doesn't knock twice",
+        "out of pocket",
+        "out of sight, out of mind",
+        "out of the frying pan into the fire",
+        "out of the woods",
+        "out on a limb",
+        "over a barrel",
+        "over the hump",
+        "pain and suffering",
+        "pain in the",
+        "panic button",
+        "par for the course",
+        "part and parcel",
+        "party pooper",
+        "pass the buck",
+        "patience is a virtue",
+        "pay through the nose",
+        "penny pincher",
+        "perfect storm",
+        "pig in a poke",
+        "pile it on",
+        "pillar of the community",
+        "pin your hopes on",
+        "pitter patter of little feet",
+        "plain as day",
+        "plain as the nose on your face",
+        "play by the rules",
+        "play your cards right",
+        "playing the field",
+        "playing with fire",
+        "pleased as punch",
+        "plenty of fish in the sea",
+        "point with pride",
+        "poor as a church mouse",
+        "pot calling the kettle black",
+        "pretty as a picture",
+        "pull a fast one",
+        "pull your punches",
+        "pulling your leg",
+        "pure as the driven snow",
+        "put it in a nutshell",
+        "put one over on you",
+        "put the cart before the horse",
+        "put the pedal to the metal",
+        "put your best foot forward",
+        "put your foot down",
+        "quick as a bunny",
+        "quick as a lick",
+        "quick as a wink",
+        "quick as lightning",
+        "quiet as a dormouse",
+        "rags to riches",
+        "raining buckets",
+        "raining cats and dogs",
+        "rank and file",
+        "rat race",
+        "reap what you sow",
+        "red as a beet",
+        "red herring",
+        "reinvent the wheel",
+        "rich and famous",
+        "rings a bell",
+        "ripe old age",
+        "ripped me off",
+        "rise and shine",
+        "road to hell is paved with good intentions",
+        "rob Peter to pay Paul",
+        "roll over in the grave",
+        "rub the wrong way",
+        "ruled the roost",
+        "running in circles",
+        "sad but true",
+        "sadder but wiser",
+        "salt of the earth",
+        "scared stiff",
+        "scared to death",
+        "sealed with a kiss",
+        "second to none",
+        "see eye to eye",
+        "seen the light",
+        "seize the day",
+        "set the record straight",
+        "set the world on fire",
+        "set your teeth on edge",
+        "sharp as a tack",
+        "shoot for the moon",
+        "shoot the breeze",
+        "shot in the dark",
+        "shoulder to the wheel",
+        "sick as a dog",
+        "sigh of relief",
+        "signed, sealed, and delivered",
+        "sink or swim",
+        "six of one, half a dozen of another",
+        "skating on thin ice",
+        "slept like a log",
+        "slinging mud",
+        "slippery as an eel",
+        "slow as molasses",
+        "smart as a whip",
+        "smooth as a baby's bottom",
+        "sneaking suspicion",
+        "snug as a bug in a rug",
+        "sow wild oats",
+        "spare the rod, spoil the child",
+        "speak of the devil",
+        "spilled the beans",
+        "spinning your wheels",
+        "spitting image of",
+        "spoke with relish",
+        "spread like wildfire",
+        "spring to life",
+        "squeaky wheel gets the grease",
+        "stands out like a sore thumb",
+        "start from scratch",
+        "stick in the mud",
+        "still waters run deep",
+        "stitch in time",
+        "stop and smell the roses",
+        "straight as an arrow",
+        "straw that broke the camel's back",
+        "strong as an ox",
+        "stubborn as a mule",
+        "stuff that dreams are made of",
+        "stuffed shirt",
+        "sweating blood",
+        "sweating bullets",
+        "take a load off",
+        "take one for the team",
+        "take the bait",
+        "take the bull by the horns",
+        "take the plunge",
+        "takes one to know one",
+        "takes two to tango",
+        "the more the merrier",
+        "the real deal",
+        "the real McCoy",
+        "the red carpet treatment",
+        "the same old story",
+        "there is no accounting for taste",
+        "thick as a brick",
+        "thick as thieves",
+        "thin as a rail",
+        "think outside of the box",
+        "third time's the charm",
+        "this day and age",
+        "this hurts me worse than it hurts you",
+        "this point in time",
+        "three sheets to the wind",
+        "through thick and thin",
+        "throw in the towel",
+        "tie one on",
+        "tighter than a drum",
+        "time and time again",
+        "time is of the essence",
+        "tip of the iceberg",
+        "tired but happy",
+        "to coin a phrase",
+        "to each his own",
+        "to make a long story short",
+        "to the best of my knowledge",
+        "toe the line",
+        "tongue in cheek",
+        "too good to be true",
+        "too hot to handle",
+        "too numerous to mention",
+        "touch with a ten foot pole",
+        "tough as nails",
+        "trials and tribulations",
+        "tried and true",
+        "trip down memory lane",
+        "twist of fate",
+        "two cents worth",
+        "two peas in a pod",
+        "ugly as sin",
+        "under the counter",
+        "under the gun",
+        "under the same roof",
+        "under the weather",
+        "until the cows come home",
+        "unvarnished truth",
+        "up the creek",
+        "uphill battle",
+        "upper crust",
+        "upset the applecart",
+        "vain attempt",
+        "vain effort",
+        "vanquish the enemy",
+        "vested interest",
+        "waiting for the other shoe to drop",
+        "wakeup call",
+        "warm welcome",
+        "watch your p's and q's",
+        "watch your tongue",
+        "watching the clock",
+        "water under the bridge",
+        "weather the storm",
+        "weed them out",
+        "week of Sundays",
+        "went belly up",
+        "wet behind the ears",
+        "what goes around comes around",
+        "what you see is what you get",
+        "when all is said and done",
+        "when it rains, it pours",
+        "when push comes to shove",
+        "when the cat's away",
+        "when the going gets tough, the tough get going",
+        "white as a sheet",
+        "whole ball of wax",
+        "whole hog",
+        "whole nine yards",
+        "wild goose chase",
+        "will wonders never cease?",
+        "wisdom of the ages",
+        "wise as an owl",
+        "wolf at the door",
+        "words fail me",
+        "work like a dog",
+        "world weary",
+        "worst nightmare",
+        "worth its weight in gold",
+        "wrong side of the bed",
+        "yanking your chain",
+        "yappy as a dog",
+        "years young",
+        "you are what you eat",
+        "you can run but you can't hide",
+        "you only live once",
+        "you're the boss",
+        "young and foolish",
+        "young and vibrant",
+        "a fate worse than death",
+        "alas and alack",
+        "all hell broke loose",
+        "bald-faced lie",
+        "between Scylla and Charybdis",
+        "between the devil and the deep blue see",
+        "betwixt and between",
+        "blissful ignorance",
+        "blow a fuse",
+        "bulk large",
+        "but that's another story",
+        "cast aspersions",
+        "chase a red herring",
+        "comparing apples and oranges",
+        "compleat",
+        "conspicuous by its absence",
+        "decision-making process",
+        "dubious distinction",
+        "duly authorized",
+        "eyes peeled",
+        "far be it from me",
+        "fast and loose",
+        "fills the bill",
+        "first and foremost",
+        "get with the program",
+        "have a short fuse",
+        "he's got his hands full",
+        "his own worst enemy",
+        "his work cut out for him",
+        "hither and yon",
+        "Hobson's choice",
+        "if you catch my drift",
+        "in light of",
+        "in the final analysis",
+        "in the last analysis",
+        "innocent bystander",
+        "it's not what you know, it's who you know",
+        "make a mockery of",
+        "male chauvinism",
+        "more in sorrow than in anger",
+        "more sinned against than sinning",
+        "my better half",
+        "nip in the bud",
+        "olden days",
+        "on the same page",
+        "presidential timber",
+        "pulled no punches",
+        "redound to one's credit",
+        "redound to the benefit of",
+        "sea change",
+        "shirked his duties",
+        "six of one, half a dozen of the other",
+        "stretched to the breaking point",
+        "than you can shake a stick at",
+        "the cream of the crop",
+        "the cream rises to the top",
+        "the straw that broke the camel's back",
+        "thinking outside the box",
+        "thought leaders?",
+        "throw the baby out with the bathwater",
+        "various and sundry",
+        "viable alternative",
+        "wax eloquent",
+        "wax poetic",
+        "we've got a situation here",
+        "whet (?:the|your) appetite",
+        "wool pulled over our eyes",
+        "writ large",
+        "(?:comprehensive|innovative|end-to-end|turnkey) solutions?",
+        "long-term relationships? with (?:our )?(?:customers|clients|partners)",
+        "competitive advantage",
+        "inspir(?:e|es|ed|ing) change",
+        "(?:fast|rapidly|dynamically)[- ]growing (?:company|firm|business)",
+        "chang(?:e|es|ed|ing) the world for the better",
+        "with passion",
+        "passionate about",
+        "(?:in|part of) our dna",
+        "leading (?:provider|supplier|manufacturer)s? of",
+        "foundation of our (?:success|advantage|business|strategy|brand)"
+      ]
+    },
+    "prose/cliches-pl": {
+      "kind": "patterns",
+      "language": "pl",
+      "entries": [
+        "na wagę złota",
+        "strzał\\p{L}* w dziesiątkę",
+        "wisienk\\p{L}* na torcie",
+        "kropl\\p{L}* w morzu",
+        "w dzisiejszym,? (?:dynamicznie|szybko) zmieniającym się świecie",
+        "gra warta świeczki",
+        "nie od dziś wiadomo",
+        "nie ulega wątpliwości",
+        "jak powszechnie wiadomo",
+        "postaw\\p{L}* kropkę nad i",
+        "ostatni gwóźdź do trumny",
+        "szyt\\p{L}* na miarę",
+        "(?:wychodz\\p{L}*|wyjś\\p{L}*|wysz\\p{L}*) naprzeciw (?:oczekiwaniom|potrzebom)",
+        "w pełnym tego słowa znaczeniu",
+        "da\\p{L}* zielone światło",
+        "jak po maśle",
+        "rzuc\\p{L}* (?:nowe )?światło na",
+        "sedno sprawy",
+        "kompleksow\\p{L}* rozwiąza\\p{L}*",
+        "innowacyjn\\p{L}* rozwiąza\\p{L}*",
+        "długofalow\\p{L}* relacj\\p{L}*",
+        "przewag\\p{L}* konkurencyjn\\p{L}*",
+        "inspirowa\\p{L}* (?:zmian\\p{L}*|do działania)",
+        "dynamicznie rozwijając\\p{L}* się",
+        "myśle\\p{L}* nieszablonowo",
+        "wyj\\p{L}* poza schemat\\p{L}*",
+        "zmieni\\p{L}* świat na lepsze",
+        "zmienia\\p{L}* świat na lepsze",
+        "z pasją",
+        "dna (?:firmy|marki|organizacji)",
+        "wiodąc\\p{L}* (?:dostawc\\p{L}*|firm\\p{L}*|producent\\p{L}*)",
+        "fundament\\p{L}* nasz\\p{L}* (?:przewagi|sukcesu|działalności|strategii|marki)"
+      ]
+    },
+    "prose/cursing-en": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "shit",
+        "piss",
+        "fuck",
+        "cunt",
+        "cocksucker",
+        "motherfucker",
+        "tits",
+        "fart",
+        "turd",
+        "twat"
+      ]
+    },
+    "prose/cursing-pl": {
+      "kind": "patterns",
+      "language": "pl",
+      "entries": [
+        "kurw\\p{L}*",
+        "skurw\\p{L}*",
+        "chuj\\p{L}*",
+        "(?:s|wy|od|za|roz|prze|po|w)?pierdol\\p{L}*",
+        "(?:s|wy|od|za|roz|prze|po|w)?pierdal\\p{L}*",
+        "(?:za|wy|od|roz|przy|po|s)?jeb\\p{L}*",
+        "gówn\\p{L}*",
+        "dup(?:a|y|ie|ę|ą|o|ek|ka|ki)",
+        "cip(?:a|y|ie|ę|ą|o|ka|ki|ek)",
+        "pizd\\p{L}*"
+      ]
+    },
+    "prose/empty-lead-in-en": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "it(?:['\\x{2019}]s| is) important to note(?: that)?",
+        "it should be (?:mentioned|noted) that",
+        "as we will see",
+        "in other words",
+        "basically",
+        "essentially",
+        "at the end of the day",
+        "note that",
+        "notice that",
+        "simply put",
+        "interestingly"
+      ]
+    },
+    "prose/empty-lead-in-pl": {
+      "kind": "patterns",
+      "language": "pl",
+      "entries": [
+        "(?:warto|należy)(?: przy tym)? (?:zauważyć|wspomnieć|pamiętać|podkreślić),? że",
+        "jak zobaczymy",
+        "innymi słowy",
+        "zasadniczo",
+        "w istocie",
+        "koniec końców"
+      ]
+    },
+    "prose/formal-en": {
+      "kind": "replacements",
+      "language": "en",
+      "entries": [
+        {
+          "pattern": "whilst",
+          "replacement": "while"
+        },
+        {
+          "pattern": "thereof",
+          "replacement": "of it"
+        },
+        {
+          "pattern": "thereto",
+          "replacement": "to it"
+        },
+        {
+          "pattern": "herewith",
+          "replacement": "with this"
+        },
+        {
+          "pattern": "hereinafter",
+          "replacement": "from here on"
+        },
+        {
+          "pattern": "heretofore",
+          "replacement": "until now"
+        },
+        {
+          "pattern": "during such time as",
+          "replacement": "while"
+        },
+        {
+          "pattern": "having regard to",
+          "replacement": "about"
+        },
+        {
+          "pattern": "hold in abeyance",
+          "replacement": "postpone"
+        },
+        {
+          "pattern": "in lieu of",
+          "replacement": "instead of"
+        },
+        {
+          "pattern": "in the alternative",
+          "replacement": "or"
+        },
+        {
+          "pattern": "inasmuch as",
+          "replacement": "since"
+        },
+        {
+          "pattern": "incumbent upon",
+          "replacement": "must"
+        },
+        {
+          "pattern": "occasioned by",
+          "replacement": "caused by"
+        },
+        {
+          "pattern": "provided that",
+          "replacement": "if"
+        },
+        {
+          "pattern": "pursuant to",
+          "replacement": "under"
+        },
+        {
+          "pattern": "set forth in",
+          "replacement": "in"
+        },
+        {
+          "pattern": "to the effect that",
+          "replacement": "that"
+        },
+        {
+          "pattern": "under the provisions of",
+          "replacement": "under"
+        }
+      ]
+    },
+    "prose/formal-pl": {
+      "kind": "replacements",
+      "language": "pl",
+      "entries": [
+        {
+          "pattern": "tenże|tegoż|temuż|tymże|tąż|tejże|tychże|tymiż",
+          "replacement": "ten"
+        },
+        {
+          "pattern": "takow\\p{L}*",
+          "replacement": "taki"
+        },
+        {
+          "pattern": "tudzież",
+          "replacement": "oraz"
+        },
+        {
+          "pattern": "uprzejmie inform\\p{L}*",
+          "replacement": "informuję"
+        },
+        {
+          "pattern": "nadmieni\\p{L}*",
+          "replacement": "wspomnieć"
+        },
+        {
+          "pattern": "przedłoż\\p{L}*|przedkład\\p{L}*",
+          "replacement": "przedstawić"
+        }
+      ]
+    },
+    "prose/gendered-pronoun": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "he/she",
+        "s/he",
+        "\\(s\\)he"
+      ]
+    },
+    "prose/gendered-terms": {
+      "kind": "replacements",
+      "language": "en",
+      "entries": [
+        {
+          "pattern": "anchor(?:m[ae]n|wom[ae]n)",
+          "replacement": "anchor(s)"
+        },
+        {
+          "pattern": "authoress",
+          "replacement": "author"
+        },
+        {
+          "pattern": "camera(?:m[ae]n|wom[ae]n)",
+          "replacement": "camera operator(s)"
+        },
+        {
+          "pattern": "door(?:m[ae]|wom[ae]n)",
+          "replacement": "concierge(s)"
+        },
+        {
+          "pattern": "draft(?:m[ae]n|wom[ae]n)",
+          "replacement": "drafter(s)"
+        },
+        {
+          "pattern": "fisher(?:m[ae]n|wom[ae]n)",
+          "replacement": "fisher(s)"
+        },
+        {
+          "pattern": "fresh(?:m[ae]n|wom[ae]n)",
+          "replacement": "first-year student(s)"
+        },
+        {
+          "pattern": "garbage(?:m[ae]n|wom[ae]n)",
+          "replacement": "waste collector(s)"
+        },
+        {
+          "pattern": "lady lawyer",
+          "replacement": "lawyer"
+        },
+        {
+          "pattern": "ladylike",
+          "replacement": "courteous"
+        },
+        {
+          "pattern": "mail(?:m[ae]n|wom[ae]n)",
+          "replacement": "mail carriers"
+        },
+        {
+          "pattern": "man and wife",
+          "replacement": "husband and wife"
+        },
+        {
+          "pattern": "man enough",
+          "replacement": "strong enough"
+        },
+        {
+          "pattern": "mankind",
+          "replacement": "human kind|humanity"
+        },
+        {
+          "pattern": "manmade",
+          "replacement": "manufactured"
+        },
+        {
+          "pattern": "manpower",
+          "replacement": "personnel"
+        },
+        {
+          "pattern": "middle(?:m[ae]n|wom[ae]n)",
+          "replacement": "intermediary"
+        },
+        {
+          "pattern": "news(?:m[ae]n|wom[ae]n)",
+          "replacement": "journalist(s)"
+        },
+        {
+          "pattern": "ombuds(?:man|woman)",
+          "replacement": "ombuds"
+        },
+        {
+          "pattern": "oneupmanship",
+          "replacement": "upstaging"
+        },
+        {
+          "pattern": "poetess",
+          "replacement": "poet"
+        },
+        {
+          "pattern": "police(?:m[ae]n|wom[ae]n)",
+          "replacement": "police officer(s)"
+        },
+        {
+          "pattern": "repair(?:m[ae]n|wom[ae]n)",
+          "replacement": "technician(s)"
+        },
+        {
+          "pattern": "sales(?:m[ae]n|wom[ae]n)",
+          "replacement": "salesperson or sales people"
+        },
+        {
+          "pattern": "tribes(?:m[ae]n|wom[ae]n)",
+          "replacement": "tribe member(s)"
+        },
+        {
+          "pattern": "waitress",
+          "replacement": "waiter"
+        },
+        {
+          "pattern": "work(?:m[ae]n|wom[ae]n)",
+          "replacement": "worker(s)"
+        },
+        {
+          "pattern": "congress(?:m[ae]n|wom[ae]n)",
+          "replacement": "member(s) of congress"
+        },
+        {
+          "pattern": "homosexual man",
+          "replacement": "gay man"
+        },
+        {
+          "pattern": "homosexual men",
+          "replacement": "gay men"
+        },
+        {
+          "pattern": "homosexual woman",
+          "replacement": "lesbian"
+        },
+        {
+          "pattern": "homosexual women",
+          "replacement": "lesbians"
+        },
+        {
+          "pattern": "homosexual people",
+          "replacement": "gay people"
+        },
+        {
+          "pattern": "homosexual couple",
+          "replacement": "gay couple"
+        },
+        {
+          "pattern": "sexual preference",
+          "replacement": "sexual orientation"
+        },
+        {
+          "pattern": "(?:admitted homosexual|avowed homosexual)",
+          "replacement": "openly gay"
+        }
+      ]
+    },
+    "prose/jargon-en": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "in the affirmative",
+        "in the negative",
+        "agendize",
+        "per your order",
+        "per your request",
+        "disincentivize",
+        "enplan(?:e|ed|ing|ement)",
+        "deplan(?:e|ed|ing|ement)",
+        "taking off momentarily",
+        "back to the drawing board",
+        "hit the ground running",
+        "get the ball rolling",
+        "low-hanging fruit",
+        "thrown under the bus",
+        "think outside the box",
+        "let's touch base",
+        "get my manager's blessing",
+        "it's on my radar",
+        "ping me",
+        "i don't have the bandwidth",
+        "no brainer",
+        "par for the course",
+        "bang for your buck",
+        "synergy",
+        "move the goal post",
+        "apples to apples",
+        "win-win",
+        "circle back around",
+        "all hands on deck",
+        "take this offline",
+        "elephant in the room",
+        "on my plate",
+        "(?:in|within) the ballpark of",
+        "operational excellence",
+        "added value",
+        "value creation",
+        "(?:creat|build|deliver)(?:e|es|ed|ing) value for (?:our |the )?(?:customers|clients|stakeholders|shareholders|society|communities|the community)",
+        "customer[- ]centric(?:ity)?",
+        "customers? at the (?:centre|center) of (?:everything|all|our)",
+        "holistic approach",
+        "(?:innovation|business|startup) ecosystems?",
+        "culture of (?:openness|innovation|feedback|trust|excellence)",
+        "institutional capacity",
+        "capacity[- ]building",
+        "synergy of (?:competencies|competences|skills)",
+        "best[- ]in[- ]class",
+        "world[- ]class",
+        "thought leadership"
+      ]
+    },
+    "prose/jargon-pl": {
+      "kind": "patterns",
+      "language": "pl",
+      "entries": [
+        "na asap-?ie",
+        "asap",
+        "za?sync\\p{L}* się",
+        "syncnijmy się",
+        "ogarn\\p{L}* temat\\p{L}*",
+        "na tapecie",
+        "na callu",
+        "(?:s|prze)?forward(?:ować|uj\\p{L}*|owa\\p{L}*|nij|nę|nąć|nął|nęła)",
+        "follow-?up\\p{L}*",
+        "insight\\p{L}*",
+        "quick win\\p{L}*",
+        "win-win",
+        "za?adres(?:ować|uj\\p{L}*|owa\\p{L}*) (?:problem|kwesti|temat|potrzeb)\\p{L}*",
+        "(?:s|prze)?procesow(?:ać|ane|ana|any|anie|ał|ała|ali|uje|ujemy|ują|ujesz|ywać)(?! się)",
+        "(?<!od )wartoś\\p{L}* dodan\\p{L}*(?! brutto)",
+        "synergi\\p{L}* (?:kompetencji|działań|zespołu|zespołów|biznesow\\p{L}*)",
+        "doskonałoś\\p{L}* operacyjn\\p{L}*",
+        "potencjał\\p{L}* instytucjonaln\\p{L}*",
+        "orientacj\\p{L}* na klienta",
+        "klient\\p{L}* w centrum (?:uwagi|naszych działań|wszystkiego)",
+        "holistyczn\\p{L}* podejści\\p{L}*",
+        "podejści\\p{L}* holistyczn\\p{L}*",
+        "empowerment\\p{L}*",
+        "mindset\\p{L}*",
+        "ekosystem\\p{L}* (?:innowacji|biznesow\\p{L}*|startupow\\p{L}*)",
+        "kultur\\p{L}* (?:otwartości|innowacyjności|feedbacku|zaufania|doskonałości)",
+        "(?:budow(?:ać|anie|ania|aniu|aniem)|tworz(?:yć|enie|enia|eniu|eniem)) wartości dla (?:klient\\p{L}*|firm\\p{L}*|interesariusz\\p{L}*|akcjonariusz\\p{L}*|społeczności|biznesu|organizacji|partnerów)",
+        "(?:światowej klasy|klasy światowej)"
+      ]
+    },
+    "prose/malapropisms-en": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "the infinitesimal universe",
+        "a serial experience",
+        "attack my voracity"
+      ]
+    },
+    "prose/malapropisms-pl": {
+      "kind": "patterns",
+      "language": "pl",
+      "entries": [
+        "(?:za)?adoptow(?:ać|ano|ali|ał|ała|ały|any|ana|ane|anego|anej|anych) (?:budynek|budynki|budynku|budynków|pomieszczenie|pomieszczenia|lokal|lokalu|lokale) (?:na|do)",
+        "po najmniejszej linii oporu"
+      ]
+    },
+    "prose/needless-en": {
+      "kind": "replacements",
+      "language": "en",
+      "entries": [
+        {
+          "pattern": "(?:cliquey|cliquy)",
+          "replacement": "cliquish"
+        },
+        {
+          "pattern": "(?:pygmean|pygmaen)",
+          "replacement": "pygmy"
+        },
+        {
+          "pattern": "(?:retributional|retributionary)",
+          "replacement": "retributive"
+        },
+        {
+          "pattern": "(?:revokable|revokeable)",
+          "replacement": "revocable"
+        },
+        {
+          "pattern": "abolishment",
+          "replacement": "abolition"
+        },
+        {
+          "pattern": "accessary",
+          "replacement": "accessory"
+        },
+        {
+          "pattern": "accreditate",
+          "replacement": "accredit"
+        },
+        {
+          "pattern": "accruement",
+          "replacement": "accrual"
+        },
+        {
+          "pattern": "accusee",
+          "replacement": "accused"
+        },
+        {
+          "pattern": "acquaintanceship",
+          "replacement": "acquaintance"
+        },
+        {
+          "pattern": "acquitment",
+          "replacement": "acquittal"
+        },
+        {
+          "pattern": "administrate",
+          "replacement": "administer"
+        },
+        {
+          "pattern": "administrated",
+          "replacement": "administered"
+        },
+        {
+          "pattern": "administrating",
+          "replacement": "administering"
+        },
+        {
+          "pattern": "adulterate",
+          "replacement": "adulterous"
+        },
+        {
+          "pattern": "advisatory",
+          "replacement": "advisory"
+        },
+        {
+          "pattern": "advocator",
+          "replacement": "advocate"
+        },
+        {
+          "pattern": "aggrievance",
+          "replacement": "grievance"
+        },
+        {
+          "pattern": "allegator",
+          "replacement": "alleger"
+        },
+        {
+          "pattern": "allusory",
+          "replacement": "allusive"
+        },
+        {
+          "pattern": "amative",
+          "replacement": "amorous"
+        },
+        {
+          "pattern": "amortizement",
+          "replacement": "amortization"
+        },
+        {
+          "pattern": "amphiboly",
+          "replacement": "amphibology"
+        },
+        {
+          "pattern": "anecdotalist",
+          "replacement": "anecdotist"
+        },
+        {
+          "pattern": "anilinctus",
+          "replacement": "anilingus"
+        },
+        {
+          "pattern": "anticipative",
+          "replacement": "anticipatory"
+        },
+        {
+          "pattern": "antithetic",
+          "replacement": "antithetical"
+        },
+        {
+          "pattern": "applicative",
+          "replacement": "applicable"
+        },
+        {
+          "pattern": "applicatory",
+          "replacement": "applicable"
+        },
+        {
+          "pattern": "applier",
+          "replacement": "applicator"
+        },
+        {
+          "pattern": "approbative",
+          "replacement": "approbatory"
+        },
+        {
+          "pattern": "arbitrager",
+          "replacement": "arbitrageur"
+        },
+        {
+          "pattern": "arsenous",
+          "replacement": "arsenious"
+        },
+        {
+          "pattern": "ascendance",
+          "replacement": "ascendancy"
+        },
+        {
+          "pattern": "ascendence",
+          "replacement": "ascendancy"
+        },
+        {
+          "pattern": "ascendency",
+          "replacement": "ascendancy"
+        },
+        {
+          "pattern": "auctorial",
+          "replacement": "authorial"
+        },
+        {
+          "pattern": "averral",
+          "replacement": "averment"
+        },
+        {
+          "pattern": "barbwire",
+          "replacement": "barbed wire"
+        },
+        {
+          "pattern": "benefic",
+          "replacement": "beneficent"
+        },
+        {
+          "pattern": "benignant",
+          "replacement": "benign"
+        },
+        {
+          "pattern": "bestowment",
+          "replacement": "bestowal"
+        },
+        {
+          "pattern": "betrothment",
+          "replacement": "betrothal"
+        },
+        {
+          "pattern": "blamableness",
+          "replacement": "blameworthiness"
+        },
+        {
+          "pattern": "butt naked",
+          "replacement": "buck naked"
+        },
+        {
+          "pattern": "camarade",
+          "replacement": "comrade"
+        },
+        {
+          "pattern": "carta blanca",
+          "replacement": "carte blanche"
+        },
+        {
+          "pattern": "casualities",
+          "replacement": "casualties"
+        },
+        {
+          "pattern": "casuality",
+          "replacement": "casualty"
+        },
+        {
+          "pattern": "catch on fire",
+          "replacement": "catch fire"
+        },
+        {
+          "pattern": "catholicly",
+          "replacement": "catholically"
+        },
+        {
+          "pattern": "cease fire",
+          "replacement": "ceasefire"
+        },
+        {
+          "pattern": "channelize",
+          "replacement": "channel"
+        },
+        {
+          "pattern": "chaplainship",
+          "replacement": "chaplaincy"
+        },
+        {
+          "pattern": "chrysalid",
+          "replacement": "chrysalis"
+        },
+        {
+          "pattern": "chrysalids",
+          "replacement": "chrysalises"
+        },
+        {
+          "pattern": "cigaret",
+          "replacement": "cigarette"
+        },
+        {
+          "pattern": "coemployee",
+          "replacement": "coworker"
+        },
+        {
+          "pattern": "cognitional",
+          "replacement": "cognitive"
+        },
+        {
+          "pattern": "cohabitate",
+          "replacement": "cohabit"
+        },
+        {
+          "pattern": "cohabitor",
+          "replacement": "cohabitant"
+        },
+        {
+          "pattern": "collodium",
+          "replacement": "collodion"
+        },
+        {
+          "pattern": "collusory",
+          "replacement": "collusive"
+        },
+        {
+          "pattern": "commemoratory",
+          "replacement": "commemorative"
+        },
+        {
+          "pattern": "commonty",
+          "replacement": "commonage"
+        },
+        {
+          "pattern": "communicatory",
+          "replacement": "communicative"
+        },
+        {
+          "pattern": "compensative",
+          "replacement": "compensatory"
+        },
+        {
+          "pattern": "complacence",
+          "replacement": "complacency"
+        },
+        {
+          "pattern": "complicitous",
+          "replacement": "complicit"
+        },
+        {
+          "pattern": "computate",
+          "replacement": "compute"
+        },
+        {
+          "pattern": "conciliative",
+          "replacement": "conciliatory"
+        },
+        {
+          "pattern": "concomitancy",
+          "replacement": "concomitance"
+        },
+        {
+          "pattern": "condonance",
+          "replacement": "condonation"
+        },
+        {
+          "pattern": "confirmative",
+          "replacement": "confirmatory"
+        },
+        {
+          "pattern": "congruency",
+          "replacement": "congruence"
+        },
+        {
+          "pattern": "connotate",
+          "replacement": "connote"
+        },
+        {
+          "pattern": "consanguineal",
+          "replacement": "consanguine"
+        },
+        {
+          "pattern": "conspicuity",
+          "replacement": "conspicuousness"
+        },
+        {
+          "pattern": "conspiratorialist",
+          "replacement": "conspirator"
+        },
+        {
+          "pattern": "constitutionist",
+          "replacement": "constitutionalist"
+        },
+        {
+          "pattern": "contingence",
+          "replacement": "contingency"
+        },
+        {
+          "pattern": "contributary",
+          "replacement": "contributory"
+        },
+        {
+          "pattern": "contumacity",
+          "replacement": "contumacy"
+        },
+        {
+          "pattern": "conversible",
+          "replacement": "convertible"
+        },
+        {
+          "pattern": "conveyal",
+          "replacement": "conveyance"
+        },
+        {
+          "pattern": "copartner",
+          "replacement": "partner"
+        },
+        {
+          "pattern": "copartnership",
+          "replacement": "partnership"
+        },
+        {
+          "pattern": "corroboratory",
+          "replacement": "corroborative"
+        },
+        {
+          "pattern": "cotemporaneous",
+          "replacement": "contemporaneous"
+        },
+        {
+          "pattern": "cotemporary",
+          "replacement": "contemporary"
+        },
+        {
+          "pattern": "criminate",
+          "replacement": "incriminate"
+        },
+        {
+          "pattern": "culpatory",
+          "replacement": "inculpatory"
+        },
+        {
+          "pattern": "cumbrance",
+          "replacement": "encumbrance"
+        },
+        {
+          "pattern": "cumulate",
+          "replacement": "accumulate"
+        },
+        {
+          "pattern": "curatory",
+          "replacement": "curative"
+        },
+        {
+          "pattern": "daredeviltry",
+          "replacement": "daredevilry"
+        },
+        {
+          "pattern": "deceptious",
+          "replacement": "deceptive"
+        },
+        {
+          "pattern": "defamative",
+          "replacement": "defamatory"
+        },
+        {
+          "pattern": "defraudulent",
+          "replacement": "fraudulent"
+        },
+        {
+          "pattern": "degeneratory",
+          "replacement": "degenerative"
+        },
+        {
+          "pattern": "delimitate",
+          "replacement": "delimit"
+        },
+        {
+          "pattern": "delusory",
+          "replacement": "delusive"
+        },
+        {
+          "pattern": "denouncement",
+          "replacement": "denunciation"
+        },
+        {
+          "pattern": "depositee",
+          "replacement": "depositary"
+        },
+        {
+          "pattern": "depreciative",
+          "replacement": "depreciatory"
+        },
+        {
+          "pattern": "deprival",
+          "replacement": "deprivation"
+        },
+        {
+          "pattern": "derogative",
+          "replacement": "derogatory"
+        },
+        {
+          "pattern": "destroyable",
+          "replacement": "destructible"
+        },
+        {
+          "pattern": "detoxicate",
+          "replacement": "detoxify"
+        },
+        {
+          "pattern": "detractory",
+          "replacement": "detractive"
+        },
+        {
+          "pattern": "deviancy",
+          "replacement": "deviance"
+        },
+        {
+          "pattern": "deviationist",
+          "replacement": "deviant"
+        },
+        {
+          "pattern": "digamy",
+          "replacement": "deuterogamy"
+        },
+        {
+          "pattern": "digitalize",
+          "replacement": "digitize"
+        },
+        {
+          "pattern": "diminishment",
+          "replacement": "diminution"
+        },
+        {
+          "pattern": "diplomatist",
+          "replacement": "diplomat"
+        },
+        {
+          "pattern": "disassociate",
+          "replacement": "dissociate"
+        },
+        {
+          "pattern": "disciplinatory",
+          "replacement": "disciplinary"
+        },
+        {
+          "pattern": "discriminant",
+          "replacement": "discriminating"
+        },
+        {
+          "pattern": "disenthrone",
+          "replacement": "dethrone"
+        },
+        {
+          "pattern": "disintegratory",
+          "replacement": "disintegrative"
+        },
+        {
+          "pattern": "dismission",
+          "replacement": "dismissal"
+        },
+        {
+          "pattern": "disorientate",
+          "replacement": "disorient"
+        },
+        {
+          "pattern": "disorientated",
+          "replacement": "disoriented"
+        },
+        {
+          "pattern": "disquieten",
+          "replacement": "disquiet"
+        },
+        {
+          "pattern": "distraite",
+          "replacement": "distrait"
+        },
+        {
+          "pattern": "divergency",
+          "replacement": "divergence"
+        },
+        {
+          "pattern": "dividable",
+          "replacement": "divisible"
+        },
+        {
+          "pattern": "doctrinary",
+          "replacement": "doctrinaire"
+        },
+        {
+          "pattern": "documental",
+          "replacement": "documentary"
+        },
+        {
+          "pattern": "domesticize",
+          "replacement": "domesticate"
+        },
+        {
+          "pattern": "duplicatory",
+          "replacement": "duplicative"
+        },
+        {
+          "pattern": "duteous",
+          "replacement": "dutiful"
+        },
+        {
+          "pattern": "educationalist",
+          "replacement": "educationist"
+        },
+        {
+          "pattern": "educatory",
+          "replacement": "educative"
+        },
+        {
+          "pattern": "enigmatas",
+          "replacement": "enigmas"
+        },
+        {
+          "pattern": "enlargen",
+          "replacement": "enlarge"
+        },
+        {
+          "pattern": "enswathe",
+          "replacement": "swathe"
+        },
+        {
+          "pattern": "epical",
+          "replacement": "epic"
+        },
+        {
+          "pattern": "erotism",
+          "replacement": "eroticism"
+        },
+        {
+          "pattern": "ethician",
+          "replacement": "ethicist"
+        },
+        {
+          "pattern": "ex officiis",
+          "replacement": "ex officio"
+        },
+        {
+          "pattern": "exculpative",
+          "replacement": "exculpatory"
+        },
+        {
+          "pattern": "exigeant",
+          "replacement": "exigent"
+        },
+        {
+          "pattern": "exigence",
+          "replacement": "exigency"
+        },
+        {
+          "pattern": "exotism",
+          "replacement": "exoticism"
+        },
+        {
+          "pattern": "expedience",
+          "replacement": "expediency"
+        },
+        {
+          "pattern": "expediential",
+          "replacement": "expedient"
+        },
+        {
+          "pattern": "extensible",
+          "replacement": "extendable"
+        },
+        {
+          "pattern": "eying",
+          "replacement": "eyeing"
+        },
+        {
+          "pattern": "fiefdom",
+          "replacement": "fief"
+        },
+        {
+          "pattern": "flagrance",
+          "replacement": "flagrancy"
+        },
+        {
+          "pattern": "flatulency",
+          "replacement": "flatulence"
+        },
+        {
+          "pattern": "fraudful",
+          "replacement": "fraudulent"
+        },
+        {
+          "pattern": "funebrial",
+          "replacement": "funereal"
+        },
+        {
+          "pattern": "geographical",
+          "replacement": "geographic"
+        },
+        {
+          "pattern": "geometrical",
+          "replacement": "geometric"
+        },
+        {
+          "pattern": "gerry-rigged",
+          "replacement": "jury-rigged"
+        },
+        {
+          "pattern": "goatherder",
+          "replacement": "goatherd"
+        },
+        {
+          "pattern": "gustatorial",
+          "replacement": "gustatory"
+        },
+        {
+          "pattern": "habitude",
+          "replacement": "habit"
+        },
+        {
+          "pattern": "henceforward",
+          "replacement": "henceforth"
+        },
+        {
+          "pattern": "hesitance",
+          "replacement": "hesitancy"
+        },
+        {
+          "pattern": "heterogenous",
+          "replacement": "heterogeneous"
+        },
+        {
+          "pattern": "hierarchic",
+          "replacement": "hierarchical"
+        },
+        {
+          "pattern": "hindermost",
+          "replacement": "hindmost"
+        },
+        {
+          "pattern": "honorand",
+          "replacement": "honoree"
+        },
+        {
+          "pattern": "hypostasize",
+          "replacement": "hypostatize"
+        },
+        {
+          "pattern": "hysteric",
+          "replacement": "hysterical"
+        },
+        {
+          "pattern": "idolatrize",
+          "replacement": "idolize"
+        },
+        {
+          "pattern": "impanel",
+          "replacement": "empanel"
+        },
+        {
+          "pattern": "imperviable",
+          "replacement": "impervious"
+        },
+        {
+          "pattern": "importunacy",
+          "replacement": "importunity"
+        },
+        {
+          "pattern": "impotency",
+          "replacement": "impotence"
+        },
+        {
+          "pattern": "imprimatura",
+          "replacement": "imprimatur"
+        },
+        {
+          "pattern": "improprietous",
+          "replacement": "improper"
+        },
+        {
+          "pattern": "inalterable",
+          "replacement": "unalterable"
+        },
+        {
+          "pattern": "incitation",
+          "replacement": "incitement"
+        },
+        {
+          "pattern": "incommunicative",
+          "replacement": "uncommunicative"
+        },
+        {
+          "pattern": "inconsistence",
+          "replacement": "inconsistency"
+        },
+        {
+          "pattern": "incontrollable",
+          "replacement": "uncontrollable"
+        },
+        {
+          "pattern": "incurment",
+          "replacement": "incurrence"
+        },
+        {
+          "pattern": "indow",
+          "replacement": "endow"
+        },
+        {
+          "pattern": "indue",
+          "replacement": "endue"
+        },
+        {
+          "pattern": "inhibitive",
+          "replacement": "inhibitory"
+        },
+        {
+          "pattern": "innavigable",
+          "replacement": "unnavigable"
+        },
+        {
+          "pattern": "innovational",
+          "replacement": "innovative"
+        },
+        {
+          "pattern": "inquisitional",
+          "replacement": "inquisitorial"
+        },
+        {
+          "pattern": "insistment",
+          "replacement": "insistence"
+        },
+        {
+          "pattern": "insolvable",
+          "replacement": "unsolvable"
+        },
+        {
+          "pattern": "instillment",
+          "replacement": "instillation"
+        },
+        {
+          "pattern": "instinctual",
+          "replacement": "instinctive"
+        },
+        {
+          "pattern": "insuror",
+          "replacement": "insurer"
+        },
+        {
+          "pattern": "insurrectional",
+          "replacement": "insurrectionary"
+        },
+        {
+          "pattern": "interpretate",
+          "replacement": "interpret"
+        },
+        {
+          "pattern": "intervenience",
+          "replacement": "intervention"
+        },
+        {
+          "pattern": "ironical",
+          "replacement": "ironic"
+        },
+        {
+          "pattern": "jerry-rigged",
+          "replacement": "jury-rigged"
+        },
+        {
+          "pattern": "judgmatic",
+          "replacement": "judgmental"
+        },
+        {
+          "pattern": "labyrinthian",
+          "replacement": "labyrinthine"
+        },
+        {
+          "pattern": "laudative",
+          "replacement": "laudatory"
+        },
+        {
+          "pattern": "legitimatization",
+          "replacement": "legitimation"
+        },
+        {
+          "pattern": "legitimatize",
+          "replacement": "legitimize"
+        },
+        {
+          "pattern": "legitimization",
+          "replacement": "legitimation"
+        },
+        {
+          "pattern": "lengthways",
+          "replacement": "lengthwise"
+        },
+        {
+          "pattern": "life-sized",
+          "replacement": "life-size"
+        },
+        {
+          "pattern": "liquorice",
+          "replacement": "licorice"
+        },
+        {
+          "pattern": "lithesome",
+          "replacement": "lithe"
+        },
+        {
+          "pattern": "lollipop",
+          "replacement": "lollypop"
+        },
+        {
+          "pattern": "loth",
+          "replacement": "loath"
+        },
+        {
+          "pattern": "lubricous",
+          "replacement": "lubricious"
+        },
+        {
+          "pattern": "maihem",
+          "replacement": "mayhem"
+        },
+        {
+          "pattern": "medicinal marijuana",
+          "replacement": "medical marijuana"
+        },
+        {
+          "pattern": "meliorate",
+          "replacement": "ameliorate"
+        },
+        {
+          "pattern": "minimalize",
+          "replacement": "minimize"
+        },
+        {
+          "pattern": "mirk",
+          "replacement": "murk"
+        },
+        {
+          "pattern": "mirky",
+          "replacement": "murky"
+        },
+        {
+          "pattern": "misdoubt",
+          "replacement": "doubt"
+        },
+        {
+          "pattern": "monetarize",
+          "replacement": "monetize"
+        },
+        {
+          "pattern": "moveable",
+          "replacement": "movable"
+        },
+        {
+          "pattern": "narcism",
+          "replacement": "narcissism"
+        },
+        {
+          "pattern": "neglective",
+          "replacement": "neglectful"
+        },
+        {
+          "pattern": "negligency",
+          "replacement": "negligence"
+        },
+        {
+          "pattern": "neologizer",
+          "replacement": "neologist"
+        },
+        {
+          "pattern": "neurologic",
+          "replacement": "neurological"
+        },
+        {
+          "pattern": "nicknack",
+          "replacement": "knickknack"
+        },
+        {
+          "pattern": "nictate",
+          "replacement": "nictitate"
+        },
+        {
+          "pattern": "nonenforceable",
+          "replacement": "unenforceable"
+        },
+        {
+          "pattern": "normalcy",
+          "replacement": "normality"
+        },
+        {
+          "pattern": "numbedness",
+          "replacement": "numbness"
+        },
+        {
+          "pattern": "omittable",
+          "replacement": "omissible"
+        },
+        {
+          "pattern": "onomatopoetic",
+          "replacement": "onomatopoeic"
+        },
+        {
+          "pattern": "opinioned",
+          "replacement": "opined"
+        },
+        {
+          "pattern": "optimum advantage",
+          "replacement": "optimal advantage"
+        },
+        {
+          "pattern": "orientate",
+          "replacement": "orient"
+        },
+        {
+          "pattern": "outsized",
+          "replacement": "outsize"
+        },
+        {
+          "pattern": "oversized",
+          "replacement": "oversize"
+        },
+        {
+          "pattern": "overthrowal",
+          "replacement": "overthrow"
+        },
+        {
+          "pattern": "pacificist",
+          "replacement": "pacifist"
+        },
+        {
+          "pattern": "paederast",
+          "replacement": "pederast"
+        },
+        {
+          "pattern": "parachronism",
+          "replacement": "anachronism"
+        },
+        {
+          "pattern": "parti-color",
+          "replacement": "parti-colored"
+        },
+        {
+          "pattern": "participative",
+          "replacement": "participatory"
+        },
+        {
+          "pattern": "party-colored",
+          "replacement": "parti-colored"
+        },
+        {
+          "pattern": "pediatrist",
+          "replacement": "pediatrician"
+        },
+        {
+          "pattern": "penumbrous",
+          "replacement": "penumbral"
+        },
+        {
+          "pattern": "perjorative",
+          "replacement": "pejorative"
+        },
+        {
+          "pattern": "permissory",
+          "replacement": "permissive"
+        },
+        {
+          "pattern": "permutate",
+          "replacement": "permute"
+        },
+        {
+          "pattern": "personation",
+          "replacement": "impersonation"
+        },
+        {
+          "pattern": "pharmaceutic",
+          "replacement": "pharmaceutical"
+        },
+        {
+          "pattern": "pleuritis",
+          "replacement": "pleurisy"
+        },
+        {
+          "pattern": "policy holder",
+          "replacement": "policyholder"
+        },
+        {
+          "pattern": "policyowner",
+          "replacement": "policyholder"
+        },
+        {
+          "pattern": "politicalize",
+          "replacement": "politicize"
+        },
+        {
+          "pattern": "precedency",
+          "replacement": "precedence"
+        },
+        {
+          "pattern": "preceptoral",
+          "replacement": "preceptorial"
+        },
+        {
+          "pattern": "precipitance",
+          "replacement": "precipitancy"
+        },
+        {
+          "pattern": "precipitant",
+          "replacement": "precipitate"
+        },
+        {
+          "pattern": "preclusory",
+          "replacement": "preclusive"
+        },
+        {
+          "pattern": "precolumbian",
+          "replacement": "pre-Columbian"
+        },
+        {
+          "pattern": "prefectoral",
+          "replacement": "prefectorial"
+        },
+        {
+          "pattern": "preponderately",
+          "replacement": "preponderantly"
+        },
+        {
+          "pattern": "preserval",
+          "replacement": "preservation"
+        },
+        {
+          "pattern": "preventative",
+          "replacement": "preventive"
+        },
+        {
+          "pattern": "proconsulship",
+          "replacement": "proconsulate"
+        },
+        {
+          "pattern": "procreational",
+          "replacement": "procreative"
+        },
+        {
+          "pattern": "procurance",
+          "replacement": "procurement"
+        },
+        {
+          "pattern": "propelment",
+          "replacement": "propulsion"
+        },
+        {
+          "pattern": "propulsory",
+          "replacement": "propulsive"
+        },
+        {
+          "pattern": "prosecutive",
+          "replacement": "prosecutory"
+        },
+        {
+          "pattern": "protectory",
+          "replacement": "protective"
+        },
+        {
+          "pattern": "provocatory",
+          "replacement": "provocative"
+        },
+        {
+          "pattern": "pruriency",
+          "replacement": "prurience"
+        },
+        {
+          "pattern": "psychal",
+          "replacement": "psychical"
+        },
+        {
+          "pattern": "punitory",
+          "replacement": "punitive"
+        },
+        {
+          "pattern": "quantitate",
+          "replacement": "quantify"
+        },
+        {
+          "pattern": "questionary",
+          "replacement": "questionnaire"
+        },
+        {
+          "pattern": "quiescency",
+          "replacement": "quiescence"
+        },
+        {
+          "pattern": "rabbin",
+          "replacement": "rabbi"
+        },
+        {
+          "pattern": "raise up(?! to(?![\\p{L}\\p{N}_]))",
+          "replacement": "raise"
+        },
+        {
+          "pattern": "raised up(?! to(?![\\p{L}\\p{N}_]))",
+          "replacement": "raised"
+        },
+        {
+          "pattern": "raises up(?! to(?![\\p{L}\\p{N}_]))",
+          "replacement": "raises"
+        },
+        {
+          "pattern": "raising up(?! to(?![\\p{L}\\p{N}_]))",
+          "replacement": "raising"
+        },
+        {
+          "pattern": "rose up(?! to(?![\\p{L}\\p{N}_]))",
+          "replacement": "rose"
+        },
+        {
+          "pattern": "reasonability",
+          "replacement": "reasonableness"
+        },
+        {
+          "pattern": "recidivistic",
+          "replacement": "recidivous"
+        },
+        {
+          "pattern": "recriminative",
+          "replacement": "recriminatory"
+        },
+        {
+          "pattern": "recruital",
+          "replacement": "recruitment"
+        },
+        {
+          "pattern": "recurrency",
+          "replacement": "recurrence"
+        },
+        {
+          "pattern": "recusance",
+          "replacement": "recusancy"
+        },
+        {
+          "pattern": "recusation",
+          "replacement": "recusal"
+        },
+        {
+          "pattern": "recusement",
+          "replacement": "recusal"
+        },
+        {
+          "pattern": "redemptory",
+          "replacement": "redemptive"
+        },
+        {
+          "pattern": "referrable",
+          "replacement": "referable"
+        },
+        {
+          "pattern": "referrible",
+          "replacement": "referable"
+        },
+        {
+          "pattern": "refutatory",
+          "replacement": "refutative"
+        },
+        {
+          "pattern": "remitment",
+          "replacement": "remittance"
+        },
+        {
+          "pattern": "remittal",
+          "replacement": "remission"
+        },
+        {
+          "pattern": "renouncement",
+          "replacement": "renunciation"
+        },
+        {
+          "pattern": "renunciable",
+          "replacement": "renounceable"
+        },
+        {
+          "pattern": "reparatory",
+          "replacement": "reparative"
+        },
+        {
+          "pattern": "repudiative",
+          "replacement": "repudiatory"
+        },
+        {
+          "pattern": "requitement",
+          "replacement": "requital"
+        },
+        {
+          "pattern": "rescindment",
+          "replacement": "rescission"
+        },
+        {
+          "pattern": "restoral",
+          "replacement": "restoration"
+        },
+        {
+          "pattern": "reticency",
+          "replacement": "reticence"
+        },
+        {
+          "pattern": "reviewal",
+          "replacement": "review"
+        },
+        {
+          "pattern": "revisal",
+          "replacement": "revision"
+        },
+        {
+          "pattern": "revisional",
+          "replacement": "revisionary"
+        },
+        {
+          "pattern": "revolute",
+          "replacement": "revolt"
+        },
+        {
+          "pattern": "saliency",
+          "replacement": "salience"
+        },
+        {
+          "pattern": "salutiferous",
+          "replacement": "salutary"
+        },
+        {
+          "pattern": "sensatory",
+          "replacement": "sensory"
+        },
+        {
+          "pattern": "sessionary",
+          "replacement": "sessional"
+        },
+        {
+          "pattern": "shareowner",
+          "replacement": "shareholder"
+        },
+        {
+          "pattern": "sicklily",
+          "replacement": "sickly"
+        },
+        {
+          "pattern": "signator",
+          "replacement": "signatory"
+        },
+        {
+          "pattern": "slanderize",
+          "replacement": "slander"
+        },
+        {
+          "pattern": "societary",
+          "replacement": "societal"
+        },
+        {
+          "pattern": "sodomist",
+          "replacement": "sodomite"
+        },
+        {
+          "pattern": "solicitate",
+          "replacement": "solicit"
+        },
+        {
+          "pattern": "speculatory",
+          "replacement": "speculative"
+        },
+        {
+          "pattern": "spiritous",
+          "replacement": "spirituous"
+        },
+        {
+          "pattern": "statutorial",
+          "replacement": "statutory"
+        },
+        {
+          "pattern": "submergeable",
+          "replacement": "submersible"
+        },
+        {
+          "pattern": "submittal",
+          "replacement": "submission"
+        },
+        {
+          "pattern": "subtile",
+          "replacement": "subtle"
+        },
+        {
+          "pattern": "succuba",
+          "replacement": "succubus"
+        },
+        {
+          "pattern": "such as for example",
+          "replacement": "such as"
+        },
+        {
+          "pattern": "sufficience",
+          "replacement": "sufficiency"
+        },
+        {
+          "pattern": "suppliant",
+          "replacement": "supplicant"
+        },
+        {
+          "pattern": "surmisal",
+          "replacement": "surmise"
+        },
+        {
+          "pattern": "suspendible",
+          "replacement": "suspendable"
+        },
+        {
+          "pattern": "synthetize",
+          "replacement": "synthesize"
+        },
+        {
+          "pattern": "systemize",
+          "replacement": "systematize"
+        },
+        {
+          "pattern": "tactual",
+          "replacement": "tactile"
+        },
+        {
+          "pattern": "tangental",
+          "replacement": "tangential"
+        },
+        {
+          "pattern": "tautologous",
+          "replacement": "tautological"
+        },
+        {
+          "pattern": "tee-shirt",
+          "replacement": "T-shirt"
+        },
+        {
+          "pattern": "thenceforward",
+          "replacement": "thenceforth"
+        },
+        {
+          "pattern": "transiency",
+          "replacement": "transience"
+        },
+        {
+          "pattern": "transposal",
+          "replacement": "transposition"
+        },
+        {
+          "pattern": "unfrequent",
+          "replacement": "infrequent"
+        },
+        {
+          "pattern": "unreasonability",
+          "replacement": "unreasonableness"
+        },
+        {
+          "pattern": "unrevokable",
+          "replacement": "irrevocable"
+        },
+        {
+          "pattern": "unsubstantial",
+          "replacement": "insubstantial"
+        },
+        {
+          "pattern": "usurpature",
+          "replacement": "usurpation"
+        },
+        {
+          "pattern": "variative",
+          "replacement": "variational"
+        },
+        {
+          "pattern": "vegetive",
+          "replacement": "vegetative"
+        },
+        {
+          "pattern": "vindicative",
+          "replacement": "vindictive"
+        },
+        {
+          "pattern": "vituperous",
+          "replacement": "vituperative"
+        },
+        {
+          "pattern": "vociferant",
+          "replacement": "vociferous"
+        },
+        {
+          "pattern": "volitive",
+          "replacement": "volitional"
+        },
+        {
+          "pattern": "wolverene",
+          "replacement": "wolverine"
+        },
+        {
+          "pattern": "wolvish",
+          "replacement": "wolfish"
+        },
+        {
+          "pattern": "Zoroastrism",
+          "replacement": "Zoroastrianism"
+        }
+      ]
+    },
+    "prose/needless-pl": {
+      "kind": "replacements",
+      "language": "pl",
+      "entries": [
+        {
+          "pattern": "cof\\p{L}* się do tyłu",
+          "replacement": "cofać się"
+        },
+        {
+          "pattern": "wr[aó][cć]\\p{L}* z powrotem",
+          "replacement": "wracać"
+        },
+        {
+          "pattern": "akwen\\p{L}* wodn\\p{L}*",
+          "replacement": "akwen"
+        },
+        {
+          "pattern": "fakt(?:u|em|y|ów|ami|ach|om|cie)? autentyczn\\p{L}*",
+          "replacement": "fakt"
+        },
+        {
+          "pattern": "okres(?:u|ie|em|y|ów|ach|ami|om)? czasu",
+          "replacement": "okres"
+        },
+        {
+          "pattern": "kontynu\\p{L}* dalej",
+          "replacement": "kontynuować"
+        },
+        {
+          "pattern": "nadal kontynu\\p{L}*",
+          "replacement": "kontynuować"
+        },
+        {
+          "pattern": "ponownie powt[aó]rz\\p{L}*",
+          "replacement": "powtórzyć"
+        },
+        {
+          "pattern": "potencjaln\\p{L}* możliwoś\\p{L}*",
+          "replacement": "możliwość"
+        },
+        {
+          "pattern": "wzajemn\\p{L}* współprac\\p{L}*",
+          "replacement": "współpraca"
+        },
+        {
+          "pattern": "współprac(?:owa|uj)\\p{L}* razem",
+          "replacement": "współpracować"
+        },
+        {
+          "pattern": "spa(?:ść|d\\p{L}*) w dół",
+          "replacement": "spadać"
+        },
+        {
+          "pattern": "podn(?:ie|io|ió|o)[sś]\\p{L}*(?: się)? do góry",
+          "replacement": "podnieść"
+        },
+        {
+          "pattern": "un(?:ie|io|ió|o)[sś]\\p{L}*(?: się)? do góry",
+          "replacement": "unosić"
+        },
+        {
+          "pattern": "błędn\\p{L}* pomyłk\\p{L}*",
+          "replacement": "pomyłka"
+        },
+        {
+          "pattern": "tylko i wyłącznie",
+          "replacement": "wyłącznie"
+        },
+        {
+          "pattern": "ale jednak",
+          "replacement": "jednak"
+        },
+        {
+          "pattern": "lecz jednak",
+          "replacement": "jednak"
+        },
+        {
+          "pattern": "w miesiącu styczniu",
+          "replacement": "w styczniu"
+        },
+        {
+          "pattern": "w miesiącu lutym",
+          "replacement": "w lutym"
+        },
+        {
+          "pattern": "w miesiącu marcu",
+          "replacement": "w marcu"
+        },
+        {
+          "pattern": "w miesiącu kwietniu",
+          "replacement": "w kwietniu"
+        },
+        {
+          "pattern": "w miesiącu maju",
+          "replacement": "w maju"
+        },
+        {
+          "pattern": "w miesiącu czerwcu",
+          "replacement": "w czerwcu"
+        },
+        {
+          "pattern": "w miesiącu lipcu",
+          "replacement": "w lipcu"
+        },
+        {
+          "pattern": "w miesiącu sierpniu",
+          "replacement": "w sierpniu"
+        },
+        {
+          "pattern": "w miesiącu wrześniu",
+          "replacement": "we wrześniu"
+        },
+        {
+          "pattern": "w miesiącu październiku",
+          "replacement": "w październiku"
+        },
+        {
+          "pattern": "w miesiącu listopadzie",
+          "replacement": "w listopadzie"
+        },
+        {
+          "pattern": "w miesiącu grudniu",
+          "replacement": "w grudniu"
+        },
+        {
+          "pattern": "jak np\\.",
+          "replacement": "jak"
+        }
+      ]
+    },
+    "prose/nonwords-en": {
+      "kind": "replacements",
+      "language": "en",
+      "entries": [
+        {
+          "pattern": "affrontery",
+          "replacement": "effrontery"
+        },
+        {
+          "pattern": "agreeance",
+          "replacement": "agreement"
+        },
+        {
+          "pattern": "analyzation",
+          "replacement": "analysis"
+        },
+        {
+          "pattern": "annoyment",
+          "replacement": "annoyance"
+        },
+        {
+          "pattern": "confirmant",
+          "replacement": "confirmand"
+        },
+        {
+          "pattern": "confirmants",
+          "replacement": "confirmands"
+        },
+        {
+          "pattern": "conversate",
+          "replacement": "converse"
+        },
+        {
+          "pattern": "crained",
+          "replacement": "craned"
+        },
+        {
+          "pattern": "discomforture",
+          "replacement": "discomfort|discomfiture"
+        },
+        {
+          "pattern": "dispersement",
+          "replacement": "disbursement|dispersal"
+        },
+        {
+          "pattern": "doubtlessly",
+          "replacement": "doubtless|undoubtedly"
+        },
+        {
+          "pattern": "forebearance",
+          "replacement": "forbearance"
+        },
+        {
+          "pattern": "improprietous",
+          "replacement": "improper"
+        },
+        {
+          "pattern": "inclimate",
+          "replacement": "inclement"
+        },
+        {
+          "pattern": "inimicable",
+          "replacement": "inimical"
+        },
+        {
+          "pattern": "irregardless",
+          "replacement": "regardless"
+        },
+        {
+          "pattern": "liase",
+          "replacement": "liaise"
+        },
+        {
+          "pattern": "minimalize",
+          "replacement": "minimize"
+        },
+        {
+          "pattern": "minimalized",
+          "replacement": "minimized"
+        },
+        {
+          "pattern": "minimalizes",
+          "replacement": "minimizes"
+        },
+        {
+          "pattern": "minimalizing",
+          "replacement": "minimizing"
+        },
+        {
+          "pattern": "optimalize",
+          "replacement": "optimize"
+        },
+        {
+          "pattern": "paralyzation",
+          "replacement": "paralysis"
+        },
+        {
+          "pattern": "pettifogger",
+          "replacement": "pettifog"
+        },
+        {
+          "pattern": "proprietous",
+          "replacement": "proper"
+        },
+        {
+          "pattern": "relative inexpense",
+          "replacement": "relatively low price|affordability"
+        },
+        {
+          "pattern": "seldomly",
+          "replacement": "seldom"
+        },
+        {
+          "pattern": "thusly",
+          "replacement": "thus"
+        },
+        {
+          "pattern": "uncategorically",
+          "replacement": "categorically"
+        },
+        {
+          "pattern": "undoubtably",
+          "replacement": "undoubtedly|indubitably"
+        },
+        {
+          "pattern": "unequivocable",
+          "replacement": "unequivocal"
+        },
+        {
+          "pattern": "unmercilessly",
+          "replacement": "mercilessly"
+        },
+        {
+          "pattern": "unrelentlessly",
+          "replacement": "unrelentingly|relentlessly"
+        }
+      ]
+    },
+    "prose/nonwords-pl": {
+      "kind": "replacements",
+      "language": "pl",
+      "entries": [
+        {
+          "pattern": "poszłem",
+          "replacement": "poszedłem"
+        },
+        {
+          "pattern": "przyszłem",
+          "replacement": "przyszedłem"
+        },
+        {
+          "pattern": "wyszłem",
+          "replacement": "wyszedłem"
+        },
+        {
+          "pattern": "weszłem",
+          "replacement": "wszedłem"
+        },
+        {
+          "pattern": "odeszłem",
+          "replacement": "odszedłem"
+        },
+        {
+          "pattern": "zeszłem",
+          "replacement": "zszedłem"
+        },
+        {
+          "pattern": "wziełem|wzięłem",
+          "replacement": "wziąłem"
+        },
+        {
+          "pattern": "wziełam",
+          "replacement": "wzięłam"
+        },
+        {
+          "pattern": "zaczełem|zaczęłem",
+          "replacement": "zacząłem"
+        },
+        {
+          "pattern": "zaczełam",
+          "replacement": "zaczęłam"
+        },
+        {
+          "pattern": "wyłancz\\p{L}*",
+          "replacement": "wyłączać"
+        },
+        {
+          "pattern": "załancz\\p{L}*",
+          "replacement": "załączać"
+        },
+        {
+          "pattern": "włancz(?:a|am|asz|amy|acie|ają|ał|ała|ało|ali|aj)",
+          "replacement": "włącza"
+        },
+        {
+          "pattern": "półtorej (?:roku|miesiąca|dnia|tygodnia)",
+          "replacement": "półtora"
+        },
+        {
+          "pattern": "półtora (?:godziny|minuty|sekundy|doby)",
+          "replacement": "półtorej"
+        },
+        {
+          "pattern": "orginaln\\p{L}*",
+          "replacement": "oryginalny"
+        },
+        {
+          "pattern": "orginał\\p{L}*",
+          "replacement": "oryginał"
+        },
+        {
+          "pattern": "poprostu",
+          "replacement": "po prostu"
+        },
+        {
+          "pattern": "odrazu",
+          "replacement": "od razu"
+        },
+        {
+          "pattern": "narazie",
+          "replacement": "na razie"
+        },
+        {
+          "pattern": "niewiem",
+          "replacement": "nie wiem"
+        },
+        {
+          "pattern": "ztamtąd|z tamtąd",
+          "replacement": "stamtąd"
+        },
+        {
+          "pattern": "rozumią",
+          "replacement": "rozumieją"
+        },
+        {
+          "pattern": "umią",
+          "replacement": "umieją"
+        },
+        {
+          "pattern": "przekonywując\\p{L}*",
+          "replacement": "przekonujący"
+        }
+      ]
+    },
+    "prose/offensive-terms-en": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "fag",
+        "faggot",
+        "dyke",
+        "sodomite",
+        "homosexual agenda",
+        "gay agenda",
+        "transvestite",
+        "homosexual lifestyle",
+        "gay lifestyle"
+      ]
+    },
+    "prose/offensive-terms-pl": {
+      "kind": "patterns",
+      "language": "pl",
+      "entries": [
+        "ciot(?:a|y|ę|ą|o|om|ami)",
+        "czarnuch\\p{L}*",
+        "ciapat\\p{L}*",
+        "żydek|żydk\\p{L}*",
+        "kacap\\p{L}*",
+        "szwab(?:y|ów|a|om|ami|ach|em|ie)?",
+        "lesb(?:a|y|ie|ę|ą|o)"
+      ]
+    },
+    "prose/oxymorons-en": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "amateur expert",
+        "increasingly less",
+        "advancing backwards",
+        "alludes explicitly to",
+        "explicitly alludes to",
+        "totally obsolescent",
+        "completely obsolescent",
+        "generally always",
+        "usually always",
+        "increasingly less",
+        "build down",
+        "conspicuous absence",
+        "exact estimate",
+        "found missing",
+        "intense apathy",
+        "mandatory choice",
+        "organized mess"
+      ]
+    },
+    "prose/oxymorons-pl": {
+      "kind": "patterns",
+      "language": "pl",
+      "entries": [
+        "całkowicie częściow(?:y|a|e|ego|ej|ych|ym|ymi|ą)",
+        "(?:zawsze sporadycznie|sporadycznie zawsze)",
+        "(?:nigdy zawsze|zawsze nigdy)"
+      ]
+    },
+    "prose/relative-time-en": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "currently",
+        "for now",
+        "nowadays",
+        "today",
+        "to this day",
+        "recently",
+        "in recent years",
+        "in recent decades",
+        "at present",
+        "in the future(?!\\s+tense)",
+        "until recently",
+        "formerly",
+        "at the time of writing",
+        "this year"
+      ]
+    },
+    "prose/relative-time-pl": {
+      "kind": "patterns",
+      "language": "pl",
+      "entries": [
+        "obecnie",
+        "aktualnie",
+        "w chwili obecnej",
+        "dzisiaj",
+        "dziś",
+        "w obecnych czasach",
+        "niedawno",
+        "ostatnio",
+        "w przyszłości",
+        "w ostatnich latach",
+        "współcześnie",
+        "br\\.",
+        "do niedawna",
+        "dawniej",
+        "(?:jak )?dotąd",
+        "w momencie pisania"
+      ]
+    },
+    "prose/slang-en": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "tl;dr",
+        "ymmv",
+        "rtfm",
+        "imo",
+        "fwiw"
+      ]
+    },
+    "prose/slang-pl": {
+      "kind": "patterns",
+      "language": "pl",
+      "entries": [
+        "tl;dr",
+        "imo",
+        "fwiw",
+        "nwm",
+        "wgl",
+        "sry",
+        "pzdr",
+        "pls",
+        "plz",
+        "thx"
+      ]
+    },
+    "prose/too-wordy-en": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "a number of",
+        "above-mentioned",
+        "abundance",
+        "accede to",
+        "added bonus",
+        "adjacent to",
+        "adversely impact",
+        "afford an opportunity",
+        "aforementioned",
+        "all things considered",
+        "along the lines of",
+        "already existing",
+        "amazing",
+        "ameliorate",
+        "arrive at a decision",
+        "as a consequence of",
+        "as a matter of fact",
+        "as a means of",
+        "as a means to",
+        "as a result of",
+        "as far as I'm concerned",
+        "as of now",
+        "as of the moment",
+        "as of this date",
+        "as of yet",
+        "as the case may be",
+        "as to",
+        "as yet",
+        "assistance",
+        "at a later date",
+        "at a rapid rate",
+        "at all times",
+        "at an earlier date",
+        "at an early date",
+        "at present",
+        "at some future time",
+        "at the conclusion of",
+        "at the current time",
+        "at the present moment",
+        "at the present time",
+        "at the same time that",
+        "at this point in time",
+        "at this precise moment in time",
+        "at this time",
+        "at your earliest convenience",
+        "attain",
+        "basic fundamentals",
+        "be of the opinion",
+        "because of the fact of",
+        "because of the fact that",
+        "bestow",
+        "brief summary",
+        "bring to a conclusion",
+        "by means of",
+        "by the same token",
+        "by the use of",
+        "by virtue of",
+        "by virtue of the fact that",
+        "came to a realization",
+        "circle back",
+        "close proximity",
+        "come to a conclusion",
+        "concerning the matter of",
+        "conduct an investigation into",
+        "due to the fact that",
+        "during the course of",
+        "during the time that",
+        "each and every",
+        "elucidate",
+        "employ",
+        "end result",
+        "endeavor",
+        "equally as well",
+        "exact same",
+        "(?:exhibits|exhibited|has|had) a tendency to",
+        "expedite",
+        "factual evidence",
+        "fellow colleagues",
+        "final conclusion",
+        "finalize",
+        "first and foremost",
+        "first of all",
+        "for a period of",
+        "for all intents and purposes",
+        "for the most part",
+        "for the purpose of",
+        "for the reason that",
+        "foreseeable future",
+        "formulate",
+        "free of charge",
+        "from the point of view",
+        "from the standpoint of",
+        "from the time that",
+        "gather together",
+        "general consensus",
+        "give an account of",
+        "give consideration to",
+        "give rise to",
+        "going forward",
+        "has a requirement for",
+        "(?:has|have|had) (?:an?|the) (?:ability|capability|capacity|opportunity) (?:to|of|for)",
+        "(?:has|have|had) the effect of",
+        "have a tendency to",
+        "have no alternative but",
+        "having an understanding of",
+        "honest truth",
+        "if and when",
+        "if conditions are such that",
+        "if it is assumed that",
+        "in a considerable number of cases",
+        "in a manner of speaking",
+        "in a very real sense",
+        "in accordance with",
+        "in all likelihood",
+        "in all probability",
+        "in almost all instances",
+        "in an? \\w+ manner",
+        "in an effort to",
+        "in between",
+        "in cases in which",
+        "in conjunction with",
+        "in connection with",
+        "in due course",
+        "in excess of",
+        "in light of the fact that",
+        "in many cases",
+        "in my opinion",
+        "in order that",
+        "in reference to",
+        "in regard to",
+        "in regards to",
+        "in relation to",
+        "in respect of",
+        "in respect to",
+        "in some instances",
+        "in spite of",
+        "in spite of the fact that",
+        "in terms of",
+        "in the absence of",
+        "in the amount of",
+        "in the area of",
+        "in the course of",
+        "in the event of",
+        "in the event that",
+        "in the final analysis",
+        "in the first place",
+        "in the interest of",
+        "in the light of",
+        "in the majority of",
+        "in the majority of cases",
+        "in the matter of",
+        "in the midst of",
+        "in the nature of",
+        "in the near future",
+        "in the neighbou?rhood of",
+        "in the not[- ]too[- ]distant future",
+        "in the possession of",
+        "in the process of",
+        "in the vicinity of",
+        "in view of",
+        "in view of the fact that",
+        "inception",
+        "is applicable to",
+        "(?:is|are|was|were|has been|have been|had been) (?:found|shown) to be",
+        "is going to",
+        "is in a position to",
+        "is in conflict with",
+        "(?:is|are|was|were) (?:un)?able to",
+        "it is often the case that",
+        "it seems that",
+        "it should be noted that",
+        "(?:join|mix|pool)(?:ed|s)? together",
+        "later on",
+        "make contact with",
+        "make preparations for",
+        "make reference to",
+        "make use of",
+        "(?:manner|way) in which",
+        "merge together",
+        "moment in time",
+        "new innovation",
+        "not certain",
+        "not infrequently",
+        "not many",
+        "not often",
+        "not unlike",
+        "of an? \\w+ nature",
+        "of great importance",
+        "off of",
+        "on account of",
+        "on an? \\w+ basis",
+        "on no occasion",
+        "on numerous occasions",
+        "on the basis of",
+        "on the grounds that",
+        "on the occasion of",
+        "on the other hand",
+        "on the part of",
+        "on the subject of",
+        "one particular",
+        "owing to the fact that",
+        "pass away",
+        "past history",
+        "period of time",
+        "personal opinion",
+        "pertaining to",
+        "please do not hesitate to",
+        "point in time",
+        "prior to",
+        "put simply",
+        "reach a conclusion",
+        "readily apparent",
+        "real truth",
+        "reconsider again",
+        "refer back",
+        "relocate",
+        "remuneration",
+        "revert back",
+        "should you wish",
+        "span across",
+        "strategize",
+        "subject matter",
+        "subsequent to",
+        "successfully complete",
+        "sum total",
+        "take action",
+        "take into consideration",
+        "that exists (?:among|between|with)",
+        "the fact that",
+        "the (?:great |vast )?majority of",
+        "the month of",
+        "the point I am trying to make",
+        "the possibility exists for",
+        "the reason is because",
+        "the reason why",
+        "there is a chance that",
+        "through the use of",
+        "throughout the course of",
+        "time period",
+        "took advantage of",
+        "touch base",
+        "transpire",
+        "true facts",
+        "unexpected surprise",
+        "until such time as",
+        "utilization",
+        "utiliz(?:e|ed|es|ing)",
+        "various different",
+        "ways and means",
+        "what I mean to say is",
+        "whether or not",
+        "with a view to",
+        "with reference to",
+        "with regard to",
+        "with regards to",
+        "with respect to",
+        "with the exception of",
+        "with the result that",
+        "witnessed",
+        "so to speak",
+        "generally speaking",
+        "as everyone knows",
+        "needless to say(?=\\s*,)"
+      ]
+    },
+    "prose/too-wordy-pl": {
+      "kind": "patterns",
+      "language": "pl",
+      "entries": [
+        "w dniu dzisiejszym",
+        "na dzień dzisiejszy",
+        "w dniu jutrzejszym",
+        "w dniu wczorajszym",
+        "w chwili obecnej",
+        "w obecnej chwili",
+        "na chwilę obecną",
+        "w dzisiejszych czasach",
+        "w związku z faktem,? że",
+        "z uwagi na fakt,? że",
+        "ze względu na fakt,? że",
+        "z powodu faktu,? że",
+        "biorąc pod uwagę fakt,? że",
+        "pomimo faktu,? że",
+        "mimo faktu,? że",
+        "w przypadku,? gdy",
+        "w chwili,? gdy",
+        "w momencie,? (?:gdy|kiedy)",
+        "w sytuacji,? gdy",
+        "wyżej wzmiankowan\\p{L}*",
+        "rezultat\\p{L}* końcow\\p{L}*|końcow\\p{L}* rezultat\\p{L}*",
+        "w późniejszym terminie|w terminie późniejszym"
+      ]
+    },
+    "prose/uncomparables-en": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "absolute",
+        "adequate",
+        "complete",
+        "correct",
+        "certain",
+        "devoid",
+        "entire",
+        "essential",
+        "false",
+        "fatal",
+        "favorite",
+        "final",
+        "ideal",
+        "impossible",
+        "inevitable",
+        "infinite",
+        "irrevocable",
+        "main",
+        "manifest",
+        "only",
+        "paramount",
+        "perfect",
+        "perpetual",
+        "possible",
+        "preferable",
+        "principal",
+        "singular",
+        "stationary",
+        "sufficient",
+        "true",
+        "unanimous",
+        "unavoidable",
+        "unbroken",
+        "uniform",
+        "unique",
+        "universal",
+        "void",
+        "whole"
+      ]
+    },
+    "prose/uncomparables-pl": {
+      "kind": "patterns",
+      "language": "pl",
+      "entries": [
+        "optymaln",
+        "idealn",
+        "unikaln",
+        "unikatow",
+        "kompletn",
+        "doskonał",
+        "perfekcyjn",
+        "jedyn",
+        "całkowit",
+        "zupełn",
+        "wieczn",
+        "nieskończon",
+        "niemożliw",
+        "bezbłędn",
+        "ostateczn",
+        "jednogłośn",
+        "jednomyśln",
+        "nieodwracaln",
+        "nieuniknion"
+      ]
+    },
+    "readability/complex-prepositions-pl": {
+      "kind": "terms",
+      "language": "pl",
+      "entries": [
+        "w ciągu",
+        "w czasie",
+        "w trakcie",
+        "w toku",
+        "w wyniku",
+        "w zakresie",
+        "w celu",
+        "w ramach",
+        "w przypadku",
+        "w razie",
+        "w sprawie",
+        "w związku",
+        "w oparciu",
+        "w stosunku",
+        "w porównaniu",
+        "w przeciwieństwie",
+        "w postaci",
+        "w formie",
+        "w drodze",
+        "w odniesieniu",
+        "w zależności",
+        "w imieniu",
+        "w obliczu",
+        "w myśl",
+        "w miejsce",
+        "na podstawie",
+        "na rzecz",
+        "na skutek",
+        "na mocy",
+        "na temat",
+        "na wypadek",
+        "pod rygorem",
+        "pod warunkiem",
+        "za pomocą",
+        "przy pomocy",
+        "ze względu",
+        "z uwagi",
+        "z powodu",
+        "z tytułu"
+      ]
+    },
+    "readability/function-words-en": {
+      "kind": "terms",
+      "language": "en",
+      "entries": [
+        "the",
+        "a",
+        "an",
+        "this",
+        "that",
+        "these",
+        "those",
+        "such",
+        "same",
+        "own",
+        "other",
+        "another",
+        "each",
+        "every",
+        "either",
+        "neither",
+        "both",
+        "all",
+        "any",
+        "some",
+        "few",
+        "many",
+        "much",
+        "more",
+        "most",
+        "several",
+        "no",
+        "only",
+        "i",
+        "you",
+        "he",
+        "she",
+        "it",
+        "we",
+        "they",
+        "me",
+        "him",
+        "her",
+        "us",
+        "them",
+        "my",
+        "your",
+        "his",
+        "its",
+        "our",
+        "their",
+        "mine",
+        "yours",
+        "hers",
+        "ours",
+        "theirs",
+        "myself",
+        "yourself",
+        "himself",
+        "herself",
+        "itself",
+        "ourselves",
+        "yourselves",
+        "themselves",
+        "who",
+        "whom",
+        "whose",
+        "which",
+        "what",
+        "am",
+        "is",
+        "are",
+        "was",
+        "were",
+        "be",
+        "been",
+        "being",
+        "do",
+        "does",
+        "did",
+        "done",
+        "have",
+        "has",
+        "had",
+        "having",
+        "will",
+        "would",
+        "shall",
+        "should",
+        "can",
+        "could",
+        "may",
+        "might",
+        "must",
+        "ought",
+        "of",
+        "in",
+        "on",
+        "at",
+        "by",
+        "for",
+        "with",
+        "about",
+        "against",
+        "between",
+        "into",
+        "through",
+        "during",
+        "before",
+        "after",
+        "above",
+        "below",
+        "to",
+        "from",
+        "up",
+        "down",
+        "out",
+        "off",
+        "over",
+        "under",
+        "again",
+        "further",
+        "and",
+        "but",
+        "or",
+        "nor",
+        "so",
+        "yet",
+        "if",
+        "then",
+        "else",
+        "when",
+        "while",
+        "where",
+        "why",
+        "how",
+        "because",
+        "although",
+        "though",
+        "unless",
+        "until",
+        "as",
+        "than",
+        "too",
+        "very",
+        "just",
+        "also",
+        "not",
+        "once",
+        "here",
+        "there"
+      ]
+    },
+    "readability/function-words-pl": {
+      "kind": "terms",
+      "language": "pl",
+      "entries": [
+        "być",
+        "mieć",
+        "móc",
+        "musieć",
+        "powinien",
+        "zostać",
+        "bywać",
+        "ten",
+        "tamten",
+        "taki",
+        "tamci",
+        "sam",
+        "inny",
+        "każdy",
+        "wszystek",
+        "wszyscy",
+        "żaden",
+        "który",
+        "jaki",
+        "czyj",
+        "kto",
+        "co",
+        "ktoś",
+        "coś",
+        "nikt",
+        "nic",
+        "swój",
+        "mój",
+        "twój",
+        "nasz",
+        "wasz",
+        "jego",
+        "jej",
+        "ich",
+        "bardzo",
+        "też",
+        "także",
+        "również",
+        "tylko",
+        "jeszcze",
+        "już",
+        "tu",
+        "tam",
+        "tak",
+        "jak",
+        "gdy",
+        "kiedy",
+        "gdzie",
+        "dlaczego",
+        "więcej",
+        "mniej",
+        "najbardziej",
+        "wiele",
+        "dużo",
+        "mało",
+        "kilka",
+        "trochę",
+        "wtedy"
+      ]
+    },
+    "terminology/abbreviations-en": {
+      "kind": "replacements",
+      "language": "en",
+      "entries": [
+        {
+          "pattern": "approx",
+          "replacement": "approximately"
+        },
+        {
+          "pattern": "arg",
+          "replacement": "argument"
+        },
+        {
+          "pattern": "args",
+          "replacement": "arguments"
+        },
+        {
+          "pattern": "attr",
+          "replacement": "attribute"
+        },
+        {
+          "pattern": "attrs",
+          "replacement": "attributes"
+        },
+        {
+          "pattern": "btn",
+          "replacement": "button"
+        },
+        {
+          "pattern": "buf",
+          "replacement": "buffer"
+        },
+        {
+          "pattern": "cb",
+          "replacement": "callback"
+        },
+        {
+          "pattern": "cfg",
+          "replacement": "configuration"
+        },
+        {
+          "pattern": "cmd",
+          "replacement": "command"
+        },
+        {
+          "pattern": "cmds",
+          "replacement": "commands"
+        },
+        {
+          "pattern": "conf",
+          "replacement": "configuration"
+        },
+        {
+          "pattern": "config",
+          "replacement": "configuration"
+        },
+        {
+          "pattern": "configs",
+          "replacement": "configurations"
+        },
+        {
+          "pattern": "creds",
+          "replacement": "credentials"
+        },
+        {
+          "pattern": "ctx",
+          "replacement": "context"
+        },
+        {
+          "pattern": "curr",
+          "replacement": "current"
+        },
+        {
+          "pattern": "db",
+          "replacement": "database"
+        },
+        {
+          "pattern": "dbs",
+          "replacement": "databases"
+        },
+        {
+          "pattern": "dep",
+          "replacement": "dependency"
+        },
+        {
+          "pattern": "deps",
+          "replacement": "dependencies"
+        },
+        {
+          "pattern": "dest",
+          "replacement": "destination"
+        },
+        {
+          "pattern": "dev",
+          "replacement": "development"
+        },
+        {
+          "pattern": "dir",
+          "replacement": "directory"
+        },
+        {
+          "pattern": "dirs",
+          "replacement": "directories"
+        },
+        {
+          "pattern": "doc",
+          "replacement": "document"
+        },
+        {
+          "pattern": "docs",
+          "replacement": "documentation"
+        },
+        {
+          "pattern": "env",
+          "replacement": "environment"
+        },
+        {
+          "pattern": "envs",
+          "replacement": "environments"
+        },
+        {
+          "pattern": "err",
+          "replacement": "error"
+        },
+        {
+          "pattern": "errs",
+          "replacement": "errors"
+        },
+        {
+          "pattern": "expr",
+          "replacement": "expression"
+        },
+        {
+          "pattern": "exprs",
+          "replacement": "expressions"
+        },
+        {
+          "pattern": "ext",
+          "replacement": "extension"
+        },
+        {
+          "pattern": "exts",
+          "replacement": "extensions"
+        },
+        {
+          "pattern": "fn",
+          "replacement": "function"
+        },
+        {
+          "pattern": "func",
+          "replacement": "function"
+        },
+        {
+          "pattern": "funcs",
+          "replacement": "functions"
+        },
+        {
+          "pattern": "idx",
+          "replacement": "index"
+        },
+        {
+          "pattern": "impl",
+          "replacement": "implementation"
+        },
+        {
+          "pattern": "impls",
+          "replacement": "implementations"
+        },
+        {
+          "pattern": "info",
+          "replacement": "information"
+        },
+        {
+          "pattern": "init",
+          "replacement": "initialize or initialization"
+        },
+        {
+          "pattern": "intl",
+          "replacement": "international"
+        },
+        {
+          "pattern": "lib",
+          "replacement": "library"
+        },
+        {
+          "pattern": "libs",
+          "replacement": "libraries"
+        },
+        {
+          "pattern": "len",
+          "replacement": "length"
+        },
+        {
+          "pattern": "misc",
+          "replacement": "miscellaneous"
+        },
+        {
+          "pattern": "mod",
+          "replacement": "module"
+        },
+        {
+          "pattern": "mods",
+          "replacement": "modules"
+        },
+        {
+          "pattern": "msg",
+          "replacement": "message"
+        },
+        {
+          "pattern": "msgs",
+          "replacement": "messages"
+        },
+        {
+          "pattern": "num",
+          "replacement": "number"
+        },
+        {
+          "pattern": "nums",
+          "replacement": "numbers"
+        },
+        {
+          "pattern": "obj",
+          "replacement": "object"
+        },
+        {
+          "pattern": "objs",
+          "replacement": "objects"
+        },
+        {
+          "pattern": "param",
+          "replacement": "parameter"
+        },
+        {
+          "pattern": "params",
+          "replacement": "parameters"
+        },
+        {
+          "pattern": "pkg",
+          "replacement": "package"
+        },
+        {
+          "pattern": "pkgs",
+          "replacement": "packages"
+        },
+        {
+          "pattern": "prev",
+          "replacement": "previous"
+        },
+        {
+          "pattern": "prod",
+          "replacement": "production"
+        },
+        {
+          "pattern": "prop",
+          "replacement": "property"
+        },
+        {
+          "pattern": "props",
+          "replacement": "properties"
+        },
+        {
+          "pattern": "repo",
+          "replacement": "repository"
+        },
+        {
+          "pattern": "repos",
+          "replacement": "repositories"
+        },
+        {
+          "pattern": "req",
+          "replacement": "request"
+        },
+        {
+          "pattern": "reqs",
+          "replacement": "requests"
+        },
+        {
+          "pattern": "sep",
+          "replacement": "separator"
+        },
+        {
+          "pattern": "spec",
+          "replacement": "specification"
+        },
+        {
+          "pattern": "specs",
+          "replacement": "specifications"
+        },
+        {
+          "pattern": "src",
+          "replacement": "source"
+        },
+        {
+          "pattern": "str",
+          "replacement": "string"
+        },
+        {
+          "pattern": "stmt",
+          "replacement": "statement"
+        },
+        {
+          "pattern": "stmts",
+          "replacement": "statements"
+        },
+        {
+          "pattern": "tbl",
+          "replacement": "table"
+        },
+        {
+          "pattern": "temp",
+          "replacement": "temporary"
+        },
+        {
+          "pattern": "tmp",
+          "replacement": "temporary"
+        },
+        {
+          "pattern": "util",
+          "replacement": "utility"
+        },
+        {
+          "pattern": "utils",
+          "replacement": "utilities"
+        },
+        {
+          "pattern": "val",
+          "replacement": "value"
+        },
+        {
+          "pattern": "vals",
+          "replacement": "values"
+        },
+        {
+          "pattern": "var",
+          "replacement": "variable"
+        },
+        {
+          "pattern": "vars",
+          "replacement": "variables"
+        },
+        {
+          "pattern": "ver",
+          "replacement": "version"
+        }
+      ]
+    },
+    "terminology/abbreviations-pl": {
+      "kind": "replacements",
+      "language": "pl",
+      "entries": [
+        {
+          "pattern": "repo",
+          "replacement": "repozytorium"
+        },
+        {
+          "pattern": "konfig|konfiga|konfigu",
+          "replacement": "konfiguracja"
+        },
+        {
+          "pattern": "config",
+          "replacement": "konfiguracja"
+        },
+        {
+          "pattern": "info",
+          "replacement": "informacja"
+        },
+        {
+          "pattern": "apk(?:a|i|ce|ę|ą|om|ami|ach)|apek",
+          "replacement": "aplikacja"
+        },
+        {
+          "pattern": "appk(?:a|i|ce|ę|ą)",
+          "replacement": "aplikacja"
+        },
+        {
+          "pattern": "prezk(?:a|i|ę|ą|ce)",
+          "replacement": "prezentacja"
+        },
+        {
+          "pattern": "speck(?:a|i|ę|ą|ce)",
+          "replacement": "specyfikacja"
+        },
+        {
+          "pattern": "komp(?:a|ie|em|y|ów)?",
+          "replacement": "komputer"
+        },
+        {
+          "pattern": "env",
+          "replacement": "środowisko"
+        },
+        {
+          "pattern": "prod",
+          "replacement": "środowisko produkcyjne"
+        },
+        {
+          "pattern": "param(?:y|ów|ami|ach)?",
+          "replacement": "parametr"
+        },
+        {
+          "pattern": "tmp",
+          "replacement": "tymczasowy"
+        },
+        {
+          "pattern": "impl",
+          "replacement": "implementacja"
+        },
+        {
+          "pattern": "libk(?:a|i|ę|ą)",
+          "replacement": "biblioteka"
+        }
+      ]
+    },
+    "terminology/acronyms": {
+      "kind": "terms",
+      "language": "any",
+      "entries": [
+        "API",
+        "ASCII",
+        "BIOS",
+        "CDN",
+        "CLI",
+        "CPU",
+        "CRM",
+        "CRUD",
+        "CSS",
+        "CSV",
+        "DEBUG",
+        "DNA",
+        "DNS",
+        "DOCX",
+        "EU",
+        "EUR",
+        "FAQ",
+        "FTP",
+        "GBP",
+        "GDP",
+        "GPU",
+        "GUI",
+        "HDD",
+        "HTML",
+        "HTTP",
+        "HTTPS",
+        "IDE",
+        "IMAP",
+        "ISO",
+        "JAR",
+        "JSON",
+        "JSX",
+        "JVM",
+        "JWT",
+        "LAN",
+        "LDAP",
+        "MFA",
+        "MIT",
+        "MVC",
+        "MVP",
+        "PDF",
+        "PHP",
+        "PLN",
+        "PPT",
+        "PPTX",
+        "RAM",
+        "REST",
+        "SAML",
+        "SDK",
+        "SFTP",
+        "SHA",
+        "SMTP",
+        "SOAP",
+        "SQL",
+        "SSD",
+        "SSH",
+        "SSL",
+        "SSO",
+        "SVG",
+        "TBD",
+        "TCP",
+        "TLS",
+        "TODO",
+        "UN",
+        "UNIX",
+        "URI",
+        "URL",
+        "USA",
+        "USB",
+        "USD",
+        "UTC",
+        "VPN",
+        "WCAG",
+        "WWW",
+        "XLS",
+        "XLSX",
+        "XML",
+        "XSS",
+        "YAML",
+        "ZIP"
+      ]
+    },
+    "terminology/animal-labels": {
+      "kind": "replacements",
+      "language": "en",
+      "entries": [
+        {
+          "pattern": "(?:bull|ox)-like",
+          "replacement": "taurine"
+        },
+        {
+          "pattern": "(?:calf|veal)-like",
+          "replacement": "vituline"
+        },
+        {
+          "pattern": "(?:crow|raven)-like",
+          "replacement": "corvine"
+        },
+        {
+          "pattern": "(?:leopard|panther)-like",
+          "replacement": "pardine"
+        },
+        {
+          "pattern": "bird-like",
+          "replacement": "avine"
+        },
+        {
+          "pattern": "centipede-like",
+          "replacement": "scolopendrine"
+        },
+        {
+          "pattern": "crab-like",
+          "replacement": "cancrine"
+        },
+        {
+          "pattern": "crocodile-like",
+          "replacement": "crocodiline"
+        },
+        {
+          "pattern": "deer-like",
+          "replacement": "damine"
+        },
+        {
+          "pattern": "eagle-like",
+          "replacement": "aquiline"
+        },
+        {
+          "pattern": "earthworm-like",
+          "replacement": "lumbricine"
+        },
+        {
+          "pattern": "falcon-like",
+          "replacement": "falconine"
+        },
+        {
+          "pattern": "ferine",
+          "replacement": "wild animal-like"
+        },
+        {
+          "pattern": "fish-like",
+          "replacement": "piscine"
+        },
+        {
+          "pattern": "fox-like",
+          "replacement": "vulpine"
+        },
+        {
+          "pattern": "frog-like",
+          "replacement": "ranine"
+        },
+        {
+          "pattern": "goat-like",
+          "replacement": "hircine"
+        },
+        {
+          "pattern": "goose-like",
+          "replacement": "anserine"
+        },
+        {
+          "pattern": "gull-like",
+          "replacement": "laridine"
+        },
+        {
+          "pattern": "hare-like",
+          "replacement": "leporine"
+        },
+        {
+          "pattern": "hawk-like",
+          "replacement": "accipitrine"
+        },
+        {
+          "pattern": "hippopotamus-like",
+          "replacement": "hippopotamine"
+        },
+        {
+          "pattern": "lizard-like",
+          "replacement": "lacertine"
+        },
+        {
+          "pattern": "mongoose-like",
+          "replacement": "viverrine"
+        },
+        {
+          "pattern": "mouse-like",
+          "replacement": "murine"
+        },
+        {
+          "pattern": "ostrich-like",
+          "replacement": "struthionine"
+        },
+        {
+          "pattern": "peacock-like",
+          "replacement": "pavonine"
+        },
+        {
+          "pattern": "porcupine-like",
+          "replacement": "hystricine"
+        },
+        {
+          "pattern": "rattlesnake-like",
+          "replacement": "crotaline"
+        },
+        {
+          "pattern": "sable-like",
+          "replacement": "zibeline"
+        },
+        {
+          "pattern": "sheep-like",
+          "replacement": "ovine"
+        },
+        {
+          "pattern": "shrew-like",
+          "replacement": "soricine"
+        },
+        {
+          "pattern": "sparrow-like",
+          "replacement": "passerine"
+        },
+        {
+          "pattern": "swallow-like",
+          "replacement": "hirundine"
+        },
+        {
+          "pattern": "swine-like",
+          "replacement": "suilline"
+        },
+        {
+          "pattern": "tiger-like",
+          "replacement": "tigrine"
+        },
+        {
+          "pattern": "viper-like",
+          "replacement": "viperine"
+        },
+        {
+          "pattern": "vulture-like",
+          "replacement": "vulturine"
+        },
+        {
+          "pattern": "wasp-like",
+          "replacement": "vespine"
+        },
+        {
+          "pattern": "wolf-like",
+          "replacement": "lupine"
+        },
+        {
+          "pattern": "woodpecker-like",
+          "replacement": "picine"
+        },
+        {
+          "pattern": "zebra-like",
+          "replacement": "zebrine"
+        }
+      ]
+    },
+    "terminology/denizen-labels": {
+      "kind": "replacements",
+      "language": "en",
+      "entries": [
+        {
+          "pattern": "(?:Afrikaaner|Afrikander)",
+          "replacement": "Afrikaner"
+        },
+        {
+          "pattern": "(?:Hong Kongite|Hong Kongian)",
+          "replacement": "Hong Konger"
+        },
+        {
+          "pattern": "(?:Indianan|Indianian)",
+          "replacement": "Hoosier"
+        },
+        {
+          "pattern": "(?:Michiganite|Michiganian)",
+          "replacement": "Michigander"
+        },
+        {
+          "pattern": "(?:New Hampshireite|New Hampshireman)",
+          "replacement": "New Hampshirite"
+        },
+        {
+          "pattern": "(?:Newcastlite|Newcastleite)",
+          "replacement": "Novocastrian"
+        },
+        {
+          "pattern": "(?:Providencian|Providencer)",
+          "replacement": "Providentian"
+        },
+        {
+          "pattern": "(?:Trentian|Trentonian)",
+          "replacement": "Tridentine"
+        },
+        {
+          "pattern": "(?:Warsawer|Warsawian)",
+          "replacement": "Varsovian"
+        },
+        {
+          "pattern": "(?:Wolverhamptonite|Wolverhamptonian)",
+          "replacement": "Wulfrunian"
+        },
+        {
+          "pattern": "Alabaman",
+          "replacement": "Alabamian"
+        },
+        {
+          "pattern": "Albuquerquian",
+          "replacement": "Albuquerquean"
+        },
+        {
+          "pattern": "Anchoragite",
+          "replacement": "Anchorageite"
+        },
+        {
+          "pattern": "Arizonian",
+          "replacement": "Arizonan"
+        },
+        {
+          "pattern": "Arkansawyer",
+          "replacement": "Arkansan"
+        },
+        {
+          "pattern": "Belarusan",
+          "replacement": "Belarusian"
+        },
+        {
+          "pattern": "Cayman Islander",
+          "replacement": "Caymanian"
+        },
+        {
+          "pattern": "Coloradoan",
+          "replacement": "Coloradan"
+        },
+        {
+          "pattern": "Connecticuter",
+          "replacement": "Nutmegger"
+        },
+        {
+          "pattern": "Fairbanksian",
+          "replacement": "Fairbanksan"
+        },
+        {
+          "pattern": "Fort Worther",
+          "replacement": "Fort Worthian"
+        },
+        {
+          "pattern": "Grenadian",
+          "replacement": "Grenadan"
+        },
+        {
+          "pattern": "Halifaxer",
+          "replacement": "Haligonian"
+        },
+        {
+          "pattern": "Hartlepoolian",
+          "replacement": "Hartlepudlian"
+        },
+        {
+          "pattern": "Illinoisian",
+          "replacement": "Illinoisan"
+        },
+        {
+          "pattern": "Iowegian",
+          "replacement": "Iowan"
+        },
+        {
+          "pattern": "Leedsian",
+          "replacement": "Leodenisian"
+        },
+        {
+          "pattern": "Liverpoolian",
+          "replacement": "Liverpudlian"
+        },
+        {
+          "pattern": "Los Angelean",
+          "replacement": "Angeleno"
+        },
+        {
+          "pattern": "Manchesterian",
+          "replacement": "Mancunian"
+        },
+        {
+          "pattern": "Minneapolisian",
+          "replacement": "Minneapolitan"
+        },
+        {
+          "pattern": "Missouran",
+          "replacement": "Missourian"
+        },
+        {
+          "pattern": "Monacan",
+          "replacement": "Monegasque"
+        },
+        {
+          "pattern": "Neopolitan",
+          "replacement": "Neapolitan"
+        },
+        {
+          "pattern": "New Jerseyite",
+          "replacement": "New Jerseyan"
+        },
+        {
+          "pattern": "New Orleansian",
+          "replacement": "New Orleanian"
+        },
+        {
+          "pattern": "Oklahoma Citian",
+          "replacement": "Oklahoma Cityan"
+        },
+        {
+          "pattern": "Oklahomian",
+          "replacement": "Oklahoman"
+        },
+        {
+          "pattern": "Saudi Arabian",
+          "replacement": "Saudi"
+        },
+        {
+          "pattern": "Seattlite",
+          "replacement": "Seattleite"
+        },
+        {
+          "pattern": "Surinamer",
+          "replacement": "Surinamese"
+        },
+        {
+          "pattern": "Tallahassean",
+          "replacement": "Tallahasseean"
+        },
+        {
+          "pattern": "Tennesseean",
+          "replacement": "Tennessean"
+        },
+        {
+          "pattern": "Trois-Rivièrester",
+          "replacement": "Trifluvian"
+        },
+        {
+          "pattern": "Utahan",
+          "replacement": "Utahn"
+        },
+        {
+          "pattern": "Valladolidian",
+          "replacement": "Vallisoletano"
+        }
+      ]
+    },
+    "terminology/diacritical": {
+      "kind": "replacements",
+      "language": "en",
+      "entries": [
+        {
+          "pattern": "beau ideal",
+          "replacement": "beau idéal"
+        },
+        {
+          "pattern": "boutonniere",
+          "replacement": "boutonnière"
+        },
+        {
+          "pattern": "bric-a-brac",
+          "replacement": "bric-à-brac"
+        },
+        {
+          "pattern": "cafe",
+          "replacement": "café"
+        },
+        {
+          "pattern": "cause celebre",
+          "replacement": "cause célèbre"
+        },
+        {
+          "pattern": "chevre",
+          "replacement": "chèvre"
+        },
+        {
+          "pattern": "cliche",
+          "replacement": "cliché"
+        },
+        {
+          "pattern": "consomme",
+          "replacement": "consommé"
+        },
+        {
+          "pattern": "coup de grace",
+          "replacement": "coup de grâce"
+        },
+        {
+          "pattern": "crudites",
+          "replacement": "crudités"
+        },
+        {
+          "pattern": "creme brulee",
+          "replacement": "crème brûlée"
+        },
+        {
+          "pattern": "creme de menthe",
+          "replacement": "crème de menthe"
+        },
+        {
+          "pattern": "creme fraice",
+          "replacement": "crème fraîche"
+        },
+        {
+          "pattern": "creme fresh",
+          "replacement": "crème fraîche"
+        },
+        {
+          "pattern": "crepe",
+          "replacement": "crêpe"
+        },
+        {
+          "pattern": "debutante",
+          "replacement": "débutante"
+        },
+        {
+          "pattern": "decor",
+          "replacement": "décor"
+        },
+        {
+          "pattern": "deja vu",
+          "replacement": "déjà vu"
+        },
+        {
+          "pattern": "denouement",
+          "replacement": "dénouement"
+        },
+        {
+          "pattern": "facade",
+          "replacement": "façade"
+        },
+        {
+          "pattern": "fiance",
+          "replacement": "fiancé"
+        },
+        {
+          "pattern": "fiancee",
+          "replacement": "fiancée"
+        },
+        {
+          "pattern": "flambe",
+          "replacement": "flambé"
+        },
+        {
+          "pattern": "garcon",
+          "replacement": "garçon"
+        },
+        {
+          "pattern": "lycee",
+          "replacement": "lycée"
+        },
+        {
+          "pattern": "maitre d",
+          "replacement": "maître d"
+        },
+        {
+          "pattern": "menage a trois",
+          "replacement": "ménage à trois"
+        },
+        {
+          "pattern": "negligee",
+          "replacement": "négligée"
+        },
+        {
+          "pattern": "protege",
+          "replacement": "protégé"
+        },
+        {
+          "pattern": "protegee",
+          "replacement": "protégée"
+        },
+        {
+          "pattern": "puree",
+          "replacement": "purée"
+        },
+        {
+          "pattern": "my resume",
+          "replacement": "my résumé"
+        },
+        {
+          "pattern": "your resume",
+          "replacement": "your résumé"
+        },
+        {
+          "pattern": "his resume",
+          "replacement": "his résumé"
+        },
+        {
+          "pattern": "her resume",
+          "replacement": "her résumé"
+        },
+        {
+          "pattern": "a resume",
+          "replacement": "a résumé"
+        },
+        {
+          "pattern": "the resume",
+          "replacement": "the résumé"
+        },
+        {
+          "pattern": "risque",
+          "replacement": "risqué"
+        },
+        {
+          "pattern": "roue",
+          "replacement": "roué"
+        },
+        {
+          "pattern": "soiree",
+          "replacement": "soirée"
+        },
+        {
+          "pattern": "souffle",
+          "replacement": "soufflé"
+        },
+        {
+          "pattern": "soupcon",
+          "replacement": "soupçon"
+        },
+        {
+          "pattern": "touche",
+          "replacement": "touché"
+        },
+        {
+          "pattern": "tete-a-tete",
+          "replacement": "tête-à-tête"
+        },
+        {
+          "pattern": "voila",
+          "replacement": "voilà"
+        },
+        {
+          "pattern": "a la carte",
+          "replacement": "à la carte"
+        },
+        {
+          "pattern": "a la mode",
+          "replacement": "à la mode"
+        },
+        {
+          "pattern": "emigre",
+          "replacement": "émigré"
+        },
+        {
+          "pattern": "El Nino",
+          "replacement": "El Niño"
+        },
+        {
+          "pattern": "jalapeno",
+          "replacement": "jalapeño"
+        },
+        {
+          "pattern": "La Nina",
+          "replacement": "La Niña"
+        },
+        {
+          "pattern": "pina colada",
+          "replacement": "piña colada"
+        },
+        {
+          "pattern": "senor",
+          "replacement": "señor"
+        },
+        {
+          "pattern": "senora",
+          "replacement": "señora"
+        },
+        {
+          "pattern": "senorita",
+          "replacement": "señorita"
+        },
+        {
+          "pattern": "acai",
+          "replacement": "açaí"
+        },
+        {
+          "pattern": "doppelganger",
+          "replacement": "doppelgänger"
+        },
+        {
+          "pattern": "Fuhrer",
+          "replacement": "Führer"
+        },
+        {
+          "pattern": "Gewurztraminer",
+          "replacement": "Gewürztraminer"
+        },
+        {
+          "pattern": "vis-a-vis",
+          "replacement": "vis-à-vis"
+        },
+        {
+          "pattern": "Ubermensch",
+          "replacement": "Übermensch"
+        },
+        {
+          "pattern": "filmjolk",
+          "replacement": "filmjölk"
+        },
+        {
+          "pattern": "smorgasbord",
+          "replacement": "smörgåsbord"
+        },
+        {
+          "pattern": "Beyonce",
+          "replacement": "Beyoncé"
+        },
+        {
+          "pattern": "Bronte",
+          "replacement": "Brontë"
+        },
+        {
+          "pattern": "Champs-Elysees",
+          "replacement": "Champs-Élysées"
+        },
+        {
+          "pattern": "Citroen",
+          "replacement": "Citroën"
+        },
+        {
+          "pattern": "Curacao",
+          "replacement": "Curaçao"
+        },
+        {
+          "pattern": "Lowenbrau",
+          "replacement": "Löwenbräu"
+        },
+        {
+          "pattern": "Monegasque",
+          "replacement": "Monégasque"
+        },
+        {
+          "pattern": "Motley Crue",
+          "replacement": "Mötley Crüe"
+        },
+        {
+          "pattern": "Nescafe",
+          "replacement": "Nescafé"
+        },
+        {
+          "pattern": "Queensryche",
+          "replacement": "Queensrÿche"
+        },
+        {
+          "pattern": "Quebec",
+          "replacement": "Québec"
+        },
+        {
+          "pattern": "Quebecois",
+          "replacement": "Québécois"
+        },
+        {
+          "pattern": "Angstrom",
+          "replacement": "Ångström"
+        },
+        {
+          "pattern": "angstrom",
+          "replacement": "ångström"
+        },
+        {
+          "pattern": "Skoda",
+          "replacement": "Škoda"
+        }
+      ]
+    },
+    "terminology/group-terms-en": {
+      "kind": "replacements",
+      "language": "en",
+      "entries": [
+        {
+          "pattern": "school of wolves",
+          "replacement": "pack of wolves"
+        },
+        {
+          "pattern": "swarm of wolves",
+          "replacement": "pack of wolves"
+        },
+        {
+          "pattern": "pack of fish",
+          "replacement": "school of fish"
+        },
+        {
+          "pattern": "herd of bees",
+          "replacement": "swarm of bees"
+        },
+        {
+          "pattern": "school of bees",
+          "replacement": "swarm of bees"
+        },
+        {
+          "pattern": "swarm of cattle",
+          "replacement": "herd of cattle"
+        },
+        {
+          "pattern": "school of cattle",
+          "replacement": "herd of cattle"
+        }
+      ]
+    },
+    "terminology/group-terms-pl": {
+      "kind": "replacements",
+      "language": "pl",
+      "entries": [
+        {
+          "pattern": "ławica wilków",
+          "replacement": "wataha"
+        },
+        {
+          "pattern": "ławicę wilków",
+          "replacement": "wataha"
+        },
+        {
+          "pattern": "ławicy wilków",
+          "replacement": "wataha"
+        },
+        {
+          "pattern": "wataha ryb",
+          "replacement": "ławica"
+        },
+        {
+          "pattern": "watahę ryb",
+          "replacement": "ławica"
+        },
+        {
+          "pattern": "watahy ryb",
+          "replacement": "ławica"
+        },
+        {
+          "pattern": "wataha pszczół",
+          "replacement": "rój"
+        },
+        {
+          "pattern": "watahę pszczół",
+          "replacement": "rój"
+        },
+        {
+          "pattern": "watahy pszczół",
+          "replacement": "rój"
+        }
+      ]
+    },
+    "terminology/ras-syndrome-en": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "ABM (?i:missile)",
+        "ACT (?i:test)",
+        "ABM (?i:missiles)",
+        "ABS (?i:braking) (?i:system)",
+        "ATM (?i:machine)",
+        "CD (?i:disc)",
+        "CPI (?i:Index)",
+        "GPS (?i:system)",
+        "GUI (?i:interface)",
+        "HIV (?i:virus)",
+        "ISBN (?i:number)",
+        "LCD (?i:display)",
+        "PDF (?i:format)",
+        "PIN (?i:number)",
+        "RAS (?i:syndrome)",
+        "RIP (?i:in) (?i:peace)",
+        "(?i:please) RSVP",
+        "SALT (?i:talks)",
+        "SAT (?i:test)",
+        "UPC (?i:codes)"
+      ]
+    },
+    "terminology/ras-syndrome-pl": {
+      "kind": "patterns",
+      "language": "pl",
+      "entries": [
+        "(?iu:numer(?:u|owi|em|ze|y|ów|om|ami|ach)?) (?:PIN|NIP|ISBN)",
+        "(?iu:kod(?:u|owi|em|zie|y|ów|om|ami|ach)?) UPC",
+        "(?iu:wirus(?:a|owi|em|ie|y|ów|om|ami|ach)?) HIV",
+        "(?iu:system(?:u|owi|em|ie|y|ów|om|ami|ach)?) (?:GPS|ABS)",
+        "(?iu:interfejs(?:u|owi|em|ie|y|ów|om|ami|ach)?) GUI",
+        "(?iu:wyświetlacz(?:a|owi|em|u|e|y|om|ami|ach)?) LCD"
+      ]
+    },
+    "terminology/word-list-en": {
+      "kind": "replacements",
+      "language": "en",
+      "entries": [
+        {
+          "pattern": "(?:API Console|dev|developer) key",
+          "replacement": "API key"
+        },
+        {
+          "pattern": "smart ?phone",
+          "replacement": "phone or mobile phone"
+        },
+        {
+          "pattern": "(?:dev|developer|APIs) console",
+          "replacement": "API console"
+        },
+        {
+          "pattern": "(?:e-mail)",
+          "replacement": "email"
+        },
+        {
+          "pattern": "(?:E-mail)",
+          "replacement": "Email"
+        },
+        {
+          "pattern": "(?:file ?path|path ?name)",
+          "replacement": "path"
+        },
+        {
+          "pattern": "(?:kill|terminate|abort)(?=\\s+(?:(?:the|a|this)\\s+)?(?:process|task|job|signal)(?![\\p{L}\\p{N}_]))",
+          "replacement": "stop or exit or cancel or end"
+        },
+        {
+          "pattern": "(?:Kill|Terminate|Abort)(?=\\s+(?:(?:the|a|this)\\s+)?(?:process|task|job|signal)(?![\\p{L}\\p{N}_]))",
+          "replacement": "Stop or Exit or Cancel or End"
+        },
+        {
+          "pattern": "(?:OAuth ?2|Oauth)",
+          "replacement": "OAuth 2.0"
+        },
+        {
+          "pattern": "(?:ok|Okay)",
+          "replacement": "OK or okay"
+        },
+        {
+          "pattern": "(?:WiFi|wifi)",
+          "replacement": "Wi-Fi"
+        },
+        {
+          "pattern": "[\\.]+apk",
+          "replacement": "APK"
+        },
+        {
+          "pattern": "3\\-D",
+          "replacement": "3D"
+        },
+        {
+          "pattern": "Google (?:I\\-O|IO)",
+          "replacement": "Google I/O"
+        },
+        {
+          "pattern": "tap (?:&|and) hold",
+          "replacement": "touch & hold"
+        },
+        {
+          "pattern": "un(?:check|select)",
+          "replacement": "clear"
+        },
+        {
+          "pattern": "action bar",
+          "replacement": "app bar"
+        },
+        {
+          "pattern": "admin",
+          "replacement": "administrator"
+        },
+        {
+          "pattern": "Ajax",
+          "replacement": "AJAX"
+        },
+        {
+          "pattern": "a\\.k\\.a|aka",
+          "replacement": "also known as"
+        },
+        {
+          "pattern": "Android device",
+          "replacement": "Android-powered device"
+        },
+        {
+          "pattern": "API explorer",
+          "replacement": "APIs Explorer"
+        },
+        {
+          "pattern": "approx\\.",
+          "replacement": "approximately"
+        },
+        {
+          "pattern": "authN",
+          "replacement": "authentication"
+        },
+        {
+          "pattern": "authZ",
+          "replacement": "authorization"
+        },
+        {
+          "pattern": "autoupdate",
+          "replacement": "automatically update"
+        },
+        {
+          "pattern": "cellular data",
+          "replacement": "mobile data"
+        },
+        {
+          "pattern": "cellular network",
+          "replacement": "mobile network"
+        },
+        {
+          "pattern": "chapter",
+          "replacement": "document or page or section"
+        },
+        {
+          "pattern": "check box",
+          "replacement": "checkbox"
+        },
+        {
+          "pattern": "CLI",
+          "replacement": "command-line tool"
+        },
+        {
+          "pattern": "click on",
+          "replacement": "click or click in"
+        },
+        {
+          "pattern": "Container Engine",
+          "replacement": "Kubernetes Engine"
+        },
+        {
+          "pattern": "content type",
+          "replacement": "media type"
+        },
+        {
+          "pattern": "curated roles",
+          "replacement": "predefined roles"
+        },
+        {
+          "pattern": "Developers Console",
+          "replacement": "Google API Console or API Console"
+        },
+        {
+          "pattern": "ephemeral IP address",
+          "replacement": "ephemeral external IP address"
+        },
+        {
+          "pattern": "fewer data",
+          "replacement": "less data"
+        },
+        {
+          "pattern": "file name",
+          "replacement": "filename"
+        },
+        {
+          "pattern": "functionality",
+          "replacement": "capability or feature"
+        },
+        {
+          "pattern": "Google account",
+          "replacement": "Google Account"
+        },
+        {
+          "pattern": "Google accounts",
+          "replacement": "Google Accounts"
+        },
+        {
+          "pattern": "Googling",
+          "replacement": "search with Google"
+        },
+        {
+          "pattern": "grayed-out",
+          "replacement": "unavailable"
+        },
+        {
+          "pattern": "HTTPs",
+          "replacement": "HTTPS"
+        },
+        {
+          "pattern": "ingest",
+          "replacement": "import or load"
+        },
+        {
+          "pattern": "k8s",
+          "replacement": "Kubernetes"
+        },
+        {
+          "pattern": "long press",
+          "replacement": "touch & hold"
+        },
+        {
+          "pattern": "network IP address",
+          "replacement": "internal IP address"
+        },
+        {
+          "pattern": "omnibox",
+          "replacement": "address bar"
+        },
+        {
+          "pattern": "open-source",
+          "replacement": "open source"
+        },
+        {
+          "pattern": "overview screen",
+          "replacement": "recents screen"
+        },
+        {
+          "pattern": "regex",
+          "replacement": "regular expression"
+        },
+        {
+          "pattern": "SHA1",
+          "replacement": "SHA-1"
+        },
+        {
+          "pattern": "sign into",
+          "replacement": "sign in to"
+        },
+        {
+          "pattern": "(?:signon|sign on)",
+          "replacement": "single sign-on"
+        },
+        {
+          "pattern": "stylesheet",
+          "replacement": "style sheet"
+        },
+        {
+          "pattern": "synch",
+          "replacement": "sync"
+        },
+        {
+          "pattern": "tablename",
+          "replacement": "table name"
+        },
+        {
+          "pattern": "touch(?=\\s+(?:(?:the|a)\\s+)?(?:screen|interface)(?![\\p{L}\\p{N}_]))",
+          "replacement": "tap"
+        },
+        {
+          "pattern": "Touch(?=\\s+(?:(?:the|a)\\s+)?(?:screen|interface)(?![\\p{L}\\p{N}_]))",
+          "replacement": "Tap"
+        },
+        {
+          "pattern": "url",
+          "replacement": "URL"
+        },
+        {
+          "pattern": "vs\\.",
+          "replacement": "versus"
+        },
+        {
+          "pattern": "World Wide Web",
+          "replacement": "web"
+        }
+      ]
+    },
+    "terminology/word-list-pl": {
+      "kind": "replacements",
+      "language": "pl",
+      "entries": [
+        {
+          "pattern": "(?:OAuth ?2|Oauth)",
+          "replacement": "OAuth 2.0"
+        },
+        {
+          "pattern": "(?:WiFi|wifi)",
+          "replacement": "Wi-Fi"
+        },
+        {
+          "pattern": "[\\.]+apk",
+          "replacement": "APK"
+        },
+        {
+          "pattern": "3\\-D",
+          "replacement": "3D"
+        },
+        {
+          "pattern": "Google (?:I\\-O|IO)",
+          "replacement": "Google I/O"
+        },
+        {
+          "pattern": "Ajax",
+          "replacement": "AJAX"
+        },
+        {
+          "pattern": "authN",
+          "replacement": "uwierzytelnianie"
+        },
+        {
+          "pattern": "authZ",
+          "replacement": "autoryzacja"
+        },
+        {
+          "pattern": "Container Engine",
+          "replacement": "Kubernetes Engine"
+        },
+        {
+          "pattern": "HTTPs",
+          "replacement": "HTTPS"
+        },
+        {
+          "pattern": "k8s",
+          "replacement": "Kubernetes"
+        },
+        {
+          "pattern": "SHA1",
+          "replacement": "SHA-1"
+        },
+        {
+          "pattern": "url",
+          "replacement": "URL"
+        },
+        {
+          "pattern": "regex",
+          "replacement": "wyrażenie regularne"
+        }
+      ]
+    },
+    "english/american-forms": {
+      "kind": "transformations",
+      "language": "en",
+      "entries": [
+        {
+          "pattern": "^(colo|labo)ur(.*)$",
+          "replacement": "$1r$2"
+        },
+        {
+          "pattern": "^centring$",
+          "replacement": "centering"
+        },
+        {
+          "pattern": "^centred$",
+          "replacement": "centered"
+        },
+        {
+          "pattern": "^(.*)(cent|met|lit|fib|theat)re(s?)$",
+          "replacement": "$1$2er$3"
+        },
+        {
+          "pattern": "^(.+)nis(e|ed|ing|er|ers|ation|ations)$",
+          "replacement": "$1niz$2"
+        },
+        {
+          "pattern": "^(.+l)l(ed|ing|er|ers|or|ors)$",
+          "replacement": "$1$2"
+        },
+        {
+          "pattern": "^marvellous$",
+          "replacement": "marvelous"
+        },
+        {
+          "pattern": "^pretence(s?)$",
+          "replacement": "pretense$1"
+        },
+        {
+          "pattern": "^smoulder(.*)$",
+          "replacement": "smolder$1"
+        },
+        {
+          "pattern": "^storeys$",
+          "replacement": "stories"
+        },
+        {
+          "pattern": "^storey$",
+          "replacement": "story"
+        },
+        {
+          "pattern": "^acknowledgement(s?)$",
+          "replacement": "acknowledgment$1"
+        },
+        {
+          "pattern": "^fulfil(s?)$",
+          "replacement": "fulfill$1"
+        },
+        {
+          "pattern": "^(learn|dream|spoil)t$",
+          "replacement": "$1ed"
+        },
+        {
+          "pattern": "^spelt$",
+          "replacement": "spelled"
+        }
+      ]
+    },
+    "english/commencement": {
+      "kind": "verbForms",
+      "language": "en",
+      "entries": {
+        "base": {
+          "pattern": "commence",
+          "replacement": "start"
+        },
+        "present": {
+          "pattern": "commences",
+          "replacement": "starts"
+        },
+        "past": {
+          "pattern": "commenced",
+          "replacement": "started"
+        },
+        "progressive": {
+          "pattern": "commencing",
+          "replacement": "starting"
+        }
+      }
+    },
+    "english/action-constructions": {
+      "kind": "actions",
+      "language": "en",
+      "entries": [
+        {
+          "verb": {
+            "base": "perform",
+            "present": "performs",
+            "past": "performed",
+            "progressive": "performing"
+          },
+          "noun": {
+            "word": "analysis",
+            "article": "an",
+            "preposition": "of",
+            "replacement": "analyze"
+          }
+        },
+        {
+          "verb": {
+            "base": "perform",
+            "present": "performs",
+            "past": "performed",
+            "progressive": "performing"
+          },
+          "noun": {
+            "word": "assessment",
+            "article": "an",
+            "preposition": "of",
+            "replacement": "assess"
+          }
+        },
+        {
+          "verb": {
+            "base": "make",
+            "present": "makes",
+            "past": "made",
+            "progressive": "making"
+          },
+          "noun": {
+            "word": "decision",
+            "article": "a",
+            "preposition": "about",
+            "replacement": "decide"
+          }
+        }
+      ]
+    },
+    "polish/light-verbs": {
+      "kind": "lightVerbs",
+      "language": "pl",
+      "entries": [
+        {
+          "id": "make",
+          "verbs": [
+            "dokonać",
+            "dokonywać"
+          ],
+          "replacements": {
+            "analiza": "przeanalizować",
+            "ocena": "ocenić",
+            "zmiana": "zmienić",
+            "weryfikacja": "zweryfikować",
+            "modyfikacja": "zmodyfikować",
+            "aktualizacja": "zaktualizować",
+            "wybór": "wybrać",
+            "zakup": "kupić",
+            "płatność": "zapłacić",
+            "wpłata": "wpłacić",
+            "korekta": "poprawić",
+            "sprawdzenie": "sprawdzić",
+            "instalacja": "zainstalować"
+          }
+        },
+        {
+          "id": "conduct",
+          "verbs": [
+            "przeprowadzić",
+            "przeprowadzać"
+          ],
+          "replacements": {
+            "analiza": "przeanalizować",
+            "ocena": "ocenić",
+            "weryfikacja": "zweryfikować",
+            "badanie": "zbadać",
+            "kontrola": "skontrolować",
+            "test": "przetestować",
+            "instalacja": "zainstalować"
+          }
+        },
+        {
+          "id": "take",
+          "verbs": [
+            "podjąć",
+            "podejmować"
+          ],
+          "replacements": {
+            "decyzja": "zdecydować",
+            "próba": "spróbować"
+          }
+        },
+        {
+          "id": "perform",
+          "verbs": [
+            "wykonać",
+            "wykonywać"
+          ],
+          "replacements": {
+            "analiza": "przeanalizować",
+            "weryfikacja": "zweryfikować",
+            "aktualizacja": "zaktualizować",
+            "instalacja": "zainstalować",
+            "konfiguracja": "skonfigurować",
+            "sprawdzenie": "sprawdzić"
+          }
+        },
+        {
+          "id": "have",
+          "verbs": [
+            "mieć"
+          ],
+          "replacements": {
+            "miejsce": "występować"
+          }
+        }
+      ]
+    },
+    "english/heading-minor-words": {
+      "kind": "terms",
+      "language": "en",
+      "entries": [
+        "a",
+        "an",
+        "and",
+        "as",
+        "at",
+        "but",
+        "by",
+        "for",
+        "from",
+        "in",
+        "into",
+        "nor",
+        "of",
+        "on",
+        "or",
+        "per",
+        "the",
+        "to",
+        "via",
+        "with",
+        "without"
+      ]
+    },
+    "terminology/title-minor-words": {
+      "kind": "terms",
+      "language": "any",
+      "entries": [
+        "a",
+        "an",
+        "the",
+        "and",
+        "or",
+        "nor",
+        "but",
+        "of",
+        "for",
+        "to",
+        "in",
+        "on",
+        "at",
+        "by",
+        "from",
+        "with",
+        "as",
+        "into",
+        "via",
+        "vs",
+        "per",
+        "than",
+        "i",
+        "oraz",
+        "lub",
+        "albo",
+        "w",
+        "we",
+        "z",
+        "ze",
+        "na",
+        "do",
+        "od",
+        "dla",
+        "po",
+        "przy",
+        "o",
+        "u",
+        "za",
+        "pod",
+        "nad",
+        "bez",
+        "przez"
+      ]
+    }
+  }
+}

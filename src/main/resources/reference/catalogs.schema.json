@@ -3392,6 +3392,920 @@
         "coveredByBuiltIn",
         "unavailableWhileEnabled"
       ]
+    },
+    "rule-wording": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "corpora": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "patterns"
+                  },
+                  "language": {
+                    "enum": [
+                      "en",
+                      "pl",
+                      "any"
+                    ]
+                  },
+                  "entries": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "language",
+                  "entries"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "terms"
+                  },
+                  "language": {
+                    "enum": [
+                      "en",
+                      "pl",
+                      "any"
+                    ]
+                  },
+                  "entries": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "language",
+                  "entries"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "replacements"
+                  },
+                  "language": {
+                    "enum": [
+                      "en",
+                      "pl",
+                      "any"
+                    ]
+                  },
+                  "entries": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "pattern": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "replacement": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "pattern",
+                        "replacement"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "language",
+                  "entries"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "transformations"
+                  },
+                  "language": {
+                    "enum": [
+                      "en",
+                      "pl",
+                      "any"
+                    ]
+                  },
+                  "entries": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "pattern": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "replacement": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "pattern",
+                        "replacement"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "language",
+                  "entries"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "variants"
+                  },
+                  "language": {
+                    "enum": [
+                      "en",
+                      "pl",
+                      "any"
+                    ]
+                  },
+                  "entries": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "first": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "second": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "preferred": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "first",
+                        "second",
+                        "preferred"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "language",
+                  "entries"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "contractions"
+                  },
+                  "language": {
+                    "enum": [
+                      "en",
+                      "pl",
+                      "any"
+                    ]
+                  },
+                  "entries": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "expanded": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "contracted": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "expanded",
+                        "contracted"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "language",
+                  "entries"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "actions"
+                  },
+                  "language": {
+                    "enum": [
+                      "en",
+                      "pl",
+                      "any"
+                    ]
+                  },
+                  "entries": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "verb": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "base": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "present": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "past": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "progressive": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "base",
+                            "present",
+                            "past",
+                            "progressive"
+                          ]
+                        },
+                        "noun": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "word": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "article": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "preposition": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "replacement": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "word",
+                            "article",
+                            "preposition",
+                            "replacement"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "verb",
+                        "noun"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "language",
+                  "entries"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "lightVerbs"
+                  },
+                  "language": {
+                    "enum": [
+                      "en",
+                      "pl",
+                      "any"
+                    ]
+                  },
+                  "entries": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "verbs": {
+                          "type": "array",
+                          "minItems": 1,
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "replacements": {
+                          "type": "object",
+                          "minProperties": 1,
+                          "propertyNames": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "additionalProperties": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "verbs",
+                        "replacements"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "language",
+                  "entries"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "verbForms"
+                  },
+                  "language": {
+                    "enum": [
+                      "en",
+                      "pl",
+                      "any"
+                    ]
+                  },
+                  "entries": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "base": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "pattern": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "replacement": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "pattern",
+                          "replacement"
+                        ]
+                      },
+                      "present": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "pattern": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "replacement": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "pattern",
+                          "replacement"
+                        ]
+                      },
+                      "past": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "pattern": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "replacement": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "pattern",
+                          "replacement"
+                        ]
+                      },
+                      "progressive": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "pattern": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "replacement": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "pattern",
+                          "replacement"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "base",
+                      "present",
+                      "past",
+                      "progressive"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "language",
+                  "entries"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "corpora"
+      ]
+    },
+    "citation-lexicons": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "corpora": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "patterns"
+                  },
+                  "language": {
+                    "enum": [
+                      "en",
+                      "pl",
+                      "any"
+                    ]
+                  },
+                  "entries": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "language",
+                  "entries"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "terms"
+                  },
+                  "language": {
+                    "enum": [
+                      "en",
+                      "pl",
+                      "any"
+                    ]
+                  },
+                  "entries": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "language",
+                  "entries"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "counts"
+                  },
+                  "language": {
+                    "enum": [
+                      "en",
+                      "pl",
+                      "any"
+                    ]
+                  },
+                  "entries": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "word": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "value": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "kind": {
+                          "enum": [
+                            "UNIT",
+                            "TEEN",
+                            "TENS",
+                            "HUNDREDS",
+                            "HUNDRED_FACTOR",
+                            "SCALE",
+                            "DIGITS",
+                            "JOIN",
+                            "BOTH",
+                            "AMBIGUOUS"
+                          ]
+                        },
+                        "standalone": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "word",
+                        "value",
+                        "kind",
+                        "standalone"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "language",
+                  "entries"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "identities"
+                  },
+                  "language": {
+                    "enum": [
+                      "en",
+                      "pl",
+                      "any"
+                    ]
+                  },
+                  "entries": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "word": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "identity": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "word",
+                        "identity"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "language",
+                  "entries"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "corpora"
+      ]
+    },
+    "embedded-vocabulary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "groups": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "language": {
+                "enum": [
+                  "en",
+                  "pl",
+                  "any"
+                ]
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "entries": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "language",
+              "description",
+              "entries"
+            ]
+          }
+        }
+      },
+      "required": [
+        "groups"
+      ]
+    },
+    "built-in-rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "group": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "failingExample": {
+            "type": "string",
+            "minLength": 1
+          },
+          "languages": {
+            "enum": [
+              "en",
+              "pl",
+              "any"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning"
+            ]
+          },
+          "setting": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "type": {
+                    "const": "integer"
+                  },
+                  "en": {
+                    "type": "integer"
+                  },
+                  "pl": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "name",
+                  "type",
+                  "en",
+                  "pl"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "type": {
+                    "const": "boolean"
+                  },
+                  "en": {
+                    "type": "boolean"
+                  },
+                  "pl": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "type",
+                  "en",
+                  "pl"
+                ]
+              }
+            ]
+          },
+          "datasets": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "catalog": {
+                  "enum": [
+                    "rule-wording",
+                    "citation-lexicons",
+                    "embedded-vocabulary"
+                  ]
+                },
+                "entry": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "catalog",
+                "entry"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "group",
+          "name",
+          "summary",
+          "rationale",
+          "reference",
+          "failingExample",
+          "languages",
+          "severity"
+        ]
+      }
+    },
+    "language-parity": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rule": {
+            "type": "string",
+            "minLength": 1
+          },
+          "counterparts": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "rule",
+          "counterparts",
+          "reason"
+        ]
+      }
     }
   }
 }

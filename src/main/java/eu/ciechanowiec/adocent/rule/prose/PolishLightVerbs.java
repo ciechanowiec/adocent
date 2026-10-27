@@ -2,13 +2,13 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
+import eu.ciechanowiec.adocent.lexicon.LightVerbWording;
 import eu.ciechanowiec.adocent.rule.wording.AuthoredSentence;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import eu.ciechanowiec.adocent.rule.wording.WordedSentence;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
@@ -42,43 +42,9 @@ record PolishLightVerbs(WordedSentence worded) {
 
     private static final Pattern GENITIVE = Pattern.compile("[:.]gen\\b");
 
-    private static final Set<String> MAKE = Set.of("dokonać", "dokonywać");
-
-    private static final Set<String> CONDUCT = Set.of("przeprowadzić", "przeprowadzać");
-
-    private static final Set<String> TAKE = Set.of("podjąć", "podejmować");
-
-    private static final Set<String> PERFORM = Set.of("wykonać", "wykonywać");
-
-    private static final Set<String> HAVE = Set.of("mieć");
-
     private static final String PLACE = "miejsce";
 
-    private static final Map<String, String> MADE = Map.ofEntries(
-        Map.entry("analiza", "przeanalizować"), Map.entry("ocena", "ocenić"), Map.entry("zmiana", "zmienić"),
-        Map.entry("weryfikacja", "zweryfikować"), Map.entry("modyfikacja", "zmodyfikować"),
-        Map.entry("aktualizacja", "zaktualizować"), Map.entry("wybór", "wybrać"), Map.entry("zakup", "kupić"),
-        Map.entry("płatność", "zapłacić"), Map.entry("wpłata", "wpłacić"), Map.entry("korekta", "poprawić"),
-        Map.entry("sprawdzenie", "sprawdzić"), Map.entry("instalacja", "zainstalować")
-    );
-
-    private static final Map<String, String> CONDUCTED = Map.of(
-        "analiza", "przeanalizować", "ocena", "ocenić", "weryfikacja", "zweryfikować", "badanie", "zbadać",
-        "kontrola", "skontrolować", "test", "przetestować", "instalacja", "zainstalować"
-    );
-
-    private static final Map<String, String> TAKEN = Map.of("decyzja", "zdecydować", "próba", "spróbować");
-
-    private static final Map<String, String> PERFORMED = Map.of(
-        "analiza", "przeanalizować", "weryfikacja", "zweryfikować", "aktualizacja", "zaktualizować",
-        "instalacja", "zainstalować", "konfiguracja", "skonfigurować", "sprawdzenie", "sprawdzić"
-    );
-
-    private static final Map<String, String> HAD = Map.of(PLACE, "występować");
-
-    private static final Map<Set<String>, Map<String, String>> PAIRS = Map.of(
-        MAKE, MADE, CONDUCT, CONDUCTED, TAKE, TAKEN, PERFORM, PERFORMED, HAVE, HAD
-    );
+    private static final List<LightVerbWording> PAIRS = new LexicalCorpus("polish/light-verbs").lightVerbs();
 
     /**
      * Finds each buried verb of the sentence.
@@ -111,7 +77,10 @@ record PolishLightVerbs(WordedSentence worded) {
     }
 
     private Optional<Finding> buried(MatchResult verb, MatchResult noun) {
-        return direct(this.worded().authored() ? PAIRS : Map.of(HAVE, HAD), verb.group(), noun.group()).map(
+        return direct(
+            this.worded().authored() ? PAIRS : PAIRS.stream().filter(pair -> "have".equals(pair.id())).toList(), verb
+                .group(), noun.group()
+        ).map(
             direct -> this.sentence().found(
                 noun.start(), noun.end(),
                 "'%s %s' expresses an action; use '%s' directly while keeping the rest of the sentence".formatted(
@@ -121,18 +90,18 @@ record PolishLightVerbs(WordedSentence worded) {
         );
     }
 
-    private static Optional<String> direct(Map<Set<String>, Map<String, String>> pairs, String verb, String noun) {
-        return pairs.entrySet().stream()
+    private static Optional<String> direct(List<LightVerbWording> pairs, String verb, String noun) {
+        return pairs.stream()
             .filter(
                 pair -> READINGS.of(verb).stream().anyMatch(
-                    reading -> WordReadings.tagged(reading, "verb") && pair.getKey().contains(
+                    reading -> WordReadings.tagged(reading, "verb") && pair.verbs().contains(
                         WordReadings.lemma(reading)
                     )
                 )
             ).flatMap(
                 pair -> READINGS.of(noun).stream()
                     .filter(reading -> WordReadings.tagged(reading, "subst"))
-                    .map(reading -> pair.getValue().get(WordReadings.lemma(reading)))
+                    .map(reading -> pair.replacements().get(WordReadings.lemma(reading)))
                     .flatMap(Stream::ofNullable)
             ).findFirst();
     }

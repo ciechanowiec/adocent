@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
-import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
 import java.util.Collection;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
  * front of an entry beginning with a punctuation mark, and the right one by the absence of a further
  * word character, which also holds behind an entry ending in a full stop.
  *
- * @param name the name of the corpus, which is the path of the resource the JAR carries it at
+ * @param name the name of the corpus, which is the stable identifier in the lexical catalogs
  */
 public record WordingCorpus(String name) {
 
@@ -50,13 +50,12 @@ public record WordingCorpus(String name) {
     /**
      * Gives the entries of the corpus.
      *
-     * <p>Every line of a corpus is an entry. A blank one would join the alternation as a branch
-     * matching the empty string, which would object to every line of every document, so a test over
-     * the corpora holds them to carrying no blank line rather than a check here dropping one.
+     * <p>The catalog validates the entries before the rule reads them. Their order and repeated
+     * entries are retained, since a different alternation order can select a different match.
      *
      * @return the entries, in the order the corpus writes them
      */
     public List<String> entries() {
-        return new CarriedResource("/rule/%s.txt".formatted(this.name())).text().lines().toList();
+        return new LexicalCorpus(this.name()).strings();
     }
 }

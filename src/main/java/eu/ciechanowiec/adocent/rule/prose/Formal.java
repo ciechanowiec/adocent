@@ -4,12 +4,15 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
+import eu.ciechanowiec.adocent.lexicon.LexicalReplacement;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AuthoredSentence;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -28,9 +31,8 @@ record Formal() implements BuiltInCheck {
         )
     );
 
-    private static final Map<String, String> START = Map.of(
-        "commence", "start", "commences", "starts", "commenced", "started", "commencing", "starting"
-    );
+    private static final Map<String, String> START = new LexicalCorpus("english/commencement").replacements()
+        .stream().collect(Collectors.toUnmodifiableMap(LexicalReplacement::pattern, LexicalReplacement::replacement));
 
     @Override
     public RuleId id() {

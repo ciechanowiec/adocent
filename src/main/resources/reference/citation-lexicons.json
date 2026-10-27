@@ -1,0 +1,740 @@
+{
+  "corpora": {
+    "citation/ability-qualifiers-en": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "if",
+        "unless",
+        "whether",
+        "provided",
+        "providing",
+        "assuming",
+        "supposing",
+        "when",
+        "whenever",
+        "once",
+        "until",
+        "before",
+        "after",
+        "while",
+        "not",
+        "never",
+        "cannot",
+        "neither",
+        "nor",
+        "no",
+        "none",
+        "nobody",
+        "nothing",
+        "only",
+        "except",
+        "excluding",
+        "else",
+        "other\\s+than",
+        "rather\\s+than",
+        "perhaps",
+        "maybe",
+        "possibly",
+        "probably",
+        "apparently"
+      ]
+    },
+    "citation/inference-signals-en": {
+      "kind": "terms",
+      "language": "en",
+      "entries": [
+        "most",
+        "only",
+        "mean",
+        "average",
+        "total",
+        "aggregate",
+        "combined",
+        "overall",
+        "sum",
+        "best",
+        "worst",
+        "highest",
+        "lowest",
+        "greatest",
+        "fewest",
+        "maximum",
+        "minimum",
+        "least"
+      ]
+    },
+    "citation/inference-signals-pl": {
+      "kind": "terms",
+      "language": "pl",
+      "entries": [
+        "większość",
+        "większości",
+        "tylko",
+        "jedynie",
+        "średni*",
+        "średnio",
+        "łącznie",
+        "razem",
+        "suma",
+        "sumie",
+        "sumę",
+        "ogółem",
+        "całkowit*",
+        "zagregowan*"
+      ]
+    },
+    "citation/counting-en": {
+      "kind": "counts",
+      "language": "en",
+      "entries": [
+        {
+          "word": "zero",
+          "value": 0,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "one",
+          "value": 1,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "two",
+          "value": 2,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "three",
+          "value": 3,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "four",
+          "value": 4,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "five",
+          "value": 5,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "six",
+          "value": 6,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "seven",
+          "value": 7,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "eight",
+          "value": 8,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "nine",
+          "value": 9,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "ten",
+          "value": 10,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "eleven",
+          "value": 11,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "twelve",
+          "value": 12,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "thirteen",
+          "value": 13,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "fourteen",
+          "value": 14,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "fifteen",
+          "value": 15,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "sixteen",
+          "value": 16,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "seventeen",
+          "value": 17,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "eighteen",
+          "value": 18,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "nineteen",
+          "value": 19,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "twenty",
+          "value": 20,
+          "kind": "TENS",
+          "standalone": true
+        },
+        {
+          "word": "thirty",
+          "value": 30,
+          "kind": "TENS",
+          "standalone": true
+        },
+        {
+          "word": "forty",
+          "value": 40,
+          "kind": "TENS",
+          "standalone": true
+        },
+        {
+          "word": "fifty",
+          "value": 50,
+          "kind": "TENS",
+          "standalone": true
+        },
+        {
+          "word": "sixty",
+          "value": 60,
+          "kind": "TENS",
+          "standalone": true
+        },
+        {
+          "word": "seventy",
+          "value": 70,
+          "kind": "TENS",
+          "standalone": true
+        },
+        {
+          "word": "eighty",
+          "value": 80,
+          "kind": "TENS",
+          "standalone": true
+        },
+        {
+          "word": "ninety",
+          "value": 90,
+          "kind": "TENS",
+          "standalone": true
+        },
+        {
+          "word": "hundred",
+          "value": 100,
+          "kind": "HUNDRED_FACTOR",
+          "standalone": true
+        },
+        {
+          "word": "hundreds",
+          "value": 100,
+          "kind": "AMBIGUOUS",
+          "standalone": false
+        },
+        {
+          "word": "dozen",
+          "value": 12,
+          "kind": "SCALE",
+          "standalone": true
+        },
+        {
+          "word": "dozens",
+          "value": 12,
+          "kind": "AMBIGUOUS",
+          "standalone": false
+        },
+        {
+          "word": "thousand",
+          "value": 1000,
+          "kind": "SCALE",
+          "standalone": true
+        },
+        {
+          "word": "thousands",
+          "value": 1000,
+          "kind": "AMBIGUOUS",
+          "standalone": false
+        },
+        {
+          "word": "million",
+          "value": 1000000,
+          "kind": "SCALE",
+          "standalone": true
+        },
+        {
+          "word": "millions",
+          "value": 1000000,
+          "kind": "AMBIGUOUS",
+          "standalone": false
+        },
+        {
+          "word": "billion",
+          "value": 1000000000,
+          "kind": "SCALE",
+          "standalone": true
+        },
+        {
+          "word": "billions",
+          "value": 1000000000,
+          "kind": "AMBIGUOUS",
+          "standalone": false
+        },
+        {
+          "word": "trillion",
+          "value": 1000000000000,
+          "kind": "SCALE",
+          "standalone": true
+        },
+        {
+          "word": "trillions",
+          "value": 1000000000000,
+          "kind": "AMBIGUOUS",
+          "standalone": false
+        },
+        {
+          "word": "and",
+          "value": 0,
+          "kind": "JOIN",
+          "standalone": false
+        },
+        {
+          "word": "both",
+          "value": 0,
+          "kind": "BOTH",
+          "standalone": true
+        }
+      ]
+    },
+    "citation/counting-pl": {
+      "kind": "counts",
+      "language": "pl",
+      "entries": [
+        {
+          "word": "zero",
+          "value": 0,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "jeden",
+          "value": 1,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "dwa",
+          "value": 2,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "trzy",
+          "value": 3,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "cztery",
+          "value": 4,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "pięć",
+          "value": 5,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "sześć",
+          "value": 6,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "siedem",
+          "value": 7,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "osiem",
+          "value": 8,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "dziewięć",
+          "value": 9,
+          "kind": "UNIT",
+          "standalone": true
+        },
+        {
+          "word": "dziesięć",
+          "value": 10,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "jedenaście",
+          "value": 11,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "dwanaście",
+          "value": 12,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "trzynaście",
+          "value": 13,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "czternaście",
+          "value": 14,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "piętnaście",
+          "value": 15,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "szesnaście",
+          "value": 16,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "siedemnaście",
+          "value": 17,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "osiemnaście",
+          "value": 18,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "dziewiętnaście",
+          "value": 19,
+          "kind": "TEEN",
+          "standalone": true
+        },
+        {
+          "word": "dwadzieścia",
+          "value": 20,
+          "kind": "TENS",
+          "standalone": true
+        },
+        {
+          "word": "trzydzieści",
+          "value": 30,
+          "kind": "TENS",
+          "standalone": true
+        },
+        {
+          "word": "czterdzieści",
+          "value": 40,
+          "kind": "TENS",
+          "standalone": true
+        },
+        {
+          "word": "pięćdziesiąt",
+          "value": 50,
+          "kind": "TENS",
+          "standalone": true
+        },
+        {
+          "word": "sześćdziesiąt",
+          "value": 60,
+          "kind": "TENS",
+          "standalone": true
+        },
+        {
+          "word": "siedemdziesiąt",
+          "value": 70,
+          "kind": "TENS",
+          "standalone": true
+        },
+        {
+          "word": "osiemdziesiąt",
+          "value": 80,
+          "kind": "TENS",
+          "standalone": true
+        },
+        {
+          "word": "dziewięćdziesiąt",
+          "value": 90,
+          "kind": "TENS",
+          "standalone": true
+        },
+        {
+          "word": "sto",
+          "value": 100,
+          "kind": "HUNDREDS",
+          "standalone": true
+        },
+        {
+          "word": "dwieście",
+          "value": 200,
+          "kind": "HUNDREDS",
+          "standalone": true
+        },
+        {
+          "word": "trzysta",
+          "value": 300,
+          "kind": "HUNDREDS",
+          "standalone": true
+        },
+        {
+          "word": "czterysta",
+          "value": 400,
+          "kind": "HUNDREDS",
+          "standalone": true
+        },
+        {
+          "word": "pięćset",
+          "value": 500,
+          "kind": "HUNDREDS",
+          "standalone": true
+        },
+        {
+          "word": "sześćset",
+          "value": 600,
+          "kind": "HUNDREDS",
+          "standalone": true
+        },
+        {
+          "word": "siedemset",
+          "value": 700,
+          "kind": "HUNDREDS",
+          "standalone": true
+        },
+        {
+          "word": "osiemset",
+          "value": 800,
+          "kind": "HUNDREDS",
+          "standalone": true
+        },
+        {
+          "word": "dziewięćset",
+          "value": 900,
+          "kind": "HUNDREDS",
+          "standalone": true
+        },
+        {
+          "word": "tuzin",
+          "value": 12,
+          "kind": "SCALE",
+          "standalone": true
+        },
+        {
+          "word": "tysiąc",
+          "value": 1000,
+          "kind": "SCALE",
+          "standalone": true
+        },
+        {
+          "word": "milion",
+          "value": 1000000,
+          "kind": "SCALE",
+          "standalone": true
+        },
+        {
+          "word": "miliard",
+          "value": 1000000000,
+          "kind": "SCALE",
+          "standalone": true
+        },
+        {
+          "word": "bilion",
+          "value": 1000000000000,
+          "kind": "SCALE",
+          "standalone": true
+        },
+        {
+          "word": "oba",
+          "value": 0,
+          "kind": "BOTH",
+          "standalone": true
+        },
+        {
+          "word": "obydwa",
+          "value": 0,
+          "kind": "BOTH",
+          "standalone": true
+        }
+      ]
+    },
+    "citation/superlatives-en": {
+      "kind": "identities",
+      "language": "en",
+      "entries": [
+        {
+          "word": "largest",
+          "identity": "rank:size:maximum"
+        },
+        {
+          "word": "biggest",
+          "identity": "rank:size:maximum"
+        },
+        {
+          "word": "smallest",
+          "identity": "rank:size:minimum"
+        },
+        {
+          "word": "fastest",
+          "identity": "rank:speed:maximum"
+        },
+        {
+          "word": "quickest",
+          "identity": "rank:speed:maximum"
+        },
+        {
+          "word": "slowest",
+          "identity": "rank:speed:minimum"
+        }
+      ]
+    },
+    "citation/superlatives-pl": {
+      "kind": "identities",
+      "language": "pl",
+      "entries": [
+        {
+          "word": "duży",
+          "identity": "rank:size:maximum"
+        },
+        {
+          "word": "wielki",
+          "identity": "rank:size:maximum"
+        },
+        {
+          "word": "mały",
+          "identity": "rank:size:minimum"
+        },
+        {
+          "word": "szybki",
+          "identity": "rank:speed:maximum"
+        },
+        {
+          "word": "szybko",
+          "identity": "rank:speed:maximum"
+        },
+        {
+          "word": "wolny",
+          "identity": "rank:speed:minimum"
+        },
+        {
+          "word": "wolnie",
+          "identity": "rank:speed:minimum"
+        },
+        {
+          "word": "wolno",
+          "identity": "rank:speed:minimum"
+        }
+      ]
+    },
+    "citation/universals-en": {
+      "kind": "identities",
+      "language": "en",
+      "entries": [
+        {
+          "word": "all",
+          "identity": "scope:all"
+        },
+        {
+          "word": "each",
+          "identity": "scope:each"
+        },
+        {
+          "word": "every",
+          "identity": "scope:each"
+        },
+        {
+          "word": "none",
+          "identity": "scope:none"
+        },
+        {
+          "word": "nothing",
+          "identity": "scope:none"
+        }
+      ]
+    },
+    "citation/universals-pl": {
+      "kind": "identities",
+      "language": "pl",
+      "entries": [
+        {
+          "word": "każdy",
+          "identity": "scope:each"
+        },
+        {
+          "word": "wszystek",
+          "identity": "scope:all"
+        },
+        {
+          "word": "wszystko",
+          "identity": "scope:all"
+        },
+        {
+          "word": "wszyscy",
+          "identity": "scope:all"
+        },
+        {
+          "word": "żaden",
+          "identity": "scope:none"
+        },
+        {
+          "word": "nic",
+          "identity": "scope:none"
+        }
+      ]
+    }
+  }
+}

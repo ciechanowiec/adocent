@@ -1,6 +1,0 @@
-tenże|tegoż|temuż|tymże|tąż|tejże|tychże|tymiż=ten
-takow\p{L}*=taki
-tudzież=oraz
-uprzejmie inform\p{L}*=informuję
-nadmieni\p{L}*=wspomnieć
-przedłoż\p{L}*|przedkład\p{L}*=przedstawić

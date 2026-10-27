@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.english;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.HeadingCase;
 import eu.ciechanowiec.adocent.rule.wording.HeadingTitle;
@@ -39,10 +40,7 @@ record HeadingTitleCase(Vocabulary vocabulary) implements BuiltInCheck {
      * the question being answered here rather than an answer available to it. A capitalized minor
      * word is therefore left alone, because a reading word by word has nothing to hold it against.
      */
-    private static final Set<String> MINOR = Set.of(
-        "a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "nor", "of", "on",
-        "or", "per", "the", "to", "via", "with", "without"
-    );
+    private static final Set<String> MINOR = Set.copyOf(new LexicalCorpus("english/heading-minor-words").strings());
 
     private static final Pattern FILE_NAME = Pattern.compile("\\[\\.filename]#[^#]+#");
 

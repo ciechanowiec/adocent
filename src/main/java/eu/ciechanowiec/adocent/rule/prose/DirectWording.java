@@ -1,5 +1,8 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
+import eu.ciechanowiec.adocent.lexicon.ActionWording;
+import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
+import eu.ciechanowiec.adocent.lexicon.VerbForms;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -7,6 +10,7 @@ import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Closed grammatical constructions whose ordinary action has a direct wording.
@@ -19,6 +23,8 @@ import java.util.regex.Pattern;
  */
 record DirectWording(String wording) {
 
+    private static final String ALTERNATIVE = "|";
+
     private static final String DETERMINER = "(?:the|a|an|this|that|these|those|my|your|our|their|his|her)";
 
     private static final String OBJECT = DETERMINER + "\\s+\\p{L}+";
@@ -29,25 +35,35 @@ record DirectWording(String wording) {
 
     private static final String SUBJECT = "(?<subject>(?:I|you|we|they|he|she|it|" + OBJECT + "))";
 
-    private static final String PERFORM = verb("perform", "performs", "performed", "performing");
+    private static final List<ActionWording> CONSTRUCTIONS = new LexicalCorpus("english/action-constructions")
+        .actions();
 
-    private static final String MAKE = verb("make", "makes", "made", "making");
-
-    private static final String ACTION = "(?:" + PERFORM + "\\s+an\\s+(?:analysis|assessment)\\s+of|"
-        + MAKE + "\\s+a\\s+decision\\s+about)\\s+" + OBJECT;
+    private static final String ACTION = "(?:" + CONSTRUCTIONS.stream()
+        .map(DirectWording::action).collect(Collectors.joining(ALTERNATIVE)) + ")\\s+" + OBJECT;
 
     private static final Pattern ACTIONS = sentence("(?<actions>" + ACTION + "(?:\\s+and\\s+" + ACTION + ")*)");
 
     private static final Pattern PHRASE = pattern(
-        "(?<phrase>(?:" + PERFORM + "|" + MAKE + ")\\s+(?:a|an)\\s+"
-            + "(?<noun>analysis|assessment|decision)\\s+(?:of|about))\\s+(?<object>" + OBJECT + ")"
+        "(?<phrase>(?:" + CONSTRUCTIONS.stream().map(construction -> verb(construction.verb()))
+            .distinct().collect(Collectors.joining(ALTERNATIVE)) + ")\\s+(?:" + CONSTRUCTIONS.stream().map(
+                construction -> Pattern.quote(construction.noun().article())
+            ).distinct().collect(Collectors.joining(ALTERNATIVE)) + ")\\s+(?<noun>"
+            + CONSTRUCTIONS.stream().map(construction -> Pattern.quote(construction.noun().word()))
+                .collect(Collectors.joining(ALTERNATIVE)) + ")\\s+(?:" + CONSTRUCTIONS.stream().map(
+                    construction -> Pattern.quote(construction.noun().preposition())
+                ).distinct().collect(Collectors.joining(ALTERNATIVE)) + "))\\s+(?<object>" + OBJECT + ")"
     );
+
+    private static final VerbForms COMMENCEMENT_FORMS = new LexicalCorpus("english/commencement").verbForms();
 
     private static final Pattern COMMENCEMENT = sentence(
-        "(?<verb>" + verb("commence", "commences", "commenced", "commencing") + ")\\s+(?<object>" + OBJECT + ")"
+        "(?<verb>" + verb(COMMENCEMENT_FORMS) + ")\\s+(?<object>" + OBJECT + ")"
     );
 
-    private static final Pattern COMMENCE = pattern("\\bcommenc(?:e|es|ed|ing)\\b");
+    private static final Pattern COMMENCE = pattern(
+        "\\b(?:" + new LexicalCorpus("english/commencement").replacements().stream()
+            .map(entry -> Pattern.quote(entry.pattern())).collect(Collectors.joining(ALTERNATIVE)) + ")\\b"
+    );
 
     private static final Pattern HEREIN = pattern(
         "\\s*(?<subject>" + OBJECT + ")\\s+(?:(?:is|are|was|were)(?:\\s+not)?|isn't|aren't|wasn't|weren't)"
@@ -101,7 +117,16 @@ record DirectWording(String wording) {
         return tokens.getLast().tagged("NN") && !tokens.getLast().tagged("NNP");
     }
 
-    private static String verb(String base, String present, String past, String progressive) {
+    private static String action(ActionWording construction) {
+        return verb(construction.verb()) + "\\s+" + Pattern.quote(construction.noun().article()) + "\\s+"
+            + Pattern.quote(construction.noun().word()) + "\\s+" + Pattern.quote(construction.noun().preposition());
+    }
+
+    private static String verb(VerbForms forms) {
+        String base = Pattern.quote(forms.base());
+        String present = Pattern.quote(forms.present());
+        String past = Pattern.quote(forms.past());
+        String progressive = Pattern.quote(forms.progressive());
         return "(?:" + base + "|" + present + "|" + past
             + "|(?:will|can|may|must|should|could|would|don't|doesn't|didn't|won't|can't|couldn't|"
             + "shouldn't|wouldn't|mustn't)\\s+"

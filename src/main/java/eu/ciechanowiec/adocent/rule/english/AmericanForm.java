@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.english;
 
+import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -8,7 +9,7 @@ import java.util.regex.Pattern;
 /**
  * The American spelling of a word the British spelling corpus matched.
  *
- * <p>Each pattern below answers one family of entries in the corpus, and the first pattern a word
+ * <p>Each catalog pattern answers one family of entries in the corpus, and the first pattern a word
  * matches gives its American form. The form keeps the case the word was written in: a capital opening
  * the word stays a capital, and a word written wholly in capitals stays in capitals.
  *
@@ -16,23 +17,9 @@ import java.util.regex.Pattern;
  */
 record AmericanForm(String british) {
 
-    private static final List<Map.Entry<Pattern, String>> SPELLINGS = List.of(
-        Map.entry(Pattern.compile("^(colo|labo)ur(.*)$"), "$1r$2"),
-        Map.entry(Pattern.compile("^centring$"), "centering"),
-        Map.entry(Pattern.compile("^centred$"), "centered"),
-        Map.entry(Pattern.compile("^(.*)(cent|met|lit|fib|theat)re(s?)$"), "$1$2er$3"),
-        Map.entry(Pattern.compile("^(.+)nis(e|ed|ing|er|ers|ation|ations)$"), "$1niz$2"),
-        Map.entry(Pattern.compile("^(.+l)l(ed|ing|er|ers|or|ors)$"), "$1$2"),
-        Map.entry(Pattern.compile("^marvellous$"), "marvelous"),
-        Map.entry(Pattern.compile("^pretence(s?)$"), "pretense$1"),
-        Map.entry(Pattern.compile("^smoulder(.*)$"), "smolder$1"),
-        Map.entry(Pattern.compile("^storeys$"), "stories"),
-        Map.entry(Pattern.compile("^storey$"), "story"),
-        Map.entry(Pattern.compile("^acknowledgement(s?)$"), "acknowledgment$1"),
-        Map.entry(Pattern.compile("^fulfil(s?)$"), "fulfill$1"),
-        Map.entry(Pattern.compile("^(learn|dream|spoil)t$"), "$1ed"),
-        Map.entry(Pattern.compile("^spelt$"), "spelled")
-    );
+    private static final List<Map.Entry<Pattern, String>> SPELLINGS = new LexicalCorpus("english/american-forms")
+        .replacements().stream().map(entry -> Map.entry(Pattern.compile(entry.pattern()), entry.replacement()))
+        .toList();
 
     /**
      * Gives the word as American English spells it.

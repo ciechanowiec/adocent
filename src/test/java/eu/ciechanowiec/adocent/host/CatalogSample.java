@@ -19,6 +19,16 @@ public record CatalogSample(String name) {
     }
 
     /**
+     * Reads supplied catalog data through the production schema and numeric parser.
+     *
+     * @param text the candidate catalog text
+     * @return the validated value
+     */
+    public JsonNode parsed(String text) {
+        return new CarriedJson(this.name()).parsed(text);
+    }
+
+    /**
      * Reads an altered sample through the same validation as the packaged catalog.
      *
      * @param text the candidate catalog text

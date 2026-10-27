@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
  * carries the label of each language in its name, as {@code too-wordy-en} and {@code too-wordy-pl}
  * do.
  *
- * @param name the name of the corpus, which is the name of the resource the JAR carries it at
+ * @param name the name of the corpus, which is the stable identifier in the rule wording catalog
  */
 record ProseCorpus(String name) {
 
@@ -87,16 +87,13 @@ record ProseCorpus(String name) {
     /**
      * Gives the entries of the corpus.
      *
-     * <p>Every line of a corpus is an entry. A blank one would join the alternation as a branch
-     * matching the empty string, which would object to every line of every document, so a test over
-     * the corpora holds them to carrying no blank line rather than a check here dropping one.
+     * <p>The catalog validates the entries before the rule reads them. Their order and repeated
+     * entries are retained, since a different alternation order can select a different match.
      *
      * @return the entries, in the order the corpus writes them
      */
     List<String> entries() {
-        return new CarriedResource("/rule/prose/%s.txt".formatted(this.name())).text()
-            .lines()
-            .toList();
+        return new LexicalCorpus("prose/" + this.name()).strings();
     }
 
     private String joined() {

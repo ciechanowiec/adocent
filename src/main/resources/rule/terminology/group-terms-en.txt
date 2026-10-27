@@ -1,7 +1,0 @@
-school of wolves=pack of wolves
-swarm of wolves=pack of wolves
-pack of fish=school of fish
-herd of bees=swarm of bees
-school of bees=swarm of bees
-swarm of cattle=herd of cattle
-school of cattle=herd of cattle
