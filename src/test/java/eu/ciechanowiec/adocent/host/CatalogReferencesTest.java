@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,22 @@ class CatalogReferencesTest {
         String manual = Files.readString(Path.of("README.adoc"));
         assertTrue(manual.contains("include::" + source + "[]"), name);
         assertEquals(Files.readString(source), new CarriedResource("/reference/" + name).text());
+    }
+
+    @Test
+    @SneakyThrows
+    void writesTheRepositoryManualWithEveryPublicReferenceExpandedInPlace() {
+        Map<String, String> listings = references().stream().collect(
+            Collectors.toMap(reference -> "include::" + reference + "[]", CatalogReferencesTest::contents)
+        );
+        String expected = Files.readAllLines(Path.of("README.adoc")).stream()
+            .map(line -> listings.getOrDefault(line, line + "\n")).collect(Collectors.joining());
+        assertEquals(expected, new UsageManual().text());
+    }
+
+    @SneakyThrows
+    private static String contents(Path source) {
+        return Files.readString(source);
     }
 
     @Test

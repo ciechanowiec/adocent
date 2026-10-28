@@ -2815,6 +2815,7 @@ Biblioteka jest otwarta sześć dni w tygodniu. Wypożycza książki, udostępni
 . Tekst źródłowy tego dokumentu jest napisany w języku znaczników https://asciidoc.org[AsciiDoc^].
 . Tekst źródłowy tego dokumentu musi być zgodny z link:README-guideline-writing.pl.adoc[Wytycznymi pisania tekstów użytkowych^]. Wytyczne są przechowywane obok tekstu źródłowego w tym samym repozytorium Git.
 . Aplikacja https://github.com/ciechanowiec/adocent[`adocent`^] sprawdza, konwertuje i obserwuje tekst źródłowy tego dokumentu.
+. `adocent usage` wypisuje pełną instrukcję obsługi aplikacji https://github.com/ciechanowiec/adocent[`adocent`^] i katalogi JSON, więc wynik jest obszerny. Nie uruchamiaj tego polecenia podczas zwykłej pracy nad tekstem. Używaj go tylko wtedy, gdy pomoc polecenia i komunikaty sprawdzania nie rozwiązują konkretnego problemu z obsługą aplikacji. Zapisz wynik do pliku i przeczytaj tylko potrzebne fragmenty. Nie wczytuj całego wyniku do kontekstu agenta.
 . *Sprawdzanie*
 +
 Aby sprawdzić tekst źródłowy tego dokumentu, uruchom następujące polecenie z katalogu zawierającego tekst źródłowy:

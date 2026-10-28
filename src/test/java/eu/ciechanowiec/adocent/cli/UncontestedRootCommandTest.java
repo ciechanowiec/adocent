@@ -67,6 +67,7 @@ class UncontestedRootCommandTest {
         CommandRun run = contestedByDirectory(workspace);
         assertEquals(ExitCode.COMPLETED, run.perform("--version").code());
         assertEquals(ExitCode.COMPLETED, run.perform("completion").code());
+        assertEquals(ExitCode.COMPLETED, run.perform("usage").code());
     }
 
     @ParameterizedTest

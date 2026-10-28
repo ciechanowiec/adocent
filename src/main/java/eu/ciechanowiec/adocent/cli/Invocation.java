@@ -18,7 +18,7 @@ import picocli.CommandLine.ParseResult;
 record Invocation(Path workingDirectory) {
 
     static final String NO_COMMAND
-        = "adocent accepts one of init, lint, convert, watch, rules. "
+        = "adocent accepts one of usage, init, lint, convert, watch, rules. "
             + "Run 'adocent --help'";
 
     CommandRequest of(ParseResult parsed) {

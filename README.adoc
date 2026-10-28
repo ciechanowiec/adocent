@@ -50,12 +50,14 @@ endif::[]
 . A [[writing-project]]_writing project_ is the Git repository that holds document sources and their settings. [[project-root]]The project root is the top directory of that repository.
 . The writing guideline governs the document's content and wording. The checks detect particular defects in structure, markup, prose, terminology, xref:#citation[citations], and xref:#source-record[source records]. A successful check doesn't establish that every claim is true or that every writing requirement has been satisfied. The author still verifies evidence, reasoning, coverage, and presentation.
 . This manual and its xref:#included-file[included files] define xref:#adocent[_adocent_]'s usage. The JSON listings are references supplied with the application. Edit the xref:#configuration-file[project settings] described in the section xref:#configuration[] to customize a xref:#writing-project[writing project].
-. Give a writing agent this manual, its xref:#included-file[included files], the writing guideline, and the material needed for the document. For example, use this instruction with the default English xref:#guideline-selection[guideline selection]:
+. Give a writing agent the selected writing guidelines and the material needed for the document. Reserve the xref:#usage-command[usage manual] for specific usage problems that command help and lint diagnostics don't resolve. For example, use this instruction with the default English xref:#guideline-selection[guideline selection]:
 +
 [source,text]
 ----
 Write the requested document in AsciiDoc. Follow README-guideline-writing.adoc.
-Use the adocent usage manual in README.adoc, including its referenced files.
+Don't run adocent usage during routine writing. Use it only for a specific usage problem
+that command help and lint diagnostics don't resolve. Save its output to a file and read
+only the relevant sections. Don't load the full output into your context.
 Run adocent lint on the document and resolve its findings.
 Verify the evidence and inspect the rendered document before delivery.
 ----
@@ -252,6 +254,7 @@ guidelines: [pl]
 === Synchronization
 
 . Run xref:#initialization[`adocent init`] after an update or when a diagnostic requests synchronization. `init` downloads nothing and asks no questions. It prepares the changes before applying them and restores earlier files if a write fails.
+. An update can change the selected writing guidelines and the default xref:#about-section[About section]. Run xref:#initialization[`init`] to synchronize the guidelines. Existing xref:#configuration-file[project settings] and authored documents remain unchanged. To add the xref:#usage-command[usage instruction] to an existing About section, update its configured `document.about` fragment and the matching section in each document. Update a language-specific fragment and its documents together when a xref:#language-override[language override] supplies that section.
 . xref:#initialization[`init`] appends missing ignore patterns to the root `.gitignore`. Equivalent existing patterns are preserved. An account-wide ignore file or `.git/info/exclude` doesn't satisfy the repository requirement because another clone would lack that setting.
 . A `.gitignore` in a subdirectory can override the root patterns. If that file re-includes a path that must stay ignored, xref:#initialization[`init`] names the file and line and stops before writing. Correct the conflicting line and run `init` again.
 . [[recognition-cache]]The optional `.adocent/cache/` directory holds reusable recognition results. When storing a result, it creates a `.gitignore` containing `+*+` if that file is absent. The cache contents are unrestricted by the xref:#project-structure[project structure] check. Deleting the cache doesn't change the needed checks. A later run recreates cached results when needed.
@@ -275,7 +278,7 @@ guidelines: [pl]
 [[command-reference]]
 === Command Reference
 
-. Run commands from the xref:#writing-project[writing project], using a path to the document when the command requires one. Each public command accepts xref:#command-catalog[`--help`] or `-h`. Help and the xref:#version-report[root version option] work without Docker.
+. Run project commands from the xref:#writing-project[writing project], using a path to the document when the command requires one. Each public command accepts xref:#command-catalog[`--help`] or `-h`. Help, the xref:#version-report[root version option], and xref:#usage-command[`usage`] work without Docker.
 . The xref:#command-catalog[command catalog] defines accepted invocations, options, arguments, formats, and exit meanings. The `completion` invocation is available for shell setup and is hidden from the public command listing. Option names in each command refer to the declarations in `options`:
 +
 .Command catalog
@@ -294,6 +297,19 @@ include::src/main/resources/reference/commands.json[]
 ----
 adocent convert --help
 ----
+
+[[usage-command]]
+=== Usage Manual
+
+. Reserve `adocent usage` for specific usage problems that command help and lint diagnostics don't resolve. The command prints the installed version's complete product manual with its xref:#included-file[included JSON files] expanded. Its output is large. Don't run it during routine writing or load the full output into an agent's context. Read only the relevant sections.
+. The command writes AsciiDoc source to standard output without colors or status messages. It keeps the manual's markup and the JSON listings' formatting. It doesn't render the document or follow links. Save the output to a file outside the xref:#writing-project[writing project] when you want to search it:
++
+[source,bash]
+----
+adocent usage > /tmp/adocent-usage.adoc
+----
+. The command reads the manual and references supplied with the installed application. It works offline without Git, Docker, or an initialized xref:#writing-project[writing project]. Local documents and xref:#configuration-file[project settings] don't change its output. The manual remains in English regardless of the selected writing guidelines.
+. The command accepts no document path. Use `adocent usage --help` for its syntax. An unavailable bundled reference or an unsupported include stops the command with an xref:#operational-failure[operational failure] before it writes any manual text.
 
 [[results]]
 === Results and Exit Status
@@ -1141,6 +1157,7 @@ Internal prices apply until the end of the quarter.
 . The source text of this document is written in the https://asciidoc.org[AsciiDoc^] markup language.
 . The source text of this document must follow the link:README-guideline-writing.adoc[Writing Guideline for Utilitarian Non-Fiction^]. The guideline is stored beside the source text in the same Git repository.
 . The https://github.com/ciechanowiec/adocent[`adocent`^] application lints, converts, and watches the source text of this document.
+. `adocent usage` prints the complete https://github.com/ciechanowiec/adocent[`adocent`^] manual and JSON reference catalogs, producing a large output. Don't run it during routine writing. Use it only when command help and lint diagnostics don't resolve a specific usage problem. Save the output to a file and read only the relevant sections. Don't load the full output into an agent's context.
 . *Linting*
 +
 To lint the source text of this document, run this command from the directory containing the source text:

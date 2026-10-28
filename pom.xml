@@ -354,6 +354,15 @@
         <!-- The specification and installer name the artifact target/adocent.jar. -->
         <finalName>${project.artifactId}</finalName>
         <resources>
+            <!-- The host usage command reads the product manual beside the packaged reference catalogs. -->
+            <resource>
+                <directory>${project.basedir}</directory>
+                <targetPath>usage</targetPath>
+                <filtering>false</filtering>
+                <includes>
+                    <include>README.adoc</include>
+                </includes>
+            </resource>
             <!--
                 Only what the build itself states is filtered: the runtime image reference, the version
                 this JAR was built as, and the version the configuration file declares. Every other

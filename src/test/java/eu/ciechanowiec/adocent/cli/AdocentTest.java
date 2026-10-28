@@ -31,7 +31,7 @@ class AdocentTest {
     @ParameterizedTest
     @ValueSource(
         strings = {
-            "init", "lint", "convert", "watch", "rules", "completion"
+            "usage", "init", "lint", "convert", "watch", "rules", "completion"
         }
     )
     void reportsUsageOfEveryPublicCommandWithoutRunningIt(String command, @TempDir Path workspace) {

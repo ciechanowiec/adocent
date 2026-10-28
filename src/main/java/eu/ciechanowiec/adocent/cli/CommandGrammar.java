@@ -15,6 +15,8 @@ final class CommandGrammar {
 
     static final String ROOT = "adocent";
 
+    static final String USAGE = "usage";
+
     static final String INIT = "init";
 
     static final String LINT = "lint";

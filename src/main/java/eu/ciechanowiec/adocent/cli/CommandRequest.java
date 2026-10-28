@@ -24,7 +24,7 @@ import java.util.Optional;
  * whether a person is reading.
  */
 public sealed interface CommandRequest
-    permits InitRequest, LintRequest, ConvertRequest, WatchRequest, RulesRequest, CompletionRequest {
+    permits InitRequest, LintRequest, ConvertRequest, WatchRequest, RulesRequest, CompletionRequest, UsageRequest {
 
     /**
      * Describes the request the way the person wrote it, with its arguments resolved.

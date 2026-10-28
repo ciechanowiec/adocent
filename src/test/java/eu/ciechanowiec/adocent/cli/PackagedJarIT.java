@@ -6,14 +6,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.JarVersion;
+import eu.ciechanowiec.adocent.host.UsageManual;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * The host commands run out of the archive the reader is given.
@@ -83,15 +89,46 @@ class PackagedJarIT {
         assertEquals(1, outcome.diagnosticLines());
     }
 
+    @Test
+    void writesTheCompleteBundledManualWithoutGitOrDocker(@TempDir Path workspace) {
+        Outcome outcome = ranArchive(
+            ARCHIVE, workspace, Map.of("PATH", workspace.resolve("no-programs").toString()), "usage"
+        );
+        assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
+        assertEquals(new UsageManual().text() + System.lineSeparator(), outcome.output());
+        assertTrue(outcome.diagnostics().isEmpty(), outcome.diagnostics());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/usage/README.adoc", "/reference/rule-wording.json"})
+    @SneakyThrows
+    void refusesAnIncompleteArchiveWithoutWritingAPartialManual(String resource, @TempDir Path workspace) {
+        Path damaged = Files.copy(ARCHIVE, workspace.resolve("incomplete.jar"));
+        try (FileSystem archive = FileSystems.newFileSystem(damaged, Map.of())) {
+            Files.delete(archive.getPath(resource));
+        }
+        Outcome outcome = ranArchive(damaged, workspace, IsolatedAccount.environment(), "usage");
+        assertEquals(ExitCode.FAILED, outcome.code());
+        assertTrue(outcome.silentOnStandardOutput());
+        assertEquals(1, outcome.diagnosticLines());
+        assertTrue(outcome.diagnostics().contains(resource), outcome.diagnostics());
+    }
+
     /*
      * The streams go to files rather than to pipes, because a run read through pipes one after the
      * other stops as soon as the stream not being read fills, and every command here writes to both.
      */
-    @SneakyThrows
     private static Outcome ran(Path workingDirectory, String... arguments) {
-        ProcessBuilder builder = new ProcessBuilder(invocation(arguments));
+        return ranArchive(ARCHIVE, workingDirectory, IsolatedAccount.environment(), arguments);
+    }
+
+    @SneakyThrows
+    private static Outcome ranArchive(
+        Path archive, Path workingDirectory, Map<String, String> environment, String... arguments
+    ) {
+        ProcessBuilder builder = new ProcessBuilder(invocation(archive, arguments));
         builder.directory(workingDirectory.toFile());
-        builder.environment().putAll(IsolatedAccount.environment());
+        builder.environment().putAll(environment);
         Path output = Files.createTempFile(workingDirectory.getParent(), "output", ".txt");
         Path diagnostics = Files.createTempFile(workingDirectory.getParent(), "diagnostics", ".txt");
         builder.redirectOutput(output.toFile());
@@ -100,10 +137,10 @@ class PackagedJarIT {
         return new Outcome(ExitCode.of(code), Files.readString(output), Files.readString(diagnostics));
     }
 
-    private static List<String> invocation(String... arguments) {
+    private static List<String> invocation(Path archive, String... arguments) {
         Path runtime = Path.of(System.getProperty("java.home"), "bin", "java");
         return Stream.concat(
-            Stream.of(runtime.toString(), "-jar", ARCHIVE.toString()), Stream.of(arguments)
+            Stream.of(runtime.toString(), "-jar", archive.toString()), Stream.of(arguments)
         ).toList();
     }
 }

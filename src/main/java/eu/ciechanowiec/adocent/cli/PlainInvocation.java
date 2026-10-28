@@ -10,6 +10,7 @@ final class PlainInvocation {
 
     CommandRequest of(ParseResult command) {
         return switch (command.commandSpec().name()) {
+            case CommandGrammar.USAGE -> new UsageRequest();
             case CommandGrammar.INIT -> new InitRequest();
             case CommandGrammar.RULES -> new RulesRequest(CommandGrammar.json(command));
             case CommandGrammar.COMPLETION -> new CompletionRequest();

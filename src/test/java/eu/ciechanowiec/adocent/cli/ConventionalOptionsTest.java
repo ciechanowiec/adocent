@@ -49,7 +49,7 @@ class ConventionalOptionsTest {
         List<String> listed = commandsListedIn(
             CommandRun.inRepositoryAt(workspace).perform("--help").output()
         );
-        assertEquals(List.of("init", "lint", "convert", "watch", "rules"), listed);
+        assertEquals(List.of("usage", "init", "lint", "convert", "watch", "rules"), listed);
     }
 
     /*
