@@ -456,6 +456,21 @@ body {
     color: #166a2f;
 }
 
+/* The words of a line that differ from its paired line, in a stronger tint of the line's own. */
+.adocent-diff-word {
+    border-radius: 2px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+
+.adocent-diff-was .adocent-diff-word {
+    background: color-mix(in srgb, #ae2a20 26%, var(--adocent-canvas));
+}
+
+.adocent-diff-now .adocent-diff-word {
+    background: color-mix(in srgb, #166a2f 24%, var(--adocent-canvas));
+}
+
 .adocent-diff-more,
 .adocent-diff-gap {
     color: var(--adocent-muted);

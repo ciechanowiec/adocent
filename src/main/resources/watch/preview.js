@@ -43,6 +43,11 @@ import { subscribed } from './connection.js';
     var DOT_PX = 10;
     var CUT_GAP_PX = 6;
     var RULER_MIN_PX = 3;
+    // A changed line is compared word by word with the line it replaced, unless the two keep too
+    // little in common to read as one edited line or are too long to compare at once.
+    var WORD = /[\p{L}\p{N}_]+|\s+|[^\p{L}\p{N}_\s]/gu;
+    var WORD_PAIRS_MAX = 250000;
+    var WORD_KEPT_MIN = 0.4;
     var FRAME_STYLE = [
         '.adocent-changed { animation: adocent-tint 2s ease-out; }',
         '@keyframes adocent-tint {',
@@ -836,12 +841,16 @@ import { subscribed } from './connection.js';
             if (index > 0) {
                 cardLines.appendChild(diffLine('', 'adocent-diff-gap', '\u22ef'));
             }
-            change.was.forEach(function (line) {
-                cardLines.appendChild(diffLine(line, 'adocent-diff-was', '\u2212'));
+            // The lines of a run pair up in order, each line as it was with the line now in its place.
+            var paired = change.was.map(function (line, at) {
+                return at < change.now.length ? worded(line, change.now[at]) : null;
+            });
+            change.was.forEach(function (line, at) {
+                cardLines.appendChild(diffLine(line, 'adocent-diff-was', '\u2212', paired[at] && paired[at].was));
             });
             omitted(change.removed - change.was.length);
-            change.now.forEach(function (line) {
-                cardLines.appendChild(diffLine(line, 'adocent-diff-now', '+'));
+            change.now.forEach(function (line, at) {
+                cardLines.appendChild(diffLine(line, 'adocent-diff-now', '+', paired[at] && paired[at].now));
             });
             omitted(change.count - change.now.length);
         });
@@ -873,12 +882,95 @@ import { subscribed } from './connection.js';
         }
     }
 
-    function diffLine(text, kind, sign) {
+    // The parts of a line, when given, mark the words that differ from its paired line. They stay in
+    // one element, so the line keeps a single cell beside its sign.
+    function diffLine(text, kind, sign, parts) {
         var line = document.createElement('div');
         line.className = 'adocent-diff-line ' + kind;
         line.setAttribute('data-sign', sign);
-        line.textContent = text;
+        if (!parts) {
+            line.textContent = text;
+            return line;
+        }
+        var body = document.createElement('span');
+        parts.forEach(function (part) {
+            if (part.changed) {
+                var word = document.createElement('span');
+                word.className = 'adocent-diff-word';
+                word.textContent = part.text;
+                body.appendChild(word);
+            } else {
+                body.appendChild(document.createTextNode(part.text));
+            }
+        });
+        line.appendChild(body);
         return line;
+    }
+
+    // A line as it was and the line now in its place, each split into parts kept by both and parts
+    // differing, along the longest run of words they share. Null when they share too little.
+    function worded(before, after) {
+        var was = before.match(WORD) || [];
+        var now = after.match(WORD) || [];
+        if (!was.length || !now.length || was.length * now.length > WORD_PAIRS_MAX) {
+            return null;
+        }
+        // shared[i * width + j] is the number of words shared by the words from i of was and j of now.
+        var width = now.length + 1;
+        var shared = new Uint32Array((was.length + 1) * width);
+        for (var i = was.length - 1; i >= 0; i--) {
+            for (var j = now.length - 1; j >= 0; j--) {
+                shared[i * width + j] = was[i] === now[j] ? shared[(i + 1) * width + j + 1] + 1
+                    : Math.max(shared[(i + 1) * width + j], shared[i * width + j + 1]);
+            }
+        }
+        var parts = { was: [], now: [] };
+        var kept = 0;
+        i = 0;
+        j = 0;
+        while (i < was.length || j < now.length) {
+            if (i < was.length && j < now.length && was[i] === now[j]) {
+                kept += was[i].length;
+                joinedPart(parts.was, was[i], false);
+                joinedPart(parts.now, now[j], false);
+                i++;
+                j++;
+            } else if (i < was.length && (j === now.length || shared[(i + 1) * width + j] >= shared[i * width + j + 1])) {
+                joinedPart(parts.was, was[i], true);
+                i++;
+            } else {
+                joinedPart(parts.now, now[j], true);
+                j++;
+            }
+        }
+        if (kept < WORD_KEPT_MIN * Math.max(before.length, after.length)) {
+            return null;
+        }
+        return { was: bridged(parts.was), now: bridged(parts.now) };
+    }
+
+    function joinedPart(parts, text, changed) {
+        var last = parts[parts.length - 1];
+        if (last && last.changed === changed) {
+            last.text += text;
+        } else {
+            parts.push({ text: text, changed: changed });
+        }
+    }
+
+    // Spacing kept between two differing parts joins them, so one edit reads as one mark.
+    function bridged(parts) {
+        return parts.reduce(function (kept, part, index) {
+            var last = kept[kept.length - 1];
+            var next = parts[index + 1];
+            var spacing = !part.changed && /^\s+$/.test(part.text);
+            if (last && last.changed && (part.changed || (spacing && next && next.changed))) {
+                last.text += part.text;
+            } else {
+                kept.push({ text: part.text, changed: part.changed });
+            }
+            return kept;
+        }, []);
     }
 
     // ---------------------------------------------------------------- the findings panel
