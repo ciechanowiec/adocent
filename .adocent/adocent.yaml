@@ -47,7 +47,9 @@ document:
     . The source text of this document is written in the https://asciidoc.org[AsciiDoc^] markup language.
     . The source text of this document must follow the link:README-guideline-writing.adoc[Writing Guideline for Utilitarian Non-Fiction^]. The guideline is stored beside the source text in the same Git repository.
     . The https://github.com/ciechanowiec/adocent[`adocent`^] application lints, converts, and watches the source text of this document.
-    . `adocent usage` prints the complete https://github.com/ciechanowiec/adocent[`adocent`^] manual and JSON reference catalogs, producing a large output. Don't run it during routine writing. Use it only when command help and lint diagnostics don't resolve a specific usage problem. Save the output to a file and read only the relevant sections. Don't load the full output into an agent's context.
+    . *Usage of https://github.com/ciechanowiec/adocent[`adocent`^]*
+    +
+    `adocent usage` prints the complete https://github.com/ciechanowiec/adocent[`adocent`^] manual and JSON reference catalogs, producing a large output. Don't run it during routine writing. Use it only when command help and lint diagnostics don't resolve a specific usage problem. Save the output to a temporary file and read only the relevant sections. AI agents must not load the full output into their context.
     . *Linting*
     +
     To lint the source text of this document, run this command from the directory containing the source text:
@@ -91,7 +93,9 @@ languages:
         . Tekst źródłowy tego dokumentu jest napisany w języku znaczników https://asciidoc.org[AsciiDoc^].
         . Tekst źródłowy tego dokumentu musi być zgodny z link:README-guideline-writing.pl.adoc[Wytycznymi pisania tekstów użytkowych^]. Wytyczne są przechowywane obok tekstu źródłowego w tym samym repozytorium Git.
         . Aplikacja https://github.com/ciechanowiec/adocent[`adocent`^] sprawdza, konwertuje i obserwuje tekst źródłowy tego dokumentu.
-        . `adocent usage` wypisuje pełną instrukcję obsługi aplikacji https://github.com/ciechanowiec/adocent[`adocent`^] i katalogi JSON, więc wynik jest obszerny. Nie uruchamiaj tego polecenia podczas zwykłej pracy nad tekstem. Używaj go tylko wtedy, gdy pomoc polecenia i komunikaty sprawdzania nie rozwiązują konkretnego problemu z obsługą aplikacji. Zapisz wynik do pliku i przeczytaj tylko potrzebne fragmenty. Nie wczytuj całego wyniku do kontekstu agenta.
+        . *Obsługa aplikacji https://github.com/ciechanowiec/adocent[`adocent`^]*
+        +
+        `adocent usage` wypisuje pełną instrukcję obsługi aplikacji https://github.com/ciechanowiec/adocent[`adocent`^] i katalogi JSON, więc wynik jest obszerny. Nie uruchamiaj tego polecenia podczas zwykłej pracy nad tekstem. Używaj go tylko wtedy, gdy pomoc polecenia i komunikaty sprawdzania nie rozwiązują konkretnego problemu z obsługą aplikacji. Zapisz wynik do pliku tymczasowego i przeczytaj tylko potrzebne fragmenty. Agent AI nie może wczytywać całego wyniku do kontekstu.
         . *Sprawdzanie*
         +
         Aby sprawdzić tekst źródłowy tego dokumentu, uruchom następujące polecenie z katalogu zawierającego tekst źródłowy:
