@@ -19,7 +19,8 @@ final class CodeMarkChecks {
      */
     static List<BuiltInCheck> all() {
         return List.of(
-            new CodedComma(), new CodeInItalics(), new AsteriskInCode(), new HashInCode(), new PlusDelimiterInCode()
+            new CodedComma(), new CodeInItalics(), new AsteriskInCode(), new HashInCode(), new UnderscoreInCode(),
+            new PlusDelimiterInCode()
         );
     }
 }

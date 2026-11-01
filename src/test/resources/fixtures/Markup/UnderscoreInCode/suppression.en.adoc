@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Markup.UnderscoreInCode
+The separators `-`, `.`, and `_` join the parts of a file name.

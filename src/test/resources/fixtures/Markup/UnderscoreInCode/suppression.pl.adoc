@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.UnderscoreInCode
+Separatory `-`, `.` i `_` łączą części nazwy pliku.

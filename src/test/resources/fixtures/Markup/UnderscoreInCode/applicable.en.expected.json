@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Markup.UnderscoreInCode",
+    "message": "Odd number of underscores inside a monospaced span, where Asciidoctor reads the odd one as an italic delimiter and pairs it with an underscore elsewhere in the paragraph; write the span as `+...+` to keep it literal",
+    "line": 9,
+    "column": 30,
+    "severity": "error"
+  }
+]

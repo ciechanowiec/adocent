@@ -1,0 +1,9 @@
+= Title
+
+The separators `-`, `.`, and `+_+` join the parts of a file name, and the _draft_ label marks an unfinished one.
+
+The names `snake_case` and `MAX_SIZE` hold an underscore between two letters, and `x\_y` escapes one.
+
+The span `++_++` passes its content through, and ``a`` holds no underscore at all.
+
+The span `_name_` writes an underscore at each end of its content, so it holds an even number of them.

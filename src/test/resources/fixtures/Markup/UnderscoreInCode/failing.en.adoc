@@ -1,0 +1,7 @@
+= Title
+
+The separators `-`, `.`, and `_` join the parts of a file name, and the _draft_ label marks an unfinished one.
+
+A name such as `draft_` ends with an underscore, and the _working_ copy keeps it.
+
+The directory `_cache` holds temporary files.

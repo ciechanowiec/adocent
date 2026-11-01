@@ -480,6 +480,17 @@
     "failingExample": "A pair of `#` characters opens and closes a highlighted span, and a pair of `##` characters highlights part of a word."
   },
   {
+    "id": "Markup.UnderscoreInCode",
+    "group": "Markup",
+    "name": "UnderscoreInCode",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Underscore inside a monospaced span",
+    "rationale": "The renderer applies italics inside a monospaced span, so a lone underscore pairs with an underscore elsewhere in the paragraph and both vanish while the text between them is set in italics.",
+    "reference": "README-guideline-writing.adoc#inline-formatting-semantics",
+    "failingExample": "A file name may contain `-`, `.`, and `_` characters, and the _draft_ label marks an unfinished file."
+  },
+  {
     "id": "Markup.PlusDelimiterInCode",
     "group": "Markup",
     "name": "PlusDelimiterInCode",

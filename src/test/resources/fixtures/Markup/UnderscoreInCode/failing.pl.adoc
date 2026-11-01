@@ -1,0 +1,7 @@
+= Dokument
+
+Separatory `-`, `.` i `_` łączą części nazwy pliku, a etykieta _szkic_ oznacza plik niedokończony.
+
+Nazwa `szkic_` kończy się podkreślnikiem, a _robocza_ kopia go zachowuje.
+
+Katalog `_cache` przechowuje pliki tymczasowe.

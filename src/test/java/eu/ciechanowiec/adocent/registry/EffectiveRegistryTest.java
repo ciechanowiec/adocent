@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 
 class EffectiveRegistryTest {
 
-    private static final int BUILT_IN_RULES = 189;
+    private static final int BUILT_IN_RULES = 190;
 
     @Test
     void holdsEveryBuiltInRule() {

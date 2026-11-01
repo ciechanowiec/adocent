@@ -1,0 +1,9 @@
+= Dokument
+
+Poniżej podano dosłowny przykład znaczników:
+
+----
+Separatory `-`, `.` i `_` łączą części nazwy pliku.
+----
+
+Separatory `-`, `.` i `_` łączą części nazwy pliku.

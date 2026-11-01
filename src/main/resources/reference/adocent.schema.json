@@ -451,6 +451,7 @@
         "Markup.CodeInItalics",
         "Markup.AsteriskInCode",
         "Markup.HashInCode",
+        "Markup.UnderscoreInCode",
         "Markup.PlusDelimiterInCode",
         "Markup.ParagraphHeaderCase",
         "Markup.SplitCodeDlist",

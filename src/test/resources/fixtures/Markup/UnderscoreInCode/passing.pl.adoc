@@ -1,0 +1,9 @@
+= Dokument
+
+Separatory `-`, `.` i `+_+` łączą części nazwy pliku, a etykieta _szkic_ oznacza plik niedokończony.
+
+Nazwy `snake_case` i `MAX_SIZE` mają podkreślnik między dwiema literami, a `x\_y` go poprzedza ukośnikiem.
+
+Fragment `++_++` przepuszcza treść bez zmian, a ``a`` nie zawiera podkreślnika.
+
+Fragment `_nazwa_` ma podkreślnik na każdym końcu treści, więc zawiera ich parzystą liczbę.
