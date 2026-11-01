@@ -115,6 +115,54 @@ class ActAbbreviationTest {
         assertEquals(List.of(), findings(root, body), body);
     }
 
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Szczyt wznosi się na 3340 m n.p.m.", "Schronisko leży ok. 1 250 m n.p.m. na grani.",
+            "Erupcja nastąpiła ok. 1450 r. p.n.e.", "Jezioro powstało ok. 10900 p.n.e.",
+            "Sofiści (V i IV wiek p.n.e.) badali język.", "Miasto założono w VI w. p.n.e.",
+            "Szczepienie do ukończenia 14 r.ż. jest bezpłatne.", "Osoby powyżej 18 r.ż. płacą."
+        }
+    )
+    void readsHeightEraAndAgeNotationAsOrdinaryAbbreviations(String body, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, body), body);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Przepis art. 5 n.p.m. określa wyjątek.", "Przepis art. 1450 p.n.e. określa wyjątek.",
+            "Przepis art. 18 r.ż. określa wyjątek.", "Przepis § 3 ust. 14 r.ż. określa wyjątek."
+        }
+    )
+    void stillReadsTheSameLettersAfterAStatutoryUnitAsAnAct(String body, @TempDir Path root) {
+        List<Finding> found = findings(root, body);
+        assertEquals(1, found.size(), found.toString());
+        assertTrue(found.getFirst().message().startsWith("Introduce '"), found.toString());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Skrót n.p.m. oznacza wysokość.", "Szczyt ma 3340 n.p.m. wysokości.", "Okres p.n.e. był długi.",
+            "Wiek r.ż. jest podany.", "Skrót k.c. po 1450 r. określa wyjątek."
+        }
+    )
+    void requiresTheQuantityDirectlyBeforeTheOrdinaryAbbreviation(String body, @TempDir Path root) {
+        List<Finding> found = findings(root, body);
+        assertEquals(1, found.size(), found.toString());
+        assertTrue(found.getFirst().message().startsWith("Introduce '"), found.toString());
+    }
+
+    @Test
+    void anExplicitActIntroductionKeepsPrecedenceOverTheQuantity(@TempDir Path root) {
+        List<Finding> found = findings(
+            root, "Złoże powstało w 1450 r. p.n.e. Prawo nadzoru energetycznego (p.n.e.) określa zasady."
+        );
+        assertEquals(1, found.size(), found.toString());
+        assertEquals("Złoże powstało w 1450 r. ".length() + 1, found.getFirst().span().startColumn());
+    }
+
     @Test
     void doesNotExemptCompanyLettersOutsideTheirCompanyForm(@TempDir Path root) {
         assertEquals(1, findings(root, "Przepis art. 5 o.o. określa wyjątek.").size());

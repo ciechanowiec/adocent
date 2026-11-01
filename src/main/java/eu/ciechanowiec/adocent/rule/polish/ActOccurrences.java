@@ -19,6 +19,9 @@ import java.util.stream.Stream;
 /**
  * Independently bounded act abbreviations and introductions in authored prose.
  *
+ * <p>A height, year or age completes an ordinary dotted abbreviation. Only an introduction whose
+ * letters match its title establishes the abbreviation elsewhere in the document.
+ *
  * @param parsed the document with native source ownership
  */
 record ActOccurrences(ParsedDocument parsed) {
@@ -71,10 +74,12 @@ record ActOccurrences(ParsedDocument parsed) {
     private Stream<ActOccurrence> uses(LegalReferenceWording wording, List<ActOccurrence> introductions) {
         Stream<ActToken> dotted = new ActAbbreviationCandidate(wording.text()).dotted().stream()
             .map(match -> new ActToken(match.group(), match.start(), match.end()))
-            .filter(token -> token.written().codePoints().anyMatch(Character::isLowerCase));
+            .filter(token -> token.written().codePoints().anyMatch(Character::isLowerCase))
+            .filter(token -> !quantity(wording.text(), token));
         Stream<ActToken> referenced = new LegalReferenceGrammar(wording.text()).units().stream()
             .flatMap(unit -> this.following(wording.text(), unit.match().end()).stream());
-        Stream<ActToken> known = introductions.stream().map(introduction -> introduction.token().canonical())
+        Stream<ActToken> known = introductions.stream().filter(ActOccurrences::matching)
+            .map(introduction -> introduction.token().canonical())
             .distinct().flatMap(canonical -> known(wording.text(), canonical))
             .filter(token -> new LegalNotationSpans(wording.text()).outside(token.start(), token.end()));
         return Stream.of(dotted, referenced, known).flatMap(stream -> stream).distinct()
@@ -100,6 +105,15 @@ record ActOccurrences(ParsedDocument parsed) {
                 Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
             ).matcher(text).results()
         ).map(match -> new ActToken(match.group(), match.start(), match.end()));
+    }
+
+    private static boolean quantity(String text, ActToken token) {
+        return PolishLegalNotation.quantityAbbreviations().stream()
+            .anyMatch(abbreviation -> abbreviation.completes(text, token.written(), token.start()));
+    }
+
+    private static boolean matching(ActOccurrence introduction) {
+        return introduction.introduction().filter(title -> title.matches(introduction.token())).isPresent();
     }
 
     private static boolean candidate(ActToken token) {

@@ -912,6 +912,33 @@
             }
           }
         },
+        "quantityAbbreviations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "abbreviation",
+              "quantity",
+              "example"
+            ],
+            "properties": {
+              "abbreviation": {
+                "type": "string",
+                "pattern": "^[^\\s.](?:\\.[^\\s.])+\\.$"
+              },
+              "quantity": {
+                "type": "string",
+                "minLength": 1
+              },
+              "example": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
         "introductions": {
           "type": "object",
           "additionalProperties": false,
@@ -1063,6 +1090,7 @@
         "ordinals",
         "designationNotation",
         "companyForms",
+        "quantityAbbreviations",
         "introductions",
         "replacements",
         "promulgationPhrases",

@@ -139,6 +139,46 @@ class ActAbbreviationBoundaryTest {
         assertEquals(2, findings(root, "Kodeks cywilny (dalej: k.c.). Przepis art. 5 k.c. określa wyjątek.").size());
     }
 
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Program HPV trwa. Ustawa o fundacji rodzinnej (HPV) reguluje fundacje. Szczepienie przeciw HPV trwa.",
+            "Opinia Rady w sprawie szczepionek przeciw wirusowi (HPV) w zapobieganiu chorobie.\n\n== Program HPV",
+            "Kodeks spółek handlowych (KC) reguluje spółki. Spółka stosuje KC odpowiednio."
+        }
+    )
+    void reportsAMismatchedIntroductionOnlyWhereItStands(String body, @TempDir Path root) {
+        List<Finding> found = findings(root, body);
+        assertEquals(1, found.size(), found.toString());
+        assertTrue(found.getFirst().message().contains("do not match the supplied full title"), found.toString());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Ustawa o fundacji rodzinnej (u.p.r.). Przepis stosuje u.p.r. odpowiednio.",
+            "Ustawa o fundacji rodzinnej (UPR). Przepis art. 5 UPR określa wyjątek."
+        }
+    )
+    void stillChecksDottedAndReferencedUsesAfterAMismatchedIntroduction(String body, @TempDir Path root) {
+        List<Finding> found = findings(root, body);
+        assertEquals(2, found.size(), found.toString());
+        assertTrue(found.getLast().message().contains("directly after the act's full title"), found.toString());
+    }
+
+    @Test
+    void aMatchingNoncanonicalIntroductionStillEstablishesLaterUses(@TempDir Path root) {
+        List<Finding> found = findings(root, "Kodeks cywilny (KC) reguluje umowy. Umowę zawarto według KC w maju.");
+        assertEquals(2, found.size(), found.toString());
+        assertEquals(
+            List.of(
+                "Write 'k.c.' instead of 'KC'",
+                "Write 'k.c.' instead of 'KC'; introduce it directly after the act's full title"
+            ),
+            found.stream().map(Finding::message).toList()
+        );
+    }
+
     @Test
     void aCompanySpellingInsideAnActIntroductionStillNeedsTheActNotation(@TempDir Path root) {
         List<Finding> found = findings(root, "Statut archiwum (S.A.) określa zasady.");

@@ -130,6 +130,17 @@ public final class PolishLegalNotation {
     }
 
     /**
+     * Gives the ordinary abbreviations that complete a height, year or age rather than name an act.
+     *
+     * @return the abbreviations with the value each one follows
+     */
+    public static List<QuantityAbbreviation> quantityAbbreviations() {
+        return CATALOG.get("quantityAbbreviations").valueStream().map(
+            entry -> new QuantityAbbreviation(entry.get("abbreviation").asString(), entry.get("quantity").asString())
+        ).toList();
+    }
+
+    /**
      * Gives rejected introduction grammars with a placeholder for the introduced name.
      *
      * @return patterns containing the literal placeholder {short}

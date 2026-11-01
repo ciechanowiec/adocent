@@ -38,5 +38,13 @@
     "line": 11,
     "column": 16,
     "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.ActAbbreviation",
+    "message": "Introduce 'r.ż.' in parentheses directly after the act's full title before using it",
+    "line": 13,
+    "column": 17,
+    "severity": "error"
   }
 ]

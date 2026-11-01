@@ -260,6 +260,23 @@
       ]
     }
   ],
+  "quantityAbbreviations": [
+    {
+      "abbreviation": "n.p.m.",
+      "quantity": "[0-9]+(?:[ \\u00a0][0-9]{3})*(?:,[0-9]+)?\\s+m",
+      "example": "3340 m n.p.m."
+    },
+    {
+      "abbreviation": "p.n.e.",
+      "quantity": "(?:[0-9]+(?:\\s+r\\.)?|[IVXLCDM]+\\s+(?:w\\.|wieku?))",
+      "example": "1450 r. p.n.e."
+    },
+    {
+      "abbreviation": "r.ż.",
+      "quantity": "[0-9]+",
+      "example": "18 r.ż."
+    }
+  ],
   "introductions": {
     "canonical": "(SHORT)",
     "rejected": [
