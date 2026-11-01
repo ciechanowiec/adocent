@@ -5,6 +5,8 @@ import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.vocabulary.TermText.ItalicSpan;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.Function;
+import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import org.languagetool.AnalyzedTokenReadings;
 import org.languagetool.rules.RuleMatch;
@@ -16,6 +18,12 @@ import org.languagetool.rules.RuleMatch;
  * Removing the italic delimiters loses that distinction. Polish labels likewise retain their
  * initial capital and reflexive ending, and their verbs do not become predicates of the surrounding
  * sentence. Only the demonstrated rules read these boundaries. Other findings retain their scope.
+ *
+ * <p>The comparison of Polish clauses also reads an italic section title named after the noun
+ * {@code sekcja}, as {@link SectionTitles} describes, because the verb of such a title is no more a
+ * predicate of the sentence than the verb of a label. A title is read in every part of that
+ * comparison that pairs two verbs, including the parts pairing a verb with the future {@code będzie},
+ * as in {@code w sekcji _Ile będziesz czekać_}. A label keeps the one part it was demonstrated for.
  */
 @UtilityClass
 final class MarkedControlLabel {
@@ -55,21 +63,25 @@ final class MarkedControlLabel {
     }
 
     private static List<ItalicSpan> labels(ReferenceNaming naming, Language language) {
-        // Resolve reference wording with italics intact, then return the labels to source coordinates.
+        return located(naming, shown -> new ControlLabels(shown, language).all());
+    }
+
+    private static List<ItalicSpan> located(ReferenceNaming naming, Function<String, List<ItalicSpan>> reading) {
+        // Resolve reference wording with italics intact, then return the spans to source coordinates.
         ReferenceNaming marked = new ReferenceNaming(naming.text(), naming.anchors());
-        return new ControlLabels(marked.shown(), language).all().stream()
+        return reading.apply(marked.shown()).stream()
             .map(span -> new ItalicSpan(marked.at(span.start()), marked.past(span.end()))).toList();
     }
 
     private static boolean separatePredicates(ReferenceNaming naming, RuleMatch match) {
-        if (!CLAUSE_PATTERN.equals(match.getRule().getFullId())) {
-            return false;
-        }
+        List<ItalicSpan> titles = located(naming, shown -> new SectionTitles(shown).all());
+        List<ItalicSpan> named = CLAUSE_PATTERN.equals(match.getRule().getFullId())
+            ? Stream.concat(labels(naming, Language.POLISH).stream(), titles.stream()).toList()
+            : titles;
         List<AnalyzedTokenReadings> verbs = PatternTokens.of(match).stream()
             .filter(token -> token.hasPosTagStartingWith("verb:"))
             .filter(token -> !token.hasPosTagStartingWith("verb:inf")).toList();
-        List<ItalicSpan> labels = labels(naming, Language.POLISH);
-        return verbs.size() == 2 && verbs.stream().filter(token -> inside(naming, match, labels, token)).count() == 1;
+        return verbs.size() == 2 && verbs.stream().filter(token -> inside(naming, match, named, token)).count() == 1;
     }
 
     private static boolean inside(
