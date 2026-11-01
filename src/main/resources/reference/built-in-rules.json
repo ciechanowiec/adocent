@@ -2301,7 +2301,7 @@
     "name": "Contractions",
     "languages": "en",
     "severity": "error",
-    "summary": "Expanded form where a contraction is spoken, except under its own emphasis, in a heading, in a sentence that opens with Do not or Never or carries shall or must, and in a relative that is after a noun; or a positive contraction immediately before a comma, period, question mark, or exclamation mark",
+    "summary": "Expanded form where a contraction is spoken, except under its own emphasis, in a heading, in a sentence that opens with Do not or Never or carries shall or must, in a relative that is after a noun, and in a have that no past participle follows, as in we have to check; or a positive contraction immediately before a comma, period, question mark, or exclamation mark",
     "rationale": "Technical prose read aloud is full of contractions, while a positive contraction stranded at a clause boundary cannot be spoken as one; keeping each form where speech puts it avoids both stiffness and broken grammar.",
     "reference": "README-guideline-writing.adoc#natural-phrasing",
     "failingExample": "The cache does not expire, and the value is not refreshed.",

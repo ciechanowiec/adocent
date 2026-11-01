@@ -28,6 +28,8 @@ class ContractionsTest {
 
     private static final String POSITIVE = "'it is' writes out in full what a reader speaks as 'it's'";
 
+    private static final String PERFECT = "'we have' writes out in full what a reader speaks as 'we've'";
+
     @TempDir
     private Path root;
 
@@ -264,6 +266,61 @@ class ContractionsTest {
     )
     void stillReportsAPositiveContractionBeforePunctuation(String text, int count) {
         assertEquals(count, this.findings(text).size(), text);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "We have warned the operators.",
+            "We have checked the logs.",
+            "We have been told twice.",
+            "We have already sent the report.",
+            "We have not checked the logs.",
+            "Since then we have never had an outage.",
+            "We have _reviewed_ the plan.",
+            "When the build ends, we have\nchecked every file."
+        }
+    )
+    void stillContractsAHaveThatOpensAPerfectTense(String text) {
+        assertEquals(
+            List.of(PERFECT),
+            this.findings(text).stream().map(finding -> finding.message().toLowerCase(Locale.ROOT)).toList(),
+            text
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "We have to check the status first.",
+            "So we have to wait.",
+            "We have an index of every file.",
+            "We have a copy of the log.",
+            "We have enough time.",
+            "We have only one copy.",
+            "We have five open tickets.",
+            "We have `checked` here.",
+            "We have\n\nChecked files stay.",
+            "The logs are all we have."
+        }
+    )
+    void leavesAHaveOfObligationOrPossessionWrittenOut(String text) {
+        assertEquals(List.of(), this.findings(text), text);
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        quoteCharacter = '"',
+        value = {
+            "We have to check that it is ready.|'it is' writes out in full what a reader speaks as 'it's'",
+            "We have a cache that does not expire.|'does not' writes out in full what a reader speaks as 'doesn't'",
+            "They said we've.|'we've' contracts a positive form immediately before punctuation; write 'we have' in"
+                + " full there"
+        }
+    )
+    void keepsTheOtherContractionsBesideALexicalHave(String text, String message) {
+        assertEquals(List.of(message), this.findings(text).stream().map(Finding::message).toList(), text);
     }
 
     @SneakyThrows

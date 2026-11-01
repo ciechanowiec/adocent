@@ -14,3 +14,4 @@ The field that is captured holds the generation.
 == What is a Pod?
 
 A Pod isn't a process.
+We have to check the logs, and we have an index.

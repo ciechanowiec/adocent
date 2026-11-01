@@ -42,6 +42,11 @@ import java.util.stream.Stream;
  * {@code that is} after its noun is skipped the same way, so {@code data that is not needed} still
  * receives {@code isn't}.
  *
+ * <p>A written-out {@code have} contracts with its subject only as the auxiliary of a perfect tense,
+ * as in {@code we have checked}. Where {@code have} states an obligation or possession, as in
+ * {@code we have to check} or {@code we have an index}, {@link PerfectTense} finds no participle
+ * after it and the pair is skipped the same way, so {@code have not} after it is still read.
+ *
  * <p>An expanded form stays unreported where the full form is meant: under emphasis of its own, in
  * a prohibition or a requirement, in a heading, and in that relative clause. {@link WrittenOut}
  * reads those places. A positive contraction before punctuation is reported in all of them.
@@ -84,8 +89,9 @@ record Contractions() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         DocumentSource masked = new AuthorWording(parsed).masked();
+        String written = parsed.document().source().text();
         Reading reading = new Reading(
-            ObjectIt.of(parsed.document().source().text(), masked.text()), WrittenOut.of(parsed, masked)
+            ObjectIt.of(written, masked.text()), WrittenOut.of(parsed, masked), PerfectTense.of(written, masked.text())
         );
         List<Finding> found = new ArrayList<>();
         int offset = 0;
@@ -132,14 +138,16 @@ record Contractions() implements BuiltInCheck {
 
     /*
      * A pronoun governed by the phrase before it and a relative pronoun after its noun both belong
-     * to that phrase rather than contracting with the verb, so matching resumes inside the skipped
-     * pair: the verb may still contract with the negation that follows it.
+     * to that phrase rather than contracting with the verb, and a have outside a perfect tense is a
+     * lexical verb rather than an auxiliary, so matching resumes inside the skipped pair: the verb
+     * may still contract with the negation that follows it.
      */
     private static boolean pairedElsewhere(Place place, MatchResult match, Reading reading) {
         String matched = place.line().matched(match);
         int start = place.offset() + match.start();
         boolean governed = PRONOUN_COPULA.equalsIgnoreCase(matched) && reading.objects().at(start);
-        return governed || reading.kept().relative(matched, start);
+        boolean lexical = formOf(matched).auxiliaryHave() && !reading.perfect().after(place.offset() + match.end());
+        return governed || lexical || reading.kept().relative(matched, start);
     }
 
     private static Finding expandedFinding(WordedLine line, MatchResult match) {
@@ -201,7 +209,7 @@ record Contractions() implements BuiltInCheck {
     private record Place(WordedLine line, int position, int offset) {
     }
 
-    private record Reading(ObjectIt objects, WrittenOut kept) {
+    private record Reading(ObjectIt objects, WrittenOut kept, PerfectTense perfect) {
     }
 
     private record Form(String expanded, Pattern expandedPattern, String contracted) {
@@ -218,6 +226,10 @@ record Contractions() implements BuiltInCheck {
 
         boolean positive() {
             return !this.contracted().endsWith("n't");
+        }
+
+        boolean auxiliaryHave() {
+            return this.contracted().endsWith("'ve");
         }
     }
 }

@@ -7,3 +7,4 @@ It's.
 Do you know what's?
 It is not ready.
 The cache is not.
+We have checked the logs.
