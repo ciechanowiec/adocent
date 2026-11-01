@@ -45,18 +45,6 @@ public record WordedHeading(SourceLine written, String masked, int level, int co
             .filter(heading -> !heading.wording().isBlank());
     }
 
-    /*
-     * A title written on two lines opens with its own wording rather than with equals signs, so the
-     * content starts at its first character that is not whitespace, and the level is the one its
-     * underline stands for.
-     */
-    static Optional<WordedHeading> underlined(SourceLine written, SourceLine masked, int level) {
-        String text = written.text();
-        int column = text.length() - text.stripLeading().length() + 1;
-        return Optional.of(new WordedHeading(written, masked.text(), level, column))
-            .filter(heading -> !heading.wording().isBlank());
-    }
-
     private static WordedHeading heading(SourceLine written, SourceLine masked, MatchResult found) {
         int level = found.group(1).length();
         return new WordedHeading(

@@ -163,9 +163,10 @@ public record TwoLineTitles(DocumentSource source) {
          * The document title opens the header, and any other line belongs to the block it is written in.
          */
         private boolean startsAfter(String line) {
-            if (line.isBlank() || ATTRIBUTES.matcher(line).matches()) {
-                return true;
-            }
+            return line.isBlank() || ATTRIBUTES.matcher(line).matches() || this.keepsStart(line);
+        }
+
+        private boolean keepsStart(String line) {
             return this.start() && !DOCUMENT_TITLE.matcher(line).matches()
                 && Stream.of(CARRIED, STANDALONE).anyMatch(pattern -> pattern.matcher(line).matches());
         }
