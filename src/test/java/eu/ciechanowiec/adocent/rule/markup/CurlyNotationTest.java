@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -98,12 +99,12 @@ class CurlyNotationTest {
                     + "document writes every quotation with is due", "AsciiDoc curly quotation mark '`'' where the "
                         + "straight mark this document writes every quotation with is due", APOSTROPHE
             ),
-            found.stream().sorted((first, second) -> first.span().startColumn() - second.span().startColumn())
+            found.stream().sorted(Comparator.comparingInt(finding -> finding.span().startColumn()))
                 .map(Finding::message).toList()
         );
         assertEquals(
             List.of(Optional.of("\""), Optional.of("\""), Optional.of("'"), Optional.of("'"), Optional.of("'")),
-            found.stream().sorted((first, second) -> first.span().startColumn() - second.span().startColumn())
+            found.stream().sorted(Comparator.comparingInt(finding -> finding.span().startColumn()))
                 .map(Finding::replacement).toList()
         );
     }

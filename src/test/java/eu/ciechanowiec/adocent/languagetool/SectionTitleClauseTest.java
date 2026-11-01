@@ -41,7 +41,7 @@ class SectionTitleClauseTest {
         }
     )
     void readsTheVerbOfAPolishSectionTitleAsPartOfTheTitle(String prose, @TempDir Path workspace) {
-        assertEquals(List.of(), findings(workspace, prose, Language.POLISH, CLAUSE), prose);
+        assertEquals(List.of(), polish(workspace, prose, CLAUSE), prose);
     }
 
     @ParameterizedTest
@@ -61,16 +61,16 @@ class SectionTitleClauseTest {
         }
     )
     void retainsGenuineClauseFindingsOutsideAPolishSectionTitle(String prose, @TempDir Path workspace) {
-        assertFalse(findings(workspace, prose, Language.POLISH, CLAUSE).isEmpty(), prose);
+        assertFalse(polish(workspace, prose, CLAUSE).isEmpty(), prose);
     }
 
     @Test
     void retainsSpellingInsideAPolishSectionTitle(@TempDir Path workspace) {
         String prose = "Szczegóły znajdziesz w sekcji _Co musisz przygotowac_.";
-        List<LanguageToolFinding> findings = findings(workspace, prose, Language.POLISH, "MORFOLOGIK_RULE_PL_PL");
+        List<LanguageToolFinding> findings = polish(workspace, prose, "MORFOLOGIK_RULE_PL_PL");
         assertEquals(1, findings.size());
         assertEquals(prose.indexOf("przygotowac") + 1, findings.getFirst().finding().span().startColumn());
-        assertEquals(List.of(), findings(workspace, prose, Language.POLISH, CLAUSE));
+        assertEquals(List.of(), polish(workspace, prose, CLAUSE));
     }
 
     @ParameterizedTest
@@ -85,8 +85,8 @@ class SectionTitleClauseTest {
         assertEquals(List.of(), raised(workspace, prose, Language.ENGLISH), prose);
     }
 
-    private static List<LanguageToolFinding> findings(Path workspace, String prose, Language language, String rule) {
-        return raised(workspace, prose, language).stream().filter(finding -> rule.equals(finding.rule().name()))
+    private static List<LanguageToolFinding> polish(Path workspace, String prose, String rule) {
+        return raised(workspace, prose, Language.POLISH).stream().filter(finding -> rule.equals(finding.rule().name()))
             .toList();
     }
 

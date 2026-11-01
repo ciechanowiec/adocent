@@ -57,8 +57,12 @@ record LegalUnitReference() implements BuiltInCheck {
         SourceSpan line = wording.span(0, 0);
         List<LegalUnitSpan> units = new LegalReferenceGrammar(wording.text()).units();
         return headings.contains(new HeadingLine(line.path(), line.startLine())) && units.size() == 1
-            && LABEL_PREFIX.matcher(wording.text().substring(0, units.getFirst().match().start())).matches()
-            && LABEL_SUFFIX.matcher(wording.text().substring(units.getFirst().match().end())).matches();
+            && bare(wording.text(), units.getFirst());
+    }
+
+    private static boolean bare(String text, LegalUnitSpan unit) {
+        return LABEL_PREFIX.matcher(text.substring(0, unit.match().start())).matches()
+            && LABEL_SUFFIX.matcher(text.substring(unit.match().end())).matches();
     }
 
     private static Finding found(
