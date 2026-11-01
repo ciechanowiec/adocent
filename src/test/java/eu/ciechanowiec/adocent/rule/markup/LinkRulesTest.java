@@ -255,6 +255,32 @@ class LinkRulesTest {
         assertEquals(written.indexOf("link:") + 1, found.getFirst().span().startColumn());
     }
 
+    /*
+     * The run under a title written on two lines belongs to the title, so a link after it is read,
+     * while the same run under a block attribute line or a paragraph line of another length opens a
+     * listing whose links stay unread.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|NAME<n>----<n><n>The vendor documents https://example.com/limits[the connection limit].|1",
+            "ENGLISH|NAME<n>----<n>The vendor documents https://example.com/limits[the connection limit].|1",
+            "ENGLISH|[source]<n>--------<n>The vendor documents https://example.com/limits[the limit].<n>--------|0",
+            "ENGLISH|A paragraph line.<n>----<n>The vendor documents https://example.com/limits[the limit].<n>----|0",
+            "POLISH|NAZWA<n>-----<n><n>Dostawca opisuje https://example.com/limits[limit połączeń].|1",
+            "POLISH|NAZWA<n>-----<n>Dostawca opisuje https://example.com/limits[limit połączeń].|1",
+            "POLISH|[source]<n>--------<n>Dostawca opisuje https://example.com/limits[limit].<n>--------|0",
+            "POLISH|Akapit tekstu.<n>----<n>Dostawca opisuje https://example.com/limits[limit].<n>----|0"
+        }
+    )
+    void readsTheLinksUnderATitleWrittenOverAnUnderline(
+        Language language, String prose, long expected, @TempDir Path root
+    ) {
+        List<String> found = messages(root, prose.replace("<n>", "\n"), language);
+        assertEquals(expected, found.stream().filter(TARGET::equals).count(), prose);
+    }
+
     private static List<String> messages(Path root, String prose, Language language) {
         return findings(root, prose, language).stream().map(Finding::message).toList();
     }

@@ -93,6 +93,52 @@ class HeadingPunctuationTest {
         assertEquals(List.of(), findings(this.root, language, heading));
     }
 
+    /*
+     * A title written over a run of hyphens is a heading when the run is within one character of the
+     * length of the title, and the line over a run of any other length is a paragraph above a listing.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|Connection Pooling.|0|1", "ENGLISH|Connection Pooling.|-1|1", "ENGLISH|Connection Pooling.|1|1",
+            "ENGLISH|Connection Pooling|0|0", "ENGLISH|Connection Pooling.|2|0", "ENGLISH|Connection Pooling.|-2|0",
+            "POLISH|Pula połączeń.|0|1", "POLISH|Pula połączeń.|-1|1", "POLISH|Pula połączeń.|1|1",
+            "POLISH|Pula połączeń|0|0", "POLISH|Pula połączeń.|2|0", "POLISH|Pula połączeń.|-2|0"
+        }
+    )
+    void readsATitleWrittenOverAnUnderlineAsAHeading(Language language, String heading, int longer, int expected) {
+        List<Finding> found = underlined(this.root, language, heading, longer);
+        assertEquals(expected, found.size(), heading + " " + longer);
+        found.forEach(finding -> assertEquals(heading.length(), finding.span().startColumn()));
+    }
+
+    /*
+     * The run of equals signs under a document title written on two lines is the title's underline
+     * rather than the opening of an example block, so a section after it stands outside every block.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {"ENGLISH|Release Notes|Connection Pooling.", "POLISH|Notatki|Pula połączeń."})
+    @SneakyThrows
+    void readsTheSectionsUnderADocumentTitleWrittenOverAnUnderline(Language language, String title, String heading) {
+        Path input = this.root.resolve("notes.adoc");
+        Files.writeString(input, title + "\n" + "=".repeat(title.length()) + "\n\n== " + heading + "\n\nThe body.\n");
+        ProjectRepository repository = new ProjectRepository(this.root);
+        assertEquals(
+            1, RULE.findings(new DocumentParse(repository, repository.required(input), language).parsed()).size()
+        );
+    }
+
+    @SneakyThrows
+    private static List<Finding> underlined(Path root, Language language, String heading, int longer) {
+        Path input = root.resolve("notes.adoc");
+        Files.writeString(
+            input, "= Notes\n\n" + heading + "\n" + "-".repeat(heading.length() + longer) + "\n\nThe body follows.\n"
+        );
+        ProjectRepository repository = new ProjectRepository(root);
+        return RULE.findings(new DocumentParse(repository, repository.required(input), language).parsed());
+    }
+
     @SneakyThrows
     private static List<Finding> findings(Path root, Language language, String heading) {
         Path input = root.resolve("notes.adoc");

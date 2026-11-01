@@ -23,7 +23,8 @@ import java.util.regex.Pattern;
  *
  * @param written the line the heading was written on, as its author wrote it
  * @param masked  the same line with everything that is not author-written wording blanked out
- * @param level   how many equals signs open the heading, one for the document title
+ * @param level   how many equals signs open the heading, one for the document title, or the level the
+ *                underline of a title written on two lines stands for
  * @param column  the one-based column the heading content starts at
  */
 public record WordedHeading(SourceLine written, String masked, int level, int column) {
@@ -41,6 +42,18 @@ public record WordedHeading(SourceLine written, String masked, int level, int co
         return Optional.of(opened)
             .filter(Matcher::find)
             .map(found -> heading(written, masked, found))
+            .filter(heading -> !heading.wording().isBlank());
+    }
+
+    /*
+     * A title written on two lines opens with its own wording rather than with equals signs, so the
+     * content starts at its first character that is not whitespace, and the level is the one its
+     * underline stands for.
+     */
+    static Optional<WordedHeading> underlined(SourceLine written, SourceLine masked, int level) {
+        String text = written.text();
+        int column = text.length() - text.stripLeading().length() + 1;
+        return Optional.of(new WordedHeading(written, masked.text(), level, column))
             .filter(heading -> !heading.wording().isBlank());
     }
 

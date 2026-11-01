@@ -149,6 +149,19 @@ class HeadingSentenceCaseTest {
         assertEquals(0, raised(root, "== " + heading + BODY).size());
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Zasady Płatności|0|1", "Zasady Płatności|-1|1", "Zasady Płatności|1|1",
+            "Zasady płatności|0|0", "Zasady Płatności|2|0", "Zasady Płatności|-2|0"
+        }
+    )
+    void readsATitleWrittenOverAnUnderlineAsAHeading(String heading, int longer, int expected, @TempDir Path root) {
+        String underline = "-".repeat(heading.length() + longer);
+        assertEquals(expected, raised(root, heading + "\n" + underline + BODY).size(), heading + " " + longer);
+    }
+
     private static List<Finding> raised(Path root, String body) {
         return raised(CASING, root, body);
     }

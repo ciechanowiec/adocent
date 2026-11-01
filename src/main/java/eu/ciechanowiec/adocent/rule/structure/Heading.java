@@ -9,25 +9,28 @@ package eu.ciechanowiec.adocent.rule.structure;
  * wording view and the markup of it from the line. Both readings name the same columns, which is
  * what lets a rule report a defect it found in the wording at the place the markup puts it.
  *
- * @param line   the line the heading was written on
- * @param masked the same line with everything that is not author-written wording blanked out
- * @param level  how many equals signs open the heading, one for the document title
- * @param index  the zero-based position of the line among the lines of the document
+ * @param line       the line the heading was written on
+ * @param masked     the same line with everything that is not author-written wording blanked out
+ * @param level      how many equals signs open the heading, one for the document title, or the level
+ *                   the underline of a title written on two lines stands for
+ * @param index      the zero-based position of the line among the lines of the document
+ * @param underlined whether the title is written on two lines, so that no equals signs open it
  */
-record Heading(StructureLine line, String masked, int level, int index) {
+record Heading(StructureLine line, String masked, int level, int index, boolean underlined) {
 
     /**
      * Gives the one-based column the heading content starts at.
      *
      * <p>The walk over the whitespace needs no bound. A line is read as a heading only where it
      * opens with equals signs followed by whitespace and then by something that is not whitespace,
+     * or where it is the first line of a title written on two lines, which holds a letter or a digit,
      * so the character the walk is looking for is always written before the line ends.
      *
      * @return the column of the first character after the equals signs and the space behind them
      */
     int column() {
         String text = this.line().written().text();
-        int at = this.level();
+        int at = this.underlined() ? 0 : this.level();
         while (Character.isWhitespace(text.charAt(at))) {
             at += 1;
         }

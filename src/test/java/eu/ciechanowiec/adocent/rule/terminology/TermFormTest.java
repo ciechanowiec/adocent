@@ -2,17 +2,24 @@ package eu.ciechanowiec.adocent.rule.terminology;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.EnglishText;
 import eu.ciechanowiec.adocent.rule.PolishText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
@@ -102,6 +109,8 @@ class TermFormTest {
             "== Price Lists\n\nThe price list is attached.",
             "The town designs the new culverts. New culverts carry more water.",
             "== Error Log Retention\n\nThe error log is rotated daily.",
+            "Price Lists\n-----------\n\nThe price list is attached.",
+            "Rotating the Error Log\n----------------------\n\nThe team checks the error log.",
             "The user journey starts at home. User journeys end at checkout. Two user journeys overlap.",
             "The 10 test pages load fast. The test pages are listed.",
             "The `Content-Security-Policy` header lists sources. The content security policy blocks scripts.",
@@ -189,6 +198,8 @@ class TermFormTest {
             "Konsola Cloudflare'a działa. Zespół otworzył konsolę Cloudflare'a.",
             "Oto Portal Dostawcy. Kopia Portalu Dostawcy działa.",
             "== Zakończenie najmu\n\nPo zakończeniu najmu najemca oddaje lokal.",
+            "Warunki płatności\n-----------------\n\nKlient zna warunki płatności.",
+            "Rotacja Dziennika Błędów\n------------------------\n\nZespół sprawdza dziennik błędów.",
             "Gmina zamówi projekt nowego przepustu. Nowy przepust będzie większy.",
             "Wniosek dotyczy osoby represjonowanej. Decyzję wydaje Urząd do Spraw Kombatantów i Osób Represjonowanych."
         );
@@ -315,6 +326,29 @@ class TermFormTest {
     @MethodSource("polishPlacementAccepted")
     void acceptsAPolishCapitalItsPlaceOrATitleExplains(String body) {
         assertEquals(List.of(), new PolishText(this.root).checked(RULE, body), body);
+    }
+
+    /*
+     * A document title may stand over a run of equals signs, which is the title's underline rather than
+     * the opening of an example block, so the terms of the whole document are still compared.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|Error Handling<n>==============<n><n>"
+                + "The error log is rotated. Rotation of the Error Log runs nightly.",
+            "POLISH|Obsługa błędów<n>==============<n><n>"
+                + "Zespół sprawdza dziennik błędów. Rotacja i Dziennik Błędów działają nocą."
+        }
+    )
+    @SneakyThrows
+    void comparesTheTermsUnderADocumentTitleWrittenOverAnUnderline(Language language, String text) {
+        Path input = this.root.resolve("titled.adoc");
+        Files.writeString(input, text.replace("<n>", "\n") + "\n");
+        ProjectRepository repository = new ProjectRepository(this.root);
+        ParsedDocument parsed = new DocumentParse(repository, repository.required(input), language).parsed();
+        assertEquals(1, RULE.findings(parsed).size(), text);
     }
 
     private static List<String> reported(List<Finding> findings) {

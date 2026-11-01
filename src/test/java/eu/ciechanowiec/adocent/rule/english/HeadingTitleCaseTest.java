@@ -132,6 +132,19 @@ class HeadingTitleCaseTest {
         assertEquals(0, raised(CASING, root, "== " + heading + BODY).size());
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Volcanoes beyond Earth|0|1", "Volcanoes beyond Earth|-1|1", "Volcanoes beyond Earth|1|1",
+            "Volcanoes Beyond Earth|0|0", "Volcanoes beyond Earth|2|0", "Volcanoes beyond Earth|-2|0"
+        }
+    )
+    void readsATitleWrittenOverAnUnderlineAsAHeading(String heading, int longer, int expected, @TempDir Path root) {
+        String underline = "-".repeat(heading.length() + longer);
+        assertEquals(expected, raised(CASING, root, heading + "\n" + underline + BODY).size(), heading + " " + longer);
+    }
+
     @SneakyThrows
     private static List<Finding> raised(HeadingTitleCase casing, Path root, String body) {
         Path file = root.resolve("document.adoc");

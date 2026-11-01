@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.document.TwoLineTitles;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
@@ -91,7 +92,9 @@ record StructureReading(ParsedDocument parsed) {
      * @return the headings, the document title among them
      */
     List<Heading> headings() {
-        return new Headings(this.lines(), this.masked()).all();
+        return new Headings(
+            this.lines(), this.masked(), new TwoLineTitles(this.parsed().document().source()).levels()
+        ).all();
     }
 
     /**

@@ -285,6 +285,7 @@ public record AuthorWording(
 
     private Set<Integer> excludedIn() {
         Collection<Integer> silenced = new LinkedHashSet<>(new VerbatimRegions(this.source()).lines());
+        silenced.addAll(new TwoLineTitles(this.source()).underlines());
         silenced.addAll(this.excludedLines().orElseGet(() -> new Bibliography(this.source()).lines()));
         Set<Integer> silent = Set.copyOf(silenced);
         return IntStream.rangeClosed(1, this.source().count())

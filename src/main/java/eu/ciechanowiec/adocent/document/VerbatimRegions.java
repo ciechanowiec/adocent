@@ -17,7 +17,8 @@ import java.util.Set;
  * <p>Which kinds of block are read this way is what one reader of the sources differs from another
  * in, so the characters the delimiters are drawn with are given rather than fixed. Everything else
  * about the reading is the same wherever it is done, and doing it in one place is what keeps two
- * readers of the same document from disagreeing about where its wording is.
+ * readers of the same document from disagreeing about where its wording is. The run under a title
+ * written on two lines delimits nothing, as {@link TwoLineTitles} describes.
  *
  * @param source the expanded sources to look through
  * @param marks  the characters the delimiters of the blocks to find are drawn with
@@ -67,9 +68,11 @@ public record VerbatimRegions(DocumentSource source, Set<Character> marks) {
      */
     public Set<Integer> lines() {
         Collection<Integer> found = new LinkedHashSet<>();
+        Set<Integer> underlines = new TwoLineTitles(this.source()).underlines();
         String open = "";
         for (int number = 1; number <= this.source().count(); number += 1) {
-            String next = this.following(open, this.source().at(number).text().strip());
+            String next = underlines.contains(number) ? open
+                : this.following(open, this.source().at(number).text().strip());
             if (!open.isEmpty() || !next.isEmpty()) {
                 found.add(number);
             }

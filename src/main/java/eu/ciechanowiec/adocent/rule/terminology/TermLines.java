@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.rule.terminology;
 
+import eu.ciechanowiec.adocent.document.TwoLineTitles;
+import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.rule.polish.DefinedTerms;
@@ -20,7 +22,8 @@ record TermLines(ParsedDocument parsed) {
     private static final Pattern EXAMPLE_DELIMITER = Pattern.compile("^={4,}$");
 
     List<WordedLine> all() {
-        Set<String> examples = examples(this.parsed().document().source().lines());
+        DocumentSource source = this.parsed().document().source();
+        Set<String> examples = examples(source.lines(), new TwoLineTitles(source).underlines());
         DefinedTerms defined = DefinedTerms.of(this.parsed());
         return new Wording(this.parsed()).lines().stream()
             .filter(line -> !examples.contains(place(line.masked())))
@@ -36,13 +39,14 @@ record TermLines(ParsedDocument parsed) {
     /*
      * An example block displays sample text, and a sample is written in the terms of what it
      * illustrates rather than in the terms of the document around it, as when a bad example shows the
-     * form a good example corrects.
+     * form a good example corrects. The run of equals signs under a title written on two lines
+     * delimits nothing.
      */
-    private static Set<String> examples(List<SourceLine> source) {
+    private static Set<String> examples(List<SourceLine> source, Set<Integer> underlines) {
         Set<String> inside = new HashSet<>();
         String open = "";
-        for (SourceLine line : source) {
-            open = visited(line, open, inside);
+        for (int number = 1; number <= source.size(); number += 1) {
+            open = underlines.contains(number) ? open : visited(source.get(number - 1), open, inside);
         }
         return inside;
     }

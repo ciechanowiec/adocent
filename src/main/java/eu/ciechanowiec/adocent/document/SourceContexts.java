@@ -9,6 +9,7 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -19,6 +20,7 @@ import java.util.regex.Pattern;
  * carrying the block that is currently open, the stack of enclosing blocks, and whether a table is
  * currently open, and hands each line the answers it will need. Every markup rule reads the result
  * rather than walking the document again, so all of them agree about where a block begins and ends.
+ * The run under a title written on two lines delimits nothing, as {@link TwoLineTitles} describes.
  *
  * @param source the expanded sources to sweep
  */
@@ -47,14 +49,16 @@ public record SourceContexts(DocumentSource source) {
     public List<SourceContext> lines() {
         Collection<SourceContext> read = new ArrayList<>(this.source().count());
         Deque<String> enclosing = new ArrayDeque<>();
+        Set<Integer> underlines = new TwoLineTitles(this.source()).underlines();
         String open = "";
         boolean table = false;
         for (int number = 1; number <= this.source().count(); number += 1) {
             SourceLine written = this.source().at(number);
             String stripped = written.text().strip();
-            String following = following(open, stripped);
+            boolean underline = underlines.contains(number);
+            String following = underline ? open : following(open, stripped);
             MarkupBlock block = kind(following, stripped);
-            boolean delimiter = delimiting(block, stripped);
+            boolean delimiter = !underline && delimiting(block, stripped);
             read.add(new SourceContext(written, block, table, nested(enclosing, stripped, delimiter)));
             table ^= delimiter && stripped.startsWith(TABLE);
             open = remaining(open, stripped, following);
