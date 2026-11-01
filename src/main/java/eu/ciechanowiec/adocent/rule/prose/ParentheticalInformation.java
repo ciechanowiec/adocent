@@ -25,6 +25,9 @@ import java.util.stream.Stream;
  * marker, so it is read in any sentence whose author wrote both: a link, a monospaced span or a
  * quotation elsewhere in the sentence, or inside the aside, leaves it an aside. A marker inside the
  * text of a link or inside a quotation is not the author's own wording and opens no aside.
+ *
+ * <p>An ordinary footnote is read on its own, sentence by sentence, as a paragraph is. A footnote that
+ * cites a source record takes its wording from that record and is not read.
  */
 record ParentheticalInformation() implements BuiltInCheck {
 
@@ -36,7 +39,9 @@ record ParentheticalInformation() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         Language language = parsed.document().language();
-        return AuthoredSentence.worded(parsed).stream().flatMap(
+        return Stream.concat(
+            AuthoredSentence.worded(parsed).stream(), new NoteProse(parsed).sentences().stream()
+        ).flatMap(
             worded -> asides(worded, language).stream().map(
                 aside -> worded.sentence().found(
                     aside.start(), aside.end(),

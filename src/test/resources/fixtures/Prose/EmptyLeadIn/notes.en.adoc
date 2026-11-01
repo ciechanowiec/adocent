@@ -1,0 +1,32 @@
+= Title
+
+The gate is open.footnote:[Interestingly, the lock was replaced in May.]
+
+The gate is open.footnote:[The lock was replaced in May.
+It is worth noting that the key is old.]
+
+// adocent-disable-next-line Prose.EmptyLeadIn
+The gate is open.footnote:[Interestingly, the lock was replaced in May.]
+
+The gate is open.footnote:gate[<<record>>, page 2: "+Interestingly, the lock was replaced.+".]
+
+The door is open.footnote:gate[]
+
+The gate is open.footnote:[The guard wrote "Interestingly, the lock was replaced" in May.]
+
+The gate is open.footnote:[The guard wrote "Basically, the lock is new" in May.]
+
+The gate is open.footnote:[Set `Interestingly` as the label.]
+
+The gate is open.footnote:[_Interestingly, the Lock Was Replaced_, 2026.]
+
+The gate is open.footnote:[The keeper keeps a note that the lock sends.]
+
+[[sources]]
+== Sources
+
+. [[record,Record]]_Record_
+[horizontal.source-fields]
+Title:: Gate log
+Type:: Report
+Not archived:: book

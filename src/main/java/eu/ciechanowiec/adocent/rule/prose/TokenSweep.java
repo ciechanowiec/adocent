@@ -51,6 +51,30 @@ record TokenSweep(Pattern pattern, String message, BiPredicate<ProseLine, MatchR
         return new ProseReading(parsed).quotingLines().stream().flatMap(this::on).toList();
     }
 
+    /**
+     * Finds every stretch of body prose and of ordinary footnotes the corpus objects to.
+     *
+     * @param parsed the document to read
+     * @return one finding for each match, at the columns the match covers
+     */
+    List<Finding> foundWithNotes(ParsedDocument parsed) {
+        ProseReading reading = new ProseReading(parsed);
+        return Stream.concat(reading.lines().stream(), reading.noteLines().stream()).flatMap(this::on).toList();
+    }
+
+    /**
+     * Finds every stretch of body prose and of ordinary footnotes the corpus objects to, the author's
+     * own quotations included.
+     *
+     * @param parsed the document to read
+     * @return one finding for each match, at the columns the match covers
+     */
+    List<Finding> foundWithQuotationsAndNotes(ParsedDocument parsed) {
+        ProseReading reading = new ProseReading(parsed);
+        return Stream.concat(reading.quotingLines().stream(), reading.noteLines().stream().map(ProseLine::quotations))
+            .flatMap(this::on).toList();
+    }
+
     private Stream<Finding> on(ProseLine line) {
         return this.pattern()
             .matcher(line.unmarked())

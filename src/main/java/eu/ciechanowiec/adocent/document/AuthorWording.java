@@ -284,7 +284,9 @@ public record AuthorWording(
     }
 
     private Set<Integer> excludedIn() {
-        Set<Integer> silent = this.silencedIn();
+        Collection<Integer> silenced = new LinkedHashSet<>(new VerbatimRegions(this.source()).lines());
+        silenced.addAll(this.excludedLines().orElseGet(() -> new Bibliography(this.source()).lines()));
+        Set<Integer> silent = Set.copyOf(silenced);
         return IntStream.rangeClosed(1, this.source().count())
             .filter(number -> silent.contains(number) || nonProseLine(this.source().at(number).text()))
             .boxed()
@@ -301,12 +303,6 @@ public record AuthorWording(
         return WHOLE_LINE.stream().anyMatch(pattern -> pattern.matcher(text.stripLeading()).find());
     }
 
-    private Set<Integer> silencedIn() {
-        Collection<Integer> silent = new LinkedHashSet<>(new VerbatimRegions(this.source()).lines());
-        silent.addAll(this.excludedLines().orElseGet(() -> new Bibliography(this.source()).lines()));
-        return Set.copyOf(silent);
-    }
-
     private SourceLine line(SourceLine written, String text, boolean whole, Exposure exposure) {
         return new SourceLine(
             written.path(), written.number(), whole ? blank(text) : this.inline(text, exposure)
@@ -321,6 +317,22 @@ public record AuthorWording(
      */
     public String inline(String text) {
         return this.inline(text, new Exposure(false, QuotedReading.PUNCTUATED));
+    }
+
+    /**
+     * Masks notation and evidenced excerpts inside an otherwise authored span, reading its
+     * quotations in AsciiDoc quotation marks as the given view of the body prose reads them.
+     *
+     * <p>An ordinary footnote is read apart from the body, so a rule that reads the body through
+     * {@link #maskedWithQuotations()} or {@link #maskedWithoutQuotations()} reads a footnote body
+     * through the same reading here.
+     *
+     * @param text       the original inline text
+     * @param quotations how the quotations of the text are read
+     * @return the same-length wording with protected positions blanked
+     */
+    public String inline(String text, QuotedReading quotations) {
+        return this.inline(text, new Exposure(false, quotations));
     }
 
     private String inline(String text, Exposure exposure) {

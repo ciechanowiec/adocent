@@ -1,0 +1,32 @@
+= Dokument
+
+Szopa jest otwarta.footnote:[Użyj narzędzia (na przykład młotka).]
+
+Szopa jest otwarta.footnote:[Szopa mieści narzędzia. Użyj narzędzia (na przykład
+młotka).]
+
+// adocent-disable-next-line Prose.ParentheticalInformation
+Szopa jest otwarta.footnote:[Użyj narzędzia (na przykład młotka).]
+
+Szopa jest otwarta.footnote:szopa[<<record>>, strona 2: "+Użyj narzędzia (na przykład młotka).+".]
+
+Stodoła jest otwarta.footnote:szopa[]
+
+Szopa jest otwarta.footnote:[Strażnik zapisał "Użyj narzędzia (na przykład młotka)" w maju.]
+
+Szopa jest otwarta.footnote:[Strażnik zapisał "Użyj skrzyni (na przykład drewnianej)" w maju.]
+
+Szopa jest otwarta.footnote:[Ustaw `(na przykład młotka)` jako etykietę.]
+
+Szopa jest otwarta.footnote:[Użyj narzędzia (2026).]
+
+Szopa jest otwarta.footnote:[Użyj narzędzia (na]footnote:[przykład młotka).]
+
+[[sources]]
+== Źródła
+
+. [[record,Rekord]]_Rekord_
+[horizontal.source-fields]
+Tytuł:: Dziennik bramy
+Typ:: Raport
+Nie zarchiwizowano:: książka

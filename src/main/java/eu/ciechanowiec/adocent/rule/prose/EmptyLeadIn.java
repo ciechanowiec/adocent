@@ -23,7 +23,8 @@ import java.util.regex.Pattern;
  * point out the damaged area or należy zaznaczyć pole wyboru, announces nothing and is not listed.
  *
  * <p>A phrase inside a quotation is the wording of someone else, and a capital in the middle of a
- * sentence makes the phrase part of a name, so neither is reported.
+ * sentence makes the phrase part of a name, so neither is reported. An ordinary footnote is read on its
+ * own, as a paragraph is, and a footnote citing a source record is not read.
  */
 record EmptyLeadIn() implements BuiltInCheck {
 
@@ -51,7 +52,7 @@ record EmptyLeadIn() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.in(parsed).found(parsed);
+        return SWEEP.in(parsed).foundWithNotes(parsed);
     }
 
     /*

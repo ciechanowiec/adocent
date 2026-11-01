@@ -1,0 +1,32 @@
+= Dokument
+
+Biuro jest otwarte.footnote:[Przyjdź w dniu dzisiejszym.]
+
+Biuro jest otwarte.footnote:[Biuro odbiera telefony.
+Wysyła listy z powodu faktu, że klienci czekają.]
+
+// adocent-disable-next-line Prose.TooWordy
+Biuro jest otwarte.footnote:[Przyjdź w dniu dzisiejszym.]
+
+Biuro jest otwarte.footnote:biuro[<<record>>, strona 2: "+Przyjdź w dniu dzisiejszym.+".]
+
+Okienko jest otwarte.footnote:biuro[]
+
+Biuro jest otwarte.footnote:[Urzędnik zapisał "Przyjdź w dniu dzisiejszym" w maju.]
+
+Biuro jest otwarte.footnote:[Urzędnik zapisał "Wysyła listy z powodu faktu, że klienci czekają" w maju.]
+
+Biuro jest otwarte.footnote:[Ustaw `w dniu dzisiejszym` jako etykietę.]
+
+Biuro jest otwarte.footnote:[_W dniu dzisiejszym_, 2026.]
+
+Biuro jest otwarte.footnote:[Przyjdź w dniu]footnote:[dzisiejszym.]
+
+[[sources]]
+== Źródła
+
+. [[record,Rekord]]_Rekord_
+[horizontal.source-fields]
+Tytuł:: Dziennik bramy
+Typ:: Raport
+Nie zarchiwizowano:: książka

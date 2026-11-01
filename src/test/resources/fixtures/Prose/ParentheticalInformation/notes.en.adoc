@@ -1,0 +1,32 @@
+= Title
+
+The shed is open.footnote:[Use a tool (for example, a hammer).]
+
+The shed is open.footnote:[The shed holds tools. Use a tool (for example,
+a hammer).]
+
+// adocent-disable-next-line Prose.ParentheticalInformation
+The shed is open.footnote:[Use a tool (for example, a hammer).]
+
+The shed is open.footnote:shed[<<record>>, page 2: "+Use a tool (for example, a hammer).+".]
+
+The barn is open.footnote:shed[]
+
+The shed is open.footnote:[The keeper wrote "Use a tool (for example, a hammer)" in May.]
+
+The shed is open.footnote:[The keeper wrote "Use a box (for example, a crate)" in May.]
+
+The shed is open.footnote:[Set `(for example, a hammer)` as the label.]
+
+The shed is open.footnote:[Use a tool (2026).]
+
+The shed is open.footnote:[Use a tool (for]footnote:[example, a hammer).]
+
+[[sources]]
+== Sources
+
+. [[record,Record]]_Record_
+[horizontal.source-fields]
+Title:: Gate log
+Type:: Report
+Not archived:: book

@@ -58,6 +58,22 @@ public record AuthoredSentence(SourceFragment source, String text, int offset) {
     }
 
     /**
+     * Reads every sentence of one stretch of authored wording read apart from the body, such as an
+     * ordinary footnote, beside the wording its author wrote in it.
+     *
+     * @param written  the stretch as written, located in the expanded sources
+     * @param masked   its same-length wording with every protected passage blanked
+     * @param worded   its same-length wording with the words of every quotation blanked as well
+     * @param language the language that splits the sentences
+     * @return every complete original sentence of the stretch in source order, with its wording
+     */
+    public static List<WordedSentence> worded(
+        SourceFragment written, String masked, String worded, Language language
+    ) {
+        return in(written, masked, worded, language);
+    }
+
+    /**
      * Reports a matched word without proposing a source edit.
      *
      * @param start   the first offset in the sentence

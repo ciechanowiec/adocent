@@ -1,0 +1,26 @@
+[
+  {
+    "path": "notes.en.adoc",
+    "rule": "Prose.ParentheticalInformation",
+    "message": "Write the ordinary parenthetical information as a separate sentence if it matters, or omit it if unnecessary",
+    "line": 3,
+    "column": 39,
+    "severity": "error"
+  },
+  {
+    "path": "notes.en.adoc",
+    "rule": "Prose.ParentheticalInformation",
+    "message": "Write the ordinary parenthetical information as a separate sentence if it matters, or omit it if unnecessary",
+    "line": 5,
+    "column": 61,
+    "severity": "error"
+  },
+  {
+    "path": "notes.en.adoc",
+    "rule": "Prose.ParentheticalInformation",
+    "message": "Write the ordinary parenthetical information as a separate sentence if it matters, or omit it if unnecessary",
+    "line": 17,
+    "column": 56,
+    "severity": "error"
+  }
+]

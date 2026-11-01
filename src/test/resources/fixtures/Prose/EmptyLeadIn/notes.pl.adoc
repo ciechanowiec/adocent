@@ -1,0 +1,32 @@
+= Dokument
+
+Brama jest otwarta.footnote:[Zasadniczo zamek wymieniono w maju.]
+
+Brama jest otwarta.footnote:[Zamek wymieniono w maju.
+Należy zaznaczyć, że klucz jest stary.]
+
+// adocent-disable-next-line Prose.EmptyLeadIn
+Brama jest otwarta.footnote:[Zasadniczo zamek wymieniono w maju.]
+
+Brama jest otwarta.footnote:brama[<<record>>, strona 2: "+Zasadniczo zamek wymieniono.+".]
+
+Drzwi są otwarte.footnote:brama[]
+
+Brama jest otwarta.footnote:[Strażnik zapisał "Zasadniczo zamek wymieniono" w maju.]
+
+Brama jest otwarta.footnote:[Strażnik zapisał "Koniec końców zamek jest nowy" w maju.]
+
+Brama jest otwarta.footnote:[Ustaw `Zasadniczo` jako etykietę.]
+
+Brama jest otwarta.footnote:[_Zasadniczo zamek wymieniono_, 2026.]
+
+Brama jest otwarta.footnote:[Strażnik zasadniczo nie zmienia godzin.]
+
+[[sources]]
+== Źródła
+
+. [[record,Rekord]]_Rekord_
+[horizontal.source-fields]
+Tytuł:: Dziennik bramy
+Typ:: Raport
+Nie zarchiwizowano:: książka

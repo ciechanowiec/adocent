@@ -1,0 +1,32 @@
+= Title
+
+The office is open.footnote:[They share funds on an emergency basis.]
+
+The office is open.footnote:[The office answers calls.
+It sends a number of letters each week.]
+
+// adocent-disable-next-line Prose.TooWordy
+The office is open.footnote:[They share funds on an emergency basis.]
+
+The office is open.footnote:office[<<record>>, page 2: "+They share funds on an emergency basis.+".]
+
+The desk is open.footnote:office[]
+
+The office is open.footnote:[The clerk wrote "They share funds on an emergency basis" in May.]
+
+The office is open.footnote:[The clerk wrote "It sends a number of letters" in May.]
+
+The office is open.footnote:[Set `on an emergency basis` as the label.]
+
+The office is open.footnote:[_On an Emergency Basis_, 2026.]
+
+The office is open.footnote:[It sends a number]footnote:[of letters.]
+
+[[sources]]
+== Sources
+
+. [[record,Record]]_Record_
+[horizontal.source-fields]
+Title:: Gate log
+Type:: Report
+Not archived:: book

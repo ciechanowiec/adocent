@@ -290,7 +290,7 @@ public record QuotationWording(Set<String> evidence) {
      * one apostrophe right after the word it belongs to, with the place of its quote character left
      * blank. The readings differ in what they show of the quotation itself.
      */
-    enum QuotedReading {
+    public enum QuotedReading {
 
         /**
          * The words of the quotation are wording, and its quote characters stay where they are

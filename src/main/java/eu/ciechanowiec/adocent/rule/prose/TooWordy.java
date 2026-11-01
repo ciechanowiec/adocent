@@ -22,7 +22,8 @@ import java.util.regex.Pattern;
  * keeps it ordinary prose even before a name, as in "Utilize Docker".
  *
  * <p>A quotation in the author's own words is read too, since the author chose its words. A
- * quotation a cited source holds exactly is not.
+ * quotation a cited source holds exactly is not. An ordinary footnote is read on its own, as a
+ * paragraph is, and a footnote citing a source record is not read.
  */
 record TooWordy() implements BuiltInCheck {
 
@@ -51,7 +52,7 @@ record TooWordy() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.in(parsed).foundWithQuotations(parsed);
+        return SWEEP.in(parsed).foundWithQuotationsAndNotes(parsed);
     }
 
     private static boolean named(String text, MatchResult match) {

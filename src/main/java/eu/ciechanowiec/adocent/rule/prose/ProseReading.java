@@ -50,6 +50,15 @@ record ProseReading(ParsedDocument parsed) {
     }
 
     /**
+     * Gives every line an ordinary footnote of the document is written on, each footnote read apart.
+     *
+     * @return the lines, each masked down to the wording of one footnote
+     */
+    List<ProseLine> noteLines() {
+        return new NoteProse(this.parsed()).lines();
+    }
+
+    /**
      * Gives every paragraph of body prose the document writes.
      *
      * @return the paragraphs, in the order the document writes them
