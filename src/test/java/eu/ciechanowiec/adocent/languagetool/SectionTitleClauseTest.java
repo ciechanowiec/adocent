@@ -64,6 +64,48 @@ class SectionTitleClauseTest {
         assertFalse(polish(workspace, prose, CLAUSE).isEmpty(), prose);
     }
 
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Status wniosku można sprawdzić w sekcji _Co musisz zrobić_.",
+            "Status wniosku trzeba sprawdzić w sekcji _Zarządzaj adresami_.",
+            "Termin można sprawdzić w sekcji _Ile będziesz czekać_.",
+            "Termin trzeba sprawdzić w sekcji _Ile będziesz czekać_.",
+            "Szczegóły warto sprawdzić w sekcji _Co musisz zrobić_.",
+            "Można przeczytać sekcję _Kto może złożyć wniosek_.",
+            "Trzeba przeczytać sekcję _Kto może złożyć wniosek_."
+        }
+    )
+    void readsTheVerbOfAPolishSectionTitleAfterAnImpersonalPredicate(String prose, @TempDir Path workspace) {
+        assertEquals(List.of(), polish(workspace, prose, CLAUSE), prose);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Można złożyć wniosek osobiście trzeba jednak mieć dowód.",
+            "Status można sprawdzić w sekcji _Terminy_ wniosek składasz osobiście.",
+            "Status trzeba sprawdzić w sekcji _Terminy_ wniosek składasz osobiście.",
+            "Trzeba kupić wino można przeczytać sekcję _Co musisz zrobić_.",
+            "Można kupić wino trzeba przeczytać sekcję _Co musisz zrobić_.",
+            "Status można sprawdzić w rozdziale _Co musisz zrobić_.",
+            "Status trzeba sprawdzić w sekcji _co musisz zrobić_.",
+            "Status można sprawdzić w sekcji Co musisz zrobić."
+        }
+    )
+    void retainsGenuineClauseFindingsBesideAnImpersonalPredicate(String prose, @TempDir Path workspace) {
+        assertFalse(polish(workspace, prose, CLAUSE).isEmpty(), prose);
+    }
+
+    @Test
+    void retainsSpellingInsideAPolishSectionTitleAfterAnImpersonalPredicate(@TempDir Path workspace) {
+        String prose = "Status można sprawdzić w sekcji _Co musisz zrobic_.";
+        List<LanguageToolFinding> findings = polish(workspace, prose, "MORFOLOGIK_RULE_PL_PL");
+        assertEquals(1, findings.size());
+        assertEquals(prose.indexOf("zrobic") + 1, findings.getFirst().finding().span().startColumn());
+        assertEquals(List.of(), polish(workspace, prose, CLAUSE));
+    }
+
     @Test
     void retainsSpellingInsideAPolishSectionTitle(@TempDir Path workspace) {
         String prose = "Szczegóły znajdziesz w sekcji _Co musisz przygotowac_.";
@@ -78,7 +120,10 @@ class SectionTitleClauseTest {
         strings = {
             "You can find the details in the section _What you must prepare_.",
             "Return to the section _How you apply_.",
-            "The _Who can apply_ section lists the conditions."
+            "The _Who can apply_ section lists the conditions.",
+            "You can check the status in the section _What you must do_.",
+            "You need to check the date in the section _How long you will wait_.",
+            "You can read the section _Who can apply_."
         }
     )
     void leavesTheEquivalentEnglishSectionTitlesUnreported(String prose, @TempDir Path workspace) {

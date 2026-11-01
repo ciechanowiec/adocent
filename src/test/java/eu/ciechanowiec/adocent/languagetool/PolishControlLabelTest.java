@@ -78,6 +78,56 @@ class PolishControlLabelTest {
         assertFalse(findings(workspace, prose, "ZDANIA_ZLOZONE").isEmpty());
     }
 
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Status wniosku można sprawdzić w zakładce _Zarządzaj adresami_.",
+            "Status wniosku trzeba sprawdzić w zakładce _Zarządzaj adresami_.",
+            "Status warto sprawdzić w zakładce _Zarządzaj adresami_.",
+            "Można kliknąć przycisk _Zaloguj się_.", "Trzeba kliknąć przycisk _Zaloguj się_.",
+            "Konto można usunąć poleceniem _Usuń konto_.", "Konto trzeba usunąć poleceniem _Usuń konto_."
+        }
+    )
+    void readsTheVerbOfAPolishLabelAfterAnImpersonalPredicate(String prose, @TempDir Path workspace) {
+        assertEquals(List.of(), findings(workspace, prose, "ZDANIA_ZLOZONE"), prose);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Trzeba kupić wino można narwać owoców w ogrodzie.",
+            "Trzeba kupić wino można otworzyć zakładkę _Zarządzaj adresami_.",
+            "Można kupić wino trzeba otworzyć zakładkę _Zarządzaj adresami_.",
+            "Można kliknąć przycisk _Zaloguj się_ formularz zamyka menu.",
+            "Trzeba kliknąć przycisk _Zaloguj się_ formularz zamyka menu.",
+            "Status można sprawdzić w zakładce Zarządzaj adresami.",
+            "Status trzeba sprawdzić w zakładce _zarządzaj adresami_."
+        }
+    )
+    void retainsGenuineClauseFindingsAroundALabelAfterAnImpersonalPredicate(String prose, @TempDir Path workspace) {
+        assertFalse(findings(workspace, prose, "ZDANIA_ZLOZONE").isEmpty(), prose);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "You can check the status on the _Manage addresses_ tab.",
+            "You need to check the status on the _Manage addresses_ tab.",
+            "You can open the _Account settings_ tab.", "You can delete the account with the _Delete account_ command."
+        }
+    )
+    void leavesTheEquivalentEnglishLabelsAfterAModalUnreported(String prose, @TempDir Path workspace) {
+        assertEquals(List.of(), raised(workspace, prose, Language.ENGLISH), prose);
+    }
+
+    @Test
+    void retainsSpellingInsideALabelAfterAnImpersonalPredicate(@TempDir Path workspace) {
+        String prose = "Status można sprawdzić w zakładce _Zarzadzaj adresami_.";
+        List<LanguageToolFinding> findings = findings(workspace, prose, "MORFOLOGIK_RULE_PL_PL");
+        assertEquals(1, findings.size());
+        assertEquals(prose.indexOf("Zarzadzaj") + 1, findings.getFirst().finding().span().startColumn());
+    }
+
     @Test
     void retainsSpellingAndSourceCoordinatesInsideALabel(@TempDir Path workspace) {
         String prose = "[[konto]]Kliknij przycisk __Zalogój się__.";
@@ -96,13 +146,17 @@ class PolishControlLabelTest {
         return raised(workspace, prose).stream().filter(finding -> rule.equals(finding.rule().name())).toList();
     }
 
-    @SneakyThrows
     private static List<LanguageToolFinding> raised(Path workspace, String prose) {
-        Path input = workspace.resolve("document.pl.adoc");
+        return raised(workspace, prose, Language.POLISH);
+    }
+
+    @SneakyThrows
+    private static List<LanguageToolFinding> raised(Path workspace, String prose, Language language) {
+        Path input = workspace.resolve(language == Language.POLISH ? "document.pl.adoc" : "document.adoc");
         Files.writeString(input, "= Dokument\n\n" + prose + "\n");
         ProjectRepository repository = new ProjectRepository(workspace);
         return new LanguageToolCheck(
-            new DocumentParse(repository, repository.required(input), Language.POLISH).parsed(),
+            new DocumentParse(repository, repository.required(input), language).parsed(),
             new Vocabulary(Set.of())
         ).raised();
     }

@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.vocabulary.TermText.ItalicSpan;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
@@ -23,14 +24,20 @@ import org.languagetool.rules.RuleMatch;
  * {@code sekcja}, as {@link SectionTitles} describes, because the verb of such a title is no more a
  * predicate of the sentence than the verb of a label. A title is read in every part of that
  * comparison that pairs two verbs, including the parts pairing a verb with the future {@code będzie},
- * as in {@code w sekcji _Ile będziesz czekać_}. A label keeps the one part it was demonstrated for.
+ * as in {@code w sekcji _Ile będziesz czekać_}. A label keeps the part it was demonstrated for, which
+ * pairs two verbs, and the counterpart of that part, which pairs an impersonal predicative such as
+ * {@code można} or {@code trzeba} with a verb, as in
+ * {@code Status można sprawdzić w zakładce _Zarządzaj adresami_}. Such a predicative counts as a
+ * predicate of the sentence wherever a title or label is read.
  */
 @UtilityClass
 final class MarkedControlLabel {
 
-    private static final String CLAUSE_PATTERN = "ZDANIA_ZLOZONE[1]";
+    private static final Set<String> LABEL_PATTERNS = Set.of("ZDANIA_ZLOZONE[1]", "ZDANIA_ZLOZONE[3]");
 
     private static final String MISSING_ID = "A LanguageTool match has no rule identity";
+
+    private static final String PREDICATIVE = "pred";
 
     /**
      * Keeps findings that do not mistake a marked control label for surrounding prose.
@@ -75,13 +82,14 @@ final class MarkedControlLabel {
 
     private static boolean separatePredicates(ReferenceNaming naming, RuleMatch match) {
         List<ItalicSpan> titles = located(naming, shown -> new SectionTitles(shown).all());
-        List<ItalicSpan> named = CLAUSE_PATTERN.equals(match.getRule().getFullId())
+        List<ItalicSpan> named = LABEL_PATTERNS.contains(match.getRule().getFullId())
             ? Stream.concat(labels(naming, Language.POLISH).stream(), titles.stream()).toList()
             : titles;
-        List<AnalyzedTokenReadings> verbs = PatternTokens.of(match).stream()
-            .filter(token -> token.hasPosTagStartingWith("verb:"))
+        List<AnalyzedTokenReadings> predicates = PatternTokens.of(match).stream()
+            .filter(token -> token.hasPosTag(PREDICATIVE) || token.hasPosTagStartingWith("verb:"))
             .filter(token -> !token.hasPosTagStartingWith("verb:inf")).toList();
-        return verbs.size() == 2 && verbs.stream().filter(token -> inside(naming, match, named, token)).count() == 1;
+        return predicates.size() == 2
+            && predicates.stream().filter(token -> inside(naming, match, named, token)).count() == 1;
     }
 
     private static boolean inside(
