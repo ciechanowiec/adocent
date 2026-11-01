@@ -639,8 +639,8 @@
     "name": "NoCurlyQuotes",
     "languages": "any",
     "severity": "error",
-    "summary": "Typographic quotation mark",
-    "rationale": "A curly quotation mark is direction-sensitive, so a quotation edited later ends up opening with the mark that closes it and nothing in the source shows it.",
+    "summary": "Typographic quotation mark or AsciiDoc notation that renders as one",
+    "rationale": "A curly quotation mark is direction-sensitive, so a quotation edited later ends up opening with the mark that closes it and nothing in the source shows it. AsciiDoc notation such as \"`word`\", '`word`' or patients`' renders curly marks and receives the same finding.",
     "reference": "README.adoc#lint-coverage",
     "failingExample": "The vendor calls it a \u201clease\u201d rather than a loan."
   },

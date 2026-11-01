@@ -1,0 +1,29 @@
+= Dokument
+
+Dostawca nazywa to "`dzierżawą`", a nie pożyczką.
+
+Dostawca nazywa to '`pożyczką`', a nie dzierżawą.
+
+Pomysły Kennedy`'ego są znane.
+
+== Warunki "`dzierżawy`"
+
+.Tabela "`pożyczek`"
+|===
+|Termin |Znaczenie
+
+|Dzierżawa
+|Dostawca nazywa to "`dzierżawą`".
+|===
+
+Zobacz https://example.com/warunki[warunki "`dzierżawy`"^] najpierw.
+
+_Materiały bogate w węgiel ("`brązowe`")._
+
+____
+Warunki dzierżawy dotyczą każdego najemcy.
+____
+
+Podręcznik mówi, że zasady dotyczą "`każdego najemcy`".
+
+Czynsz płaci się co miesiąc.footnote:[Dostawca nazywa to "`dzierżawą`" tutaj.]

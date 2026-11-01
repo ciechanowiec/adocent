@@ -1,0 +1,154 @@
+[
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '\"`' where the straight mark this document writes every quotation with is due",
+    "line": 3,
+    "column": 20,
+    "severity": "error"
+  },
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '`\"' where the straight mark this document writes every quotation with is due",
+    "line": 3,
+    "column": 31,
+    "severity": "error"
+  },
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark ''`' where the straight mark this document writes every quotation with is due",
+    "line": 5,
+    "column": 20,
+    "severity": "error"
+  },
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '`'' where the straight mark this document writes every quotation with is due",
+    "line": 5,
+    "column": 30,
+    "severity": "error"
+  },
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly apostrophe '`'' where the straight apostrophe this document writes every apostrophe with is due",
+    "line": 7,
+    "column": 16,
+    "severity": "error"
+  },
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '\"`' where the straight mark this document writes every quotation with is due",
+    "line": 9,
+    "column": 12,
+    "severity": "error"
+  },
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '`\"' where the straight mark this document writes every quotation with is due",
+    "line": 9,
+    "column": 23,
+    "severity": "error"
+  },
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '\"`' where the straight mark this document writes every quotation with is due",
+    "line": 11,
+    "column": 9,
+    "severity": "error"
+  },
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '`\"' where the straight mark this document writes every quotation with is due",
+    "line": 11,
+    "column": 19,
+    "severity": "error"
+  },
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '\"`' where the straight mark this document writes every quotation with is due",
+    "line": 16,
+    "column": 21,
+    "severity": "error"
+  },
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '`\"' where the straight mark this document writes every quotation with is due",
+    "line": 16,
+    "column": 32,
+    "severity": "error"
+  },
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '\"`' where the straight mark this document writes every quotation with is due",
+    "line": 19,
+    "column": 44,
+    "severity": "error"
+  },
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '`\"' where the straight mark this document writes every quotation with is due",
+    "line": 19,
+    "column": 55,
+    "severity": "error"
+  },
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '\"`' where the straight mark this document writes every quotation with is due",
+    "line": 21,
+    "column": 29,
+    "severity": "error"
+  },
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '`\"' where the straight mark this document writes every quotation with is due",
+    "line": 21,
+    "column": 38,
+    "severity": "error"
+  },
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '\"`' where the straight mark this document writes every quotation with is due",
+    "line": 27,
+    "column": 36,
+    "severity": "error"
+  },
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '`\"' where the straight mark this document writes every quotation with is due",
+    "line": 27,
+    "column": 53,
+    "severity": "error"
+  },
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '\"`' where the straight mark this document writes every quotation with is due",
+    "line": 29,
+    "column": 58,
+    "severity": "error"
+  },
+  {
+    "path": "notation.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '`\"' where the straight mark this document writes every quotation with is due",
+    "line": 29,
+    "column": 69,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,33 @@
+= Dokument
+
+Dostawca nazywa to "dzierżawą", 'pożyczka' różni się, a pomysły Kennedy'ego są znane.
+
+Napisz `+"`dzierżawa`"+`, aby pokazać zapis, albo `"dzierżawa"` w kodzie.
+
+[source,text]
+----
+Dostawca nazywa to "`dzierżawą`".
+----
+
+....
+Dostawca nazywa to "`dzierżawą`".
+....
+
+++++
+<p>Dostawca nazywa to "`dzierżawą`".</p>
+++++
+
+// Dostawca nazywa to "`dzierżawą`".
+
+////
+Dostawca nazywa to "`dzierżawą`".
+////
+
+[quote, Podręcznik "`dzierżawy`"]
+____
+Dostawca nazywa to "`dzierżawą`", a pomysły Kennedy`'ego są znane.
+____
+
+:uwaga-dzierzawa: Dostawca nazywa to "`dzierżawą`".
+
+Angielskie określenie to [.lang-en]#"`lease`"# w umowie.

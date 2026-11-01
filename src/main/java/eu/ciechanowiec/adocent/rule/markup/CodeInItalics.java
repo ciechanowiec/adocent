@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.document.AnchorDeclarations;
+import eu.ciechanowiec.adocent.document.QuotationWording;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
@@ -22,6 +23,10 @@ import java.util.stream.Stream;
  * <p>Passthrough text is blanked before the italic marks are paired. Asciidoctor prints
  * {@code ++__++}, {@code +__+} and {@code pass:[__]} exactly as typed, so underscores written there
  * are characters on the page rather than marks, even where two such spans stand on one line.
+ *
+ * <p>The backtick of an AsciiDoc quotation mark or apostrophe, as in {@code ("`word`")} or
+ * {@code patients`'}, curls the quote character beside it and opens no monospaced span, so it is
+ * blanked before the spans are read, as {@link QuotationWording} reads it.
  */
 record CodeInItalics() implements BuiltInCheck {
 
@@ -37,6 +42,8 @@ record CodeInItalics() implements BuiltInCheck {
 
     private static final String BODY = "body";
 
+    private static final char BLANK = ' ';
+
     @Override
     public RuleId id() {
         return MarkupReading.rule("CodeInItalics");
@@ -48,7 +55,7 @@ record CodeInItalics() implements BuiltInCheck {
     }
 
     private static Stream<Finding> on(MarkupLine line) {
-        String text = AnchorDeclarations.withoutPassthrough(line.text());
+        String text = punctuated(AnchorDeclarations.withoutPassthrough(line.text()));
         return Stream.concat(
             UNCONSTRAINED.matcher(text).results(), CONSTRAINED.matcher(text).results()
         ).flatMap(CodeInItalics::column)
@@ -61,6 +68,12 @@ record CodeInItalics() implements BuiltInCheck {
                     Optional.empty()
                 )
             );
+    }
+
+    private static String punctuated(String text) {
+        StringBuilder read = new StringBuilder(text);
+        QuotationWording.backticks(text).forEach(at -> read.setCharAt(at, BLANK));
+        return read.toString();
     }
 
     private static Stream<Integer> column(MatchResult italics) {

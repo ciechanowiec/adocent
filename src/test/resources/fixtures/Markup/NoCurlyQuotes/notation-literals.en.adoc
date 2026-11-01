@@ -1,0 +1,33 @@
+= Title
+
+The vendor calls it a "lease", the 'loan' differs, and the patients' views count.
+
+Write `+"`lease`"+` to show the notation, or `"lease"` in code.
+
+[source,text]
+----
+The vendor calls it a "`lease`".
+----
+
+....
+The vendor calls it a "`lease`".
+....
+
+++++
+<p>The vendor calls it a "`lease`".</p>
+++++
+
+// The vendor calls it a "`lease`".
+
+////
+The vendor calls it a "`lease`".
+////
+
+[quote, "`Lease`" Handbook]
+____
+The vendor calls it a "`lease`" and the patients`' views count.
+____
+
+:lease-note: The vendor calls it a "`lease`".
+
+The French term is [.lang-fr]#"`bail`"# in the contract.

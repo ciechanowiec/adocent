@@ -129,13 +129,38 @@ public record QuotationWording(Set<String> evidence) {
      * @param text the prose to read
      * @return the zero-based offsets of the backticks, in ascending order
      */
-    static IntStream backticks(String text) {
-        IntStream quoted = CURVED.matcher(text).results()
+    public static IntStream backticks(String text) {
+        IntStream quoted = quotations(text)
             .flatMapToInt(quotation -> IntStream.of(quotation.start() + 1, quotation.end() - MARK));
+        return IntStream.concat(quoted, apostrophes(text).mapToInt(MatchResult::start)).sorted();
+    }
+
+    /**
+     * Finds every quotation in AsciiDoc quotation marks, such as {@code "`word`"} or {@code '`word`'}.
+     *
+     * <p>Each match opens at the quote character of the opening mark and closes after the quote
+     * character of the closing mark, and its first group is that quote character.
+     *
+     * @param text the prose to read
+     * @return the quotations, in the order they are written
+     */
+    public static Stream<MatchResult> quotations(String text) {
+        return CURVED.matcher(text).results();
+    }
+
+    /**
+     * Finds every AsciiDoc apostrophe, as in {@code patients`'}, outside the closing marks of quotations.
+     *
+     * <p>The closing mark of a single quotation is written as an apostrophe is, so the closing marks
+     * {@link #quotations(String)} pairs are not read as apostrophes.
+     *
+     * @param text the prose to read
+     * @return the apostrophes, each matching its backtick, in the order they are written
+     */
+    public static Stream<MatchResult> apostrophes(String text) {
         StringBuilder rest = new StringBuilder(text);
-        CURVED.matcher(text).results()
-            .forEach(quotation -> rest.setCharAt(quotation.end() - MARK, OPENING));
-        return IntStream.concat(quoted, APOSTROPHE.matcher(rest).results().mapToInt(MatchResult::start)).sorted();
+        quotations(text).forEach(quotation -> rest.setCharAt(quotation.end() - MARK, OPENING));
+        return APOSTROPHE.matcher(rest).results();
     }
 
     /**

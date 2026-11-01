@@ -10,9 +10,10 @@ import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
- * Rejects a curly quotation mark.
+ * Rejects a curly quotation mark, whether typed or written in AsciiDoc notation.
  *
  * <p>A curly quote is direction-sensitive, so a quotation edited later ends up opening with the mark
  * that closes it, and nothing in the source shows that anything is wrong. The straight mark carries
@@ -23,6 +24,9 @@ import java.util.Optional;
  * stands where a comma is due, such as the last separator of a series. Such a mark is reported as the
  * mistyped comma it is rather than as a quotation mark to straighten. A low mark that opens a
  * quotation follows a space rather than a word.
+ *
+ * <p>AsciiDoc notation such as {@code "`word`"} or {@code patients`'} is read by {@link CurlyNotation},
+ * because the renderer prints it as the curly mark this rule rejects when it is typed.
  *
  * @param vocabulary the exact declared names whose characters are preserved
  */
@@ -88,10 +92,10 @@ record NoCurlyQuotes(Vocabulary vocabulary) implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         DocumentSource source = parsed.document().source();
-        return QUOTES.found(parsed, this.vocabulary())
-            .stream()
-            .map(finding -> comma(finding, source))
-            .toList();
+        return Stream.concat(
+            QUOTES.found(parsed, this.vocabulary()).stream().map(finding -> comma(finding, source)),
+            new CurlyNotation(this.vocabulary()).found(parsed).stream()
+        ).toList();
     }
 
     private static Finding comma(Finding finding, DocumentSource source) {

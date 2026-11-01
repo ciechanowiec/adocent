@@ -1,0 +1,42 @@
+[
+  {
+    "path": "notation-boundaries.en.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark ''`' where the straight mark this document writes every quotation with is due",
+    "line": 12,
+    "column": 5,
+    "severity": "error"
+  },
+  {
+    "path": "notation-boundaries.en.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '`'' where the straight mark this document writes every quotation with is due",
+    "line": 12,
+    "column": 11,
+    "severity": "error"
+  },
+  {
+    "path": "notation-boundaries.en.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly apostrophe '`'' where the straight apostrophe this document writes every apostrophe with is due",
+    "line": 12,
+    "column": 28,
+    "severity": "error"
+  },
+  {
+    "path": "notation-boundaries.en.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '\"`' where the straight mark this document writes every quotation with is due",
+    "line": 18,
+    "column": 19,
+    "severity": "error"
+  },
+  {
+    "path": "notation-boundaries.en.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "AsciiDoc curly quotation mark '`\"' where the straight mark this document writes every quotation with is due",
+    "line": 18,
+    "column": 36,
+    "severity": "error"
+  }
+]

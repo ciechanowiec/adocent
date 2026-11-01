@@ -1,0 +1,29 @@
+= Title
+
+The vendor calls it a "`lease`" rather than a loan.
+
+The vendor calls it a '`loan`' rather than a lease.
+
+The patients`' views count.
+
+== The "`Lease`" Terms
+
+.The "`loan`" table
+|===
+|Term |Meaning
+
+|Lease
+|The vendor calls it a "`lease`".
+|===
+
+See https://example.com/terms[the "`lease`" terms^] first.
+
+_Carbon-rich materials ("`browns`")._
+
+____
+The lease terms apply to every tenant.
+____
+
+The handbook says "`every tenant`" pays.
+
+The rent is due monthly.footnote:[The vendor calls it a "`lease`" here.]

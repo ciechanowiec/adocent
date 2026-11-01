@@ -1,0 +1,9 @@
+= Dokument
+
+_Materiały bogate w węgiel ("`brązowe`")._
+
+_Pojedynczy cytat ('`zielone`') pozostaje w kursywie._
+
+_Pomysły Kennedy`'ego są zapisane._
+
+_Gałąź "`main`" uruchamia najpierw `make`._

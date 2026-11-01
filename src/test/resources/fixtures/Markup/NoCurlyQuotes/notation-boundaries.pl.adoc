@@ -1,0 +1,18 @@
+= Dokument
+
+Zapis z ukośnikiem \"`dzierżawa`" drukuje znaki cudzysłowu.
+
+Zobacz https://example.com/a"`b`"[warunki^] po szczegóły.
+
+Ustaw `"1.0"` lub `"true"` oraz format `'o:'`.
+
+// Apostrof po ograniczniku zamykającym fragment to odnotowane ograniczenie i nie jest zgłaszany.
+Usługa [.abbr]#PIP#`'u jest bezpłatna.
+
+'`Pożyczka`' związku Kennedy`'ego różni się.
+
+____
+Związek Kennedy`'ego ustala zasady.
+____
+
+Podręcznik nazywa to "`Kennedy`'ego`" wprost.

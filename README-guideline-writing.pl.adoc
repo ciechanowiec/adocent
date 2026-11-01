@@ -1719,12 +1719,12 @@ Opłata wynosi 100 dolarów kanadyjskich.
 [[prosta-typografia]]
 ==== Proste cudzysłowy, łączniki i wielokropek z trzech kropek
 
-Tekst źródłowy autora używa prostych podwójnych i pojedynczych cudzysłowów, zwykłych łączników i trzech kropek jako wielokropka. Dosłowne cytaty i literały techniczne zachowują dokładne znaki, ponieważ zmiana znaku może zmienić dowód lub identyfikator.
+Tekst źródłowy autora używa prostych podwójnych i pojedynczych cudzysłowów, zwykłych łączników i trzech kropek jako wielokropka. Notacja cudzysłowów drukarskich AsciiDoc, na przykład `+"`słowo`"+`, `+'`słowo`'+` i apostrof w `+Kennedy`'ego+`, również zapisuje cudzysłowy typograficzne. Dosłowne cytaty i literały techniczne zachowują dokładne znaki, ponieważ zmiana znaku może zmienić dowód lub identyfikator.
 
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Autor zastępuje proste cudzysłowy cudzysłowami typograficznymi i używa jednoznakowego wielokropka do oznaczenia pominięcia.
+Autor zastępuje proste cudzysłowy cudzysłowami typograficznymi, zapisuje je w notacji AsciiDoc, na przykład `+"`słowo`"+`, i używa jednoznakowego wielokropka do oznaczenia pominięcia.
 ====
 
 [.good-example]

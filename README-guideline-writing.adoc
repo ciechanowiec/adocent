@@ -1691,12 +1691,12 @@ The fee is 100 Canadian dollars.
 [[plain-typography]]
 ==== Straight Quotes, Hyphens, and Three Periods for Ellipses
 
-Author-written source prose uses straight double and single quotation marks, plain hyphens, and three periods for an ellipsis. Verbatim quotations and technical literals preserve their exact characters, because a changed character can alter the evidence or identifier.
+Author-written source prose uses straight double and single quotation marks, plain hyphens, and three periods for an ellipsis. AsciiDoc curly-quote notation, such as `+"`word`"+`, `+'`word`'+`, and the apostrophe in `+patients`' views+`, writes typographic quotation marks as well. Verbatim quotations and technical literals preserve their exact characters, because a changed character can alter the evidence or identifier.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The author replaces straight quotation marks with typographic quotation marks and uses a single-character ellipsis to mark an omission.
+The author replaces straight quotation marks with typographic quotation marks, writes them in AsciiDoc notation such as `+"`word`"+`, and uses a single-character ellipsis to mark an omission.
 ====
 
 [.good-example]
