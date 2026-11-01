@@ -102,6 +102,35 @@ class LegalUnitReferenceTest {
         assertEquals(1, findings(root, body).size(), body);
     }
 
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"== Art. 27.", "== Art. 27", "=== § 1.", "=== § 2a.", "== Art. 32a.", "==== art. 5.",
+            "== Art. 21^1^."}
+    )
+    void skipsAHeadingThatOnlyLabelsItsOwnProvision(String heading, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, heading + "\n\nKonsument może odstąpić od umowy."), heading);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"== Stosowanie art. 5", "== Art. 27. Odstąpienie od umowy", "== Zmiana § 1",
+            "== Art. 27 i art. 28", "Art. 27.", ". Art. 27.", "[.lead]\nArt. 27."}
+    )
+    void stillChecksAReferenceInsideAHeadingAndAnyLabelOutsideOne(String body, @TempDir Path root) {
+        List<Finding> found = findings(root, body + "\n\nKonsument może odstąpić od umowy.");
+        assertTrue(
+            found.stream().anyMatch(finding -> finding.message().startsWith("Add the cited act's abbreviation")),
+            found.toString()
+        );
+    }
+
+    @Test
+    void stillReportsAMalformedDesignationInsideAHeadingWithOtherWording(@TempDir Path root) {
+        List<Finding> found = findings(root, "=== Zmiana § 2a\n\nTekst.");
+        assertEquals(2, found.size(), found.toString());
+        assertTrue(found.getFirst().message().contains("needs a designation"), found.toString());
+    }
+
     @Test
     void preservesQuotedEvidenceAndExactSourceTitles(@TempDir Path root) {
         String body = """

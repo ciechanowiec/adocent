@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.polish;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.notation.ActAbbreviationCandidate;
 import eu.ciechanowiec.adocent.notation.LegalReferenceGrammar;
 import eu.ciechanowiec.adocent.notation.LegalUnit;
@@ -10,8 +11,10 @@ import eu.ciechanowiec.adocent.notation.LegalUnitSpan;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import eu.ciechanowiec.adocent.notation.RejectedUnitForm;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -28,6 +31,10 @@ record LegalUnitReference() implements BuiltInCheck {
 
     private static final Pattern SPACES = Pattern.compile("(?U)\\s+");
 
+    private static final Pattern LABEL_PREFIX = Pattern.compile("(?U)[=#\\s\\x{0}]*");
+
+    private static final Pattern LABEL_SUFFIX = Pattern.compile("(?U)\\.?[\\s\\x{0}]*");
+
     @Override
     public RuleId id() {
         return PolishChecks.rule("LegalUnitReference");
@@ -35,7 +42,23 @@ record LegalUnitReference() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return LegalReferenceWording.in(parsed).stream().flatMap(LegalUnitReference::on).distinct().toList();
+        Set<HeadingLine> headings = parsed.document().sections().stream()
+            .map(section -> new HeadingLine(section.span().path(), section.span().startLine()))
+            .collect(Collectors.toUnmodifiableSet());
+        return LegalReferenceWording.in(parsed).stream().filter(wording -> !ownLabel(wording, headings))
+            .flatMap(LegalUnitReference::on).distinct().toList();
+    }
+
+    /*
+     * A heading made of nothing but one statutory unit, such as "== Art. 27.", labels the provision
+     * below it rather than citing one. A heading with any other wording remains checked.
+     */
+    private static boolean ownLabel(LegalReferenceWording wording, Set<HeadingLine> headings) {
+        SourceSpan line = wording.span(0, 0);
+        List<LegalUnitSpan> units = new LegalReferenceGrammar(wording.text()).units();
+        return headings.contains(new HeadingLine(line.path(), line.startLine())) && units.size() == 1
+            && LABEL_PREFIX.matcher(wording.text().substring(0, units.getFirst().match().start())).matches()
+            && LABEL_SUFFIX.matcher(wording.text().substring(units.getFirst().match().end())).matches();
     }
 
     private static Finding found(
@@ -128,5 +151,14 @@ record LegalUnitReference() implements BuiltInCheck {
                 line, after.match(), "Write legal units once each in this order: '" + hierarchy + "'", Optional.empty()
             )
         );
+    }
+
+    /**
+     * The source line a native section heading is written on.
+     *
+     * @param path   the file holding the heading
+     * @param number the one-based line within that file
+     */
+    private record HeadingLine(Path path, int number) {
     }
 }
