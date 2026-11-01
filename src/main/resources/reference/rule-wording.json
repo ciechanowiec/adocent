@@ -1315,7 +1315,10 @@
         "note that",
         "notice that",
         "simply put",
-        "interestingly"
+        "interestingly",
+        "it is worth noting that",
+        "it is noteworthy that",
+        "we should point out that"
       ]
     },
     "prose/empty-lead-in-pl": {
@@ -1327,7 +1330,10 @@
         "innymi słowy",
         "zasadniczo",
         "w istocie",
-        "koniec końców"
+        "koniec końców",
+        "należy zaznaczyć,? że",
+        "warto wiedzieć,? że",
+        "zauważyć należy,? że"
       ]
     },
     "prose/formal-en": {

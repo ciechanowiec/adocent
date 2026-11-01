@@ -18,8 +18,9 @@ import java.util.regex.Pattern;
  * punctuation, a colon, a semicolon or a comma, with any opening quotation mark, parenthesis or
  * emphasis between the two. Inside a clause the same words do other work, as the note in a note that
  * the server sends names a thing. A phrase that is a clause of its own, such as it is important to
- * note that or warto pamiętać, że, says nothing but that a statement follows wherever it stands, so
- * it is reported anywhere.
+ * note that, we should point out that or zauważyć należy, że, says nothing but that a statement
+ * follows wherever it stands, so it is reported anywhere. A command that uses the same verb, such as
+ * point out the damaged area or należy zaznaczyć pole wyboru, announces nothing and is not listed.
  *
  * <p>A phrase inside a quotation is the wording of someone else, and a capital in the middle of a
  * sentence makes the phrase part of a name, so neither is reported.
@@ -28,7 +29,11 @@ record EmptyLeadIn() implements BuiltInCheck {
 
     private static final Pattern OPENING = Pattern.compile("(?:^|[.!?:;,])[\\s\"'`(*_\\u201E\\u201C]*$");
 
-    private static final Pattern CLAUSE = Pattern.compile("(?iu)(?:it|warto|należy)\\b.*");
+    /*
+     * The phrases that are a clause of their own open with a subject or an impersonal verb, as it is
+     * worth noting that, we should point out that, należy zaznaczyć, że and zauważyć należy, że do.
+     */
+    private static final Pattern CLAUSE = Pattern.compile("(?iu)(?:it|we|warto|należy|zauważyć)(?![\\p{L}\\p{N}_]).*");
 
     private static final Bilingual<TokenSweep> SWEEP = Bilingual.of(
         language -> new TokenSweep(

@@ -173,18 +173,24 @@ class TransitionMeaningCommandTest {
     }
 
     @Test
-    void retainsOnlyTheContractionInTheReportedNotingStatement(@TempDir Path root) {
+    void reportsTheContractionAndTheAnnouncementInTheReportedNotingStatement(@TempDir Path root) {
         String sentence = "The supervisor said it is worth noting that the sensor was replaced.";
         List<JsonNode> findings = CitationFormCommandTest.findings(
             QualifierRetirementCommandTest.prepared(root, ENGLISH, sentence), ENGLISH
         );
-        assertEquals(List.of("English.Contractions"), rules(findings));
-        JsonNode finding = findings.getFirst();
-        assertEquals(INCLUDED, finding.get("path").asString());
-        assertEquals(line(root, sentence), finding.get("line").asLong());
-        assertEquals(sentence.indexOf("it is") + 1, finding.get("column").asInt());
-        assertEquals("error", finding.get("severity").asString());
-        assertEquals("'it is' writes out in full what a reader speaks as 'it's'", finding.get("message").asString());
+        assertEquals(List.of("English.Contractions", "Prose.EmptyLeadIn"), rules(findings));
+        assertEquals(
+            List.of(
+                "'it is' writes out in full what a reader speaks as 'it's'", announcement("it is worth noting that")
+            ),
+            findings.stream().map(row -> row.get("message").asString()).toList()
+        );
+        for (JsonNode finding : findings) {
+            assertEquals(INCLUDED, finding.get("path").asString());
+            assertEquals(line(root, sentence), finding.get("line").asLong());
+            assertEquals(sentence.indexOf("it is") + 1, finding.get("column").asInt());
+            assertEquals("error", finding.get("severity").asString());
+        }
     }
 
     @Test
