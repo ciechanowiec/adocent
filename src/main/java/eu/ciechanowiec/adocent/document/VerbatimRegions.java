@@ -71,8 +71,7 @@ public record VerbatimRegions(DocumentSource source, Set<Character> marks) {
         Set<Integer> underlines = new TwoLineTitles(this.source()).underlines();
         String open = "";
         for (int number = 1; number <= this.source().count(); number += 1) {
-            String next = underlines.contains(number) ? open
-                : this.following(open, this.source().at(number).text().strip());
+            String next = this.following(open, this.source().at(number).text().strip(), underlines.contains(number));
             if (!open.isEmpty() || !next.isEmpty()) {
                 found.add(number);
             }
@@ -83,13 +82,18 @@ public record VerbatimRegions(DocumentSource source, Set<Character> marks) {
 
     /*
      * A block is closed by the delimiter that opened it, so the delimiter in hand is what the state
-     * is, and the empty text stands for standing outside such a block altogether.
+     * is, and the empty text stands for standing outside such a block altogether. The underline of
+     * a title opens nothing.
      */
-    private String following(String open, String text) {
+    private String following(String open, String text, boolean underline) {
         if (open.isEmpty()) {
-            return this.delimiter(text) ? text : "";
+            return this.opening(text, underline);
         }
         return open.equals(text) ? "" : open;
+    }
+
+    private String opening(String text, boolean underline) {
+        return this.delimiter(text) && !underline ? text : "";
     }
 
     private boolean delimiter(String text) {

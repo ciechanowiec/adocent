@@ -56,9 +56,9 @@ public record SourceContexts(DocumentSource source) {
             SourceLine written = this.source().at(number);
             String stripped = written.text().strip();
             boolean underline = underlines.contains(number);
-            String following = underline ? open : following(open, stripped);
+            String following = following(open, stripped, underline);
             MarkupBlock block = kind(following, stripped);
-            boolean delimiter = !underline && delimiting(block, stripped);
+            boolean delimiter = delimiting(block, stripped, underline);
             read.add(new SourceContext(written, block, table, nested(enclosing, stripped, delimiter)));
             table ^= delimiter && stripped.startsWith(TABLE);
             open = remaining(open, stripped, following);
@@ -68,10 +68,10 @@ public record SourceContexts(DocumentSource source) {
 
     /*
      * A verbatim block that is already open stays open, whatever the line reads like, so only a line
-     * met outside one can open another.
+     * met outside one can open another, and the underline of a title opens nothing.
      */
-    private static String following(String open, String stripped) {
-        return open.isEmpty() ? opened(stripped) : open;
+    private static String following(String open, String stripped, boolean underline) {
+        return open.isEmpty() && !underline ? opened(stripped) : open;
     }
 
     /*
@@ -84,10 +84,10 @@ public record SourceContexts(DocumentSource source) {
 
     /*
      * Nothing written inside a verbatim block delimits anything, so only a line of ordinary prose is
-     * read as the delimiter of an enclosing block.
+     * read as the delimiter of an enclosing block, and the underline of a title delimits nothing.
      */
-    private static boolean delimiting(MarkupBlock block, CharSequence stripped) {
-        return block == MarkupBlock.PROSE && DELIMITER.matcher(stripped).matches();
+    private static boolean delimiting(MarkupBlock block, CharSequence stripped, boolean underline) {
+        return !underline && block == MarkupBlock.PROSE && DELIMITER.matcher(stripped).matches();
     }
 
     private static String opened(String stripped) {

@@ -82,13 +82,13 @@ public record TwoLineTitles(DocumentSource source) {
         TitleSweep reading = new TitleSweep("", List.of(), true);
         for (int number = 1; number <= this.source().count(); number += 1) {
             String line = this.written(number);
-            if (found.containsKey(number - 1)) {
-                reading = new TitleSweep("", List.of(), line.charAt(0) != DOCUMENT_LEVEL);
-            } else if (reading.titles(line, this.written(number + 1))) {
-                found.put(number, LEVELS.indexOf(this.written(number + 1).charAt(0)) + 1);
-            } else {
-                reading = reading.past(line);
+            String below = this.written(number + 1);
+            boolean underline = found.containsKey(number - 1);
+            boolean titled = !underline && reading.titles(line, below);
+            if (titled) {
+                found.put(number, LEVELS.indexOf(below.charAt(0)) + 1);
             }
+            reading = reading.next(line, underline, titled);
         }
         return Collections.unmodifiableMap(found);
     }
@@ -125,7 +125,18 @@ public record TwoLineTitles(DocumentSource source) {
             return this.outside() && heads(line) && underlined(line, below);
         }
 
-        TitleSweep past(String line) {
+        /*
+         * An underline ends its title, after which a block may begin unless the title is the document
+         * title, whose header goes on. A title line changes nothing until its underline is read.
+         */
+        TitleSweep next(String line, boolean underline, boolean titled) {
+            if (underline) {
+                return new TitleSweep("", List.of(), line.charAt(0) != DOCUMENT_LEVEL);
+            }
+            return titled ? this : this.past(line);
+        }
+
+        private TitleSweep past(String line) {
             String stripped = line.strip();
             return this.open().isEmpty() ? this.opened(line, stripped) : this.closed(stripped);
         }
