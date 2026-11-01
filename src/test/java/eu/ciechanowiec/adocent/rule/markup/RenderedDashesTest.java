@@ -3,12 +3,8 @@ package eu.ciechanowiec.adocent.rule.markup;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import eu.ciechanowiec.adocent.document.AsciidoctorEngine;
-import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
-import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,8 +12,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import lombok.SneakyThrows;
-import org.asciidoctor.Options;
-import org.asciidoctor.SafeMode;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -87,7 +81,7 @@ class RenderedDashesTest {
     void keepsTheSourceConventionWhenProseOverridesNormalReplacements(Language language, @TempDir Path root) {
         for (String substitutions : List.of("specialcharacters", "-replacements")) {
             String source = "[subs=\"" + substitutions + "\"]\n" + prose(language, SPACED_DASH);
-            assertFalse(rendered(source).contains("&#8212;"));
+            assertFalse(NotesDocument.rendered(source).contains("&#8212;"));
             assertEquals(1, checked(root, language, source, EMPTY).size());
             assertEquals(List.of(), checked(root, language, "`" + prose(language, SPACED_DASH) + "`", EMPTY));
         }
@@ -222,19 +216,8 @@ class RenderedDashesTest {
         return language == Language.POLISH ? "Przepis--ważny dla spółki" : "Provision--binding on the company";
     }
 
-    private static String rendered(String source) {
-        return new AsciidoctorEngine().converted(
-            source, Options.builder().safe(SafeMode.SAFE).standalone(false).build()
-        );
-    }
-
-    @SneakyThrows
     private static List<Finding> checked(Path root, Language language, String body, Vocabulary names) {
-        Path input = root.resolve("notes.adoc");
-        Files.writeString(input, "= Notes\n\n" + body + "\n");
-        ProjectRepository repository = new ProjectRepository(root);
-        ParsedDocument document = new DocumentParse(repository, repository.required(input), language).parsed();
-        return new NoDashes(names).findings(document);
+        return new NoDashes(names).findings(new NotesDocument(root, language).parsed(body));
     }
 
     private static void assertLiteralForms(Path root, Language language) {
@@ -249,7 +232,7 @@ class RenderedDashesTest {
     }
 
     private static void assertRenderedBoundary(Path root, Language language, String source, boolean dash) {
-        assertEquals(dash, rendered(source).contains("&#8212;"), source);
+        assertEquals(dash, NotesDocument.rendered(source).contains("&#8212;"), source);
         assertEquals(dash ? 1 : 0, checked(root, language, source, EMPTY).size(), source);
     }
 }

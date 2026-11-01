@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.document.SourceField;
-import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceLine;
@@ -12,7 +11,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -41,13 +39,7 @@ record RenderedDashes(Vocabulary vocabulary) {
      * @return one finding per double hyphen outside protected wording
      */
     List<Finding> found(ParsedDocument parsed) {
-        AuthoredCharacters wording = new AuthoredCharacters(parsed);
-        DocumentSource authored = wording.source();
-        DocumentSource original = parsed.document().source();
-        Stream<Finding> located = IntStream.rangeClosed(1, authored.count()).boxed()
-            .flatMap(number -> this.on(original.at(number), authored.at(number).text()));
-        Stream<Finding> owned = wording.unlocated().stream().flatMap(field -> this.owned(field, wording));
-        return Stream.concat(located, owned).distinct().toList();
+        return new AuthoredLines(parsed).findings(this::on, this::owned);
     }
 
     private Stream<Finding> on(SourceLine line, String authored) {

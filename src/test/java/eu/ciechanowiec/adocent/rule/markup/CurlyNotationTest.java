@@ -3,22 +3,14 @@ package eu.ciechanowiec.adocent.rule.markup;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.document.AsciidoctorEngine;
-import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
-import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
-import lombok.SneakyThrows;
-import org.asciidoctor.Options;
-import org.asciidoctor.SafeMode;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -82,7 +74,7 @@ class CurlyNotationTest {
     ) {
         for (Language language : Language.values()) {
             String source = language == Language.POLISH ? polish : english;
-            assertEquals(marks > 0, CURLY.matcher(rendered(source)).find(), source);
+            assertEquals(marks > 0, CURLY.matcher(NotesDocument.rendered(source)).find(), source);
             assertEquals(marks, checked(root, language, source, EMPTY).size(), source);
         }
     }
@@ -156,7 +148,7 @@ class CurlyNotationTest {
         List<Finding> found = checked(root, language, body, EMPTY);
         assertEquals(List.of(OPENING, CLOSING), found.stream().map(Finding::message).toList());
         assertEquals(
-            body.indexOf("[") + body.substring(body.indexOf("[")).indexOf("\"`") + 1, found.getFirst().span()
+            body.indexOf('[') + body.substring(body.indexOf('[')).indexOf("\"`") + 1, found.getFirst().span()
                 .startColumn()
         );
     }
@@ -187,6 +179,7 @@ class CurlyNotationTest {
     @EnumSource(Language.class)
     void readsLocatedAndUnlocatedSourceDescriptions(Language language, @TempDir Path root) {
         String quotation = quotation(language);
+        Vocabulary declared = new Vocabulary(Set.of(quotation));
         for (
             String field : List.of(
                 "Status:: " + quotation, "Status::\n" + quotation,
@@ -197,9 +190,7 @@ class CurlyNotationTest {
             assertEquals(2, found.size(), field);
             assertTrue(found.stream().allMatch(finding -> finding.message().contains(NOTATION)), field);
             assertEquals(
-                List.of(), checked(
-                    root, language, SOURCES.replace("Status:: final", field), new Vocabulary(Set.of(quotation))
-                )
+                List.of(), checked(root, language, SOURCES.replace("Status:: final", field), declared)
             );
         }
     }
@@ -209,7 +200,7 @@ class CurlyNotationTest {
     void reportsAnApostropheAfterASpanDelimiterAsTheRecordedLimitation(Language language, @TempDir Path root) {
         String body = language == Language.POLISH ? "Usługa [.abbr]#PIP#`'u jest bezpłatna."
             : "The [.abbr]#Acas#`'s service is free.";
-        assertTrue(rendered(body).contains("&#8217;"), body);
+        assertTrue(NotesDocument.rendered(body).contains("&#8217;"), body);
         assertEquals(List.of(), checked(root, language, body, EMPTY));
     }
 
@@ -217,18 +208,7 @@ class CurlyNotationTest {
         return language == Language.POLISH ? "Ta \"`dzierżawa`\" obowiązuje" : "The \"`lease`\" applies";
     }
 
-    private static String rendered(String source) {
-        return new AsciidoctorEngine().converted(
-            source, Options.builder().safe(SafeMode.SAFE).standalone(false).build()
-        );
-    }
-
-    @SneakyThrows
     private static List<Finding> checked(Path root, Language language, String body, Vocabulary names) {
-        Path input = root.resolve("notes.adoc");
-        Files.writeString(input, "= Notes\n\n" + body + "\n");
-        ProjectRepository repository = new ProjectRepository(root);
-        ParsedDocument document = new DocumentParse(repository, repository.required(input), language).parsed();
-        return new NoCurlyQuotes(names).findings(document);
+        return new NoCurlyQuotes(names).findings(new NotesDocument(root, language).parsed(body));
     }
 }
