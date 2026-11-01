@@ -55,8 +55,10 @@ import { subscribed } from './connection.js';
         '  to { background-color: rgba(255, 214, 10, 0); }',
         '}',
         '#adocent-changes, #adocent-markers { position: absolute; top: 0; left: 0; width: 0; height: 0; }',
-        '#adocent-changes { z-index: 2147482999; }',
-        '#adocent-markers { z-index: 2147483000; }',
+        // The rails lie above the text of a rendering but below the boxes that its own scripts open
+        // over the text, such as the previews of cross-references and footnotes.
+        '#adocent-changes { z-index: 1; }',
+        '#adocent-markers { z-index: 2; }',
         '.adocent-stretch, .adocent-cut, .adocent-marker { position: absolute; margin: 0; padding: 0; border: 0;',
         '  cursor: pointer; }',
         '.adocent-stretch { width: 4px; border-radius: 2px; background: #6ea37e; }',
