@@ -1719,12 +1719,12 @@ Opłata wynosi 100 dolarów kanadyjskich.
 [[prosta-typografia]]
 ==== Proste cudzysłowy, łączniki i wielokropek z trzech kropek
 
-Tekst źródłowy autora używa prostych podwójnych i pojedynczych cudzysłowów, zwykłych łączników i trzech kropek jako wielokropka. Dosłowne cytaty i literały techniczne zachowują dokładne znaki, ponieważ zmiana znaku może zmienić dowód lub identyfikator.
+Tekst źródłowy autora używa prostych podwójnych i pojedynczych cudzysłowów, zwykłych łączników i trzech kropek jako wielokropka. Notacja cudzysłowów drukarskich AsciiDoc, na przykład `+"`słowo`"+`, `+'`słowo`'+` i apostrof w `+Kennedy`'ego+`, również zapisuje cudzysłowy typograficzne. Dosłowne cytaty i literały techniczne zachowują dokładne znaki, ponieważ zmiana znaku może zmienić dowód lub identyfikator.
 
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Autor zastępuje proste cudzysłowy cudzysłowami typograficznymi i używa jednoznakowego wielokropka do oznaczenia pominięcia.
+Autor zastępuje proste cudzysłowy cudzysłowami typograficznymi, zapisuje je w notacji AsciiDoc, na przykład `+"`słowo`"+`, i używa jednoznakowego wielokropka do oznaczenia pominięcia.
 ====
 
 [.good-example]
@@ -2069,7 +2069,7 @@ total = sum(amounts)
 [[numerowanie-akapitow]]
 === Numerowanie akapitów i listy wielopoziomowe
 
-[[numerowany-akapit]]_Numerowany akapit_ to akapit zapisany jako pozycja listy uporządkowanej AsciiDoc, tak aby narzędzie renderujące poprzedzało go numerem lub literą. Numeracja sprawia, że każdy akapit staje się jednostką, którą można wskazać: na przykład komentarz recenzenta lub xref:#odwolanie[odwołanie] wskazuje pozycję 2.3 zamiast "drugiego zdania czwartego akapitu". Numerowany akapit jest zwykłym tekstem, z pełnymi zdaniami rozwijającymi jeden temat zgodnie z xref:#regula-jednego-tematu[regułą jednego tematu]. Zdania stosują zwykłą pisownię wielkich liter i interpunkcję. Numerowany akapit może kończyć się dwukropkiem, gdy bezpośrednio wprowadza dołączoną tabelę, obraz blokowy, listing lub blok dosłowny. Nadanie akapitowi numeru nie czyni go pozycją xref:#lista-wlasciwa[listy właściwej].
+[[numerowany-akapit]]_Numerowany akapit_ to akapit zapisany jako pozycja listy uporządkowanej AsciiDoc, tak aby narzędzie renderujące poprzedzało go numerem lub literą. Numeracja sprawia, że każdy akapit staje się jednostką, którą można wskazać: na przykład komentarz recenzenta lub xref:#odwolanie[odwołanie] wskazuje pozycję 2.3 zamiast "drugiego zdania czwartego akapitu". Numerowany akapit jest zwykłym tekstem, z pełnymi zdaniami rozwijającymi jeden temat zgodnie z xref:#regula-jednego-tematu[regułą jednego tematu]. Zdania stosują zwykłą pisownię wielkich liter i interpunkcję. Numerowany akapit może kończyć się dwukropkiem, gdy bezpośrednio wprowadza dołączoną tabelę, obraz blokowy, listing, blok dosłowny lub blok cytatu. Nadanie akapitowi numeru nie czyni go pozycją xref:#lista-wlasciwa[listy właściwej].
 
 [[numeracja-w-sekcjach-wieloakapitowych]]
 ==== Numerowane akapity w sekcjach z wieloma akapitami
