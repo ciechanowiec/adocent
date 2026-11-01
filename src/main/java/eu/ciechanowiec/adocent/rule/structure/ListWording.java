@@ -29,6 +29,8 @@ record ListWording(ParsedDocument parsed) {
 
     private static final Set<String> PRESENTATIONS = Set.of("table", "image", "listing", "literal");
 
+    private static final String QUOTATION = "quote";
+
     /**
      * Recognizes the native attached block kinds that permit a prose introduction to end in a colon.
      *
@@ -37,6 +39,16 @@ record ListWording(ParsedDocument parsed) {
      */
     static boolean introducesBlock(ListMember member) {
         return member.blockKinds().stream().findFirst().filter(PRESENTATIONS::contains).isPresent();
+    }
+
+    /**
+     * Recognizes a native quote block attached to an item, which a colon ending the item introduces.
+     *
+     * @param member the item whose direct child blocks supply the evidence
+     * @return whether its first attached block is a quotation
+     */
+    static boolean introducesQuotation(ListMember member) {
+        return member.blockKinds().stream().findFirst().filter(QUOTATION::equals).isPresent();
     }
 
     /**

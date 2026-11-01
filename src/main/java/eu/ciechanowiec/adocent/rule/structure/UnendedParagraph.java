@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
@@ -30,6 +31,10 @@ import java.util.stream.IntStream;
  * with sentence punctuation or a colon, so the list reads as prose rather than as a list of labels.
  * A period that belongs to an abbreviation closes no sentence and doesn't count.
  *
+ * <p>An item ending with a link ends with what the link shows. The caret that opens a link in a new
+ * window is not shown, so a period before it, as in {@code [The guide.^]}, ends the item. A period
+ * inside a bare address belongs to the address and ends nothing.
+ *
  * @param wording      the author wording of the items
  * @param abbreviation the abbreviations whose period closes no sentence
  */
@@ -42,6 +47,10 @@ record UnendedParagraph(ListWording wording, ClosingAbbreviation abbreviation) {
     private static final Pattern LABEL = Pattern.compile("^([*_]{1,2})[^*_\\n]+\\1$");
 
     private static final Pattern LABELED_LINK = Pattern.compile("^[*_]{0,2}([^:\\n]+):[*_]{0,2}\\s+(.+)$");
+
+    private static final Pattern NEW_WINDOW = Pattern.compile(
+        "(?:https?|ftp|mailto|link):[^\\s\\[]+\\[[^]\\n]*(\\^)]$"
+    );
 
     private static final Pattern BREAK = Pattern.compile("[ \\t]\\+(?:[ \\t]*\\n|[ \\t])");
 
@@ -120,6 +129,8 @@ record UnendedParagraph(ListWording wording, ClosingAbbreviation abbreviation) {
     }
 
     private static String raw(Paragraph paragraph) {
-        return FootnoteMarkup.blanked(paragraph.text()).strip();
+        String raw = FootnoteMarkup.blanked(paragraph.text()).strip();
+        Matcher link = NEW_WINDOW.matcher(raw);
+        return link.find() ? raw.substring(0, link.start(1)) + raw.substring(link.end(1)) : raw;
     }
 }

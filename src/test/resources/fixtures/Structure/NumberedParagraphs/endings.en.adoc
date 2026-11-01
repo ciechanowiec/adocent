@@ -1,0 +1,23 @@
+= Title
+
+== Resources
+
+. The guide explains how the backup works and why it matters.
+. Read more in https://example.com/guide[Backing Up at Home: A Guide for Everyone.^]
+. The service validates requests:
++
+
+____
+The building has two entrances.
+____
+
+. The tool keeps every copy in the archive for a year.
+. Read about https://example.com/notes[the backup limits of version 1.2^]
+. The team restores every copy that fails the check.
+
+== Unattached Notice
+
+. The guide explains how the backup works and why it matters.
+. The service validates requests:
+
+. The team restores every copy that fails the check.

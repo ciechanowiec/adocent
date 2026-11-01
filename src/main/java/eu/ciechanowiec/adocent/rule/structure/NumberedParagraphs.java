@@ -63,7 +63,7 @@ record NumberedParagraphs() implements BuiltInCheck {
                         paragraph -> form(
                             paragraph, wording, introductions.contains(
                                 new ItemPlace(member.position(), paragraph.span())
-                            ) || ListWording.introducesBlock(member)
+                            ) || ListWording.introducesBlock(member) || ListWording.introducesQuotation(member)
                         ).stream()
                     )
             );

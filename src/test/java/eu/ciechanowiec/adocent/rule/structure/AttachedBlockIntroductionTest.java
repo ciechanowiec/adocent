@@ -30,8 +30,11 @@ class AttachedBlockIntroductionTest {
 
     private static final List<String> BLOCKS = List.of(
         TABLE, "image::map.svg[Map]", "[source,text]\n----\nplain output\n----",
-        ".Layout\n....\nplain output\n...."
+        ".Layout\n....\nplain output\n....", "____\nplain quotation\n____",
+        "[quote, Clerk]\n____\nplain quotation\n____", "\n____\nplain quotation\n____"
     );
+
+    private static final String POLISH = ". Serwer sprawdza żądania:";
 
     @ParameterizedTest
     @MethodSource("presentations")
@@ -45,7 +48,7 @@ class AttachedBlockIntroductionTest {
         return BLOCKS.stream().flatMap(
             block -> Stream.of(
                 Arguments.of(Language.ENGLISH, INTRODUCTION, block),
-                Arguments.of(Language.POLISH, ". Serwer sprawdza żądania:", block)
+                Arguments.of(Language.POLISH, POLISH, block)
             )
         );
     }
@@ -62,16 +65,18 @@ class AttachedBlockIntroductionTest {
     }
 
     @ParameterizedTest
-    @ValueSource(
-        strings = {
-            "", "\n\n[cols=\"1,1\"]\n|===\n|Name |Value\n|===",
-            "\n+\nThe service encrypts responses.\n",
-            "\n+\n====\nThe service encrypts responses.\n====\n",
-            "\n+\n____\nThe service encrypts responses.\n____\n"
-        }
-    )
-    void rejectsColonsWithoutAnImmediatePresentation(String after, @TempDir Path root) {
-        assertEquals(1, findings(root, INTRODUCTION + after, Language.ENGLISH).size());
+    @MethodSource("detached")
+    void rejectsColonsWithoutAnImmediatePresentation(Language language, String after, @TempDir Path root) {
+        String introduction = language == Language.POLISH ? POLISH : INTRODUCTION;
+        assertEquals(1, findings(root, introduction + after, language).size(), after);
+    }
+
+    private static Stream<Arguments> detached() {
+        return Stream.of(
+            "", "\n\n[cols=\"1,1\"]\n|===\n|Name |Value\n|===", "\n+\nThe service encrypts responses.\n",
+            "\n+\n====\nThe service encrypts responses.\n====\n", "\n\n____\nThe service encrypts responses.\n____\n",
+            "\n+\n[verse]\n____\nThe service encrypts responses.\n____\n"
+        ).flatMap(after -> Stream.of(Arguments.of(Language.ENGLISH, after), Arguments.of(Language.POLISH, after)));
     }
 
     @Test

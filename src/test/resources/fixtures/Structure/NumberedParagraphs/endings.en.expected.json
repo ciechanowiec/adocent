@@ -1,0 +1,18 @@
+[
+  {
+    "path": "endings.en.adoc",
+    "rule": "Structure.NumberedParagraphs",
+    "message": "Numbered prose uses normal sentence capitalization and ends with sentence punctuation",
+    "line": 15,
+    "column": 3,
+    "severity": "error"
+  },
+  {
+    "path": "endings.en.adoc",
+    "rule": "Structure.NumberedParagraphs",
+    "message": "Numbered prose uses normal sentence capitalization and ends with sentence punctuation",
+    "line": 21,
+    "column": 3,
+    "severity": "error"
+  }
+]

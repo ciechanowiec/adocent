@@ -35,11 +35,15 @@ class UnendedParagraphTest {
             ENGLISH | You should carefully https://example.com/b[read the notes^], free of charge
             ENGLISH | Find the copies on the website: https://example.com/d[copies^]
             ENGLISH | Ask the team whether "`the copy is ready`" today
+            ENGLISH | Read about https://example.com/a[the backup limits of version 1.2^]
+            ENGLISH | Read about the backup limits at https://example.com/limits.html
             POLISH | Przeczytaj o https://example.com/a[limitach kopii^]
             POLISH | Zachowaj każdą kopię. Obserwuj kopie aż do końca przywracania
             POLISH | Przeczytaj uważnie https://example.com/b[uwagi^], bez żadnych opłat
             POLISH | Wszystkie kopie znajdziesz na naszej stronie: https://example.com/d[kopie^]
             POLISH | Zapytaj zespół, czy "`kopia jest gotowa`" dzisiaj
+            POLISH | Przeczytaj o https://example.com/a[limitach kopii w wersji 1.2^]
+            POLISH | Przeczytaj o limitach kopii na https://example.com/limity.html
             """
     )
     void reportsAParagraphWhoseLastSentenceLacksItsPeriod(Language language, String target, @TempDir Path root) {
@@ -75,6 +79,10 @@ class UnendedParagraphTest {
             ENGLISH | *Keep the copies of the backup*
             ENGLISH | _Keep the copies of the backup_
             ENGLISH | Keep the copies of the backup:
+            ENGLISH | Read more in https://example.com/a[Composting at Home: A Guide to the Backup.^]
+            ENGLISH | Have you read https://example.com/a[the backup guide of the tool?^]
+            ENGLISH | Read more in link:guide.html[the backup guide of the tool!^]
+            ENGLISH | Read more in https://example.com/a[_The Backup Guide of the Tool._^]
             POLISH | Czy kopia jest gotowa?
             POLISH | Zapytaj zespół: "`Czy kopia jest gotowa?`"
             POLISH | Zachowaj kopie z tej kopii zapasowej,
@@ -88,6 +96,10 @@ class UnendedParagraphTest {
             POLISH | *Zachowaj kopie z tej kopii zapasowej*
             POLISH | _Zachowaj kopie z tej kopii zapasowej_
             POLISH | Zachowaj kopie z tej kopii zapasowej:
+            POLISH | Więcej w https://example.com/a[Kompostowanie w domu: przewodnik po kopii zapasowej.^]
+            POLISH | Czy znasz https://example.com/a[przewodnik po kopii zapasowej narzędzia?^]
+            POLISH | Więcej w link:przewodnik.html[przewodniku po kopii zapasowej narzędzia!^]
+            POLISH | Więcej w https://example.com/a[_Przewodnik po kopii zapasowej narzędzia._^]
             """
     )
     void acceptsEndedParagraphsLabelsAndListFragments(Language language, String target, @TempDir Path root) {
@@ -136,6 +148,8 @@ class UnendedParagraphTest {
             ENGLISH | . Copy the files.%n. Keep the copies of the backup%n. Restore one file
             POLISH | . Skopiuj pliki%n. Zachowaj kopie z tej kopii zapasowej%n. Przywróć jeden plik.
             POLISH | . Skopiuj pliki.%n. Zachowaj kopie z tej kopii zapasowej%n. Przywróć jeden plik
+            ENGLISH | . See https://e.org/a[Copy.^]%n. Keep the copies of the backup%n. Restore one file
+            POLISH | . Zobacz https://e.org/a[Kopia.^]%n. Zachowaj kopie z tej kopii zapasowej%n. Przywróć plik
             """
     )
     void reportsWhenHalfOfTheSiblingsEndAsSentences(Language language, String body, @TempDir Path root) {

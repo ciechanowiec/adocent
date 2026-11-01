@@ -1,0 +1,23 @@
+= Dokument
+
+== Zasoby
+
+. Poradnik wyjaśnia, jak działa kopia zapasowa i dlaczego jest ważna.
+. Więcej przeczytasz w https://example.com/poradnik[Kopia zapasowa w domu: poradnik dla każdego.^]
+. Biuro wywiesza takie ogłoszenie:
++
+
+____
+Do budynku prowadzą dwa wejścia.
+____
+
+. Narzędzie przechowuje każdą kopię w archiwum przez rok.
+. Przeczytaj o https://example.com/uwagi[limitach kopii w wersji 1.2^]
+. Zespół przywraca każdą kopię, która nie przejdzie kontroli.
+
+== Ogłoszenie bez bloku
+
+. Poradnik wyjaśnia, jak działa kopia zapasowa i dlaczego jest ważna.
+. Biuro wywiesza takie ogłoszenie:
+
+. Zespół przywraca każdą kopię, która nie przejdzie kontroli.
