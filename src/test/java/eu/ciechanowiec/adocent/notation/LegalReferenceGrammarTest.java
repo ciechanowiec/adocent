@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -36,6 +37,29 @@ class LegalReferenceGrammarTest {
         LegalUnitSpan span = new LegalReferenceGrammar("§1a").units().getFirst();
         assertEquals("§1a", span.match().group());
         assertFalse(span.validDesignations());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            art. 34, a także w|art. 34
+            ust. 1, o ile|ust. 1
+            lit. a) lub na podstawie|lit. a)
+            ust. 2 - po 30 dniach|ust. 2
+            ust. 2, ma obowiązek|ust. 2
+            art. 5, 6 i 7|art. 5, 6 i 7
+            ust. 2 i 2a|ust. 2 i 2a
+            lit. a, b lub c|lit. a, b lub c
+            lit. a), i|lit. a), i
+            art. 5 - 6|art. 5 - 6
+            zd. pierwsze oraz drugie|zd. pierwsze oraz drugie
+            § 1-2a|§ 1-2a
+            lit. a-bc|lit. a-bc
+            art. 5, 21¹|art. 5, 21¹
+            """
+    )
+    void continuesAListOnlyWithADesignationOfTheSameKind(String text, String reference) {
+        assertEquals(reference, new LegalReferenceGrammar(text).units().getFirst().match().group());
     }
 
     @ParameterizedTest

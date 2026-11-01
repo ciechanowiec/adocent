@@ -131,6 +131,61 @@ class LegalUnitReferenceTest {
         assertTrue(found.getFirst().message().contains("needs a designation"), found.toString());
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            Przepis art. 89 ust. 1, o ile to możliwe, obowiązuje.|art. 89 ust. 1
+            Według art. 34, a także art. 5 k.s.h. sąd orzeka.|art. 34
+            Termin z art. 27 ust. 2 - po 30 dniach mija.|art. 27 ust. 2
+            Konsument z art. 21 ust. 2, ma obowiązek zapłaty.|art. 21 ust. 2
+            Przepis pkt 4, w którym mowa o karze, obowiązuje.|pkt 4
+            Przepis § 3 lub inny przepis obowiązuje.|§ 3
+            """
+    )
+    void endsTheReferenceBeforeOrdinaryWordsAfterASeparator(String body, String reference, @TempDir Path root) {
+        List<Finding> found = findings(root, body);
+        assertEquals(
+            List.of("Add the cited act's abbreviation immediately after '%s'".formatted(reference)),
+            found.stream().map(Finding::message).toList()
+        );
+        assertEquals(body.indexOf(reference) + 1, found.getFirst().span().startColumn());
+    }
+
+    @Test
+    void reportsTheBracketOnceTheFollowingWordsLeaveTheReference(@TempDir Path root) {
+        List<Finding> found = findings(root, "Zgoda z art. 9 ust. 2 lit. a) lub na podstawie umowy wystarcza.");
+        assertEquals(
+            List.of(
+                "Write 'lit. a' instead of 'lit. a)'",
+                "Add the cited act's abbreviation immediately after 'art. 9 ust. 2 lit. a)'"
+            ), found.stream().map(Finding::message).toList()
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Przepis lit. a, b lub c k.s.h. określa wyjątek.", "Przepis art. 5 - 6 k.s.h. określa wyjątek.",
+            "Przepis art. 5 lub 6 k.s.h. określa wyjątek.", "Przepis pkt 1-3 k.s.h. określa wyjątek.",
+            "Przepis § 1, 2 albo 3 k.s.h. określa wyjątek."
+        }
+    )
+    void continuesAValidListOrRangeToTheActAbbreviation(String body, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, body), body);
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', quoteCharacter = '"', textBlock = """
+            Przepis § 1-2a k.s.h. określa wyjątek.|'§ 1-2a' needs a designation in the form '§ N[^k^]'
+            Przepis lit. a-bc k.s.h. określa wyjątek.|'lit. a-bc' needs a designation in the form 'lit. x'
+            Przepis art. 5, 21¹ k.s.h. określa wyjątek.|Write 'art. 5, 21^1^' instead of 'art. 5, 21¹'
+            """
+    )
+    void stillReportsAMalformedRangeEndpointOrListNotation(String body, String message, @TempDir Path root) {
+        assertEquals(List.of(message), findings(root, body).stream().map(Finding::message).toList());
+    }
+
     @Test
     void preservesQuotedEvidenceAndExactSourceTitles(@TempDir Path root) {
         String body = """
