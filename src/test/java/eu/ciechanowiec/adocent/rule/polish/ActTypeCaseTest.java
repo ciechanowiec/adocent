@@ -56,4 +56,34 @@ class ActTypeCaseTest {
     void acceptsSentenceAndNativeOwnerOpeningsAndOrdinaryWords(String body, @TempDir Path root) {
         assertEquals(List.of(), new PolishText(root).checked(new ActTypeCase(), body), body);
     }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            ". https://example.pl/opinia.pdf[Ustawa o fundacji rodzinnej^]",
+            "* https://example.pl/akt[Ustawa o fundacji rodzinnej^] reguluje fundacje.",
+            "https://example.pl/akt[Ustawa o fundacji rodzinnej^] reguluje fundacje.",
+            "To przepis. link:akt.pdf[Ustawa o fundacji rodzinnej] reguluje fundacje.",
+            "== https://example.pl/akt[Ustawa o fundacji rodzinnej]"
+        }
+    )
+    void readsTheOpeningOfALinkedTitleFromItsVisibleLabel(String body, @TempDir Path root) {
+        assertEquals(List.of(), new PolishText(root).checked(new ActTypeCase(), body), body);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Fundacje reguluje https://example.pl/akt[Ustawa o fundacji rodzinnej^].",
+            "Fundacje reguluje Ustawa o fundacji rodzinnej.",
+            "`kod` https://example.pl/akt[Ustawa o fundacji rodzinnej^] obowiązuje.",
+            "`kod` Ustawa o fundacji rodzinnej obowiązuje.",
+            ". Zobacz https://example.pl/akt[Ustawa o fundacji rodzinnej^]."
+        }
+    )
+    void stillLowercasesALinkedTitleAfterVisibleText(String body, @TempDir Path root) {
+        List<Finding> found = new PolishText(root).checked(new ActTypeCase(), body);
+        assertEquals(1, found.size(), body);
+        assertEquals(Optional.of("ustawa"), found.getFirst().replacement());
+    }
 }
