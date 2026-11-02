@@ -1086,7 +1086,7 @@ A project's _Approved Budget_ is the spending limit authorized by its board. The
 [[acronyms-and-abbreviations]]
 ==== Unfamiliar Acronyms Expanded at First Use
 
-An unfamiliar acronym is expanded at its first occurrence in the document in the form _Expanded Form (ACRONYM)_. By default, repeat the expansion at its first occurrence in each top-level section. A project may configure whether expansions repeat in each top-level section. Abbreviations of normative acts are introduced once in the document by default. After each expansion, use the acronym until another expansion is required. Acronyms more recognizable than their expansions, such as DNA, UTC, and PDF, need not be expanded, except where the expansion adds information the reader needs.
+An unfamiliar acronym is expanded at its first occurrence in the document in the form _Expanded Form (ACRONYM)_, and again at its first occurrence in each top-level section. A document may instead expand each acronym only once. After each expansion, the acronym is used until another expansion is required. Acronyms more recognizable than their expansions, such as DNA, UTC, and PDF, need not be expanded, except where the expansion adds information the reader needs.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1711,12 +1711,12 @@ The fee is 100 Canadian dollars.
 [[plain-typography]]
 ==== Straight Quotes, Hyphens, and Three Periods for Ellipses
 
-Author-written source prose uses straight double and single quotation marks, plain hyphens, and three periods for an ellipsis. AsciiDoc curly-quote notation, such as `+"`word`"+`, `+'`word`'+`, and the apostrophe in `+patients`' views+`, writes typographic quotation marks and apostrophes as well. Verbatim quotations and technical literals preserve their exact characters, because a changed character can alter the evidence or identifier.
+Author-written source prose uses straight double and single quotation marks, plain hyphens, and three periods for an ellipsis. Verbatim quotations and technical literals preserve their exact characters, because a changed character can alter the evidence or identifier.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The author replaces straight quotation marks with typographic quotation marks, writes them in AsciiDoc curly-quote notation, such as `+"`word`"+`, and uses a single-character ellipsis to mark an omission.
+The author replaces straight quotation marks with typographic quotation marks and uses a single-character ellipsis to mark an omission.
 ====
 
 [.good-example]
@@ -2600,7 +2600,7 @@ The first delivery provides half the hall's seating capacity.footnote:capacity[I
 
 . [[footnote-reuse]]The empty-bracket form re-cites an earlier footnote under the same number, so a paragraph derived from one source repeats its citation per sentence without repeating the text. The prefix `Inferred from:` distinguishes the xref:#origin-test[claim classes]: with it the footnote cites the premises of an xref:#inferred-claim[inference], without it the footnote backs a xref:#reported-claim[reported claim].
 
-. The xref:#quote[quote] is enclosed in quotation marks, with a plus sign immediately inside each quotation mark. The quotation marks remain visible, and the quote uses the body font. The plus signs prevent AsciiDoc substitutions from changing the quoted wording. When `adocent` exports a quote, recognized legal-unit superscripts retain their position, for example `+art. 21^2^+`. Other quoted markup stays literal.
+. The xref:#quote[quote] is enclosed in quotation marks, with a plus sign immediately inside each quotation mark. The quotation marks remain visible, and the quote uses the body font. The plus signs prevent AsciiDoc substitutions from changing the quoted wording.
 
 . The xref:#quote[quote] retains the source's wording even when that wording doesn't follow the document's language rules.
 

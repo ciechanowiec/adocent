@@ -1102,7 +1102,7 @@ _Zatwierdzony Budżet_ projektu to limit wydatków zatwierdzony przez zarząd. Z
 [[skrotowce-i-skroty]]
 ==== Rozwinięcie nieznanych skrótowców przy pierwszym użyciu
 
-Nieznany skrótowiec rozwija się przy pierwszym wystąpieniu w dokumencie w formie _Pełna nazwa (SKRÓTOWIEC)_. Domyślnie powtarza się rozwinięcie przy pierwszym wystąpieniu w każdej sekcji najwyższego poziomu. Projekt może określić w konfiguracji, czy rozwinięcia powtarza się w każdej sekcji najwyższego poziomu. Skróty aktów normatywnych domyślnie wprowadza się raz w całym dokumencie. Po każdym rozwinięciu używa się skrótowca aż do kolejnego wymaganego rozwinięcia. Skrótowców bardziej rozpoznawalnych niż ich rozwinięcia, takich jak DNA, UTC i PDF, nie trzeba rozwijać, chyba że rozwinięcie dodaje informację potrzebną czytelnikowi.
+Nieznany skrótowiec rozwija się przy pierwszym wystąpieniu w dokumencie w formie _Pełna nazwa (SKRÓTOWIEC)_ oraz ponownie przy pierwszym wystąpieniu w każdej sekcji najwyższego poziomu. Alternatywnie dokument może rozwijać każdy skrótowiec tylko raz. Po każdym rozwinięciu używa się skrótowca aż do kolejnego wymaganego rozwinięcia. Skrótowców bardziej rozpoznawalnych niż ich rozwinięcia, takich jak DNA, UTC i PDF, nie trzeba rozwijać, chyba że rozwinięcie dodaje informację potrzebną czytelnikowi.
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -1739,12 +1739,12 @@ Opłata wynosi 100 dolarów kanadyjskich.
 [[prosta-typografia]]
 ==== Proste cudzysłowy, łączniki i wielokropek z trzech kropek
 
-Tekst źródłowy autora używa prostych podwójnych i pojedynczych cudzysłowów, zwykłych łączników i trzech kropek jako wielokropka. Notacja cudzysłowów typograficznych AsciiDoc, na przykład `+"`słowo`"+`, `+'`słowo`'+` i apostrof w `+Kennedy`'ego+`, również zapisuje typograficzne cudzysłowy i apostrofy. Dosłowne cytaty i literały techniczne zachowują dokładne znaki, ponieważ zmiana znaku może zmienić dowód lub identyfikator.
+Tekst źródłowy autora używa prostych podwójnych i pojedynczych cudzysłowów, zwykłych łączników i trzech kropek jako wielokropka. Dosłowne cytaty i literały techniczne zachowują dokładne znaki, ponieważ zmiana znaku może zmienić dowód lub identyfikator.
 
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Autor zastępuje proste cudzysłowy cudzysłowami typograficznymi, zapisuje je w notacji cudzysłowów typograficznych AsciiDoc, na przykład `+"`słowo`"+`, i używa jednoznakowego wielokropka do oznaczenia pominięcia.
+Autor zastępuje proste cudzysłowy cudzysłowami typograficznymi i używa jednoznakowego wielokropka do oznaczenia pominięcia.
 ====
 
 [.good-example]
@@ -2632,7 +2632,7 @@ Pierwsza dostawa zapewnia połowę miejsc siedzących sali.footnote:pojemnosc[Wn
 
 . [[ponowne-uzycie-przypisu]]Postać z pustymi nawiasami ponownie przywołuje wcześniejszy przypis pod tym samym numerem, więc akapit zaczerpnięty z jednego źródła powtarza odsyłacz przy każdym zdaniu bez powtarzania treści. Prefiks `Wniosek na podstawie:` rozróżnia xref:#test-pochodzenia[klasy twierdzeń]: z nim przypis wskazuje przesłanki xref:#twierdzenie-wywnioskowane[wniosku], a bez niego uzasadnia xref:#twierdzenie-przytoczone[twierdzenie przytoczone].
 
-. xref:#cytat[Cytat] ujmuje się w cudzysłów, ze znakiem plus bezpośrednio wewnątrz każdego cudzysłowu. Cudzysłowy pozostają widoczne, a cytat używa czcionki treści głównej. Znaki plus wyłączają podstawienia AsciiDoc w cytowanym tekście. Podczas eksportu przez `adocent` indeks górny w rozpoznanym oznaczeniu jednostki aktu zachowuje położenie, na przykład `+art. 21^2^+`. Pozostałe znaczniki wewnątrz cytatu pozostają dosłowne.
+. xref:#cytat[Cytat] ujmuje się w cudzysłów, ze znakiem plus bezpośrednio wewnątrz każdego cudzysłowu. Cudzysłowy pozostają widoczne, a cytat używa czcionki treści głównej. Znaki plus wyłączają podstawienia AsciiDoc w cytowanym tekście.
 
 . xref:#cytat[Cytat] zachowuje brzmienie źródła, nawet gdy nie spełnia ono reguł językowych dokumentu.
 
