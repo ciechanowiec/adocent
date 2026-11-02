@@ -414,23 +414,28 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - `Workbook`. `Own
 ===== Access and Archive Details for Each Source
 
 . A [[source-class-definition]]_class_ states how the reader can reach a source. Each of the four classes requires different access or archive details.
-.. An [[archived-file]]_archived file_ is any source that exists as a file or was captured as one. The class includes documents, workbooks, presentations, email files, images, and code, among others, wherever they came from. It also spans content with no file form of its own, saved to a file when it was consulted. Examples include a database extract, a retrieval from an external tool, and a page behind a login. The file is kept under `.adocent/resources/sources/` in the document repository and distributed with the document source. Its recorded path is relative to the document repository root, for example `.adocent/resources/sources/lease.pdf`. Its fields name the archive path (`Archived as`) and the digest of the archived bytes (`SHA-256`).
+.. An [[archived-file]]_archived file_ is any source that exists as a file or was captured as one. The class includes documents, workbooks, presentations, email files, images, and code, among others, wherever they came from. It also spans content with no file form of its own, saved to a file when it was consulted. Examples include a database extract, a retrieval from an external tool, and a page behind a login. The file is kept under `.adocent/resources/sources/` in the document repository and distributed with the document source. Its recorded path is relative to the document repository root, for example `.adocent/resources/sources/lease.pdf`. Its fields name the archive path (`Archived as`) and the digest of the archived bytes ([[sha256-field]]`SHA-256`).
 .. A [[web-source]]_web source_ is content that stays reachable at a URL. Its fields give [[source-url]]the address (`URL`) and the access date (`Accessed`). A page that needs credentials or a subscription is still a web source, and the `Access` field then names the requirement.
 .. A xref:#request-source[writing request] carries the fields `Request of` (its date) and `By` (the channel it arrived through). It stays outside the archive, carries no digest, and takes no type. Material pasted into or attached to the writing request - for example, a screenshot of a conversation, an interface, code, or an error, a photograph of an object, or a file - is saved as an xref:#archived-file[archived file]. It's listed in the source list only when the document cites it.
 .. A source that can't or must not be copied is declared with the field `Not archived`. Its value states the form of the canonical copy. Examples include a paper book, a licensed standard, a confidential case file, and a live production system.
-. When the document is kept in a version-control system, such as Git, its xref:#archived-file[archived files] are kept there with it. Anyone who opens the document later finds the same files the author read and quoted. The `SHA-256` digest in each source's entry works like a fingerprint of the file: any change to the file changes the digest. A changed file no longer matches its entry until the digest is recalculated.
+. When the document is kept in a version-control system, such as Git, its xref:#archived-file[archived files] are kept there with it. Anyone who opens the document later finds the same files the author read and quoted. The xref:#sha256-field[`SHA-256`] digest in each source's entry works like a fingerprint of the file: any change to the file changes the digest. A changed file no longer matches its entry until the digest is recalculated.
 
 [[source-types]]
 ===== Required and Optional Details for Each Source Type
 
-. A [[source-type]]_type_ names what kind of artifact a source is and fixes the fields that describe it. The catalog below is closed, and a source that fits no listed type takes `Other`.
+. A [[source-type]]_type_ names what kind of artifact a source is and fixes the fields that describe it. The catalog of types is closed. It consists of the xref:#general-source-types[general types] and the xref:#legal-source-types[types of Polish and European Union legal sources]. A source that fits no listed type takes xref:#other-source-type[`Other`].
 . A required field records a property that every source of that type has. For example, every email has a sender and every image depicts something. Other fields are optional and appear when their values are known.
-+
+
+[[general-source-types]]
+====== General Source Types
+
+A source takes one of these types unless it's a Polish act, ruling, position, or legislative material, or a European Union act or court ruling:
+
 [cols="1,2,2",options="header"]
 |===
 |Type |Required fields |Optional fields
 |[[contract-source-type]]`Contract` |`Parties` |`Concluded on`, `Governing law`
-|`Legal source` |`Issuing body`, `Identifier` |`Date`
+|[[general-legal-source-type]]`Legal source` |`Issuing body`, `Identifier` |`Date`
 |`Official record` |`Register` |`Entry number`
 |`Financial record` |`Issuer` |`Kind`, `Number`, `Date`, `Amount`
 |`Correspondence` |`Participants` |`Platform`, `Sender`, `Addressee`, `Sent on`, `Time range`, `Subject`
@@ -439,7 +444,7 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - `Workbook`. `Own
 |`Report` | |`Author`, `Date`, `Period covered`
 |`Specification` |`System` |`Author`, `Date`, `Version`
 |`Standard` |`Identifier` |`Issuing body`, `Year`, `Version`
-|`Publication` |`Authors` |`Year`, `Publisher`, `Edition`, `ISBN`, `DOI`
+|`Publication` |`Authors` |`Year`, `Publisher`, `Edition`, `Editor`, `Volume`, `ISBN`, `DOI`
 |`Web page` | |`Site`, `Published on`
 |`Presentation` | |`Author`, `Date`, `Slides`
 |`Workbook` | |`Owner`, `Date`, `Sheets`
@@ -448,10 +453,25 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - `Workbook`. `Own
 |`System output` |`System` |`Query`, `Captured on`
 |`Image` |`Depicts` |`Captured as`, `Captured on`, `Place`
 |`Recording` |`Medium` |`Date`, `Participants`, `Duration`
-|`Other` |`Description` |`Date`, `Version`
+|[[other-source-type]]`Other` |`Description` |`Date`, `Version`
 |===
-. An `Email` entry names its `Sender` by address, and prefixes a display name when the source carries one. Its `Sent on` field records the date and the exact time the message was sent, so two messages of the same day stay distinguishable.
-. An `Other` entry describes the source in `Description` and gives the best available date or version, so the fallback can't produce an identity-free entry.
+
+[[legal-source-types]]
+====== Polish and European Union Legal Source Types
+
+. The type of a source of Polish or European Union law follows the legal order the source belongs to and the source's category. The categories are acts, rulings or determinations of a court or authority, nonbinding positions of an authority, and material from the legislative process. A source of Polish or European Union law takes one of these types:
++
+[cols="1,2,2",options="header"]
+|===
+|Type |Required fields |Optional fields
+|`Polish legal act` |`Kind`, `Issuing body`, `Status` |`Character`, `Promulgated in`, `ELI`, `Law as of`, `Later amendments`
+|`Polish ruling or determination` |`Kind`, `Issuing body`, `Date`, `Case number` |`Finality`, `Bench`, `Promulgated in`, `ECLI`
+|`Polish authority position` |`Kind`, `Issuing body`, `Date` |`Case number`, `Addressee`, `Promulgated in`
+|`Polish legislative material` |`Kind`, `Issuing body`, `Date` |`Term`, `Print number`
+|`European Union legal act` |`Kind`, `Issuing body`, `Number`, `Promulgated in`, `Status` |`CELEX`, `ELI`, `Law as of`
+|`European Union court ruling` |`Kind`, `Issuing body`, `Date`, `Case number` |`Case name`, `ECLI`
+|===
+. A source from any other legal order takes the general xref:#general-legal-source-type[`Legal source`] type.
 
 [[source-status]]
 ===== Draft and Final Sources Distinguished
