@@ -2031,7 +2031,7 @@ Ta sekcja określa sposób zapisu tekstu, xref:#odwolanie[odwołań] i odsyłacz
 [[akapit-w-jednym-wierszu]]
 === Akapit w jednym wierszu źródłowym
 
-Akapit, tekst pozycji listy i akapit dołączony kontynuacją listy zapisuje się w jednym wierszu źródłowym. AsciiDoc łączy kolejne niepuste wiersze w jeden akapit, więc podział wiersza wewnątrz akapitu, po każdym zdaniu lub przy stałej szerokości, nie zmienia wyrenderowanego wyniku. Tekst źródłowy czyta się wtedy jak listę fragmentów zamiast akapitu, a jednostka edycji zdania przestaje odpowiadać jednostce, w której myśli czytelnik. Wymuszony podział wiersza, czyli spacja i znak plus na końcu wiersza, zmienia wynik, ale buduje strukturę z akapitu. Treść, której wiersze są od siebie oddzielne, na przykład adres lub dane kontaktowe, zapisuje się jako listę, tabelę lub blok `[verse]`. Bloki dosłowne, tabele i bloki `[verse]` zachowują własne podziały wierszy.
+Każdy akapit, również tekst pozycji listy, zapisuje się w jednym wierszu źródłowym. AsciiDoc łączy kolejne wiersze w jeden akapit, więc podział wiersza wewnątrz akapitu nie zmienia wyniku, a utrudnia czytanie i edycję tekstu źródłowego. Wiersze, które muszą pozostać oddzielne, na przykład adres, zapisuje się jako listę, tabelę lub https://docs.asciidoctor.org/asciidoc/latest/blocks/verses/[blok `[verse\]`^] zamiast wymuszonych podziałów wiersza.
 
 [.bad-example]
 .{bad-icon} Zły przykład

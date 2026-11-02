@@ -1999,7 +1999,7 @@ This section defines how the document represents its prose, xref:#cross-referenc
 [[paragraph-on-one-line]]
 === Paragraphs on One Source Line
 
-A paragraph, the text of a list item, and a paragraph attached by a list continuation are each written on one source line. AsciiDoc joins consecutive non-blank lines into one paragraph, so a line break inside a paragraph, after each sentence or at a fixed width, produces no change in the rendered output. The source then reads as a list of fragments instead of a paragraph, and a sentence edit no longer aligns with the unit a reader thinks in. A hard line break, written as a space and a plus sign at the end of a line, does change the output, but it builds a structure out of a paragraph. Content whose lines stand apart, such as an address or a set of contact details, is written as a list, a table, or a `[verse]` block. Verbatim blocks, tables, and verse blocks keep their own line breaks.
+Each paragraph, including the text of a list item, is written on one source line. AsciiDoc joins consecutive lines into one paragraph, so a line break inside a paragraph changes nothing in the output and makes the source harder to read and edit. Lines that must stand apart, such as an address, are written as a list, a table, or a https://docs.asciidoctor.org/asciidoc/latest/blocks/verses/[`[verse\]` block^] instead of with hard line breaks.
 
 [.bad-example]
 .{bad-icon} Bad example
