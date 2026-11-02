@@ -41,6 +41,25 @@ class NativeHeadingWordingTest {
     }
 
     @Test
+    void readsATitleWrittenOverAnUnderlineAtTheLevelOfItsUnderline(@TempDir Path root) {
+        String body = "Actual Heading\n--------------\n\nText.\n\nDeeper Heading\n~~~~~~~~~~~~~~\n\nText.";
+        List<WordedHeading> headings = new Wording(parsed(root, body, this.language)).headings();
+        assertEquals(
+            List.of("Sample Document", "Actual Heading", "Deeper Heading"),
+            headings.stream().map(WordedHeading::wording).toList()
+        );
+        assertEquals(List.of(1, 2, 3), headings.stream().map(WordedHeading::level).toList());
+        assertEquals(List.of(3, 1, 1), headings.stream().map(WordedHeading::column).toList());
+    }
+
+    @Test
+    void leavesATitleWrittenAsCodeOverAnUnderlineWithoutWording(@TempDir Path root) {
+        List<String> actual = new Wording(parsed(root, "`actual`\n--------\n\nText.", this.language)).headings()
+            .stream().map(WordedHeading::wording).toList();
+        assertEquals(List.of("Sample Document"), actual);
+    }
+
+    @Test
     void excludesCellHeadingsAndInactiveBranches(@TempDir Path root) {
         ParsedDocument document = parsed(
             root, """
