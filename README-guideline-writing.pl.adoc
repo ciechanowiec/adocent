@@ -276,14 +276,14 @@ Wysłuchanie publiczne rozpoczyna się 19 maja 2026 o 17:00 Europe/Warsaw.
 .Klasy twierdzeń i obowiązek wskazywania źródeł
 ....
 +---------------------------+  +---------------------------+  +---------------------------+
-| przekazuje tresc zrodla   |  | wyprowadza wniosek        |  | pochodzi od autora,       |
-|                           |  | ze zrodel                 |  | bez zrodla                |
+| przekazuje treść źródła   |  | wyprowadza wniosek        |  | pochodzi od autora,       |
+|                           |  | ze źródeł                 |  | bez źródła                |
 +-------------+-------------+  +-------------+-------------+  +-------------+-------------+
               |                              |                              |
               v                              v                              v
 +-------------+-------------+  +-------------+-------------+  +-------------+-------------+
-| twierdzenie przytoczone   |  | twierdzenie wywnioskowane |  | twierdzenie wlasne autora |
-| wskazuje zrodla           |  | wskazuje zrodla           |  | bez odsylacza zrodlowego  |
+| twierdzenie przytoczone   |  | twierdzenie wywnioskowane |  | twierdzenie własne autora |
+| wskazuje źródła           |  | wskazuje źródła           |  | bez odsyłacza źródłowego  |
 |                           |  | oznaczone jako wniosek    |  |                           |
 +---------------------------+  +---------------------------+  +---------------------------+
 ....
@@ -315,7 +315,7 @@ Data otwarcia i budżet mają odsyłacz do specyfikacji projektu rady. Proponowa
 +-------------+-------------+  +-------------+-------------+  +-------------+-------------+
 | wykonane polecenie        |  | przekazana informacja     |  | wyprowadzony wniosek      |
 | nie jest twierdzeniem     |  | twierdzenie przytoczone   |  | twierdzenie wywnioskowane |
-| bez odsylacza zrodlowego  |  | odsylacz do zlecenia      |  | odsylacz do zlecenia      |
+| bez odsyłacza źródłowego  |  | odsyłacz do zlecenia      |  | odsyłacz do zlecenia      |
 |                           |  |                           |  | oznaczony jako wniosek    |
 +---------------------------+  +---------------------------+  +---------------------------+
 ....
@@ -333,7 +333,7 @@ Zawiadomienie przestrzega limitu słów bez wspominania o nim. Podaje oczekiwan�
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-W badaniu odnotowano osiem gatunków ptaków. (Odsyłacz źródłowy zawiera cytat z opisu jednego gatunku. Cytat nie uzasadnia ani obecności pozostałych gatunków, ani ich liczby).
+W badaniu odnotowano osiem gatunków ptaków. (Odsyłacz źródłowy zawiera cytat z opisu jednego gatunku. Cytat nie uzasadnia ani obecności pozostałych gatunków, ani łącznej liczby).
 ====
 +
 [.good-example]
@@ -386,17 +386,17 @@ Przypis prowadzi do pozycji w wykazie źródeł, która identyfikuje skoroszyt z
 .Cztery grupy pól identyfikujących źródło
 ....
                          +-------------------+
-                         | pozycja zrodla    |
+                         | pozycja źródła    |
                          +---------+---------+
                                    |
         +-----------------+--------+--------+-----------------+
         |                 |                 |                 |
         v                 v                 v                 v
 +---------------+ +---------------+ +---------------+ +---------------+
-| tytul         | | klasa         | | typ           | | status        |
-| nazwa         | | sposob        | | rodzaj        | | stan          |
-| zrodla        | | dotarcia      | | materialu     | | materialu     |
-|               | | do zrodla     | |               | |               |
+| tytuł         | | klasa         | | typ           | | status        |
+| nazwa         | | sposób        | | rodzaj        | | stan          |
+| źródła        | | dotarcia      | | materiału     | | materiału     |
+|               | | do źródła     | |               | |               |
 +---------------+ +---------------+ +---------------+ +---------------+
 ....
 
@@ -435,7 +435,7 @@ Pola pozycji mają wartości: `Tytuł` - Cennik na 2026. `Typ` - `Skoroszyt`. `W
 [[typy-ogolne]]
 ====== Ogólne typy źródeł
 
-Źródło otrzymuje jeden z tych typów, chyba że jest polskim aktem, orzeczeniem, stanowiskiem lub materiałem legislacyjnym albo aktem lub orzeczeniem sądu Unii Europejskiej:
+Źródło otrzymuje jeden z tych typów, chyba że jest polskim aktem, orzeczeniem, stanowiskiem lub materiałem legislacyjnym albo aktem prawa Unii Europejskiej lub orzeczeniem sądu Unii Europejskiej:
 
 [cols="1,2,2",options="header"]
 |===
@@ -485,7 +485,7 @@ Pola pozycji mają wartości: `Tytuł` - Cennik na 2026. `Typ` - `Skoroszyt`. `W
 . [[definicja-statusu-zrodla]]_Status_ określa stan materiału w polu `Status`: `roboczy` dla wersji roboczej lub `ostateczny` dla postaci ostatecznej, na przykład podpisanej, opublikowanej, wysłanej lub obowiązującej. Po tym słowie następuje dowolne rozwinięcie, na przykład _roboczy v3 z 15 lipca 2026_ lub _ostateczny, zawarto 30 lipca 2026_. Pozycja xref:#typ-zrodla-umowa[typu `Umowa`] zawsze podaje status. Pozostałe pozycje podają go wtedy, gdy stan materiału może budzić wątpliwości.
 // Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
 // adocent-disable-next-line Readability.ConcreteVocabulary
-. Wersja robocza pokazuje, co proponowano. Nie ustala, co uzgodniono, wydano lub uchwalono. Takie stwierdzenia wymagają źródła ostatecznego. Twierdzenie traktujące wersję roboczą jako ostateczną otrzymuje xref:#ocena-brak-uzasadnienia[ocenę braku uzasadnienia]. Roboczy lub ostateczny status źródła jest częścią xref:#sprawdzenie-uzasadnienia-twierdzenia[sprawdzenia odsyłacza źródłowego].
+. Wersja robocza pokazuje, co proponowano. Nie ustala, co uzgodniono, wydano lub uchwalono. Takie stwierdzenia wymagają źródła ostatecznego. Twierdzenie traktujące wersję roboczą jako ostateczną otrzymuje xref:#ocena-brak-uzasadnienia[ocenę braku uzasadnienia]. Roboczy lub ostateczny status źródła jest częścią xref:#sprawdzenie-uzasadnienia-twierdzenia[sprawdzenia, czy źródło uzasadnia twierdzenie].
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -498,21 +498,21 @@ Notatka wskazuje roboczą wersję umowy o świadczenie usług w pliku `docx` jak
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Pozycja dotycząca podpisanego pliku PDF ma pole `Status` o wartości `ostateczny, zawarto 30 lipca 2026`. Notatka wskazuje ją jako źródło uzgodnionego terminu, a pozycję wersji roboczej przywołuje tylko w odniesieniu do historii prac nad umową.
+Pozycja dotycząca podpisanego pliku PDF ma pole `Status` - _ostateczny, zawarto 30 lipca 2026_. Notatka wskazuje ją jako źródło uzgodnionego terminu, a pozycję wersji roboczej przywołuje tylko w odniesieniu do historii prac nad umową.
 ====
 
 [[zakres-odsylacza-zrodlowego]]
 ==== Odsyłacz przy każdym zdaniu zaczerpniętym ze źródeł
 
-Jednostką wskazywania źródła jest zdanie. Znacznik odsyłacza źródłowego na końcu zdania obejmuje dokładnie to zdanie. Znacznik wewnątrz zdania obejmuje tekst od poprzedniego znacznika w tym samym zdaniu lub od początku zdania do siebie. Znacznik znajduje się dokładnie przy tekście, który uzasadnia jego źródło. Gdy fragmenty jednego zdania opierają się na różnych źródłach, każdy fragment ma własny znacznik. Gdy jedno zdanie opiera się łącznie na kilku źródłach, jeden znacznik wskazuje je wszystkie. Akapit zaczerpnięty z jednego źródła powtarza wspólny odsyłacz przy każdym zdaniu, dzięki czemu zdanie bez odsyłacza pozostaje wyraźnie nieoznaczone.
+Jednostką wskazywania źródła jest zdanie. Znacznik odsyłacza źródłowego na końcu zdania obejmuje dokładnie to zdanie. Znacznik wewnątrz zdania obejmuje tekst od poprzedniego znacznika w tym samym zdaniu lub od początku zdania do siebie. Znacznik znajduje się dokładnie przy tekście uzasadnionym przez jego źródło. Gdy fragmenty jednego zdania opierają się na różnych źródłach, każdy fragment ma własny znacznik. Gdy jedno zdanie opiera się łącznie na kilku źródłach, jeden znacznik wskazuje je wszystkie. Akapit zaczerpnięty z jednego źródła powtarza wspólny odsyłacz przy każdym zdaniu, dzięki czemu zdanie bez odsyłacza pozostaje wyraźnie nieoznaczone.
 
 .Znaczniki odsyłaczy źródłowych przy poszczególnych zdaniach
 ....
-jeden akapit                           wykaz zrodel
+jeden akapit                           wykaz źródeł
 +-------------------------------+      +---------------------+
-| twierdzenie przytoczone [1]   +----->| pozycja zrodla A    |
+| twierdzenie przytoczone [1]   +----->| pozycja źródła A    |
 | twierdzenie przytoczone [1]   +----->|                     |
-| twierdzenie wlasne autora     |      +---------------------+
+| twierdzenie własne autora     |      +---------------------+
 +-------------------------------+
 ....
 
@@ -544,16 +544,16 @@ Zdanie o planowanej liczbie miejsc w szkole wskazuje decyzję rady. Koszt budowy
 .Odwołanie do źródła, lokalizator i cytat
 ....
                                +---------------------------+
-                               | odsylacz do zrodla        |
+                               | odsyłacz do źródła        |
                                +-------------+-------------+
                                              |
               +------------------------------+------------------------------+
               |                              |                              |
               v                              v                              v
 +-------------+-------------+  +-------------+-------------+  +-------------+-------------+
-| odwolanie do zrodla       |  | lokalizator               |  | cytat                     |
-| wskazuje pozycje          |  | wskazuje miejsce          |  | dokladne slowa zrodla     |
-|                           |  |                           |  | chyba ze nie ma slow      |
+| odwołanie do źródła       |  | lokalizator               |  | cytat                     |
+| wskazuje pozycję          |  | wskazuje miejsce          |  | dokładne słowa źródła     |
+|                           |  |                           |  | chyba że nie ma słów      |
 |                           |  |                           |  | do zacytowania            |
 +---------------------------+  +---------------------------+  +---------------------------+
 ....
@@ -974,7 +974,7 @@ Muzeum sprzedaje na przykład bilety dla dorosłych i dzieci. Pełny cennik obej
 [[tabele-do-porownan]]
 ==== Tabele do porównywania elementów według kilku cech
 
-Tabeli używa się, gdy każdy element ma ten sam zestaw cech, a czytelnik będzie je porównywał. Tabeli nie używa się do układania tekstu, który nie ma charakteru tabelarycznego. Każda kolumna ma nagłówek. Każdy wiersz jest niezależny.
+Tabeli używa się, gdy każdy element ma ten sam zestaw cech, a czytelnik będzie porównywał elementy pod względem tych cech. Tabeli nie używa się do układania tekstu, który nie ma charakteru tabelarycznego. Każda kolumna ma nagłówek. Każdy wiersz jest niezależny.
 
 [.good-example]
 .{good-icon} Dobry przykład
@@ -1121,7 +1121,7 @@ Organizacja dobroczynna porównuje swoje dochody z dochodem narodowym brutto (DN
 [[spojna-pisownia]]
 ==== Spójna pisownia wariantów
 
-Jeśli język dopuszcza więcej niż jeden wariant pisowni słowa, dokument konsekwentnie stosuje jeden wariant. Formy odmiany tego wariantu pozostają poprawne. Dosłowne cytaty, identyfikatory techniczne i utrwalone nazwy własne zachowują oryginalną pisownię.
+Jeśli język dopuszcza więcej niż jeden wariant pisowni słowa, dokument konsekwentnie stosuje jeden wariant. Formy odmiany, na przykład liczba mnoga, zachowują wybrany wariant. Cytowane słowa, identyfikatory w kodzie i nazwy własne zachowują oryginalną pisownię.
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -1197,13 +1197,13 @@ Sformułowanie jest na tyle konkretne, by mieć jedno jasne znaczenie w kontekś
 ====
 Członkostwo zapewnia elastyczny dostęp i bezproblemowe doświadczenia w nowoczesnych obiektach.
 
-(Dostarczone warunki członkostwa pozwalają korzystać z basenu codziennie od 06:00 do 22:00, obejmują dwie sesje ćwiczeń w opłacie miesięcznej i pozwalają odwołać rezerwację do 12 godzin przed zajęciami).
+(Dostarczone warunki członkostwa pozwalają korzystać z basenu codziennie od 06:00 do 22:00, obejmują dwa treningi grupowe w opłacie miesięcznej i pozwalają odwołać rezerwację do 12 godzin przed treningiem).
 ====
 
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Członkowie mogą korzystać z basenu codziennie od 06:00 do 22:00. Opłata miesięczna obejmuje dwie sesje ćwiczeń, a rezerwację można odwołać do 12 godzin przed zajęciami.
+Członkowie mogą korzystać z basenu codziennie od 06:00 do 22:00. Opłata miesięczna obejmuje dwa treningi grupowe, a rezerwację można odwołać do 12 godzin przed treningiem.
 ====
 
 [[proste-nazwy]]
@@ -1230,7 +1230,7 @@ Strony muszą używać lokalu do wcześniej określonej działalności handlowej
 // adocent-disable LanguageTool.BRAK_PRZECINKA_ZAMIAST
 .. _używać_ zamiast _dokonywać użytkowania_,
 .. _kupować_ zamiast _dokonywać zamówienia_ (gdy nie chodzi o formalne postępowanie zakupowe),
-.. _zaczynać_ zamiast _inaugurować_,
+.. _zaczynać_ zamiast _przystępować do realizacji_,
 .. _pomagać_ zamiast _udzielać wsparcia_ (gdy chodzi o pomoc),
 // adocent-enable LanguageTool.BRAK_PRZECINKA_ZAMIAST
 .. _ludzie_ zamiast _zasoby ludzkie_ (gdy chodzi o ludzi, a nie dział organizacji).
@@ -1460,7 +1460,7 @@ Kaucja najmu jest zwracana po zakończeniu umowy.
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Najemca rozmawiał z wynajmującym po tym, jak obejrzał dach. (Kto go obejrzał?)
+Najemca rozmawiał z wynajmującym po tym, jak on obejrzał dach. (Kto go obejrzał?)
 
 (Dostarczony protokół oględzin wskazuje wynajmującego jako osobę przeprowadzającą oględziny).
 ====
@@ -1517,7 +1517,7 @@ Opłata obejmuje:
 [[bez-etykiet-reklamowych]]
 ==== Konkretne informacje zamiast etykiet reklamowych
 
-Tekst nie używa etykiet reklamowych, aby przedstawiany obiekt brzmiał imponująco. Podaje, co obiekt robi, jak działa lub jakie osiąga wyniki.
+Tekst nie używa etykiet reklamowych, aby opisywany przedmiot brzmiał imponująco. Podaje, co przedmiot robi, jak działa lub jakie osiąga wyniki.
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -1805,7 +1805,7 @@ Drukarnia Portowa dostarczy Muzeum Nadbrzeżnemu 500 egzemplarzy katalogu wystaw
 [[oznaczanie-przykladow]]
 === Oznaczone przykłady bez sugerowania kompletności
 
-[[oznaczanie-przypadkow-przykladowych]]Przykładowa wartość, ilustracja lub scenariusz mają etykietę przykładu, taką jak _na przykład_, _przykładowo_ lub _jeden z możliwych przypadków_. Etykieta pokazuje, że przypadek ilustruje pojęcie i że mogą istnieć inne przypadki. Podanie kilku przykładów nie oznacza, że obejmują wszystkie możliwe przypadki.
+[[oznaczanie-przypadkow-przykladowych]]Przykładowa wartość, liczba lub scenariusz mają etykietę przykładu, taką jak _na przykład_, _przykładowo_ lub _jeden z możliwych przypadków_. Etykieta pokazuje, że przypadek ilustruje pojęcie i że mogą istnieć inne przypadki. Podanie kilku przykładów nie oznacza, że obejmują wszystkie możliwe przypadki.
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -1854,26 +1854,26 @@ Dyrektor muzeum nadzoruje kierownika zbiorów, kierownika edukacji i kierownika 
                |                                   |                                   |
                v                                   v                                   v
 +------------------------------+    +------------------------------+    +------------------------------+
-| kierownik zbiorow            |    | kierownik edukacji           |    | kierownik obslugi            |
-|                              |    |                              |    | zwiedzajacych                |
+| kierownik zbiorów            |    | kierownik edukacji           |    | kierownik obsługi            |
+|                              |    |                              |    | zwiedzających                |
 +--------------+---------------+    +--------------+---------------+    +--------------+---------------+
                |                                   |                                   |
                v                                   v                                   v
 +------------------------------+    +------------------------------+    +------------------------------+
-| konserwator                  |    | koordynator warsztatow       |    | zespol recepcji              |
+| konserwator                  |    | koordynator warsztatów       |    | zespół recepcji              |
 +------------------------------+    +------------------------------+    +------------------------------+
 ....
 
 Każda strzałka prowadzi od przełożonego do nadzorowanej roli.
 ====
 
-. Tekst diagramu w języku angielskim używa wyłącznie znaków ASCII, a w języku polskim także polskich liter. Ramki i łączniki zawsze używają znaków ASCII.
+. Tekst diagramu w języku angielskim używa wyłącznie znaków ASCII, a w języku polskim może zawierać także polskie litery. Ramki i łączniki zawsze używają znaków ASCII.
 . [[diagramy-ascii]]Każdy diagram ma etykiety elementów i spójne łączniki. Każda strzałka ma jeden kierunek i łączy dwa nazwane elementy. Diagramy ASCII wyrównują ramki, etykiety i łączniki oraz używają jednego spójnego zestawu znaków ramek.
 
 [[teksty-alternatywne-i-podpisy]]
 === Podpisy i odpowiedniki tekstowe każdego rysunku
 
-Każdy rysunek ma podpis określający, co przedstawia. Ikona śródtekstowa ani obraz dekoracyjny nie są rysunkami. Każdy rysunek ma też odpowiednik tekstowy: tekst alternatywny dla krótkich podpisów lub towarzyszący opis dla rysunków niosących informacje, których nie da się odtworzyć w tekście alternatywnym. Czytelnik korzystający z czytnika ekranu lub wydruku bez rysunku powinien móc uzyskać te same informacje z samego tekstu.
+Każdy rysunek ma podpis określający, co przedstawia. Ani ikona śródtekstowa, ani obraz dekoracyjny nie są rysunkami. Każdy rysunek ma też odpowiednik tekstowy: tekst alternatywny dla krótkich podpisów lub towarzyszący opis dla rysunków niosących informacje, których nie da się odtworzyć w tekście alternatywnym. Czytelnik korzystający z czytnika ekranu lub wydruku bez rysunku powinien móc uzyskać te same informacje z samego tekstu.
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -2515,7 +2515,7 @@ Najemca wpłaca xref:#kaucja-najmu[kaucję najmu].
 ----
 [[termin-zlozenia]]Termin złożenia to 15 maja 2026.
 
-Wniosek musi dotrzeć przed xref:#termin-zlozenia[].
+Wniosek musi dotrzeć do xref:#termin-zlozenia[].
 ----
 
 (Celem jest stwierdzenie, więc xref:#odwolanie[odwołanie] wymaga jawnego tekstu łącza).
@@ -2528,7 +2528,7 @@ Wniosek musi dotrzeć przed xref:#termin-zlozenia[].
 ----
 [[termin-zlozenia]]Termin złożenia to 15 maja 2026.
 
-Wniosek musi dotrzeć przed xref:#termin-zlozenia[terminem złożenia].
+Wniosek musi dotrzeć do xref:#termin-zlozenia[terminu złożenia].
 ----
 
 (xref:#odwolanie[Odwołanie] podaje tekst łącza jawnie).
@@ -2537,7 +2537,7 @@ Wniosek musi dotrzeć przed xref:#termin-zlozenia[terminem złożenia].
 [[zapis-wykazu-zrodel]]
 === Pozycje wykazu źródeł z kotwicami i polami
 
-. xref:#wykaz-zrodel[Wykaz źródeł] jest ostatnią sekcją dokumentu, zatytułowaną [.lang-en]_Sources_ po angielsku i _Źródła_ po polsku, z kotwicą blokową `+[[sources]]+` bezpośrednio nad nagłówkiem. Każde źródło jest jedną pozycją listy uporządkowanej, której kotwica zawiera identyfikator i xref:#etykieta-odwolania[etykietę odwołania], w postaci `+[[id,Etykieta odwołania]]+`. xref:#tekst-odwolania-do-kotwicy[Reguła odwołań poza sekcjami] nadal wymaga jawnego tekstu łącza dla każdego `xref` prowadzącego do pozycji. Identyfikator kotwicy ma format [.lang-en]_kebab-case_ z małymi literami, zgodnie z xref:#format-identyfikatora-kotwicy[regułami nazywania kotwic]. Natywnego https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[atrybutu bibliografii AsciiDoc^], `[bibliography]`, nie używa się, ponieważ jego renderowanie pomija etykiety odwołań.
+. xref:#wykaz-zrodel[Wykaz źródeł] jest ostatnią sekcją dokumentu, zatytułowaną [.lang-en]_Sources_ po angielsku i _Źródła_ po polsku, z kotwicą blokową `+[[sources]]+` bezpośrednio nad nagłówkiem. Każde źródło jest jedną pozycją listy uporządkowanej, której kotwica zawiera identyfikator i xref:#etykieta-odwolania[etykietę odwołania], w postaci `+[[id,Etykieta odwołania]]+`. xref:#tekst-odwolania-do-kotwicy[Reguła odwołań do kotwic innych niż sekcje] nadal wymaga jawnego tekstu łącza dla każdego `xref` prowadzącego do pozycji. Identyfikator kotwicy ma format [.lang-en]_kebab-case_ z małymi literami, zgodnie z xref:#format-identyfikatora-kotwicy[regułami nazywania kotwic]. Natywnego https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[atrybutu bibliografii AsciiDoc^], `[bibliography]`, nie używa się, ponieważ jego renderowanie pomija etykiety odwołań.
 
 . xref:#etykieta-odwolania[Etykieta odwołania] daje dość kontekstu, by rozpoznać źródło, i pozostaje czytelna przy powtarzaniu w odsyłaczach źródłowych. Zawiera dane identyfikujące, takie jak temat źródła, autor lub organizacja i rok, bez odtwarzania całej pozycji. Etykieta odwołania jest unikalna wśród pozycji i różna od identyfikatora kotwicy. Wiersz pozycji zawiera wyłącznie etykietę odwołania, zapisaną kursywą.
 +
@@ -2585,7 +2585,7 @@ Wniosek musi dotrzeć przed xref:#termin-zlozenia[terminem złożenia].
 . [[umowa-dostawy,Umowa Drukarni Portowej na katalogi, 2026]]_Umowa Drukarni Portowej na katalogi, 2026_
 [horizontal.source-fields]
 Tytuł:: Umowa druku katalogów
-Typ:: Contract
+Typ:: Umowa
 Strony:: Drukarnia Portowa i Muzeum Nadbrzeżne
 Zawarto:: 15 czerwca 2026
 Status:: ostateczny, podpisano 15 czerwca 2026
@@ -2595,7 +2595,7 @@ SHA-256:: `+9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08+`
 . [[przewodnik-zwiedzajacego,Przewodnik dla zwiedzających Muzeum Nadbrzeżne, 2026]]_Przewodnik dla zwiedzających Muzeum Nadbrzeżne, 2026_
 [horizontal.source-fields]
 Tytuł:: Przewodnik dla zwiedzających Muzeum Nadbrzeżne, 2026
-Typ:: Publication
+Typ:: Publikacja
 Autorzy:: Rada Muzeum
 Rok:: 2026
 Wydanie:: 4.
@@ -2762,7 +2762,7 @@ Przed przekazaniem dokumentu przeczytaj go w wyrenderowanej postaci i wykonaj tr
 
 // Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
 // adocent-disable-next-line Readability.ConcreteVocabulary
-Weryfikacja jest najsilniejsza, gdy recenzent nie napisał tekstu. Autor sprawdzający własne odsyłacze źródłowe czyta każde twierdzenie już z przekonaniem o jego prawdziwości, a to przekonanie utrzymuje się podczas przychylnego ponownego czytania, przez co rzeczywista wada umyka. Recenzent nie ma takiego przekonania, jeśli nie widział wersji roboczej lub otrzymuje tylko twierdzenie, cytat i źródło. Taki recenzent wykrywa to, co autor przeocza. Niezależny recenzent, druga osoba lub osobny agent AI, weryfikuje odsyłacze źródłowe, jeśli jest dostępny. W przeciwnym razie przeprowadza ją autor, ponieważ samokontrola, choć słabsza, jest lepsza niż jej brak.
+Weryfikacja jest najsilniejsza, gdy recenzent nie napisał tekstu. Autor sprawdzający własne odsyłacze źródłowe czyta każde twierdzenie już z przekonaniem o jego prawdziwości, a to przekonanie utrzymuje się podczas przychylnego ponownego czytania, przez co rzeczywista wada umyka. Recenzent nie ma takiego przekonania, jeśli nie widział wersji roboczej lub otrzymuje tylko twierdzenie, cytat i źródło. Taki recenzent wykrywa to, co autor przeocza. Niezależny recenzent, druga osoba lub osobny agent AI, weryfikuje tekst, jeśli jest dostępny. W przeciwnym razie weryfikuje go autor, ponieważ samokontrola, choć słabsza, jest lepsza niż jej brak.
 
 [[przeglad-odsylaczy-zrodlowych]]
 === Przegląd każdego odsyłacza źródłowego względem źródła
