@@ -24,6 +24,7 @@ import { subscribed } from './connection.js';
     var HEADING = /^H[1-6]$/;
     var LEADING_NUMBER = /^\s*(?:\d+\.)+\s*/;
     var SECTION = /(?:^|\s)sect\d(?:\s|$)/;
+    var LIST = /(?:^|\s)(?:o|u|d|co|hd|q)list(?:\s|$)/;
     var HEADING_CHILD = ':scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6';
     // The text of a list item, without the blocks attached to it, which carry marks of their own.
     var ITEM_TEXT_CHILD = ':scope > p';
@@ -755,7 +756,7 @@ import { subscribed } from './connection.js';
 
     // The screen span of the blocks holding a run: the block holding its first line of content and
     // every block starting within it, each measured by the part a reader takes for it, such as a
-    // section heading.
+    // section heading or the first item of a list.
     function spanOf(doc, change) {
         var last = change.line + change.count - 1;
         var entries = entriesOf(change.path);
@@ -767,7 +768,7 @@ import { subscribed } from './connection.js';
         marks.push(holderOf(change));
         var boxes = marks.map(function (mark) {
             var element = mark >= 0 ? doc.querySelector('.adocent-mark-' + mark) : null;
-            return element ? targetOf(element).getBoundingClientRect() : null;
+            return element ? spannedPart(element).getBoundingClientRect() : null;
         }).filter(function (box) {
             return box && box.height > 0;
         });
@@ -782,6 +783,17 @@ import { subscribed } from './connection.js';
                 return box.bottom;
             }))
         };
+    }
+
+    // A list starts on the line of its first item and holds every item after it, each carrying a
+    // mark of its own. Measured whole, it would draw a change to its first item down the length of
+    // the items left as they were, so it stands for its first item instead.
+    function spannedPart(element) {
+        if (LIST.test(element.getAttribute('class') || '')) {
+            var item = element.querySelector(MARK_SELECTOR);
+            return item ? targetOf(item) : element;
+        }
+        return targetOf(element);
     }
 
     // The mark of the block holding a run. Blank lines, anchors, attribute lists, block titles, and
