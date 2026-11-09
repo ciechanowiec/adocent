@@ -1,0 +1,24 @@
+{
+  "name": "adocent-preview",
+  "private": true,
+  "type": "module",
+  "main": "src/main.ts",
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json"
+  },
+  "devDependencies": {
+    "@airness/node": "1.0.10",
+    "@types/node": "26.6.6",
+    "@vitest/coverage-v8": "5.0.5",
+    "typescript": "6.0.3",
+    "vitest": "5.0.5"
+  },
+  "airness": {
+    "coverageExclude": [
+      {
+        "pattern": "src/main.ts",
+        "reason": "the browser entry point, which only hands the browser's own EventSource, fetch and frame navigation to started(); the component specs drive started() with stand-ins, and happy-dom offers no EventSource to run the entry with"
+      }
+    ]
+  }
+}

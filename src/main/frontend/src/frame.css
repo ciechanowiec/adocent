@@ -1,0 +1,111 @@
+/*
+ * The rules each rendering is given for what the preview draws on it. Every mark beside the text
+ * stands on one rail left of the text column: a stretch of it for lines added or changed since the
+ * last commit, a short cut across it where lines were deleted, and a dot on it for the findings of a
+ * block, level with the block's first line.
+ */
+.adocent-changed {
+    animation: adocent-tint 2s ease-out;
+}
+
+@keyframes adocent-tint {
+    from {
+        background-color: rgb(255 214 10 / 42%);
+    }
+
+    to {
+        background-color: rgb(255 214 10 / 0%);
+    }
+}
+
+#adocent-changes,
+#adocent-markers {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+}
+
+/*
+ * The rails lie above the text of a rendering but below the boxes that its own scripts open over the
+ * text, such as the previews of cross-references and footnotes.
+ */
+#adocent-changes {
+    z-index: 1;
+}
+
+#adocent-markers {
+    z-index: 2;
+}
+
+.adocent-stretch,
+.adocent-cut,
+.adocent-marker {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+}
+
+.adocent-stretch {
+    width: 4px;
+    border-radius: 2px;
+    background: #6ea37e;
+}
+
+.adocent-cut {
+    width: 12px;
+    height: 4px;
+    margin: -2px 0 0 -4px;
+    border-radius: 2px;
+    background: #be554d;
+}
+
+.adocent-stretch:hover,
+.adocent-cut:hover,
+.adocent-stretch.adocent-active,
+.adocent-cut.adocent-active {
+    filter: brightness(0.78);
+}
+
+.adocent-marker {
+    width: 10px;
+    height: 10px;
+    margin-left: -3px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--adocent-rail-canvas, #fff);
+    transition: transform 0.12s ease;
+}
+
+.adocent-marker:hover,
+.adocent-marker.adocent-active {
+    transform: scale(1.25);
+}
+
+.adocent-marker.adocent-active {
+    box-shadow:
+        0 0 0 2px var(--adocent-rail-canvas, #fff),
+        0 0 0 3.5px currentColor;
+}
+
+.adocent-marker-error {
+    background: #d93025;
+    color: #d93025;
+}
+
+.adocent-marker-warning {
+    background: #e8a200;
+    color: #e8a200;
+}
+
+#adocent-markers.adocent-stale .adocent-marker {
+    opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .adocent-marker {
+        transition: none;
+    }
+}

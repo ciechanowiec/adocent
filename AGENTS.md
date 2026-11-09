@@ -17,6 +17,12 @@ Each step is binding, and a later step may strengthen but never weaken an earlie
 In every module that inherits `airness-parent-java`, also follow `.airness/agent-guide-java.md`.
 <!-- END AIRNESS MANAGED: java -->
 
+<!-- BEGIN AIRNESS MANAGED: node -->
+## Airness node layer
+
+Each directory a module lists in `airness.node.projects` is a node project. In it, also follow the Node projects domain of `.airness/agent-guide.md` and the sections that domain names.
+<!-- END AIRNESS MANAGED: node -->
+
 # adocent
 
 `README.adoc`, together with the source resources it includes, is the authoritative usage
@@ -49,6 +55,9 @@ manual as well as documents produced with adocent.
   publication supplies the immutable registry reference. Configuration cannot override this pairing.
 - Git initialization, identity, hooks, signing, and opening the browser belong to the host account.
   Container work must preserve repository path checks, reject symbolic links, and remain offline.
+- The preview's scripts and stylesheets belong to the node project in `src/main/frontend/`. Its build
+  compiles the TypeScript into the archive's `watch/` directory beside the page that loads it, and the
+  preview server answers for every module and stylesheet there.
 - Keep source extraction and rendering algorithms beside their implementation. Public coverage,
   accepted formats, author actions, and observable limitations belong in the manual and catalogs.
 - DOCX finishing numbers ordinary note identifiers consecutively in body-reference order, starting

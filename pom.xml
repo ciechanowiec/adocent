@@ -42,6 +42,11 @@
             reads is the resource this property is filtered into.
         -->
         <adocent.runtime.image>ghcr.io/ciechanowiec/adocent@sha256:0000000000000000000000000000000000000000000000000000000000000000</adocent.runtime.image>
+        <!--
+            The watch preview's scripts and stylesheet, written in TypeScript and checked by the node gates.
+            The build compiles them into the archive beside the page that loads them.
+        -->
+        <airness.node.projects>src/main/frontend</airness.node.projects>
         <airness.package.root>eu.ciechanowiec.adocent</airness.package.root>
         <!--
             The end-to-end specification lint runs every built-in rule over the full product
@@ -381,6 +386,18 @@
                     <exclude>initialization/.adocent/adocent.yaml</exclude>
                 </excludes>
             </resource>
+            <!--
+                The stylesheets of the watch preview, which the frontend project lints, travel beside the
+                modules its build compiles into the same directory.
+            -->
+            <resource>
+                <directory>src/main/frontend/src</directory>
+                <targetPath>watch</targetPath>
+                <filtering>false</filtering>
+                <includes>
+                    <include>*.css</include>
+                </includes>
+            </resource>
             <resource>
                 <directory>src/main/resources</directory>
                 <filtering>true</filtering>
@@ -392,6 +409,27 @@
             </resource>
         </resources>
         <plugins>
+            <plugin>
+                <!--
+                    Compiles the TypeScript modules of the watch preview into the directory the preview
+                    server reads them from, on the Node the harness pins.
+                -->
+                <groupId>eu.ciechanowiec</groupId>
+                <artifactId>airness-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>adocent-preview-modules</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>node-run</goal>
+                        </goals>
+                        <configuration>
+                            <project>src/main/frontend</project>
+                            <script>build</script>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <!--
                     The recognizer reads the PP-OCRv6 small text detection and text recognition

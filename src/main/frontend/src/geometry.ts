@@ -1,0 +1,93 @@
+// Where the marks beside the text go, worked out from boxes already measured on the screen. Measuring is
+// the document's part; what follows from the measurements is decided here.
+
+/** The vertical extent of a box on the screen, against the top of the viewport. */
+export interface Extent {
+  readonly top: number
+  readonly bottom: number
+  readonly height: number
+}
+
+/** A stretch of the screen from its top to its bottom. */
+export interface Span {
+  readonly top: number
+  readonly bottom: number
+}
+
+/** The size of a findings dot. */
+export const DOT_PX: number = 10
+
+const CUT_GAP_PX: number = 6
+
+const HALF: number = 2
+
+// The line a box has to cross to count as standing at the top of the screen.
+const SCREEN_TOP_PX: number = 1
+
+/**
+ * Tells whether a box shows anything.
+ * @param box the box, if one was measured.
+ * @returns whether it has a height.
+ */
+export const isVisible = (box: Extent | undefined): box is Extent => box !== undefined && box.height > 0
+
+/**
+ * Gives the stretch of the screen the visible boxes cover together.
+ * @param boxes the boxes, some of which may not have been measured.
+ * @returns the stretch, or nothing when no box shows anything.
+ */
+export const spanOver = (boxes: readonly (Extent | undefined)[]): Span | undefined => {
+  const shown: readonly Extent[] = boxes.filter((box: Extent | undefined): box is Extent => isVisible(box))
+  if (shown.length === 0) {
+    return undefined
+  }
+  return {
+    top: Math.min(...shown.map((box: Extent): number => box.top)),
+    bottom: Math.max(...shown.map((box: Extent): number => box.bottom)),
+  }
+}
+
+/**
+ * Gives where deleted lines stood: in the middle of the gap above the block that follows them, a little
+ * above that block when nothing stands right above it or the two touch, or below the block they ended
+ * when nothing follows them.
+ * @param following the box of the block starting after the lines, if one was measured.
+ * @param above the box of the element right above that block, if any.
+ * @param ended the box of the block the lines ended, if one was measured.
+ * @returns the position of the cut, or nothing when none of the blocks shows anything.
+ */
+export const gapAt = (
+  following: Extent | undefined,
+  above: Extent | undefined,
+  ended: Extent | undefined,
+): number | undefined => {
+  if (isVisible(following)) {
+    const bottom: number = above === undefined ? following.top - HALF * CUT_GAP_PX : above.bottom
+    return bottom < following.top ? (bottom + following.top) / HALF : following.top - CUT_GAP_PX
+  }
+  return isVisible(ended) ? ended.bottom + CUT_GAP_PX : undefined
+}
+
+/**
+ * Gives the middle of the first line of text a block shows, from where that line is set when it was
+ * measured, and from the box of the block otherwise.
+ * @param line the box of the first line of text, if one was measured.
+ * @param box the box of the block.
+ * @returns the position of the middle.
+ */
+export const lineMiddle = (line: Extent | undefined, box: Extent): number =>
+  line === undefined ? box.top + Math.min(box.height / HALF, DOT_PX) : (line.top + line.bottom) / HALF
+
+/**
+ * Finds the deepest block crossing the top of the screen, or the first block below it.
+ * @param boxes the boxes of the blocks, in the order they are written.
+ * @returns the position of the block, or -1 when no block stands at or below the top of the screen.
+ */
+export const topmost = (boxes: readonly Extent[]): number => {
+  const below: number = boxes.findIndex((box: Extent): boolean => box.height > 0 && box.top > SCREEN_TOP_PX)
+  const above: readonly Extent[] = below === -1 ? boxes : boxes.slice(0, below)
+  const crossing: number = above.findLastIndex(
+    (box: Extent): boolean => box.height > 0 && box.top <= SCREEN_TOP_PX && box.bottom > SCREEN_TOP_PX,
+  )
+  return crossing === -1 ? below : crossing
+}

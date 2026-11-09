@@ -49,7 +49,9 @@ class PreviewServerTest {
             assertEquals(OK, page.statusCode());
             assertTrue(page.body().contains("adocent-frame-a"), page.body());
             assertEquals("no-store", page.headers().firstValue("Cache-Control").orElseThrow());
-            assertTrue(get(server, "_adocent/preview.js").body().contains("subscribed"));
+            assertTrue(page.body().contains("/_adocent/main.js"), page.body());
+            assertTrue(get(server, "_adocent/main.js").body().contains("started"));
+            assertTrue(get(server, "_adocent/controller.js").body().contains("subscribed"));
             HttpResponse<String> connection = get(server, "_adocent/connection.js");
             assertTrue(connection.body().contains("EventSource"));
             assertEquals(
@@ -65,6 +67,18 @@ class PreviewServerTest {
                     "text/css"
                 )
             );
+            assertTrue(get(server, "_adocent/frame.css").body().contains("adocent-marker"));
+        }
+    }
+
+    @Test
+    @SneakyThrows
+    void refusesAnAssetTheArchiveDoesNotCarry(@TempDir Path root) {
+        try (PreviewServer server = started(root)) {
+            assertEquals(NOT_FOUND, get(server, "_adocent/absent.js").statusCode());
+            assertEquals(NOT_FOUND, get(server, "_adocent/preview.html").statusCode());
+            assertEquals(NOT_FOUND, get(server, "_adocent/Main.js").statusCode());
+            assertEquals(NOT_FOUND, get(server, "_adocent/watch.ts").statusCode());
         }
     }
 

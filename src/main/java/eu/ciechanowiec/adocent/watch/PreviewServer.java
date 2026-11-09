@@ -17,7 +17,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Arrays;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -63,13 +62,7 @@ final class PreviewServer implements AutoCloseable {
 
     private static final Duration KEEP_ALIVE = Duration.ofSeconds(15);
 
-    private static final Map<String, Asset> ASSETS = Map.of(
-        "/", new Asset("/watch/preview.html", PAGE),
-        "/_adocent/preview.js", new Asset("/watch/preview.js", "text/javascript; charset=utf-8"),
-        "/_adocent/navigation.js", new Asset("/watch/navigation.js", "text/javascript; charset=utf-8"),
-        "/_adocent/connection.js", new Asset("/watch/connection.js", "text/javascript; charset=utf-8"),
-        "/_adocent/preview.css", new Asset("/watch/preview.css", "text/css; charset=utf-8")
-    );
+    private static final PageAsset HOLDING_PAGE = new PageAsset("/watch/preview.html", PAGE);
 
     private final HttpServer server;
 
@@ -188,7 +181,8 @@ final class PreviewServer implements AutoCloseable {
     }
 
     private Consumer<ServedExchange> routed(String path) {
-        Optional<Consumer<ServedExchange>> asset = Optional.ofNullable(ASSETS.get(path))
+        Optional<Consumer<ServedExchange>> asset = Optional.of(path).filter("/"::equals).map(_ -> HOLDING_PAGE)
+            .or(() -> PageAsset.at(path))
             .map(found -> served -> served.answered(found.type(), new CarriedResource(found.resource()).bytes()));
         return asset
             .or(() -> Optional.of(path).filter(EVENTS::equals).map(_ -> this::streamed))
@@ -254,9 +248,6 @@ final class PreviewServer implements AutoCloseable {
         } catch (IOException _) {
             return Optional.empty();
         }
-    }
-
-    private record Asset(String resource, String type) {
     }
 
     private record ServedPage(String html, Set<Path> files) {

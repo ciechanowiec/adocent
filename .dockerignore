@@ -27,6 +27,12 @@ logs/
 log/
 # END AIRNESS MANAGED: generic
 
+# BEGIN AIRNESS MANAGED: node
+# The host dependency tree is not a deployment artifact. Standalone runtime dependencies travel
+# inside their verified output directory instead.
+node_modules/
+# END AIRNESS MANAGED: node
+
 # The build reads nothing of this repository but the three outputs the COPY instructions name, so
 # nothing else is handed to the daemon. Withholding everything and naming back what is copied is what
 # keeps the context that size as the repository grows: the complete history of a clone, the sources,

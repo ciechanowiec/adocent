@@ -3,7 +3,7 @@ body {
     height: 100%;
     margin: 0;
     overflow: hidden;
-    background: #ffffff;
+    background: #fff;
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -13,7 +13,7 @@ body {
     width: 100%;
     height: 100%;
     border: 0;
-    background: #ffffff;
+    background: #fff;
     z-index: 0;
     pointer-events: none;
 }
@@ -31,8 +31,8 @@ body {
     align-items: center;
     justify-content: center;
     padding: 2rem;
-    background: #ffffff;
-    color: #444444;
+    background: #fff;
+    color: #444;
     font-size: 1.1rem;
     text-align: center;
     white-space: pre-wrap;
@@ -53,7 +53,7 @@ body {
    document, and its raised surface, shadow and accent rule keep it apart from the prose. */
 :host {
     --adocent-ink: var(--adocent-doc-ink, #2b2f36);
-    --adocent-canvas: var(--adocent-doc-canvas, #ffffff);
+    --adocent-canvas: var(--adocent-doc-canvas, #fff);
     --adocent-accent: var(--adocent-doc-accent, #2156a5);
     --adocent-font: var(--adocent-doc-font, system-ui, -apple-system, "Segoe UI", sans-serif);
     --adocent-heading-font: var(--adocent-doc-heading-font, var(--adocent-font));
@@ -67,7 +67,7 @@ body {
     --adocent-error: #b3261e;
     --adocent-warning: #9a6700;
     --adocent-radius: 0.6rem;
-    --adocent-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 6px 22px rgba(0, 0, 0, 0.14);
+    --adocent-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 6px 22px rgb(0 0 0 / 14%);
 }
 
 /* The panel and the badge stand in one dock. Closed, the dock is only the badge; open, the dock is
@@ -100,7 +100,6 @@ body {
     border: 1px solid var(--adocent-line);
     border-radius: var(--adocent-radius);
     background: color-mix(in srgb, var(--adocent-surface) 92%, transparent);
-    -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
     box-shadow: var(--adocent-shadow);
     color: var(--adocent-ink);
@@ -173,7 +172,6 @@ body {
     border-top: 1px solid var(--adocent-line);
     border-radius: 0;
     background: color-mix(in srgb, var(--adocent-ink) 5%, var(--adocent-canvas));
-    -webkit-backdrop-filter: none;
     backdrop-filter: none;
     box-shadow: none;
 }
@@ -210,10 +208,6 @@ body {
 
 .adocent-open .adocent-panel {
     animation: adocent-unfold 0.18s ease-out;
-}
-
-.adocent-panel.adocent-stale .adocent-findings {
-    opacity: 0.45;
 }
 
 .adocent-panel-header {
@@ -267,6 +261,10 @@ body {
     padding: 0;
     overflow-y: auto;
     list-style: none;
+}
+
+.adocent-panel.adocent-stale .adocent-findings {
+    opacity: 0.45;
 }
 
 .adocent-finding {
@@ -460,7 +458,6 @@ body {
 .adocent-diff-word {
     border-radius: 2px;
     box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
 }
 
 .adocent-diff-was .adocent-diff-word {
