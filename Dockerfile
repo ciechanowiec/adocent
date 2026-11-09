@@ -49,24 +49,33 @@ ARG JAVA_IMAGE=eclipse-temurin:25-jdk@sha256:e787e08ef76f4c16866108cd7f9fcd96a68
 # pdftotext for PDF text extraction and pdftoppm for rendering the pages of a PDF without a text
 # layer, and the fonts the PDF backend renders with. Optical character recognition needs no tool
 # here: the recognition models are run by a Java library the image carries beside the others.
+#
+# Each package is pinned to the version the distribution of the base image supplies, so a rebuild puts
+# the same tools under the JAR. A version the distribution has since replaced fails the build rather
+# than installing another; refresh the pins together with the base image:
+#
+#   apt-cache policy pandoc poppler-utils git fonts-dejavu fonts-liberation2 fonts-noto-core \
+#       fonts-noto-color-emoji zip
 FROM ${JAVA_IMAGE} AS external-tools
 RUN set -eux; \
     apt-get update; \
     DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
-        pandoc \
-        poppler-utils \
-        git \
-        fonts-dejavu \
-        fonts-liberation2 \
-        fonts-noto-core \
-        fonts-noto-color-emoji \
-        zip; \
+        pandoc=3.7.0.2+ds-1 \
+        poppler-utils=26.01.0-2ubuntu0.3 \
+        git=1:2.53.0-1ubuntu1.1 \
+        fonts-dejavu=2.37-8build1 \
+        fonts-liberation2=1:2.1.5-3build1 \
+        fonts-noto-core=20201225-2build1 \
+        fonts-noto-color-emoji=2.051-1build1 \
+        zip=3.0-15ubuntu3; \
     rm -rf /var/lib/apt/lists/*
 
 # The PDF tools come from the distribution, which is the one place a version of them is not chosen
 # here, so the version the distribution supplies is asserted instead. A base image whose poppler
 # moved fails the build rather than rendering pages differently under a JAR proven against this one.
 FROM external-tools AS runtime
+# A step that pipes one command into another fails when any of them fails, not only the last one.
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN set -eux; \
     test "$(pdftoppm -v 2>&1 | sed -n '1p')" = 'pdftoppm version 26.01.0'
 
@@ -114,7 +123,7 @@ RUN set -eux; \
 RUN set -eux; \
     zip --delete /opt/adocent/adocent.jar container/runtime-image.txt; \
     jar --list --file /opt/adocent/adocent.jar > /tmp/entries.txt; \
-    ! grep -qx 'container/runtime-image.txt' /tmp/entries.txt; \
+    if grep -qx 'container/runtime-image.txt' /tmp/entries.txt; then exit 1; fi; \
     grep -qx 'eu/ciechanowiec/adocent/cli/Adocent.class' /tmp/entries.txt; \
     rm /tmp/entries.txt
 
@@ -128,12 +137,11 @@ RUN set -eux; \
 # is a training run that worked, and only a run that failed stops the build. The training project is
 # set up by init itself, which creates the repository and commits to it. The image configures no Git
 # identity, and init refuses to commit under one Git would only guess, so the run is given one.
+WORKDIR /tmp/training
 RUN set -euf; \
     java="java -XX:InitialRAMPercentage=12.5 -XX:TieredStopAtLevel=1 -Djava.io.tmpdir=/tmp -Duser.home=/tmp \
         -Dadocent.models=/opt/adocent/models --enable-native-access=ALL-UNNAMED \
         --sun-misc-unsafe-memory-access=allow -cp /opt/adocent/adocent.jar:/opt/adocent/lib/*"; \
-    mkdir /tmp/training; \
-    cd /tmp/training; \
     GIT_AUTHOR_NAME=adocent GIT_AUTHOR_EMAIL=adocent@localhost \
         GIT_COMMITTER_NAME=adocent GIT_COMMITTER_EMAIL=adocent@localhost \
         $java eu.ciechanowiec.adocent.cli.Adocent init > /dev/null; \
@@ -142,7 +150,6 @@ RUN set -euf; \
         lint README-guideline-writing.adoc --json > /dev/null 2>&1 || status=$?; \
     test "${status}" -le 1; \
     test -s /opt/adocent/adocent.aot; \
-    cd /; \
     set +f; \
     rm -rf /tmp/* /tmp/.[!.]*
 
