@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.cli;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.GitCommand;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -119,9 +120,9 @@ class CitationCommandTest {
         ).replaceFirst("SHA-256::.*", "SHA-256:: `+" + digest + "+`");
         Files.writeString(archive, bytes);
         Files.writeString(input, text);
-        CommandGit git = new CommandGit(root);
-        git.perform("add", ".");
-        git.perform("commit", "-q", "-m", "Record protected citation evidence");
+        GitCommand git = new GitCommand(root);
+        git.said("add", ".");
+        git.said("commit", "-q", "-m", "Record protected citation evidence");
         return text;
     }
 

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.host.GitCommand;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
@@ -162,11 +163,11 @@ class DraftEvidenceCommandTest {
         assertEquals(List.of(), findings(run, language));
         String original = Files.readString(root.resolve(INCLUDED));
         int line = number(original, new SourceNotation(language).field("Archived as") + "::");
-        CommandGit git = new CommandGit(root);
-        git.perform("rm", "--cached", "--", ARCHIVE);
-        git.perform("commit", "-q", "-m", "Leave archive uncommitted");
+        GitCommand git = new GitCommand(root);
+        git.said("rm", "--cached", "--", ARCHIVE);
+        git.said("commit", "-q", "-m", "Leave archive uncommitted");
         assertEquals(PINNING, finding(findings(run, language), "Source.GitPinned", line, 1).get("message").asString());
-        git.perform("add", "--", ARCHIVE);
+        git.said("add", "--", ARCHIVE);
         run.document(INCLUDED, original + "\n");
         List<JsonNode> warning = findings(run, language);
         assertEquals(1, warning.size());
@@ -177,8 +178,8 @@ class DraftEvidenceCommandTest {
         assertEquals(line, warningFinding.get("line").asInt());
         assertEquals(1, warningFinding.get("column").asInt());
         assertEquals(PINNING, warningFinding.get("message").asString());
-        git.perform("add", "--", INCLUDED);
-        git.perform("commit", "-q", "-m", "Record document and archive");
+        git.said("add", "--", INCLUDED);
+        git.said("commit", "-q", "-m", "Record document and archive");
         assertEquals(List.of(), findings(run, language));
     }
 
@@ -216,9 +217,9 @@ class DraftEvidenceCommandTest {
                     new SourceNotation(language).fields("Type:: Contract\nParties:: Buyer and seller\nStatus:: draft\n")
                 ).replace(previous, digest(quote.getBytes(StandardCharsets.UTF_8)))
         );
-        CommandGit git = new CommandGit(root);
-        git.perform("add", ".");
-        git.perform("commit", "-q", "-m", "Record the draft evidence");
+        GitCommand git = new GitCommand(root);
+        git.said("add", ".");
+        git.said("commit", "-q", "-m", "Record the draft evidence");
         return run;
     }
 

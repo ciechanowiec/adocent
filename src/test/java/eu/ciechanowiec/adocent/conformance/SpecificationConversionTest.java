@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.cli.Outcome;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
@@ -35,7 +36,7 @@ class SpecificationConversionTest {
     @SneakyThrows
     void producesTheRequestedOutputBesideTheSpecification(String format, @TempDir Path workspace) {
         SpecificationRun run = SpecificationRun.over(workspace);
-        Completion completion = run.performed(
+        Outcome completion = run.performed(
             CONVERT, SpecificationRun.SPECIFICATION, FORMAT, format
         );
         assertTrue(completion.finished(), completion.written());

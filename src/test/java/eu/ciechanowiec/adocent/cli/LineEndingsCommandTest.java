@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.cli;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.host.GitCommand;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -122,7 +123,7 @@ class LineEndingsCommandTest {
     @Test
     void retainsIndependentStagedChanges(@TempDir Path root) {
         CommandRun run = prepared(root, ENGLISH, false);
-        new CommandGit(root).perform("update-index", "--chmod=+x", "--", TEXT);
+        new GitCommand(root).said("update-index", "--chmod=+x", "--", TEXT);
         Outcome outcome = run.perform("lint", ArchiveIdentityCommandTest.document(ENGLISH), "--json");
         assertEquals(ExitCode.ERROR_FINDINGS, outcome.code());
         assertEquals(
@@ -151,9 +152,9 @@ class LineEndingsCommandTest {
             );
         }
         updateDigest(root, archive);
-        CommandGit git = new CommandGit(root);
-        git.perform("add", ".");
-        git.perform("commit", "-q", "-m", "Record normalized archive text");
+        GitCommand git = new GitCommand(root);
+        git.said("add", ".");
+        git.said("commit", "-q", "-m", "Record normalized archive text");
         return run;
     }
 

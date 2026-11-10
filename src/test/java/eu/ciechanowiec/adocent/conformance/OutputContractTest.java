@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
+import eu.ciechanowiec.adocent.cli.CommandRun;
 import eu.ciechanowiec.adocent.cli.ExitCode;
+import eu.ciechanowiec.adocent.cli.Outcome;
 import eu.ciechanowiec.adocent.host.CarriedResource;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,7 +23,7 @@ class OutputContractTest {
 
     @Test
     void describesTheEffectiveRuleAnswer(@TempDir Path workspace) {
-        Completion answer = BoundaryRun.initialized(workspace).performed("rules", "--json");
+        Outcome answer = CommandRun.inRepositoryAt(workspace).initialized().perform("rules", "--json");
         assertEquals(ExitCode.COMPLETED, answer.code(), answer.written());
         assertTrue(valid("rules", answer.output()), answer.output());
     }
@@ -29,9 +31,9 @@ class OutputContractTest {
     @Test
     @SneakyThrows
     void describesALintAnswerContainingARealFinding(@TempDir Path workspace) {
-        BoundaryRun run = BoundaryRun.initialized(workspace);
+        CommandRun run = CommandRun.inRepositoryAt(workspace).initialized();
         Files.writeString(workspace.resolve("example.adoc"), "= Example\n\nThe gate is is open.\n");
-        Completion answer = run.performed("lint", "example.adoc", "--json");
+        Outcome answer = run.perform("lint", "example.adoc", "--json");
         assertEquals(ExitCode.ERROR_FINDINGS, answer.code(), answer.written());
         assertTrue(valid("lint", answer.output()), answer.output());
     }

@@ -12,7 +12,26 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-record CommandRun(Path workingDirectory, ContainerBoundary boundary) {
+/**
+ * One working directory, run against by the commands the way the command line runs them.
+ *
+ * <p>A run made with no boundary of its own sits inside the runtime image, which is where a container
+ * command is performed. Its copy of adocent carries no image reference, exactly as the copy the image
+ * carries does not, so it performs the command here rather than handing it to a Docker daemon, and no
+ * test that uses it asks for one.
+ *
+ * @param workingDirectory the directory the commands are run in
+ * @param boundary         the side of the container boundary the run is on
+ */
+public record CommandRun(Path workingDirectory, ContainerBoundary boundary) {
+
+    /**
+     * The side of the container boundary a copy of adocent inside the runtime image is on. The
+     * reference it names is absent, which is what that copy reads.
+     */
+    public static final ContainerBoundary IN_IMAGE = new ContainerBoundary(
+        new RuntimeImageReference("/container/no-such-reference.txt")
+    );
 
     /*
      * Turns the required document fragment rules off, for a test whose document is a fragment of
@@ -38,25 +57,35 @@ record CommandRun(Path workingDirectory, ContainerBoundary boundary) {
 
     private static final String TITLE = "= Title\n";
 
-    /*
-     * A test that performs a container command sits inside the runtime image, which is where such a
-     * command is performed. Its copy of adocent carries no image reference, exactly as the copy the
-     * image carries does not, so no test here asks for a Docker daemon.
+    /**
+     * Gives a run over a working directory from inside the runtime image.
+     *
+     * @param workingDirectory the directory the commands are run in
      */
-    private static final ContainerBoundary IN_IMAGE = new ContainerBoundary(
-        new RuntimeImageReference("/container/no-such-reference.txt")
-    );
-
-    CommandRun(Path workingDirectory) {
+    public CommandRun(Path workingDirectory) {
         this(workingDirectory, IN_IMAGE);
     }
 
-    static CommandRun inRepositoryAt(Path directory) {
+    /**
+     * Makes a directory a Git repository with no commit and gives a run over it.
+     *
+     * <p>The repository is created first, so that an initialization performed afterwards synchronizes
+     * an existing repository rather than setting a new project up with a template of its own.
+     *
+     * @param directory the directory that becomes the repository root
+     * @return the run over that repository, from inside the runtime image
+     */
+    public static CommandRun inRepositoryAt(Path directory) {
         IsolatedAccount.repositoryAt(directory);
         return new CommandRun(directory);
     }
 
-    CommandRun initialized() {
+    /**
+     * Initializes the working directory the way an author initializes a project.
+     *
+     * @return this run, over the initialized project
+     */
+    public CommandRun initialized() {
         this.perform("init");
         return this;
     }
@@ -95,7 +124,13 @@ record CommandRun(Path workingDirectory, ContainerBoundary boundary) {
         }
     }
 
-    Outcome perform(String... arguments) {
+    /**
+     * Performs one command over the working directory, the way the command line performs it.
+     *
+     * @param arguments the command and its arguments, as the command line would pass them
+     * @return the exit code of the run and everything it wrote
+     */
+    public Outcome perform(String... arguments) {
         ByteArrayOutputStream produced = new ByteArrayOutputStream();
         ByteArrayOutputStream reported = new ByteArrayOutputStream();
         ConsoleStreams streams = new ConsoleStreams(

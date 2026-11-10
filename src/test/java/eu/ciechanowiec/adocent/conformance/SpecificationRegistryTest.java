@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.cli.Outcome;
 import java.nio.file.Path;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -37,7 +38,7 @@ class SpecificationRegistryTest {
 
     @Test
     void answersBothLanguagesForEveryRuleOfTheEffectiveRegistry(@TempDir Path workspace) {
-        Completion completion = SpecificationRun.over(workspace).performed(RULES, JSON);
+        Outcome completion = SpecificationRun.over(workspace).performed(RULES, JSON);
         assertTrue(completion.finished(), completion.written());
         RegistryReading read = new RegistryReading(completion.output());
         assertTrue(read.answers(Set.of(ENGLISH, POLISH)), completion.output());
@@ -46,7 +47,7 @@ class SpecificationRegistryTest {
 
     @Test
     void runsTheCrossReferenceRulesOverTheSpecificationInBothLanguages(@TempDir Path workspace) {
-        Completion completion = SpecificationRun.over(workspace).performed(RULES, JSON);
+        Outcome completion = SpecificationRun.over(workspace).performed(RULES, JSON);
         RegistryReading read = new RegistryReading(completion.output());
         assertTrue(read.running(ENGLISH).containsAll(CROSS_REFERENCES), completion.output());
         assertTrue(read.running(POLISH).containsAll(CROSS_REFERENCES), completion.output());
@@ -54,7 +55,7 @@ class SpecificationRegistryTest {
 
     @Test
     void runsALanguageRuleForItsOwnLanguageAlone(@TempDir Path workspace) {
-        Completion completion = SpecificationRun.over(workspace).performed(RULES, JSON);
+        Outcome completion = SpecificationRun.over(workspace).performed(RULES, JSON);
         RegistryReading read = new RegistryReading(completion.output());
         assertTrue(read.running(ENGLISH).contains("English.Contractions"), completion.output());
         assertTrue(read.running(POLISH).contains("Polish.BadWords"), completion.output());

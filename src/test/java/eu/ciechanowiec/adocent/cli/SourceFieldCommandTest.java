@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.config.BuiltInDefaults;
 import eu.ciechanowiec.adocent.facts.SourceClass;
+import eu.ciechanowiec.adocent.host.GitCommand;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import lombok.SneakyThrows;
@@ -130,9 +131,9 @@ class SourceFieldCommandTest {
                 new SourceNotation(language).citation(text(language, kind))
             )
         );
-        CommandGit git = new CommandGit(root);
-        git.perform("add", ".");
-        git.perform("commit", "-q", "-m", "Record the source fields");
+        GitCommand git = new GitCommand(root);
+        git.said("add", ".");
+        git.said("commit", "-q", "-m", "Record the source fields");
         return run;
     }
 

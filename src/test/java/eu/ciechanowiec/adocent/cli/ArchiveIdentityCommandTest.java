@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.config.BuiltInDefaults;
+import eu.ciechanowiec.adocent.host.GitCommand;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -88,8 +89,8 @@ class ArchiveIdentityCommandTest {
 
     @SneakyThrows
     static CommandRun prepared(Path root, String language) {
-        CommandGit git = new CommandGit(root);
-        git.perform("init", "-q");
+        GitCommand git = new GitCommand(root);
+        git.said("init", "-q");
         CommandRun run = new CommandRun(root).initialized();
         run.configured("document:\n  about: |-\n" + about(language).indent(4) + "rules: {}\n");
         Files.writeString(root.resolve(".adocent/vocabulary.txt"), "Sources\n");
@@ -101,8 +102,8 @@ class ArchiveIdentityCommandTest {
             )
         );
         run.document(document(language), "include::../bibliography/entry.adoc[]\n");
-        git.perform("add", ".");
-        git.perform("commit", "-q", "-m", "Record the archive");
+        git.said("add", ".");
+        git.said("commit", "-q", "-m", "Record the archive");
         return run;
     }
 

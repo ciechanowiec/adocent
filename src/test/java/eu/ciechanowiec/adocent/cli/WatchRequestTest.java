@@ -47,10 +47,6 @@ class WatchRequestTest {
 
     private static final BrowserOpening NO_BROWSER = new BrowserOpening(List.of(), "");
 
-    private static final ContainerBoundary IN_IMAGE = new ContainerBoundary(
-        new RuntimeImageReference("/container/no-such-reference.txt")
-    );
-
     private final ByteArrayOutputStream produced;
 
     private final ConsoleStreams streams;
@@ -74,7 +70,7 @@ class WatchRequestTest {
             new ByteArrayInputStream(requests.getBytes(StandardCharsets.UTF_8)), NO_BROWSER
         );
         ExitCode code = request.performedIn(
-            new ProjectEnvironment(this.streams, workspace, IN_IMAGE, IsolatedAccount.configured())
+            new ProjectEnvironment(this.streams, workspace, CommandRun.IN_IMAGE, IsolatedAccount.configured())
         );
         assertEquals(ExitCode.COMPLETED, code);
         WorkerAnswer answer = WorkerAnswer.of(

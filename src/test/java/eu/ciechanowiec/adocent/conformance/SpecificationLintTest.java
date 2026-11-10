@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.cli.ExitCode;
+import eu.ciechanowiec.adocent.cli.Outcome;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
@@ -43,7 +44,7 @@ class SpecificationLintTest {
     @Timeout(value = 3, unit = TimeUnit.MINUTES)
     @SneakyThrows
     void lintsTheRepositoryDocumentWithoutAnyFinding(String document, @TempDir Path workspace) {
-        Completion completion = SpecificationRun.over(workspace).performed(LINT, document, JSON);
+        Outcome completion = SpecificationRun.over(workspace).performed(LINT, document, JSON);
         assertTrue(completion.finished(), completion.written());
         Findings raised = new Findings(completion.output());
         assertTrue(raised.wellFormed(), completion.written());

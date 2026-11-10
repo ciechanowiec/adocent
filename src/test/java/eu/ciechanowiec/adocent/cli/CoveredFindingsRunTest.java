@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.conformance;
+package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -117,12 +117,12 @@ class CoveredFindingsRunTest {
 
     @SneakyThrows
     private static JsonNode linted(Path root, String language, String rules) {
-        BoundaryRun run = BoundaryRun.initialized(root);
+        CommandRun run = CommandRun.inRepositoryAt(root).initialized();
         Path configuration = root.resolve(CONFIGURATION);
         Files.writeString(configuration, Files.readString(configuration).replace(UNCONFIGURED, rules));
         String document = "hours.%s.adoc".formatted(language);
         Files.writeString(root.resolve(document), "en".equals(language) ? ENGLISH : POLISH);
-        return new ObjectMapper().readTree(run.performed("lint", document, "--json").output()).required("findings");
+        return new ObjectMapper().readTree(run.perform("lint", document, "--json").output()).required("findings");
     }
 
     private static Set<String> raised(JsonNode findings, int line) {

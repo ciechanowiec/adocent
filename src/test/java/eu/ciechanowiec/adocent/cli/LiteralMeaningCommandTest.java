@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.cli;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.GitCommand;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -169,9 +170,9 @@ class LiteralMeaningCommandTest {
         Files.writeString(root.resolve(".adocent/resources/sources/record.txt"), JARGON);
         Files.writeString(root.resolve(".adocent/vocabulary.txt"), "Sources\nBack to Square One Club\n");
         Files.writeString(input, text);
-        CommandGit git = new CommandGit(root);
-        git.perform("add", ".");
-        git.perform("commit", "-q", "-m", "Record retained jargon quotation");
+        GitCommand git = new GitCommand(root);
+        git.said("add", ".");
+        git.said("commit", "-q", "-m", "Record retained jargon quotation");
         return text;
     }
 

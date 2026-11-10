@@ -35,12 +35,6 @@ class ContainerDispatchTest {
      */
     private static final String HOST_REFERENCE = "/container/host-reference.txt";
 
-    /*
-     * The absent reference of the copy the runtime image carries, which is the copy that performs a
-     * container command instead of handing it over.
-     */
-    private static final String NO_REFERENCE = "/container/no-such-reference.txt";
-
     private static final HostSystem MAC_OS = new HostSystem("Mac OS X");
 
     private static final String DOCUMENT = "README.adoc";
@@ -226,7 +220,7 @@ class ContainerDispatchTest {
         RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
         CommandRun.inRepositoryAt(workspace).initialized();
         Outcome outcome = new CommandRun(
-            workspace, new ContainerBoundary(new RuntimeImageReference(NO_REFERENCE), docker.command(), MAC_OS)
+            workspace, new ContainerBoundary(CommandRun.IN_IMAGE.reference(), docker.command(), MAC_OS)
         ).perform(CommandGrammar.RULES);
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
         assertEquals(List.of(), docker.recorded());

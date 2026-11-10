@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.GitCommand;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;

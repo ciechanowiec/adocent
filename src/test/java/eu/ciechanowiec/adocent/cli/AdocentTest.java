@@ -4,8 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.container.ContainerBoundary;
-import eu.ciechanowiec.adocent.container.RuntimeImageReference;
 import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 import java.io.PrintStream;
@@ -25,8 +23,6 @@ class AdocentTest {
     private static final String DOCUMENT = "README.adoc";
 
     private static final String HELP = "--help";
-
-    private static final String NO_REFERENCE = "/container/no-such-reference.txt";
 
     @ParameterizedTest
     @ValueSource(
@@ -200,7 +196,7 @@ class AdocentTest {
                 false
             ),
             workspace,
-            new ContainerBoundary(new RuntimeImageReference(NO_REFERENCE))
+            CommandRun.IN_IMAGE
         ).execute("completion");
         return new Outcome(code, "", reported.toString(StandardCharsets.UTF_8));
     }

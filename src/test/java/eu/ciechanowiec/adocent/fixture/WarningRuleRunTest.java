@@ -3,23 +3,17 @@ package eu.ciechanowiec.adocent.fixture;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-import eu.ciechanowiec.adocent.cli.Adocent;
-import eu.ciechanowiec.adocent.cli.ConsoleStreams;
+import eu.ciechanowiec.adocent.cli.CommandRun;
 import eu.ciechanowiec.adocent.cli.ExitCode;
-import eu.ciechanowiec.adocent.container.ContainerBoundary;
-import eu.ciechanowiec.adocent.container.RuntimeImageReference;
+import eu.ciechanowiec.adocent.cli.Outcome;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.Severity;
-import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.JarVersion;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCatalog;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolRule;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -61,24 +55,13 @@ class WarningRuleRunTest {
 
     private static final String CATEGORY = "LanguageTool.category.";
 
-    /*
-     * The fixture is linted where linting happens, which is inside the runtime image. The copy of
-     * adocent this test runs carries no image reference, exactly as the copy the image carries does
-     * not, so the run performs the command rather than handing it to a Docker daemon.
-     */
-    private static final ContainerBoundary IN_IMAGE = new ContainerBoundary(
-        new RuntimeImageReference("/container/no-such-reference.txt")
-    );
-
     @ParameterizedTest
     @MethodSource("warned")
     void writesAWarningAndStillEndsTheRunAsCompleted(RuleFixture fixture, @TempDir Path workspace) {
-        ByteArrayOutputStream produced = new ByteArrayOutputStream();
-        ByteArrayOutputStream reported = new ByteArrayOutputStream();
-        ExitCode code = new Adocent(streams(produced, reported), workspace, IN_IMAGE, IsolatedAccount.configured())
-            .execute("lint", staged(fixture, workspace), "--json");
-        String written = produced.toString(StandardCharsets.UTF_8);
-        assertEquals(ExitCode.COMPLETED, code, written + reported.toString(StandardCharsets.UTF_8));
+        CommandRun run = CommandRun.inRepositoryAt(workspace).initialized();
+        Outcome outcome = run.perform("lint", staged(fixture, workspace), "--json");
+        String written = outcome.output();
+        assertEquals(ExitCode.COMPLETED, outcome.code(), written + outcome.diagnostics());
         JsonNode findings = new ObjectMapper().readTree(written).required("findings");
         assertNotEquals(0, findings.size(), written);
         findings.forEach(finding -> asserted(fixture.rule().toString(), finding));
@@ -95,24 +78,14 @@ class WarningRuleRunTest {
         assertEquals(Severity.WARNING.label(), graded.asString());
     }
 
-    private static ConsoleStreams streams(ByteArrayOutputStream produced, ByteArrayOutputStream reported) {
-        return new ConsoleStreams(
-            new PrintStream(produced, true, StandardCharsets.UTF_8),
-            new PrintStream(reported, true, StandardCharsets.UTF_8),
-            false
-        );
-    }
-
     /*
-     * The workspace is made a project the way the fixture asks for it: a Git repository is created
-     * first, because the lint preflight reads the ignore rules from Git, then the project is
-     * initialized as the command initializes one, and the fixture that asks for a committed state
-     * commits over that repository afterwards.
+     * The workspace is made a project the way the fixture asks for it. The run over it has already
+     * created a Git repository, because the lint preflight reads the ignore rules from Git, and has
+     * initialized the project as the command initializes one. The fixture is copied in afterwards, and
+     * the fixture that asks for a committed state commits over that repository.
      */
     @SneakyThrows
     private static String staged(RuleFixture fixture, Path workspace) {
-        IsolatedAccount.repositoryAt(workspace);
-        initialized(workspace);
         Path file = workspace.resolve(fixture.source().getFileName().toString());
         Files.copy(fixture.source(), file);
         String written = Files.readString(file);
@@ -120,13 +93,6 @@ class WarningRuleRunTest {
         new FixtureGit(workspace).staged(written, file);
         Files.writeString(workspace.resolve(CONFIGURATION), only(fixture.rule()));
         return file.getFileName().toString();
-    }
-
-    private static void initialized(Path workspace) {
-        new Adocent(
-            streams(new ByteArrayOutputStream(), new ByteArrayOutputStream()), workspace, IN_IMAGE,
-            IsolatedAccount.configured()
-        ).execute("init");
     }
 
     /*

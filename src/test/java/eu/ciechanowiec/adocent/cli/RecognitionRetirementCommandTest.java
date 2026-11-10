@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.host.GitCommand;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -86,9 +87,9 @@ class RecognitionRetirementCommandTest {
             .replace("Brama jest otwarta.", "Okres przechowywania wynosi 90 dni kalendarzowych.");
         String localized = new SourceNotation(language).fields(control);
         Files.writeString(input, localized);
-        CommandGit git = new CommandGit(root);
-        git.perform("add", ".");
-        git.perform("commit", "-q", "-m", "Record image evidence");
+        GitCommand git = new GitCommand(root);
+        git.said("add", ".");
+        git.said("commit", "-q", "-m", "Record image evidence");
         return localized;
     }
 

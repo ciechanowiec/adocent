@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.fixture;
 
-import java.io.IOException;
+import eu.ciechanowiec.adocent.host.GitCommand;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -120,25 +120,8 @@ record FixtureGit(Path workspace) {
         this.said(arguments.toArray(String[]::new));
     }
 
-    @SneakyThrows
     private void said(String... question) {
-        List<String> arguments = new ArrayList<>(
-            List.of(
-                "git", "-C", this.workspace().toString(),
-                "-c", "init.defaultBranch=main",
-                "-c", "commit.gpgsign=false",
-                "-c", "user.name=adocent",
-                "-c", "user.email=adocent@example.invalid"
-            )
-        );
-        arguments.addAll(List.of(question));
-        Process run = new ProcessBuilder(arguments)
-            .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-            .redirectError(ProcessBuilder.Redirect.DISCARD)
-            .start();
-        if (run.waitFor() != 0) {
-            throw new IOException("The fixture repository could not be made by %s".formatted(question[0]));
-        }
+        new GitCommand(this.workspace()).said(question);
     }
 
     private static Optional<String> directive(CharSequence written) {

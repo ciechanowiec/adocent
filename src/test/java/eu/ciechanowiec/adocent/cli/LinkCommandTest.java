@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.cli;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.config.BuiltInDefaults;
+import eu.ciechanowiec.adocent.host.GitCommand;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -134,7 +135,7 @@ class LinkCommandTest {
     }
 
     private static Outcome defaultDocumentLinted(Path root) {
-        new CommandGit(root).perform("init", "-q");
+        new GitCommand(root).said("init", "-q");
         CommandRun run = new CommandRun(root).initialized();
         BuiltInDefaults defaults = new BuiltInDefaults();
         run.document(

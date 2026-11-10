@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.conformance;
 
+import eu.ciechanowiec.adocent.cli.CommandRun;
+import eu.ciechanowiec.adocent.cli.Outcome;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -20,7 +22,7 @@ import lombok.SneakyThrows;
  *
  * @param run the run over the copy
  */
-record SpecificationRun(BoundaryRun run) {
+record SpecificationRun(CommandRun run) {
 
     /**
      * The file of this repository the end-to-end reading is over.
@@ -46,7 +48,7 @@ record SpecificationRun(BoundaryRun run) {
      */
     @SneakyThrows
     static SpecificationRun over(Path workspace) {
-        SpecificationRun run = new SpecificationRun(BoundaryRun.initialized(workspace));
+        SpecificationRun run = new SpecificationRun(CommandRun.inRepositoryAt(workspace).initialized());
         copiedDocuments(workspace);
         return run;
     }
@@ -66,8 +68,8 @@ record SpecificationRun(BoundaryRun run) {
      * @param arguments the command and its arguments, as the command line would pass them
      * @return the exit code of the run and everything it wrote
      */
-    Completion performed(String... arguments) {
-        return this.run().performed(arguments);
+    Outcome performed(String... arguments) {
+        return this.run().perform(arguments);
     }
 
     /**
@@ -77,7 +79,7 @@ record SpecificationRun(BoundaryRun run) {
      * @return the file that conversion writes beside the specification
      */
     Path output(String format) {
-        return this.run().workspace().resolve(SPECIFICATION.replace(SUFFIX, ".%s".formatted(format)));
+        return this.run().workingDirectory().resolve(SPECIFICATION.replace(SUFFIX, ".%s".formatted(format)));
     }
 
     @SneakyThrows

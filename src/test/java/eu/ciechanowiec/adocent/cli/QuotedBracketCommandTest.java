@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.host.GitCommand;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -38,9 +39,9 @@ class QuotedBracketCommandTest {
         String control = controlled(run, input, language);
         Files.writeString(root.resolve(".adocent/resources/sources/record.txt"), ORIGINAL);
         Files.writeString(input, control);
-        CommandGit git = new CommandGit(root);
-        git.perform("add", ".");
-        git.perform("commit", "-q", "-m", "Record exact bracket quotation");
+        GitCommand git = new GitCommand(root);
+        git.said("add", ".");
+        git.said("commit", "-q", "-m", "Record exact bracket quotation");
         assertEquals(List.of(), CitationFormCommandTest.findings(run, language));
         String mutated = control.replace("+\".]", "+\".]" + ORDINARY);
         Files.writeString(input, mutated);

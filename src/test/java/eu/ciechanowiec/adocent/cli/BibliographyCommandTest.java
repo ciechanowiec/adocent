@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.cli;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.config.BuiltInDefaults;
+import eu.ciechanowiec.adocent.host.GitCommand;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -397,8 +398,8 @@ class BibliographyCommandTest {
 
     @SneakyThrows
     private static CommandRun prepared(Path root, String language) {
-        CommandGit git = new CommandGit(root);
-        git.perform("init", "-q");
+        GitCommand git = new GitCommand(root);
+        git.said("init", "-q");
         CommandRun run = new CommandRun(root).initialized();
         run.configured("document:\n  about: |-\n" + about(language).indent(4) + "rules: {}\n");
         Files.writeString(root.resolve(".adocent/vocabulary.txt"), "Sources\n");
@@ -421,8 +422,8 @@ class BibliographyCommandTest {
                 """.formatted("pl".equals(language) ? "Źródła" : "Sources")
         );
         run.document("notes.%s.adoc".formatted(language), text(language));
-        git.perform("add", ".");
-        git.perform("commit", "-q", "-m", "Record the bibliography controls");
+        git.said("add", ".");
+        git.said("commit", "-q", "-m", "Record the bibliography controls");
         return run;
     }
 

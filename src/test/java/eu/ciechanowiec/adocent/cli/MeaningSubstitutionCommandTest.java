@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.host.GitCommand;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -183,9 +184,9 @@ class MeaningSubstitutionCommandTest {
         Files.writeString(root.resolve(".adocent/resources/sources/record.txt"), quote);
         Files.writeString(root.resolve(".adocent/vocabulary.txt"), "Sources\nE-mail Club\nPoliceman Club\n");
         Files.writeString(input, text);
-        CommandGit git = new CommandGit(root);
-        git.perform("add", ".");
-        git.perform("commit", "-q", "-m", "Record protected spelling evidence");
+        GitCommand git = new GitCommand(root);
+        git.said("add", ".");
+        git.said("commit", "-q", "-m", "Record protected spelling evidence");
         return text;
     }
 

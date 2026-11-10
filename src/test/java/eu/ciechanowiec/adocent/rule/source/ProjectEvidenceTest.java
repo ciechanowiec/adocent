@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.GitCommand;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.io.IOException;
 import java.nio.file.Files;
