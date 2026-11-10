@@ -306,8 +306,21 @@ public record AsciidoctorEngine(Asciidoctor engine) {
         }
     }
 
+    /*
+     * Every runtime reads cell specifications with the pattern the carried script puts in place of
+     * the one Asciidoctor defines, which finds the same matches without the quadratic search.
+     */
+    @SneakyThrows
     private static Asciidoctor started() {
         SILENCED.setLevel(Level.OFF);
-        return Asciidoctor.Factory.create();
+        Asciidoctor engine = Asciidoctor.Factory.create();
+        try (
+            ByteArrayInputStream script = new ByteArrayInputStream(
+                new CarriedResource("/embedded/reading/cell-specs.rb").bytes()
+            )
+        ) {
+            engine.rubyExtensionRegistry().loadClass(script);
+        }
+        return engine;
     }
 }
