@@ -18,8 +18,9 @@ import lombok.experimental.UtilityClass;
  * costs one reading of its directory. A part the container does not carry is answered with nothing
  * rather than with a failure, because a workbook carries a table of shared strings only when it has
  * any. A part is read event by event straight from its inflated bytes, so a part is never held
- * whole. A part that inflates past the most a workbook part is written to is refused, because a
- * container can compress almost any amount of repeated bytes into almost none.
+ * whole. The parts of one container are refused once together they inflate past the most one
+ * container is read to, because a container can compress almost any amount of repeated bytes into
+ * almost none.
  */
 @UtilityClass
 final class ContainerParts {
@@ -31,13 +32,13 @@ final class ContainerParts {
      * @param file    the archived container
      * @param reading what reads the container, given it open
      * @return what the reading made
-     * @throws IOException        when the container or one of its parts cannot be read, or a part
-     *                            inflates past {@link BoundedInput#LARGEST} bytes
+     * @throws IOException        when the container or one of its parts cannot be read, or its parts
+     *                            inflate past {@link BoundedInput#LARGEST} bytes together
      * @throws XMLStreamException when a part is not well-formed markup
      */
     static <T> T within(Path file, ContainerReading<T> reading) throws IOException, XMLStreamException {
         try (ZipFile archive = new ZipFile(file.toFile())) {
-            return reading.read(archive);
+            return reading.read(new OpenContainer(archive));
         } catch (ZipException exception) {
             throw new IOException("The file %s is not a readable container".formatted(file), exception);
         }
@@ -46,26 +47,26 @@ final class ContainerParts {
     /**
      * Reads one part of an open container.
      *
-     * @param <T>     what the reading makes of the part
-     * @param archive the open container
-     * @param name    the name the part is stored under
-     * @param reading what reads the part, given a reader standing before its first event
+     * @param <T>       what the reading makes of the part
+     * @param container the open container
+     * @param name      the name the part is stored under
+     * @param reading   what reads the part, given a reader standing before its first event
      * @return what the reading made, or nothing when there is no such part
-     * @throws IOException        when the part cannot be read, or inflates past
-     *                            {@link BoundedInput#LARGEST} bytes
+     * @throws IOException        when the part cannot be read, or the parts of the container read so
+     *                            far inflate past {@link BoundedInput#LARGEST} bytes together
      * @throws XMLStreamException when the part is not well-formed markup
      */
     static <T> Optional<T> read(
-        ZipFile archive, String name, PartReading<T> reading
+        OpenContainer container, String name, PartReading<T> reading
     ) throws IOException, XMLStreamException {
-        Optional<ZipEntry> entry = Optional.ofNullable(archive.getEntry(name));
-        return entry.isPresent() ? Optional.of(read(archive, entry.orElseThrow(), reading)) : Optional.empty();
+        Optional<ZipEntry> entry = container.entry(name);
+        return entry.isPresent() ? Optional.of(read(container, entry.orElseThrow(), reading)) : Optional.empty();
     }
 
     private static <T> T read(
-        ZipFile archive, ZipEntry entry, PartReading<T> reading
+        OpenContainer container, ZipEntry entry, PartReading<T> reading
     ) throws IOException, XMLStreamException {
-        try (InputStream part = new BoundedInput(archive.getInputStream(entry), entry.getName())) {
+        try (InputStream part = container.part(entry)) {
             return reading.read(new MarkupCursor(XmlText.streamed(part)));
         }
     }

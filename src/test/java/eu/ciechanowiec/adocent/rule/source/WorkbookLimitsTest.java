@@ -164,7 +164,7 @@ class WorkbookLimitsTest {
         IOException refused = assertThrows(IOException.class, () -> WorkbookCells.read(file));
         assertTrue(
             String.valueOf(refused.getMessage()).contains(
-                "The part xl/worksheets/sheet1.xml holds more than 268435456 bytes"
+                "The parts read up to xl/worksheets/sheet1.xml hold more than 268435456 bytes together"
             ),
             refused.getMessage()
         );

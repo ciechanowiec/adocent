@@ -84,9 +84,20 @@ record XmlText(String written) {
      * @throws IOException when the part is not well-formed
      */
     List<DocumentParagraph> styled() throws IOException {
+        return styled(this.opened());
+    }
+
+    /**
+     * Reads a part opened for reading one event at a time as paragraphs of runs, as {@link #styled()}
+     * reads a part held whole.
+     *
+     * @param read the reader, standing before the first event of the part
+     * @return the paragraphs, in the order they are written
+     * @throws IOException when the part is not well-formed or its bytes cannot be read
+     */
+    static List<DocumentParagraph> styled(XMLStreamReader read) throws IOException {
         List<DocumentParagraph> paragraphs = new ArrayList<>();
         Building building = new Building();
-        XMLStreamReader read = this.opened();
         try {
             while (read.hasNext()) {
                 paragraphed(read, paragraphs, building);
@@ -168,8 +179,19 @@ record XmlText(String written) {
      * @throws IOException when the part is not well-formed
      */
     List<DocumentParagraph> headed() throws IOException {
+        return headed(this.opened());
+    }
+
+    /**
+     * Reads a part opened for reading one event at a time as paragraphs set apart at each heading, as
+     * {@link #headed()} reads a part held whole.
+     *
+     * @param read the reader, standing before the first event of the part
+     * @return the paragraphs, in the order they are written
+     * @throws IOException when the part is not well-formed or its bytes cannot be read
+     */
+    static List<DocumentParagraph> headed(XMLStreamReader read) throws IOException {
         Heading heading = new Heading();
-        XMLStreamReader read = this.opened();
         try {
             while (read.hasNext()) {
                 heading.read(read, read.next());
@@ -273,8 +295,14 @@ record XmlText(String written) {
             this.outline = new AtomicReference<>(Optional.empty());
         }
 
+        /*
+         * A piece holding nothing is not kept, so a part of many elements that hold no text costs no
+         * more to read than the text it holds.
+         */
         void add(String piece) {
-            this.text.add(piece);
+            if (!piece.isEmpty()) {
+                this.text.add(piece);
+            }
         }
 
         void style(Optional<String> named) {

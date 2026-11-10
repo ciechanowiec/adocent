@@ -14,7 +14,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.zip.ZipFile;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
 import lombok.experimental.UtilityClass;
@@ -83,7 +82,7 @@ final class OfficeWorkbook {
      * package naming no main part is read from the place the office format usually keeps it. A
      * worksheet part is read once however many sheets name it, under the first sheet naming it.
      */
-    private static WorkbookCells cells(ZipFile archive) throws IOException, XMLStreamException {
+    private static WorkbookCells cells(OpenContainer archive) throws IOException, XMLStreamException {
         String workbook = elements(archive, PACKAGE, "Relationship").stream()
             .filter(relation -> relation.getOrDefault("Type", "").endsWith(MAIN))
             .map(relation -> target(ROOT, relation))
@@ -127,7 +126,7 @@ final class OfficeWorkbook {
      * relationship. A relationship leading outside the container leads to no part.
      */
     private static Map<String, Relation> relations(
-        ZipFile archive, String part, String folder
+        OpenContainer archive, String part, String folder
     ) throws IOException, XMLStreamException {
         return elements(archive, part, "Relationship").stream()
             .filter(relation -> !EXTERNAL.equals(relation.get("TargetMode")))
@@ -141,7 +140,7 @@ final class OfficeWorkbook {
     }
 
     private static List<String> strings(
-        ZipFile archive, Collection<Relation> relations
+        OpenContainer archive, Collection<Relation> relations
     ) throws IOException, XMLStreamException {
         Optional<String> part = relations.stream()
             .filter(relation -> relation.type().endsWith(SHARED))
@@ -187,7 +186,7 @@ final class OfficeWorkbook {
      * stand. A part the container does not carry holds none.
      */
     private static List<Map<String, String>> elements(
-        ZipFile archive, String part, String name
+        OpenContainer archive, String part, String name
     ) throws IOException, XMLStreamException {
         return ContainerParts.read(archive, part, cursor -> collected(cursor, name)).orElse(List.of());
     }

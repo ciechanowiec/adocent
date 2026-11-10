@@ -2,7 +2,6 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -13,6 +12,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipException;
 import java.util.zip.ZipFile;
 import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.XMLStreamReader;
 
 /**
  * One archived container, read for the text it shows.
@@ -54,13 +54,15 @@ record OfficeText(Path file, ArchiveKind kind) {
      * @return the text of every part that holds any, joined with a space, with the sections of a
      *         word-processed document or an open-format text, and nothing at all when the file is not
      *         a compressed folder to begin with
-     * @throws IOException when the container or one of its parts cannot be read
+     * @throws IOException when the container or one of its parts cannot be read, or its parts
+     *                     inflate past {@link BoundedInput#LARGEST} bytes together
      */
     ReadText read() throws IOException {
-        try (ZipFile archive = new ZipFile(this.file().toFile())) {
+        try (ZipFile opened = new ZipFile(this.file().toFile())) {
+            OpenContainer archive = new OpenContainer(opened);
             Map<String, List<DocumentParagraph>> parts = new LinkedHashMap<>();
             for (String name : this.named(archive)) {
-                parts.put(name, this.written(unpacked(archive, name)));
+                parts.put(name, this.written(archive, name));
             }
             String text = parts.values()
                 .stream()
@@ -77,7 +79,7 @@ record OfficeText(Path file, ArchiveKind kind) {
      * container.
      */
     private Optional<SourceSections> sections(
-        ZipFile archive, Map<String, List<DocumentParagraph>> parts
+        OpenContainer archive, Map<String, List<DocumentParagraph>> parts
     ) throws IOException {
         Optional<List<DocumentParagraph>> body = Optional.of(this.file())
             .filter(SourceSections::headed)
@@ -87,38 +89,47 @@ record OfficeText(Path file, ArchiveKind kind) {
             : Optional.empty();
     }
 
-    private List<DocumentParagraph> written(String part) throws IOException {
-        XmlText text = new XmlText(part);
-        return switch (this.kind()) {
-            case WORD, SLIDES -> text.styled();
-            default -> text.headed();
-        };
+    /*
+     * A part is read event by event straight from its inflated bytes, and refused once the parts of
+     * the container read so far inflate past the most one container is read to, because a container
+     * can compress almost any amount of repeated bytes into almost none.
+     */
+    private List<DocumentParagraph> written(OpenContainer archive, String name) throws IOException {
+        try (InputStream part = archive.part(archive.entry(name).orElseThrow())) {
+            XMLStreamReader read = XmlText.streamed(part);
+            return switch (this.kind()) {
+                case WORD, SLIDES -> XmlText.styled(read);
+                default -> XmlText.headed(read);
+            };
+        } catch (XMLStreamException exception) {
+            throw new IOException(exception);
+        }
     }
 
     /*
      * The paragraph styles of a word-processed document, which an open-format text and a document
      * keeping no styles part do without.
      */
-    private static HeadingStyles styles(ZipFile archive) throws IOException {
-        Optional<ZipEntry> part = Optional.ofNullable(archive.getEntry(STYLES));
+    private static HeadingStyles styles(OpenContainer archive) throws IOException {
+        Optional<ZipEntry> part = archive.entry(STYLES);
         if (part.isEmpty()) {
             return HeadingStyles.none();
         }
-        try (InputStream read = archive.getInputStream(part.orElseThrow())) {
+        try (InputStream read = archive.part(part.orElseThrow())) {
             return HeadingStyles.read(read);
         } catch (XMLStreamException exception) {
             throw new IOException(exception);
         }
     }
 
-    private List<String> named(ZipFile archive) {
+    private List<String> named(OpenContainer archive) {
         List<String> wanted = switch (this.kind()) {
             case WORD -> WORD_PARTS;
             case SLIDES -> parts(archive);
             default -> List.of(OPEN_PART);
         };
         return wanted.stream()
-            .filter(name -> Optional.ofNullable(archive.getEntry(name)).isPresent())
+            .filter(name -> archive.entry(name).isPresent())
             .toList();
     }
 
@@ -127,18 +138,11 @@ record OfficeText(Path file, ArchiveKind kind) {
      * the order of their names, so that the text of a deck reads in the order of its slides on every
      * machine.
      */
-    private static List<String> parts(ZipFile archive) {
-        return archive.stream()
-            .map(ZipEntry::getName)
+    private static List<String> parts(OpenContainer archive) {
+        return archive.names()
             .filter(name -> name.endsWith(XML))
             .filter(name -> SLIDE_PARTS.stream().anyMatch(name::startsWith))
             .sorted()
             .toList();
-    }
-
-    private static String unpacked(ZipFile archive, String name) throws IOException {
-        try (InputStream part = archive.getInputStream(archive.getEntry(name))) {
-            return new String(part.readAllBytes(), StandardCharsets.UTF_8);
-        }
     }
 }
