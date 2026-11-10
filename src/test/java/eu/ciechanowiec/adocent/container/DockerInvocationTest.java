@@ -39,7 +39,7 @@ class DockerInvocationTest {
                 DOCKER, "run", "--rm", "--interactive",
                 "--network", "none",
                 "--cap-drop", "ALL",
-                "--volume", root + ":/workspace:rw",
+                "--mount", "type=bind,\"source=" + root + "\",target=/workspace",
                 "--workdir", "/workspace",
                 IMAGE,
                 "lint", "/workspace/README.adoc", "--format", "json"
@@ -60,7 +60,7 @@ class DockerInvocationTest {
                 DOCKER, "run", "--rm", "--interactive",
                 "--network", "none",
                 "--cap-drop", "ALL",
-                "--volume", root + ":/workspace:rw",
+                "--mount", "type=bind,\"source=" + root + "\",target=/workspace",
                 "--workdir", "/workspace",
                 LOCAL_IMAGE,
                 "lint", "/workspace/README.adoc", "--format", "json"
@@ -82,7 +82,7 @@ class DockerInvocationTest {
                 DOCKER, "run", "--rm", "--interactive",
                 "--network", "none",
                 "--cap-drop", "ALL",
-                "--volume", root + ":/workspace:rw",
+                "--mount", "type=bind,\"source=" + root + "\",target=/workspace",
                 "--workdir", "/workspace",
                 "--user", identity,
                 IMAGE,
@@ -95,10 +95,25 @@ class DockerInvocationTest {
     @Test
     void mountsTheProjectRepositoryAndNothingElse(@TempDir Path root) {
         List<String> arguments = invocation(LINUX).argumentsFor(run(root));
-        assertEquals(ONE_MOUNT, arguments.stream().filter("--volume"::equals).count());
+        assertEquals(ONE_MOUNT, arguments.stream().filter("--mount"::equals).count());
         String home = System.getProperty("user.home");
         assertTrue(arguments.stream().noneMatch(argument -> argument.contains("docker.sock")));
         assertTrue(arguments.stream().noneMatch(argument -> argument.contains(home)));
+    }
+
+    /*
+     * The volume option splits its value at every colon, so a repository path holding one, as a macOS
+     * folder shown as "Raport 2024/25" does, made Docker refuse the run with too many colons.
+     */
+    @Test
+    @SneakyThrows
+    void mountsARepositoryWhosePathHoldsAColonAndACommaThroughTheMountOption(@TempDir Path workspace) {
+        Path root = Files.createDirectory(workspace.resolve("Raport 2024:25, final"));
+        List<String> arguments = invocation(MAC_OS).argumentsFor(run(root));
+        assertFalse(arguments.contains("--volume"));
+        assertEquals(
+            "type=bind,\"source=" + root + "\",target=/workspace", arguments.get(arguments.indexOf("--mount") + 1)
+        );
     }
 
     @Test

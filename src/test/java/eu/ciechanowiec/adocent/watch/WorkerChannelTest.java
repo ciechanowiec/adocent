@@ -85,7 +85,7 @@ class WorkerChannelTest {
         assertEquals(
             List.of(
                 "run", "--rm", "--interactive", "--network", "none", "--cap-drop", "ALL",
-                "--volume", root + ":/workspace:rw", "--workdir", "/workspace",
+                "--mount", "type=bind,\"source=" + root + "\",target=/workspace", "--workdir", "/workspace",
                 ScriptedDocker.IMAGE, "watch", "/workspace/README.adoc"
             ),
             Files.readAllLines(docker.arguments())

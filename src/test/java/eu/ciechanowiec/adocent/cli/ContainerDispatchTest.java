@@ -252,7 +252,7 @@ class ContainerDispatchTest {
                 "run", "--rm", "--interactive",
                 "--network", "none",
                 "--cap-drop", "ALL",
-                "--volume", root + ":/workspace:rw",
+                "--mount", "type=bind,\"source=" + root + "\",target=/workspace",
                 "--workdir", "/workspace",
                 IMAGE
             ),

@@ -20,7 +20,29 @@ class ContainerRunTest {
     @Test
     void mountsTheRepositoryReadWriteAtTheFixedPlace(@TempDir Path root) {
         ContainerRun run = new ContainerRun(new SafePath(root), new ContainerCommand(LINT));
-        assertEquals(root + ":/workspace:rw", run.mountOption());
+        assertEquals(List.of("type=bind,\"source=" + root + "\",target=/workspace"), options(run));
+    }
+
+    /*
+     * A folder macOS shows as "Raport 2024/25" is stored with a colon, which the volume option of
+     * Docker reads as the separator between the host path and the place it is mounted at.
+     */
+    @Test
+    @SneakyThrows
+    void mountsARepositoryWhosePathHoldsAColonAsOneSource(@TempDir Path workspace) {
+        Path root = Files.createDirectory(workspace.resolve("Raport 2024:25"));
+        ContainerRun run = new ContainerRun(new SafePath(root), new ContainerCommand(LINT));
+        assertEquals(List.of("type=bind,\"source=" + root + "\",target=/workspace"), options(run));
+    }
+
+    @Test
+    @SneakyThrows
+    void mountsARepositoryWhosePathHoldsACommaAndAQuotationMarkAsOneSource(@TempDir Path workspace) {
+        Path root = Files.createDirectory(workspace.resolve("Notes, \"drafts\""));
+        ContainerRun run = new ContainerRun(new SafePath(root), new ContainerCommand(LINT));
+        assertEquals(
+            List.of("type=bind,\"source=" + workspace + "/Notes, \"\"drafts\"\"\",target=/workspace"), options(run)
+        );
     }
 
     @Test
@@ -72,5 +94,9 @@ class ContainerRunTest {
             .toList();
         ContainerRun run = ContainerRun.of(repository, new ContainerCommand(LINT, inputs, List.of()));
         assertEquals(List.of(LINT, "/workspace/README.adoc"), run.arguments());
+    }
+
+    private static List<String> options(ContainerRun run) {
+        return run.mounts().stream().map(BindMount::option).toList();
     }
 }

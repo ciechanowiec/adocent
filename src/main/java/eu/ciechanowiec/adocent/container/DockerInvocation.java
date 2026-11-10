@@ -32,7 +32,7 @@ public record DockerInvocation(DockerCommand docker, RuntimeImage image, HostSys
 
     private static final String EVERY_CAPABILITY = "ALL";
 
-    private static final String VOLUME = "--volume";
+    private static final String MOUNT = "--mount";
 
     private static final String WORKING_DIRECTORY = "--workdir";
 
@@ -54,20 +54,13 @@ public record DockerInvocation(DockerCommand docker, RuntimeImage image, HostSys
     }
 
     private List<String> container(ContainerRun run) {
-        return List.of(
-            this.docker().executable(),
-            RUN,
-            REMOVE,
-            INTERACTIVE,
-            NETWORK,
-            NO_NETWORK,
-            CAPABILITY,
-            EVERY_CAPABILITY,
-            VOLUME,
-            run.mountOption(),
-            WORKING_DIRECTORY,
-            ContainerRun.WORKSPACE
-        );
+        return Stream.of(
+            List.of(
+                this.docker().executable(), RUN, REMOVE, INTERACTIVE, NETWORK, NO_NETWORK, CAPABILITY, EVERY_CAPABILITY
+            ),
+            run.mounts().stream().flatMap(mount -> Stream.of(MOUNT, mount.option())).toList(),
+            List.of(WORKING_DIRECTORY, ContainerRun.WORKSPACE)
+        ).flatMap(List::stream).toList();
     }
 
     private List<String> identity(ContainerRun run) {

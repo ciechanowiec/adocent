@@ -24,8 +24,6 @@ public record ContainerRun(SafePath mount, ContainerCommand command) {
      */
     public static final String WORKSPACE = "/workspace";
 
-    private static final String READ_WRITE = ":rw";
-
     private static final String SEPARATOR = "/";
 
     /**
@@ -42,12 +40,12 @@ public record ContainerRun(SafePath mount, ContainerCommand command) {
     }
 
     /**
-     * Writes the mount the way the container run option spells it.
+     * Gives every host directory the container sees.
      *
-     * @return the host path, the place it is mounted at, and the read-write mode
+     * @return the project repository, read-write at the fixed place
      */
-    public String mountOption() {
-        return this.mount().value() + ":" + WORKSPACE + READ_WRITE;
+    public List<BindMount> mounts() {
+        return List.of(new BindMount(this.mount().value(), WORKSPACE, false));
     }
 
     /**
