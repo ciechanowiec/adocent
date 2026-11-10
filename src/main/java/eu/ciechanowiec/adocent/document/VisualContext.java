@@ -13,10 +13,15 @@ import org.asciidoctor.ast.StructuralNode;
  *
  * @param node    the visual node
  * @param context its original source context
+ * @param lines   what every line of the document is, swept once for the whole document
  */
-record VisualContext(StructuralNode node, ProseContext context) {
+record VisualContext(StructuralNode node, ProseContext context, List<SourceContext> lines) {
 
     private static final Set<String> DRAWING_KINDS = Set.of("literal", "listing");
+
+    VisualContext {
+        lines = List.copyOf(lines);
+    }
 
     boolean declaredFigure() {
         return this.previous().filter(VisualClauses::figure).isPresent();
@@ -48,7 +53,7 @@ record VisualContext(StructuralNode node, ProseContext context) {
     }
 
     Optional<NativeBlock> diagram() {
-        return drawing(this.node(), this.context());
+        return this.drawing(this.node());
     }
 
     private boolean qualified(StructuralNode parent) {
@@ -65,7 +70,7 @@ record VisualContext(StructuralNode node, ProseContext context) {
     }
 
     private boolean visual(StructuralNode child) {
-        return "image".equals(child.getContext()) || drawing(child, this.context()).isPresent();
+        return "image".equals(child.getContext()) || this.drawing(child).isPresent();
     }
 
     private Optional<StructuralNode> previous() {
@@ -97,11 +102,11 @@ record VisualContext(StructuralNode node, ProseContext context) {
         return Optional.ofNullable(node.getTitle()).filter(value -> !value.isBlank());
     }
 
-    private static Optional<NativeBlock> drawing(StructuralNode node, ProseContext context) {
+    private Optional<NativeBlock> drawing(StructuralNode node) {
         if (!DRAWING_KINDS.contains(node.getContext())) {
             return Optional.empty();
         }
-        return new Blocks(context.spans()).from(List.of(node)).stream()
+        return new Blocks(this.context().spans(), this.lines()).from(List.of(node)).stream()
             .flatMap(read -> read.assessed().stream()).filter(assessed -> assessed.origin().diagram()).findFirst();
     }
 }

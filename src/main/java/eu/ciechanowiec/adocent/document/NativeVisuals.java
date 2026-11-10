@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.facts.NativeVisual;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.facts.VisualOrigin;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.asciidoctor.ast.StructuralNode;
@@ -15,11 +16,16 @@ import org.asciidoctor.ast.StructuralNode;
  *
  * @param node    the native node being assessed
  * @param context original source ownership
+ * @param lines   what every line of the document is, swept once for the whole document
  */
-record NativeVisuals(StructuralNode node, ProseContext context) {
+record NativeVisuals(StructuralNode node, ProseContext context, List<SourceContext> lines) {
+
+    NativeVisuals {
+        lines = List.copyOf(lines);
+    }
 
     Optional<NativeVisual> read() {
-        VisualContext ownership = new VisualContext(this.node(), this.context());
+        VisualContext ownership = new VisualContext(this.node(), this.context(), this.lines());
         return "image".equals(this.node().getContext()) ? this.image(ownership)
             : ownership.diagram().map(block -> this.diagram(block, ownership));
     }

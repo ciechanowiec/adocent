@@ -36,6 +36,7 @@ record NativeStructure(StructuralNode root, ProseContext context, Set<Integer> m
     DocumentStructure read() {
         List<Located> nodes = this.walk(new Located(this.root(), this.context(), Optional.empty(), Optional.empty()))
             .toList();
+        List<SourceContext> lines = new SourceContexts(this.context().spans().source()).lines();
         return new DocumentStructure(
             nodes.stream().filter(located -> located.cell().isEmpty() && BODIES.contains(located.node().getContext()))
                 .map(located -> new NativeBody(located.node(), located.context(), this.metadata()).read()).toList(),
@@ -58,12 +59,12 @@ record NativeStructure(StructuralNode root, ProseContext context, Set<Integer> m
                     located -> new ReferenceProse(located.node(), located.context()).scopes(located.cell())
                 ).toList(),
                 nodes.stream().flatMap(
-                    located -> new ReferenceProse(located.node(), located.context()).visuals(located.cell())
+                    located -> new ReferenceProse(located.node(), located.context()).visuals(located.cell(), lines)
                 ).toList(),
                 List.of()
             ),
             nodes.stream().flatMap(
-                located -> new NativeBlockAnchor(located.node(), located.context()).attached().stream()
+                located -> new NativeBlockAnchor(located.node(), located.context(), lines).attached().stream()
             ).toList(),
             new NativeDescriptionTerms(this.root(), this.context()).all()
         );

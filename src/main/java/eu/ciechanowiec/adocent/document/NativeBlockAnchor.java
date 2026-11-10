@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.BlockAnchor;
 import eu.ciechanowiec.adocent.facts.SourceLine;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -14,12 +15,17 @@ import org.asciidoctor.ast.Table;
  *
  * @param node    the already parsed native block
  * @param context the source context of this native occurrence
+ * @param lines   what every line of the document is, swept once for the whole document
  */
-record NativeBlockAnchor(StructuralNode node, ProseContext context) {
+record NativeBlockAnchor(StructuralNode node, ProseContext context, List<SourceContext> lines) {
 
     private static final Pattern METADATA = Pattern.compile("(?:\\.[^\\s.].*|\\[.*])");
 
     private static final Set<String> VERBATIM = Set.of("literal", "listing");
+
+    NativeBlockAnchor {
+        lines = List.copyOf(lines);
+    }
 
     Optional<BlockAnchor> attached() {
         return Optional.ofNullable(this.node().getId()).filter(_ -> this.supported()).flatMap(this::declared);
@@ -28,7 +34,7 @@ record NativeBlockAnchor(StructuralNode node, ProseContext context) {
     private boolean supported() {
         return this.node() instanceof Table || "image".equals(this.node().getContext())
             || this.titledVerbatim()
-            || new VisualContext(this.node(), this.context()).diagram().isPresent();
+            || new VisualContext(this.node(), this.context(), this.lines()).diagram().isPresent();
     }
 
     private boolean titledVerbatim() {

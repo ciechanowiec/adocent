@@ -36,6 +36,6 @@ class UnretainedVisualSourceTest {
             .findFirst().orElseThrow();
         DocumentSource retained = new DocumentSource(List.of(new SourceLine(Path.of("parent.adoc"), 1, original)));
         ProseContext context = new ProseContext(new NodeSpan(retained), new AttributeText(Map.of()), Language.ENGLISH);
-        assertEquals(Optional.empty(), new NativeVisuals(image, context).read());
+        assertEquals(Optional.empty(), new NativeVisuals(image, context, new SourceContexts(retained).lines()).read());
     }
 }

@@ -56,11 +56,13 @@ record ReferenceProse(StructuralNode node, ProseContext context) {
     /**
      * Gives the native visual occurrence of the node, which a node inside a table cell never has.
      *
-     * @param cell the table cell the node is written in, absent for a node outside every cell
+     * @param cell  the table cell the node is written in, absent for a node outside every cell
+     * @param lines what every line of the document is, swept once for the whole document
      * @return the visual the node establishes, or nothing
      */
-    Stream<NativeVisual> visuals(Optional<LocatedCell> cell) {
-        return cell.isPresent() ? Stream.empty() : new NativeVisuals(this.node(), this.context()).read().stream();
+    Stream<NativeVisual> visuals(Optional<LocatedCell> cell, List<SourceContext> lines) {
+        return cell.isPresent() ? Stream.empty()
+            : new NativeVisuals(this.node(), this.context(), lines).read().stream();
     }
 
     Stream<BodyParagraph> paragraphs() {

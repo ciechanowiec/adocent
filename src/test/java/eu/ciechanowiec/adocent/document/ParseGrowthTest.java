@@ -28,6 +28,11 @@ class ParseGrowthTest {
      */
     private static final int ITEMS = 100;
 
+    /*
+     * Listing blocks enough for the shorter document to take some tens of milliseconds to read.
+     */
+    private static final int LISTINGS = 600;
+
     @TempDir
     private Path root;
 
@@ -36,6 +41,16 @@ class ParseGrowthTest {
         new TimeGrowth("Reading one long ordered list", ITEMS).assertLinear(
             (size, round) -> this.model(
                 "list-%d-%d".formatted(size, round), size, item -> ". F%d %d".formatted(item, round)
+            )
+        );
+    }
+
+    @Test
+    void readsManyListingBlocksInLinearTime() {
+        new TimeGrowth("Reading many listing blocks", LISTINGS).assertLinear(
+            (size, round) -> this.model(
+                "listing-%d-%d".formatted(size, round), size,
+                block -> "----%nvalue = %d + %d%n----".formatted(block, round)
             )
         );
     }
