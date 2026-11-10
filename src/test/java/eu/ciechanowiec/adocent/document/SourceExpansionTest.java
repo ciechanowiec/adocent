@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ParsedHeading;
 import eu.ciechanowiec.adocent.facts.RenderDiagnostic;
 import eu.ciechanowiec.adocent.facts.Severity;
 import eu.ciechanowiec.adocent.facts.SourceLine;
@@ -15,6 +16,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -25,6 +27,8 @@ class SourceExpansionTest {
     private static final String DEEP = "deep.adoc";
 
     private static final String CHAPTER = "chapter.adoc";
+
+    private static final String BYTE_ORDER_MARK = Character.toString(0xFEFF);
 
     private static final String REGIONS = """
         before the region
@@ -45,6 +49,26 @@ class SourceExpansionTest {
         assertEquals(1, document.document().source().count());
         assertEquals(deepest, document.document().source().at(1).path());
         assertEquals("the deepest line", document.document().source().at(1).text());
+    }
+
+    /*
+     * A byte order mark opening an included file is taken off, as Asciidoctor takes it off, so a heading
+     * opening the file stays a heading. Left in place, the mark would stand before the equals signs and
+     * turn the heading into a line of a paragraph.
+     */
+    @ParameterizedTest
+    @CsvSource({"ENGLISH, Chapter, The chapter holds the details.", "POLISH, Rozdział, Rozdział zawiera szczegóły."})
+    void readsAHeadingOpeningAnIncludedFileAfterItsByteOrderMark(
+        Language language, String title, String text, @TempDir Path workspace
+    ) {
+        Fixtures fixtures = new Fixtures(workspace);
+        fixtures.written(CHAPTER, "%s== %s%n%n%s%n".formatted(BYTE_ORDER_MARK, title, text));
+        ParsedDocument document = fixtures.parsed(BOOK, "= Title\n\ninclude::chapter.adoc[]\n", language);
+        assertEquals("== " + title, document.document().source().at(3).text());
+        assertEquals(
+            List.of("Title", title),
+            document.facts().headings().stream().map(ParsedHeading::rendered).toList()
+        );
     }
 
     @Test

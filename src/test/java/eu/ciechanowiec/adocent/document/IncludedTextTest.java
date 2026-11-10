@@ -16,11 +16,34 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class IncludedTextTest {
 
+    private static final String BYTE_ORDER_MARK = Character.toString(0xFEFF);
+
     @Test
     @SneakyThrows
     void readsEveryLineOfAFile(@TempDir Path workspace) {
         Path file = Files.writeString(workspace.resolve("chapter.adoc"), "first\nsecond\n");
         assertEquals(List.of("first", "second"), new IncludedText(file).lines());
+    }
+
+    /*
+     * A byte order mark opening the file marks its encoding rather than writing text, so the first line
+     * is read without it. A mark standing anywhere else is text the author wrote, and it stays for the
+     * checks to report.
+     */
+    @Test
+    @SneakyThrows
+    void takesOffOnlyTheByteOrderMarkOpeningTheFile(@TempDir Path workspace) {
+        Path file = Files.writeString(
+            workspace.resolve("chapter.adoc"), BYTE_ORDER_MARK + "== Chapter\n" + BYTE_ORDER_MARK + "second\n"
+        );
+        assertEquals(List.of("== Chapter", BYTE_ORDER_MARK + "second"), new IncludedText(file).lines());
+    }
+
+    @Test
+    @SneakyThrows
+    void readsAnEmptyFileAsNoLines(@TempDir Path workspace) {
+        Path file = Files.writeString(workspace.resolve("empty.adoc"), "");
+        assertEquals(List.of(), new IncludedText(file).lines());
     }
 
     /*

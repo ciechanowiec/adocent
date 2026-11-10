@@ -22,9 +22,9 @@ import java.util.stream.Stream;
  * A zero-width space, a zero-width joiner or non-joiner, a word joiner, a byte order mark inside the
  * text and a soft hyphen show nothing at all, yet they split or join the word they stand in for every
  * check and every search. The {@code {nbsp}} attribute keeps a line from breaking and shows that it
- * does, so it stays allowed. A byte order mark opening the file is not text, so it is not reported.
- * The rule reads every source line, a listing included, and reports a line once, at its first such
- * character.
+ * does, so it stays allowed. A byte order mark opening a file is taken off when the file is read, so
+ * the rule never meets it. The rule reads every source line, a listing included, and reports a line
+ * once, at its first such character.
  */
 record NoBreakSpace() implements BuiltInCheck {
 
@@ -46,8 +46,6 @@ record NoBreakSpace() implements BuiltInCheck {
         0xAD, new Hidden("soft hyphen", false)
     );
 
-    private static final int BYTE_ORDER_MARK = 0xFEFF;
-
     @Override
     public RuleId id() {
         return MarkupReading.rule("NoBreakSpace");
@@ -61,7 +59,6 @@ record NoBreakSpace() implements BuiltInCheck {
     private static Stream<Finding> on(SourceLine line) {
         String text = line.text();
         return IntStream.range(0, text.length())
-            .filter(index -> !opensFile(line, index, text.charAt(index)))
             .boxed()
             .flatMap(index -> hidden(text.charAt(index)).map(found -> found.found(line, index)).stream())
             .limit(1);
@@ -69,10 +66,6 @@ record NoBreakSpace() implements BuiltInCheck {
 
     private static Optional<Hidden> hidden(char character) {
         return Optional.ofNullable(HIDDEN.get((int) character));
-    }
-
-    private static boolean opensFile(SourceLine line, int index, char character) {
-        return character == BYTE_ORDER_MARK && line.number() == 1 && index == 0;
     }
 
     /**
