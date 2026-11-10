@@ -24,7 +24,8 @@ import javax.xml.stream.XMLStreamReader;
  * <p>The two readings are the two ways the document formats hold text. A word-processed document and
  * a slide deck put the text of one paragraph in runs that split mid-word, so the runs of a paragraph
  * join without a separator and the paragraphs join with a space. An open-format text or presentation
- * keeps everything in one part, so all of its text is read. Either reading keeps the paragraphs apart,
+ * keeps everything in one part, so all of its text is read, and a change of format or an escaped
+ * character inside a paragraph parts nothing there either. Either reading keeps the paragraphs apart,
  * each with what it names about being a heading, so the sections of a document are cut out of the
  * same paragraphs its text is joined from. A workbook is read by its cells instead, from parts opened
  * here with the same refusals.
@@ -63,7 +64,9 @@ record XmlText(String written) {
 
     private static final String NOTE = "note";
 
-    private static final Set<String> SPACED = Set.of("s", "tab", "line-break");
+    private static final Set<String> SPACED = Set.of("s", "tab", "line-break", "note-citation", "note-body");
+
+    private static final Set<String> ENDED = Set.of(PARAGRAPH, "note-citation", "note-body");
 
     private static final int BODY = 9;
 
@@ -156,9 +159,10 @@ record XmlText(String written) {
      *
      * <p>A heading is a paragraph of its own at the outline level it names, the first level when it
      * names none, and the text between two headings is one paragraph that is no heading. The pieces
-     * of one paragraph are joined with a space, as the pieces of the whole part are. The name of a
-     * heading is its pieces joined as they are shown, without a space where only a change of format
-     * parts them, and without the note it may carry.
+     * of one paragraph are joined as they are shown, without a space where only a change of format or
+     * an escaped character parts them. A space stands where a space, a tab or a line break element
+     * does, after every paragraph, and around the citation and the body of a note. The name of a
+     * heading is read the same way, without the note it may carry.
      *
      * @return the paragraphs, in the order they are written
      * @throws IOException when the part is not well-formed
@@ -343,7 +347,7 @@ record XmlText(String written) {
             } else if (NOTE.equals(element)) {
                 this.notes.incrementAndGet();
             } else if (SPACED.contains(element)) {
-                this.name.add(SPACE);
+                this.said(SPACE);
             }
         }
 
@@ -352,6 +356,8 @@ record XmlText(String written) {
                 this.set();
             } else if (NOTE.equals(element)) {
                 this.notes.decrementAndGet();
+            } else if (ENDED.contains(element)) {
+                this.said(SPACE);
             }
         }
 
@@ -361,7 +367,7 @@ record XmlText(String written) {
         private void set() {
             this.paragraphs.add(
                 new DocumentParagraph(
-                    joined(this.chunks), String.join(NONE, this.name), Optional.empty(),
+                    String.join(NONE, this.chunks).strip(), String.join(NONE, this.name), Optional.empty(),
                     this.level.getAndSet(Optional.empty())
                 )
             );

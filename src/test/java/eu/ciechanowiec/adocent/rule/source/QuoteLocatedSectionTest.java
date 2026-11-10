@@ -272,8 +272,8 @@ class QuoteLocatedSectionTest {
     }
 
     /*
-     * The name of an open-format heading is its text as shown, without the space the search text puts
-     * where a change of format parts a word, and without a note it carries.
+     * The name of an open-format heading is its text as shown, with no space where a change of format
+     * parts a word, and without a note it carries.
      */
     @Test
     void readsTheNameOfAnOpenFormatHeadingAsItIsShown(@TempDir Path root) {
