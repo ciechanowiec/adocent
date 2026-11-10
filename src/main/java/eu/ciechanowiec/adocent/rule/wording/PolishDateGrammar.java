@@ -13,7 +13,7 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 final class PolishDateGrammar {
 
-    private static final Pattern GOVERNOR = Pattern.compile("(?iu)\\b(w|we|od|do|przed|na)\\s+$");
+    private static final Pattern GOVERNOR = Pattern.compile("(?iU)\\b(w|we|od|do|przed|na)\\s+$");
 
     private static final Pattern LOCATIVE = Pattern.compile(
         "styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu"
