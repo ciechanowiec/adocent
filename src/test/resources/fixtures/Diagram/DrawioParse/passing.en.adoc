@@ -1,3 +1,6 @@
 // adocent-fixture: source drawio-valid-negative-position.en.svg
+// adocent-fixture: source drawio-ordinary-doctype.en.svg
 
 image::.adocent/resources/sources/drawio-valid-negative-position.en.svg[Diagram]
+
+image::.adocent/resources/sources/drawio-ordinary-doctype.en.svg[Diagram]

@@ -50,6 +50,30 @@ record DrawioXml(DrawioBudget budget) {
         }
     }
 
+    /**
+     * Reads the source an SVG image carries in the content attribute of its root, without building
+     * a tree.
+     *
+     * @param text the image
+     * @return the content attribute of an {@code svg} root, or nothing when the image carries none
+     */
+    Optional<String> svgContent(String text) {
+        this.budget().expanded(text.getBytes(StandardCharsets.UTF_8).length);
+        try {
+            return this.closedAfterSvg(factory().createXMLStreamReader(new StringReader(text)));
+        } catch (XMLStreamException exception) {
+            throw new DrawioMalformedException("malformed XML", exception);
+        }
+    }
+
+    private Optional<String> closedAfterSvg(XMLStreamReader reader) throws XMLStreamException {
+        try {
+            return new DrawioSvg(this.budget()).content(reader);
+        } finally {
+            reader.close();
+        }
+    }
+
     private void bounded(String text) {
         try {
             XMLStreamReader reader = factory().createXMLStreamReader(new StringReader(text));

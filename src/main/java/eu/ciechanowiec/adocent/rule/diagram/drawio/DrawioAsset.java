@@ -4,7 +4,6 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import org.w3c.dom.Element;
 
 /**
  * Dispatch by the explicitly supported image format, with no speculative decoder fallback.
@@ -13,10 +12,6 @@ import org.w3c.dom.Element;
  * @param budget the boundaries of the whole asset
  */
 record DrawioAsset(String suffix, DrawioBudget budget) {
-
-    private static final String SVG = "svg";
-
-    private static final String CONTENT = "content";
 
     private static final Set<String> ENCODED_ROOTS = Set.of("%3CmxGraphModel", "%3Cmxfile");
 
@@ -38,11 +33,7 @@ record DrawioAsset(String suffix, DrawioBudget budget) {
     }
 
     private Optional<String> svg(byte[] bytes) {
-        Element root = this.svgRoot(bytes);
-        if (!SVG.equals(root.getTagName()) || !root.hasAttribute(CONTENT)) {
-            return Optional.empty();
-        }
-        return this.content(root.getAttribute(CONTENT).strip());
+        return this.svgContent(bytes).flatMap(content -> this.content(content.strip()));
     }
 
     private Optional<String> content(String content) {
@@ -59,9 +50,9 @@ record DrawioAsset(String suffix, DrawioBudget budget) {
         }
     }
 
-    private Element svgRoot(byte[] bytes) {
+    private Optional<String> svgContent(byte[] bytes) {
         try {
-            return new DrawioXml(this.budget()).root(new DrawioText(this.budget()).utf8(bytes));
+            return new DrawioXml(this.budget()).svgContent(new DrawioText(this.budget()).utf8(bytes));
         } catch (DrawioMalformedException exception) {
             throw new FailedRunException("Draw.io assessment could not inspect the SVG container", exception);
         }
