@@ -10,6 +10,7 @@ import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.memory.BoundedMemory;
+import eu.ciechanowiec.adocent.scaling.TimeGrowth;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,15 +30,7 @@ class DocumentSourceTest {
 
     private static final int FEW_LINES = 250;
 
-    private static final int MANY_LINES = 4000;
-
     private static final int LOOKUPS = 20_000;
-
-    /*
-     * Sixteen times the lines take sixteen times as long to hash line by line, and as long when the
-     * hash is kept, so a quarter of that growth tells the two apart with room for a noisy machine.
-     */
-    private static final double KEPT_HASH_GROWTH = 4;
 
     private static final DocumentSource INCLUDING = new DocumentSource(
         List.of(new SourceLine(BOOK, 1, "first"), new SourceLine(PART, 1, "included"), new SourceLine(BOOK, 3, "last"))
@@ -162,10 +155,8 @@ class DocumentSourceTest {
 
     @Test
     void isRememberedAsQuicklyWhenItHoldsManyLines() {
-        double growth = WorkGrowth.ratio(DocumentSourceTest::lookups, FEW_LINES, MANY_LINES);
-        assertTrue(
-            growth < KEPT_HASH_GROWTH,
-            "Remembering %d lines took %.1f times as long as %d".formatted(MANY_LINES, growth, FEW_LINES)
+        new TimeGrowth("Remembering a source by its lines", FEW_LINES).assertConstant(
+            (count, _) -> lookups(count)
         );
     }
 

@@ -9,10 +9,12 @@ import java.util.List;
 /**
  * How the time a piece of work takes grows when its input grows fourfold.
  *
- * <p>Work whose time grows in proportion to its input takes about four times as long on an input four
- * times as large, and work repeated over the whole input for every element of it takes about sixteen
- * times as long. The verdict sits between the two, at nine, so it follows the shape of the work rather
- * than the speed of the machine: a machine twice as slow slows both inputs alike.
+ * <p>Work whose time doesn't depend on its input takes about as long on an input four times as large,
+ * work whose time grows in proportion to its input takes about four times as long, and work repeated
+ * over the whole input for every element of it takes about sixteen times as long. Each verdict sits
+ * halfway, on a logarithmic scale, between the growth it accepts and the next one, so it follows the
+ * shape of the work rather than the speed of the machine: a machine twice as slow slows both inputs
+ * alike.
  *
  * <p>The two sizes are run in turns, so a machine that slows down for a while slows both of them, and
  * the median of the measured rounds stands for each size, so one round held up by the collector or the
@@ -34,14 +36,29 @@ public record TimeGrowth(String subject, int size) {
     private static final int FACTOR = 4;
 
     /*
-     * The largest growth of the time accepted for a fourfold input, halfway, on a logarithmic scale,
-     * between the fourfold growth of linear work and the sixteenfold growth of quadratic work.
+     * The largest growth of the time accepted for a fourfold input from work of constant time, between
+     * its own growth of one and the fourfold growth of linear work.
      */
-    private static final double CEILING = 9;
+    private static final double CONSTANT_CEILING = 2;
+
+    /*
+     * The largest growth of the time accepted for a fourfold input from linear work, between its own
+     * fourfold growth and the sixteenfold growth of quadratic work.
+     */
+    private static final double LINEAR_CEILING = 9;
 
     private static final int UNMEASURED_ROUNDS = 2;
 
     private static final int MEASURED_ROUNDS = 5;
+
+    /**
+     * Fails when the time of the work grows with its input.
+     *
+     * @param workload the work, run on inputs of both sizes in turns
+     */
+    public void assertConstant(Workload workload) {
+        this.assertGrowth(workload, CONSTANT_CEILING);
+    }
 
     /**
      * Fails when the time of the work grows faster than in proportion to its input.
@@ -49,6 +66,10 @@ public record TimeGrowth(String subject, int size) {
      * @param workload the work, run on inputs of both sizes in turns
      */
     public void assertLinear(Workload workload) {
+        this.assertGrowth(workload, LINEAR_CEILING);
+    }
+
+    private void assertGrowth(Workload workload, double ceiling) {
         Collection<Long> smaller = new ArrayList<>();
         Collection<Long> larger = new ArrayList<>();
         for (int round = 0; round < UNMEASURED_ROUNDS + MEASURED_ROUNDS; round++) {
@@ -61,7 +82,7 @@ public record TimeGrowth(String subject, int size) {
         }
         double growth = (double) median(larger) / Math.max(1, median(smaller));
         assertTrue(
-            growth <= CEILING,
+            growth <= ceiling,
             () -> "%s took %.1f times as long on an input %d times as large: %s ns against %s ns".formatted(
                 this.subject(), growth, FACTOR, larger, smaller
             )

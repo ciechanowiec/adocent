@@ -9,10 +9,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
-import org.opentest4j.AssertionFailedError;
 
 /**
- * The growth of the time of a piece of work tells work over its input from work over every pair of it.
+ * The growth of the time of a piece of work tells work independent of its input from work over its
+ * input, and work over its input from work over every pair of it.
  */
 class TimeGrowthTest {
 
@@ -25,6 +25,31 @@ class TimeGrowthTest {
      * Elements enough for the smaller input of the quadratic work to take some ten milliseconds.
      */
     private static final int ELEMENTS = 3_000;
+
+    @Test
+    void acceptsWorkIndependentOfItsInputAsConstant() {
+        Collection<Long> answers = new ArrayList<>();
+        assertDoesNotThrow(
+            () -> new TimeGrowth("Summing a fixed number of elements", STEPS).assertConstant(
+                (_, round) -> () -> answers.add(sum(STEPS, round))
+            )
+        );
+        assertFalse(answers.isEmpty());
+    }
+
+    @Test
+    void refusesWorkOverEachElementAsConstant() {
+        Collection<Long> answers = new ArrayList<>();
+        AssertionError failure = assertThrows(
+            AssertionError.class,
+            () -> new TimeGrowth("Summing every element once", STEPS).assertConstant(
+                (size, round) -> () -> answers.add(sum(size, round))
+            )
+        );
+        assertFalse(answers.isEmpty());
+        String message = String.valueOf(failure.getMessage());
+        assertTrue(message.startsWith("Summing every element once took"), message);
+    }
 
     @Test
     void acceptsWorkOverEachElementOnce() {
@@ -40,14 +65,15 @@ class TimeGrowthTest {
     @Test
     void refusesWorkOverEveryPairOfElements() {
         Collection<Long> answers = new ArrayList<>();
-        AssertionFailedError failure = assertThrows(
-            AssertionFailedError.class,
+        AssertionError failure = assertThrows(
+            AssertionError.class,
             () -> new TimeGrowth("Summing every pair of elements", ELEMENTS).assertLinear(
                 (size, round) -> () -> answers.add(
                     IntStream.range(0, size).mapToLong(element -> sum(size, element + round)).sum()
                 )
             )
         );
+        assertFalse(answers.isEmpty());
         String message = String.valueOf(failure.getMessage());
         assertTrue(message.startsWith("Summing every pair of elements took"), message);
     }

@@ -1,13 +1,12 @@
 package eu.ciechanowiec.adocent.rule.terminology;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.document.DocumentParse;
-import eu.ciechanowiec.adocent.document.WorkGrowth;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.scaling.TimeGrowth;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -31,12 +30,6 @@ class AcronymGrowthTest {
 
     private static final int PARAGRAPH = 10;
 
-    /*
-     * Four times the lines take about four times as long when each use is read on its own, and about
-     * sixteen times as long when each use reads the whole document again.
-     */
-    private static final double LINEAR_GROWTH = 9;
-
     private static final Vocabulary NAMED = new Vocabulary(Set.of("Gross Domestic Ledger"));
 
     private final Language language;
@@ -47,10 +40,8 @@ class AcronymGrowthTest {
 
     @Test
     void readsTheUsesOfALongDocumentInTimeGrowingWithItsLength(@TempDir Path root) {
-        double growth = WorkGrowth.ratio(lines -> this.reading(root, lines), FEW_LINES, MANY_LINES);
-        assertTrue(
-            growth < LINEAR_GROWTH,
-            "Reading %d lines took %.1f times as long as %d".formatted(MANY_LINES, growth, FEW_LINES)
+        new TimeGrowth("Reading the acronyms of a document", FEW_LINES).assertLinear(
+            (lines, _) -> this.reading(root, lines)
         );
     }
 

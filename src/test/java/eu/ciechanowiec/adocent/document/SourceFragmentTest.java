@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.document;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.scaling.TimeGrowth;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -22,14 +22,6 @@ class SourceFragmentTest {
     private static final int LAST_LINE = 3;
 
     private static final int FEW_LINES = 500;
-
-    private static final int MANY_LINES = 2000;
-
-    /*
-     * Four times the lines take about four times as long when each offset finds its line directly,
-     * and about sixteen times as long when each offset reads every line of the fragment again.
-     */
-    private static final double LINEAR_GROWTH = 9;
 
     private static final DocumentSource SOURCE = new DocumentSource(
         List.of(
@@ -93,10 +85,8 @@ class SourceFragmentTest {
 
     @Test
     void placesTheOffsetsOfALongFragmentInTimeGrowingWithItsLength() {
-        double growth = WorkGrowth.ratio(SourceFragmentTest::placing, FEW_LINES, MANY_LINES);
-        assertTrue(
-            growth < LINEAR_GROWTH,
-            "Placing %d lines took %.1f times as long as %d".formatted(MANY_LINES, growth, FEW_LINES)
+        new TimeGrowth("Placing every line of a fragment", FEW_LINES).assertLinear(
+            (count, _) -> placing(count)
         );
     }
 
