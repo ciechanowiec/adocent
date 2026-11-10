@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.watch;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
-import eu.ciechanowiec.adocent.preview.FileStates;
+import eu.ciechanowiec.adocent.preview.FileDigests;
 import eu.ciechanowiec.adocent.preview.UpdateRequest;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer.RenderFailed;
@@ -128,7 +128,7 @@ public final class WatchSession {
         }
     }
 
-    private void updated(FileStates states) {
+    private void updated(FileDigests states) {
         UpdateRequest request = new UpdateRequest(this.updates.incrementAndGet(), states);
         this.display.updating();
         Instant started = Instant.now();
@@ -144,7 +144,7 @@ public final class WatchSession {
      * the files still stand as the update read them. Once they changed, the next update is already due
      * and the update that missed them changed nothing.
      */
-    private void answered(WorkerAnswer answer, FileStates states, Duration took) {
+    private void answered(WorkerAnswer answer, FileDigests states, Duration took) {
         if (answer instanceof Rendered rendered) {
             this.watched.referencing(rendered.files());
             this.display.shown(rendered, took);
@@ -153,7 +153,7 @@ public final class WatchSession {
         }
     }
 
-    private void unrendered(WorkerAnswer answer, FileStates states, Duration took) {
+    private void unrendered(WorkerAnswer answer, FileDigests states, Duration took) {
         Optional<String> reason = answer instanceof RenderFailed failed
             ? Optional.of(failed.reason())
             : Optional.of(UNSEEN).filter(_ -> answer instanceof StateUnseen && this.watched.current().equals(states));

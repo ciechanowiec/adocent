@@ -66,6 +66,17 @@ public final class LegalSourceCatalog {
     }
 
     /**
+     * Gives the controlled values of every legal field shape that declares them.
+     *
+     * @return the stable wording identities, shape after shape in catalog order
+     */
+    public static List<LegalValue> values() {
+        return CATALOG.get("shapes").valueStream().filter(shape -> shape.has("values"))
+            .flatMap(shape -> shape.get("values").valueStream())
+            .map(value -> new LegalValue(value.asString())).toList();
+    }
+
+    /**
      * Gives a catalog-defined identifier grammar.
      *
      * @param shape the identifier's field shape

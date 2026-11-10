@@ -36,7 +36,7 @@ final class ServedExchange {
     /**
      * Answers with a body.
      *
-     * @param type the media type of the body
+     * @param type the content type of the body
      * @param body the body
      */
     void answered(String type, byte[] body) {
@@ -57,7 +57,7 @@ final class ServedExchange {
     /**
      * Opens an answer whose body is written while the answer lasts.
      *
-     * @param type the media type of the body
+     * @param type the content type of the body
      * @return the body, or nothing when the browser went away before the answer opened
      */
     Optional<OutputStream> opened(String type) {

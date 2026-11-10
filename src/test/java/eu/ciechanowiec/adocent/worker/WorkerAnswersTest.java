@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
-import eu.ciechanowiec.adocent.preview.FileStates;
+import eu.ciechanowiec.adocent.preview.FileDigests;
 import eu.ciechanowiec.adocent.preview.UpdateRequest;
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -87,7 +87,7 @@ class WorkerAnswersTest {
             line -> delivery.written(answers, line)
         );
         try (LintTurns turns = new LintTurns(lint::linted); answers) {
-            turns.offer(new UpdateRequest(1, FileStates.read(project.root(), List.of(WorkerProject.DOCUMENT))));
+            turns.offer(new UpdateRequest(1, FileDigests.read(project.root(), List.of(WorkerProject.DOCUMENT))));
             Thread linting = delivery.started().poll(PATIENCE.toSeconds(), TimeUnit.SECONDS);
             assertNotNull(linting, "The lint did not reach its reply");
             return linting;

@@ -29,7 +29,7 @@ class ExchangeTest {
     @Test
     void carriesARequestAcrossOneLineUnchanged() {
         UpdateRequest request = new UpdateRequest(
-            UPDATE, FileStates.of(Map.of("README.adoc", "abc", ".adocent/adocent.yaml", FileDigest.ABSENT))
+            UPDATE, FileDigests.of(Map.of("README.adoc", "abc", ".adocent/adocent.yaml", FileDigest.ABSENT))
         );
         String line = request.line();
         assertEquals(1, line.lines().count(), line);

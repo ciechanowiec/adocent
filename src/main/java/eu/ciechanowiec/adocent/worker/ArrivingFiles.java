@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.worker;
 
-import eu.ciechanowiec.adocent.preview.FileStates;
+import eu.ciechanowiec.adocent.preview.FileDigests;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
@@ -26,7 +26,7 @@ record ArrivingFiles(Path root, Duration patience) {
      * @param expected the states the host read the files in
      * @return whether the files reached those states before the patience ran out
      */
-    boolean arrived(FileStates expected) {
+    boolean arrived(FileDigests expected) {
         Instant deadline = Instant.now().plus(this.patience());
         return expected.seenUnder(this.root())
             || Stream.generate(() -> this.readAfterPause(expected))
@@ -38,7 +38,7 @@ record ArrivingFiles(Path root, Duration patience) {
      * An interrupted pause ends the wait early rather than late, because whoever interrupted the
      * thread wants it back. The files are still read once more, so the answer stays the truth.
      */
-    private boolean readAfterPause(FileStates expected) {
+    private boolean readAfterPause(FileDigests expected) {
         try {
             Thread.sleep(STEP);
         } catch (InterruptedException _) {

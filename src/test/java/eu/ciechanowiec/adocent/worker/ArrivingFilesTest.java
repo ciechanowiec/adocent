@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.worker;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.preview.FileStates;
+import eu.ciechanowiec.adocent.preview.FileDigests;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -22,7 +22,7 @@ class ArrivingFilesTest {
 
     private static final String EARLIER = "= Earlier Title\n";
 
-    private static final FileStates NEVER_WRITTEN = FileStates.of(Map.of(DOCUMENT, "0123"));
+    private static final FileDigests NEVER_WRITTEN = FileDigests.of(Map.of(DOCUMENT, "0123"));
 
     private static final Duration LONG_PATIENCE = Duration.ofSeconds(10);
 
@@ -37,7 +37,7 @@ class ArrivingFilesTest {
     void waitsForAChangeThatArrivesLate(@TempDir Path host, @TempDir Path mounted) {
         Files.writeString(host.resolve(DOCUMENT), SAVED);
         Files.writeString(mounted.resolve(DOCUMENT), EARLIER);
-        FileStates saved = FileStates.read(host, List.of(DOCUMENT));
+        FileDigests saved = FileDigests.read(host, List.of(DOCUMENT));
         Thread waiting = Thread.currentThread();
         Thread late = Thread.ofVirtual().start(() -> arrivedOncePaused(waiting, mounted));
         boolean seen = new ArrivingFiles(mounted, LONG_PATIENCE).arrived(saved);

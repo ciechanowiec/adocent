@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.watch;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.preview.FileStates;
+import eu.ciechanowiec.adocent.preview.FileDigests;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
@@ -11,11 +11,11 @@ import org.junit.jupiter.api.Test;
 
 class UpdateScheduleTest {
 
-    private static final FileStates FIRST = FileStates.of(Map.of("README.adoc", "first"));
+    private static final FileDigests FIRST = FileDigests.of(Map.of("README.adoc", "first"));
 
-    private static final FileStates SECOND = FileStates.of(Map.of("README.adoc", "second"));
+    private static final FileDigests SECOND = FileDigests.of(Map.of("README.adoc", "second"));
 
-    private static final FileStates THIRD = FileStates.of(Map.of("README.adoc", "third"));
+    private static final FileDigests THIRD = FileDigests.of(Map.of("README.adoc", "third"));
 
     private static final Instant START = Instant.parse("2026-10-03T12:00:00Z");
 

@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.config;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.host.SettingDefinition;
 import eu.ciechanowiec.adocent.host.YamlText;
 import org.junit.jupiter.api.Test;
 
@@ -25,6 +26,13 @@ class ConfiguredLanguageTest {
     @Test
     void leavesTheBuiltInLanguageStandingWhenTheFileNamesNoLanguageOfThisRelease() {
         assertEquals(Language.ENGLISH, configured("defaultLanguage: de\n"));
+    }
+
+    @Test
+    void takesTheBuiltInLanguageFromTheConfigurationSchema() {
+        assertEquals(
+            new SettingDefinition("defaultLanguage").defaultValue().asString(), configured("rules: {}\n").label()
+        );
     }
 
     private static Language configured(String text) {

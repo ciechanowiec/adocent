@@ -11,7 +11,7 @@ import eu.ciechanowiec.adocent.container.DockerInvocation;
 import eu.ciechanowiec.adocent.container.HostSystem;
 import eu.ciechanowiec.adocent.container.RuntimeImage;
 import eu.ciechanowiec.adocent.host.FailedRunException;
-import eu.ciechanowiec.adocent.preview.FileStates;
+import eu.ciechanowiec.adocent.preview.FileDigests;
 import eu.ciechanowiec.adocent.preview.UpdateRequest;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer.LintFailed;
@@ -226,7 +226,7 @@ class WorkerChannelTest {
     }
 
     private static UpdateRequest request() {
-        return new UpdateRequest(1, FileStates.of(Map.of("README.adoc", "0123")));
+        return new UpdateRequest(1, FileDigests.of(Map.of("README.adoc", "0123")));
     }
 
     private static boolean eventually(BooleanSupplier condition) {

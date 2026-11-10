@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.preview.FileDigest;
-import eu.ciechanowiec.adocent.preview.FileStates;
+import eu.ciechanowiec.adocent.preview.FileDigests;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -45,7 +45,7 @@ class WatchedFilesTest {
     @SneakyThrows
     void watchesTheDocumentAndTheFilesThatDecideHowItIsRendered(@TempDir Path root) {
         Files.writeString(root.resolve(DOCUMENT), TITLE);
-        FileStates states = new WatchedFiles(root, DOCUMENT).current();
+        FileDigests states = new WatchedFiles(root, DOCUMENT).current();
         assertEquals(List.of(CONFIGURATION, VOCABULARY, HEAD, DOCUMENT), List.copyOf(states.states().keySet()));
         assertEquals(FileDigest.ABSENT, states.states().get(CONFIGURATION));
     }
@@ -56,7 +56,7 @@ class WatchedFilesTest {
         Path document = root.resolve(DOCUMENT);
         Files.writeString(document, TITLE);
         WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
-        FileStates before = watched.current();
+        FileDigests before = watched.current();
         Files.writeString(document, "= Title\n\nA new paragraph.\n");
         assertNotEquals(before, watched.current());
     }
@@ -71,7 +71,7 @@ class WatchedFilesTest {
         FileTime modified = Files.getLastModifiedTime(file);
         WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
         watched.referencing(List.of(path));
-        FileStates before = watched.current();
+        FileDigests before = watched.current();
         Files.writeString(file, "after!\n");
         Files.setLastModifiedTime(file, modified);
         assertNotEquals(before, watched.current());
@@ -83,7 +83,7 @@ class WatchedFilesTest {
         Path document = root.resolve(DOCUMENT);
         Files.writeString(document, TITLE);
         WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
-        FileStates before = watched.current();
+        FileDigests before = watched.current();
         Files.delete(document);
         assertNotEquals(before, watched.current());
         assertEquals(FileDigest.ABSENT, watched.current().states().get(DOCUMENT));
@@ -97,7 +97,7 @@ class WatchedFilesTest {
         Path document = root.resolve(DOCUMENT);
         Files.writeString(document, TITLE);
         WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
-        FileStates before = watched.current();
+        FileDigests before = watched.current();
         Files.writeString(document, TITLE);
         Files.setLastModifiedTime(document, FileTime.from(Instant.now().plus(LATER)));
         assertEquals(before, watched.current());
@@ -109,7 +109,7 @@ class WatchedFilesTest {
         Path document = root.resolve(DOCUMENT);
         Files.writeString(document, TITLE);
         WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
-        FileStates before = watched.current();
+        FileDigests before = watched.current();
         Path replacement = root.resolve("README.adoc.tmp");
         Files.writeString(replacement, "= Other\n");
         Files.move(replacement, document, StandardCopyOption.REPLACE_EXISTING);
@@ -122,11 +122,11 @@ class WatchedFilesTest {
         Files.writeString(root.resolve(DOCUMENT), TITLE);
         WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
         watched.referencing(List.of(DOCUMENT, "parts/chapter.adoc"));
-        FileStates before = watched.current();
+        FileDigests before = watched.current();
         assertEquals(FileDigest.ABSENT, before.states().get("parts/chapter.adoc"));
         Files.createDirectories(root.resolve("parts"));
         Files.writeString(root.resolve("parts/chapter.adoc"), "A chapter.\n");
-        FileStates after = watched.current();
+        FileDigests after = watched.current();
         assertNotEquals(before, after);
         assertNotEquals(FileDigest.ABSENT, after.states().get("parts/chapter.adoc"));
     }
@@ -145,7 +145,7 @@ class WatchedFilesTest {
         written(root, HEAD, ON_BRANCH);
         written(root, BRANCH, FIRST_COMMIT);
         WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
-        FileStates before = watched.current();
+        FileDigests before = watched.current();
         assertTrue(before.states().containsKey(BRANCH), before.toString());
         written(root, BRANCH, SECOND_COMMIT);
         assertNotEquals(before, watched.current());
@@ -157,7 +157,7 @@ class WatchedFilesTest {
         Files.writeString(root.resolve(DOCUMENT), TITLE);
         written(root, HEAD, ON_BRANCH);
         WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
-        FileStates before = watched.current();
+        FileDigests before = watched.current();
         assertEquals(FileDigest.ABSENT, before.states().get(BRANCH));
         written(root, BRANCH, FIRST_COMMIT);
         assertNotEquals(before, watched.current());
@@ -169,7 +169,7 @@ class WatchedFilesTest {
         Files.writeString(root.resolve(DOCUMENT), TITLE);
         written(root, HEAD, FIRST_COMMIT);
         WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
-        FileStates before = watched.current();
+        FileDigests before = watched.current();
         assertEquals(List.of(CONFIGURATION, VOCABULARY, HEAD, DOCUMENT), List.copyOf(before.states().keySet()));
         written(root, HEAD, SECOND_COMMIT);
         assertNotEquals(before, watched.current());
@@ -180,7 +180,7 @@ class WatchedFilesTest {
     void readsNoBranchFileOutsideTheGitDirectory(@TempDir Path root) {
         Files.writeString(root.resolve(DOCUMENT), TITLE);
         written(root, HEAD, "ref: refs/heads/../../../README.adoc\n");
-        FileStates states = new WatchedFiles(root, DOCUMENT).current();
+        FileDigests states = new WatchedFiles(root, DOCUMENT).current();
         assertEquals(List.of(CONFIGURATION, VOCABULARY, HEAD, DOCUMENT), List.copyOf(states.states().keySet()));
     }
 

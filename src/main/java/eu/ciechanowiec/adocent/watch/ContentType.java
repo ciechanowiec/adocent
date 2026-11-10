@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * The media type a local file is served as, read from the suffix of its name.
+ * The content type a local file is served as, read from the suffix of its name.
  *
  * <p>The files a rendering refers to are its images, stylesheets and scripts, and a browser refuses a
  * stylesheet or a script sent as anything but what it is. A suffix not listed is sent as plain bytes,
@@ -14,7 +14,7 @@ import java.util.Optional;
  *
  * @param file the file to serve
  */
-record MediaType(Path file) {
+record ContentType(Path file) {
 
     private static final String BYTES = "application/octet-stream";
 
@@ -38,9 +38,9 @@ record MediaType(Path file) {
     );
 
     /**
-     * Gives the media type.
+     * Gives the content type.
      *
-     * @return the media type the suffix names, or the type of plain bytes for a suffix not listed
+     * @return the content type the suffix names, or the type of plain bytes for a suffix not listed
      */
     String value() {
         String name = Optional.ofNullable(this.file().getFileName()).map(Path::toString).orElse("");

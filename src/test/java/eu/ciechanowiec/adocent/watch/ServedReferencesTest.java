@@ -50,11 +50,13 @@ class ServedReferencesTest {
             "picture.png, image/png",
             "photo.JPG, image/jpeg",
             "house.css, text/css; charset=utf-8",
+            "main.js, text/javascript; charset=utf-8",
+            "guide.html, text/html; charset=utf-8",
             "data.bin, application/octet-stream",
             "README, application/octet-stream"
         }
     )
     void servesAFileAsTheTypeItsSuffixNames(String name, String type) {
-        assertEquals(type, new MediaType(Path.of("docs", name)).value());
+        assertEquals(type, new ContentType(Path.of("docs", name)).value());
     }
 }

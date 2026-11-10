@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
-import eu.ciechanowiec.adocent.preview.FileStates;
+import eu.ciechanowiec.adocent.preview.FileDigests;
 import eu.ciechanowiec.adocent.preview.UpdateRequest;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer.LintFailed;
@@ -102,7 +102,7 @@ class PreviewWorkerTest {
     void answersThatTheFilesNeverReachedTheStatesTheRequestNamed(@TempDir Path workspace) {
         WorkerProject project = WorkerProject.initialized(workspace, TEXT);
         try (Served served = Served.by(project)) {
-            served.asked(new UpdateRequest(2, FileStates.of(Map.of(WorkerProject.DOCUMENT, "0123"))));
+            served.asked(new UpdateRequest(2, FileDigests.of(Map.of(WorkerProject.DOCUMENT, "0123"))));
             assertEquals(new StateUnseen(2), served.answer());
         }
     }
@@ -136,7 +136,7 @@ class PreviewWorkerTest {
         List<String> answered = new ArrayList<>();
         new PreviewLint(
             new ProjectRepository(workspace), project.document(), IsolatedAccount.configured(), answered::add
-        ).linted(new UpdateRequest(1, FileStates.of(Map.of(WorkerProject.DOCUMENT, "0123"))));
+        ).linted(new UpdateRequest(1, FileDigests.of(Map.of(WorkerProject.DOCUMENT, "0123"))));
         assertEquals(List.of(), answered);
     }
 
@@ -194,7 +194,7 @@ class PreviewWorkerTest {
 
         void asked(long update) {
             this.asked(
-                new UpdateRequest(update, FileStates.read(this.project().root(), List.of(WorkerProject.DOCUMENT)))
+                new UpdateRequest(update, FileDigests.read(this.project().root(), List.of(WorkerProject.DOCUMENT)))
             );
         }
 

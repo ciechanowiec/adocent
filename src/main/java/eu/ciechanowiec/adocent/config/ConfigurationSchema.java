@@ -55,8 +55,8 @@ public final class ConfigurationSchema {
     }
 
     /*
-     * A schema message can quote a whole enumeration, and the rule identifier enumeration alone holds
-     * 145 entries. The run reports one diagnostic, so the message is cut to a length a reader can take
+     * A schema message can quote a whole enumeration, and the rule identifier enumeration alone names
+     * every built-in rule. The run reports one diagnostic, so the message is cut to a length a reader can take
      * in and the instance location says where to look.
      */
     private static String shortened(String message) {

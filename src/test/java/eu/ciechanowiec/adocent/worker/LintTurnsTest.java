@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.worker;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.preview.FileStates;
+import eu.ciechanowiec.adocent.preview.FileDigests;
 import eu.ciechanowiec.adocent.preview.UpdateRequest;
 import java.util.List;
 import java.util.Map;
@@ -39,7 +39,7 @@ class LintTurnsTest {
     }
 
     private static UpdateRequest request(long update) {
-        return new UpdateRequest(update, FileStates.of(Map.of()));
+        return new UpdateRequest(update, FileDigests.of(Map.of()));
     }
 
     /*

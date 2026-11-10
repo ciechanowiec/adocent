@@ -6,8 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.JarVersion;
+import eu.ciechanowiec.adocent.host.SettingDefinition;
 import eu.ciechanowiec.adocent.host.YamlText;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -26,6 +28,19 @@ class ConfiguredConversionTest {
         JsonNode configuration = new YamlText("version: " + new JarVersion().reported() + "\n" + yaml).parsed();
         new ConfigurationSchema().validated(configuration);
         assertEquals(expected, new ConfiguredConversion(configuration).footnotes());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "convert: {}"})
+    void takesTheOmittedExportSettingsFromTheConfigurationSchema(String yaml) {
+        ConfiguredConversion conversion = new ConfiguredConversion(validated(yaml));
+        assertEquals(
+            new SettingDefinition("convert", "footnotes").defaultValue().asString(),
+            conversion.footnotes().name().toLowerCase(Locale.ROOT)
+        );
+        assertEquals(
+            new SettingDefinition("convert", "includeAbout").defaultValue().asBoolean(), conversion.includeAbout()
+        );
     }
 
     @ParameterizedTest

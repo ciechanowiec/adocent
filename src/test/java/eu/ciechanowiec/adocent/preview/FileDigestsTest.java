@@ -15,7 +15,7 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-class FileStatesTest {
+class FileDigestsTest {
 
     private static final String DOCUMENT = "README.adoc";
 
@@ -57,7 +57,7 @@ class FileStatesTest {
     @SneakyThrows
     void namesEveryFileOnceByItsPathRelativeToTheRoot(@TempDir Path root) {
         Files.writeString(root.resolve(DOCUMENT), TITLE);
-        FileStates states = FileStates.read(root, List.of(DOCUMENT, MISSING, DOCUMENT));
+        FileDigests states = FileDigests.read(root, List.of(DOCUMENT, MISSING, DOCUMENT));
         assertEquals(List.of(DOCUMENT, MISSING), List.copyOf(states.states().keySet()));
         assertEquals(FileDigest.ABSENT, states.states().get(MISSING));
     }
@@ -67,7 +67,7 @@ class FileStatesTest {
     void tellsWhetherAnotherRootHoldsTheFilesInTheSameStates(@TempDir Path host, @TempDir Path mounted) {
         Files.writeString(host.resolve(DOCUMENT), TITLE);
         Files.writeString(mounted.resolve(DOCUMENT), TITLE);
-        FileStates read = FileStates.read(host, List.of(DOCUMENT));
+        FileDigests read = FileDigests.read(host, List.of(DOCUMENT));
         assertTrue(read.seenUnder(mounted));
         Files.writeString(mounted.resolve(DOCUMENT), "= Older Title\n");
         assertFalse(read.seenUnder(mounted));
@@ -85,7 +85,7 @@ class FileStatesTest {
     @Test
     void keepsNoHoldOnTheMapItWasMadeFrom() {
         Map<String, String> read = new HashMap<>(Map.of(DOCUMENT, FileDigest.ABSENT));
-        FileStates states = FileStates.of(read);
+        FileDigests states = FileDigests.of(read);
         read.put(MISSING, FileDigest.ABSENT);
         assertEquals(Map.of(DOCUMENT, FileDigest.ABSENT), states.states());
     }

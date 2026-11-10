@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.config;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.host.SettingDefinition;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
@@ -20,7 +21,8 @@ import tools.jackson.databind.JsonNode;
  * configuration file is checked.
  *
  * <p>Every resource path is optional, so a configuration file that omits one leaves the carried resource
- * standing in its place.
+ * standing in its place. The footnote placement and the section about the document are optional too, and
+ * a configuration file that omits either leaves the default the configuration schema declares standing.
  *
  * @param configuration the parsed configuration file
  */
@@ -37,26 +39,26 @@ public record ConfiguredConversion(JsonNode configuration) {
     /**
      * Gives the placement of PDF and Word notes after schema validation.
      *
-     * @return the configured placement, or floating notes when omitted
+     * @return the configured placement, or the placement the configuration schema declares when omitted
      */
     public FootnotePlacement footnotes() {
-        return Optional.ofNullable(this.configuration().get(ENTRY))
-            .map(entry -> entry.get("footnotes"))
-            .map(JsonNode::asString)
-            .map(value -> FootnotePlacement.valueOf(value.toUpperCase(Locale.ROOT)))
-            .orElse(FootnotePlacement.FLOATING);
+        return FootnotePlacement.valueOf(this.setting("footnotes").asString().toUpperCase(Locale.ROOT));
     }
 
     /**
      * Says whether exports retain the configured section about the document.
      *
-     * @return whether the configuration explicitly includes the section
+     * @return whether the configuration includes the section, or the default the configuration schema declares
+     *         when omitted
      */
     public boolean includeAbout() {
+        return this.setting("includeAbout").asBoolean();
+    }
+
+    private JsonNode setting(String key) {
         return Optional.ofNullable(this.configuration().get(ENTRY))
-            .map(entry -> entry.get("includeAbout"))
-            .map(JsonNode::asBoolean)
-            .orElse(false);
+            .map(entry -> entry.get(key))
+            .orElseGet(() -> new SettingDefinition(ENTRY, key).defaultValue());
     }
 
     /**

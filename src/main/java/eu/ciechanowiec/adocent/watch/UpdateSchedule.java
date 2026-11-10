@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.watch;
 
-import eu.ciechanowiec.adocent.preview.FileStates;
+import eu.ciechanowiec.adocent.preview.FileDigests;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
@@ -19,7 +19,7 @@ import java.util.Optional;
  * @param since     when the files came to that state
  * @param converted the state the latest update converted, if any update started yet
  */
-record UpdateSchedule(FileStates seen, Instant since, Optional<FileStates> converted) {
+record UpdateSchedule(FileDigests seen, Instant since, Optional<FileDigests> converted) {
 
     /**
      * How long the files have to stand in one state before an update converts it.
@@ -32,7 +32,7 @@ record UpdateSchedule(FileStates seen, Instant since, Optional<FileStates> conve
      * @param first the state the files were first read in
      * @return the schedule
      */
-    static UpdateSchedule from(FileStates first) {
+    static UpdateSchedule from(FileDigests first) {
         return new UpdateSchedule(first, Instant.EPOCH, Optional.empty());
     }
 
@@ -43,7 +43,7 @@ record UpdateSchedule(FileStates seen, Instant since, Optional<FileStates> conve
      * @param at  when they were read
      * @return the schedule following the reading
      */
-    UpdateSchedule observed(FileStates now, Instant at) {
+    UpdateSchedule observed(FileDigests now, Instant at) {
         return now.equals(this.seen()) ? this : new UpdateSchedule(now, at, this.converted());
     }
 

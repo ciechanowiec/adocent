@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -108,6 +109,23 @@ class LegalSourceCatalogTest {
             assertFalse(WordingCatalog.carried().text(value, Language.ENGLISH).isBlank());
             assertFalse(WordingCatalog.carried().text(value, Language.POLISH).isBlank());
         }
+    }
+
+    @Test
+    void listsTheControlledValuesOfEveryShapeThatDeclaresThemInCatalogOrder() {
+        JsonNode shapes = new CatalogSample("source-records").parsed().get("shapes");
+        List<LegalValue> expected = shapes.propertyStream()
+            .filter(shape -> shape.getValue().has("values"))
+            .flatMap(shape -> LegalSourceCatalog.values(shape.getKey()).stream())
+            .toList();
+        assertFalse(expected.isEmpty());
+        assertNull(shapes.get("text").get("values"));
+        assertEquals(expected, LegalSourceCatalog.values());
+        assertEquals(
+            shapes.valueStream().filter(shape -> shape.has("values")).mapToInt(shape -> shape.get("values").size())
+                .sum(),
+            LegalSourceCatalog.values().size()
+        );
     }
 
     @Test

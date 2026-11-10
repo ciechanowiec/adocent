@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.watch;
 
-import eu.ciechanowiec.adocent.preview.FileStates;
+import eu.ciechanowiec.adocent.preview.FileDigests;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -79,8 +79,8 @@ final class WatchedFiles {
      *
      * @return the states, by path relative to the root
      */
-    FileStates current() {
-        return FileStates.read(
+    FileDigests current() {
+        return FileDigests.read(
             this.root,
             Stream.of(this.fixed.stream(), this.commit(), Objects.requireNonNull(this.referenced.get()).stream())
                 .flatMap(paths -> paths)

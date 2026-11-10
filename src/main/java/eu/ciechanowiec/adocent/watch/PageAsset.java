@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.watch;
 
-import java.util.Map;
-import java.util.Objects;
+import java.nio.file.Path;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -14,16 +13,10 @@ import java.util.regex.Pattern;
  * outside that directory.
  *
  * @param resource the absolute path of the file inside the JAR
- * @param type     the media type the file is served as
  */
-record PageAsset(String resource, String type) {
+record PageAsset(String resource) {
 
     private static final Pattern ADDRESS = Pattern.compile("/_adocent/([a-z][a-z-]*)\\.(js|css)");
-
-    private static final Map<String, String> TYPES = Map.of(
-        "js", "text/javascript; charset=utf-8",
-        "css", "text/css; charset=utf-8"
-    );
 
     /**
      * Finds the module or stylesheet an address names.
@@ -37,7 +30,15 @@ record PageAsset(String resource, String type) {
             return Optional.empty();
         }
         String resource = "/watch/%s.%s".formatted(matched.group(1), matched.group(2));
-        String type = Objects.requireNonNull(TYPES.get(matched.group(2)));
-        return Optional.ofNullable(PageAsset.class.getResource(resource)).map(_ -> new PageAsset(resource, type));
+        return Optional.ofNullable(PageAsset.class.getResource(resource)).map(_ -> new PageAsset(resource));
+    }
+
+    /**
+     * Gives the content type the file is served as.
+     *
+     * @return the content type the suffix of the file names
+     */
+    String type() {
+        return new ContentType(Path.of(this.resource())).value();
     }
 }

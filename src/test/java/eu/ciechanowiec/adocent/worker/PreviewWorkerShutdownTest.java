@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
-import eu.ciechanowiec.adocent.preview.FileStates;
+import eu.ciechanowiec.adocent.preview.FileDigests;
 import eu.ciechanowiec.adocent.preview.UpdateRequest;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer.Linted;
@@ -85,7 +85,7 @@ class PreviewWorkerShutdownTest {
             )
         ) {
             requests.write(
-                new UpdateRequest(1, FileStates.read(project.root(), List.of(WorkerProject.DOCUMENT))).line()
+                new UpdateRequest(1, FileDigests.read(project.root(), List.of(WorkerProject.DOCUMENT))).line()
             );
             requests.newLine();
             requests.flush();

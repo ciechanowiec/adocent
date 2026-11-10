@@ -12,7 +12,7 @@ import eu.ciechanowiec.adocent.container.RuntimeImageReference;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.ShownPath;
-import eu.ciechanowiec.adocent.preview.FileStates;
+import eu.ciechanowiec.adocent.preview.FileDigests;
 import eu.ciechanowiec.adocent.preview.UpdateRequest;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer.Rendered;
@@ -67,7 +67,7 @@ class WatchRequestTest {
     @Test
     void answersTheRequestsOfItsStandardInputInsideTheRuntimeImage(@TempDir Path workspace) {
         WorkerProject project = WorkerProject.initialized(workspace, TEXT);
-        String requests = new UpdateRequest(1, FileStates.read(workspace, List.of(WorkerProject.DOCUMENT))).line()
+        String requests = new UpdateRequest(1, FileDigests.read(workspace, List.of(WorkerProject.DOCUMENT))).line()
             + "\n";
         WatchRequest request = new WatchRequest(
             project.document(), new ShownPath(workspace),

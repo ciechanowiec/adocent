@@ -22,12 +22,13 @@ final class WritingGuidelines {
 
     private static final String KEY = "guidelines";
 
-    private static final JsonNode DEFINITION = JsonMapper.shared().readTree(
-        new CarriedResource("/reference/adocent.schema.json").text()
-    ).get("properties").get(KEY);
+    private static final SettingDefinition DEFINITION = new SettingDefinition(KEY);
 
     private static final Schema SCHEMA = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12)
-        .getSchema(DEFINITION.toString());
+        .getSchema(DEFINITION.schema().toString());
+
+    private static final String SELECTABLE = DEFINITION.schema().get("items").get("enum").valueStream()
+        .map(JsonNode::asString).collect(Collectors.joining(" or "));
 
     private final Set<String> selected;
 
@@ -35,10 +36,10 @@ final class WritingGuidelines {
         if (!configuration.isObject()) {
             throw new FailedRunException("The configuration file has to hold a YAML mapping");
         }
-        JsonNode entry = Optional.ofNullable(configuration.get(KEY)).orElseGet(() -> DEFINITION.get("default"));
+        JsonNode entry = Optional.ofNullable(configuration.get(KEY)).orElseGet(DEFINITION::defaultValue);
         if (!SCHEMA.validate(entry).isEmpty()) {
             throw new FailedRunException(
-                "The configuration setting guidelines requires a nonempty list of unique values: en or pl"
+                "The configuration setting guidelines requires a nonempty list of unique values: " + SELECTABLE
             );
         }
         this.selected = entry.valueStream().map(JsonNode::asString).collect(Collectors.toUnmodifiableSet());

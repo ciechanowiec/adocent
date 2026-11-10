@@ -50,8 +50,6 @@ final class PreviewServer implements AutoCloseable {
 
     private static final String EVENT_STREAM = "text/event-stream; charset=utf-8";
 
-    private static final String PAGE = "text/html; charset=utf-8";
-
     private static final int NOT_FOUND = 404;
 
     private static final int NOT_ALLOWED = 405;
@@ -62,7 +60,7 @@ final class PreviewServer implements AutoCloseable {
 
     private static final Duration KEEP_ALIVE = Duration.ofSeconds(15);
 
-    private static final PageAsset HOLDING_PAGE = new PageAsset("/watch/preview.html", PAGE);
+    private static final PageAsset HOLDING_PAGE = new PageAsset("/watch/preview.html");
 
     private final HttpServer server;
 
@@ -192,7 +190,7 @@ final class PreviewServer implements AutoCloseable {
 
     private void rendering(ServedExchange served) {
         Objects.requireNonNull(this.page.get()).ifPresentOrElse(
-            shown -> served.answered(PAGE, shown.html().getBytes(StandardCharsets.UTF_8)),
+            shown -> served.answered(HOLDING_PAGE.type(), shown.html().getBytes(StandardCharsets.UTF_8)),
             () -> served.refused(NOT_FOUND)
         );
     }
@@ -206,7 +204,7 @@ final class PreviewServer implements AutoCloseable {
             .filter(Files::isRegularFile)
             .flatMap(PreviewServer::read)
             .ifPresentOrElse(
-                body -> served.answered(new MediaType(candidate).value(), body),
+                body -> served.answered(new ContentType(candidate).value(), body),
                 () -> served.refused(NOT_FOUND)
             );
     }

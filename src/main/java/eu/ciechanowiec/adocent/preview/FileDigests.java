@@ -18,12 +18,12 @@ import java.util.stream.Collectors;
  *
  * @param states the state of each file, by its path relative to the project repository root
  */
-public record FileStates(SortedMap<String, String> states) {
+public record FileDigests(SortedMap<String, String> states) {
 
     /**
      * Copies the states so that the reading states what it was given, in the order of the paths.
      */
-    public FileStates {
+    public FileDigests {
         states = sorted(states);
     }
 
@@ -34,8 +34,8 @@ public record FileStates(SortedMap<String, String> states) {
      * @param paths the files to read, relative to the root
      * @return the state of each file
      */
-    public static FileStates read(Path root, Collection<String> paths) {
-        return new FileStates(
+    public static FileDigests read(Path root, Collection<String> paths) {
+        return new FileDigests(
             paths.stream().distinct().collect(
                 Collectors.toMap(
                     Function.identity(),
@@ -53,8 +53,8 @@ public record FileStates(SortedMap<String, String> states) {
      * @param states the state of each file, by its path relative to the project repository root
      * @return the reading
      */
-    public static FileStates of(Map<String, String> states) {
-        return new FileStates(new TreeMap<>(states));
+    public static FileDigests of(Map<String, String> states) {
+        return new FileDigests(new TreeMap<>(states));
     }
 
     @Override

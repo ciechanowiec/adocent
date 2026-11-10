@@ -31,6 +31,10 @@ class PreviewServerTest {
 
     private static final int NOT_ALLOWED = 405;
 
+    private static final String CONTENT_TYPE = "Content-Type";
+
+    private static final String HTML = "text/html; charset=utf-8";
+
     private static final String RENDERING = "<html><body><img src=\"images/picture.png\"></body></html>";
 
     @Test
@@ -49,23 +53,23 @@ class PreviewServerTest {
             assertEquals(OK, page.statusCode());
             assertTrue(page.body().contains("adocent-frame-a"), page.body());
             assertEquals("no-store", page.headers().firstValue("Cache-Control").orElseThrow());
+            assertEquals(HTML, page.headers().firstValue(CONTENT_TYPE).orElseThrow());
             assertTrue(page.body().contains("/_adocent/main.js"), page.body());
             assertTrue(get(server, "_adocent/main.js").body().contains("started"));
             assertTrue(get(server, "_adocent/controller.js").body().contains("subscribed"));
             HttpResponse<String> connection = get(server, "_adocent/connection.js");
             assertTrue(connection.body().contains("EventSource"));
             assertEquals(
-                "text/javascript; charset=utf-8", connection.headers().firstValue("Content-Type").orElseThrow()
+                "text/javascript; charset=utf-8", connection.headers().firstValue(CONTENT_TYPE).orElseThrow()
             );
             HttpResponse<String> navigation = get(server, "_adocent/navigation.js");
             assertEquals(OK, navigation.statusCode());
             assertEquals(
-                "text/javascript; charset=utf-8", navigation.headers().firstValue("Content-Type").orElseThrow()
+                "text/javascript; charset=utf-8", navigation.headers().firstValue(CONTENT_TYPE).orElseThrow()
             );
-            assertTrue(
-                get(server, "_adocent/preview.css").headers().firstValue("Content-Type").orElseThrow().startsWith(
-                    "text/css"
-                )
+            assertEquals(
+                "text/css; charset=utf-8",
+                get(server, "_adocent/preview.css").headers().firstValue(CONTENT_TYPE).orElseThrow()
             );
             assertTrue(get(server, "_adocent/frame.css").body().contains("adocent-marker"));
         }
@@ -88,7 +92,9 @@ class PreviewServerTest {
         try (PreviewServer server = started(root)) {
             assertEquals(NOT_FOUND, get(server, "docs/guide.html").statusCode());
             server.serving(RENDERING);
-            assertEquals(RENDERING, get(server, "docs/guide.html?update=3").body());
+            HttpResponse<String> rendering = get(server, "docs/guide.html?update=3");
+            assertEquals(RENDERING, rendering.body());
+            assertEquals(HTML, rendering.headers().firstValue(CONTENT_TYPE).orElseThrow());
             assertEquals("/docs/guide.html?update=3", server.renderingUrl(3));
         }
     }
@@ -102,7 +108,7 @@ class PreviewServerTest {
             server.serving(RENDERING);
             HttpResponse<String> picture = get(server, "docs/images/picture.png");
             assertEquals(OK, picture.statusCode());
-            assertEquals("image/png", picture.headers().firstValue("Content-Type").orElseThrow());
+            assertEquals("image/png", picture.headers().firstValue(CONTENT_TYPE).orElseThrow());
         }
     }
 
@@ -162,7 +168,7 @@ class PreviewServerTest {
                 HttpRequest.newBuilder(URI.create(server.address() + "_adocent/events")).build(),
                 HttpResponse.BodyHandlers.ofLines()
             );
-            assertTrue(stream.headers().firstValue("Content-Type").orElseThrow().startsWith("text/event-stream"));
+            assertTrue(stream.headers().firstValue(CONTENT_TYPE).orElseThrow().startsWith("text/event-stream"));
             events.changed(PreviewState::closed);
             List<String> data = stream.body().filter(line -> line.startsWith("data: ")).toList();
             assertTrue(data.getLast().contains("\"stopped\":true"), data.toString());

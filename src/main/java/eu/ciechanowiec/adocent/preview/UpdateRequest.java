@@ -16,7 +16,7 @@ import tools.jackson.databind.node.ObjectNode;
  * @param update the number of the update, which every answer about it carries
  * @param files  the states of the watched files the update renders
  */
-public record UpdateRequest(long update, FileStates files) {
+public record UpdateRequest(long update, FileDigests files) {
 
     private static final String UPDATE = "update";
 
@@ -38,7 +38,7 @@ public record UpdateRequest(long update, FileStates files) {
                     TreeMap::new
                 )
             );
-        return new UpdateRequest(read.path(UPDATE).asLong(), FileStates.of(states));
+        return new UpdateRequest(read.path(UPDATE).asLong(), FileDigests.of(states));
     }
 
     /**
