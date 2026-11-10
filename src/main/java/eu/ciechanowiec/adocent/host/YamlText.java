@@ -1,8 +1,5 @@
 package eu.ciechanowiec.adocent.host;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,17 +34,14 @@ public record YamlText(String text) {
     private static final String CORE_TAG_PREFIX = "tag:yaml.org,2002:";
 
     /**
-     * Reads the text of a file that is known to exist.
+     * Reads the text of a configuration file.
      *
      * @param file the file to read
      * @return the text of the file
+     * @throws FailedRunException when the file can't be read as UTF-8 text, named by what went wrong
      */
     public static YamlText at(Path file) {
-        try {
-            return new YamlText(Files.readString(file));
-        } catch (IOException exception) {
-            throw new UncheckedIOException("Reading %s failed".formatted(file), exception);
-        }
+        return new YamlText(new TextFile("configuration file", file).text());
     }
 
     /**
