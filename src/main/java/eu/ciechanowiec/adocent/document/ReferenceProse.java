@@ -28,18 +28,21 @@ record ReferenceProse(StructuralNode node, ProseContext context) {
         Optional<StructuralNode> owner = owner(this.node())
             .or(() -> cell.flatMap(inside -> owner(inside.node())));
         return owner.stream().flatMap(
-            list -> this.paragraphs()
-                .flatMap(
-                    paragraph -> NodeTree.itemsOf(list).findFirst().stream()
-                        .map(
-                            first -> new ReferenceScope(
-                                paragraph.position(), paragraph.paragraph().span().startColumn(), NodeSpan.reportedLine(
-                                    list
-                                ),
-                                new ListItems(this.context()).item(first).span().startColumn()
-                            )
-                        )
-                )
+            list -> NodeTree.itemsOf(list).findFirst().stream()
+                .map(first -> new ListItems(this.context()).bare(first).span().startColumn())
+                .flatMap(column -> this.scopes(list, column))
+        );
+    }
+
+    /*
+     * The column of the first item of the list is the same for every paragraph the list owns, so it
+     * is read once for all of them.
+     */
+    private Stream<ReferenceScope> scopes(StructuralNode list, int column) {
+        return this.paragraphs().map(
+            paragraph -> new ReferenceScope(
+                paragraph.position(), paragraph.paragraph().span().startColumn(), NodeSpan.reportedLine(list), column
+            )
         );
     }
 
@@ -73,7 +76,7 @@ record ReferenceProse(StructuralNode node, ProseContext context) {
 
     private Stream<BodyParagraph> items() {
         return NodeTree.itemsOf(this.node()).flatMap(
-            raw -> new ListItems(this.context()).item(raw).header().stream().map(
+            raw -> new ListItems(this.context()).header(raw).stream().map(
                 paragraph -> occurrence(
                     paragraph, extent(
                         this.context().spans().fragmentOf(raw.node(), raw.source().lines().toList()),

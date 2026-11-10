@@ -170,7 +170,7 @@ record TableCells(ProseContext context) {
         for (StructuralNode node : new NodeTree(inner).all()) {
             List<StructuralNode> only = List.of(node);
             Stream.of(
-                paragraphs.from(only).stream(), items.from(only).stream().flatMap(item -> item.header().stream()),
+                paragraphs.from(only).stream(), items.headers(only).stream(),
                 cells.from(only).stream()
             ).flatMap(stream -> stream).map(paragraph -> within(paragraph, placed)).forEach(found::add);
         }

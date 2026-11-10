@@ -8,6 +8,8 @@ import eu.ciechanowiec.adocent.facts.TableCell;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Stream;
 import org.asciidoctor.ast.StructuralNode;
 
@@ -63,9 +65,11 @@ record MarkupTree(ProseContext context, StructuralNode root, List<Anchor> anchor
      * @return the list items, in the order they are written
      */
     List<ListItem> listItems() {
-        return this.nodes().stream().flatMap(
+        List<StructuralNode> nodes = this.nodes();
+        Map<StructuralNode, ListItem> items = new ListItems(this.context()).byNode(nodes);
+        return nodes.stream().flatMap(
             node -> Stream.concat(
-                new ListItems(this.context()).from(List.of(node)).stream(),
+                Optional.ofNullable(items.get(node)).stream(),
                 new TableCells(this.context()).items(List.of(node)).stream()
             )
         ).toList();
@@ -105,9 +109,7 @@ record MarkupTree(ProseContext context, StructuralNode root, List<Anchor> anchor
         return Stream.of(
             new Paragraphs(this.context()).from(only),
             new TableCells(this.context()).from(only),
-            new ListItems(this.context()).from(only).stream()
-                .flatMap(item -> item.header().stream())
-                .toList()
+            new ListItems(this.context()).headers(only)
         ).flatMap(List::stream).toList();
     }
 }

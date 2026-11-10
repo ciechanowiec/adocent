@@ -83,7 +83,7 @@ record NativeBody(StructuralNode node, ProseContext context, Set<Integer> metada
         return Stream.of(this.node()).filter(child -> "olist".equals(child.getContext()))
             .flatMap(NodeTree::itemsOf).filter(item -> !this.metadata().contains(NodeSpan.reportedLine(item.node())))
             .flatMap(
-                raw -> new ListItems(this.context()).item(raw).header().stream()
+                raw -> new ListItems(this.context()).header(raw).stream()
                     .map(
                         paragraph -> ReferenceProse.occurrence(
                             paragraph, ReferenceProse.extent(

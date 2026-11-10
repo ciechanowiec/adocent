@@ -2,11 +2,13 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.ListGroup;
 import eu.ciechanowiec.adocent.facts.ListIntroduction;
+import eu.ciechanowiec.adocent.facts.ListItem;
 import eu.ciechanowiec.adocent.facts.ListMember;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.IntStream;
 import org.asciidoctor.ast.StructuralNode;
 
 /**
@@ -30,27 +32,27 @@ record NativeList(StructuralNode node, ProseContext context, Set<Integer> metada
      * @return the immutable sibling group
      */
     ListGroup group(Optional<Paragraph> previous, boolean firstBlock) {
-        List<ListMember> items = NodeTree.itemsOf(this.node())
-            .filter(raw -> !this.metadata().contains(NodeSpan.reportedLine(raw.node())))
-            .map(this::member).toList();
+        List<ParsedItem> raws = NodeTree.itemsOf(this.node())
+            .filter(raw -> !this.metadata().contains(NodeSpan.reportedLine(raw.node()))).toList();
+        ListItems built = new ListItems(this.context());
+        List<ListItem> read = built.of(raws);
+        List<ListMember> items = IntStream.range(0, raws.size())
+            .mapToObj(index -> member(raws.get(index), read.get(index))).toList();
         Optional<ParsedItem> parent = NodeTree.asItem(this.node().getParent());
-        Optional<Paragraph> introduction = previous.or(
-            () -> parent.flatMap(raw -> new ListItems(this.context()).item(raw).header())
-        );
+        Optional<Paragraph> introduction = previous.or(() -> parent.flatMap(built::header));
         boolean firstChild = parent.isPresent() && firstBlock;
         return new ListGroup(
             items, new ListIntroduction(
                 introduction, parent.isPresent() && previous.isPresent(), previous.isPresent() || firstChild
             ),
             NodeTree.depthOf(this.node()) + 1, "olist".equals(this.node().getContext()),
-            NodeSpan.reportedLine(this.node()), parent.map(this::member)
+            NodeSpan.reportedLine(this.node()), parent.map(raw -> member(raw, built.of(List.of(raw)).getFirst()))
         );
     }
 
-    private ListMember member(ParsedItem raw) {
+    private static ListMember member(ParsedItem raw, ListItem item) {
         return new ListMember(
-            new ListItems(this.context()).item(raw), NodeSpan.reportedLine(raw.node()), !raw.node().getBlocks()
-                .isEmpty(),
+            item, NodeSpan.reportedLine(raw.node()), !raw.node().getBlocks().isEmpty(),
             raw.node().getBlocks().stream().map(StructuralNode::getContext).toList()
         );
     }
