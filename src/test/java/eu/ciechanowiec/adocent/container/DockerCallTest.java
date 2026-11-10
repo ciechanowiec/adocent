@@ -36,6 +36,11 @@ class DockerCallTest {
         started.getInputStream().close();
         DockerCall call = new DockerCall(started);
         FailedRunException failure = assertThrows(FailedRunException.class, call::said);
+        /*
+         * The call records its arguments in the directory before it writes anything, and nothing here
+         * waits for that write, so the test waits for the call to end before its directory is removed.
+         */
+        call.ended();
         assertEquals("Reading what Docker said failed", failure.getMessage());
     }
 
