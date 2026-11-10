@@ -45,7 +45,7 @@
 #   docker buildx imagetools inspect eclipse-temurin:25-jdk --format '{{.Manifest.Digest}}'
 ARG JAVA_IMAGE=eclipse-temurin:25-jdk@sha256:e787e08ef76f4c16866108cd7f9fcd96a68eef3ac6cc76866897d4d02d5a2262
 
-# A Java 25 runtime and Java 25 JDK for custom rule compilation, Pandoc for DOCX conversion,
+# A Java 25 runtime and the JDK jar tool that lists archive entries below, Pandoc for DOCX conversion,
 # pdftotext for PDF text extraction and pdftoppm for rendering the pages of a PDF without a text
 # layer, and the fonts the PDF backend renders with. Optical character recognition needs no tool
 # here: the recognition models are run by a Java library the image carries beside the others.

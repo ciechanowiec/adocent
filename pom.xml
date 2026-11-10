@@ -100,8 +100,7 @@
         <asciidoctorj-pdf.version>2.3.23</asciidoctorj-pdf.version>
         <!--
             The version this release pins, so the engine the image installs is the engine the JAR was
-            written against. README section 727 reads "the LanguageTool version embedded in the
-            adocent JAR" as the version pinned here rather than as an archive the JAR carries.
+            written against.
         -->
         <languagetool.version>6.8</languagetool.version>
         <slf4j.version>2.0.17</slf4j.version>
@@ -387,7 +386,7 @@
                 </excludes>
             </resource>
             <!--
-                The stylesheets of the watch preview, which the frontend project lints, travel beside the
+                The page and stylesheets of the watch preview, which the frontend project owns, travel beside the
                 modules its build compiles into the same directory.
             -->
             <resource>
@@ -396,6 +395,7 @@
                 <filtering>false</filtering>
                 <includes>
                     <include>*.css</include>
+                    <include>*.html</include>
                 </includes>
             </resource>
             <resource>
@@ -624,9 +624,8 @@
     <profiles>
         <!--
             Resolves the Java libraries the runtime image supplies, so that building the image needs
-            no network of its own. A container on a network that intercepts TLS cannot reach Maven
-            Central, while the host running this build already can, so the host resolves the
-            libraries and the image copies what the host resolved.
+            no network of its own. The header of the Dockerfile states why the host resolves them, and
+            the image copies what the host resolved.
 
             The libraries are provided rather than compile dependencies. The container supplies them
             at run time, which keeps them out of the shaded JAR and keeps that JAR small.

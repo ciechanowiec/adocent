@@ -6,7 +6,7 @@ import { URL as FileAddress, fileURLToPath } from 'node:url'
 import type { EventStream } from '@/connection.js'
 
 // Resolved by Node's own URL, since the document's one leaves the file scheme to the browser.
-const PAGE: string = fileURLToPath(new FileAddress('../../../resources/watch/preview.html', import.meta.url))
+const PAGE: string = fileURLToPath(new FileAddress('../../src/preview.html', import.meta.url))
 
 // The ready state of an event source that has given up.
 const GAVE_UP: number = 2
