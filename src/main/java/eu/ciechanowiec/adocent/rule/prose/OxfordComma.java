@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -32,7 +33,10 @@ import java.util.stream.Stream;
  * subordinator, a relative word, a negation, a form of {@code be} or an adverb such as {@code also} is
  * a phrase or a clause set off by commas, and an item opening with {@code for example}, {@code such as}
  * or {@code including}, like a first comma closing one of them, begins an aside. Such a series is left
- * alone rather than guessed at. A period followed by a digit is a decimal point, not a sentence end.
+ * alone rather than guessed at. Nor does a series start at the first comma of a sentence whose words
+ * before it open with one of those words, {@code to} among them, since they introduce the sentence
+ * rather than name its first item, however short the items are: {@code When done, commit and push.}
+ * holds a series of two. A period followed by a digit is a decimal point, not a sentence end.
  */
 record OxfordComma() implements BuiltInCheck {
 
@@ -54,6 +58,8 @@ record OxfordComma() implements BuiltInCheck {
     private static final Pattern CODE = Pattern.compile("`[^`]+`");
 
     private static final Pattern SPACES = Pattern.compile("\\s+");
+
+    private static final Pattern SENTENCE_END = Pattern.compile("[.!?]\\s+");
 
     private static final Pattern WORDED_END = Pattern.compile(".*[\\p{L}\\p{N}]", Pattern.DOTALL);
 
@@ -146,7 +152,7 @@ record OxfordComma() implements BuiltInCheck {
         int index = parts.size() - 1;
         while (searching && index > 0 && between(parts.get(index))) {
             middle.addFirst(parts.get(index).strip());
-            boolean first = opener(parts.get(index - 1));
+            boolean first = opener(parts, index - 1);
             found = first && reported(middle, match.group(FINAL));
             searching = !found;
             index -= 1;
@@ -156,11 +162,25 @@ record OxfordComma() implements BuiltInCheck {
 
     /*
      * The first item is the word before the first comma of the series, unless that comma closes an
-     * aside such as "for example", which is set off rather than listed.
+     * aside such as "for example", which is set off rather than listed, or the words introducing the
+     * sentence.
      */
-    private static boolean opener(String part) {
-        String lowered = part.stripTrailing().toLowerCase(Locale.ROOT);
-        return WORDED_END.matcher(lowered).matches() && ASIDES.stream().noneMatch(lowered::endsWith);
+    private static boolean opener(List<String> parts, int at) {
+        String lowered = parts.get(at).stripTrailing().toLowerCase(Locale.ROOT);
+        return WORDED_END.matcher(lowered).matches() && ASIDES.stream().noneMatch(lowered::endsWith)
+            && !introductory(parts, at);
+    }
+
+    /*
+     * The words before the first comma of a sentence introduce it when they open with a word that
+     * sets a phrase or a clause off. The sentence opens in the first part of the line, or in a part
+     * holding the end of the sentence before it.
+     */
+    private static boolean introductory(List<String> parts, int at) {
+        String part = parts.get(at);
+        OptionalInt ended = SENTENCE_END.matcher(part).results().mapToInt(MatchResult::end).max();
+        boolean opens = ended.isPresent() || at == 0;
+        return opens && SETTING_OFF.contains(opening(part.substring(ended.orElse(0))));
     }
 
     private static boolean between(String part) {

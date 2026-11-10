@@ -23,3 +23,13 @@ As shown, `Run it now.` Then, `a` and `b` aren't reported.
 As noted, a review comment or a cross-reference names item 2.3 directly.
 
 For example, a review comment or a cross-reference works.
+
+When done, commit and push.
+
+To continue, save and exit.
+
+If you agree, sign and return.
+
+If the build fails, fix and retry.
+
+Stop the job. When it stalls, restart and wait.

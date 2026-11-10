@@ -9,3 +9,9 @@ The kit holds dry food, clean water, spare batteries and a first aid manual.
 Set `pool.size`, `pool.max` and `queue.depth`.
 
 Send the form by mail, fax, email or in person.
+
+When done, commit, push and tag.
+
+Stop the job. Pack sockets, buffers and timers.
+
+To deploy, build, test and ship.
