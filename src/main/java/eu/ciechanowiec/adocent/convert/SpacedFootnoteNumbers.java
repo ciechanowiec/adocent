@@ -19,7 +19,7 @@ record SpacedFootnoteNumbers() implements PartTransform {
     private static final String SEPARATOR = "<w:r><w:tab /></w:r>";
 
     private static final XmlRewrite NUMBERS = new XmlRewrite(
-        "(<w:r\\b[^>]*>(?:(?!</w:r>).)*?<w:footnoteRef\\s*/>\\s*</w:r>)"
+        "(?U)(<w:r\\b[^>]*>(?:(?!</w:r>).)*?<w:footnoteRef\\s*/>\\s*</w:r>)"
             + "(?:<w:r\\b[^>]*>" + PROPERTIES + "<w:t(?: [^>]*)?> </w:t></w:r>)?"
             + "(?:<w:r\\b[^>]*>" + PROPERTIES + "\\s*<w:tab\\s*/>\\s*</w:r>)?"
             + "((?:<w:r\\b[^>]*>" + PROPERTIES + "<w:t(?: [^>]*)?> ?)?)"

@@ -11,10 +11,10 @@ import java.util.regex.Pattern;
 record WordNoteProperties(FootnotePlacement placement) implements PartTransform {
 
     private static final Pattern NOTES = Pattern.compile(
-        "<w:(?:footnotePr|endnotePr)\\b[^>]*(?:/>|>.*?</w:(?:footnotePr|endnotePr)>)", Pattern.DOTALL
+        "(?U)<w:(?:footnotePr|endnotePr)\\b[^>]*(?:/>|>.*?</w:(?:footnotePr|endnotePr)>)", Pattern.DOTALL
     );
 
-    private static final XmlRewrite SECTION = new XmlRewrite("<w:sectPr\\b([^>]*?)(/?>)");
+    private static final XmlRewrite SECTION = new XmlRewrite("(?U)<w:sectPr\\b([^>]*?)(/?>)");
 
     @Override
     public String applied(String xml) {

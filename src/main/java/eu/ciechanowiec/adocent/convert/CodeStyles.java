@@ -22,16 +22,16 @@ import java.util.stream.Collectors;
 record CodeStyles(String xml) {
 
     private static final Pattern STYLES = Pattern.compile(
-        "<w:style\\b[^>]*w:styleId=\"([^\"]+)\"[^>]*>(.*?)</w:style>", Pattern.DOTALL
+        "(?U)<w:style\\b[^>]*w:styleId=\"([^\"]+)\"[^>]*>(.*?)</w:style>", Pattern.DOTALL
     );
 
-    private static final Pattern PARENT = Pattern.compile("<w:basedOn\\b[^>]*w:val=\"([^\"]+)\"");
+    private static final Pattern PARENT = Pattern.compile("(?U)<w:basedOn\\b[^>]*w:val=\"([^\"]+)\"");
 
-    private static final Pattern RUN_STYLE = Pattern.compile("<w:rStyle\\b[^>]*w:val=\"([^\"]+)\"");
+    private static final Pattern RUN_STYLE = Pattern.compile("(?U)<w:rStyle\\b[^>]*w:val=\"([^\"]+)\"");
 
-    private static final Pattern SIZE = Pattern.compile("<w:sz\\b[^>]*w:val=\"(\\d+)\"");
+    private static final Pattern SIZE = Pattern.compile("(?U)<w:sz\\b[^>]*w:val=\"(\\d+)\"");
 
-    private static final Pattern FONT = Pattern.compile("<w:rFonts\\b[^>]*w:ascii=\"([^\"]+)\"");
+    private static final Pattern FONT = Pattern.compile("(?U)<w:rFonts\\b[^>]*w:ascii=\"([^\"]+)\"");
 
     private static final Pattern DEFAULTS = Pattern.compile("<w:docDefaults>.*?</w:docDefaults>", Pattern.DOTALL);
 

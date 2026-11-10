@@ -19,12 +19,12 @@ record ExampleIndent(int left) implements PartTransform {
     private static final String TABLE_END = "</w:tbl>";
 
     private static final Pattern BLOCKS = Pattern.compile(
-        "<w:tbl\\b[^>]*>|</w:tbl>|" + WordTable.paragraphs().pattern(), Pattern.DOTALL
+        "(?U)<w:tbl\\b[^>]*>|</w:tbl>|" + WordTable.paragraphs().pattern(), Pattern.DOTALL
     );
 
-    private static final XmlRewrite LEFT = new XmlRewrite("(<w:ind\\b[^>]*\\bw:left=\")(\\d+)(\")");
+    private static final XmlRewrite LEFT = new XmlRewrite("(?U)(<w:ind\\b[^>]*\\bw:left=\")(\\d+)(\")");
 
-    private static final XmlRewrite TABS = new XmlRewrite("(<w:tab\\b[^>]*\\bw:pos=\")(\\d+)(\")");
+    private static final XmlRewrite TABS = new XmlRewrite("(?U)(<w:tab\\b[^>]*\\bw:pos=\")(\\d+)(\")");
 
     @Override
     public String applied(String xml) {

@@ -17,9 +17,9 @@ record InlineNotation(String text, boolean inlineLanguages, QuotationWording.Quo
 
     private static final List<Pattern> INLINE = List.of(
         LanguageMarks.SPAN,
-        Pattern.compile("\\b\\p{Alpha}[\\p{Alnum}+_-]*:[^\\s\\[]*\\[[^]]*]"),
-        Pattern.compile("\\b(?:https?|ftp)://\\S+"),
-        Pattern.compile("\\bmailto:\\S+"),
+        Pattern.compile("(?U)\\b\\p{Alpha}[\\p{Alnum}+_-]*:[^\\s\\[]*\\[[^]]*]"),
+        Pattern.compile("(?U)\\b(?:https?|ftp)://\\S+"),
+        Pattern.compile("(?U)\\bmailto:\\S+"),
         Pattern.compile("<<[^>]*>>"),
         Pattern.compile("&(?:#[0-9]+|#x[0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]+);"),
         Pattern.compile("\\[\\[[^]]*]]"),

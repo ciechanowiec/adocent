@@ -55,7 +55,7 @@ public record TwoLineTitles(DocumentSource source) {
     );
 
     private static final Pattern STANDALONE = Pattern.compile(
-        "(?:={2,6}|#{2,6})[ \\t]+\\S.*|'{3,}|<<<|([-*_])( *)\\1\\2\\1|[\\w-]+::\\S*\\[.*]"
+        "(?U)(?:={2,6}|#{2,6})[ \\t]+\\S.*|'{3,}|<<<|([-*_])( *)\\1\\2\\1|[\\w-]+::\\S*\\[.*]"
     );
 
     /*

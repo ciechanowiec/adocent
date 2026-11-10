@@ -22,14 +22,14 @@ import java.util.stream.Collectors;
 record StyleFonts(String xml) {
 
     private static final Pattern STYLES = Pattern.compile(
-        "<w:style\\b[^>]*w:styleId=\"([^\"]+)\"[^>]*>(.*?)</w:style>", Pattern.DOTALL
+        "(?U)<w:style\\b[^>]*w:styleId=\"([^\"]+)\"[^>]*>(.*?)</w:style>", Pattern.DOTALL
     );
 
-    private static final Pattern PARENT = Pattern.compile("<w:basedOn\\b[^>]*w:val=\"([^\"]+)\"");
+    private static final Pattern PARENT = Pattern.compile("(?U)<w:basedOn\\b[^>]*w:val=\"([^\"]+)\"");
 
     private static final Pattern DEFAULTS = Pattern.compile("<w:docDefaults>.*?</w:docDefaults>", Pattern.DOTALL);
 
-    private static final Pattern FONTS = Pattern.compile("<w:rFonts\\b[^>]*>");
+    private static final Pattern FONTS = Pattern.compile("(?U)<w:rFonts\\b[^>]*>");
 
     private static final List<String> SCRIPTS = List.of("ascii", "hAnsi", "eastAsia", "cs");
 
@@ -58,7 +58,7 @@ record StyleFonts(String xml) {
     }
 
     private static Optional<String> attribute(String font, String name) {
-        return Pattern.compile("\\bw:" + name + "=\"[^\"]*\"").matcher(font).results()
+        return Pattern.compile("(?U)\\bw:" + name + "=\"[^\"]*\"").matcher(font).results()
             .map(MatchResult::group).findFirst();
     }
 

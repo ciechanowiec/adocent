@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
  */
 record CompatNamespaces() implements PartTransform {
 
-    private static final Pattern ROOT = Pattern.compile("<w:numbering\\b[^>]*>");
+    private static final Pattern ROOT = Pattern.compile("(?U)<w:numbering\\b[^>]*>");
 
     private static final Pattern IGNORABLE = Pattern.compile("mc:Ignorable=\"([^\"]*)\"");
 

@@ -32,7 +32,7 @@ import org.languagetool.AnalyzedToken;
 record NominalizationDensity(EffectiveConfiguration configuration) implements BuiltInCheck {
 
     private static final Pattern NOMINALIZATION = Pattern.compile(
-        "\\b[A-Za-z]+(?:tions?|sions?|ments?|ances?|ences?|ities|ity|ness(?:es)?)\\b"
+        "(?U)\\b[A-Za-z]+(?:tions?|sions?|ments?|ances?|ences?|ities|ity|ness(?:es)?)\\b"
     );
 
     private static final Pattern WORD = Pattern.compile("\\p{L}+");

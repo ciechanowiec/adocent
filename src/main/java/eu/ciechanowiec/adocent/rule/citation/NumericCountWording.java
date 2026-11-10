@@ -54,15 +54,15 @@ record NumericCountWording(CharSequence text, boolean decimalComma) {
     );
 
     private static final Pattern NAMED_YEAR = Pattern.compile(
-        "\\b(\\p{Lu}\\p{L}*(?:-\\p{Lu}\\p{L}*)*)\\s+\\p{N}{4}\\b"
+        "(?U)\\b(\\p{Lu}\\p{L}*(?:-\\p{Lu}\\p{L}*)*)\\s+\\p{N}{4}\\b"
     );
 
     private static final List<Pattern> NON_COUNTS = List.of(
-        Pattern.compile("\\b\\p{N}{4}-\\p{N}{2}-\\p{N}{2}\\b"),
-        Pattern.compile("\\b\\p{N}{1,2}:\\p{N}{2}(?::\\p{N}{2})?\\b"),
-        Pattern.compile("\\b[vV]?\\p{N}+(?:\\.\\p{N}+)+\\b"),
-        Pattern.compile("\\b\\p{N}{1,3}(?:[, \\x{00A0}\\x{202F}]\\p{N}{3})+\\.\\p{N}+\\b"),
-        Pattern.compile("\\b\\p{L}[\\p{L}\\p{N}_]*-\\p{N}+(?:-[\\p{L}\\p{N}_]+)*\\b"),
+        Pattern.compile("(?U)\\b\\p{N}{4}-\\p{N}{2}-\\p{N}{2}\\b"),
+        Pattern.compile("(?U)\\b\\p{N}{1,2}:\\p{N}{2}(?::\\p{N}{2})?\\b"),
+        Pattern.compile("(?U)\\b[vV]?\\p{N}+(?:\\.\\p{N}+)+\\b"),
+        Pattern.compile("(?U)\\b\\p{N}{1,3}(?:[, \\x{00A0}\\x{202F}]\\p{N}{3})+\\.\\p{N}+\\b"),
+        Pattern.compile("(?U)\\b\\p{L}[\\p{L}\\p{N}_]*-\\p{N}+(?:-[\\p{L}\\p{N}_]+)*\\b"),
         Pattern.compile(
             "(?U)\\b(?:\\p{N}{1,2}\\s+)?%s(?:\\s+\\p{N}{1,2},?)?\\s+\\p{N}{4}\\b"
                 .formatted(MONTH)

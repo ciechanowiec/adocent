@@ -134,7 +134,7 @@ public record HeadingCase(String wording, List<String> excepted, Vocabulary voca
 
     private static boolean initial(String written, int offset) {
         return written.substring(0, Math.min(offset, written.length()))
-            .replaceAll("\\b\\p{L}[\\p{L}\\p{N}+_-]*:[^\\s\\[]*\\[|<<[^,>]+,", "")
+            .replaceAll("(?U)\\b\\p{L}[\\p{L}\\p{N}+_-]*:[^\\s\\[]*\\[|<<[^,>]+,", "")
             .replaceAll("\\[\\[[^]]*]]|\\[#[^]]*]|[*_#]", "").isBlank();
     }
 

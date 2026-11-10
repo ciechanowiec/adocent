@@ -28,7 +28,7 @@ record AlignedListContinuations(NumberingLevels levels, ContinuationNumbers cont
                                implements PartTransform {
 
     private static final Pattern BLOCKS = Pattern.compile(
-        "<w:tc\\b[^>]*>|</w:tc>|<w:p\\b[^>]*>.*?</w:p>", Pattern.DOTALL
+        "(?U)<w:tc\\b[^>]*>|</w:tc>|<w:p\\b[^>]*>.*?</w:p>", Pattern.DOTALL
     );
 
     private static final String CELL_START = "<w:tc";

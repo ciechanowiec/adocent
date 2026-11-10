@@ -88,7 +88,7 @@ final class PageLayout {
     private static final Pattern BLANK = Pattern.compile("^\\s*$");
 
     private static final Pattern MARKUP = Pattern.compile(
-        "^(?:\\[.*]|\\.[A-Za-z].*|:[\\w-]+:.*|ifdef|endif|image::|include::|<<<)"
+        "(?U)^(?:\\[.*]|\\.[A-Za-z].*|:[\\w-]+:.*|ifdef|endif|image::|include::|<<<)"
     );
 
     private static final Pattern LIST_MARKER = Pattern.compile("^\\s*(?:[*\\-]+|\\.+|\\d+\\.)\\s");

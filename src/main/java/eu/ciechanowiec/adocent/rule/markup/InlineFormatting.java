@@ -39,7 +39,7 @@ record InlineFormatting() implements BuiltInCheck {
 
     private static final Pattern UNCONSTRAINED = Pattern.compile("\\*\\*(?=\\S).+?\\*\\*");
 
-    private static final Pattern IN_BODY = Pattern.compile("(?<![\\w*])\\*([^*\\s][^*]*?)\\*(?![\\w*])");
+    private static final Pattern IN_BODY = Pattern.compile("(?U)(?<![\\w*])\\*([^*\\s][^*]*?)\\*(?![\\w*])");
 
     private static final Pattern LINED = Pattern.compile(
         "\\[(?:[^]\\[\\s]*\\.)?(?<role>underline|line-through|overline)(?:\\.[^]\\[\\s]*)?]#"

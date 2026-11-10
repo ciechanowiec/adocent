@@ -13,11 +13,11 @@ import java.util.regex.Pattern;
  */
 record A4Section() implements PartTransform {
 
-    private static final XmlRewrite SECTIONS = new XmlRewrite("(<w:sectPr\\b[^>]*>)(.*?)(</w:sectPr>)");
+    private static final XmlRewrite SECTIONS = new XmlRewrite("(?U)(<w:sectPr\\b[^>]*>)(.*?)(</w:sectPr>)");
 
-    private static final Pattern SIZE = Pattern.compile("<w:pgSz\\b[^/]*/?>");
+    private static final Pattern SIZE = Pattern.compile("(?U)<w:pgSz\\b[^/]*/?>");
 
-    private static final Pattern MARGINS = Pattern.compile("<w:pgMar\\b[^/]*/?>");
+    private static final Pattern MARGINS = Pattern.compile("(?U)<w:pgMar\\b[^/]*/?>");
 
     @Override
     public String applied(String xml) {

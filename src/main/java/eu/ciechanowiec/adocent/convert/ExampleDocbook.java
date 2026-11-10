@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
 record ExampleDocbook(String text, List<ExampleBoundary> boundaries) {
 
     private static final Pattern TOKENS = Pattern.compile(
-        "<!--.*?-->|<!\\[CDATA\\[.*?]]>|<(?:informalexample|example)\\b[^>]*>"
+        "(?U)<!--.*?-->|<!\\[CDATA\\[.*?]]>|<(?:informalexample|example)\\b[^>]*>"
             + "(?:\\s*<title>.*?</title>)?|</(?:informalexample|example)>", Pattern.DOTALL
     );
 

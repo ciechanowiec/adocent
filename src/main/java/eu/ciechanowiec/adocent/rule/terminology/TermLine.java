@@ -46,7 +46,7 @@ record TermLine(String wording, String written, boolean dictated) {
     private static final Pattern LINK_TEXT = Pattern.compile("xref:[^\\[\\s]*\\[(.*?)]");
 
     private static final Pattern TITLE_LINK = Pattern.compile(
-        "\\b(?:https?|ftp|irc|file|mailto|link):[^\\[\\s]*\\[([^]]*)]"
+        "(?U)\\b(?:https?|ftp|irc|file|mailto|link):[^\\[\\s]*\\[([^]]*)]"
     );
 
     private static final Pattern PARAGRAPH_HEADER = Pattern.compile("^\\s*(?:\\.+\\s+)?(\\*[^*]+\\*)");

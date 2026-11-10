@@ -24,12 +24,12 @@ record ExampleBox(ExampleRole role, int width, int indent, boolean inCell) {
     private static final int PADDING = 180;
 
     private static final XmlRewrite WIDTHS = new XmlRewrite(
-        "(<w:(?:tblW|tcW|tblInd|gridCol)\\b[^>]*\\bw:w=\")(\\d+)(\"[^>]*/>)"
+        "(?U)(<w:(?:tblW|tcW|tblInd|gridCol)\\b[^>]*\\bw:w=\")(\\d+)(\"[^>]*/>)"
     );
 
     private static final XmlRewrite TABLE_PROPERTIES = new XmlRewrite("<w:tblPr>.*?</w:tblPr>");
 
-    private static final XmlRewrite TABLE_WIDTH = new XmlRewrite("<w:tblW\\b[^>]*/>");
+    private static final XmlRewrite TABLE_WIDTH = new XmlRewrite("(?U)<w:tblW\\b[^>]*/>");
 
     private static final String CENTERED = "<w:jc w:val=\"center\" />";
 
@@ -37,7 +37,7 @@ record ExampleBox(ExampleRole role, int width, int indent, boolean inCell) {
 
     private static final XmlRewrite PARAGRAPHS = new XmlRewrite(WordTable.paragraphs().pattern());
 
-    private static final Pattern KEEP_NEXT = Pattern.compile("<w:keepNext\\b[^>]*/>");
+    private static final Pattern KEEP_NEXT = Pattern.compile("(?U)<w:keepNext\\b[^>]*/>");
 
     private static final String KEEP_LINES = "<w:keepLines />";
 
@@ -99,7 +99,7 @@ record ExampleBox(ExampleRole role, int width, int indent, boolean inCell) {
     }
 
     private static String centered(String properties) {
-        String cleared = properties.replaceAll("<w:(?:tblInd|jc)\\b[^>]*/>", "");
+        String cleared = properties.replaceAll("(?U)<w:(?:tblInd|jc)\\b[^>]*/>", "");
         return TABLE_WIDTH.in(cleared, width -> width.group() + CENTERED);
     }
 
@@ -119,7 +119,7 @@ record ExampleBox(ExampleRole role, int width, int indent, boolean inCell) {
         }
         Matcher next = KEEP_NEXT.matcher(paragraph);
         String leading = next.find() ? next.group() : "";
-        String cleared = paragraph.replaceAll("<w:(?:keepNext|keepLines)\\b[^>]*/>", "");
+        String cleared = paragraph.replaceAll("(?U)<w:(?:keepNext|keepLines)\\b[^>]*/>", "");
         return ParagraphProperties.opening(cleared, leading + KEEP_LINES);
     }
 

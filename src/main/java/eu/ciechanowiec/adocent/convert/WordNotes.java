@@ -24,7 +24,7 @@ record WordNotes(FootnotePlacement placement) {
 
     private static final String STYLES = "word/styles.xml";
 
-    private static final Pattern ORDINARY_ENDNOTE = Pattern.compile("<w:endnote\\b(?![^>]*w:type=)[^>]*>");
+    private static final Pattern ORDINARY_ENDNOTE = Pattern.compile("(?U)<w:endnote\\b(?![^>]*w:type=)[^>]*>");
 
     /**
      * Sets native placement without flattening the notes into ordinary paragraphs.
@@ -68,7 +68,7 @@ record WordNotes(FootnotePlacement placement) {
     }
 
     private static String renamed(String xml) {
-        return xml.replaceAll("(</?w:)footnote(s|Reference|Ref|Pr)?\\b", "$1endnote$2")
+        return xml.replaceAll("(?U)(</?w:)footnote(s|Reference|Ref|Pr)?\\b", "$1endnote$2")
             .replaceAll("(w:val=\")Footnote(Text|BlockText|Reference|Anchor)(\")", "$1Endnote$2$3");
     }
 

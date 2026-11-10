@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
  */
 record FootnoteMacro(MarkupLine line, int start, int end) {
 
-    private static final Pattern OPEN = Pattern.compile("footnote:([\\w-]*)\\[");
+    private static final Pattern OPEN = Pattern.compile("(?U)footnote:([\\w-]*)\\[");
 
     /**
      * Gives every footnote macro written on a line, as the line writes it.

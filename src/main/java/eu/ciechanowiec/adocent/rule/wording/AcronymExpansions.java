@@ -83,7 +83,7 @@ public record AcronymExpansions(Set<String> terms) {
     );
 
     private static final Pattern ROLE = Pattern.compile(
-        "\\[\\.[\\w-]+]#(?=[^#\\s])" + "|(?<=\\[\\.[\\w-]{1,40}]#[^#]{1,80})#"
+        "(?U)\\[\\.[\\w-]+]#(?=[^#\\s])" + "|(?<=\\[\\.[\\w-]{1,40}]#[^#]{1,80})#"
     );
 
     /**

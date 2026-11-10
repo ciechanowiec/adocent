@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 record ContinuationNumbers(Set<String> numbers) {
 
     private static final Pattern ABSTRACTS = Pattern.compile(
-        "<w:abstractNum\\b[^>]*w:abstractNumId=\"(\\d+)\"[^>]*>(.*?)</w:abstractNum>", Pattern.DOTALL
+        "(?U)<w:abstractNum\\b[^>]*w:abstractNumId=\"(\\d+)\"[^>]*>(.*?)</w:abstractNum>", Pattern.DOTALL
     );
 
     private static final Pattern FIRST = Pattern.compile(

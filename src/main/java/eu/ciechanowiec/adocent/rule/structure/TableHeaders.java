@@ -18,7 +18,7 @@ import java.util.stream.IntStream;
 record TableHeaders() implements BuiltInCheck {
 
     private static final Pattern SVG_DRAWING = Pattern.compile(
-        "(?s)<svg\\b[^>]*>(?:(?!</svg>).)*<(?:rect|circle|ellipse|path|line|polyline|polygon|image|use)\\b"
+        "(?sU)<svg\\b[^>]*>(?:(?!</svg>).)*<(?:rect|circle|ellipse|path|line|polyline|polygon|image|use)\\b"
     );
 
     @Override

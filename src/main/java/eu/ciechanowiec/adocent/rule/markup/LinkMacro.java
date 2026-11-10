@@ -32,7 +32,7 @@ record LinkMacro(ProseRun run, MatchResult macro) {
 
     private static final Pattern SPACES = Pattern.compile("\\s+");
 
-    private static final Pattern NAME = Pattern.compile("\\s*\\w[\\w\\-]*\\s*=.*", Pattern.DOTALL);
+    private static final Pattern NAME = Pattern.compile("(?U)\\s*\\w[\\w\\-]*\\s*=.*", Pattern.DOTALL);
 
     private static final Pattern BLANK_WINDOW = Pattern.compile(
         "(?:^|,)\\s*window\\s*=\\s*(?:_blank|\"_blank\")\\s*(?:,|$)"

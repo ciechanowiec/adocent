@@ -21,10 +21,7 @@ record ClaimSignal(String name, Pattern written) {
         String bare = stem ? entry.substring(0, entry.length() - STEM.length()) : entry;
         return new ClaimSignal(
             bare,
-            Pattern.compile(
-                "\\b" + Pattern.quote(bare) + (stem ? "\\p{L}*" : "") + "(?![\\p{L}\\p{N}_])",
-                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS
-            )
+            Pattern.compile("(?iU)\\b" + Pattern.quote(bare) + (stem ? "\\p{L}*" : "") + "(?![\\p{L}\\p{N}_])")
         );
     }
 

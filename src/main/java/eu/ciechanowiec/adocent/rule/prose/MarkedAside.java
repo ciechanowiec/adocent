@@ -37,7 +37,7 @@ record MarkedAside(String text, Language language) {
         Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS
     );
 
-    private static final Pattern LOCATIVE = Pattern.compile("(?:subst|adj):sg:(?:\\p{L}+\\.)*loc\\b.*");
+    private static final Pattern LOCATIVE = Pattern.compile("(?U)(?:subst|adj):sg:(?:\\p{L}+\\.)*loc\\b.*");
 
     private static final WordReadings READINGS = new WordReadings(Language.POLISH);
 

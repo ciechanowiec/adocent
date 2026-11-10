@@ -44,7 +44,7 @@ final class FixedKoreanLabels {
 
     private static final Pattern REFERENCE = Pattern.compile("<w:numId w:val=\"\\d+\"\\s*/>");
 
-    private static final XmlRewrite PARAGRAPHS = new XmlRewrite("<w:p\\b[^>]*>.*?</w:p>");
+    private static final XmlRewrite PARAGRAPHS = new XmlRewrite("(?U)<w:p\\b[^>]*>.*?</w:p>");
 
     /**
      * Replaces native Korean counters while preserving the surrounding document parts.

@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
  */
 record AlignedBulletLists() implements PartTransform {
 
-    private static final XmlRewrite DEFINITIONS = new XmlRewrite("<w:abstractNum\\b[^>]*>.*?</w:abstractNum>");
+    private static final XmlRewrite DEFINITIONS = new XmlRewrite("(?U)<w:abstractNum\\b[^>]*>.*?</w:abstractNum>");
 
     private static final XmlRewrite LEVELS = new XmlRewrite("<w:lvl w:ilvl=\"(\\d)\"[^>]*>.*?</w:lvl>");
 

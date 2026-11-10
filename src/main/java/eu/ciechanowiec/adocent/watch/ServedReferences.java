@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 record ServedReferences(Path root, Path directory) {
 
     private static final Pattern REFERENCE = Pattern.compile(
-        "\\b(?:src|href)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')", Pattern.CASE_INSENSITIVE
+        "(?U)\\b(?:src|href)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')", Pattern.CASE_INSENSITIVE
     );
 
     private static final Pattern ELSEWHERE = Pattern.compile("^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|//|#)");

@@ -17,10 +17,10 @@ import java.util.regex.Pattern;
 record ControlLabels(String written, Language language) {
 
     private static final Pattern ENGLISH = Pattern.compile(
-        "\\s+(?:buttons?|links?|(?:menu\\s+)?items?|tabs?|commands?|options?|controls?)\\b"
+        "(?U)\\s+(?:buttons?|links?|(?:menu\\s+)?items?|tabs?|commands?|options?|controls?)\\b"
     );
 
-    private static final Pattern PRECEDING = Pattern.compile("\\b(\\p{L}+)(?:\\s+menu)?\\s+$");
+    private static final Pattern PRECEDING = Pattern.compile("(?U)\\b(\\p{L}+)(?:\\s+menu)?\\s+$");
 
     private static final Set<String> POLISH = Set.of(
         "przycisk", "odnośnik", "link", "pozycja", "element", "opcja", "polecenie", "zakładka", "karta", "kontrolka"

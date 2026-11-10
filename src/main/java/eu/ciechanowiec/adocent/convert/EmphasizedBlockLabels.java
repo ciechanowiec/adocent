@@ -30,7 +30,7 @@ final class EmphasizedBlockLabels {
     static final String ANCHOR = "adocentlabel";
 
     private static final XmlRewrite LABELS = new XmlRewrite(
-        "(<(?:formalpara|blockquote|table)\\b[^>]*>\\s*<title>)(.*?)(</title>)"
+        "(?U)(<(?:formalpara|blockquote|table)\\b[^>]*>\\s*<title>)(.*?)(</title>)"
     );
 
     private static final String OPENING = "<emphasis>";

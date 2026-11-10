@@ -28,14 +28,14 @@ record CompactFootnotes() implements PartTransform {
     private static final int HANGING = 260;
 
     private static final XmlRewrite STYLES = new XmlRewrite(
-        "(<w:style\\b[^>]*w:styleId=\"(FootnoteText|FootnoteBlockText)\"[^>]*>)(.*?)(</w:style>)"
+        "(?U)(<w:style\\b[^>]*w:styleId=\"(FootnoteText|FootnoteBlockText)\"[^>]*>)(.*?)(</w:style>)"
     );
 
-    private static final Pattern PROPERTIES = Pattern.compile("<w:pPr\\b[^>]*>(.*?)</w:pPr>", Pattern.DOTALL);
+    private static final Pattern PROPERTIES = Pattern.compile("(?U)<w:pPr\\b[^>]*>(.*?)</w:pPr>", Pattern.DOTALL);
 
-    private static final Pattern SPACING = Pattern.compile("<w:spacing\\b[^/]*/>");
+    private static final Pattern SPACING = Pattern.compile("(?U)<w:spacing\\b[^/]*/>");
 
-    private static final Pattern INDENT = Pattern.compile("<w:ind\\b[^/]*/>");
+    private static final Pattern INDENT = Pattern.compile("(?U)<w:ind\\b[^/]*/>");
 
     private static final String COMPACT = "<w:spacing w:before=\"0\" w:after=\"0\" />";
 

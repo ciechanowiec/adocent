@@ -12,7 +12,7 @@ import java.util.Map;
 record ConsecutiveBookmarks() implements PartTransform {
 
     private static final XmlRewrite MARKERS = new XmlRewrite(
-        "(<w:bookmark(?:Start|End)\\b[^>]*\\bw:id=\")(-?\\d+)(\")"
+        "(?U)(<w:bookmark(?:Start|End)\\b[^>]*\\bw:id=\")(-?\\d+)(\")"
     );
 
     @Override

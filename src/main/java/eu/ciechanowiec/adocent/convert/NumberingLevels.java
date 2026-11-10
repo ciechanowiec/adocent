@@ -36,9 +36,9 @@ record NumberingLevels(Map<String, List<NumberingLevel>> byNumber) {
 
     private static final Pattern ABSTRACT = Pattern.compile("<w:abstractNumId w:val=\"(\\d+)\"\\s*/>");
 
-    private static final Pattern LEFT = Pattern.compile("<w:ind\\b[^/>]*\\bw:left=\"(\\d+)\"");
+    private static final Pattern LEFT = Pattern.compile("(?U)<w:ind\\b[^/>]*\\bw:left=\"(\\d+)\"");
 
-    private static final Pattern HANGING = Pattern.compile("<w:ind\\b[^/>]*\\bw:hanging=\"(\\d+)\"");
+    private static final Pattern HANGING = Pattern.compile("(?U)<w:ind\\b[^/>]*\\bw:hanging=\"(\\d+)\"");
 
     private static final NumberingLevel NOWHERE = new NumberingLevel(0, 0);
 

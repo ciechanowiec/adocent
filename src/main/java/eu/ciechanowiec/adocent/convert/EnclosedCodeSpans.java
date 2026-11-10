@@ -32,13 +32,13 @@ record EnclosedCodeSpans(boolean onlyLinks) implements PartTransform {
         WordTable.tables().pattern() + "|" + WordTable.paragraphs().pattern()
     );
 
-    private static final XmlRewrite PARAGRAPHS = new XmlRewrite("<w:p\\b[^>]*>.*?</w:p>");
+    private static final XmlRewrite PARAGRAPHS = new XmlRewrite("(?U)<w:p\\b[^>]*>.*?</w:p>");
 
-    private static final XmlRewrite RUNS = new XmlRewrite("<w:r\\b[^>]*>.*?</w:r>");
+    private static final XmlRewrite RUNS = new XmlRewrite("(?U)<w:r\\b[^>]*>.*?</w:r>");
 
-    private static final XmlRewrite LINKS = new XmlRewrite("<w:hyperlink\\b[^>]*>.*?</w:hyperlink>");
+    private static final XmlRewrite LINKS = new XmlRewrite("(?U)<w:hyperlink\\b[^>]*>.*?</w:hyperlink>");
 
-    private static final Pattern UNDERLINE = Pattern.compile("<w:u\\b[^>]*/>");
+    private static final Pattern UNDERLINE = Pattern.compile("(?U)<w:u\\b[^>]*/>");
 
     private static final String BLOCK = "w:val=\"SourceCode\"";
 

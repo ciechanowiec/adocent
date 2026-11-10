@@ -32,11 +32,11 @@ record BoxedSourceCode(NumberingLevels levels) implements PartTransform {
      */
     private static final int PADDING = 120;
 
-    private static final Pattern SOURCE = Pattern.compile("<w:pStyle\\b[^>]*w:val=\"SourceCode\"");
+    private static final Pattern SOURCE = Pattern.compile("(?U)<w:pStyle\\b[^>]*w:val=\"SourceCode\"");
 
     private static final XmlRewrite PARAGRAPHS = new XmlRewrite(WordTable.paragraphs().pattern());
 
-    private static final Pattern INDENT = Pattern.compile("<w:ind\\b[^>]*/>");
+    private static final Pattern INDENT = Pattern.compile("(?U)<w:ind\\b[^>]*/>");
 
     private static final String EDGE = "1B3A6B";
 

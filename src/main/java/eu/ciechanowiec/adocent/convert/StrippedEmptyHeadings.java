@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
  */
 record StrippedEmptyHeadings() implements PartTransform {
 
-    private static final XmlRewrite PARAGRAPHS = new XmlRewrite("<w:p\\b[^>]*>.*?</w:p>");
+    private static final XmlRewrite PARAGRAPHS = new XmlRewrite("(?U)<w:p\\b[^>]*>.*?</w:p>");
 
     private static final Pattern HEADING = Pattern.compile("<w:pStyle w:val=\"Heading[1-6]\"");
 

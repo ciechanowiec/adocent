@@ -21,11 +21,11 @@ record FittedCodeBlocks(NumberingLevels levels, CodeStyles styles) implements Pa
 
     private static final XmlRewrite RUNS = new XmlRewrite(WordRun.runs().pattern());
 
-    private static final Pattern SOURCE = Pattern.compile("<w:pStyle\\b[^>]*w:val=\"SourceCode\"");
+    private static final Pattern SOURCE = Pattern.compile("(?U)<w:pStyle\\b[^>]*w:val=\"SourceCode\"");
 
-    private static final Pattern RIGHT = Pattern.compile("<w:ind\\b[^>]*w:right=\"(\\d+)\"");
+    private static final Pattern RIGHT = Pattern.compile("(?U)<w:ind\\b[^>]*w:right=\"(\\d+)\"");
 
-    private static final Pattern SIZES = Pattern.compile("<w:sz(?:Cs)?\\b[^>]*/>");
+    private static final Pattern SIZES = Pattern.compile("(?U)<w:sz(?:Cs)?\\b[^>]*/>");
 
     private static final Pattern PROPERTIES = Pattern.compile("<w:rPr(?:\\s[^>]*)?>.*?</w:rPr>", Pattern.DOTALL);
 

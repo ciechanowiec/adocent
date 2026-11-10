@@ -14,7 +14,7 @@ record CodeLinkSpacing() implements PartTransform {
 
     private static final int MINIMUM = 300;
 
-    private static final Pattern SPACING = Pattern.compile("<w:spacing\\b[^>]*/>");
+    private static final Pattern SPACING = Pattern.compile("(?U)<w:spacing\\b[^>]*/>");
 
     private static final Pattern LINE = Pattern.compile("w:line=\"(\\d+)\"");
 

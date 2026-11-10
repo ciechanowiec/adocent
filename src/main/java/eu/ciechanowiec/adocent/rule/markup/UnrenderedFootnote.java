@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
  */
 record UnrenderedFootnote() implements DocumentCheck {
 
-    private static final Pattern LITERAL = Pattern.compile("footnote:([\\w-]*)\\[");
+    private static final Pattern LITERAL = Pattern.compile("(?U)footnote:([\\w-]*)\\[");
 
     private static final int FIRST = 1;
 

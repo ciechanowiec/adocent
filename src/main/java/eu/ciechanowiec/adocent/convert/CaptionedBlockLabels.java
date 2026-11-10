@@ -11,7 +11,7 @@ package eu.ciechanowiec.adocent.convert;
  */
 record CaptionedBlockLabels() implements PartTransform {
 
-    private static final XmlRewrite PARAGRAPHS = new XmlRewrite("<w:p\\b[^>]*>.*?</w:p>");
+    private static final XmlRewrite PARAGRAPHS = new XmlRewrite("(?U)<w:p\\b[^>]*>.*?</w:p>");
 
     private static final XmlRewrite STYLE = new XmlRewrite("<w:pStyle w:val=\"[^\"]*\"\\s*/>");
 

@@ -34,7 +34,7 @@ final class IncludedTail {
 
     private static final Pattern DIRECTIVE = Pattern.compile("^include::([^\\[\\]{}]+)\\[([^]]*)]\\s*$");
 
-    private static final Pattern SELECTION = Pattern.compile("\\b(?:tags?|lines)\\s*=");
+    private static final Pattern SELECTION = Pattern.compile("(?U)\\b(?:tags?|lines)\\s*=");
 
     private final ProjectRepository repository;
 

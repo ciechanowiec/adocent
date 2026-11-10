@@ -29,7 +29,7 @@ record QualifierWords(
         "section|chapter|appendix", "sections|chapters|appendices",
         "section|sections", "appendix|appendices",
         Pattern.compile(
-            "(?i)^(?:(?:section|chapter)\\s+" + IDENTIFIER + "\\b|appendix(?:\\s+"
+            "(?iU)^(?:(?:section|chapter)\\s+" + IDENTIFIER + "\\b|appendix(?:\\s+"
                 + IDENTIFIER + "\\b|\\s*[:.-]|$))"
         ),
         true, Pattern.compile("(?i)\\s*(?:,\\s*(?:(?:and|or)\\s+)?|(?:and|or)\\s+)")
@@ -40,7 +40,7 @@ record QualifierWords(
     private static final QualifierWords POLISH = new QualifierWords(
         POLISH_FORMS, POLISH_FORMS, "sekcj\\p{L}*", "załącznik\\p{L}*",
         Pattern.compile(
-            "(?iu)^(?:(?:sekcja|rozdział)\\s+" + IDENTIFIER + "\\b|załącznik(?:\\s+"
+            "(?iU)^(?:(?:sekcja|rozdział)\\s+" + IDENTIFIER + "\\b|załącznik(?:\\s+"
                 + IDENTIFIER + "\\b|\\s*[:.-]|$))"
         ),
         false, Pattern.compile("(?i)\\s*(?:,\\s*(?:(?:i|oraz|lub|albo)\\s+)?|(?:i|oraz|lub|albo)\\s+)")

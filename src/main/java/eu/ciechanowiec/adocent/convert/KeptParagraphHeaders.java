@@ -9,7 +9,7 @@ package eu.ciechanowiec.adocent.convert;
  */
 record KeptParagraphHeaders() implements PartTransform {
 
-    private static final XmlRewrite PARAGRAPHS = new XmlRewrite("<w:p\\b[^>]*>.*?</w:p>");
+    private static final XmlRewrite PARAGRAPHS = new XmlRewrite("(?U)<w:p\\b[^>]*>.*?</w:p>");
 
     private static final String KEEPING = "<w:keepNext";
 

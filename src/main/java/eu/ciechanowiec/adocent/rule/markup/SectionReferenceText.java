@@ -104,7 +104,7 @@ record SectionReferenceText(
     }
 
     private Optional<String> before(int offset, String words) {
-        return Pattern.compile("(?iu)\\b(" + words + ")\\s+$")
+        return Pattern.compile("(?iU)\\b(%s)\\s+$".formatted(words))
             .matcher(this.written().substring(0, offset).replace("*", "").replace("_", ""))
             .results().map(match -> match.group(1).toLowerCase(Locale.ROOT)).findFirst();
     }
@@ -113,7 +113,7 @@ record SectionReferenceText(
         if (!this.words().trailing()) {
             return Optional.empty();
         }
-        return Pattern.compile("(?iu)^\\s+(" + words + ")\\b")
+        return Pattern.compile("(?iU)^\\s+(%s)\\b".formatted(words))
             .matcher(this.written().substring(offset).replace("*", "").replace("_", ""))
             .results().map(match -> match.group(1).toLowerCase(Locale.ROOT)).findFirst();
     }

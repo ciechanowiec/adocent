@@ -15,7 +15,7 @@ record SeparatedAuthorEmail() implements PartTransform {
         "<w:p>\\s*<w:pPr>\\s*<w:pStyle w:val=\"Author\"\\s*/>\\s*</w:pPr>.*?</w:p>"
     );
 
-    private static final Pattern ADDRESS = Pattern.compile(" ([\\w.+\\-]+@[\\w.\\-]+)");
+    private static final Pattern ADDRESS = Pattern.compile("(?U) ([\\w.+\\-]+@[\\w.\\-]+)");
 
     private static final String SEPARATOR = " | ";
 

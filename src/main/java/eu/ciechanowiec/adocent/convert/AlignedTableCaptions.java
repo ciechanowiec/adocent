@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 record AlignedTableCaptions() implements PartTransform {
 
     private static final XmlRewrite ABOVE = new XmlRewrite(
-        "(<w:p\\b[^>]*>(?:(?!</w:p>).)*?</w:p>)(\\s*<w:tbl><w:tblPr>.*?</w:tblPr>)"
+        "(?U)(<w:p\\b[^>]*>(?:(?!</w:p>).)*?</w:p>)(\\s*<w:tbl><w:tblPr>.*?</w:tblPr>)"
     );
 
     private static final Pattern STYLE = Pattern.compile("<w:pStyle w:val=\"(?:Caption|TableCaption)\"\\s*/>");

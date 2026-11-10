@@ -32,7 +32,7 @@ record TechnicalTokens(String text, List<MatchResult> tokens) {
             + "(?![\\p{L}\\p{N}\\p{M}_/\\\\-]|\\.[\\p{L}\\p{N}_])"
     );
 
-    private static final Pattern NAME = Pattern.compile("\\bQ[0-9a-z]+\\b");
+    private static final Pattern NAME = Pattern.compile("(?U)\\bQ[0-9a-z]+\\b");
 
     /**
      * Copies the recognized occurrences for the lifetime of this sentence.

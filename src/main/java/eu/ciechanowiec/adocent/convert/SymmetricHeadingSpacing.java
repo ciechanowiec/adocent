@@ -15,9 +15,9 @@ import java.util.regex.Pattern;
 record SymmetricHeadingSpacing() implements PartTransform {
 
     private static final XmlRewrite STYLES
-        = new XmlRewrite("<w:style\\b[^>]*w:styleId=\"Heading\\d\"[^>]*>.*?</w:style>");
+        = new XmlRewrite("(?U)<w:style\\b[^>]*w:styleId=\"Heading\\d\"[^>]*>.*?</w:style>");
 
-    private static final Pattern SPACING = Pattern.compile("<w:spacing\\b[^/]*/>");
+    private static final Pattern SPACING = Pattern.compile("(?U)<w:spacing\\b[^/]*/>");
 
     private static final Pattern BEFORE = Pattern.compile("w:before=\"(\\d+)\"");
 

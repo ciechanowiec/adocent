@@ -16,10 +16,10 @@ import lombok.experimental.UtilityClass;
 final class ParagraphProperties {
 
     private static final Pattern DECLARED = Pattern.compile(
-        "<w:pPr\\b[^>]*>(.*?)</w:pPr>", Pattern.DOTALL
+        "(?U)<w:pPr\\b[^>]*>(.*?)</w:pPr>", Pattern.DOTALL
     );
 
-    private static final Pattern STYLE = Pattern.compile("<w:pStyle\\b[^>]*/>");
+    private static final Pattern STYLE = Pattern.compile("(?U)<w:pStyle\\b[^>]*/>");
 
     /**
      * Reads what a paragraph declares for itself.

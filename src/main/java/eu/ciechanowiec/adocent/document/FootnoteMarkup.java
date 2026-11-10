@@ -24,7 +24,7 @@ public final class FootnoteMarkup {
     private static final String PREFIX = "footnote:";
 
     private static final Pattern OPENING = Pattern.compile(
-        "`+(?:[^`\\n\\x00]|\\n(?!\\h*\\n))++`+|(?<!\\\\)footnote:([\\w-]*)\\["
+        "(?U)`+(?:[^`\\n\\x00]|\\n(?!\\h*\\n))++`+|(?<!\\\\)footnote:([\\w-]*)\\["
     );
 
     private static final Pattern BREAK = Pattern.compile("\\n\\h*\\n");

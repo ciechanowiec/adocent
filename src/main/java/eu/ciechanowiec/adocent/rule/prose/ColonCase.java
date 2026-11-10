@@ -50,7 +50,7 @@ record ColonCase(Vocabulary vocabulary) implements BuiltInCheck {
      * a macro as well, but its text is body prose and stays checked.
      */
     private static final Pattern MACRO_TEXT = Pattern.compile(
-        "\\b(?!footnote(?:ref)?:)\\p{L}[\\p{L}\\p{N}+.-]*:{1,2}[^\\s\\[\\]]*\\[([^\\[\\]]*)]|<<[^,>]+,([^>]*)>>"
+        "(?U)\\b(?!footnote(?:ref)?:)\\p{L}[\\p{L}\\p{N}+.-]*:{1,2}[^\\s\\[\\]]*\\[([^\\[\\]]*)]|<<[^,>]+,([^>]*)>>"
     );
 
     private static final String SPACE = " ";

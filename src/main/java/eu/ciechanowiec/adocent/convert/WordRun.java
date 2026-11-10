@@ -15,7 +15,7 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 final class WordRun {
 
-    private static final Pattern RUNS = Pattern.compile("<w:r\\b[^>]*>.*?</w:r>", Pattern.DOTALL);
+    private static final Pattern RUNS = Pattern.compile("(?U)<w:r\\b[^>]*>.*?</w:r>", Pattern.DOTALL);
 
     private static final Pattern TEXTS = Pattern.compile("<w:t[^>]*>([^<]*)</w:t>");
 

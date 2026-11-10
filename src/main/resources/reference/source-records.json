@@ -2377,7 +2377,7 @@
     }
   ],
   "rulingReferences": {
-    "pattern": "(?i)(?<![\\p{L}\\p{N}_])(?:(?:LEX|Legalis)\\s+(?:nr\\.?\\s+)?[0-9]+|(?:OSNC(?:P|-ZD)?|OSNKW|OSNAPiUS|OSNP|OSNwSK|ONSA|ONSAiWSA|OTK(?:-A|-B)?|OSP|OSA|ZNSA)(?:\\s+ZU)?\\s+(?:(?:nr\\s+)?[0-9]+(?:/[AB])?/)?[0-9]{4}\\b)",
+    "pattern": "(?iU)(?<![\\p{L}\\p{N}_])(?:(?:LEX|Legalis)\\s+(?:nr\\.?\\s+)?[0-9]+|(?:OSNC(?:P|-ZD)?|OSNKW|OSNAPiUS|OSNP|OSNwSK|ONSA|ONSAiWSA|OTK(?:-A|-B)?|OSP|OSA|ZNSA)(?:\\s+ZU)?\\s+(?:(?:nr\\s+)?[0-9]+(?:/[AB])?/)?[0-9]{4}\\b)",
     "description": "Ruling records and prose omit database numbers and report-series references; cite the court, date and case number."
   },
   "euActNumber": {

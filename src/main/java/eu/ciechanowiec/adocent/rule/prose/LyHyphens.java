@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 record LyHyphens() implements BuiltInCheck {
 
     private static final String HYPHENATED
-        = "\\b([^\\s-]+ly)-\\w+\\b";
+        = "(?U)\\b([^\\s-]+ly)-\\w+\\b";
 
     private static final String ADVERB = "RB";
 

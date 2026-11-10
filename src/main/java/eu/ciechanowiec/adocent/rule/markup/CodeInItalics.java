@@ -31,7 +31,7 @@ import java.util.stream.Stream;
 record CodeInItalics() implements BuiltInCheck {
 
     private static final Pattern CONSTRAINED = Pattern.compile(
-        "(?<![\\w_])_(?!_)(?<body>[^_\\n]*`+[^`\\n]+`+[^_\\n]*)_(?![\\w_])"
+        "(?U)(?<![\\w_])_(?!_)(?<body>[^_\\n]*`+[^`\\n]+`+[^_\\n]*)_(?![\\w_])"
     );
 
     private static final Pattern UNCONSTRAINED = Pattern.compile(

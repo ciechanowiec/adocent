@@ -19,7 +19,7 @@ record CountTokens(String text) {
     private static final String GROUPED = "\\p{Nd}{1,3}(?:[, \\x{00A0}\\x{202F}]\\p{Nd}{3})+";
 
     private static final Pattern TOKENS = Pattern.compile(
-        "(?<![\\p{L}\\p{N}_])(?:" + GROUPED + "|\\p{Nd}+)(?:(?=(?i:[KMGT]B)\\b)|(?![\\p{L}\\p{N}_]))"
+        "(?U)(?<![\\p{L}\\p{N}_])(?:" + GROUPED + "|\\p{Nd}+)(?:(?=(?i:[KMGT]B)\\b)|(?![\\p{L}\\p{N}_]))"
             + "|(?<![\\p{L}\\p{N}_])\\p{L}[\\p{L}\\p{M}]*(?![\\p{L}\\p{N}_])"
     );
 

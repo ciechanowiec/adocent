@@ -20,16 +20,16 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 final class EdgeSpacing {
 
-    private static final Pattern EMPTY = Pattern.compile("<w:p\\b([^>]*)/>", Pattern.DOTALL);
+    private static final Pattern EMPTY = Pattern.compile("(?U)<w:p\\b([^>]*)/>", Pattern.DOTALL);
 
     private static final Pattern PROPERTIES = Pattern.compile(
-        "<w:pPr\\b[^>]*>.*?</w:pPr>|<w:pPr\\b[^>]*/>", Pattern.DOTALL
+        "(?U)<w:pPr\\b[^>]*>.*?</w:pPr>|<w:pPr\\b[^>]*/>", Pattern.DOTALL
     );
 
-    private static final Pattern SPACING = Pattern.compile("<w:spacing\\b[^/]*/>");
+    private static final Pattern SPACING = Pattern.compile("(?U)<w:spacing\\b[^/]*/>");
 
     private static final List<Pattern> PRECEDING = List.of(
-        Pattern.compile("<w:pStyle\\b[^/]*/>"), Pattern.compile("</w:numPr>")
+        Pattern.compile("(?U)<w:pStyle\\b[^/]*/>"), Pattern.compile("</w:numPr>")
     );
 
     /**

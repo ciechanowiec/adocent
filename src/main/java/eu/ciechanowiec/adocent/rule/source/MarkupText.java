@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
  */
 record MarkupText(String written) {
 
-    private static final Pattern HIDDEN = Pattern.compile("<(script|style)\\b", Pattern.CASE_INSENSITIVE);
+    private static final Pattern HIDDEN = Pattern.compile("(?U)<(script|style)\\b", Pattern.CASE_INSENSITIVE);
 
     private static final Pattern SCRIPT_END = Pattern.compile("</script\\s*>", Pattern.CASE_INSENSITIVE);
 
@@ -44,7 +44,7 @@ record MarkupText(String written) {
     private static final Pattern SUPERSCRIPT_END = Pattern.compile("</sup\\s*>", Pattern.CASE_INSENSITIVE);
 
     private static final Pattern BLOCK = Pattern.compile(
-        "</?(?:p|div|section|article|header|footer|h[1-6]|li|ul|ol|tr|br|hr)\\b[^<>]*>", Pattern.CASE_INSENSITIVE
+        "(?U)</?(?:p|div|section|article|header|footer|h[1-6]|li|ul|ol|tr|br|hr)\\b[^<>]*>", Pattern.CASE_INSENSITIVE
     );
 
     /**

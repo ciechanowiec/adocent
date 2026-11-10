@@ -26,15 +26,15 @@ final class ConsecutiveNotes {
 
     private static final String TYPE = "w:type=";
 
-    private static final Pattern NOTES = Pattern.compile("<w:footnote\\b[^>]*>");
+    private static final Pattern NOTES = Pattern.compile("(?U)<w:footnote\\b[^>]*>");
 
-    private static final Pattern IDENTIFIER = Pattern.compile("\\bw:id=\"(-?\\d+)\"");
+    private static final Pattern IDENTIFIER = Pattern.compile("(?U)\\bw:id=\"(-?\\d+)\"");
 
     private static final XmlRewrite REFERENCES = new XmlRewrite(
-        "(<w:footnoteReference\\b[^>]*\\bw:id=\")(-?\\d+)(\")"
+        "(?U)(<w:footnoteReference\\b[^>]*\\bw:id=\")(-?\\d+)(\")"
     );
 
-    private static final XmlRewrite OPENINGS = new XmlRewrite("(<w:footnote\\b[^>]*\\bw:id=\")(-?\\d+)(\")");
+    private static final XmlRewrite OPENINGS = new XmlRewrite("(?U)(<w:footnote\\b[^>]*\\bw:id=\")(-?\\d+)(\")");
 
     /**
      * Renumbers the notes of one archive and the references to them together.

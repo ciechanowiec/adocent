@@ -19,7 +19,7 @@ final class WordTable {
     private static final Pattern CELLS = Pattern.compile("<w:tc>.*?</w:tc>", Pattern.DOTALL);
 
     private static final Pattern PARAGRAPHS = Pattern.compile(
-        "<w:p\\b[^>]*/>|<w:p\\b[^>]*>.*?</w:p>", Pattern.DOTALL
+        "(?U)<w:p\\b[^>]*/>|<w:p\\b[^>]*>.*?</w:p>", Pattern.DOTALL
     );
 
     private static final String RECORD = "<w:tblStyle w:val=\"horizontal\" />";

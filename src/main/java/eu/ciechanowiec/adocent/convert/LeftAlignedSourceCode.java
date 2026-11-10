@@ -14,10 +14,10 @@ import java.util.regex.Pattern;
 record LeftAlignedSourceCode() implements PartTransform {
 
     private static final Pattern STYLE = Pattern.compile(
-        "(<w:style\\b[^>]*w:styleId=\"SourceCode\"[^>]*>)(.*?)(</w:style>)", Pattern.DOTALL
+        "(?U)(<w:style\\b[^>]*w:styleId=\"SourceCode\"[^>]*>)(.*?)(</w:style>)", Pattern.DOTALL
     );
 
-    private static final Pattern PROPERTIES = Pattern.compile("<w:pPr\\b[^>]*>(.*?)</w:pPr>", Pattern.DOTALL);
+    private static final Pattern PROPERTIES = Pattern.compile("(?U)<w:pPr\\b[^>]*>(.*?)</w:pPr>", Pattern.DOTALL);
 
     private static final String CLOSING = "</w:pPr>";
 

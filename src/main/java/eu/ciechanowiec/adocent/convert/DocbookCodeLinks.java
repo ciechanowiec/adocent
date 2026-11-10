@@ -24,10 +24,10 @@ import javax.xml.transform.stream.StreamSource;
 record DocbookCodeLinks(String text) {
 
     private static final XmlRewrite NESTING = new XmlRewrite(
-        "<literal\\b[^>]*>.*?</literal>|<link\\b[^>]*>.*?</link>"
+        "(?U)<literal\\b[^>]*>.*?</literal>|<link\\b[^>]*>.*?</link>"
     );
 
-    private static final Pattern LITERALS = Pattern.compile("<literal\\b[^>]*>(.*?)</literal>", Pattern.DOTALL);
+    private static final Pattern LITERALS = Pattern.compile("(?U)<literal\\b[^>]*>(.*?)</literal>", Pattern.DOTALL);
 
     private static final String STYLESHEET = "/embedded/conversion/code-links.xsl";
 

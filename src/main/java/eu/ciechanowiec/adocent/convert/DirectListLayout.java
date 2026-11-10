@@ -19,18 +19,18 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 final class DirectListLayout {
 
-    private static final Pattern PROPERTIES = Pattern.compile("<w:pPr\\b[^>]*>(.*?)</w:pPr>", Pattern.DOTALL);
+    private static final Pattern PROPERTIES = Pattern.compile("(?U)<w:pPr\\b[^>]*>(.*?)</w:pPr>", Pattern.DOTALL);
 
     private static final Pattern NUMBERING = Pattern.compile("<w:numPr>(.*?)</w:numPr>", Pattern.DOTALL);
 
-    private static final Pattern INDENT = Pattern.compile("<w:ind\\b[^/]*/>");
+    private static final Pattern INDENT = Pattern.compile("(?U)<w:ind\\b[^/]*/>");
 
     private static final Pattern TABS = Pattern.compile("<w:tabs>.*?</w:tabs>", Pattern.DOTALL);
 
-    private static final Pattern SPACING = Pattern.compile("<w:spacing\\b[^/]*/>");
+    private static final Pattern SPACING = Pattern.compile("(?U)<w:spacing\\b[^/]*/>");
 
     private static final Pattern LATE = Pattern.compile(
-        "<w:(?:contextualSpacing|mirrorIndents|suppressOverlap|jc|textDirection|textAlignment"
+        "(?U)<w:(?:contextualSpacing|mirrorIndents|suppressOverlap|jc|textDirection|textAlignment"
             + "|textboxTightWrap|outlineLvl|divId|cnfStyle|rPr|sectPr|pPrChange)\\b"
     );
 

@@ -19,10 +19,10 @@ record SymmetricTableMargins() implements PartTransform {
 
     private static final String CHUNK = "<w:p\\b[^>]*>(?:(?!</w:p>).)*?</w:p>";
 
-    private static final Pattern ABOVE = Pattern.compile("(" + CHUNK + ")(?=\\s*<w:tbl>)", Pattern.DOTALL);
+    private static final Pattern ABOVE = Pattern.compile("(?U)(" + CHUNK + ")(?=\\s*<w:tbl>)", Pattern.DOTALL);
 
     private static final Pattern BELOW = Pattern.compile(
-        "(</w:tbl>\\s*)(" + CHUNK + ")", Pattern.DOTALL
+        "(?U)(</w:tbl>\\s*)(" + CHUNK + ")", Pattern.DOTALL
     );
 
     private static final String HEADING = "w:pStyle w:val=\"Heading";

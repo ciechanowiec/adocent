@@ -58,10 +58,10 @@ record FontAliases(DocxArchive archive) {
         String group = reference.group(1);
         String kind = THEME_SCRIPTS.getOrDefault(reference.group(2), "latin");
         Pattern section = Pattern.compile(
-            "<a:" + group + "Font\\b[^>]*>(.*?)</a:" + group + "Font>",
+            "(?U)<a:%sFont\\b[^>]*>(.*?)</a:%sFont>".formatted(group, group),
             Pattern.DOTALL
         );
-        Pattern face = Pattern.compile("<a:" + kind + "\\b[^>]*typeface=\"([^\"]+)\"");
+        Pattern face = Pattern.compile("(?U)<a:%s\\b[^>]*typeface=\"([^\"]+)\"".formatted(kind));
         return section.matcher(this.archive().text("word/theme/theme1.xml")).results()
             .flatMap(match -> face.matcher(match.group(1)).results())
             .map(match -> match.group(1)).findFirst();
@@ -70,7 +70,7 @@ record FontAliases(DocxArchive archive) {
     private Optional<String> embedded(String family) {
         String alias = family + "_EmbeddedFont";
         Pattern font = Pattern.compile(
-            "<w:font\\b[^>]*w:name=\"" + Pattern.quote(alias) + "\"[^>]*>(.*?)</w:font>",
+            "(?U)<w:font\\b[^>]*w:name=\"" + Pattern.quote(alias) + "\"[^>]*>(.*?)</w:font>",
             Pattern.DOTALL
         );
         return font.matcher(this.archive().text("word/fontTable.xml")).results()
@@ -79,7 +79,7 @@ record FontAliases(DocxArchive archive) {
     }
 
     private static Optional<String> attribute(String fonts, String name) {
-        return Pattern.compile("\\bw:" + name + "=\"([^\"]*)\"").matcher(fonts).results()
+        return Pattern.compile("(?U)\\bw:" + name + "=\"([^\"]*)\"").matcher(fonts).results()
             .map(match -> match.group(1)).findFirst();
     }
 

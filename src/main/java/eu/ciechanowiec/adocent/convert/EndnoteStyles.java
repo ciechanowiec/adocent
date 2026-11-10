@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 record EndnoteStyles() implements PartTransform {
 
     private static final Pattern STYLES = Pattern.compile(
-        "<w:style\\b[^>]*w:styleId=\"Footnote(Text|BlockText|Reference|Anchor)\"[^>]*>.*?</w:style>", Pattern.DOTALL
+        "(?U)<w:style\\b[^>]*w:styleId=\"Footnote(Text|BlockText|Reference|Anchor)\"[^>]*>.*?</w:style>", Pattern.DOTALL
     );
 
     @Override

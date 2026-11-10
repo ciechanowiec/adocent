@@ -30,7 +30,7 @@ import org.asciidoctor.SafeMode;
 public record RenderedDocument(DocumentSource source) {
 
     private static final Pattern SET_ASIDE = Pattern.compile(
-        "(?is)<(script|style|pre|code)\\b[^>]*>.*?</\\1\\s*>"
+        "(?isU)<(script|style|pre|code)\\b[^>]*>.*?</\\1\\s*>"
     );
 
     private static final Pattern TAG = Pattern.compile("<[^>]*>");

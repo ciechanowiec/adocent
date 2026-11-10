@@ -31,7 +31,8 @@ public record WordingCorpus(String name) {
      *
      * <p>A corpus that pairs the wording it objects to with the wording due in its place is matched
      * by the first side of each pair alone, which is why the expressions are passed in rather than
-     * read from a corpus here.
+     * read from a corpus here. The boundary before each expression recognizes a word in every alphabet,
+     * whatever regard for case the corpus takes.
      *
      * @param expressions the expressions to match, each already an expression rather than a word
      * @param regard      whether the wording is matched with regard to its case
@@ -41,7 +42,7 @@ public record WordingCorpus(String name) {
         return Pattern.compile(
             regard.flagged(
                 expressions.stream()
-                    .map("\\b(?:%s)(?![\\p{L}\\p{N}_])"::formatted)
+                    .map("(?U:\\b)(?:%s)(?![\\p{L}\\p{N}_])"::formatted)
                     .collect(Collectors.joining("|"))
             )
         );

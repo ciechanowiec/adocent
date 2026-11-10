@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lombok.experimental.UtilityClass;
 import net.loomchild.segment.srx.SrxDocument;
 import net.loomchild.segment.srx.SrxTextIterator;
@@ -27,6 +29,12 @@ import org.languagetool.JLanguageTool;
  */
 @UtilityClass
 public final class SentenceBoundaries {
+
+    /*
+     * The embedded rules write a boundary assertion as these two characters, read literally here.
+     * It is declared before the rules, which are built with it while the class initializes.
+     */
+    private static final Pattern ASCII_BOUNDARY = Pattern.compile(Pattern.quote("\\b"));
 
     private static final SrxDocument RULES = rules();
 
@@ -54,7 +62,7 @@ public final class SentenceBoundaries {
             .orElseThrow(() -> new IllegalStateException("Missing embedded sentence rules"));
         try (InputStream stream = resource.openStream()) {
             String original = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-            String corrected = original.replace("\\b", "(?U:\\b)");
+            String corrected = ASCII_BOUNDARY.matcher(original).replaceAll(Matcher.quoteReplacement("(?U:\\b)"));
             return new Srx2SaxParser(Map.of(Srx2SaxParser.VALIDATE_PARAMETER, true))
                 .parse(new StringReader(corrected));
         } catch (IOException exception) {

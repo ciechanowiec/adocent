@@ -32,7 +32,7 @@ import java.util.stream.Stream;
  */
 record OptionalPlurals() implements BuiltInCheck {
 
-    private static final Pattern ENGLISH = Pattern.compile("\\b\\w+\\(s\\)");
+    private static final Pattern ENGLISH = Pattern.compile("(?U)\\b\\w+\\(s\\)");
 
     private static final Pattern POLISH = Pattern.compile(
         "(?<![\\p{L}\\p{N}_])(\\p{L}{2,})\\((i|y|e|ów)\\)(?![\\p{L}\\p{N}_])"

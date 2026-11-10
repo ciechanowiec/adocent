@@ -23,7 +23,7 @@ record MarkupAnchors(List<MarkupLine> lines) {
     private static final Pattern INLINE = Pattern.compile("(?<!\\\\)\\[#(" + AnchorIdentifier.TOKEN + ")(,)?[^]\\n]*]");
 
     private static final Pattern MACRO = Pattern.compile(
-        "(?<![\\w\\\\])anchor:(" + AnchorIdentifier.TOKEN + ")\\[([^]\\n]*)]"
+        "(?U)(?<![\\w\\\\])anchor:(" + AnchorIdentifier.TOKEN + ")\\[([^]\\n]*)]"
     );
 
     /**

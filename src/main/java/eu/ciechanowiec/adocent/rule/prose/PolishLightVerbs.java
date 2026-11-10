@@ -40,7 +40,7 @@ record PolishLightVerbs(WordedSentence worded) {
 
     private static final Pattern BETWEEN = Pattern.compile("\\s+");
 
-    private static final Pattern GENITIVE = Pattern.compile("[:.]gen\\b");
+    private static final Pattern GENITIVE = Pattern.compile("(?U)[:.]gen\\b");
 
     private static final String PLACE = "miejsce";
 

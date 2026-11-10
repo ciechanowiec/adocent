@@ -15,7 +15,7 @@ record HeadingDisplay(String rendered) {
 
     private static final Pattern SPACE = Pattern.compile("[\\s\\p{Zs}]+");
 
-    private static final Pattern CODE = Pattern.compile("<code\\b[^>]*>(.*?)</code>");
+    private static final Pattern CODE = Pattern.compile("(?U)<code\\b[^>]*>(.*?)</code>");
 
     /**
      * Gives the visible words without presentation markup.

@@ -14,12 +14,12 @@ import java.util.regex.Pattern;
  */
 record NumberingFontAliases(StyleFonts styles, FontAliases aliases) implements PartTransform {
 
-    private static final XmlRewrite LEVELS = new XmlRewrite("<w:lvl\\b[^>]*>.*?</w:lvl>");
+    private static final XmlRewrite LEVELS = new XmlRewrite("(?U)<w:lvl\\b[^>]*>.*?</w:lvl>");
 
-    private static final Pattern FONTS = Pattern.compile("<w:rFonts\\b[^>]*/>");
+    private static final Pattern FONTS = Pattern.compile("(?U)<w:rFonts\\b[^>]*/>");
 
     private static final Pattern OTHER_GLYPHS = Pattern.compile(
-        "<w:numFmt\\b[^>]*w:val=\"(?:bullet|chosung|hebrew1|ideographDigital)\""
+        "(?U)<w:numFmt\\b[^>]*w:val=\"(?:bullet|chosung|hebrew1|ideographDigital)\""
     );
 
     @Override

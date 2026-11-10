@@ -36,7 +36,7 @@ record ExampleBoxes(List<ExampleBoundary> boundaries, NumberingLevels levels) im
      */
     private static final String LABEL_GAP = "40";
 
-    private static final XmlRewrite RUNS = new XmlRewrite("<w:r\\b[^>]*>.*?</w:r>");
+    private static final XmlRewrite RUNS = new XmlRewrite("(?U)<w:r\\b[^>]*>.*?</w:r>");
 
     ExampleBoxes {
         boundaries = List.copyOf(boundaries);

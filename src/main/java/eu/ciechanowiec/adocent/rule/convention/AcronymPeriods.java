@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
  */
 record AcronymPeriods() implements BuiltInCheck {
 
-    private static final Pattern DOTTED = Pattern.compile("\\b(?:\\p{Lu}\\.){3,}");
+    private static final Pattern DOTTED = Pattern.compile("(?U)\\b(?:\\p{Lu}\\.){3,}");
 
     private static final Pattern CONTINUATION = Pattern.compile("[\\p{L}\\p{N}_]");
 
