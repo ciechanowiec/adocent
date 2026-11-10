@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.watch;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.GitDirectories;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer.LintFailed;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer.Linted;
@@ -104,7 +105,9 @@ class PreviewDisplayTest {
         Files.writeString(root.resolve(DOCUMENT), "= Title\n");
         ProjectRepository repository = new ProjectRepository(root);
         return new PreviewDisplay(
-            new WatchedDocument(repository, repository.required(root.resolve(DOCUMENT)), DOCUMENT), this.console
+            new WatchedDocument(
+                repository, repository.required(root.resolve(DOCUMENT)), DOCUMENT, GitDirectories.inRoot(root)
+            ), this.console
         );
     }
 

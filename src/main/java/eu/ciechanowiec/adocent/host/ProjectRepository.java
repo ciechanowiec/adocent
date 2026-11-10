@@ -11,7 +11,9 @@ import java.util.stream.Stream;
  *
  * <p>The root is the top directory of that repository, found by ascending from a starting path until
  * a directory carries the Git marker. The marker is a {@code .git} directory in an ordinary clone
- * and a {@code .git} file in a linked worktree, and both forms count.
+ * and a {@code .git} file in a linked worktree or a submodule, and both forms count. The file names
+ * Git data kept outside the repository, which {@link GitDirectories} finds, so that a container
+ * command can be shown that data read-only beside the repository it works on.
  *
  * @param root the project repository root, absolute and normalized
  */

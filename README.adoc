@@ -79,6 +79,7 @@ git --version
 docker info
 ----
 . The account running Docker must be able to access its daemon. On macOS or Windows with Docker Desktop, start Docker Desktop before running a command that needs a container. Allow Docker to read the directory with the xref:#writing-project[writing project].
+. A repository created with `git worktree add` or `git submodule add` keeps its Git data in the `.git` directory of another repository. A container reads that data without changing it, so allow Docker to read that directory as well.
 . A [[runtime-image]]_runtime image_ is the Docker image that supplies the document-processing tools for the xref:#adocent[installed application] version. Those tools run without network access. Keep xref:#included-file[included files], images, and xref:#archived-source[archived sources] inside the xref:#writing-project[writing project's] Git repository. The section xref:#paths[] explains the path restrictions.
 
 [[source-installation]]

@@ -4,7 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.IsolatedAccount;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
+import eu.ciechanowiec.adocent.host.SeparatedRepositories;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -19,6 +22,10 @@ import org.junit.jupiter.api.io.TempDir;
 class DockerInvocationTest {
 
     private static final String DOCKER = "docker";
+
+    private static final String MOUNT = "--mount";
+
+    private static final String LINT = "lint";
 
     private static final String IMAGE = "ghcr.io/ciechanowiec/adocent@sha256:" + "0123456789abcdef".repeat(4);
 
@@ -39,10 +46,10 @@ class DockerInvocationTest {
                 DOCKER, "run", "--rm", "--interactive",
                 "--network", "none",
                 "--cap-drop", "ALL",
-                "--mount", "type=bind,\"source=" + root + "\",target=/workspace",
+                MOUNT, "type=bind,\"source=" + root + "\",target=/workspace",
                 "--workdir", "/workspace",
                 IMAGE,
-                "lint", "/workspace/README.adoc", "--format", "json"
+                LINT, "/workspace/README.adoc", "--format", "json"
             ),
             invocation(MAC_OS).argumentsFor(run(root))
         );
@@ -60,10 +67,10 @@ class DockerInvocationTest {
                 DOCKER, "run", "--rm", "--interactive",
                 "--network", "none",
                 "--cap-drop", "ALL",
-                "--mount", "type=bind,\"source=" + root + "\",target=/workspace",
+                MOUNT, "type=bind,\"source=" + root + "\",target=/workspace",
                 "--workdir", "/workspace",
                 LOCAL_IMAGE,
-                "lint", "/workspace/README.adoc", "--format", "json"
+                LINT, "/workspace/README.adoc", "--format", "json"
             ),
             new DockerInvocation(new DockerCommand(DOCKER), new RuntimeImage(LOCAL_IMAGE), MAC_OS)
                 .argumentsFor(run(root))
@@ -82,11 +89,11 @@ class DockerInvocationTest {
                 DOCKER, "run", "--rm", "--interactive",
                 "--network", "none",
                 "--cap-drop", "ALL",
-                "--mount", "type=bind,\"source=" + root + "\",target=/workspace",
+                MOUNT, "type=bind,\"source=" + root + "\",target=/workspace",
                 "--workdir", "/workspace",
                 "--user", identity,
                 IMAGE,
-                "lint", "/workspace/README.adoc", "--format", "json"
+                LINT, "/workspace/README.adoc", "--format", "json"
             ),
             invocation(LINUX).argumentsFor(run(root))
         );
@@ -95,7 +102,7 @@ class DockerInvocationTest {
     @Test
     void mountsTheProjectRepositoryAndNothingElse(@TempDir Path root) {
         List<String> arguments = invocation(LINUX).argumentsFor(run(root));
-        assertEquals(ONE_MOUNT, arguments.stream().filter("--mount"::equals).count());
+        assertEquals(ONE_MOUNT, arguments.stream().filter(MOUNT::equals).count());
         String home = System.getProperty("user.home");
         assertTrue(arguments.stream().noneMatch(argument -> argument.contains("docker.sock")));
         assertTrue(arguments.stream().noneMatch(argument -> argument.contains(home)));
@@ -112,7 +119,33 @@ class DockerInvocationTest {
         List<String> arguments = invocation(MAC_OS).argumentsFor(run(root));
         assertFalse(arguments.contains("--volume"));
         assertEquals(
-            "type=bind,\"source=" + root + "\",target=/workspace", arguments.get(arguments.indexOf("--mount") + 1)
+            "type=bind,\"source=" + root + "\",target=/workspace", arguments.get(arguments.indexOf(MOUNT) + 1)
+        );
+    }
+
+    @Test
+    @SneakyThrows
+    void showsALinkedWorktreeItsCommonGitDirectoryReadOnlyAndTellsGitWhereItIs(@TempDir Path workspace) {
+        Path linked = SeparatedRepositories.worktree(workspace);
+        ContainerRun run = ContainerRun.of(
+            new ProjectRepository(linked), new ContainerCommand(LINT), IsolatedAccount.configured().git()
+        );
+        Path common = workspace.resolve("main").resolve(".git").toRealPath();
+        assertEquals(
+            List.of(
+                DOCKER, "run", "--rm", "--interactive",
+                "--network", "none",
+                "--cap-drop", "ALL",
+                MOUNT, "type=bind,\"source=" + linked + "\",target=/workspace",
+                MOUNT, "type=bind,\"source=" + common + "\",target=/git-common,readonly",
+                "--env", "GIT_DIR=/git-common/worktrees/draft",
+                "--env", "GIT_WORK_TREE=/workspace",
+                "--env", "GIT_OPTIONAL_LOCKS=0",
+                "--workdir", "/workspace",
+                IMAGE,
+                LINT
+            ),
+            invocation(MAC_OS).argumentsFor(run)
         );
     }
 
@@ -131,7 +164,7 @@ class DockerInvocationTest {
     void namesTheRuntimeImageByItsDigestAndLetsTheCommandFollowIt(@TempDir Path root) {
         List<String> arguments = invocation(MAC_OS).argumentsFor(run(root));
         assertEquals(
-            List.of(IMAGE, "lint", "/workspace/README.adoc", "--format", "json"),
+            List.of(IMAGE, LINT, "/workspace/README.adoc", "--format", "json"),
             arguments.subList(arguments.size() - IMAGE_AND_COMMAND, arguments.size())
         );
     }
@@ -142,7 +175,7 @@ class DockerInvocationTest {
 
     private static ContainerRun run(Path root) {
         ContainerCommand command = new ContainerCommand(
-            "lint", List.of(new SafePath(root.resolve("README.adoc"))), List.of("--format", "json")
+            LINT, List.of(new SafePath(root.resolve("README.adoc"))), List.of("--format", "json")
         );
         return new ContainerRun(new SafePath(root), command);
     }

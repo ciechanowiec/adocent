@@ -22,7 +22,7 @@ record ContainerCrossing(DockerInvocation invocation, ProjectEnvironment environ
 
     ExitCode handedOver(CommandRequest request, ContainerCommand command) {
         ContainerRun run = ContainerRun.of(
-            repository(command, this.environment().workingDirectory()), command
+            repository(command, this.environment().workingDirectory()), command, this.environment().account().git()
         );
         ContainerAnswer answered = new ContainerLauncher(
             this.invocation(), this.environment().streams()

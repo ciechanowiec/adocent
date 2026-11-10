@@ -8,8 +8,9 @@ import java.util.stream.Stream;
  *
  * <p>The vector is built rather than written, because every element of it carries a requirement. The
  * container is removed when it ends and keeps its standard input open, it reaches no network and
- * holds no Linux capability, it sees the project repository read-write and nothing else, and it
- * starts in the mounted repository. The image is named by the digest the JAR was built against, and
+ * holds no Linux capability, it sees the project repository read-write and nothing else of the host
+ * but the Git data a linked worktree or a submodule keeps elsewhere, read-only, and it starts in the
+ * mounted repository. The image is named by the digest the JAR was built against, and
  * everything after it belongs to the command rather than to Docker.
  *
  * @param docker the Docker executable adocent calls
@@ -33,6 +34,8 @@ public record DockerInvocation(DockerCommand docker, RuntimeImage image, HostSys
     private static final String EVERY_CAPABILITY = "ALL";
 
     private static final String MOUNT = "--mount";
+
+    private static final String VARIABLE = "--env";
 
     private static final String WORKING_DIRECTORY = "--workdir";
 
@@ -59,6 +62,7 @@ public record DockerInvocation(DockerCommand docker, RuntimeImage image, HostSys
                 this.docker().executable(), RUN, REMOVE, INTERACTIVE, NETWORK, NO_NETWORK, CAPABILITY, EVERY_CAPABILITY
             ),
             run.mounts().stream().flatMap(mount -> Stream.of(MOUNT, mount.option())).toList(),
+            run.environment().stream().flatMap(variable -> Stream.of(VARIABLE, variable)).toList(),
             List.of(WORKING_DIRECTORY, ContainerRun.WORKSPACE)
         ).flatMap(List::stream).toList();
     }

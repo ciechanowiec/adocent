@@ -4,6 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.GitDirectories;
+import eu.ciechanowiec.adocent.host.IsolatedAccount;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.host.SeparatedRepositories;
 import eu.ciechanowiec.adocent.preview.FileDigest;
 import eu.ciechanowiec.adocent.preview.FileDigests;
 import java.nio.file.Files;
@@ -45,7 +49,7 @@ class WatchedFilesTest {
     @SneakyThrows
     void watchesTheDocumentAndTheFilesThatDecideHowItIsRendered(@TempDir Path root) {
         Files.writeString(root.resolve(DOCUMENT), TITLE);
-        FileDigests states = new WatchedFiles(root, DOCUMENT).current();
+        FileDigests states = new WatchedFiles(root, DOCUMENT, GitDirectories.inRoot(root)).current();
         assertEquals(List.of(CONFIGURATION, VOCABULARY, HEAD, DOCUMENT), List.copyOf(states.states().keySet()));
         assertEquals(FileDigest.ABSENT, states.states().get(CONFIGURATION));
     }
@@ -55,7 +59,7 @@ class WatchedFilesTest {
     void readsAChangeOfTheBytesAsAnotherState(@TempDir Path root) {
         Path document = root.resolve(DOCUMENT);
         Files.writeString(document, TITLE);
-        WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
+        WatchedFiles watched = new WatchedFiles(root, DOCUMENT, GitDirectories.inRoot(root));
         FileDigests before = watched.current();
         Files.writeString(document, "= Title\n\nA new paragraph.\n");
         assertNotEquals(before, watched.current());
@@ -69,7 +73,7 @@ class WatchedFilesTest {
         Files.createDirectories(file.getParent());
         Files.writeString(file, "before\n");
         FileTime modified = Files.getLastModifiedTime(file);
-        WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
+        WatchedFiles watched = new WatchedFiles(root, DOCUMENT, GitDirectories.inRoot(root));
         watched.referencing(List.of(path));
         FileDigests before = watched.current();
         Files.writeString(file, "after!\n");
@@ -82,7 +86,7 @@ class WatchedFilesTest {
     void readsADeletedFileAndItsRecreation(@TempDir Path root) {
         Path document = root.resolve(DOCUMENT);
         Files.writeString(document, TITLE);
-        WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
+        WatchedFiles watched = new WatchedFiles(root, DOCUMENT, GitDirectories.inRoot(root));
         FileDigests before = watched.current();
         Files.delete(document);
         assertNotEquals(before, watched.current());
@@ -96,7 +100,7 @@ class WatchedFilesTest {
     void readsAWriteOfTheSameBytesAsTheSameState(@TempDir Path root) {
         Path document = root.resolve(DOCUMENT);
         Files.writeString(document, TITLE);
-        WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
+        WatchedFiles watched = new WatchedFiles(root, DOCUMENT, GitDirectories.inRoot(root));
         FileDigests before = watched.current();
         Files.writeString(document, TITLE);
         Files.setLastModifiedTime(document, FileTime.from(Instant.now().plus(LATER)));
@@ -108,7 +112,7 @@ class WatchedFilesTest {
     void readsAReplacedFileAsAnotherState(@TempDir Path root) {
         Path document = root.resolve(DOCUMENT);
         Files.writeString(document, TITLE);
-        WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
+        WatchedFiles watched = new WatchedFiles(root, DOCUMENT, GitDirectories.inRoot(root));
         FileDigests before = watched.current();
         Path replacement = root.resolve("README.adoc.tmp");
         Files.writeString(replacement, "= Other\n");
@@ -120,7 +124,7 @@ class WatchedFilesTest {
     @SneakyThrows
     void watchesEveryFileTheLatestRenderingRead(@TempDir Path root) {
         Files.writeString(root.resolve(DOCUMENT), TITLE);
-        WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
+        WatchedFiles watched = new WatchedFiles(root, DOCUMENT, GitDirectories.inRoot(root));
         watched.referencing(List.of(DOCUMENT, "parts/chapter.adoc"));
         FileDigests before = watched.current();
         assertEquals(FileDigest.ABSENT, before.states().get("parts/chapter.adoc"));
@@ -135,7 +139,11 @@ class WatchedFilesTest {
     @SneakyThrows
     void readsADirectoryStandingWhereAFileWasAsAbsent(@TempDir Path root) {
         Files.createDirectory(root.resolve(DOCUMENT));
-        assertEquals(FileDigest.ABSENT, new WatchedFiles(root, DOCUMENT).current().states().get(DOCUMENT));
+        assertEquals(
+            FileDigest.ABSENT, new WatchedFiles(root, DOCUMENT, GitDirectories.inRoot(root)).current().states().get(
+                DOCUMENT
+            )
+        );
     }
 
     @Test
@@ -144,7 +152,7 @@ class WatchedFilesTest {
         Files.writeString(root.resolve(DOCUMENT), TITLE);
         written(root, HEAD, ON_BRANCH);
         written(root, BRANCH, FIRST_COMMIT);
-        WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
+        WatchedFiles watched = new WatchedFiles(root, DOCUMENT, GitDirectories.inRoot(root));
         FileDigests before = watched.current();
         assertTrue(before.states().containsKey(BRANCH), before.toString());
         written(root, BRANCH, SECOND_COMMIT);
@@ -156,7 +164,7 @@ class WatchedFilesTest {
     void readsTheFirstCommitOfABranchAsAnotherState(@TempDir Path root) {
         Files.writeString(root.resolve(DOCUMENT), TITLE);
         written(root, HEAD, ON_BRANCH);
-        WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
+        WatchedFiles watched = new WatchedFiles(root, DOCUMENT, GitDirectories.inRoot(root));
         FileDigests before = watched.current();
         assertEquals(FileDigest.ABSENT, before.states().get(BRANCH));
         written(root, BRANCH, FIRST_COMMIT);
@@ -168,7 +176,7 @@ class WatchedFilesTest {
     void readsAMovedDetachedHeadAsAnotherState(@TempDir Path root) {
         Files.writeString(root.resolve(DOCUMENT), TITLE);
         written(root, HEAD, FIRST_COMMIT);
-        WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
+        WatchedFiles watched = new WatchedFiles(root, DOCUMENT, GitDirectories.inRoot(root));
         FileDigests before = watched.current();
         assertEquals(List.of(CONFIGURATION, VOCABULARY, HEAD, DOCUMENT), List.copyOf(before.states().keySet()));
         written(root, HEAD, SECOND_COMMIT);
@@ -180,8 +188,47 @@ class WatchedFilesTest {
     void readsNoBranchFileOutsideTheGitDirectory(@TempDir Path root) {
         Files.writeString(root.resolve(DOCUMENT), TITLE);
         written(root, HEAD, "ref: refs/heads/../../../README.adoc\n");
-        FileDigests states = new WatchedFiles(root, DOCUMENT).current();
+        FileDigests states = new WatchedFiles(root, DOCUMENT, GitDirectories.inRoot(root)).current();
         assertEquals(List.of(CONFIGURATION, VOCABULARY, HEAD, DOCUMENT), List.copyOf(states.states().keySet()));
+    }
+
+    /*
+     * A linked worktree keeps its HEAD file and its branch outside the repository, where the reading
+     * of the .git directory at the root found neither, so a commit there left the marks as they were.
+     */
+    @Test
+    @SneakyThrows
+    void readsANewCommitOfALinkedWorktreeAsAnotherState(@TempDir Path workspace) {
+        Path linked = SeparatedRepositories.worktree(workspace);
+        GitDirectories git = GitDirectories.of(new ProjectRepository(linked), IsolatedAccount.configured().git());
+        WatchedFiles watched = new WatchedFiles(linked, DOCUMENT, git);
+        FileDigests before = watched.current();
+        assertTrue(before.states().containsKey(git.git().resolve("HEAD").toString()), before.toString());
+        assertTrue(before.states().containsKey(git.common().resolve("refs/heads/draft").toString()), before.toString());
+        SeparatedRepositories.commitAll(linked, "Draft the next chapter");
+        assertNotEquals(before, watched.current());
+    }
+
+    @Test
+    @SneakyThrows
+    void sharesWithTheOtherSideOnlyTheFilesInsideTheRepository(@TempDir Path workspace) {
+        Path linked = SeparatedRepositories.worktree(workspace);
+        GitDirectories git = GitDirectories.of(new ProjectRepository(linked), IsolatedAccount.configured().git());
+        FileDigests states = new WatchedFiles(linked, DOCUMENT, git).current();
+        assertEquals(
+            List.of(CONFIGURATION, VOCABULARY, DOCUMENT), List.copyOf(WatchedFiles.shared(states).states().keySet())
+        );
+        assertEquals(states.states().get(DOCUMENT), WatchedFiles.shared(states).states().get(DOCUMENT));
+    }
+
+    @Test
+    @SneakyThrows
+    void sharesTheGitFilesOfAnOrdinaryCloneWithTheOtherSide(@TempDir Path root) {
+        Files.writeString(root.resolve(DOCUMENT), TITLE);
+        written(root, HEAD, ON_BRANCH);
+        written(root, BRANCH, FIRST_COMMIT);
+        FileDigests states = new WatchedFiles(root, DOCUMENT, GitDirectories.inRoot(root)).current();
+        assertEquals(states, WatchedFiles.shared(states));
     }
 
     @SneakyThrows

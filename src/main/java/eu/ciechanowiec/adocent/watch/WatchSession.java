@@ -64,7 +64,7 @@ public final class WatchSession {
      */
     public WatchSession(WatchedDocument document, WorkerChannel channel, BrowserOpening browser, Console console) {
         this.browser = browser;
-        this.watched = new WatchedFiles(document.repository().root(), document.relative());
+        this.watched = new WatchedFiles(document.repository().root(), document.relative(), document.git());
         this.display = new PreviewDisplay(document, console);
         this.updates = new AtomicLong();
         this.signal = new StopSignal();
@@ -129,7 +129,7 @@ public final class WatchSession {
     }
 
     private void updated(FileDigests states) {
-        UpdateRequest request = new UpdateRequest(this.updates.incrementAndGet(), states);
+        UpdateRequest request = new UpdateRequest(this.updates.incrementAndGet(), WatchedFiles.shared(states));
         this.display.updating();
         Instant started = Instant.now();
         this.link.rendered(request).ifPresentOrElse(

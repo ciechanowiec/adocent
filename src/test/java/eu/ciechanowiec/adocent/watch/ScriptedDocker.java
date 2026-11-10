@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.container.DockerCommand;
 import eu.ciechanowiec.adocent.container.DockerInvocation;
 import eu.ciechanowiec.adocent.container.HostSystem;
 import eu.ciechanowiec.adocent.container.RuntimeImage;
+import eu.ciechanowiec.adocent.host.GitProgram;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -149,7 +150,7 @@ record ScriptedDocker(Path executable, Path arguments, Path requests) {
         return ContainerRun.of(
             repository, new ContainerCommand(
                 "watch", List.of(repository.required(root.resolve("README.adoc"))), List.of()
-            )
+            ), GitProgram.inherited()
         );
     }
 }

@@ -82,12 +82,13 @@ public record WatchRequest(SafePath document, ShownPath shown, InputStream input
     private void watched(DockerInvocation invocation, ProjectEnvironment environment) {
         ProjectRepository repository = ProjectRepository.requiredAt(this.document().value());
         ContainerRun run = ContainerRun.of(
-            repository, new ContainerCommand(CommandGrammar.WATCH, List.of(this.document()), List.of())
+            repository, new ContainerCommand(CommandGrammar.WATCH, List.of(this.document()), List.of()),
+            environment.account().git()
         );
         try (ContainerWorker channel = ContainerWorker.started(invocation, run, environment.streams())) {
             kept(
                 new WatchSession(
-                    new WatchedDocument(repository, this.document(), this.name()), channel, this.browser(),
+                    new WatchedDocument(repository, this.document(), this.name(), run.git()), channel, this.browser(),
                     environment.streams()
                 )
             );

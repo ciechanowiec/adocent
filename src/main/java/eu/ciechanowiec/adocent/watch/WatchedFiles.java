@@ -1,16 +1,19 @@
 package eu.ciechanowiec.adocent.watch;
 
+import eu.ciechanowiec.adocent.host.GitDirectories;
 import eu.ciechanowiec.adocent.preview.FileDigests;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -23,9 +26,11 @@ import java.util.stream.Stream;
  *
  * <p>The commit the repository is on is watched as well, because the preview marks what differs from
  * it, and a commit changes that without changing any file of the document. Git names the commit in
- * its {@code HEAD} file, or names the branch there and the commit in the file of the branch, so both
- * files are read. A repository keeping its Git data elsewhere, such as a linked worktree, has neither
- * file in place, and its marks follow the next change of a watched file instead.
+ * the {@code HEAD} file of the Git directory, or names the branch there and the commit in the file of
+ * the branch in the common directory, so both files are read. In an ordinary clone both lie in the
+ * {@code .git} directory of the root. A linked worktree and a submodule keep them outside the
+ * repository, where they are named by their absolute paths, and the other side, which sees only the
+ * repository, is never asked about them.
  *
  * <p>Every reading digests the bytes, because a program can change a file while preserving its size,
  * modification time and identity. A write that leaves the bytes as they were still leaves the state
@@ -33,17 +38,19 @@ import java.util.stream.Stream;
  */
 final class WatchedFiles {
 
-    private static final Path HEAD = Path.of(".git", "HEAD");
+    private static final String HEAD = "HEAD";
 
     /*
      * A branch named in the HEAD file, restricted to the characters of a plain branch path, so the
-     * file read for it stays inside the Git directory.
+     * file read for it stays inside the common directory.
      */
     private static final Pattern BRANCH = Pattern.compile("^ref: (refs/heads/[A-Za-z0-9._/-]+)\\s*$");
 
     private static final String UP = "..";
 
     private final Path root;
+
+    private final GitDirectories git;
 
     private final List<String> fixed;
 
@@ -54,9 +61,11 @@ final class WatchedFiles {
      *
      * @param root     the project repository root
      * @param document the document, relative to the root
+     * @param git      where Git keeps the data of the repository
      */
-    WatchedFiles(Path root, String document) {
+    WatchedFiles(Path root, String document, GitDirectories git) {
         this.root = root;
+        this.git = git;
         this.fixed = List.of(
             document,
             Path.of(".adocent", "adocent.yaml").toString(),
@@ -77,7 +86,8 @@ final class WatchedFiles {
     /**
      * Reads the state of every watched file.
      *
-     * @return the states, by path relative to the root
+     * @return the states, by path relative to the root, or by absolute path for a file of Git data
+     *         kept outside the repository
      */
     FileDigests current() {
         return FileDigests.read(
@@ -88,19 +98,37 @@ final class WatchedFiles {
         );
     }
 
-    private Stream<String> commit() {
-        return Stream.concat(Stream.of(HEAD.toString()), this.branch().stream());
+    /**
+     * Keeps the states of the files the other side sees.
+     *
+     * @param states the states of every watched file
+     * @return the states of the files inside the repository
+     */
+    static FileDigests shared(FileDigests states) {
+        Map<String, String> inside = states.states().entrySet().stream()
+            .filter(entry -> !Path.of(entry.getKey()).isAbsolute())
+            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        return FileDigests.of(inside);
     }
 
-    private Optional<String> branch() {
-        return Optional.of(this.root.resolve(HEAD))
-            .filter(head -> Files.isRegularFile(head, LinkOption.NOFOLLOW_LINKS))
+    private Stream<String> commit() {
+        Path head = this.git.git().resolve(HEAD);
+        return Stream.concat(Stream.of(head), this.branch(head).stream()).map(this::keyOf);
+    }
+
+    private Optional<Path> branch(Path head) {
+        return Optional.of(head)
+            .filter(file -> Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS))
             .flatMap(WatchedFiles::named)
             .map(BRANCH::matcher)
             .filter(Matcher::matches)
             .map(named -> named.group(1))
             .filter(branch -> !branch.contains(UP))
-            .map(branch -> HEAD.resolveSibling(branch).toString());
+            .map(this.git.common()::resolve);
+    }
+
+    private String keyOf(Path file) {
+        return (file.startsWith(this.root) ? this.root.relativize(file) : file).toString();
     }
 
     private static Optional<String> named(Path head) {

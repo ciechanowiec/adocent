@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.GitDirectories;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.report.StreamConsole;
 import eu.ciechanowiec.adocent.report.Terminal;
@@ -151,7 +152,8 @@ class WatchSessionTest {
     private WatchSession session(WorkerProject project, BrowserOpening browser) {
         ProjectRepository repository = new ProjectRepository(project.root());
         return new WatchSession(
-            new WatchedDocument(repository, project.document(), DOCUMENT), InProcessWorker.started(project.document()),
+            new WatchedDocument(repository, project.document(), DOCUMENT, GitDirectories.inRoot(project.root())),
+            InProcessWorker.started(project.document()),
             browser, this.console
         );
     }
@@ -160,7 +162,9 @@ class WatchSessionTest {
         ContainerWorker worker = ContainerWorker.started(docker.invocation(), ScriptedDocker.run(root), this.console);
         ProjectRepository repository = new ProjectRepository(root);
         return new WatchSession(
-            new WatchedDocument(repository, repository.required(root.resolve(DOCUMENT)), DOCUMENT),
+            new WatchedDocument(
+                repository, repository.required(root.resolve(DOCUMENT)), DOCUMENT, GitDirectories.inRoot(root)
+            ),
             worker, new BrowserOpening(List.of(), ""), this.console
         );
     }
