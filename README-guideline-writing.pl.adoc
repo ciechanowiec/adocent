@@ -78,8 +78,8 @@ endif::[]
 === Samodzielne streszczenie tam, gdzie jest potrzebne
 
 . Dokument rozpoczyna się krótkim streszczeniem, gdy podsumowanie jest przydatne i pasuje do danego rodzaju dokumentu. Streszczenie może być przydatne w raportach, opracowaniach, specyfikacjach i obszernych poradnikach. Krótkie zawiadomienie, lista kontrolna lub formularz mogą zaczynać się od właściwej treści, jeśli streszczenie powtarzałoby tę treść lub zakłócało przyjęty układ.
-. [[tresc-streszczenia]]Streszczenie określa temat, cel i zakres. Zawiera główne ustalenie, wniosek lub zalecenie, jeśli dokument je przedstawia. Streszczenie specyfikacji lub poradnika podsumowuje zachowanie lub wymagania opisane w treści głównej.
-. Streszczenie jest zrozumiałe bez wcześniejszego czytania treści głównej. Podaje konkretną treść i zawiera wyłącznie twierdzenia uzasadnione lub rozwinięte w dokumencie. Pozostaje spójne z treścią główną, gdy dokument się zmienia.
+. [[tresc-streszczenia]]Streszczenie określa przedmiot, cel i zakres. Zawiera główne ustalenie, wniosek lub zalecenie, jeśli dokument je przedstawia. Streszczenie specyfikacji lub poradnika podsumowuje zachowanie lub wymagania opisane w treści głównej.
+. Streszczenie jest zrozumiałe bez wcześniejszego czytania treści głównej. Podaje konkretną treść i zawiera wyłącznie twierdzenia uzasadnione lub rozwinięte w dokumencie.
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -100,10 +100,10 @@ Biblioteka miejska zostanie zamknięta 3 października 2026 o 16:00 z powodu pra
 ====
 
 [[podzial-wedlug-tematu-nie-zlecenia]]
-=== Podział według tematu, a nie zlecenia
+=== Podział według przedmiotu, a nie zlecenia
 
-. Dokument obejmuje wszystkie ważne aspekty swojego tematu, nawet gdy xref:#zlecenie[zlecenie] wymienia tylko niektóre z nich. Szczegółowość omówienia każdego aspektu odzwierciedla jego znaczenie, a nie sam fakt wymienienia go w zleceniu.
-. Pierwszeństwo ma wyraźne polecenie w xref:#zlecenie[zleceniu], aby skupić się na jednym aspekcie lub poświęcić mu więcej miejsca. Powiązane treści pozostają razem, nawet jeśli zlecenie wymienia je w kilku miejscach.
+. Dokument obejmuje wszystkie ważne aspekty swojego przedmiotu, nawet gdy xref:#zlecenie[zlecenie] wymienia tylko niektóre z nich. Szczegółowość omówienia każdego aspektu odzwierciedla jego znaczenie, a nie sam fakt wymienienia go w zleceniu.
+. Pierwszeństwo ma wyraźne polecenie w xref:#zlecenie[zleceniu], aby skupić się na jednym aspekcie lub poświęcić mu więcej miejsca.
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -142,6 +142,26 @@ Umowa najmu pozwala każdej ze stron rozwiązać umowę z 30-dniowym okresem wyp
 .{good-icon} Dobry przykład
 ====
 Fragment podaje czynsz i terminy płatności. Nie zawiera warunków rozwiązania najmu, więc trzeba je sprawdzić w pełnej umowie.
+====
+
+[[spojnosc-stwierdzen]]
+=== Spójne stwierdzenia w całym dokumencie
+
+. [[regula-spojnosci]]Stwierdzenia, które formułuje dokument, są ze sobą zgodne niezależnie od tego, gdzie występują, w tym w tekście, nagłówkach, listach, tabelach, xref:#tresc-streszczenia[streszczeniu], przykładach, diagramach, podpisach i kodzie.
+. Autor, który zmienia stwierdzenie, poprawia też każde stwierdzenie, które przez tę zmianę stało się z nim niezgodne.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Sekcja _Godziny otwarcia_ podaje, że basen jest otwarty w dni robocze od 07:00. Harmonogram w sekcji _Rezerwacja torów_ nadal podaje pierwszy termin rezerwacji toru w dni robocze o 06:30.
+
+(Godzina otwarcia zmieniła się z 06:30 na 07:00, a autor zaktualizował tylko sekcję _Godziny otwarcia_).
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Sekcja _Godziny otwarcia_ podaje, że basen jest otwarty w dni robocze od 07:00. Harmonogram w sekcji _Rezerwacja torów_ podaje pierwszy termin rezerwacji toru w dni robocze o 07:00.
 ====
 
 [[fakty-wprost-niepewnosc-z-wyjasnieniem]]
@@ -263,7 +283,7 @@ Wysłuchanie publiczne rozpoczyna się 19 maja 2026 o 17:00 Europe/Warsaw.
 [[zrodla-i-przypisanie-twierdzen]]
 === Źródła i przypisanie twierdzeń
 
-[[zrodlo]]_Źródło_ to dokument, z którym zapoznano się podczas pisania: dostarczony wraz ze xref:#zlecenie[zleceniem] lub znaleziony i przeczytany podczas badania tematu dokumentu.
+[[zrodlo]]_Źródło_ to dokument, z którym zapoznano się podczas pisania: dostarczony wraz ze xref:#zlecenie[zleceniem] lub znaleziony i przeczytany podczas badania przedmiotu dokumentu.
 
 [[klasy-twierdzen]]
 ==== Odsyłacze źródłowe tylko dla twierdzeń przytoczonych i wniosków
@@ -483,9 +503,7 @@ Pola pozycji mają wartości: `Tytuł` - Cennik na 2026. `Typ` - `Skoroszyt`. `W
 ===== Odróżnienie źródeł roboczych od ostatecznych
 
 . [[definicja-statusu-zrodla]]_Status_ określa stan materiału w polu `Status`: `roboczy` dla wersji roboczej lub `ostateczny` dla postaci ostatecznej, na przykład podpisanej, opublikowanej, wysłanej lub obowiązującej. Po tym słowie następuje dowolne rozwinięcie, na przykład _roboczy v3 z 15 lipca 2026_ lub _ostateczny, zawarto 30 lipca 2026_. Pozycja xref:#typ-zrodla-umowa[typu `Umowa`] zawsze podaje status. Pozostałe pozycje podają go wtedy, gdy stan materiału może budzić wątpliwości.
-// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
-// adocent-disable-next-line Readability.ConcreteVocabulary
-. Wersja robocza pokazuje, co proponowano. Nie ustala, co uzgodniono, wydano lub uchwalono. Takie stwierdzenia wymagają źródła ostatecznego. Twierdzenie traktujące wersję roboczą jako ostateczną otrzymuje xref:#ocena-brak-uzasadnienia[ocenę braku uzasadnienia]. Roboczy lub ostateczny status źródła jest częścią xref:#sprawdzenie-uzasadnienia-twierdzenia[sprawdzenia, czy źródło uzasadnia twierdzenie].
+. Wersja robocza pokazuje, co proponowano. Nie ustala, co uzgodniono, wydano lub uchwalono. Takie stwierdzenia wymagają źródła ostatecznego.
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -591,7 +609,52 @@ Z biblioteki miejskiej korzysta 62% respondentów ankiety. Zatwierdzono otwarcie
 [[organizacja-tresci]]
 == Organizacja treści
 
-Dokument przedstawia temat jako spójną całość, grupując powiązane treści tak, aby każdy wątek można było zrozumieć, odnaleźć i przywołać.
+Dokument przedstawia swój przedmiot jako spójną całość, grupując powiązane treści tak, aby każdy temat można było zrozumieć, odnaleźć i przywołać.
+
+[[jedno-miejsce-tematu]]
+=== Każdy temat w jednym miejscu bez powtórzeń
+
+. [[regula-jednego-miejsca-tematu]]Wszystkie stwierdzenia o temacie występują razem w jednym fragmencie, czyli w [[miejsce-tematu]]_miejscu_ tematu. Miejscem może być zdanie, akapit, grupa akapitów, sekcja lub grupa sekcji. Poza swoim miejscem stwierdzenia o temacie występują tylko w xref:#regula-poza-miejscem[przypadkach wymienionych poniżej].
+. [[bez-powtorzen]]W obrębie xref:#miejsce-tematu[miejsca] każde stwierdzenie występuje raz. Późniejsze zdanie nie powtarza go innymi słowami, a akapit nie kończy się jego podsumowaniem.
+. [[regula-poza-miejscem]]Stwierdzenie o temacie może wystąpić poza xref:#miejsce-tematu[miejscem] tego tematu tylko w dwóch przypadkach.
+.. xref:#tresc-streszczenia[Streszczenie] powtarza stwierdzenia, które podsumowuje.
+.. Inny fragment powtarza stwierdzenie, gdy bez tego stwierdzenia nie można tego fragmentu zrozumieć ani na jego podstawie działać. Taki fragment powtarza tylko potrzebne mu stwierdzenia i zawiera xref:#odwolanie[odwołanie] do każdego z nich w xref:#miejsce-tematu[miejscu] jego tematu.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Umowa najmu omawia kaucję w trzech sekcjach. Sekcja _Czynsz_ podaje kwotę kaucji. Sekcja _Płatności_ wskazuje rachunek, na którym przechowywana jest kaucja. Sekcja _Zakończenie najmu_ określa, kiedy wynajmujący oddaje kaucję.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Umowa najmu ma sekcję _Kaucja_. Sekcja podaje wysokość kaucji, rachunek, na którym przechowywana jest kaucja, i warunki jej zwrotu.
+====
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Termin płatności faktury wynosi 30 dni od jej otrzymania. Zapłata musi nastąpić w ciągu 30 dni od otrzymania faktury.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Termin płatności faktury wynosi 30 dni od jej otrzymania.
+====
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Sekcja _Opóźnienie w płatności_ wyjaśnia, że wynajmujący może potrącić zaległy czynsz z kaucji. Powtarza też z sekcji _Kaucja_ wysokość kaucji, rachunek, na którym jest przechowywana, i termin jej zwrotu.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Sekcja _Opóźnienie w płatności_ wyjaśnia, że wynajmujący może potrącić zaległy czynsz z kaucji, i zawiera xref:#odwolanie[odwołanie] do sekcji _Kaucja_.
+====
 
 [[wprowadzenie-przed-szczegolami]]
 === Wprowadzenie do tematu przed szczegółami
@@ -609,24 +672,7 @@ Plan wprowadza niecki retencyjne w trzech dzielnicach.
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Niecka retencyjna to płytkie zagłębienie, które czasowo zatrzymuje wodę deszczową. Miasto planuje niecki w trzech dzielnicach, aby ograniczyć ilość wody trafiającej do kanalizacji podczas silnych opadów. Kolejne sekcje opisują lokalizację, pojemność i utrzymanie każdej niecki.
-====
-
-[[tematy-powiazane-w-zarysie]]
-=== Zarys powiązanych tematów z odwołaniem do pełnego opisu
-
-Wyjaśnienie powiązanego tematu obejmuje tylko materiał potrzebny w bieżącym omówieniu i zawiera xref:#odwolanie[odwołanie] do miarodajnego źródła pełnego opisu. Nie odtwarza pełnej dokumentacji tego źródła.
-
-[.bad-example]
-.{bad-icon} Zły przykład: porównanie kosztów posiłków szkolnych
-====
-Roczny limit wydatków na posiłki szkolne wynosi 120 000 EUR, zgodnie z sekcją _Wydatki według programów_ w _Budżecie oświaty_. Budżet przeznacza też 40 000 EUR na podręczniki i 60 000 EUR na sprzęt sportowy. Z kwoty na podręczniki 25 000 EUR przypada na szkoły podstawowe, a 15 000 EUR na szkoły średnie.
-====
-
-[.good-example]
-.{good-icon} Dobry przykład: porównanie kosztów posiłków szkolnych
-====
-Roczny limit wydatków na posiłki szkolne wynosi 120 000 EUR, zgodnie z sekcją _Wydatki według programów_ w _Budżecie oświaty_.
+Niecka retencyjna to płytkie zagłębienie, które czasowo zatrzymuje wodę deszczową. Miasto planuje niecki w trzech dzielnicach, aby ograniczyć ilość wody trafiającej do kanalizacji podczas silnych opadów.
 ====
 
 [[cel-przed-mechanizmem]]
@@ -649,7 +695,7 @@ Aby każdy wynik pozostał przypisany do właściwej próbki, laboratorium nadaj
 [[kolejnosc-wyjasnien]]
 === Definicje przed użyciem, warunki wstępne przed działaniami
 
-[[regula-kolejnosci]]Informacja przechodzi od ogółu do szczegółu, od warunku wstępnego do tego, co od niego zależy, i od przyczyny do skutku. Czytelnik nie powinien potrzebować faktu, którego dokument jeszcze nie wprowadził. Pojęcie potrzebne przed jego pełną definicją otrzymuje krótkie wyjaśnienie przy pierwszej wzmiance i xref:#odwolanie[odwołanie] do tej definicji.
+[[regula-kolejnosci]]Informacja przechodzi od ogółu do szczegółu, od warunku wstępnego do tego, co od niego zależy, i od przyczyny do skutku. Czytelnik nigdy nie potrzebuje stwierdzenia, którego dokument jeszcze nie sformułował.
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -661,36 +707,6 @@ Okres wypowiedzenia rozpoczyna się z chwilą doręczenia pisma. Okres wypowiedz
 .{good-icon} Dobry przykład
 ====
 Okres wypowiedzenia to czas między zawiadomieniem o zakończeniu umowy a datą jej zakończenia. Na podstawie tej umowy okres wypowiedzenia rozpoczyna się z chwilą doręczenia pisma.
-====
-
-[[jedno-miejsce-miarodajne]]
-=== Jedno miarodajne miejsce dla każdego faktu lub reguły
-
-. Każdy fakt lub wymóg ma jedno miarodajne miejsce w dokumencie i w zbiorze powiązanych dokumentów. Inne fragmenty zawierają xref:#odwolanie[odwołanie] do tego miejsca. Na przykład uzgodniona cena pojawia się w zestawieniu cen umowy, a inne fragmenty odwołują się do tej pozycji. Niezależnie utrzymywane kopie mogą się różnić i uniemożliwiać czytelnikowi rozpoznanie miarodajnej wartości. xref:#tresc-streszczenia[Streszczenie] może podsumowywać materiał rozwinięty w treści głównej, a jego stwierdzenia muszą pozostawać z nim spójne.
-. Tej samej myśli nie powtarza się w kolejnych zdaniach ani nie podsumowuje ponownie na końcu akapitu. Późniejszy fragment może dodawać fakty lub wyjaśnienia dotyczące zdefiniowanego pojęcia, ale nie powtarza definicji.
-
-[.bad-example]
-.{bad-icon} Zły przykład
-====
-Termin płatności faktury wynosi 30 dni od jej otrzymania. Zapłata musi nastąpić w ciągu 30 dni od otrzymania faktury.
-====
-
-[.good-example]
-.{good-icon} Dobry przykład
-====
-Termin płatności faktury wynosi 30 dni od jej otrzymania.
-====
-
-[.bad-example]
-.{bad-icon} Zły przykład
-====
-Podręcznik pracownika, instrukcja płacowa i formularz wydatków powtarzają dzienny limit kosztów wyżywienia. Trzy kopie są utrzymywane osobno.
-====
-
-[.good-example]
-.{good-icon} Dobry przykład
-====
-Polityka podróży służbowych określa dzienny limit kosztów wyżywienia. Podręcznik pracownika, instrukcja płacowa i formularz wydatków zawierają xref:#odwolanie[odwołania] do tej polityki.
 ====
 
 [[sekcje-i-naglowki]]
@@ -805,7 +821,7 @@ Zespół utrzymania naprawia uszkodzone ścieżki przed sezonem letnim.
 [[naglowki-zgodne-z-trescia]]
 ==== Nagłówki zgodne z treścią sekcji
 
-Nagłówek zapowiada dokładnie to, co zawiera sekcja. Sekcja dostarcza dokładnie tego, nie więcej i nie mniej. Na przykład sekcja zatytułowana "Płatności czynszu" opisuje płatności czynszu. Nie opisuje dodatkowo napraw budynku. Materiał niepasujący do nagłówka trafia do osobnej sekcji.
+Nagłówek zapowiada dokładnie to, co zawiera sekcja. Sekcja dostarcza dokładnie tego, nie więcej i nie mniej. Na przykład sekcja zatytułowana "Płatności czynszu" opisuje płatności czynszu. Nie opisuje dodatkowo napraw budynku. Materiał niepasujący do nagłówka trafia pod nagłówek swojego tematu.
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -880,7 +896,7 @@ Nagłówek: "Termin płatności". Treść: "Płatność jest wymagana w ciągu 3
 [[jeden-akapit-jeden-temat]]
 ==== Jeden temat na akapit
 
-[[regula-jednego-tematu]]Akapit rozwija jedną myśl, na przykład twierdzenie, po którym następują rozwinięcie, zastrzeżenia i konsekwencje. Gdy temat się zmienia, akapit się kończy. Akapit wprowadzający drugi, równoległy temat musi zostać podzielony, nawet gdy oba tematy są powiązane. xref:#przeglad-kazdego-akapitu[Procedura przeglądu akapitów] sprawdza tę strukturę przed przekazaniem dokumentu.
+[[regula-jednego-tematu]]Akapit rozwija jedną myśl, na przykład twierdzenie, po którym następują rozwinięcie, zastrzeżenia i konsekwencje. Gdy temat się zmienia, akapit się kończy. Akapit wprowadzający drugi, równoległy temat musi zostać podzielony, nawet gdy oba tematy są powiązane.
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -1578,7 +1594,7 @@ Konsultacje trwają od 1 do 30 kwietnia 2026. Uwagi można przesyłać pocztą l
 [[poczatek-z-trescia]]
 ==== Początki z treścią zamiast pustych zapowiedzi
 
-[[otwarcie-od-tresci]]Sekcje, akapity i zdania zaczynają się od treści. Początki nie zawierają zapowiedzi wyjaśnień, przeprosin za trudność tematu ani powitań, które jedynie potwierdzają otrzymanie xref:#zlecenie[zlecenia]. Początkowe xref:#tresc-streszczenia[streszczenie], gdy jest właściwe, podaje istotę dokumentu. Powtórzenie zlecenia lub nagłówka nie dostarcza nowej informacji.
+[[otwarcie-od-tresci]]Sekcje, akapity i zdania zaczynają się od treści. Początki nie zawierają zapowiedzi wyjaśnień, przeprosin za trudność przedmiotu dokumentu ani powitań, które jedynie potwierdzają otrzymanie xref:#zlecenie[zlecenia]. Początkowe xref:#tresc-streszczenia[streszczenie], gdy jest właściwe, podaje istotę dokumentu. Powtórzenie zlecenia lub nagłówka nie dostarcza nowej informacji.
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -1661,7 +1677,7 @@ Włóż formularz zwrotu do paczki. Przyklej opłaconą etykietę i zanieś pacz
 [[bez-komentarzy-o-stosowaniu-wytycznych]]
 ==== Zakaz komentarzy o stosowaniu wytycznych
 
-Dokument nie zawiera komentarzy o stosowaniu niniejszych wytycznych. Stwierdzenie takie jak "Zgodnie z sekcją 3.2 użyję tu bezpośrednich czasowników" opisuje proces redagowania i nic nie wnosi do tematu.
+Dokument nie zawiera komentarzy o stosowaniu niniejszych wytycznych. Stwierdzenie takie jak "Zgodnie z sekcją 3.2 użyję tu bezpośrednich czasowników" opisuje proces redagowania i nic nie dodaje do omówienia przedmiotu.
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -1757,7 +1773,7 @@ Zaproszenie zawiera tekst "Drzwi otwieramy o 18:00". Program wieczoru zaczyna si
 [[przyklady-i-prezentacja]]
 == Przykłady i prezentacja
 
-Przykłady i przedstawienia wizualne wyjaśniają temat bez opierania się na informacjach nieobecnych w dokumencie.
+Przykłady i przedstawienia wizualne wyjaśniają przedmiot dokumentu bez opierania się na informacjach nieobecnych w dokumencie.
 
 [[wyjasnienia-przed-przykladami]]
 === Wyjaśnienia przed przykładami
@@ -2539,7 +2555,7 @@ Wniosek musi dotrzeć do xref:#termin-zlozenia[terminu złożenia].
 
 . xref:#wykaz-zrodel[Wykaz źródeł] jest ostatnią sekcją dokumentu, zatytułowaną [.lang-en]_Sources_ po angielsku i _Źródła_ po polsku, z kotwicą blokową `+[[sources]]+` bezpośrednio nad nagłówkiem. Każde źródło jest jedną pozycją listy uporządkowanej, której kotwica zawiera identyfikator i xref:#etykieta-odwolania[etykietę odwołania], w postaci `+[[id,Etykieta odwołania]]+`. xref:#tekst-odwolania-do-kotwicy[Reguła odwołań do kotwic innych niż sekcje] nadal wymaga jawnego tekstu łącza dla każdego `xref` prowadzącego do pozycji. Identyfikator kotwicy ma format [.lang-en]_kebab-case_ z małymi literami, zgodnie z xref:#format-identyfikatora-kotwicy[regułami nazywania kotwic]. Natywnego https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[atrybutu bibliografii AsciiDoc^], `[bibliography]`, nie używa się, ponieważ jego renderowanie pomija etykiety odwołań.
 
-. xref:#etykieta-odwolania[Etykieta odwołania] daje dość kontekstu, by rozpoznać źródło, i pozostaje czytelna przy powtarzaniu w odsyłaczach źródłowych. Zawiera dane identyfikujące, takie jak temat źródła, autor lub organizacja i rok, bez odtwarzania całej pozycji. Etykieta odwołania jest unikalna wśród pozycji i różna od identyfikatora kotwicy. Wiersz pozycji zawiera wyłącznie etykietę odwołania, zapisaną kursywą.
+. xref:#etykieta-odwolania[Etykieta odwołania] daje dość kontekstu, by rozpoznać źródło, i pozostaje czytelna przy powtarzaniu w odsyłaczach źródłowych. Zawiera dane identyfikujące, takie jak przedmiot źródła, autor lub organizacja i rok, bez odtwarzania całej pozycji. Etykieta odwołania jest unikalna wśród pozycji i różna od identyfikatora kotwicy. Wiersz pozycji zawiera wyłącznie etykietę odwołania, zapisaną kursywą.
 +
 [.bad-example]
 .{bad-icon} Zły przykład: zbyt ogólna etykieta
@@ -2562,7 +2578,7 @@ Wniosek musi dotrzeć do xref:#termin-zlozenia[terminu złożenia].
 ====
 Źródło ma etykietę _Przewodnik dla zwiedzających Muzeum Nadbrzeżne, 2026_.
 
-(xref:#etykieta-odwolania[Etykieta odwołania] identyfikuje organizację, temat i rok).
+(xref:#etykieta-odwolania[Etykieta odwołania] identyfikuje organizację, przedmiot i rok).
 ====
 
 . Pola pozycji następują po jej wierszu, po jednym w wierszu, każde zapisane jako znacznik `Key::` i jego wartość. Otwiera je wiersz atrybutu `[horizontal.source-fields]`, który renderuje rekord małą czcionką w dwóch kolumnach. Wartości dosłowne, takie jak ścieżka archiwalna i skrót, pozostają zapisane czcionką o stałej szerokości.
@@ -2751,10 +2767,11 @@ _Zatwierdzony budżet_ jest zapisany w `budget.csv` pod nagłówkiem _Zatwierdzo
 [[przeglad-koncowy]]
 == Przegląd końcowy
 
-Przed przekazaniem dokumentu przeczytaj go w wyrenderowanej postaci i wykonaj trzy procedury przeglądu z tej sekcji w podanej kolejności.
+Przed przekazaniem dokumentu przeczytaj go w wyrenderowanej postaci i wykonaj procedury przeglądu z tej sekcji w podanej kolejności.
 
-. Każda procedura zależy od wyników poprzednich. xref:#przeglad-odsylaczy-zrodlowych[Przegląd odsyłaczy źródłowych] ustala, co dokument może twierdzić, xref:#przeglad-kazdego-akapitu[przegląd akapitów] porządkuje pozostałe zdania, a xref:#przeglad-terminologii[przegląd terminologii] obejmuje sformułowania powstałe po pierwszych dwóch procedurach.
+. Każda procedura zależy od wyników poprzednich.
 . Wykonuj każdą procedurę również podczas pisania, gdy zmieni się materiał, który sprawdza. Ostatnim, a nie pierwszym wykonaniem procedury jest przegląd końcowy.
+. Zlecający może też wskazać jedną procedurę, podając jej nagłówek. Wykonuje się wtedy tylko tę procedurę, na dokumencie w jego obecnym stanie.
 . Po poprawce powtórz sprawdzenia, na które wpływa zmiana, dla zmienionego fragmentu i treści od niego zależnej. Procedura kończy się, gdy sprawdzenia nie znajdują już nic do poprawy.
 
 [[niezalezny-przeglad]]
@@ -2771,7 +2788,7 @@ Weryfikacja jest najsilniejsza, gdy recenzent nie napisał tekstu. Autor sprawdz
 . Otwórz przywołane xref:#zrodlo[źródło] w miejscu, które wskazuje xref:#lokalizator[lokalizator], a dla xref:#odsylacz-zrodlowy[odsyłacza] do xref:#zlecenie[zlecenia] otwórz oryginalne zlecenie. Nigdy nie pracuj z pamięci o źródle. Gdy nie można zapoznać się ze źródłem, poinformuj zlecającego i przywróć dostęp albo wskaż inne źródło uzasadniające twierdzenie. Gdy twierdzenie pozostaje nieweryfikowalne, wskaż lukę lub usuń twierdzenie.
 . Znajdź xref:#cytat[cytat] słowo w słowo i przeczytaj jego otoczenie. Dla faktu wizualnego obejrzyj obszar, który wskazuje xref:#lokalizator[lokalizator]. Jeśli tekstu lub lokalizacji nie ma, przeszukaj resztę xref:#zrodlo[źródła] w poszukiwaniu zamierzonego uzasadnienia. Popraw cytat i lokalizator, jeśli uzasadnienie znajduje się w innym miejscu źródła.
 . [[sprawdzenie-uzasadnienia-twierdzenia]]Porównaj twierdzenie ze znalezionymi dowodami.
-.. xref:#twierdzenie-przytoczone[Twierdzenie przytoczone] jest uzasadnione, gdy dowody i ich kontekst wspierają każdą jego część.
+.. xref:#twierdzenie-przytoczone[Twierdzenie przytoczone] jest uzasadnione, gdy dowody i ich kontekst, w tym xref:#definicja-statusu-zrodla[status] źródła, wspierają każdą jego część.
 // Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
 // adocent-disable-next-line Readability.ConcreteVocabulary
 .. xref:#twierdzenie-wywnioskowane[Twierdzenie wywnioskowane] jest uzasadnione, gdy dowody wspierają każdą przesłankę, a wniosek wynika z tych przesłanek łącznie.
@@ -2790,6 +2807,48 @@ Wersja robocza wskazuje stronę 41 sprawozdania finansowego jako źródło wydat
 .{good-icon} Dobry przykład
 ====
 Autor otwiera sprawozdanie finansowe i sprawdza zapisane wydatki przed oceną twierdzenia. Zapis podaje 30 000 EUR na sprzęt. Twierdzenie poprawia się do tej kwoty i kategorii, a odsyłacz prowadzi do zapisu wydatków.
+====
+
+[[przeglad-spojnosci]]
+=== Przegląd spójności stwierdzeń
+
+. Zbierz stwierdzenia, które formułuje dokument, w tym te w tekście, nagłówkach, listach, tabelach, xref:#tresc-streszczenia[streszczeniu], przykładach, diagramach, podpisach i kodzie. Pogrupuj je według tematów. Stwierdzenie dotyczące kilku tematów należy do grupy każdego z nich.
+. Porównaj stwierdzenia w każdej grupie zgodnie z xref:#regula-spojnosci[regułą spójności] i zapisz każdą znalezioną sprzeczność.
+. Rozstrzygnij każdą sprzeczność i popraw każde stwierdzenie niezgodne z rozstrzygnięciem. O każdą nierozstrzygniętą sprzeczność zapytaj zlecającego. Gdy jego odpowiedź również jej nie rozstrzyga, oznacz sporną kwestię jako nieznaną zgodnie z xref:#zakaz-wymyslania-faktow[zakazem wymyślania faktów].
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Recenzent zauważa sprzeczność: wprowadzenie podaje, że każda filia jest otwarta w soboty, a sekcja _Godziny pracy filii_ wymienia jedną filię zamkniętą w soboty. Recenzent poprawia listę filii, aby zgadzała się z wprowadzeniem, bez sprawdzenia harmonogramu.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Recenzent sprawdza aktualny harmonogram, według którego filia Nadrzeczna jest zamknięta w soboty. Recenzent poprawia wprowadzenie tak, aby podawało, że w soboty otwarte są wszystkie filie oprócz filii Nadrzecznej.
+====
+
+[[przeglad-rozmieszczenia-tematow]]
+=== Przegląd rozmieszczenia tematów
+
+. Wypisz tematy dokumentu. Dla każdego tematu znajdź każde stwierdzenie o nim, w tym stwierdzenia w tekście, nagłówkach, listach, tabelach, xref:#tresc-streszczenia[streszczeniu], przykładach, diagramach, podpisach i kodzie.
+. Wybierz xref:#miejsce-tematu[miejsce] dla każdego tematu i przenieś do niego każde stwierdzenie o temacie, którego to miejsce jeszcze nie zawiera.
+. Zastosuj xref:#regula-poza-miejscem[regułę dla stwierdzeń poza miejscem ich tematu] do każdego stwierdzenia powtórzonego poza xref:#miejsce-tematu[miejscem] swojego tematu.
+.. Zachowaj stwierdzenie powtórzone w xref:#tresc-streszczenia[streszczeniu], gdy streszczenie je podsumowuje.
+.. Usuń każde inne powtórzone stwierdzenie i przeczytaj jego fragment bez niego.
+.. Pozostaw stwierdzenie usunięte, gdy fragment nadal można zrozumieć i można na jego podstawie działać. W przeciwnym razie przywróć stwierdzenie i dodaj xref:#odwolanie[odwołanie] do niego w xref:#miejsce-tematu[miejscu] jego tematu, jeśli fragment nie ma jeszcze takiego odwołania.
+. Przeczytaj ponownie każdy fragment, który zyskał lub stracił stwierdzenia, i popraw wady wprowadzone przez zmiany.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Instrukcja zmywarki omawia środek myjący w sekcjach _Instalacja_, _Codzienne użytkowanie_ i _Rozwiązywanie problemów_. Recenzent dodaje w każdej z tych sekcji odwołania do dwóch pozostałych.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Recenzent zbiera wskazówki dotyczące środka myjącego w nowej sekcji _Środek myjący_ i usuwa je z sekcji _Instalacja_. Sekcja _Codzienne użytkowanie_ zastępuje je odwołaniem do sekcji _Środek myjący_. Sekcja _Rozwiązywanie problemów_ zachowuje jedno zdanie o nadmiarze środka myjącego, ponieważ bez niego nie da się wyjaśnić diagnozowanej usterki, czyli nadmiaru piany. To zdanie zawiera odwołanie do sekcji _Środek myjący_.
 ====
 
 [[przeglad-kazdego-akapitu]]
