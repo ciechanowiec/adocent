@@ -50,7 +50,7 @@ record PandocRun(PandocCommand command, SourceDocument document) {
      * @param docbook   the DocBook document to convert
      * @param reference the DOCX whose styles the output is written with
      * @param target    the file to write the DOCX to
-     * @throws FailedRunException when Pandoc cannot be called or does not succeed
+     * @throws FailedRunException when Pandoc cannot be called, does not finish, or does not succeed
      */
     void converted(String docbook, Path reference, Path target) {
         Path written = staged(docbook);
@@ -75,20 +75,34 @@ record PandocRun(PandocCommand command, SourceDocument document) {
     }
 
     /*
+     * A call that cannot be started and a call that started but gave no answer are told apart, because
+     * the first asks the author to install the command and the second says what stopped the answer.
      * A thread asked to stop while the call is still running is left asked to stop, because the answer
      * that is no longer being waited for is nothing this caller may swallow the request for.
      */
     private ExternalAnswer answered(ProcessBuilder builder) {
+        Process started = this.started(builder);
         try {
-            return new ExternalCall(builder.start()).answered();
+            return new ExternalCall(started, this.command().patience()).answered();
         } catch (IOException exception) {
-            throw new FailedRunException(this.uncallable(), exception);
+            throw new FailedRunException(
+                "The %s command did not finish the DOCX conversion: %s"
+                    .formatted(this.command().executable(), exception.getMessage()),
+                exception
+            );
         }
     }
 
-    private String uncallable() {
-        return "The DOCX conversion needs the %s command, which could not be called"
-            .formatted(this.command().executable());
+    private Process started(ProcessBuilder builder) {
+        try {
+            return builder.start();
+        } catch (IOException exception) {
+            throw new FailedRunException(
+                "The DOCX conversion needs the %s command, which could not be called"
+                    .formatted(this.command().executable()),
+                exception
+            );
+        }
     }
 
     private List<String> arguments(Path source, Path reference, Path target) {

@@ -4,9 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import eu.ciechanowiec.adocent.host.ExternalCall;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
@@ -100,7 +102,7 @@ class PandocRunTest {
     void refusesWhenTheCommandNamedIsOneTheHostCannotCall(@TempDir Path root) {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
         Path absent = root.resolve("absent-pandoc");
-        PandocRun run = new PandocRun(new PandocCommand(absent.toString()), document(workspace));
+        PandocRun run = new PandocRun(new PandocCommand(absent.toString(), ExternalCall.PATIENCE), document(workspace));
         assertEquals(
             "The DOCX conversion needs the %s command, which could not be called".formatted(absent),
             assertThrows(
@@ -108,6 +110,23 @@ class PandocRunTest {
                 () -> run.converted(DOCBOOK, this.rendering(root), root.resolve(TARGET))
             ).getMessage()
         );
+    }
+
+    @Test
+    @SneakyThrows
+    void saysTheCommandDidNotFinishWhenItStopsAnsweringRatherThanThatItCouldNotBeCalled(@TempDir Path root) {
+        ConvertWorkspace workspace = ConvertWorkspace.at(root);
+        RecordingPandoc pandoc = RecordingPandoc.stalling(root);
+        Duration patience = Duration.ofSeconds(1);
+        PandocRun run = new PandocRun(pandoc.command(patience), document(workspace));
+        Path target = root.resolve(TARGET);
+        assertEquals(
+            "The %s command did not finish the DOCX conversion: The external tool timed out after %s"
+                .formatted(pandoc.executable(), patience),
+            assertThrows(FailedRunException.class, () -> run.converted(DOCBOOK, this.rendering(root), target))
+                .getMessage()
+        );
+        assertFalse(Files.exists(target));
     }
 
     /*

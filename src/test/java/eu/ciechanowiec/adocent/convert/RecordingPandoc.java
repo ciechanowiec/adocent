@@ -1,8 +1,10 @@
 package eu.ciechanowiec.adocent.convert;
 
+import eu.ciechanowiec.adocent.host.ExternalCall;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.time.Duration;
 import java.util.List;
 import lombok.SneakyThrows;
 
@@ -39,6 +41,12 @@ record RecordingPandoc(Path executable, Path recording) {
         exit 1
         """;
 
+    private static final String STALLING = """
+        #!/bin/sh
+        printf '%s\\n' "$@" >> RECORDING
+        exec sleep 60
+        """;
+
     /**
      * Writes an executable that answers every call with a rendering pandoc really produced.
      *
@@ -61,6 +69,17 @@ record RecordingPandoc(Path executable, Path recording) {
         return written(directory, REFUSING.replace("MESSAGE", message));
     }
 
+    /**
+     * Writes an executable that never answers, the way a converter stuck on a document stops making
+     * progress rather than refusing.
+     *
+     * @param directory the directory to write the executable into
+     * @return the executable, together with the file it writes its arguments to
+     */
+    static RecordingPandoc stalling(Path directory) {
+        return written(directory, STALLING);
+    }
+
     @SneakyThrows
     private static RecordingPandoc written(Path directory, String program) {
         Path recording = directory.resolve("recorded-arguments.txt");
@@ -76,7 +95,18 @@ record RecordingPandoc(Path executable, Path recording) {
      * @return the pandoc command adocent calls
      */
     PandocCommand command() {
-        return new PandocCommand(this.executable().toString());
+        return this.command(ExternalCall.PATIENCE);
+    }
+
+    /**
+     * Names this executable the way adocent is told the name of the pandoc command, waited for only
+     * as long as given.
+     *
+     * @param patience how long a call is waited for
+     * @return the pandoc command adocent calls
+     */
+    PandocCommand command(Duration patience) {
+        return new PandocCommand(this.executable().toString(), patience);
     }
 
     /**
