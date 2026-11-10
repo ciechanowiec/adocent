@@ -6,7 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.regex.MatchResult;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -112,6 +115,26 @@ class VocabularyTest {
         String wording = "Really Simple Security's setting";
         int simple = wording.indexOf(SIMPLE);
         assertFalse(vocabulary.outsideName(wording, simple, simple + SIMPLE.length()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "The Really Simple Security plugin runs.", "The Really Simple task runs.",
+            "NotReally Simple SecurityExtra", "The __Really Simple Security__ plugin",
+            "prefix_Really Simple Security_", "Really Simple Security's setting",
+            "Simple and Really Simple Security, then Really Simple"
+        }
+    )
+    void answersFromOccurrencesFoundOnceAsItAnswersPerStretch(String wording) {
+        Vocabulary vocabulary = new Vocabulary(Set.of(PHRASE, "Simple Security", NAME));
+        TermText text = new TermText(wording);
+        List<MatchResult> names = vocabulary.nameOccurrences(text);
+        List<Boolean> once = IntStream.range(0, wording.length() - SIMPLE.length())
+            .mapToObj(from -> text.outside(names, from, from + SIMPLE.length())).toList();
+        List<Boolean> each = IntStream.range(0, wording.length() - SIMPLE.length())
+            .mapToObj(from -> vocabulary.outsideName(wording, from, from + SIMPLE.length())).toList();
+        assertEquals(each, once);
     }
 
     @Test

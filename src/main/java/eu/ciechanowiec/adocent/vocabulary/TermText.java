@@ -1,9 +1,11 @@
 package eu.ciechanowiec.adocent.vocabulary;
 
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.intellij.lang.annotations.MagicConstant;
 
 /**
@@ -71,11 +73,32 @@ public record TermText(String written, String unmarked) {
      * @return whether the source span remains outside the accepted occurrences
      */
     public boolean outside(Pattern terms, int from, int until) {
+        return this.outside(() -> terms.matcher(this.unmarked()).results(), from, until);
+    }
+
+    /**
+     * Says whether none of the given occurrences contains the supplied source span.
+     *
+     * <p>The answer is the one {@link #outside(Pattern, int, int)} gives when the occurrences are the
+     * ones its pattern finds in the unmarked wording. A caller asking about many spans of one wording
+     * finds the occurrences once and hands them here, rather than reading the whole wording again for
+     * every span.
+     *
+     * @param occurrences the complete term occurrences in the unmarked wording
+     * @param from        the first source character
+     * @param until       one past the last source character
+     * @return whether the source span remains outside the occurrences
+     */
+    public boolean outside(List<MatchResult> occurrences, int from, int until) {
+        return this.outside(occurrences::stream, from, until);
+    }
+
+    private boolean outside(Supplier<Stream<MatchResult>> occurrences, int from, int until) {
         int first = IntStream.range(from, until).filter(this::content)
             .findFirst().orElse(until);
         int last = IntStream.range(first, until).filter(this::content)
             .max().stream().map(at -> at + 1).findFirst().orElse(first);
-        return first == last || terms.matcher(this.unmarked()).results()
+        return first == last || occurrences.get()
             .noneMatch(found -> found.start() <= first && found.end() >= last);
     }
 

@@ -23,6 +23,8 @@ public final class DocumentSource {
 
     private final int hash;
 
+    private final int[] starts;
+
     /**
      * Copies the lines so that the sources stay the sources they were read as.
      *
@@ -31,6 +33,19 @@ public final class DocumentSource {
     public DocumentSource(List<SourceLine> lines) {
         this.lines = List.copyOf(lines);
         this.hash = this.lines.hashCode();
+        this.starts = starts(this.lines);
+    }
+
+    /*
+     * Where each line starts in the text the lines join into, followed by where a line after the
+     * last one would start, so that an offset is found without adding up the lines before it.
+     */
+    private static int[] starts(List<SourceLine> lines) {
+        int[] starts = new int[lines.size() + 1];
+        for (int index = 0; index < lines.size(); index += 1) {
+            starts[index + 1] = starts[index] + lines.get(index).text().length() + 1;
+        }
+        return starts;
     }
 
     /**
@@ -75,6 +90,23 @@ public final class DocumentSource {
             );
         }
         return read.get(number - 1);
+    }
+
+    /**
+     * Gives where one expanded line starts in the text the lines join into.
+     *
+     * @param number the one-based number of the line in the expanded sources, or the number after
+     *               the last line for where a line following the text would start
+     * @return the zero-based offset of the first character of that line in {@link #text()}
+     * @throws FailedRunException when the number is below one or past the line after the last
+     */
+    public int offset(int number) {
+        if (number < 1 || number > this.count() + 1) {
+            throw new FailedRunException(
+                "The document sources hold no line numbered %d".formatted(number)
+            );
+        }
+        return this.starts[number - 1];
     }
 
     /**

@@ -83,8 +83,8 @@ public record AcronymOccurrences(ParsedDocument parsed) {
      * @return the corresponding offset
      */
     public int offset(int line, int column) {
-        return this.document().source().lines().stream().limit(line - 1L)
-            .mapToInt(written -> written.text().length() + 1).sum() + column - 1;
+        DocumentSource source = this.document().source();
+        return source.offset(Math.min(line, source.count() + 1)) + column - 1;
     }
 
     /**

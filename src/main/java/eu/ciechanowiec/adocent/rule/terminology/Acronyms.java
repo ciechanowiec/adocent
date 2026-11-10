@@ -80,6 +80,8 @@ record Acronyms(Vocabulary vocabulary, boolean expandInEachSection) implements B
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         String wording = new TermText(new AuthorWording(parsed).text()).unmarked();
+        TermText named = new TermText(wording);
+        List<MatchResult> names = this.vocabulary().nameOccurrences(named);
         AcronymOccurrences occurrences = new AcronymOccurrences(parsed);
         List<AcronymExpansion> expansions = occurrences.expansions();
         List<Integer> boundaries = this.expandInEachSection() ? new ExpansionSections(parsed).offsets() : List.of();
@@ -98,7 +100,7 @@ record Acronyms(Vocabulary vocabulary, boolean expandInEachSection) implements B
             .filter(use -> whole.stream().noneMatch(hyphenated -> hyphenated.start() == use.start()))
             .filter(use -> !capitalized(wording, use, readings))
             .filter(use -> unfamiliar(use, familiar))
-            .filter(use -> this.vocabulary().outsideName(wording, use.start(), use.end()))
+            .filter(use -> named.outside(names, use.start(), use.end()))
             .filter(use -> !introduced(use, expansions, boundaries))
             .map(use -> new Finding(occurrences.span(use), message(use, expansions, occurrences), Optional.empty()));
         return Stream.concat(missing, this.repeated(expansions, occurrences)).toList();
@@ -156,12 +158,12 @@ record Acronyms(Vocabulary vocabulary, boolean expandInEachSection) implements B
     private static boolean admonition(
         String wording, MatchResult use, AcronymOccurrences occurrences, Set<SourceSpan> openings
     ) {
-        Matcher colon = LABEL_COLON.matcher(wording.substring(use.end()));
-        if (!ADMONITION.matcher(use.group()).matches() || !colon.find()) {
+        Matcher colon = LABEL_COLON.matcher(wording).region(use.end(), wording.length());
+        if (!ADMONITION.matcher(use.group()).matches() || !colon.lookingAt()) {
             return false;
         }
         SourceSpan label = occurrences.span(use);
-        int text = label.startColumn() + use.group().length() + colon.end();
+        int text = label.startColumn() + use.group().length() + colon.end() - use.end();
         return openings.contains(new SourceSpan(label.path(), label.startLine(), text, label.startLine(), text));
     }
 
@@ -174,7 +176,7 @@ record Acronyms(Vocabulary vocabulary, boolean expandInEachSection) implements B
      */
     private static boolean lettered(String wording, MatchResult use, Set<Integer> numbered) {
         boolean numeral = numbered.contains(use.start()) || NUMERAL.matcher(use.group()).matches();
-        return !numeral && !DOMAIN.matcher(wording.substring(use.end())).find();
+        return !numeral && !DOMAIN.matcher(wording).region(use.end(), wording.length()).lookingAt();
     }
 
     private static boolean capitalized(String wording, MatchResult use, WordReadings readings) {

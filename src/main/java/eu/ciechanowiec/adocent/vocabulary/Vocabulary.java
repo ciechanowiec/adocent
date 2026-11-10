@@ -1,7 +1,9 @@
 package eu.ciechanowiec.adocent.vocabulary;
 
 import eu.ciechanowiec.adocent.memory.BoundedMemory;
+import java.util.List;
 import java.util.Set;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -83,6 +85,24 @@ public record Vocabulary(Set<String> accepted) {
         return this.names()
             .stream()
             .allMatch(name -> text.outside(exact(name), from, until));
+    }
+
+    /**
+     * Finds every occurrence of every exact declared multiword phrase in one wording.
+     *
+     * <p>A rule asking about many stretches of one wording finds the phrases once here and asks
+     * {@link TermText#outside(List, int, int)} about each stretch, which answers as
+     * {@link #outsideName(CharSequence, int, int)} does without reading the whole wording once per
+     * stretch and phrase.
+     *
+     * @param text the author wording to search
+     * @return the occurrences of the phrases in the unmarked wording, phrase by phrase
+     */
+    public List<MatchResult> nameOccurrences(TermText text) {
+        return this.names()
+            .stream()
+            .flatMap(name -> exact(name).matcher(text.unmarked()).results())
+            .toList();
     }
 
     /**

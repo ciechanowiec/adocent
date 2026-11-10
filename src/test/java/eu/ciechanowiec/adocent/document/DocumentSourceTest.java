@@ -89,6 +89,26 @@ class DocumentSourceTest {
     }
 
     @Test
+    void givesWhereEachLineStartsInTheJoinedText() {
+        assertEquals(
+            List.of(0, "first\n".length(), "first\nsecond\n".length()), IntStream.rangeClosed(1, 3)
+                .mapToObj(SOURCE::offset).toList()
+        );
+    }
+
+    @Test
+    void refusesTheStartOfALineBeforeTheFirst() {
+        FailedRunException refused = assertThrows(FailedRunException.class, () -> SOURCE.offset(0));
+        assertEquals("The document sources hold no line numbered 0", refused.getMessage());
+    }
+
+    @Test
+    void refusesTheStartOfALinePastTheOneAfterTheLast() {
+        FailedRunException refused = assertThrows(FailedRunException.class, () -> SOURCE.offset(4));
+        assertEquals("The document sources hold no line numbered 4", refused.getMessage());
+    }
+
+    @Test
     void equalsAnotherSourceHoldingTheSameLines() {
         DocumentSource copy = new DocumentSource(new ArrayList<>(SOURCE.lines()));
         assertEquals(SOURCE, copy);
