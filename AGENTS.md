@@ -34,14 +34,11 @@ manual as well as documents produced with adocent.
 - Keep writer-facing instructions and reference material in the manual. Keep maintainer guidance here.
 - The files under `src/main/resources/reference/` are shared contracts, not copies of README tables.
   Change a contract at its source and update its consumers and conformance checks together.
-- The JSON catalogs describe command syntax, file policies, rule metadata, source records, source
-  formats, and LanguageTool policy. Java implements their behavior. Do not introduce reflective
-  command dispatch or project-configurable catalog replacement.
+- The JSON catalogs describe what adocent accepts and checks. Java implements their behavior. Do not
+  introduce reflective command dispatch or project-configurable catalog replacement.
 - `src/main/resources/reference/adocent.schema.json` is the canonical schema shared by the manual
   and runtime validation. Initialization does not copy the schema into a writing project's `.adocent/`.
-- Lint requires the project-file catalog's layout. Closed directories reject unlisted children;
-  the resource directories and optional `.adocent/cache/` allow additional contents. Required
-  `.gitkeep` files are initialized files: retain their presence while preserving edited contents.
+- The project-file catalog declares the layout that lint requires. Change the layout there.
 - Initialization templates remain under `src/main/resources/initialization/`. The starter README is
   a writer's document template, distinct from this repository's product manual.
 - A catalog entry that references localized wording uses the stable identifiers from `wording.json`.
@@ -55,15 +52,11 @@ manual as well as documents produced with adocent.
   publication supplies the immutable registry reference. Configuration cannot override this pairing.
 - Git initialization, identity, hooks, signing, and opening the browser belong to the host account.
   Container work must preserve repository path checks, reject symbolic links, and remain offline.
-- The preview's scripts and stylesheets belong to the node project in `src/main/frontend/`. Its build
-  compiles the TypeScript into the archive's `watch/` directory beside the page that loads it, and the
-  preview server answers for every module and stylesheet there.
+- The preview's page, scripts, and stylesheets belong to the node project in `src/main/frontend/`. The
+  build places them together in the archive's `watch/` directory, and the preview server answers for
+  every module and stylesheet there.
 - Keep source extraction and rendering algorithms beside their implementation. Public coverage,
   accepted formats, author actions, and observable limitations belong in the manual and catalogs.
-- DOCX finishing numbers ordinary note identifiers consecutively in body-reference order, starting
-  after the highest separator identifier. Unreferenced notes follow in their notes-part order.
-  Preserve separator identifiers, note content, placement, and displayed numbering. Internal note
-  and bookmark identifiers may change; bookmark names, ranges, and internal links remain intact.
 
 ## Verification evidence
 
