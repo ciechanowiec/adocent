@@ -47,8 +47,8 @@ class ExampleBoxesTest {
         assertEquals("E6F4EA", fill(paragraph(written, "Correct prose.")));
         assertEquals("FDECEA", fill(paragraph(written, "Inner bad prose.")));
         assertEquals("E6F4EA", fill(paragraph(written, "Untitled green prose.")));
-        assertEquals(2, tableDepth(paragraph(written, "Inner bad prose.")));
-        assertEquals(2, tableDepth(paragraph(written, "An example within")));
+        assertEquals(2, tableDepth(paragraph(written, "Inner bad prose.").paragraph()));
+        assertEquals(2, tableDepth(paragraph(written, "An example within").paragraph()));
         assertTrue(written.contains("w:color=\"D9534F\""), written);
         assertTrue(written.contains("w:color=\"28A745\""), written);
         assertFalse(written.contains("adocentbox"), written);
@@ -105,7 +105,7 @@ class ExampleBoxesTest {
     void keepsCaptionsOutsideAndWithTheirBoxesAndFitsTablesInCells(@TempDir Path root) {
         String xml = new ExampleFixture(root).formatted().text(DOCUMENT);
         CodeBlockArea caption = paragraph(xml, "A freely named caption");
-        assertEquals(0, tableDepth(caption));
+        assertEquals(0, tableDepth(caption.paragraph()));
         assertEquals(1, caption.paragraph().getElementsByTagName("w:keepNext").getLength());
         CodeBlockArea tableCell = paragraph(xml, "An example within");
         assertTrue(tableCell.width() > 0 && tableCell.width() < PageArea.usable() / 2);
@@ -153,7 +153,7 @@ class ExampleBoxesTest {
         Element width = (Element) table(body.paragraph()).getElementsByTagName("w:tblW").item(0);
         assertEquals(parent.width() - left(parent), Integer.parseInt(width.getAttribute("w:w")));
         assertEquals(0, left(body));
-        assertEquals(2, tableDepth(body));
+        assertEquals(2, tableDepth(body.paragraph()));
     }
 
     @Test
@@ -172,6 +172,20 @@ class ExampleBoxesTest {
         String cell = "<w:tbl><w:tr><w:tc>" + marker(boundary.opening()) + marker(boundary.closing())
             + "</w:tc></w:tr></w:tbl>";
         assertThrows(FailedRunException.class, () -> new ExampleBoxes(List.of(boundary)).applied(cell));
+    }
+
+    @Test
+    void keepsALabelAlreadyKeptWithItsBoxAndSizedAsItWasWritten() {
+        ExampleBoundary boundary = new ExampleBoundary("box", ExampleRole.in("good-example").orElseThrow(), true);
+        String label = "<w:p><w:pPr><w:keepNext /></w:pPr><w:r><w:rPr><w:sz w:val=\"19\" />"
+            + "<w:szCs w:val=\"19\" /></w:rPr><w:t>Labelled.</w:t></w:r></w:p>";
+        String body = "<w:p><w:r><w:t>Boxed.</w:t></w:r></w:p>";
+        String written = new ExampleBoxes(List.of(boundary)).applied(
+            "<w:body>" + label + marker(boundary.opening()) + body + marker(boundary.closing()) + "</w:body>"
+        );
+        assertEquals(1, Pattern.compile("<w:keepNext").matcher(written).results().count());
+        assertEquals(1, Pattern.compile("<w:sz w:val=\"19\"").matcher(written).results().count());
+        assertEquals(List.of("Labelled.", "Boxed."), text(written));
     }
 
     @Test
@@ -223,10 +237,6 @@ class ExampleBoxesTest {
             return shading.getAttribute("w:fill");
         }
         return Optional.ofNullable(node.getParentNode()).map(ExampleBoxesTest::fill).orElse("");
-    }
-
-    private static int tableDepth(CodeBlockArea paragraph) {
-        return tableDepth(paragraph.paragraph());
     }
 
     private static int tableDepth(Node node) {
