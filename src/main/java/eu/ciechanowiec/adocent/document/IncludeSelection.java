@@ -19,9 +19,11 @@ import java.util.stream.IntStream;
  * sits at real line numbers in a real file, which is what makes the findings raised over it look
  * legitimate, and it is why the list is honored here rather than discarded.
  *
- * <p>The list is a closed grammar. An attribute that changes which lines are taken is honored, an
- * attribute that changes only how the taken lines are rendered is accepted and ignored, and anything
- * else is refused where the directive was written. Refusing is the point: silently taking the whole
+ * <p>The list is a closed grammar. An attribute that changes which lines are taken is honored, and so
+ * is the level offset, which changes what the taken lines are: a title opening an included chapter
+ * is a section of the including document only once its level is shifted. An attribute that changes
+ * only how the taken lines are rendered is accepted and ignored, and anything else is refused where
+ * the directive was written. Refusing is the point: silently taking the whole
  * file for a selector adocent cannot honor is the failure this type exists to prevent, and an author
  * told that a selector is unsupported can rewrite the directive, while an author shown findings
  * against text that is not in the document has nothing to go on.
@@ -30,6 +32,8 @@ import java.util.stream.IntStream;
  */
 record IncludeSelection(Map<String, String> attributes) {
 
+    static final String LEVEL_OFFSET = "leveloffset";
+
     private static final String TAG = "tag";
 
     private static final String TAGS = "tags";
@@ -37,11 +41,11 @@ record IncludeSelection(Map<String, String> attributes) {
     private static final String LINES = "lines";
 
     /*
-     * What only changes how the taken lines read: their heading depth, their indentation, the
-     * encoding they are read in, and the options the renderer is given. None of them decides which
-     * lines the document holds, which is the whole of what this type answers.
+     * What only changes how the taken lines read: their indentation, the encoding they are read in,
+     * and the options the renderer is given. None of them decides which lines the document holds or
+     * which sections they open.
      */
-    private static final Set<String> RENDERING = Set.of("leveloffset", "indent", "encoding", "opts");
+    private static final Set<String> RENDERING = Set.of("indent", "encoding", "opts");
 
     /*
      * What decides which lines the document holds, and so what the rest of this type reads.
@@ -137,7 +141,7 @@ record IncludeSelection(Map<String, String> attributes) {
      */
     Optional<String> unsupported() {
         return this.attributes().keySet().stream()
-            .filter(name -> !RENDERING.contains(name) && !SELECTING.contains(name))
+            .filter(name -> !RENDERING.contains(name) && !SELECTING.contains(name) && !LEVEL_OFFSET.equals(name))
             .findFirst()
             .map(name -> UNSUPPORTED.formatted("attribute", name))
             .or(this::unsupportedSelector);

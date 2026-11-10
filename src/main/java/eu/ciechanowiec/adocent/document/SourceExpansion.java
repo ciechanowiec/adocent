@@ -33,6 +33,8 @@ import java.util.regex.Pattern;
  * rather than every file they name, and a run checking the unselected remainder would raise findings
  * against text no reader ever meets. A selector adocent cannot honor is refused where the directive
  * was written rather than passed over.
+ * A level offset the directive asks for is set around the lines it takes, as {@link LevelOffset}
+ * describes, so that a chapter written with its own document title reads as a section here.
  */
 final class SourceExpansion {
 
@@ -114,9 +116,26 @@ final class SourceExpansion {
                     List<Integer> numbers = this.confirmation.complained(
                         occurrence, line, target, selection.reading(texts)
                     );
-                    this.confirmation.followed(occurrence, line.number(), this.expand(file, texts, depth + 1, numbers));
+                    Optional<String> closing = LevelOffset.closing(
+                        selection, this.lines.stream().map(SourceLine::text)
+                    );
+                    LevelOffset.opening(selection).ifPresent(entry -> this.framed(line, entry, ""));
+                    int expanded = this.expand(file, texts, depth + 1, numbers);
+                    closing.ifPresent(entry -> this.framed(line, "", entry));
+                    this.confirmation.followed(occurrence, line.number(), expanded);
                 }
             );
+    }
+
+    /*
+     * A directive asking for a level offset is expanded as Asciidoctor expands it: an entry setting the
+     * offset and a blank line stand before the taken lines, and a blank line and an entry restoring
+     * the offset in force before the directive stand after them. Each of these lines is placed where
+     * the directive was written, since the directive is what wrote them.
+     */
+    private void framed(SourceLine line, String first, String second) {
+        this.lines.add(new SourceLine(line.path(), line.number(), first));
+        this.lines.add(new SourceLine(line.path(), line.number(), second));
     }
 
     private Optional<Path> resolved(SourceLine line, String target, IncludeSelection selection, int depth) {

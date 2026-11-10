@@ -109,6 +109,63 @@ class SourceExpansionTest {
         assertTrue(document.document().reading().includedFiles().isEmpty());
     }
 
+    /*
+     * A directive asking for a level offset is expanded as Asciidoctor expands it: the offset is set
+     * before the taken lines and the offset in force before the directive is restored after them,
+     * each entry kept apart from the taken lines by a blank line and placed where the directive was
+     * written. Where no offset was in force, the attribute is unset again.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            '' | +1 | :leveloffset!:
+            '' | 2 | :leveloffset!:
+            ':leveloffset: 1' | +1 | :leveloffset: 1
+            ':leveloffset: 2' | -1 | :leveloffset: 2
+            ':leveloffset: +1' | 1 | :leveloffset: 1
+            """
+    )
+    void setsTheAskedOffsetAroundTheTakenLinesAndRestoresTheOneBefore(
+        String before, String asked, String restored, @TempDir Path workspace
+    ) {
+        Fixtures fixtures = new Fixtures(workspace);
+        fixtures.written(CHAPTER, "= Chapter\n");
+        ParsedDocument document = fixtures.parsed(
+            BOOK, "%s%ninclude::chapter.adoc[leveloffset=%s]%n".formatted(before, asked), Language.ENGLISH
+        );
+        List<SourceLine> lines = document.document().source().lines();
+        assertEquals(
+            List.of(before, ":leveloffset: " + asked, "", "= Chapter", "", restored),
+            lines.stream().map(SourceLine::text).toList()
+        );
+        assertEquals(
+            List.of(1, 2, 2, 1, 2, 2), lines.stream().map(SourceLine::number).toList()
+        );
+    }
+
+    /*
+     * An offset asked for by a directive in an included file is set and restored inside the lines the
+     * outer directive took, so the inner chapter is shifted by both offsets and the outer offset is in
+     * force again once the inner chapter ends.
+     */
+    @Test
+    void nestsTheOffsetOfADirectiveInAnIncludedFile(@TempDir Path workspace) {
+        Fixtures fixtures = new Fixtures(workspace);
+        fixtures.written(DEEP, "= Deep\n");
+        fixtures.written(CHAPTER, "= Chapter\n\ninclude::deep.adoc[leveloffset=+1]\n");
+        ParsedDocument document = fixtures.parsed(
+            BOOK, "= Book\n\ninclude::chapter.adoc[leveloffset=+1]\n", Language.ENGLISH
+        );
+        assertEquals(
+            List.of(
+                "= Book", "", ":leveloffset: +1", "", "= Chapter", "", ":leveloffset: +1", "", "= Deep", "",
+                ":leveloffset: 1", "", ":leveloffset!:"
+            ),
+            document.document().source().lines().stream().map(SourceLine::text).toList()
+        );
+        assertEquals(List.of(), document.document().reading().diagnostics());
+    }
+
     @Test
     void takesOnlyTheLinesTheTagNames(@TempDir Path workspace) {
         Fixtures fixtures = new Fixtures(workspace);

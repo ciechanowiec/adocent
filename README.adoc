@@ -270,7 +270,7 @@ guidelines: [pl]
 \include::sections/installation.adoc[]
 ----
 . Keep every xref:#included-file[included file] with the document source. Missing files and malformed include selections produce diagnostics. xref:#adocent[The application] checks include paths before expansion, including nested includes.
-. Lint ignores a byte order mark at the start of an included file.
+. An include's `leveloffset` attribute shifts the levels of the included section titles, as in the rendered document. Heading checks count the shifted levels. Lint ignores a byte order mark at the start of an included file.
 . xref:#convert-command[Conversion] rejects remote xref:#included-file[includes] and image URLs. Store an image in `.adocent/resources/visuals/` and reference the local file. A xref:#archived-source[source archive] belongs in `.adocent/resources/sources/`, as described in the section xref:#sources-and-citations[].
 
 [[commands]]
