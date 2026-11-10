@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -32,9 +33,11 @@ import java.util.stream.Stream;
  * repository, where they are named by their absolute paths, and the other side, which sees only the
  * repository, is never asked about them.
  *
- * <p>Every reading digests the bytes, because a program can change a file while preserving its size,
- * modification time and identity. A write that leaves the bytes as they were still leaves the state
- * as it was, because the state is the digest of the bytes.
+ * <p>The state of a file is the digest of its bytes, because a program can change a file while
+ * preserving its size, modification time and identity. A write that leaves the bytes as they were
+ * still leaves the state as it was. The files are read four times a second, so a digest is kept and
+ * the bytes are read again only once the file may hold others, which {@link RecordedDigests} decides
+ * from what no program can put back.
  */
 final class WatchedFiles {
 
@@ -56,6 +59,8 @@ final class WatchedFiles {
 
     private final AtomicReference<List<String>> referenced;
 
+    private final RecordedDigests digests;
+
     /**
      * Watches the document and the files that decide how it is rendered and linted.
      *
@@ -72,6 +77,7 @@ final class WatchedFiles {
             Path.of(".adocent", "vocabulary.txt").toString()
         );
         this.referenced = new AtomicReference<>(List.of());
+        this.digests = new RecordedDigests();
     }
 
     /**
@@ -90,11 +96,14 @@ final class WatchedFiles {
      *         kept outside the repository
      */
     FileDigests current() {
-        return FileDigests.read(
-            this.root,
-            Stream.of(this.fixed.stream(), this.commit(), Objects.requireNonNull(this.referenced.get()).stream())
-                .flatMap(paths -> paths)
-                .toList()
+        List<String> paths = Stream.of(
+            this.fixed.stream(), this.commit(), Objects.requireNonNull(this.referenced.get()).stream()
+        ).flatMap(named -> named).distinct().toList();
+        this.digests.retained(paths.stream().map(this.root::resolve).toList());
+        return FileDigests.of(
+            paths.stream().collect(
+                Collectors.toMap(Function.identity(), path -> this.digests.of(this.root.resolve(path)))
+            )
         );
     }
 
