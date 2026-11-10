@@ -19,6 +19,7 @@ import java.util.Set;
  * about the reading is the same wherever it is done, and doing it in one place is what keeps two
  * readers of the same document from disagreeing about where its wording is. The run under a title
  * written on two lines delimits nothing, as {@link TwoLineTitles} describes.
+ * A fenced code block is drawn with backticks, as {@link CodeFence} describes.
  *
  * @param source the expanded sources to look through
  * @param marks  the characters the delimiters of the blocks to find are drawn with
@@ -27,9 +28,9 @@ public record VerbatimRegions(DocumentSource source, Set<Character> marks) {
 
     /*
      * The character each kind of delimited block is drawn with: a listing block, a literal block, a
-     * comment block and a passthrough block, in that order.
+     * comment block, a passthrough block and a fenced code block, in that order.
      */
-    private static final Set<Character> SHOWN = Set.of('-', '.', '/', '+');
+    private static final Set<Character> SHOWN = Set.of('-', '.', '/', '+', CodeFence.TICK);
 
     /*
      * The shortest run of a character a delimiter can be written as. A delimiter may be written longer
@@ -92,14 +93,22 @@ public record VerbatimRegions(DocumentSource source, Set<Character> marks) {
         return open.equals(text) ? "" : open;
     }
 
+    /*
+     * A fence is closed by three backticks alone, whatever language its opening line names, so the
+     * delimiter it leaves open is the closing one.
+     */
     private String opening(String text, boolean underline) {
-        return this.delimiter(text) && !underline ? text : "";
+        if (underline) {
+            return "";
+        }
+        return new CodeFence(text).closing()
+            .filter(_ -> this.marks().contains(CodeFence.TICK))
+            .orElse(this.delimiter(text) ? text : "");
     }
 
     private boolean delimiter(String text) {
         char drawn = text.isEmpty() ? ' ' : text.charAt(0);
-        return text.length() >= SHORTEST
-            && this.marks().contains(drawn)
-            && text.chars().allMatch(character -> character == drawn);
+        boolean marked = drawn != CodeFence.TICK && this.marks().contains(drawn);
+        return text.length() >= SHORTEST && marked && text.chars().allMatch(character -> character == drawn);
     }
 }

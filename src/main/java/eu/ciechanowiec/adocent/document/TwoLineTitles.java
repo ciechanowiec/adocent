@@ -42,7 +42,7 @@ public record TwoLineTitles(DocumentSource source) {
 
     private static final Pattern DOCUMENT_TITLE = Pattern.compile("[=#][ \\t]+\\S.*");
 
-    private static final Pattern VERBATIM = Pattern.compile("([-.+/])\\1{3,}|```.*");
+    private static final Pattern VERBATIM = Pattern.compile("([-.+/])\\1{3,}");
 
     private static final Pattern COMPOUND = Pattern.compile("={4,}|\\*{4,}|_{4,}|--|[|,:!]={3,}");
 
@@ -57,8 +57,6 @@ public record TwoLineTitles(DocumentSource source) {
     private static final Pattern STANDALONE = Pattern.compile(
         "(?:={2,6}|#{2,6})[ \\t]+\\S.*|'{3,}|<<<|([-*_])( *)\\1\\2\\1|[\\w-]+::\\S*\\[.*]"
     );
-
-    private static final String FENCE = "```";
 
     /*
      * The most by which the length of an underline may differ from the length of its title.
@@ -149,8 +147,10 @@ public record TwoLineTitles(DocumentSource source) {
         }
 
         private TitleSweep opened(String line, String stripped) {
-            if (VERBATIM.matcher(stripped).matches()) {
-                return new TitleSweep(stripped.startsWith(FENCE) ? FENCE : stripped, this.enclosing(), false);
+            String verbatim = new CodeFence(stripped).closing()
+                .orElse(VERBATIM.matcher(stripped).matches() ? stripped : "");
+            if (!verbatim.isEmpty()) {
+                return new TitleSweep(verbatim, this.enclosing(), false);
             }
             return COMPOUND.matcher(stripped).matches()
                 ? new TitleSweep("", turned(this.enclosing(), stripped), true)

@@ -108,6 +108,50 @@ class VerbatimRegionsTest {
         );
     }
 
+    /*
+     * A fenced code block opens with three backticks, which a language may follow, and closes with
+     * three backticks alone, so a line opening with three backticks and a language inside it closes
+     * nothing.
+     */
+    @Test
+    void readsAFencedCodeBlockAsVerbatim(@TempDir Path root) {
+        assertEquals(
+            Set.of(3, 4, 5, 6, 7),
+            regions(
+                root,
+                """
+                    Wording before the fence.
+
+                    ```bash
+                    docker rm container(s)
+                    ```text
+                    docker ps
+                    ```
+
+                    Wording after the fence.
+                    """
+            )
+        );
+    }
+
+    @Test
+    void readsABareFenceAsVerbatim(@TempDir Path root) {
+        assertEquals(Set.of(1, 2, 3), regions(root, "```\ndocker ps -- all\n```\nWording after the fence.\n"));
+    }
+
+    /*
+     * A fourth backtick opens nothing, as Asciidoctor reads it, so the lines around four backticks
+     * stay wording. A fence is read only where the reading is asked for backticks.
+     */
+    @Test
+    void readsFourBackticksAndAnUnaskedFenceAsWording(@TempDir Path root) {
+        assertEquals(Set.of(), regions(root, "````\nWording between two runs of four.\n````\n"));
+        assertEquals(
+            Set.of(),
+            new VerbatimRegions(new Fixtures(root).sources("```\ndocker ps\n```\n"), Set.of('-')).lines()
+        );
+    }
+
     private static Set<Integer> regions(Path root, CharSequence text) {
         return new VerbatimRegions(new Fixtures(root).sources(text)).lines();
     }

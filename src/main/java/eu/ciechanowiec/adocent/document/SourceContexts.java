@@ -20,6 +20,7 @@ import java.util.regex.Pattern;
  * carrying the block that is currently open, the stack of enclosing blocks, and whether a table is
  * currently open, and hands each line the answers it will need. Every markup rule reads the result
  * rather than walking the document again, so all of them agree about where a block begins and ends.
+ * A fenced code block is a listing block, as {@link CodeFence} describes.
  * The run under a title written on two lines delimits nothing, as {@link TwoLineTitles} describes.
  *
  * @param source the expanded sources to sweep
@@ -34,7 +35,8 @@ public record SourceContexts(DocumentSource source) {
         '-', MarkupBlock.LISTING,
         '.', MarkupBlock.LITERAL,
         '/', MarkupBlock.COMMENT,
-        '+', MarkupBlock.PASSTHROUGH
+        '+', MarkupBlock.PASSTHROUGH,
+        CodeFence.TICK, MarkupBlock.LISTING
     );
 
     private static final String TABLE = "|=";
@@ -90,8 +92,12 @@ public record SourceContexts(DocumentSource source) {
         return !underline && block == MarkupBlock.PROSE && DELIMITER.matcher(stripped).matches();
     }
 
+    /*
+     * A fence is closed by three backticks alone, whatever language its opening line names, so the
+     * delimiter it leaves open is the closing one.
+     */
     private static String opened(String stripped) {
-        return VERBATIM.matcher(stripped).matches() ? stripped : "";
+        return new CodeFence(stripped).closing().orElse(VERBATIM.matcher(stripped).matches() ? stripped : "");
     }
 
     private static MarkupBlock kind(String following, String stripped) {
