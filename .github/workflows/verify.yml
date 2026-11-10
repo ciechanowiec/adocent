@@ -66,3 +66,9 @@ jobs:
           # under the identity a container command runs under. A library the image failed to copy
           # stops the run here rather than in front of an author.
           docker run --rm adocent:verify version
+
+      - name: 'Run container commands over unusual repository layouts'
+        # The Maven tests stand a scripted program in for docker, so whether the real Docker and the Git
+        # inside the image accept a repository path holding a colon or a comma, a linked worktree and a
+        # submodule is asked here, of the JAR this checkout builds pinned to the image built above.
+        run: .github/scripts/verify-unusual-layouts.sh adocent:verify
