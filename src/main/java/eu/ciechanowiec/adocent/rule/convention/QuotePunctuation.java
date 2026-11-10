@@ -26,7 +26,8 @@ record QuotePunctuation() implements BuiltInCheck {
     private static final Pattern POLISH = Pattern.compile("\"[^\"\\r\\n.!?]*[\\p{L}\\p{N}][,.]\"");
 
     private static final Pattern ABBREVIATION = Pattern.compile(
-        "(?iu)(?:\\b(?:itd|itp|godz|min|sek|r|str|nr|ust|art|np|tzw|prof|inż|hab|tj|tzn|zob|por)|\\b\\p{Lu})\\.\"$"
+        "(?iU)(?:\\b(?:itd|itp|godz|min|sek|r|str|nr|ust|art|np|tzw|prof|inż|hab|tj|tzn|zob|por)"
+            + "|\\b(?-i:\\p{Lu}))\\.\"$"
     );
 
     private static final BannedWording SWEEP = new BannedWording(
