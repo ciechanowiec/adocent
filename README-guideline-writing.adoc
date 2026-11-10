@@ -204,9 +204,9 @@ The trial used one greenhouse. Whether the same growth would occur outdoors rema
 ====
 
 [[no-false-universals]]
-=== Universal Wording Only for Claims Without Exceptions
+=== Universal Wording Only for Claims That Always Hold
 
-A claim that reads as universal holds in every case it covers. If it holds only under certain conditions or has exceptions, those limits appear in the claim.
+A claim that reads as universal holds in every case it covers. If it holds only under certain conditions or has exceptions, those limits appear in the claim. An illustrative case isn't written as a universal claim. It carries an example label under the xref:#illustrative-case-labeling[rules for illustrative cases].
 
 [.bad-example]
 .{bad-icon} Bad example

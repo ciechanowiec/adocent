@@ -208,11 +208,11 @@ Próbę przeprowadzono w jednej szklarni. Nie wiadomo, czy taki sam wzrost wyst�
 ====
 
 [[twierdzenia-ogolne-bez-wyjatkow]]
-=== Sformułowania ogólne tylko dla twierdzeń bez wyjątków
+=== Sformułowania ogólne tylko dla twierdzeń zawsze obowiązujących
 
 // Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
 // adocent-disable-next-line Readability.ConcreteVocabulary
-Twierdzenie sformułowane jako ogólne obowiązuje w każdym przypadku, który obejmuje. Jeśli obowiązuje tylko w określonych warunkach lub ma wyjątki, wskazuje te ograniczenia.
+Twierdzenie sformułowane jako ogólne obowiązuje w każdym przypadku, który obejmuje. Jeśli obowiązuje tylko w określonych warunkach lub ma wyjątki, wskazuje te ograniczenia. Przypadku przykładowego nie formułuje się jako twierdzenia ogólnego. Ma on etykietę przykładu zgodnie z xref:#oznaczanie-przypadkow-przykladowych[regułami dotyczącymi przypadków przykładowych].
 
 [.bad-example]
 .{bad-icon} Zły przykład
