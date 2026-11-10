@@ -11,29 +11,42 @@
 # content is remembered apart from the real one, because only the real one reports a character no
 # font carries, and it reports such a character the first time it asks, as it did before.
 #
-# Every character of a run is asked about in the same combination, so the combination last asked
-# about is kept at hand and compared before the answers of any other one are looked up.
+# Every character of one run is asked about in the same combination, so the answers of that
+# combination are picked out once, at the first character of the run, and only looked up after it.
+# A question the converter asks itself while answering one, about the next fallback font, is passed
+# straight to it.
 module AdocentGlyphFonts
+  def analyze_glyphs_for_fallback_font_support fragment_hash
+    outer = @adocent_run_answers
+    @adocent_run_answers = false
+    super
+  ensure
+    @adocent_run_answers = outer
+  end
+
   def find_font_for_this_glyph char, current_font, current_font_opts = {}, fallback_fonts_to_check = [],
                                original_font = current_font
-    asked = [@document.scratch?, current_font, current_font_opts, fallback_fonts_to_check, original_font]
-    answers = adocent_glyph_answers asked
+    return super if @adocent_answering
+    answers = @adocent_run_answers ||
+              adocent_glyph_answers(current_font, current_font_opts, fallback_fonts_to_check, original_font)
+    @adocent_run_answers = answers if @adocent_run_answers == false
     answers.fetch char do
-      answers[char] = super
+      @adocent_answering = true
+      begin
+        answers[char] = super
+      ensure
+        @adocent_answering = false
+      end
     end
   end
 
-  def adocent_glyph_answers asked
-    last = @adocent_last_asked
-    return last[1] if last && last[0] == asked
+  def adocent_glyph_answers current_font, current_font_opts, fallback_fonts_to_check, original_font
     doc = @document
     remembered = (doc.instance_variable_get :@adocent_glyph_fonts) ||
                  (doc.instance_variable_set :@adocent_glyph_fonts, {})
     # The converter shifts the fonts still to try off the list it is given, so the key holds a copy.
-    kept = asked.map {|part| part.dup }
-    answers = remembered[kept] ||= {}
-    @adocent_last_asked = [kept, answers]
-    answers
+    asked = [doc.scratch?, current_font, current_font_opts.dup, fallback_fonts_to_check.dup, original_font]
+    remembered[asked] ||= {}
   end
 end
 
