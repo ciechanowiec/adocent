@@ -1,20 +1,16 @@
 package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.container.ContainerCommand;
-import eu.ciechanowiec.adocent.host.ControlledFiles;
-import eu.ciechanowiec.adocent.host.IgnoredPaths;
-import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.host.ShownPath;
+import eu.ciechanowiec.adocent.lint.LintPreflight;
 import eu.ciechanowiec.adocent.lint.LintResult;
-import eu.ciechanowiec.adocent.lint.LintRun;
 import eu.ciechanowiec.adocent.lint.RaisedFinding;
 import eu.ciechanowiec.adocent.output.LintJson;
 import eu.ciechanowiec.adocent.report.Decoration;
 import eu.ciechanowiec.adocent.report.Elapsed;
 import eu.ciechanowiec.adocent.report.FindingsReport;
 import eu.ciechanowiec.adocent.report.ReportedLint;
-import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,13 +29,8 @@ public record LintRequest(SafePath document, boolean json, ShownPath shown) impl
 
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
-        new ControlledFiles(environment.workingDirectory()).verified();
-        new IgnoredPaths(
-            ProjectRepository.requiredAt(environment.workingDirectory()), environment.account().git()
-        ).verified();
-        LintResult result = new LintRun(
-            ProjectRuleSet.of(environment.workingDirectory()), this.document()
-        ).result();
+        LintResult result = new LintPreflight(environment.workingDirectory(), environment.account().git())
+            .checked(this.document());
         environment.write(
             this.presented(
                 new LintJson(result).text(), environment.elapsed(), environment.decoration()

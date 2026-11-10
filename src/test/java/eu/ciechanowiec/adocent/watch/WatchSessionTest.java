@@ -12,7 +12,7 @@ import eu.ciechanowiec.adocent.report.Terminal;
 import eu.ciechanowiec.adocent.worker.WorkerProject;
 import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
-import java.io.PrintStream;
+import java.io.PrintWriter;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -63,9 +63,9 @@ class WatchSessionTest {
 
     WatchSessionTest() {
         this.produced = new ByteArrayOutputStream();
-        this.console = StreamConsole.of(
-            new PrintStream(this.produced, true, StandardCharsets.UTF_8),
-            new PrintStream(OutputStream.nullOutputStream(), true, StandardCharsets.UTF_8),
+        this.console = new StreamConsole(
+            new PrintWriter(this.produced, true, StandardCharsets.UTF_8),
+            new PrintWriter(OutputStream.nullOutputStream(), true, StandardCharsets.UTF_8),
             new Terminal(false, false)
         );
     }

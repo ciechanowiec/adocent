@@ -2,10 +2,13 @@ package eu.ciechanowiec.adocent.host;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 /**
@@ -14,7 +17,7 @@ import java.util.stream.Stream;
  * <p>The initialization command is the one that calls Git on the host, because creating a repository and
  * committing to it are done under the identity of the person at the host, and the runtime image is
  * given neither their identity nor their home directory. Inside the image the same program answers
- * the preflight of a lint run.
+ * the preflight of a lint run and the committed-source evidence its rules read.
  *
  * <p>What a call reports on standard error is written to a file rather than read from a pipe, so a
  * program Git starts on its own behalf and that keeps the stream open, such as a signing agent, does
@@ -110,9 +113,45 @@ public record GitProgram(String program, Map<String, String> environment) {
      * @throws FailedRunException when Git cannot be started or does not answer in time
      */
     public GitReply answer(Path directory, List<String> arguments, String input) {
-        List<String> command = Stream.concat(
-            Stream.of(this.program(), "-C", directory.toString()), arguments.stream()
-        ).toList();
+        GitTranscript transcript = this.asked(directory, arguments, input);
+        try {
+            return transcript.reply();
+        } catch (CharacterCodingException exception) {
+            throw unanswered(exception);
+        }
+    }
+
+    private GitTranscript asked(Path directory, List<String> arguments, String input) {
+        try {
+            return this.transcript(List.of(), directory, arguments, input);
+        } catch (IOException exception) {
+            throw unanswered(exception);
+        }
+    }
+
+    private static FailedRunException unanswered(IOException exception) {
+        return new FailedRunException("Git did not answer: %s".formatted(exception.getMessage()), exception);
+    }
+
+    /**
+     * Asks Git one question and keeps every byte of its answer, leaving a failed call to the caller.
+     *
+     * @param options   the options that precede the directory and so apply to Git as a whole
+     * @param directory the directory the question is about
+     * @param arguments the arguments that follow the directory
+     * @param input     what Git reads on standard input
+     * @return what Git wrote, whatever its exit code
+     * @throws FailedRunException   when Git cannot be started
+     * @throws IOException          when the input cannot be written, or the answer cannot be read or
+     *                              waited for in time
+     * @throws UncheckedIOException when no file can be created for the call
+     */
+    public GitTranscript transcript(
+        List<String> options, Path directory, List<String> arguments, String input
+    ) throws IOException {
+        List<String> command = Stream.of(
+            Stream.of(this.program()), options.stream(), Stream.of("-C", directory.toString()), arguments.stream()
+        ).flatMap(Function.identity()).toList();
         ProcessBuilder builder = new ProcessBuilder(command);
         builder.environment().putAll(this.environment);
         Path given = temporary();
@@ -121,9 +160,8 @@ public record GitProgram(String program, Map<String, String> environment) {
             Files.writeString(given, input);
             builder.redirectInput(given.toFile());
             builder.redirectError(errors.toFile());
-            return answered(started(builder), errors);
-        } catch (IOException exception) {
-            throw new FailedRunException("Git did not answer: %s".formatted(exception.getMessage()), exception);
+            ExternalAnswer answer = new ExternalCall(started(builder)).answered();
+            return new GitTranscript(answer, ByteBuffer.wrap(Files.readAllBytes(errors)));
         } finally {
             deleted(given);
             deleted(errors);
@@ -157,20 +195,6 @@ public record GitProgram(String program, Map<String, String> environment) {
             throw new FailedRunException(
                 "Git is not available on this machine. Install Git and run adocent again", exception
             );
-        }
-    }
-
-    private static GitReply answered(Process process, Path errors) throws IOException {
-        ExternalCall call = new ExternalCall(process);
-        try {
-            String output = call.said();
-            int code = call.ended().orElseThrow(() -> new IOException("Git did not finish"));
-            return new GitReply(code, output, Files.readString(errors));
-        } catch (InterruptedException exception) {
-            Thread.currentThread().interrupt();
-            throw new IOException("Waiting for Git was interrupted", exception);
-        } finally {
-            call.discarded();
         }
     }
 }

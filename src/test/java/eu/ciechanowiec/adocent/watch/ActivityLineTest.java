@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.report.StreamConsole;
 import eu.ciechanowiec.adocent.report.Terminal;
 import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
+import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -86,9 +86,9 @@ class ActivityLineTest {
     }
 
     private StreamConsole console(boolean decorated) {
-        return StreamConsole.of(
-            new PrintStream(this.produced, true, StandardCharsets.UTF_8),
-            new PrintStream(this.reported, true, StandardCharsets.UTF_8),
+        return new StreamConsole(
+            new PrintWriter(this.produced, true, StandardCharsets.UTF_8),
+            new PrintWriter(this.reported, true, StandardCharsets.UTF_8),
             new Terminal(decorated, decorated)
         );
     }

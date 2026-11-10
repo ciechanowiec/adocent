@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.host.ExternalAnswer;
 import eu.ciechanowiec.adocent.host.ExternalCall;
 import java.io.IOException;
 import java.util.List;
@@ -56,23 +57,11 @@ record ToolRun(List<String> arguments) {
     /*
      * A thread asked to stop while the call is still running is left asked to stop, because the
      * answer that is no longer being waited for is nothing this reader may swallow the request for.
-     *
-     * The call is ended however the reading turns out. A call read to its end has ended already and
-     * this does nothing to it, and a call whose output could not be read, or which was still running
-     * when the wait ran out, is one nothing is waiting for any more.
      */
     private Optional<String> completed() throws IOException {
         ProcessBuilder builder = new ProcessBuilder(this.arguments())
             .redirectError(ProcessBuilder.Redirect.DISCARD);
-        ExternalCall call = new ExternalCall(builder.start());
-        try {
-            String said = call.said();
-            return call.ended().filter(code -> code == SUCCESS).map(_ -> said);
-        } catch (InterruptedException _) {
-            Thread.currentThread().interrupt();
-            return Optional.empty();
-        } finally {
-            call.discarded();
-        }
+        ExternalAnswer answer = new ExternalCall(builder.start()).answered();
+        return answer.code() == SUCCESS ? Optional.of(answer.text()) : Optional.empty();
     }
 }

@@ -1,12 +1,12 @@
 package eu.ciechanowiec.adocent.convert;
 
+import eu.ciechanowiec.adocent.host.ExternalAnswer;
 import eu.ciechanowiec.adocent.host.ExternalCall;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * One call of Pandoc, which is what writes the DOCX a conversion produces.
@@ -61,54 +61,28 @@ record PandocRun(PandocCommand command, SourceDocument document) {
         }
     }
 
-    /*
-     * A thread asked to stop while the call is still running is left asked to stop, because the answer
-     * that is no longer being waited for is nothing this caller may swallow the request for.
-     */
     private void made(Path source, Path reference, Path target) {
         ProcessBuilder builder = new ProcessBuilder(this.arguments(source, reference, target))
             .directory(this.document().directory())
             .redirectErrorStream(true);
-        try {
-            this.answered(new ExternalCall(builder.start()));
-        } catch (IOException exception) {
-            throw new FailedRunException(this.uncallable(), exception);
-        } catch (InterruptedException exception) {
-            Thread.currentThread().interrupt();
-            throw new FailedRunException(this.uncallable(), exception);
-        }
-    }
-
-    /*
-     * What the call wrote is drained before the wait, because a call whose output nobody reads can
-     * fill the pipe it writes to and never reach its own end. The call is ended however that turns
-     * out, so a conversion stopping here leaves nothing of itself still running.
-     */
-    private void answered(ExternalCall call) throws IOException, InterruptedException {
-        try {
-            String said = call.said();
-            this.ended(call.ended(), said);
-        } finally {
-            call.discarded();
-        }
-    }
-
-    /*
-     * A call that had to be ended is told apart from one that refused the document, because what it
-     * wrote before it was ended says nothing about why it never finished and would read as the reason
-     * if it were reported as one.
-     */
-    private void ended(Optional<Integer> code, String said) {
-        int returned = code.orElseThrow(
-            () -> new FailedRunException(
-                "The %s command did not finish and was ended".formatted(this.command().executable())
-            )
-        );
-        if (returned != SUCCESS) {
+        ExternalAnswer answer = this.answered(builder);
+        if (answer.code() != SUCCESS) {
             throw new FailedRunException(
                 "The %s command refused the document, saying: %s"
-                    .formatted(this.command().executable(), said.strip())
+                    .formatted(this.command().executable(), answer.text().strip())
             );
+        }
+    }
+
+    /*
+     * A thread asked to stop while the call is still running is left asked to stop, because the answer
+     * that is no longer being waited for is nothing this caller may swallow the request for.
+     */
+    private ExternalAnswer answered(ProcessBuilder builder) {
+        try {
+            return new ExternalCall(builder.start()).answered();
+        } catch (IOException exception) {
+            throw new FailedRunException(this.uncallable(), exception);
         }
     }
 

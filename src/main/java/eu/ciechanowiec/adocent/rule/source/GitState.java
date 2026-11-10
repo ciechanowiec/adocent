@@ -1,14 +1,13 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.facts.Document;
-import eu.ciechanowiec.adocent.host.ExternalCall;
+import eu.ciechanowiec.adocent.host.ExternalAnswer;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.GitProgram;
+import eu.ciechanowiec.adocent.host.GitTranscript;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.io.IOException;
-import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +37,10 @@ final class GitState {
     private static final Pattern RECORD = Pattern.compile("\0");
 
     private static final String FAILURE = "Git committed-source evidence could not be read";
+
+    private static final GitProgram GIT = new GitProgram(Map.of("GIT_NO_LAZY_FETCH", "1"));
+
+    private static final List<String> OPTIONS = List.of("--no-replace-objects", "--literal-pathspecs");
 
     private final ProjectRepository repository;
 
@@ -103,30 +106,22 @@ final class GitState {
         if (blobs.isEmpty()) {
             return Map.of();
         }
+        byte[] output = this.answer(List.of("cat-file", "--batch"), String.join("\n", blobs.values()) + "\n")
+            .required();
         try {
-            return this.compared(blobs, Files.createTempFile("adocent-git-blobs-", ".txt"));
+            return new GitBlobs(output).compared(this.repository, blobs);
         } catch (IOException exception) {
             throw new FailedRunException(FAILURE + ": " + exception, exception);
         }
     }
 
-    private Map<String, GitBytes> compared(Map<String, String> blobs, Path input) throws IOException {
-        try {
-            Files.writeString(input, String.join("\n", blobs.values()) + "\n", StandardCharsets.US_ASCII);
-            byte[] output = this.answer(List.of("cat-file", "--batch"), Optional.of(input)).required();
-            return new GitBlobs(output).compared(this.repository, blobs);
-        } finally {
-            Files.delete(input);
-        }
-    }
-
     private Optional<String> resolved() {
-        Reply head = this.answer(List.of("rev-parse", "--verify", "--quiet", "HEAD^{commit}"), Optional.empty());
+        Reply head = this.answer(List.of("rev-parse", "--verify", "--quiet", "HEAD^{commit}"), "");
         if (head.code() == 0) {
             return Optional.of(head.text().strip());
         }
         String branch = this.text(List.of("symbolic-ref", "--quiet", "HEAD")).strip();
-        Reply reference = this.answer(List.of("show-ref", "--verify", "--quiet", branch), Optional.empty());
+        Reply reference = this.answer(List.of("show-ref", "--verify", "--quiet", branch), "");
         if (reference.code() == 1) {
             return Optional.empty();
         }
@@ -134,44 +129,15 @@ final class GitState {
     }
 
     private String text(Collection<String> question) {
-        return new String(this.answer(question, Optional.empty()).required(), StandardCharsets.UTF_8);
+        return new String(this.answer(question, "").required(), StandardCharsets.UTF_8);
     }
 
-    private Reply answer(Collection<String> question, Optional<Path> input) {
-        List<String> arguments = Stream.concat(
-            Stream.of("git", "--no-replace-objects", "--literal-pathspecs", "-C", this.repository.root().toString()),
-            question.stream()
-        ).toList();
-        ProcessBuilder builder = new ProcessBuilder(arguments);
-        builder.environment().put("GIT_NO_LAZY_FETCH", "1");
-        input.ifPresent(path -> builder.redirectInput(path.toFile()));
+    private Reply answer(Collection<String> question, String input) {
         try {
-            return completed(builder, Files.createTempFile("adocent-git-errors-", ".txt"));
+            GitTranscript transcript = GIT.transcript(OPTIONS, this.repository.root(), List.copyOf(question), input);
+            return new Reply(transcript.answer(), new GitDiagnostic(transcript.errors()).text());
         } catch (IOException exception) {
             throw new FailedRunException(FAILURE + ": " + exception, exception);
-        } catch (InterruptedException exception) {
-            Thread.currentThread().interrupt();
-            throw new FailedRunException(FAILURE + ": " + exception, exception);
-        }
-    }
-
-    private static Reply completed(ProcessBuilder builder, Path errors) throws IOException, InterruptedException {
-        try {
-            builder.redirectError(errors.toFile());
-            return completed(builder.start(), errors);
-        } finally {
-            Files.delete(errors);
-        }
-    }
-
-    private static Reply completed(Process process, Path errors) throws IOException, InterruptedException {
-        ExternalCall call = new ExternalCall(process);
-        try {
-            byte[] bytes = call.bytes();
-            int code = call.ended().orElseThrow(() -> new FailedRunException(FAILURE + ": timed out"));
-            return new Reply(code, ByteBuffer.wrap(bytes), new GitDiagnostic(errors).text());
-        } finally {
-            call.discarded();
         }
     }
 
@@ -190,19 +156,17 @@ final class GitState {
         return RECORD.splitAsStream(output).filter(entry -> !entry.isEmpty());
     }
 
-    private record Reply(int code, ByteBuffer bytes, String diagnostic) {
+    private record Reply(ExternalAnswer answer, String diagnostic) {
 
-        private Reply {
-            bytes = bytes.asReadOnlyBuffer();
+        private int code() {
+            return this.answer().code();
         }
 
         private byte[] required() {
             if (this.code() != 0) {
                 throw new FailedRunException(FAILURE + ": exit " + this.code() + ": " + this.diagnostic());
             }
-            byte[] result = new byte[this.bytes().remaining()];
-            this.bytes().duplicate().get(result);
-            return result;
+            return this.answer().bytes();
         }
 
         private String text() {

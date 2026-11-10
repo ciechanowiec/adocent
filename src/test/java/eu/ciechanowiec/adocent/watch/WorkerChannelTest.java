@@ -21,7 +21,7 @@ import eu.ciechanowiec.adocent.report.StreamConsole;
 import eu.ciechanowiec.adocent.report.Terminal;
 import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
-import java.io.PrintStream;
+import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -68,9 +68,9 @@ class WorkerChannelTest {
 
     WorkerChannelTest() {
         this.reported = new ByteArrayOutputStream();
-        this.console = StreamConsole.of(
-            new PrintStream(OutputStream.nullOutputStream(), true, StandardCharsets.UTF_8),
-            new PrintStream(this.reported, true, StandardCharsets.UTF_8),
+        this.console = new StreamConsole(
+            new PrintWriter(OutputStream.nullOutputStream(), true, StandardCharsets.UTF_8),
+            new PrintWriter(this.reported, true, StandardCharsets.UTF_8),
             new Terminal(false, false)
         );
     }

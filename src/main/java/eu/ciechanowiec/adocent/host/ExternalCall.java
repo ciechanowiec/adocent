@@ -2,9 +2,8 @@ package eu.ciechanowiec.adocent.host;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import java.nio.ByteBuffer;
 import java.time.Duration;
-import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
@@ -23,9 +22,8 @@ import java.util.concurrent.TimeoutException;
  * wait therefore runs out, and a call that outlives it is ended with an output-read failure. Each
  * caller keeps its own policy for an unavailable answer.
  *
- * <p>A call is the caller's to end. Ending one that already ended does nothing at all, and ending one
- * that has not is the whole point, so a caller ends every call it starts once it is done with it,
- * whichever way it is done: what is not ended goes on running for as long as adocent does.
+ * <p>The call is ended once it is answered, whichever way the answer turns out, so nothing a caller
+ * starts goes on running for as long as adocent does. Ending one that already ended does nothing.
  *
  * @param started  the operating-system process behind the call
  * @param patience how long the call is waited for before it is read as having answered nothing
@@ -49,30 +47,19 @@ public record ExternalCall(Process started, Duration patience) {
     }
 
     /**
-     * Reads everything the call wrote, to its end.
+     * Reads everything the call wrote and waits for it to end, within one bounded wait.
      *
-     * @return what the call said, read as UTF-8
-     * @throws IOException when what the call said cannot be read
-     */
-    public String said() throws IOException {
-        return new String(this.bytes(), StandardCharsets.UTF_8);
-    }
-
-    /**
-     * Reads raw output and waits for the process within one bounded wait.
-     *
-     * @return the bytes the completed call wrote, without decoding binary content
+     * @return what the completed call wrote and the exit code it returned
      * @throws IOException when the output cannot be read, the call times out or the thread is
      *                     interrupted. Interruption remains set on the calling thread
      */
-    public byte[] bytes() throws IOException {
+    public ExternalAnswer answered() throws IOException {
         long began = System.nanoTime();
         FutureTask<byte[]> reading = new FutureTask<>(this::read);
         Thread.startVirtualThread(reading);
         try {
             byte[] output = reading.get(this.remaining(began).toNanos(), TimeUnit.NANOSECONDS);
-            this.awaitExit(began);
-            return output;
+            return new ExternalAnswer(this.exited(began), ByteBuffer.wrap(output));
         } catch (TimeoutException exception) {
             throw new IOException("The external tool timed out after %s".formatted(this.patience()), exception);
         } catch (ExecutionException exception) {
@@ -81,7 +68,7 @@ public record ExternalCall(Process started, Duration patience) {
             Thread.currentThread().interrupt();
             throw new IOException("The external tool output reading was interrupted", exception);
         } finally {
-            this.discarded();
+            this.started().destroyForcibly();
             reading.cancel(true);
         }
     }
@@ -92,32 +79,14 @@ public record ExternalCall(Process started, Duration patience) {
         }
     }
 
-    private void awaitExit(long began) throws IOException, InterruptedException {
+    private int exited(long began) throws IOException, InterruptedException {
         if (!this.started().waitFor(this.remaining(began))) {
             throw new IOException("The external tool timed out after %s".formatted(this.patience()));
         }
+        return this.started().exitValue();
     }
 
     private Duration remaining(long began) {
         return Duration.ofNanos(Math.max(0L, this.patience().toNanos() - (System.nanoTime() - began)));
-    }
-
-    /**
-     * Waits for the call as long as adocent waits for one.
-     *
-     * @return the exit code the call returned, or nothing when the wait ran out first
-     * @throws InterruptedException when the thread doing the waiting is asked to stop
-     */
-    public Optional<Integer> ended() throws InterruptedException {
-        return this.started().waitFor(this.patience())
-            ? Optional.of(this.started().exitValue())
-            : Optional.empty();
-    }
-
-    /**
-     * Ends the call, which does nothing to one that has already ended.
-     */
-    public void discarded() {
-        this.started().destroyForcibly();
     }
 }

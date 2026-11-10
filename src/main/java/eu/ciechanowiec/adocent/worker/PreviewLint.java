@@ -1,18 +1,15 @@
 package eu.ciechanowiec.adocent.worker;
 
-import eu.ciechanowiec.adocent.host.ControlledFiles;
 import eu.ciechanowiec.adocent.host.HostAccount;
-import eu.ciechanowiec.adocent.host.IgnoredPaths;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
+import eu.ciechanowiec.adocent.lint.LintPreflight;
 import eu.ciechanowiec.adocent.lint.LintResult;
-import eu.ciechanowiec.adocent.lint.LintRun;
 import eu.ciechanowiec.adocent.output.FindingsJson;
 import eu.ciechanowiec.adocent.preview.UpdateRequest;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer.LintFailed;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer.Linted;
-import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import java.util.function.Consumer;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -46,9 +43,7 @@ record PreviewLint(ProjectRepository repository, SafePath document, HostAccount 
     }
 
     private WorkerAnswer findings(UpdateRequest request) {
-        new ControlledFiles(this.repository().root()).verified();
-        new IgnoredPaths(this.repository(), this.account().git()).verified();
-        LintResult result = new LintRun(ProjectRuleSet.of(this.repository().root()), this.document()).result();
+        LintResult result = new LintPreflight(this.repository().root(), this.account().git()).checked(this.document());
         JsonNode findings = JsonMapper.shared().readTree(new FindingsJson(result.findings()).text());
         return new Linted(request.update(), findings);
     }

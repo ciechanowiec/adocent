@@ -1,9 +1,6 @@
 package eu.ciechanowiec.adocent.report;
 
-import java.io.OutputStreamWriter;
-import java.io.PrintStream;
 import java.io.PrintWriter;
-import java.nio.charset.StandardCharsets;
 
 /**
  * The console a run writes to: standard output, standard error, and what each of them accepts.
@@ -33,22 +30,6 @@ public final class StreamConsole implements Console {
         this.output = output;
         this.diagnostics = diagnostics;
         this.terminal = terminal;
-    }
-
-    /**
-     * Writes to the two streams a run writes to, as UTF-8.
-     *
-     * @param standardOutput the stream carrying what a command produces
-     * @param standardError  the stream carrying operational diagnostics
-     * @param terminal       what the place each stream goes to accepts
-     * @return the console
-     */
-    public static StreamConsole of(PrintStream standardOutput, PrintStream standardError, Terminal terminal) {
-        return new StreamConsole(
-            new PrintWriter(new OutputStreamWriter(standardOutput, StandardCharsets.UTF_8), true),
-            new PrintWriter(new OutputStreamWriter(standardError, StandardCharsets.UTF_8), true),
-            terminal
-        );
     }
 
     @Override

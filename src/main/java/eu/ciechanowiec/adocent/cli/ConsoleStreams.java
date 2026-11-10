@@ -13,20 +13,12 @@ import picocli.CommandLine;
 import picocli.CommandLine.Help.Ansi;
 
 /**
- * The pair of streams a run writes to.
+ * The pair of streams a run writes to, written as UTF-8 through the {@link StreamConsole} that states
+ * what each of them carries.
  *
- * <p>Standard output carries what a command produces and standard error carries operational
- * diagnostics, and the two never mix. The streams arrive from outside rather than being read from the
- * running process, so a test observes a run through real streams of its own.
- *
- * <p>Each stream is written the way the place it goes accepts. A report reaching a terminal carries
- * color and symbols, and the same report captured into a file carries the words alone, so a reader of
- * the file has nothing to strip. The two streams are answered for separately, because a run whose
- * output is redirected still reports to the person who started it.
- *
- * <p>What a run draws while it works is drawn on the diagnostics stream and nowhere else. What a
- * command produces is the answer of the run, and a turning line drawn into that answer would have to
- * be taken back out by whatever reads it.
+ * <p>The streams arrive from outside rather than being read from the running process, so a test
+ * observes a run through real streams of its own. The two streams are answered for separately, because
+ * a run whose output is redirected still reports to the person who started it.
  */
 public final class ConsoleStreams implements Console {
 
