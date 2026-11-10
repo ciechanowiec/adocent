@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.facts;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -107,6 +108,23 @@ public final class DocumentSource {
             );
         }
         return this.starts[number - 1];
+    }
+
+    /**
+     * Finds the expanded line one offset of the joined text lies on.
+     *
+     * <p>The line is found among the starts the sources keep, so finding it takes time growing with
+     * the logarithm of the line count rather than with the line count.
+     *
+     * @param offset the zero-based offset into {@link #text()}
+     * @return the one-based number of the last line starting at or before the offset, or the number
+     *         of the first line for an offset before the text
+     */
+    public int lineAt(int offset) {
+        int found = Arrays.binarySearch(this.starts, 0, this.count(), offset);
+        int insertion = -found - 1;
+        int index = found >= 0 ? found : insertion - 1;
+        return Math.max(index, 0) + 1;
     }
 
     /**

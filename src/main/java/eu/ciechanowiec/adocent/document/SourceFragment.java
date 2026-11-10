@@ -4,7 +4,6 @@ import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -63,18 +62,41 @@ public record SourceFragment(
      */
     public SourceSpan spanOf(int startOffset, int endOffset) {
         int last = Math.max(startOffset, endOffset - 1);
-        int startIndex = this.indexOf(startOffset);
-        int endIndex = this.indexOf(last);
+        int origin = this.origin();
+        int startIndex = this.indexOf(origin, startOffset);
+        int endIndex = this.indexOf(origin, last);
         int within = this.contiguous(startIndex, endIndex);
         SourceLine startLine = this.source().at(this.firstLine() + startIndex);
         SourceLine endLine = this.source().at(this.firstLine() + within);
         return new SourceSpan(
             startLine.path(),
             startLine.number(),
-            this.columnOf(startIndex, startOffset),
+            this.columnOf(origin, startIndex, startOffset),
             endLine.number(),
-            within == endIndex ? this.columnOf(endIndex, last) : Math.max(1, endLine.text().length())
+            within == endIndex ? this.columnOf(origin, endIndex, last) : Math.max(1, endLine.text().length())
         );
+    }
+
+    /*
+     * Where the text of the fragment starts in the text of the whole sources. Only the first line of
+     * a fragment may start part of the way in, so every later line starts where it starts in the
+     * sources, moved back by this one amount, and the line of an offset is found by searching the
+     * starts the sources keep rather than by adding up the lines of the fragment for every offset.
+     */
+    private int origin() {
+        String opening = this.source().at(this.firstLine()).text();
+        return this.source().offset(this.firstLine()) + Math.min(this.firstColumn() - 1, opening.length());
+    }
+
+    private int indexOf(int origin, int offset) {
+        int line = this.source().lineAt(origin + offset);
+        return Math.clamp(line, this.firstLine(), this.firstLine() + this.lineCount() - 1) - this.firstLine();
+    }
+
+    private int columnOf(int origin, int index, int offset) {
+        return index == 0
+            ? offset + this.firstColumn()
+            : origin + offset - this.source().offset(this.firstLine() + index) + 1;
     }
 
     /*
@@ -113,33 +135,5 @@ public record SourceFragment(
         String opening = cut.getFirst();
         cut.set(0, opening.substring(Math.min(this.firstColumn() - 1, opening.length())));
         return cut;
-    }
-
-    private List<Integer> starts() {
-        Collection<Integer> offsets = new ArrayList<>();
-        int running = 0;
-        for (String text : this.texts()) {
-            offsets.add(running);
-            running += text.length() + 1;
-        }
-        return List.copyOf(offsets);
-    }
-
-    private int indexOf(int offset) {
-        List<Integer> offsets = this.starts();
-        int found = 0;
-        for (int index = 0; index < offsets.size(); index += 1) {
-            found = this.later(offsets, index, offset, found);
-        }
-        return found;
-    }
-
-    private int later(List<Integer> offsets, int index, int offset, int found) {
-        return offsets.get(index) <= offset ? index : found;
-    }
-
-    private int columnOf(int index, int offset) {
-        int within = offset - this.starts().get(index) + 1;
-        return index == 0 ? within + this.firstColumn() - 1 : within;
     }
 }

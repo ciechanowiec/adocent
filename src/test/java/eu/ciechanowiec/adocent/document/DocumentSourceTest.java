@@ -97,6 +97,26 @@ class DocumentSourceTest {
     }
 
     @Test
+    void findsTheLineEachOffsetOfTheJoinedTextLiesOn() {
+        String text = SOURCE.text();
+        List<Integer> expected = IntStream.rangeClosed(0, text.length())
+            .mapToObj(offset -> text.substring(0, offset).split("\n", -1).length).toList();
+        assertEquals(
+            expected, IntStream.rangeClosed(0, text.length()).mapToObj(SOURCE::lineAt).toList()
+        );
+    }
+
+    @Test
+    void findsTheFirstLineForAnOffsetBeforeTheText() {
+        assertEquals(1, SOURCE.lineAt(-1));
+    }
+
+    @Test
+    void findsTheLastLineForAnOffsetPastTheText() {
+        assertEquals(2, SOURCE.lineAt(SOURCE.text().length() + 2));
+    }
+
+    @Test
     void refusesTheStartOfALineBeforeTheFirst() {
         FailedRunException refused = assertThrows(FailedRunException.class, () -> SOURCE.offset(0));
         assertEquals("The document sources hold no line numbered 0", refused.getMessage());
