@@ -224,6 +224,21 @@ class GenuineListTest {
     }
 
     @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', value = {"ENGLISH|We invited Noël. I accepted.", "POLISH|To jest kłam. Raport jest gotowy."}
+    )
+    void countsBothSentencesOfAnItemWhoseFirstEndsAfterAnAccentedLetter(
+        Language language, String item, @TempDir Path root
+    ) {
+        ParsedDocument document = parsed(root, ". " + item, language);
+        assertEquals(
+            2, new ListWording(document).sentences(
+                document.document().body().listItems().getFirst().header().orElseThrow()
+            )
+        );
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"", "footnote:[A note. Another note.]"})
     @SneakyThrows
     void keepsWholeNativeSentencesAcrossIncludedFiles(String citation, @TempDir Path root) {

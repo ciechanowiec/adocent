@@ -112,4 +112,24 @@ class ClauseShapeTest {
     void preservesFragmentsAsImpossibleClauses(Language language, String text) {
         assertFalse(new ClauseShape(language).possiblyFinite(text), text);
     }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', value = {"ENGLISH|Only Noël. The report is ready.", "POLISH|Tylko kłam. Raport jest gotowy."}
+    )
+    void readsOnlyTheFirstSentenceWhenItEndsAfterAnAccentedLetter(Language language, String text) {
+        assertFalse(new ClauseShape(language).finite(text), text);
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|the clerk receives Noël. the report is ready", "POLISH|Urząd opisał przykład. Raport jest gotowy.",
+            "POLISH|Usługa waliduje przykład. Raport jest gotowy."
+        }
+    )
+    void recognizesAFiniteFirstSentenceThatEndsAfterAnAccentedLetter(Language language, String text) {
+        assertTrue(new ClauseShape(language).finite(text), text);
+    }
 }

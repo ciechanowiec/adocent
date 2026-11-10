@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.document.SentenceBoundaries;
 import eu.ciechanowiec.adocent.document.SourceFragment;
 import eu.ciechanowiec.adocent.facts.BodyParagraph;
 import eu.ciechanowiec.adocent.facts.Document;
@@ -11,7 +12,6 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import org.languagetool.Languages;
 
 /**
  * A complete native sentence whose original wording contains no protected passage.
@@ -112,9 +112,7 @@ public record AuthoredSentence(SourceFragment source, String text, int offset) {
         List<WordedSentence> sentences = new ArrayList<>();
         int start = 0;
         for (
-            String sentence : Languages.getLanguageForShortCode(language.label()).getSentenceTokenizer().tokenize(
-                written.raw()
-            )
+            String sentence : SentenceBoundaries.in(written.raw(), language)
         ) {
             int end = start + sentence.length();
             sentences.add(

@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.structure;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.FootnoteMarkup;
 import eu.ciechanowiec.adocent.document.QuotationLines;
+import eu.ciechanowiec.adocent.document.SentenceBoundaries;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.ListMember;
 import eu.ciechanowiec.adocent.facts.Paragraph;
@@ -10,7 +11,6 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import org.languagetool.Languages;
 
 /**
  * The author-written portion of list items, with quotations and inline examples left intact.
@@ -130,8 +130,7 @@ record ListWording(ParsedDocument parsed) {
      * @return the number of nonempty sentence pieces
      */
     long sentences(Paragraph paragraph) {
-        return Languages.getLanguageForShortCode(this.document().language().label())
-            .getSentenceTokenizer().tokenize(this.of(paragraph)).stream()
+        return SentenceBoundaries.in(this.of(paragraph), this.document().language()).stream()
             .filter(piece -> !piece.isBlank()).count();
     }
 

@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.FootnoteMarkup;
+import eu.ciechanowiec.adocent.document.SentenceBoundaries;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.regex.Pattern;
-import org.languagetool.Languages;
 
 /**
  * The last introductory sentence and its protected wording, with equal character positions.
@@ -37,8 +37,8 @@ record IntroductionWording(String raw, String live) {
         String raw = unmarked(paragraph.text());
         String wording = new AuthorWording(parsed).inline(FootnoteMarkup.blanked(paragraph.text()));
         String live = unmarked(QUOTED.matcher(wording).replaceAll(match -> " ".repeat(match.group().length())));
-        String last = Languages.getLanguageForShortCode(parsed.document().language().label()).getSentenceTokenizer()
-            .tokenize(live.stripTrailing()).stream().reduce((_, sentence) -> sentence)
+        String last = SentenceBoundaries.in(live.stripTrailing(), parsed.document().language()).stream()
+            .reduce((_, sentence) -> sentence)
             .orElse("");
         int start = live.lastIndexOf(last);
         return new IntroductionWording(raw.substring(start), live.substring(start));

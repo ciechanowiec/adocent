@@ -71,8 +71,8 @@ public record ClauseShape(Language language) {
     }
 
     private boolean predicated(String text, Predicate<AnalyzedTokenReadings> predicate) {
-        String first = Languages.getLanguageForShortCode(this.language().label()).getSentenceTokenizer()
-            .tokenize(text).stream().filter(sentence -> !sentence.isBlank()).findFirst().orElse("");
+        String first = SentenceBoundaries.in(text, this.language()).stream()
+            .filter(sentence -> !sentence.isBlank()).findFirst().orElse("");
         List<AnalyzedTokenReadings> words = this.words(first);
         return IntStream.range(1, words.size()).anyMatch(
             index -> predicate.test(words.get(index))
