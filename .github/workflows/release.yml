@@ -107,6 +107,19 @@ jobs:
             exit 1
           fi
 
+      - name: 'Install the tools the runtime image carries'
+        # The same step as in the Verify workflow, which says why it reads the pins from the Dockerfile.
+        run: |
+          set -euo pipefail
+          mapfile -t packages < <(
+            sed -n '/ AS external-tools$/,/^FROM /p' Dockerfile \
+              | grep -oE '^ +[a-z0-9.+-]+=[^ ;\\]+' | tr -d ' ' | grep -v '^git='
+          )
+          test "${#packages[@]}" -gt 0
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends --allow-downgrades \
+            "${packages[@]}"
+
       - name: 'Run Extended verification'
         # GitHub-hosted Ubuntu runners supply Docker for the Airness Gitleaks and Qodana checks.
         run: mvn --batch-mode --no-transfer-progress clean verify -Pextended

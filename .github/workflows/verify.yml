@@ -43,6 +43,23 @@ jobs:
           tar -xzf "$archive" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/apache-maven-3.10.0/bin" >> "$GITHUB_PATH"
 
+      - name: 'Install the tools the runtime image carries'
+        # The tests read PDF and DOCX sources and write DOCX output through pandoc, pdftotext and
+        # pdftoppm, the way a container command reaches them in the runtime image, and the runner image
+        # carries none of them. The runner stands on the Ubuntu release the image is built on, so each
+        # package is installed at the version the Dockerfile pins, read from the Dockerfile so the two
+        # cannot drift apart. Git is left to the runner, whose own copy already made the checkout.
+        run: |
+          set -euo pipefail
+          mapfile -t packages < <(
+            sed -n '/ AS external-tools$/,/^FROM /p' Dockerfile \
+              | grep -oE '^ +[a-z0-9.+-]+=[^ ;\\]+' | tr -d ' ' | grep -v '^git='
+          )
+          test "${#packages[@]}" -gt 0
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends --allow-downgrades \
+            "${packages[@]}"
+
       - name: 'Run Extended verification'
         # GitHub-hosted Ubuntu runners supply Docker for the Airness Gitleaks and Qodana checks.
         run: mvn --batch-mode --no-transfer-progress clean verify -Pextended
