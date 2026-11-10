@@ -13,20 +13,33 @@ import java.util.stream.Collectors;
  * therefore an address Asciidoctor understands, while the line it addresses is an address a reader of
  * the sources understands, and the whole of the mapping between the two lives here.
  *
- * @param lines the expanded lines, in the order Asciidoctor reads them
+ * <p>The sources are a value: two of them holding the same lines are equal. They are the key of every
+ * reading a lint run remembers about a document, so the hash of the lines is computed once, when the
+ * sources are assembled, rather than from every line on every lookup.
  */
-public record DocumentSource(List<SourceLine> lines) {
+public final class DocumentSource {
+
+    private final List<SourceLine> lines;
+
+    private final int hash;
 
     /**
      * Copies the lines so that the sources stay the sources they were read as.
+     *
+     * @param lines the expanded lines, in the order Asciidoctor reads them
      */
-    public DocumentSource {
-        lines = List.copyOf(lines);
+    public DocumentSource(List<SourceLine> lines) {
+        this.lines = List.copyOf(lines);
+        this.hash = this.lines.hashCode();
     }
 
-    @Override
+    /**
+     * Gives the expanded lines.
+     *
+     * @return the expanded lines, in the order Asciidoctor reads them
+     */
     public List<SourceLine> lines() {
-        return List.copyOf(this.lines);
+        return this.lines;
     }
 
     /**
@@ -95,5 +108,23 @@ public record DocumentSource(List<SourceLine> lines) {
     public SourceSpan spanIn(int number, int startColumn, int endColumn) {
         SourceLine line = this.at(number);
         return new SourceSpan(line.path(), line.number(), startColumn, line.number(), endColumn);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        boolean same = this == other;
+        boolean alike = other instanceof DocumentSource source && this.hash == source.hash
+            && this.lines.equals(source.lines);
+        return same || alike;
+    }
+
+    @Override
+    public int hashCode() {
+        return this.hash;
+    }
+
+    @Override
+    public String toString() {
+        return "DocumentSource[lines=%s]".formatted(this.lines);
     }
 }

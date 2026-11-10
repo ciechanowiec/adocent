@@ -1,15 +1,20 @@
 package eu.ciechanowiec.adocent.document;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class DocumentSourceTest {
@@ -21,6 +26,18 @@ class DocumentSourceTest {
     private static final DocumentSource SOURCE = new DocumentSource(
         List.of(new SourceLine(BOOK, 1, "first"), new SourceLine(BOOK, 7, "second"))
     );
+
+    private static final int FEW_LINES = 250;
+
+    private static final int MANY_LINES = 4000;
+
+    private static final int LOOKUPS = 20_000;
+
+    /*
+     * Sixteen times the lines take sixteen times as long to hash line by line, and as long when the
+     * hash is kept, so a quarter of that growth tells the two apart with room for a noisy machine.
+     */
+    private static final double KEPT_HASH_GROWTH = 4;
 
     private static final DocumentSource INCLUDING = new DocumentSource(
         List.of(new SourceLine(BOOK, 1, "first"), new SourceLine(PART, 1, "included"), new SourceLine(BOOK, 3, "last"))
@@ -69,5 +86,54 @@ class DocumentSourceTest {
     @Test
     void spansAStretchOfOneLineAgainstTheFileItWasWrittenIn() {
         assertEquals(new SourceSpan(BOOK, 7, 2, 7, 4), SOURCE.spanIn(2, 2, 4));
+    }
+
+    @Test
+    void equalsAnotherSourceHoldingTheSameLines() {
+        DocumentSource copy = new DocumentSource(new ArrayList<>(SOURCE.lines()));
+        assertEquals(SOURCE, copy);
+        assertEquals(SOURCE.hashCode(), copy.hashCode());
+    }
+
+    @Test
+    void differsFromASourceHoldingOtherLines() {
+        assertNotEquals(SOURCE, INCLUDING);
+        assertNotEquals(SOURCE, new DocumentSource(SOURCE.lines().subList(0, 1)));
+    }
+
+    @Test
+    void differsFromASourceWhoseLinesHashAlike() {
+        DocumentSource first = new DocumentSource(List.of(new SourceLine(BOOK, 1, "Aa")));
+        DocumentSource second = new DocumentSource(List.of(new SourceLine(BOOK, 1, "BB")));
+        assertEquals(first.hashCode(), second.hashCode());
+        assertNotEquals(first, second);
+    }
+
+    @Test
+    void differsFromWhatIsNoSource() {
+        Object lines = SOURCE.lines();
+        assertNotEquals(SOURCE, lines);
+    }
+
+    @Test
+    void namesItsLinesWhenWritten() {
+        assertTrue(SOURCE.toString().contains("second"));
+    }
+
+    @Test
+    void isRememberedAsQuicklyWhenItHoldsManyLines() {
+        double growth = WorkGrowth.ratio(DocumentSourceTest::lookups, FEW_LINES, MANY_LINES);
+        assertTrue(
+            growth < KEPT_HASH_GROWTH,
+            "Remembering %d lines took %.1f times as long as %d".formatted(MANY_LINES, growth, FEW_LINES)
+        );
+    }
+
+    private static Runnable lookups(int count) {
+        DocumentSource source = new DocumentSource(
+            IntStream.rangeClosed(1, count).mapToObj(number -> new SourceLine(BOOK, number, "line " + number)).toList()
+        );
+        BoundedMemory<DocumentSource, Integer> memory = BoundedMemory.ofDocuments();
+        return () -> IntStream.range(0, LOOKUPS).forEach(_ -> memory.recalled(source, DocumentSource::count));
     }
 }
