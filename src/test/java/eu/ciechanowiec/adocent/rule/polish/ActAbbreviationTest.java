@@ -5,8 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.CodePointText;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -187,7 +188,7 @@ class ActAbbreviationTest {
     @Test
     void trueRequiresANewIntroductionInEachSection(@TempDir Path root) {
         String body = "Kodeks cywilny (k.c.).\n\n== Umowy\n\nPrzepis art. 5 k.c. określa wyjątek.";
-        List<Finding> found = new PolishText(root).checked(new ActAbbreviation(true), body);
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(new ActAbbreviation(true), body);
         assertEquals(1, found.size());
         assertTrue(found.getFirst().message().contains("another section"));
     }
@@ -195,7 +196,7 @@ class ActAbbreviationTest {
     @Test
     void trueAcceptsTheRepeatedIntroduction(@TempDir Path root) {
         assertEquals(
-            List.of(), new PolishText(root).checked(
+            List.of(), new LanguageText(root, Language.POLISH).checked(
                 new ActAbbreviation(true),
                 "Kodeks cywilny (k.c.).\n\n== Umowy\n\nKodeks cywilny (k.c.)."
             )
@@ -203,6 +204,6 @@ class ActAbbreviationTest {
     }
 
     private static List<Finding> findings(Path root, String body) {
-        return new PolishText(root).checked(new ActAbbreviation(false), body);
+        return new LanguageText(root, Language.POLISH).checked(new ActAbbreviation(false), body);
     }
 }

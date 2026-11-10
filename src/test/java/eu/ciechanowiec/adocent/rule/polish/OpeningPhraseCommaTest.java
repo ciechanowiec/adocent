@@ -3,7 +3,8 @@ package eu.ciechanowiec.adocent.rule.polish;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -99,6 +100,6 @@ class OpeningPhraseCommaTest {
     }
 
     private static List<Finding> findings(Path root, String body) {
-        return new PolishText(root).checked(new OpeningPhraseComma(), body);
+        return new LanguageText(root, Language.POLISH).checked(new OpeningPhraseComma(), body);
     }
 }

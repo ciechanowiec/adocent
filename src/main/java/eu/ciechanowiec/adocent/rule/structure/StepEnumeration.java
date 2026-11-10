@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.document.ClauseShape;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.lexicon.NounTag;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.Arrays;
@@ -44,7 +45,7 @@ record StepEnumeration(Language language, Vocabulary vocabulary) {
      * @return whether the prefix establishes an enumeration of steps
      */
     boolean matches(IntroductionWording sentence, int end, String head) {
-        String nounTag = this.language() == Language.ENGLISH ? "NN" : "subst:";
+        String nounTag = new NounTag(this.language()).prefix();
         String lemma = this.language() == Language.ENGLISH ? "step" : "krok";
         String preposition = this.language() == Language.ENGLISH ? "through" : "w";
         return new WordReadings(this.language()).reads(head, nounTag, lemma)

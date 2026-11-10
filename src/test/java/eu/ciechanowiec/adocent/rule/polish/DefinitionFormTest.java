@@ -4,8 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.CodePointText;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -76,7 +77,7 @@ class DefinitionFormTest {
     void keepsActNotationAndTitleRequirementsIndependent(@TempDir Path root) {
         String body = "Kodeks cywilny (dalej: KC). Przepis art. 5 k.c. określa wyjątek.";
         assertEquals(Optional.of("(k.c.)"), findings(root, body).getFirst().replacement());
-        List<Finding> acts = new PolishText(root).checked(new ActAbbreviation(false), body);
+        List<Finding> acts = new LanguageText(root, Language.POLISH).checked(new ActAbbreviation(false), body);
         assertEquals(2, acts.size());
         assertTrue(acts.getLast().message().startsWith("Introduce 'k.c.'"));
         assertTrue(acts.getLast().message().contains("full title"));
@@ -123,6 +124,6 @@ class DefinitionFormTest {
     }
 
     private static List<Finding> findings(Path root, String body) {
-        return new PolishText(root).checked(new DefinitionForm(), body);
+        return new LanguageText(root, Language.POLISH).checked(new DefinitionForm(), body);
     }
 }

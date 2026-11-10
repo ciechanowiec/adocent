@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.lexicon.NounTag;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
@@ -137,7 +138,7 @@ record ForwardIntroduction(Language language, Vocabulary vocabulary) {
 
     private boolean noun(String word) {
         Set<String> heads = this.language() == Language.ENGLISH ? ENGLISH_HEADS : POLISH_HEADS;
-        String prefix = this.language() == Language.ENGLISH ? "NN" : "subst:";
+        String prefix = new NounTag(this.language()).prefix();
         return new WordReadings(this.language()).of(word).stream().filter(
             reading -> WordReadings.tagged(reading, prefix)
         ).map(WordReadings::lemma).anyMatch(heads::contains);

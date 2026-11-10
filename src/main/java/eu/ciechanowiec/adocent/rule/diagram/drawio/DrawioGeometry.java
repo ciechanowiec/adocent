@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.rule.drawio;
+package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
 import java.util.List;
 import java.util.Map;

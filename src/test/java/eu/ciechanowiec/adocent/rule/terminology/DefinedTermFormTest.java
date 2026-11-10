@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.rule.EnglishText;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Path;
 import java.util.List;
@@ -26,10 +26,14 @@ class DefinedTermFormTest {
         String defined = "Dokument opisuje umowy Spółki. Klient wręcza umowy Spółce.\n\n";
         String ordinary = "Dokument opisuje umowy spółki. Klient wręcza umowy spółce.\n\n";
         assertEquals(
-            List.of(), new PolishText(root).checked(RULE, introduction + defined.repeat(repetitions) + ordinary)
+            List.of(), new LanguageText(root, Language.POLISH).checked(
+                RULE, introduction + defined.repeat(repetitions) + ordinary
+            )
         );
         assertEquals(
-            List.of(), new PolishText(root).checked(RULE, introduction + defined + ordinary.repeat(repetitions))
+            List.of(), new LanguageText(root, Language.POLISH).checked(
+                RULE, introduction + defined + ordinary.repeat(repetitions)
+            )
         );
     }
 
@@ -38,8 +42,7 @@ class DefinedTermFormTest {
     void ordinaryTermCaseDefectsRemainVisibleInBothLanguages(boolean polish, @TempDir Path root) {
         String body = polish ? "ABC (Spółka). Dokument opisuje Umowy Klienta. Dokument opisuje umowy klienta."
             : "ABC (Company). The Customer Contracts remain. The customer contracts remain.";
-        List<Finding> found = polish ? new PolishText(root).checked(RULE, body)
-            : new EnglishText(root).checked(RULE, body);
+        List<Finding> found = new LanguageText(root, polish ? Language.POLISH : Language.ENGLISH).checked(RULE, body);
         assertEquals(1, found.size(), found.toString());
         assertTrue(found.getFirst().message().contains(polish ? "Umowy Klienta" : "Customer Contracts"));
     }
@@ -50,8 +53,7 @@ class DefinedTermFormTest {
         String body = polish
             ? "\"ABC (Umowy Klienta)\". Dokument opisuje Umowy Klienta. Dokument opisuje umowy klienta."
             : "\"ABC (Customer Contracts)\". The Customer Contracts remain. The customer contracts remain.";
-        List<Finding> found = polish ? new PolishText(root).checked(RULE, body)
-            : new EnglishText(root).checked(RULE, body);
+        List<Finding> found = new LanguageText(root, polish ? Language.POLISH : Language.ENGLISH).checked(RULE, body);
         assertEquals(1, found.size(), found.toString());
     }
 
@@ -60,8 +62,7 @@ class DefinedTermFormTest {
     void canonicalOrdinaryTermsStillPassInBothLanguages(boolean polish, @TempDir Path root) {
         String body = polish ? "ABC (Spółka). Dokument opisuje umowy klienta. Klient opisuje umowy klienta."
             : "ABC (Company). The customer contracts remain. The customer contracts expire.";
-        List<Finding> found = polish ? new PolishText(root).checked(RULE, body)
-            : new EnglishText(root).checked(RULE, body);
+        List<Finding> found = new LanguageText(root, polish ? Language.POLISH : Language.ENGLISH).checked(RULE, body);
         assertEquals(List.of(), found);
     }
 
@@ -69,7 +70,7 @@ class DefinedTermFormTest {
     void protectsMultiwordNamesOnlyInTheirDeclaredCase(@TempDir Path root) {
         String introduction = "ABC (Rada nadzorcza).\n\n";
         String body = "Dokument opisuje Radę nadzorczą. Dokument opisuje radę nadzorczą.";
-        assertEquals(List.of(), new PolishText(root).checked(RULE, introduction + body));
-        assertEquals(1, new PolishText(root).checked(RULE, body).size());
+        assertEquals(List.of(), new LanguageText(root, Language.POLISH).checked(RULE, introduction + body));
+        assertEquals(1, new LanguageText(root, Language.POLISH).checked(RULE, body).size());
     }
 }

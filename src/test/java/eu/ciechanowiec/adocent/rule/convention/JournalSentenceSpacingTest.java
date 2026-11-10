@@ -3,8 +3,7 @@ package eu.ciechanowiec.adocent.rule.convention;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.rule.EnglishText;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Path;
 import java.util.Set;
@@ -32,8 +31,8 @@ class JournalSentenceSpacingTest {
     )
     void keepsDifferentItemsAndCellsOutsideAJournalSpan(String text, @TempDir Path root) {
         SentenceSpacing check = new SentenceSpacing(new Vocabulary(Set.of()));
-        assertEquals(1, new EnglishText(root).checked(check, text).size());
-        assertEquals(1, new PolishText(root).checked(check, text).size());
+        assertEquals(1, new LanguageText(root, Language.ENGLISH).checked(check, text).size());
+        assertEquals(1, new LanguageText(root, Language.POLISH).checked(check, text).size());
     }
 
     @ParameterizedTest
@@ -65,27 +64,22 @@ class JournalSentenceSpacingTest {
 
     private static void assertWrappedJournal(Path root, Language language, String journal, SentenceSpacing check) {
         assertEquals(
-            0, (language == Language.ENGLISH
-                ? new EnglishText(root).checked(check, journal)
-                : new PolishText(root).checked(check, journal)).size()
+            0, new LanguageText(root, language).checked(check, journal).size()
         );
         assertEquals(
-            1, (language == Language.ENGLISH
-                ? new EnglishText(root).checked(check, journal + ". End.Next")
-                : new PolishText(root).checked(check, journal + ". Koniec.Następne")).size()
+            1, new LanguageText(root, language).checked(
+                check, journal + (language == Language.ENGLISH ? ". End.Next" : ". Koniec.Następne")
+            ).size()
         );
         assertEquals(
-            1, (language == Language.ENGLISH
-                ? new EnglishText(root).checked(check, journal.replace("\n", "\n\n"))
-                : new PolishText(root).checked(check, journal.replace("\n", "\n\n"))).size()
+            1, new LanguageText(root, language).checked(check, journal.replace("\n", "\n\n")).size()
         );
     }
 
     private static void assertJournalSpacing(Path root, Language language, String text, int expected) {
         SentenceSpacing check = new SentenceSpacing(new Vocabulary(Set.of()));
         assertEquals(
-            expected, (language == Language.ENGLISH ? new EnglishText(root).checked(check, text)
-                : new PolishText(root).checked(check, text)).size(), language + ": " + text
+            expected, new LanguageText(root, language).checked(check, text).size(), language + ": " + text
         );
     }
 }

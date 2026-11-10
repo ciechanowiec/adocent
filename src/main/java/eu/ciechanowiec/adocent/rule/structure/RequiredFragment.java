@@ -11,9 +11,9 @@ import java.util.Optional;
 /**
  * The defects one required document fragment can be written with.
  *
- * <p>Four rules ask the same three questions of a fragment: whether the document writes it at the
- * place it belongs, whether the document writes it there unchanged, and whether the document writes
- * it anywhere else as well. Only the place the fragment belongs differs between them, so the place
+ * <p>Every rule about a required fragment asks the same three questions of it: whether the document
+ * writes it at the place it belongs, whether the document writes it there unchanged, and whether the
+ * document writes it anywhere else as well. Only the place the fragment belongs differs between them, so the place
  * is passed in and the questions are answered once here.
  *
  * <p>Where a finding is reported follows the specification: a fragment written somewhere it does not

@@ -3,8 +3,8 @@ package eu.ciechanowiec.adocent.rule.prose;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.rule.EnglishText;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -56,7 +56,7 @@ class EmptyLeadInTest {
         }
     )
     void reportsTheEnglishPhrase(String sentence, String phrase) {
-        List<Finding> found = new EnglishText(this.root).checked(new EmptyLeadIn(), sentence);
+        List<Finding> found = new LanguageText(this.root, Language.ENGLISH).checked(new EmptyLeadIn(), sentence);
         assertEquals(1, found.size(), sentence);
         assertSpan(found.getFirst(), sentence, phrase);
     }
@@ -84,7 +84,7 @@ class EmptyLeadInTest {
         }
     )
     void reportsThePolishPhrase(String sentence, String phrase) {
-        List<Finding> found = new PolishText(this.root).checked(new EmptyLeadIn(), sentence);
+        List<Finding> found = new LanguageText(this.root, Language.POLISH).checked(new EmptyLeadIn(), sentence);
         assertEquals(1, found.size(), sentence);
         assertSpan(found.getFirst(), sentence, phrase);
     }
@@ -109,7 +109,9 @@ class EmptyLeadInTest {
         }
     )
     void leavesOtherEnglishWordingAlone(String sentence) {
-        assertEquals(List.of(), new EnglishText(this.root).checked(new EmptyLeadIn(), sentence), sentence);
+        assertEquals(
+            List.of(), new LanguageText(this.root, Language.ENGLISH).checked(new EmptyLeadIn(), sentence), sentence
+        );
     }
 
     @ParameterizedTest
@@ -132,7 +134,9 @@ class EmptyLeadInTest {
         }
     )
     void leavesOtherPolishWordingAlone(String sentence) {
-        assertEquals(List.of(), new PolishText(this.root).checked(new EmptyLeadIn(), sentence), sentence);
+        assertEquals(
+            List.of(), new LanguageText(this.root, Language.POLISH).checked(new EmptyLeadIn(), sentence), sentence
+        );
     }
 
     @Test
@@ -147,7 +151,7 @@ class EmptyLeadInTest {
             Title:: We should point out that
             Type:: Report
             """;
-        assertEquals(List.of(), new EnglishText(this.root).checked(new EmptyLeadIn(), document));
+        assertEquals(List.of(), new LanguageText(this.root, Language.ENGLISH).checked(new EmptyLeadIn(), document));
     }
 
     @Test
@@ -162,7 +166,7 @@ class EmptyLeadInTest {
             Tytuł:: Warto wiedzieć, że
             Typ:: Raport
             """;
-        assertEquals(List.of(), new PolishText(this.root).checked(new EmptyLeadIn(), document));
+        assertEquals(List.of(), new LanguageText(this.root, Language.POLISH).checked(new EmptyLeadIn(), document));
     }
 
     private static void assertSpan(Finding finding, String sentence, String phrase) {

@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.lexicon.NounTag;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
@@ -40,7 +41,7 @@ record DefinitionClause(Language language) {
     }
 
     private boolean noun(AnalyzedTokenReadings word) {
-        String prefix = this.language() == Language.ENGLISH ? "NN" : "subst:";
+        String prefix = new NounTag(this.language()).prefix();
         return word.hasPosTagStartingWith(prefix) && !word.hasPosTagStartingWith(PROPER_NOUN);
     }
 

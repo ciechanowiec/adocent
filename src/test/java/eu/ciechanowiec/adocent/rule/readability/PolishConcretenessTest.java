@@ -6,7 +6,7 @@ import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.YamlText;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.io.TempDir;
@@ -37,7 +37,7 @@ class PolishConcretenessTest {
         }
     )
     void objectsToASentenceBuiltFromAbstractWords(String sentence) {
-        assertEquals(1, new PolishText(this.root).checked(rule(), sentence).size(), sentence);
+        assertEquals(1, new LanguageText(this.root, Language.POLISH).checked(rule(), sentence).size(), sentence);
     }
 
     @ParameterizedTest
@@ -52,7 +52,7 @@ class PolishConcretenessTest {
         }
     )
     void acceptsLegalReportAndInstructionSentences(String sentence) {
-        assertEquals(List.of(), new PolishText(this.root).checked(rule(), sentence), sentence);
+        assertEquals(List.of(), new LanguageText(this.root, Language.POLISH).checked(rule(), sentence), sentence);
     }
 
     @ParameterizedTest

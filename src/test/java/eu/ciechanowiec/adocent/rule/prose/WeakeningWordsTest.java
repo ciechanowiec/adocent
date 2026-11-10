@@ -3,8 +3,8 @@ package eu.ciechanowiec.adocent.rule.prose;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.rule.EnglishText;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -52,7 +52,7 @@ class WeakeningWordsTest {
         }
     )
     void reportsTheEnglishWord(String sentence, String word) {
-        List<Finding> found = new EnglishText(this.root).checked(new WeakeningWords(), sentence);
+        List<Finding> found = new LanguageText(this.root, Language.ENGLISH).checked(new WeakeningWords(), sentence);
         assertEquals(1, found.size(), sentence);
         assertSpan(found.getFirst(), sentence, word);
     }
@@ -77,7 +77,7 @@ class WeakeningWordsTest {
         }
     )
     void reportsThePolishWord(String sentence, String word) {
-        List<Finding> found = new PolishText(this.root).checked(new WeakeningWords(), sentence);
+        List<Finding> found = new LanguageText(this.root, Language.POLISH).checked(new WeakeningWords(), sentence);
         assertEquals(1, found.size(), sentence);
         assertSpan(found.getFirst(), sentence, word);
     }
@@ -100,7 +100,9 @@ class WeakeningWordsTest {
         }
     )
     void leavesOtherEnglishWordingAlone(String sentence) {
-        assertEquals(List.of(), new EnglishText(this.root).checked(new WeakeningWords(), sentence), sentence);
+        assertEquals(
+            List.of(), new LanguageText(this.root, Language.ENGLISH).checked(new WeakeningWords(), sentence), sentence
+        );
     }
 
     @ParameterizedTest
@@ -121,7 +123,9 @@ class WeakeningWordsTest {
         }
     )
     void leavesOtherPolishWordingAlone(String sentence) {
-        assertEquals(List.of(), new PolishText(this.root).checked(new WeakeningWords(), sentence), sentence);
+        assertEquals(
+            List.of(), new LanguageText(this.root, Language.POLISH).checked(new WeakeningWords(), sentence), sentence
+        );
     }
 
     /*
@@ -140,7 +144,7 @@ class WeakeningWordsTest {
     )
     void reportsAnEnglishWordBesideAnAbsoluteAdjectiveFinding(String written, String word) {
         String body = written.replace('~', '\n');
-        List<Finding> found = new EnglishText(this.root).checked(new WeakeningWords(), body);
+        List<Finding> found = new LanguageText(this.root, Language.ENGLISH).checked(new WeakeningWords(), body);
         assertEquals(1, found.size(), body);
         assertLine(found.getFirst(), body, word);
     }
@@ -156,7 +160,7 @@ class WeakeningWordsTest {
     )
     void reportsAPolishWordBesideAnAbsoluteAdjectiveFinding(String written, String word) {
         String body = written.replace('~', '\n');
-        List<Finding> found = new PolishText(this.root).checked(new WeakeningWords(), body);
+        List<Finding> found = new LanguageText(this.root, Language.POLISH).checked(new WeakeningWords(), body);
         assertEquals(1, found.size(), body);
         assertLine(found.getFirst(), body, word);
     }
@@ -165,7 +169,7 @@ class WeakeningWordsTest {
     @SneakyThrows
     void reportsAnEnglishWordOfAnIncludedFileAtThePlaceOfAnAbsoluteAdjectiveFinding() {
         Files.writeString(this.root.resolve("part.adoc"), "The part follows.\n\nThe new setting is very harmful.\n");
-        List<Finding> found = new EnglishText(this.root).checked(
+        List<Finding> found = new LanguageText(this.root, Language.ENGLISH).checked(
             new WeakeningWords(), "The new setting is very unique.\n\ninclude::part.adoc[]"
         );
         assertEquals(1, found.size());
@@ -177,7 +181,7 @@ class WeakeningWordsTest {
     @SneakyThrows
     void reportsAPolishWordOfAnIncludedFileAtThePlaceOfAnAbsoluteAdjectiveFinding() {
         Files.writeString(this.root.resolve("czesc.adoc"), "Część jest dalej.\n\nTo bardzo szkodliwe ustawienie.\n");
-        List<Finding> found = new PolishText(this.root).checked(
+        List<Finding> found = new LanguageText(this.root, Language.POLISH).checked(
             new WeakeningWords(), "To bardzo optymalne ustawienie.\n\ninclude::czesc.adoc[]"
         );
         assertEquals(1, found.size());

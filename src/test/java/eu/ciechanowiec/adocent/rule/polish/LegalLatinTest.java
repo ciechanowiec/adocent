@@ -4,10 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.CodePointText;
 import eu.ciechanowiec.adocent.notation.LegalReplacement;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Path;
 import java.util.List;
@@ -35,7 +36,9 @@ class LegalLatinTest {
     @MethodSource("replacements")
     void reportsEveryExpressionWithoutChangingItsMeaning(LegalReplacement entry, @TempDir Path root) {
         String phrase = entry.source().toUpperCase(Locale.ROOT);
-        List<Finding> found = new PolishText(root).checked(CHECK, "Sens " + phrase + " pozostaje jasny.");
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(
+            CHECK, "Sens " + phrase + " pozostaje jasny."
+        );
         assertEquals(1, found.size(), entry.source());
         assertEquals(Optional.of(entry.replacement()), found.getFirst().replacement());
         assertTrue(found.getFirst().message().contains(phrase));
@@ -47,7 +50,7 @@ class LegalLatinTest {
     @MethodSource("replacements")
     void acceptsEveryPolishReplacementAndProtectsItsQuotedOriginal(LegalReplacement entry, @TempDir Path root) {
         String body = "Sens " + entry.replacement() + " pozostaje jasny. Cytat: \"" + entry.source() + "\".";
-        assertEquals(List.of(), new PolishText(root).checked(CHECK, body));
+        assertEquals(List.of(), new LanguageText(root, Language.POLISH).checked(CHECK, body));
     }
 
     @ParameterizedTest
@@ -62,7 +65,7 @@ class LegalLatinTest {
             "Sąd stosuje a[U+2009]contrario.", "Sąd stosuje _a_ contrario.", "Sąd stosuje [.lang-la]#a# contrario."}
     )
     void checksEveryAuthoredOwnerAndVisibleEmphasis(@ConvertWith(CodePointText.class) String body, @TempDir Path root) {
-        assertEquals(1, new PolishText(root).checked(CHECK, body).size(), body);
+        assertEquals(1, new LanguageText(root, Language.POLISH).checked(CHECK, body).size(), body);
     }
 
     @ParameterizedTest
@@ -74,12 +77,12 @@ class LegalLatinTest {
     void leavesOtherWordsAndSeparateOwnersOutsideTheClosedList(
         @ConvertWith(CodePointText.class) String body, @TempDir Path root
     ) {
-        assertEquals(List.of(), new PolishText(root).checked(CHECK, body), body);
+        assertEquals(List.of(), new LanguageText(root, Language.POLISH).checked(CHECK, body), body);
     }
 
     @Test
     void choosesOneLongestPhraseAtEachPosition(@TempDir Path root) {
-        List<Finding> found = new PolishText(root).checked(
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(
             CHECK, "Lex specialis derogat legi generali; lex specialis; in bona fide; bona fide."
         );
         assertEquals(
@@ -97,7 +100,9 @@ class LegalLatinTest {
 
     @Test
     void qualifiesRetrospectiveEffectsAndTheExactInstitutionName(@TempDir Path root) {
-        List<Finding> found = new PolishText(root).checked(CHECK, "Skutek ex tunc, ab initio i de minimis.");
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(
+            CHECK, "Skutek ex tunc, ab initio i de minimis."
+        );
         assertEquals(3, found.size());
         assertTrue(found.getFirst().message().contains("zdarzenie"));
         assertTrue(found.get(1).message().contains("zdarzenie"));

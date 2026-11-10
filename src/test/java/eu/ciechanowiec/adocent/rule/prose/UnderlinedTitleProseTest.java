@@ -2,8 +2,8 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.rule.EnglishText;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.io.TempDir;
@@ -38,7 +38,7 @@ class UnderlinedTitleProseTest {
         }
     )
     void readsTheEnglishProseUnderATitleWrittenOverAnUnderline(String body) {
-        assertEquals(1, new EnglishText(this.root).checked(new EmptyLeadIn(), body).size(), body);
+        assertEquals(1, new LanguageText(this.root, Language.ENGLISH).checked(new EmptyLeadIn(), body).size(), body);
     }
 
     @ParameterizedTest
@@ -53,7 +53,7 @@ class UnderlinedTitleProseTest {
         }
     )
     void readsThePolishProseUnderATitleWrittenOverAnUnderline(String body) {
-        assertEquals(1, new PolishText(this.root).checked(new EmptyLeadIn(), body).size(), body);
+        assertEquals(1, new LanguageText(this.root, Language.POLISH).checked(new EmptyLeadIn(), body).size(), body);
     }
 
     @ParameterizedTest
@@ -67,7 +67,7 @@ class UnderlinedTitleProseTest {
         }
     )
     void leavesTheEnglishProseOfAListingUnderAnotherRunUnread(String body) {
-        assertEquals(List.of(), new EnglishText(this.root).checked(new EmptyLeadIn(), body), body);
+        assertEquals(List.of(), new LanguageText(this.root, Language.ENGLISH).checked(new EmptyLeadIn(), body), body);
     }
 
     @ParameterizedTest
@@ -81,6 +81,6 @@ class UnderlinedTitleProseTest {
         }
     )
     void leavesThePolishProseOfAListingUnderAnotherRunUnread(String body) {
-        assertEquals(List.of(), new PolishText(this.root).checked(new EmptyLeadIn(), body), body);
+        assertEquals(List.of(), new LanguageText(this.root, Language.POLISH).checked(new EmptyLeadIn(), body), body);
     }
 }

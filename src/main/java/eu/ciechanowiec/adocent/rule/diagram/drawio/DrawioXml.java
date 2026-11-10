@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.rule.drawio;
+package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.IOException;

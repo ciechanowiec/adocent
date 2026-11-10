@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.lexicon.NounTag;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.io.IOException;
 import java.util.List;
@@ -163,7 +164,7 @@ record HeadingClause(Language language, Vocabulary vocabulary) {
     }
 
     private boolean noun(AnalyzedTokenReadings word) {
-        return word.hasPosTagStartingWith(this.language() == Language.ENGLISH ? "NN" : "subst:")
+        return word.hasPosTagStartingWith(new NounTag(this.language()).prefix())
             && !word.hasPosTagStartingWith("NNP")
             && word.getReadings().stream().noneMatch(
                 reading -> Optional.ofNullable(reading.getLemma())

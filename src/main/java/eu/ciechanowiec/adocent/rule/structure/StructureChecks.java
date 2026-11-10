@@ -12,7 +12,7 @@ import java.util.stream.Stream;
  * <p>The group is closed: the rules named here are the structure rules adocent has, and a run reads
  * a document with all of them or with the subset the configuration leaves enabled. They are
  * assembled in three batches, one for the section tree, one for lists, and one for what the
- * configuration file settles, so that no one type has to name nineteen others.
+ * configuration file settles, so that no one type has to name the whole group.
  *
  * @param configuration the effective configuration of the run
  * @param vocabulary    the spellings whose capitalization belongs to the document

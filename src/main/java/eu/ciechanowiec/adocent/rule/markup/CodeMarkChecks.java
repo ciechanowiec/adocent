@@ -7,7 +7,7 @@ import lombok.experimental.UtilityClass;
 /**
  * Every markup rule about a mark inside or around a monospaced span.
  *
- * <p>The batch exists so that no one type has to name twenty-nine rules.
+ * <p>The batch exists so that no one type has to name every markup rule.
  */
 @UtilityClass
 final class CodeMarkChecks {

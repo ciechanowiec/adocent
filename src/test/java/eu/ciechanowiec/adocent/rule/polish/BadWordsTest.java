@@ -3,7 +3,8 @@ package eu.ciechanowiec.adocent.rule.polish;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -35,7 +36,9 @@ class BadWordsTest {
     @SneakyThrows
     void readsAnIncludedFileAtTheLinesItWasWrittenAt(String line, int reported) {
         Files.writeString(this.root.resolve("czesc.adoc"), "Część zaczyna się tutaj.\n\n" + line + "\n");
-        List<Finding> found = new PolishText(this.root).checked(new BadWords(), "Wstęp.\n\ninclude::czesc.adoc[]");
+        List<Finding> found = new LanguageText(this.root, Language.POLISH).checked(
+            new BadWords(), "Wstęp.\n\ninclude::czesc.adoc[]"
+        );
         assertEquals(reported, found.size(), line);
         found.forEach(finding -> assertEquals(Path.of("czesc.adoc"), finding.span().path().getFileName(), line));
     }

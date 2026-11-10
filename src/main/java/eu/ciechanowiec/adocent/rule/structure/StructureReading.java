@@ -18,7 +18,7 @@ import java.util.function.BiFunction;
  * <p>A structure rule needs the same three readings of a document: the lines as their author wrote
  * them, the same lines with everything that is not author-written wording blanked out, and the
  * headings the two readings agree on. Asking for them here rather than assembling them in each rule
- * is what keeps eighteen rules reading one document the same way.
+ * is what keeps every structure rule reading one document the same way.
  *
  * @param parsed the parsed document to read
  */

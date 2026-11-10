@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * Every markup rule about an anchor or a reference to one.
  *
- * <p>The batch exists so that no one type has to name twenty-nine rules.
+ * <p>The batch exists so that no one type has to name every markup rule.
  *
  * @param vocabulary the effective document vocabulary
  */

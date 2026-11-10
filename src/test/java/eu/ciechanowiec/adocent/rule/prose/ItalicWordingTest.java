@@ -3,8 +3,9 @@ package eu.ciechanowiec.adocent.rule.prose;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
@@ -38,7 +39,7 @@ class ItalicWordingTest {
     @ParameterizedTest
     @MethodSource("italic")
     void reportsACorpusEntryWrittenInItalicsAtItsWords(BuiltInCheck check, String text, int column) {
-        List<Finding> found = new PolishText(this.root).checked(check, text);
+        List<Finding> found = new LanguageText(this.root, Language.POLISH).checked(check, text);
         assertEquals(1, found.size(), text);
         assertEquals(column, found.getFirst().span().startColumn(), text);
     }
@@ -46,6 +47,6 @@ class ItalicWordingTest {
     @ParameterizedTest
     @ValueSource(strings = {"\\_w dniu dzisiejszym_ system działa.", "plik_w dniu dzisiejszym_ system działa."})
     void readsAnUnderscoreThatOpensNoItalicsAsPartOfTheWord(String text) {
-        assertEquals(List.of(), new PolishText(this.root).checked(new TooWordy(), text), text);
+        assertEquals(List.of(), new LanguageText(this.root, Language.POLISH).checked(new TooWordy(), text), text);
     }
 }

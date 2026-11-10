@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.rule.drawio;
+package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
@@ -9,18 +9,13 @@ import java.util.List;
 /**
  * One catalogued structural predicate over the shared assessment of each image's embedded source.
  *
- * @param name     the explicitly registered predicate
+ * @param id       the explicitly registered predicate, named inside the group that registers it
  * @param evidence shared bounded asset assessments
  */
-public record DrawioCheck(String name, DrawioEvidence evidence) implements BuiltInCheck {
-
-    @Override
-    public RuleId id() {
-        return RuleId.of("Diagram", this.name());
-    }
+public record DrawioCheck(RuleId id, DrawioEvidence evidence) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return this.evidence().findings(parsed, this.name());
+        return this.evidence().findings(parsed, this.id().name());
     }
 }

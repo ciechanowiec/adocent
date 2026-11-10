@@ -7,8 +7,8 @@ import java.util.Optional;
 /**
  * One measurement of one sentence, against the cap the rule it belongs to declares.
  *
- * <p>Three of the rules of this group measure a sentence and object to the sentences that stand
- * above their cap, and what tells them apart is the measurement rather than the walk over the
+ * <p>The rules of this group that measure a sentence object to the sentences that stand above their
+ * cap, and what tells them apart is the measurement rather than the walk over the
  * document. The measurement is what each of them writes, and the walk is written once.
  */
 @FunctionalInterface

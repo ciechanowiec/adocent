@@ -3,8 +3,8 @@ package eu.ciechanowiec.adocent.rule.prose;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.rule.EnglishText;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Path;
 import java.util.List;
@@ -54,7 +54,7 @@ class SemicolonsTest {
         }
     )
     void readsTheEnglishSemicolon(String body, int line, String message) {
-        List<Finding> found = new EnglishText(this.root).checked(semicolons(), unescaped(body));
+        List<Finding> found = new LanguageText(this.root, Language.ENGLISH).checked(semicolons(), unescaped(body));
         assertEquals(1, found.size(), body);
         assertEquals(line + 2, found.getFirst().span().startLine(), body);
         assertEquals(message, found.getFirst().message(), body);
@@ -77,7 +77,7 @@ class SemicolonsTest {
         }
     )
     void readsThePolishSemicolon(String body, int line, String message) {
-        List<Finding> found = new PolishText(this.root).checked(semicolons(), unescaped(body));
+        List<Finding> found = new LanguageText(this.root, Language.POLISH).checked(semicolons(), unescaped(body));
         assertEquals(1, found.size(), body);
         assertEquals(line + 2, found.getFirst().span().startLine(), body);
         assertEquals(message, found.getFirst().message(), body);
@@ -92,7 +92,9 @@ class SemicolonsTest {
         }
     )
     void leavesAReportedEnglishItemToTheListRule(String body) {
-        assertEquals(List.of(), new EnglishText(this.root).checked(semicolons(), unescaped(body)), body);
+        assertEquals(
+            List.of(), new LanguageText(this.root, Language.ENGLISH).checked(semicolons(), unescaped(body)), body
+        );
     }
 
     @ParameterizedTest
@@ -104,7 +106,9 @@ class SemicolonsTest {
         }
     )
     void leavesAReportedPolishItemToTheListRule(String body) {
-        assertEquals(List.of(), new PolishText(this.root).checked(semicolons(), unescaped(body)), body);
+        assertEquals(
+            List.of(), new LanguageText(this.root, Language.POLISH).checked(semicolons(), unescaped(body)), body
+        );
     }
 
     private static Semicolons semicolons() {

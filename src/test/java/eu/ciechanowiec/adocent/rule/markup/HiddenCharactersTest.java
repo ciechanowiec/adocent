@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.EnglishText;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -47,12 +47,12 @@ class HiddenCharactersTest {
         String code, String name, String repair, @TempDir Path root
     ) {
         String hidden = Character.toString(Integer.decode(code));
-        List<Finding> english = new EnglishText(in(root, "en")).checked(
+        List<Finding> english = new LanguageText(in(root, "en"), Language.ENGLISH).checked(
             new NoBreakSpace(), "The pool is closed.%s The handler waits%s for the next lease.".formatted(
                 hidden, hidden
             )
         );
-        List<Finding> polish = new PolishText(in(root, "pl")).checked(
+        List<Finding> polish = new LanguageText(in(root, "pl"), Language.POLISH).checked(
             new NoBreakSpace(), "Pula jest zamknięta.%s Procedura czeka%s na kolejne połączenie.".formatted(
                 hidden, hidden
             )
@@ -75,8 +75,12 @@ class HiddenCharactersTest {
         }
     )
     void leavesOrdinarySpacesAndAttributeReferences(String body, @TempDir Path root) {
-        assertEquals(List.of(), new EnglishText(in(root, "en")).checked(new NoBreakSpace(), body), body);
-        assertEquals(List.of(), new PolishText(in(root, "pl")).checked(new NoBreakSpace(), body), body);
+        assertEquals(
+            List.of(), new LanguageText(in(root, "en"), Language.ENGLISH).checked(new NoBreakSpace(), body), body
+        );
+        assertEquals(
+            List.of(), new LanguageText(in(root, "pl"), Language.POLISH).checked(new NoBreakSpace(), body), body
+        );
     }
 
     @ParameterizedTest
@@ -84,10 +88,16 @@ class HiddenCharactersTest {
     void reportsAFigureDashAndAMinusSignAsDashes(String code, String repaired, @TempDir Path root) {
         String dash = Character.toString(Integer.decode(code));
         String written = repaired.replace("-", dash);
-        assertDash(new EnglishText(in(root, "en")).checked(dashes(), "Expect " + written + " here."), dash);
-        assertDash(new PolishText(in(root, "pl")).checked(dashes(), "Oczekuj " + written + " tutaj."), dash);
+        assertDash(
+            new LanguageText(in(root, "en"), Language.ENGLISH).checked(dashes(), "Expect " + written + " here."), dash
+        );
+        assertDash(
+            new LanguageText(in(root, "pl"), Language.POLISH).checked(dashes(), "Oczekuj " + written + " tutaj."), dash
+        );
         assertEquals(
-            List.of(), new EnglishText(in(root, "hyphen")).checked(dashes(), "Expect " + repaired + " here.")
+            List.of(), new LanguageText(in(root, "hyphen"), Language.ENGLISH).checked(
+                dashes(), "Expect " + repaired + " here."
+            )
         );
     }
 

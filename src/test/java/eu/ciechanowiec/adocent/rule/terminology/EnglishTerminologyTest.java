@@ -3,7 +3,8 @@ package eu.ciechanowiec.adocent.rule.terminology;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.rule.EnglishText;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -35,7 +36,8 @@ class EnglishTerminologyTest {
     @ValueSource(strings = {"Change the config before the start.", "Open the conf file.", "Edit the cfg first."})
     void objectsToAClippedWord(String text) {
         assertEquals(
-            1, new EnglishText(this.root).checked(new Abbreviations(new Vocabulary(Set.of())), text).size(), text
+            1, new LanguageText(this.root, Language.ENGLISH).checked(new Abbreviations(new Vocabulary(Set.of())), text)
+                .size(), text
         );
     }
 
@@ -48,7 +50,9 @@ class EnglishTerminologyTest {
     )
     void acceptsTheFullWord(String text) {
         assertEquals(
-            List.of(), new EnglishText(this.root).checked(new Abbreviations(new Vocabulary(Set.of())), text), text
+            List.of(), new LanguageText(this.root, Language.ENGLISH).checked(
+                new Abbreviations(new Vocabulary(Set.of())), text
+            ), text
         );
     }
 
@@ -61,7 +65,7 @@ class EnglishTerminologyTest {
     )
     void acceptsAClippingInsideADeclaredTerm(String text) {
         Abbreviations rule = new Abbreviations(new Vocabulary(Set.of("init container")));
-        assertEquals(List.of(), new EnglishText(this.root).checked(rule, text), text);
+        assertEquals(List.of(), new LanguageText(this.root, Language.ENGLISH).checked(rule, text), text);
     }
 
     @ParameterizedTest
@@ -74,7 +78,7 @@ class EnglishTerminologyTest {
     )
     void objectsToAClippingOutsideADeclaredTerm(String text) {
         Abbreviations rule = new Abbreviations(new Vocabulary(Set.of("init container")));
-        assertEquals(1, new EnglishText(this.root).checked(rule, text).size(), text);
+        assertEquals(1, new LanguageText(this.root, Language.ENGLISH).checked(rule, text).size(), text);
     }
 
     /*
@@ -88,7 +92,9 @@ class EnglishTerminologyTest {
             this.root.resolve("part.adoc"), "The init containers run before the app.\n\nThe init step runs first.\n"
         );
         Abbreviations rule = new Abbreviations(new Vocabulary(Set.of("init container")));
-        List<Finding> found = new EnglishText(this.root).checked(rule, "The guide opens here.\n\ninclude::part.adoc[]");
+        List<Finding> found = new LanguageText(this.root, Language.ENGLISH).checked(
+            rule, "The guide opens here.\n\ninclude::part.adoc[]"
+        );
         assertEquals(1, found.size());
         assertEquals(Path.of("part.adoc"), found.getFirst().span().path().getFileName());
         assertEquals(3, found.getFirst().span().startLine());
@@ -105,7 +111,7 @@ class EnglishTerminologyTest {
     )
     void objectsToASoftwareVerbBeforeWhatItActsOn(String text) {
         WordList rule = new WordList(new Vocabulary(Set.of()));
-        assertEquals(1, new EnglishText(this.root).checked(rule, text).size(), text);
+        assertEquals(1, new LanguageText(this.root, Language.ENGLISH).checked(rule, text).size(), text);
     }
 
     @ParameterizedTest
@@ -120,6 +126,6 @@ class EnglishTerminologyTest {
     )
     void leavesTheSameWordsOutsideSoftwareAlone(String text) {
         WordList rule = new WordList(new Vocabulary(Set.of()));
-        assertEquals(List.of(), new EnglishText(this.root).checked(rule, text), text);
+        assertEquals(List.of(), new LanguageText(this.root, Language.ENGLISH).checked(rule, text), text);
     }
 }

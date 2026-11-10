@@ -7,9 +7,9 @@ import java.util.List;
 /**
  * Every markup rule about an inline mark.
  *
- * @param vocabulary exact project names
+ * <p>The batch exists so that no one type has to name every markup rule.
  *
- *                   <p>The batch exists so that no one type has to name twenty-nine rules.
+ * @param vocabulary exact project names
  */
 record InlineChecks(Vocabulary vocabulary) {
 

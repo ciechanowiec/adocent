@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.rule.drawio;
+package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
 /**
  * One proven source defect, before it is attached to each original image occurrence.

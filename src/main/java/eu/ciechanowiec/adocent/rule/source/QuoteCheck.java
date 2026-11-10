@@ -9,7 +9,7 @@ import java.util.Optional;
  * One quote of one archived source, and what came of searching that source for it.
  *
  * <p>The check is kept whole rather than turned into a finding straight away, because which rule
- * reports it is settled by the outcome, and the three rules that can report it each want the same
+ * reports it is settled by the outcome, and the rules that can report it each want the same
  * two things from it: where the quote was written, and which file it was taken from.
  *
  * @param footnote the citation footnote the quote was written in

@@ -6,7 +6,7 @@ import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -60,10 +60,10 @@ class OptedVerbTest {
 
     @Test
     void stillReportsAPolishClipping(@TempDir Path root) {
-        assertEquals(
-            1, new PolishText(root).checked(new Abbreviations(new Vocabulary(Set.of())), "Pobierz kod z repo projektu.")
-                .size()
+        List<Finding> findings = new LanguageText(root, Language.POLISH).checked(
+            new Abbreviations(new Vocabulary(Set.of())), "Pobierz kod z repo projektu."
         );
+        assertEquals(1, findings.size());
     }
 
     @SneakyThrows

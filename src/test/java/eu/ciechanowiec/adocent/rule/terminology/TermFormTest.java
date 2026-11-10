@@ -7,8 +7,7 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
-import eu.ciechanowiec.adocent.rule.EnglishText;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -283,49 +282,49 @@ class TermFormTest {
     @ParameterizedTest
     @MethodSource("english")
     void reportsEveryOtherFormOfAnEnglishTerm(String body, List<String> reported) {
-        assertEquals(reported, reported(new EnglishText(this.root).checked(RULE, body)), body);
+        assertEquals(reported, reported(new LanguageText(this.root, Language.ENGLISH).checked(RULE, body)), body);
     }
 
     @ParameterizedTest
     @MethodSource("englishAccepted")
     void acceptsWhatEnglishGrammarAndMarkupExplain(String body) {
-        assertEquals(List.of(), new EnglishText(this.root).checked(RULE, body), body);
+        assertEquals(List.of(), new LanguageText(this.root, Language.ENGLISH).checked(RULE, body), body);
     }
 
     @ParameterizedTest
     @MethodSource("polish")
     void reportsEveryOtherFormOfAPolishTerm(String body, List<String> reported) {
-        assertEquals(reported, reported(new PolishText(this.root).checked(RULE, body)), body);
+        assertEquals(reported, reported(new LanguageText(this.root, Language.POLISH).checked(RULE, body)), body);
     }
 
     @ParameterizedTest
     @MethodSource("polishAccepted")
     void acceptsWhatPolishGrammarAndMarkupExplain(String body) {
-        assertEquals(List.of(), new PolishText(this.root).checked(RULE, body), body);
+        assertEquals(List.of(), new LanguageText(this.root, Language.POLISH).checked(RULE, body), body);
     }
 
     @ParameterizedTest
     @MethodSource("englishPlacement")
     void namesTheEnglishFormThePlaceOfACapitalLeavesOpen(String body, List<String> reported) {
-        assertEquals(reported, reported(new EnglishText(this.root).checked(RULE, body)), body);
+        assertEquals(reported, reported(new LanguageText(this.root, Language.ENGLISH).checked(RULE, body)), body);
     }
 
     @ParameterizedTest
     @MethodSource("englishPlacementAccepted")
     void acceptsAnEnglishCapitalItsPlaceOrATitleExplains(String body) {
-        assertEquals(List.of(), new EnglishText(this.root).checked(RULE, body), body);
+        assertEquals(List.of(), new LanguageText(this.root, Language.ENGLISH).checked(RULE, body), body);
     }
 
     @ParameterizedTest
     @MethodSource("polishPlacement")
     void namesThePolishFormThePlaceOfACapitalLeavesOpen(String body, List<String> reported) {
-        assertEquals(reported, reported(new PolishText(this.root).checked(RULE, body)), body);
+        assertEquals(reported, reported(new LanguageText(this.root, Language.POLISH).checked(RULE, body)), body);
     }
 
     @ParameterizedTest
     @MethodSource("polishPlacementAccepted")
     void acceptsAPolishCapitalItsPlaceOrATitleExplains(String body) {
-        assertEquals(List.of(), new PolishText(this.root).checked(RULE, body), body);
+        assertEquals(List.of(), new LanguageText(this.root, Language.POLISH).checked(RULE, body), body);
     }
 
     /*

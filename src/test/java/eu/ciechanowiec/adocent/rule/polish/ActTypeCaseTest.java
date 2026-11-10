@@ -3,7 +3,8 @@ package eu.ciechanowiec.adocent.rule.polish;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -33,7 +34,7 @@ class ActTypeCaseTest {
             """
     )
     void preservesInflectionWhileRepairingOnlyTheHeadCase(String body, String replacement, @TempDir Path root) {
-        List<Finding> found = new PolishText(root).checked(new ActTypeCase(), body);
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(new ActTypeCase(), body);
         assertEquals(1, found.size(), found.toString());
         assertEquals(Optional.of(replacement), found.getFirst().replacement());
     }
@@ -54,7 +55,7 @@ class ActTypeCaseTest {
         }
     )
     void acceptsSentenceAndNativeOwnerOpeningsAndOrdinaryWords(String body, @TempDir Path root) {
-        assertEquals(List.of(), new PolishText(root).checked(new ActTypeCase(), body), body);
+        assertEquals(List.of(), new LanguageText(root, Language.POLISH).checked(new ActTypeCase(), body), body);
     }
 
     @ParameterizedTest
@@ -68,7 +69,7 @@ class ActTypeCaseTest {
         }
     )
     void readsTheOpeningOfALinkedTitleFromItsVisibleLabel(String body, @TempDir Path root) {
-        assertEquals(List.of(), new PolishText(root).checked(new ActTypeCase(), body), body);
+        assertEquals(List.of(), new LanguageText(root, Language.POLISH).checked(new ActTypeCase(), body), body);
     }
 
     @ParameterizedTest
@@ -82,7 +83,7 @@ class ActTypeCaseTest {
         }
     )
     void stillLowercasesALinkedTitleAfterVisibleText(String body, @TempDir Path root) {
-        List<Finding> found = new PolishText(root).checked(new ActTypeCase(), body);
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(new ActTypeCase(), body);
         assertEquals(1, found.size(), body);
         assertEquals(Optional.of("ustawa"), found.getFirst().replacement());
     }

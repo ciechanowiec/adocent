@@ -3,8 +3,8 @@ package eu.ciechanowiec.adocent.rule.terminology;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.rule.EnglishText;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Path;
 import java.util.List;
@@ -88,25 +88,25 @@ class TermQuotationTest {
     @ParameterizedTest
     @MethodSource("englishQuotation")
     void comparesAnEnglishTermOutsideAQuotation(String body, List<String> reported) {
-        assertEquals(reported, reported(new EnglishText(this.root).checked(RULE, body)), body);
+        assertEquals(reported, reported(new LanguageText(this.root, Language.ENGLISH).checked(RULE, body)), body);
     }
 
     @ParameterizedTest
     @MethodSource("englishQuotationAccepted")
     void leavesAnEnglishQuotationUncompared(String body) {
-        assertEquals(List.of(), new EnglishText(this.root).checked(RULE, body), body);
+        assertEquals(List.of(), new LanguageText(this.root, Language.ENGLISH).checked(RULE, body), body);
     }
 
     @ParameterizedTest
     @MethodSource("polishQuotation")
     void comparesAPolishTermOutsideAQuotation(String body, List<String> reported) {
-        assertEquals(reported, reported(new PolishText(this.root).checked(RULE, body)), body);
+        assertEquals(reported, reported(new LanguageText(this.root, Language.POLISH).checked(RULE, body)), body);
     }
 
     @ParameterizedTest
     @MethodSource("polishQuotationAccepted")
     void leavesAPolishQuotationUncompared(String body) {
-        assertEquals(List.of(), new PolishText(this.root).checked(RULE, body), body);
+        assertEquals(List.of(), new LanguageText(this.root, Language.POLISH).checked(RULE, body), body);
     }
 
     private static List<String> reported(List<Finding> findings) {

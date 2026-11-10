@@ -3,8 +3,9 @@ package eu.ciechanowiec.adocent.rule.prose;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.EnglishText;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
@@ -112,25 +113,25 @@ class EnglishProseTest {
     @ParameterizedTest
     @MethodSource("repeatingInEveryForm")
     void objectsToAPhraseThatSaysOneThingTwiceInEveryFormOfItsVerb(String text) {
-        assertEquals(1, new EnglishText(this.root).checked(new Needless(), text).size(), text);
+        assertEquals(1, new LanguageText(this.root, Language.ENGLISH).checked(new Needless(), text).size(), text);
     }
 
     @ParameterizedTest
     @MethodSource("sharingAWordWithARepetition")
     void leavesAloneTheVerbWithoutTheWordThatRepeatsIt(String text) {
-        assertEquals(List.of(), new EnglishText(this.root).checked(new Needless(), text), text);
+        assertEquals(List.of(), new LanguageText(this.root, Language.ENGLISH).checked(new Needless(), text), text);
     }
 
     @ParameterizedTest
     @MethodSource("rejected")
     void objectsToTheWordingTheRuleReads(BuiltInCheck check, String text) {
-        List<Finding> found = new EnglishText(this.root).checked(check, text);
+        List<Finding> found = new LanguageText(this.root, Language.ENGLISH).checked(check, text);
         assertEquals(1, found.size(), text);
     }
 
     @ParameterizedTest
     @MethodSource("accepted")
     void leavesOrdinaryEnglishAlone(BuiltInCheck check, String text) {
-        assertEquals(List.of(), new EnglishText(this.root).checked(check, text), text);
+        assertEquals(List.of(), new LanguageText(this.root, Language.ENGLISH).checked(check, text), text);
     }
 }

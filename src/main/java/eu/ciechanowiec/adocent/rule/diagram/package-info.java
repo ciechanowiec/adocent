@@ -14,6 +14,8 @@
  * code points rather than in the units a string is stored in. A drawing that uses a box-drawing
  * character would otherwise be measured as wider than it is drawn, and every alignment inside it
  * would be reported at a column it does not stand at.
+ *
+ * <p>The group also reads the draw.io source a referenced image embeds, in a subpackage of its own.
  */
 @NullMarked
 package eu.ciechanowiec.adocent.rule.diagram;

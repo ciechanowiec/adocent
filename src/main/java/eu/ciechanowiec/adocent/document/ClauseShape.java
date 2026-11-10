@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.document;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.lexicon.NounTag;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
@@ -100,7 +101,7 @@ public record ClauseShape(Language language) {
     }
 
     private boolean head(AnalyzedTokenReadings word) {
-        return word.hasPosTagStartingWith(this.language() == Language.ENGLISH ? "NN" : "subst:")
+        return word.hasPosTagStartingWith(new NounTag(this.language()).prefix())
             || PRONOUNS.contains(word.getToken().toLowerCase(Locale.ROOT));
     }
 

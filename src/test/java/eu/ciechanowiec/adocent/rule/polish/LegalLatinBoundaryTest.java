@@ -3,8 +3,9 @@ package eu.ciechanowiec.adocent.rule.polish;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.CodePointText;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -39,7 +40,7 @@ class LegalLatinBoundaryTest {
             "Uwaga.footnote:[https://example.com[_a contrario_], Warszawa 2026.]"}
     )
     void preservesQuotationsTitlesAndNonprose(@ConvertWith(CodePointText.class) String body, @TempDir Path root) {
-        assertEquals(List.of(), new PolishText(root).checked(CHECK, body), body);
+        assertEquals(List.of(), new LanguageText(root, Language.POLISH).checked(CHECK, body), body);
     }
 
     @Test
@@ -59,7 +60,7 @@ class LegalLatinBoundaryTest {
             Typ:: Raport
             Nie zarchiwizowano:: a contrario
             """;
-        List<Finding> found = new PolishText(root).checked(CHECK, body);
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(CHECK, body);
         assertEquals(2, found.size());
         assertEquals(List.of(3, 6), found.stream().map(finding -> finding.span().startLine()).toList());
     }
@@ -71,8 +72,8 @@ class LegalLatinBoundaryTest {
     )
     void protectsOnlyTheDeclaredWholeName(String body, @TempDir Path root) {
         LegalLatin named = new LegalLatin(new Vocabulary(Set.of("pomoc de minimis")));
-        assertEquals(List.of(), new PolishText(root).checked(named, body));
-        assertEquals(1, new PolishText(root).checked(named, body + "\n\nSkutek de minimis.").size());
+        assertEquals(List.of(), new LanguageText(root, Language.POLISH).checked(named, body));
+        assertEquals(1, new LanguageText(root, Language.POLISH).checked(named, body + "\n\nSkutek de minimis.").size());
     }
 
     @ParameterizedTest
@@ -80,20 +81,22 @@ class LegalLatinBoundaryTest {
     void preservesCaseAndWholeWordBoundariesOfNames(String body, @TempDir Path root) {
         LegalLatin named = new LegalLatin(new Vocabulary(Set.of("pomoc de minimis")));
         int expected = body.endsWith("minimis") ? 1 : 0;
-        assertEquals(expected, new PolishText(root).checked(named, body).size());
+        assertEquals(expected, new LanguageText(root, Language.POLISH).checked(named, body).size());
     }
 
     @Test
     void singleWordVocabularyEntriesCannotWaiveTheExpression(@TempDir Path root) {
         LegalLatin named = new LegalLatin(new Vocabulary(Set.of("de", "minimis", "squeeze-out", "sell-out")));
-        assertEquals(3, new PolishText(root).checked(named, "de minimis, squeeze-out, sell-out").size());
+        assertEquals(
+            3, new LanguageText(root, Language.POLISH).checked(named, "de minimis, squeeze-out, sell-out").size()
+        );
     }
 
     @Test
     @SneakyThrows
     void keepsPhysicalCoordinatesAcrossAnIncludedWrappedPhrase(@TempDir Path root) {
         Files.writeString(root.resolve("part.adoc"), "Sąd stosuje lex\nspecialis derogat legi generali.\n");
-        List<Finding> found = new PolishText(root).checked(CHECK, "include::part.adoc[]");
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(CHECK, "include::part.adoc[]");
         assertEquals(1, found.size());
         Finding finding = found.getFirst();
         assertEquals(Path.of("part.adoc"), finding.span().path());
@@ -105,7 +108,9 @@ class LegalLatinBoundaryTest {
 
     @Test
     void checksOrdinaryWrappedNotesIndependently(@TempDir Path root) {
-        List<Finding> found = new PolishText(root).checked(CHECK, "Uwaga.footnote:[Skutek ex\ntunc.] Ex\n\npost.");
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(
+            CHECK, "Uwaga.footnote:[Skutek ex\ntunc.] Ex\n\npost."
+        );
         assertEquals(1, found.size());
         assertEquals(3, found.getFirst().span().startLine());
         assertEquals(4, found.getFirst().span().endLine());
@@ -119,8 +124,10 @@ class LegalLatinBoundaryTest {
     void preservesFindingsBesideQuotesWithoutJoiningAcrossThem(
         @ConvertWith(CodePointText.class) String quoted, @TempDir Path root
     ) {
-        assertEquals(2, new PolishText(root).checked(CHECK, "a contrario; " + quoted + "; a contrario").size());
-        assertEquals(List.of(), new PolishText(root).checked(CHECK, "a " + quoted + " contrario"));
+        assertEquals(
+            2, new LanguageText(root, Language.POLISH).checked(CHECK, "a contrario; " + quoted + "; a contrario").size()
+        );
+        assertEquals(List.of(), new LanguageText(root, Language.POLISH).checked(CHECK, "a " + quoted + " contrario"));
     }
 
     @ParameterizedTest
@@ -130,7 +137,7 @@ class LegalLatinBoundaryTest {
             "Autorski rock'n'roll i skutek a contrario.", "Wariant a contrario's pozostaje obcy."}
     )
     void keepsApostrophesFromOpeningQuotations(@ConvertWith(CodePointText.class) String body, @TempDir Path root) {
-        assertEquals(1, new PolishText(root).checked(CHECK, body).size());
+        assertEquals(1, new LanguageText(root, Language.POLISH).checked(CHECK, body).size());
     }
 
     @ParameterizedTest
@@ -143,7 +150,7 @@ class LegalLatinBoundaryTest {
     void keepsProseBetweenMixedQuotationStylesVisible(
         @ConvertWith(CodePointText.class) String body, @TempDir Path root
     ) {
-        List<Finding> found = new PolishText(root).checked(CHECK, body);
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(CHECK, body);
         assertEquals(1, found.size(), body);
         assertEquals(body.indexOf("a contrario") + 1, found.getFirst().span().startColumn());
         assertEquals(body.indexOf("a contrario") + "a contrario".length(), found.getFirst().span().endColumn());
@@ -159,7 +166,7 @@ class LegalLatinBoundaryTest {
     void protectsAdjacentQuotationsWithDifferentClosingMarks(
         @ConvertWith(CodePointText.class) String body, @TempDir Path root
     ) {
-        assertEquals(List.of(), new PolishText(root).checked(CHECK, body));
-        assertEquals(List.of(), new PolishText(root).checked(CHECK, "a " + body + " contrario"));
+        assertEquals(List.of(), new LanguageText(root, Language.POLISH).checked(CHECK, body));
+        assertEquals(List.of(), new LanguageText(root, Language.POLISH).checked(CHECK, "a " + body + " contrario"));
     }
 }

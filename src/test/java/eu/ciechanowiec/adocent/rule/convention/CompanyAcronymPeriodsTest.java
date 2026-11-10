@@ -3,8 +3,7 @@ package eu.ciechanowiec.adocent.rule.convention;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.rule.EnglishText;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Path;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -41,8 +40,7 @@ class CompanyAcronymPeriodsTest {
         Language language, String body, int expected, @TempDir Path root
     ) {
         assertEquals(
-            expected, (language == Language.ENGLISH ? new EnglishText(root).checked(new AcronymPeriods(), body)
-                : new PolishText(root).checked(new AcronymPeriods(), body)).size(), body
+            expected, new LanguageText(root, language).checked(new AcronymPeriods(), body).size(), body
         );
     }
 }

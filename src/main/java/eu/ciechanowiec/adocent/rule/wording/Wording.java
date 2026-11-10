@@ -17,7 +17,7 @@ import java.util.Optional;
  * <p>The reading is the author-written wording view and nothing else. A comment, an attribute entry,
  * a URL, a macro, a monospaced span, a verbatim block, a bibliography entry and a citation locator
  * are already blanked out there, which is exactly the input scope the specification fixes for a rule
- * about wording, so asking for that view here is what keeps twenty-two rules from each restating the
+ * about wording, so asking for that view here is what keeps each rule about words from restating the
  * same list of exclusions.
  *
  * <p>A line that carries no wording at all is dropped rather than matched against, because a rule

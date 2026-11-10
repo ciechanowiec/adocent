@@ -4,8 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.CodePointText;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -236,6 +237,6 @@ class LegalUnitReferenceTest {
     }
 
     private static List<Finding> findings(Path root, String body) {
-        return new PolishText(root).checked(new LegalUnitReference(), body);
+        return new LanguageText(root, Language.POLISH).checked(new LegalUnitReference(), body);
     }
 }

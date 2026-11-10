@@ -3,7 +3,8 @@ package eu.ciechanowiec.adocent.rule.convention;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.rule.EnglishText;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.io.TempDir;
@@ -37,7 +38,7 @@ class EnglishConventionTest {
         }
     )
     void objectsToASymbolAndANameInOneAmount(String text) {
-        assertEquals(1, new EnglishText(this.root).checked(new Currency(), text).size(), text);
+        assertEquals(1, new LanguageText(this.root, Language.ENGLISH).checked(new Currency(), text).size(), text);
     }
 
     @ParameterizedTest
@@ -48,7 +49,7 @@ class EnglishConventionTest {
         }
     )
     void acceptsAnAmountWithOneCurrencyMark(String text) {
-        assertEquals(List.of(), new EnglishText(this.root).checked(new Currency(), text), text);
+        assertEquals(List.of(), new LanguageText(this.root, Language.ENGLISH).checked(new Currency(), text), text);
     }
 
     @ParameterizedTest
@@ -59,7 +60,7 @@ class EnglishConventionTest {
         }
     )
     void objectsToAnEndingInParentheses(String text) {
-        List<Finding> found = new EnglishText(this.root).checked(new OptionalPlurals(), text);
+        List<Finding> found = new LanguageText(this.root, Language.ENGLISH).checked(new OptionalPlurals(), text);
         assertEquals(1, found.size(), text);
         String word = text.substring(0, text.indexOf(')') + 1);
         assertEquals(
@@ -76,7 +77,9 @@ class EnglishConventionTest {
         }
     )
     void acceptsAParenthesisThatHoldsNoEnding(String text) {
-        assertEquals(List.of(), new EnglishText(this.root).checked(new OptionalPlurals(), text), text);
+        assertEquals(
+            List.of(), new LanguageText(this.root, Language.ENGLISH).checked(new OptionalPlurals(), text), text
+        );
     }
 
     @ParameterizedTest
@@ -89,7 +92,7 @@ class EnglishConventionTest {
         }
     )
     void objectsToAUnitAgainstItsNumber(String text) {
-        List<Finding> found = new EnglishText(this.root).checked(new Units(), text);
+        List<Finding> found = new LanguageText(this.root, Language.ENGLISH).checked(new Units(), text);
         assertEquals(1, found.size(), text);
     }
 
@@ -102,6 +105,6 @@ class EnglishConventionTest {
         }
     )
     void acceptsANumberWithoutAUnitAgainstIt(String text) {
-        assertEquals(List.of(), new EnglishText(this.root).checked(new Units(), text), text);
+        assertEquals(List.of(), new LanguageText(this.root, Language.ENGLISH).checked(new Units(), text), text);
     }
 }

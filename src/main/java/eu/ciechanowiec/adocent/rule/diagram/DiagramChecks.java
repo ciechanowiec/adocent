@@ -3,8 +3,8 @@ package eu.ciechanowiec.adocent.rule.diagram;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.drawio.DrawioCheck;
-import eu.ciechanowiec.adocent.rule.drawio.DrawioEvidence;
+import eu.ciechanowiec.adocent.rule.diagram.drawio.DrawioCheck;
+import eu.ciechanowiec.adocent.rule.diagram.drawio.DrawioEvidence;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -36,7 +36,7 @@ public record DiagramChecks(ProjectRepository repository) {
     private List<BuiltInCheck> drawio() {
         DrawioEvidence evidence = new DrawioEvidence(this.repository());
         return Stream.of("DrawioParse", "DrawioDuplicateId", "DrawioReference", "DrawioHierarchy", "DrawioGeometry")
-            .<BuiltInCheck>map(name -> new DrawioCheck(name, evidence)).toList();
+            .<BuiltInCheck>map(name -> new DrawioCheck(rule(name), evidence)).toList();
     }
 
     private List<BuiltInCheck> geometry() {

@@ -7,7 +7,7 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -155,13 +155,13 @@ class RelativeTimeTest {
     @ParameterizedTest
     @MethodSource("polish")
     void reportsAPolishRelativeTimeWord(String body, String word) {
-        assertReported(new PolishText(this.root).checked(RULE, body), word, body);
+        assertReported(new LanguageText(this.root, Language.POLISH).checked(RULE, body), word, body);
     }
 
     @ParameterizedTest
     @MethodSource("polishAccepted")
     void acceptsPolishWordingTiedToADateOrTheReader(String body) {
-        assertEquals(List.of(), new PolishText(this.root).checked(RULE, body), body);
+        assertEquals(List.of(), new LanguageText(this.root, Language.POLISH).checked(RULE, body), body);
     }
 
     private static void assertReported(List<Finding> findings, String word, String body) {

@@ -3,8 +3,8 @@ package eu.ciechanowiec.adocent.rule.prose;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.rule.EnglishText;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.io.TempDir;
@@ -53,7 +53,9 @@ class MarkedAsideTest {
         }
     )
     void reportsTheWholeEnglishAside(String sentence, String aside) {
-        List<Finding> found = new EnglishText(this.root).checked(new ParentheticalInformation(), sentence);
+        List<Finding> found = new LanguageText(this.root, Language.ENGLISH).checked(
+            new ParentheticalInformation(), sentence
+        );
         assertEquals(1, found.size(), sentence);
         assertSpan(found.getFirst(), sentence, aside);
     }
@@ -79,7 +81,9 @@ class MarkedAsideTest {
         }
     )
     void reportsTheWholePolishAside(String sentence, String aside) {
-        List<Finding> found = new PolishText(this.root).checked(new ParentheticalInformation(), sentence);
+        List<Finding> found = new LanguageText(this.root, Language.POLISH).checked(
+            new ParentheticalInformation(), sentence
+        );
         assertEquals(1, found.size(), sentence);
         assertSpan(found.getFirst(), sentence, aside);
     }
@@ -92,7 +96,9 @@ class MarkedAsideTest {
         }
     )
     void reportsEachEnglishAsideApart(String sentence) {
-        assertEquals(2, new EnglishText(this.root).checked(new ParentheticalInformation(), sentence).size());
+        assertEquals(
+            2, new LanguageText(this.root, Language.ENGLISH).checked(new ParentheticalInformation(), sentence).size()
+        );
     }
 
     @ParameterizedTest
@@ -103,7 +109,9 @@ class MarkedAsideTest {
         }
     )
     void reportsEachPolishAsideApart(String sentence) {
-        assertEquals(2, new PolishText(this.root).checked(new ParentheticalInformation(), sentence).size());
+        assertEquals(
+            2, new LanguageText(this.root, Language.POLISH).checked(new ParentheticalInformation(), sentence).size()
+        );
     }
 
     @ParameterizedTest
@@ -121,7 +129,9 @@ class MarkedAsideTest {
         }
     )
     void leavesOtherEnglishParenthesesAlone(String sentence) {
-        assertEquals(List.of(), new EnglishText(this.root).checked(new ParentheticalInformation(), sentence));
+        assertEquals(
+            List.of(), new LanguageText(this.root, Language.ENGLISH).checked(new ParentheticalInformation(), sentence)
+        );
     }
 
     @ParameterizedTest
@@ -142,7 +152,9 @@ class MarkedAsideTest {
         }
     )
     void leavesOtherPolishParenthesesAlone(String sentence) {
-        assertEquals(List.of(), new PolishText(this.root).checked(new ParentheticalInformation(), sentence));
+        assertEquals(
+            List.of(), new LanguageText(this.root, Language.POLISH).checked(new ParentheticalInformation(), sentence)
+        );
     }
 
     @ParameterizedTest
@@ -160,7 +172,9 @@ class MarkedAsideTest {
         }
     )
     void reportsAnEnglishAsideBesideProtectedText(String sentence, String aside) {
-        List<Finding> found = new EnglishText(this.root).checked(new ParentheticalInformation(), sentence);
+        List<Finding> found = new LanguageText(this.root, Language.ENGLISH).checked(
+            new ParentheticalInformation(), sentence
+        );
         assertEquals(1, found.size(), sentence);
         assertSpan(found.getFirst(), sentence, aside);
     }
@@ -179,7 +193,9 @@ class MarkedAsideTest {
         }
     )
     void reportsAPolishAsideBesideProtectedText(String sentence, String aside) {
-        List<Finding> found = new PolishText(this.root).checked(new ParentheticalInformation(), sentence);
+        List<Finding> found = new LanguageText(this.root, Language.POLISH).checked(
+            new ParentheticalInformation(), sentence
+        );
         assertEquals(1, found.size(), sentence);
         assertSpan(found.getFirst(), sentence, aside);
     }
@@ -195,7 +211,9 @@ class MarkedAsideTest {
         }
     )
     void leavesEnglishWordingTheAuthorDidNotWriteAlone(String sentence) {
-        assertEquals(List.of(), new EnglishText(this.root).checked(new ParentheticalInformation(), sentence));
+        assertEquals(
+            List.of(), new LanguageText(this.root, Language.ENGLISH).checked(new ParentheticalInformation(), sentence)
+        );
     }
 
     @ParameterizedTest
@@ -209,7 +227,9 @@ class MarkedAsideTest {
         }
     )
     void leavesPolishWordingTheAuthorDidNotWriteAlone(String sentence) {
-        assertEquals(List.of(), new PolishText(this.root).checked(new ParentheticalInformation(), sentence));
+        assertEquals(
+            List.of(), new LanguageText(this.root, Language.POLISH).checked(new ParentheticalInformation(), sentence)
+        );
     }
 
     private static void assertSpan(Finding finding, String sentence, String aside) {

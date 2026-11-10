@@ -4,8 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.CodePointText;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -42,7 +43,7 @@ class CaseCitationTest {
     void acceptsCompleteCitationsAndLeavesNumericDatesToTheirRule(
         @ConvertWith(CodePointText.class) String body, @TempDir Path root
     ) {
-        assertEquals(List.of(), new PolishText(root).checked(new CaseCitation(), body), body);
+        assertEquals(List.of(), new LanguageText(root, Language.POLISH).checked(new CaseCitation(), body), body);
     }
 
     @ParameterizedTest
@@ -67,14 +68,14 @@ class CaseCitationTest {
         }
     )
     void reportsAnAuthoredConventionDefectInItsOwnProseOwner(String body, @TempDir Path root) {
-        List<Finding> found = new PolishText(root).checked(new CaseCitation(), body);
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(new CaseCitation(), body);
         assertEquals(1, found.size(), found.toString());
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"IIII CZP 1/20", "IIV C 1/20", "WA.IIII NS-REJ.KRS/12/25/001", "T-12/25 Int IIV"})
     void reportsMalformedRomanComponentsWithoutGuessingTheirValues(String signature, @TempDir Path root) {
-        List<Finding> found = new PolishText(root).checked(
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(
             new CaseCitation(),
             "Sąd orzekł z 7 marca 2019 r. (" + signature + ")."
         );
@@ -85,7 +86,7 @@ class CaseCitationTest {
 
     @Test
     void reportsAmbiguousCaseWithoutInventingAReplacement(@TempDir Path root) {
-        List<Finding> found = new PolishText(root).checked(
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(
             new CaseCitation(),
             "Sąd orzekł z 7 marca 2019 r. (III cz 1/20)."
         );
@@ -116,8 +117,8 @@ class CaseCitationTest {
             Nazwa sprawy:: Polbud
             Nie zarchiwizowano:: papier
             """;
-        assertEquals(List.of(), new PolishText(root).checked(new CaseCitation(), body));
-        List<Finding> bare = new PolishText(root).checked(
+        assertEquals(List.of(), new LanguageText(root, Language.POLISH).checked(new CaseCitation(), body));
+        List<Finding> bare = new LanguageText(root, Language.POLISH).checked(
             new CaseCitation(), body.replace("Sprawa _Polbud_", "Sprawa Polbud")
         );
         assertEquals(1, bare.size());
@@ -138,11 +139,11 @@ class CaseCitationTest {
             Typ:: Raport
             Nie zarchiwizowano:: papier
             """;
-        List<Finding> found = new PolishText(root).checked(new CaseCitation(), body);
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(new CaseCitation(), body);
         assertEquals(1, found.size(), found.toString());
         assertEquals(body.indexOf("III") + 1, found.getFirst().span().startColumn());
         assertTrue(found.getFirst().message().contains("parentheses"));
-        List<Finding> numeric = new PolishText(root).checked(
+        List<Finding> numeric = new LanguageText(root, Language.POLISH).checked(
             new CaseCitation(),
             body.replace("III CZP 74/18", "z 7.03.2019 r. (III CZP 74/18)")
         );

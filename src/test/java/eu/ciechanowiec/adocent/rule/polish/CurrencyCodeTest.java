@@ -3,8 +3,9 @@ package eu.ciechanowiec.adocent.rule.polish;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.CodePointText;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -211,6 +212,6 @@ class CurrencyCodeTest {
     }
 
     private static List<Finding> findings(Path root, String body) {
-        return new PolishText(root).checked(new CurrencyCode(), body);
+        return new LanguageText(root, Language.POLISH).checked(new CurrencyCode(), body);
     }
 }

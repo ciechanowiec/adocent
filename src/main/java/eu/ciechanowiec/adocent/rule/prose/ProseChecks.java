@@ -12,7 +12,7 @@ import java.util.stream.Stream;
  * document with all of them or with the subset the configuration leaves enabled. They are assembled
  * in five batches, one for wording that fills space, one for wording that names the wrong thing, one
  * for the voice a document speaks in, one for the mechanics of a sentence, and one for the rules that
- * read a sentence through a model, so that no one type has to name forty others. No prose rule reads a numeric
+ * read a sentence through a model, so that no one type has to name the whole group. No prose rule reads a numeric
  * setting, so none of them is given the
  * configuration to read one from. The vocabulary is given to the group whole, because a rule reading
  * it reads the terms of the document rather than a value the configuration resolved.

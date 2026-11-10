@@ -3,8 +3,8 @@ package eu.ciechanowiec.adocent.rule.markup;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.rule.EnglishText;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Path;
 import java.util.List;
@@ -21,8 +21,11 @@ class DefinedHeaderCaseTest {
     @Test
     void paragraphHeadersPreserveInflectedDefinedNames(@TempDir Path root) {
         String body = "ABC sp. z o.o. (Spółka).\n\n. *Umowy Spółki*\n+\nDokument opisuje warunki.";
-        assertEquals(List.of(), new PolishText(root).checked(RULE, body));
-        assertEquals(1, new PolishText(root).checked(RULE, body.replace("Umowy Spółki", "Nowe Umowy Spółki")).size());
+        assertEquals(List.of(), new LanguageText(root, Language.POLISH).checked(RULE, body));
+        assertEquals(
+            1, new LanguageText(root, Language.POLISH).checked(RULE, body.replace("Umowy Spółki", "Nowe Umowy Spółki"))
+                .size()
+        );
     }
 
     @ParameterizedTest
@@ -30,8 +33,7 @@ class DefinedHeaderCaseTest {
     void ordinaryHeadersKeepTheirCaseContractInBothLanguages(boolean polish, @TempDir Path root) {
         String body = polish ? "ABC (Spółka).\n\n. *Umowy klienta*\n+\nDokument opisuje warunki."
             : "ABC (Company).\n\n. *Customer contracts*\n+\nThe document explains the terms.";
-        List<Finding> found = polish ? new PolishText(root).checked(RULE, body)
-            : new EnglishText(root).checked(RULE, body);
+        List<Finding> found = new LanguageText(root, polish ? Language.POLISH : Language.ENGLISH).checked(RULE, body);
         assertEquals(List.of(), found);
     }
 
@@ -40,8 +42,7 @@ class DefinedHeaderCaseTest {
     void fakeQuotedDefinitionsDoNotLicenseHeaderCapitals(boolean polish, @TempDir Path root) {
         String body = polish ? "\"ABC (Spółka)\".\n\n. *Umowy Spółki*\n+\nDokument opisuje warunki."
             : "\"ABC (Company)\".\n\n. *Customer Company*\n+\nThe document explains the terms.";
-        List<Finding> found = polish ? new PolishText(root).checked(RULE, body)
-            : new EnglishText(root).checked(RULE, body);
+        List<Finding> found = new LanguageText(root, polish ? Language.POLISH : Language.ENGLISH).checked(RULE, body);
         assertEquals(1, found.size(), found.toString());
     }
 }

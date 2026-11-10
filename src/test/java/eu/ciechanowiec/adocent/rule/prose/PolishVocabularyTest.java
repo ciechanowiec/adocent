@@ -3,8 +3,9 @@ package eu.ciechanowiec.adocent.rule.prose;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
@@ -64,13 +65,16 @@ class PolishVocabularyTest {
     @ParameterizedTest
     @MethodSource("rejected")
     void objectsToTheWordingOfItsCorpus(BuiltInCheck check, String text) {
-        List<Finding> found = new PolishText(this.root).checked(check, text);
-        assertEquals(1, found.size(), text);
+        assertEquals(1, this.polish(check, text).size(), text);
     }
 
     @ParameterizedTest
     @MethodSource("accepted")
     void leavesOrdinaryPolishAlone(BuiltInCheck check, String text) {
-        assertEquals(List.of(), new PolishText(this.root).checked(check, text), text);
+        assertEquals(List.of(), this.polish(check, text), text);
+    }
+
+    private List<Finding> polish(BuiltInCheck check, String text) {
+        return new LanguageText(this.root, Language.POLISH).checked(check, text);
     }
 }

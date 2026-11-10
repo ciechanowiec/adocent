@@ -13,14 +13,14 @@ import java.util.function.Function;
 /**
  * What the archived sources of a document give the rules that read them, gathered once per document.
  *
- * <p>Three rules read the outcome of one search for the quotes, and two rules read one answer from
- * version control, so each is gathered once and kept for every rule that asks. Both can be gathered
- * ahead of the rules, on the common pool, so that the pictures are being recognized and version
- * control is being asked while the rules about the document's wording read it on the thread of the
- * run, and a rule waits only when it asks what came out. The digests of the archived files are
- * gathered ahead the same way, because an archive can run to hundreds of megabytes and hashing it
- * last would leave the run waiting on it alone. A rule that asks first gathers what it asks
- * for, so a rule run on its own reads what it always read.
+ * <p>The rules about quotes read the outcome of one search for the quotes, and the rules about
+ * pinning read one answer from version control, so each is gathered once and kept for every rule
+ * that asks. Both can be gathered ahead of the rules, on the common pool, so that the pictures are
+ * being recognized and version control is being asked while the rules about the document's wording
+ * read it on the thread of the run, and a rule waits only when it asks what came out. The digests of
+ * the archived files are gathered ahead the same way, because an archive can run to hundreds of
+ * megabytes and hashing it last would leave the run waiting on it alone. A rule that asks first
+ * gathers what it asks for, so a rule run on its own reads what it always read.
  *
  * <p>A failure adocent states about itself inside the gathering reaches the rule that asks as the
  * failure it was, so that a run stops the way it would have stopped had the rule done the reading

@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * Every markup rule about a whole block, a banned character, or what the renderer said.
  *
- * <p>The batch exists so that no one type has to name twenty-nine rules.
+ * <p>The batch exists so that no one type has to name every markup rule.
  *
  * @param vocabulary the exact names protected by character checks
  */

@@ -7,7 +7,7 @@ import lombok.experimental.UtilityClass;
 /**
  * Every prose rule about who a document speaks as, who it speaks to, and how loudly.
  *
- * <p>The batch exists so that no one type has to name thirty-nine rules.
+ * <p>The batch exists so that no one type has to name every prose rule.
  */
 @UtilityClass
 final class VoiceChecks {

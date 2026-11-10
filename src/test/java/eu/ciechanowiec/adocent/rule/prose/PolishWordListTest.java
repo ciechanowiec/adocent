@@ -3,8 +3,9 @@ package eu.ciechanowiec.adocent.rule.prose;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
@@ -172,26 +173,25 @@ class PolishWordListTest {
     @ParameterizedTest
     @MethodSource("repeatingInEveryForm")
     void objectsToAPhraseThatSaysOneThingTwiceInEveryFormOfItsVerb(String text) {
-        assertEquals(1, new PolishText(this.root).checked(new Needless(), text).size(), text);
+        assertEquals(1, this.polish(new Needless(), text).size(), text);
     }
 
     @ParameterizedTest
     @MethodSource("sharingAWordWithARepetition")
     void leavesAloneTheVerbWithoutTheWordThatRepeatsIt(String text) {
-        assertEquals(List.of(), new PolishText(this.root).checked(new Needless(), text), text);
+        assertEquals(List.of(), this.polish(new Needless(), text), text);
     }
 
     @ParameterizedTest
     @MethodSource("rejected")
     void objectsToTheWordingOfItsCorpus(BuiltInCheck check, String text) {
-        List<Finding> found = new PolishText(this.root).checked(check, text);
-        assertEquals(1, found.size(), text);
+        assertEquals(1, this.polish(check, text).size(), text);
     }
 
     @ParameterizedTest
     @MethodSource("accepted")
     void leavesOrdinaryPolishAlone(BuiltInCheck check, String text) {
-        assertEquals(List.of(), new PolishText(this.root).checked(check, text), text);
+        assertEquals(List.of(), this.polish(check, text), text);
     }
 
     @ParameterizedTest
@@ -199,6 +199,10 @@ class PolishWordListTest {
     void leavesThePhrasesOfThePolishGroupToThatGroup(String phrase) {
         String text = "Zapis " + phrase + " trwa.";
         Stream.of(new TooWordy(), new Cliches(), new Nonwords(), new Needless(), new Formal())
-            .forEach(check -> assertEquals(List.of(), new PolishText(this.root).checked(check, text), phrase));
+            .forEach(check -> assertEquals(List.of(), this.polish(check, text), phrase));
+    }
+
+    private List<Finding> polish(BuiltInCheck check, String text) {
+        return new LanguageText(this.root, Language.POLISH).checked(check, text);
     }
 }

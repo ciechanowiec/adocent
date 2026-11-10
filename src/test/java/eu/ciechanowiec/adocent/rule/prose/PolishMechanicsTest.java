@@ -2,7 +2,8 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Path;
 import java.util.Set;
@@ -24,13 +25,13 @@ class PolishMechanicsTest {
     @ParameterizedTest
     @ValueSource(strings = {"Pula opróżnia się w sekundę!", "Zamknij drzwi!", "To działa od razu!"})
     void objectsToAnExclamationPoint(String text) {
-        assertEquals(1, new PolishText(this.root).checked(new Exclamation(), text).size(), text);
+        assertEquals(1, new LanguageText(this.root, Language.POLISH).checked(new Exclamation(), text).size(), text);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"Pula opróżnia się w sekundę!!", "Czy to naprawdę działa?!", "Już?!?"})
     void objectsToRepeatedTerminalPunctuation(String text) {
-        assertEquals(1, new PolishText(this.root).checked(new Hyperbole(), text).size(), text);
+        assertEquals(1, new LanguageText(this.root, Language.POLISH).checked(new Hyperbole(), text).size(), text);
     }
 
     @ParameterizedTest
@@ -40,7 +41,7 @@ class PolishMechanicsTest {
         }
     )
     void objectsToAWordRepeatedImmediately(String text) {
-        assertEquals(1, new PolishText(this.root).checked(new Repetition(), text).size(), text);
+        assertEquals(1, new LanguageText(this.root, Language.POLISH).checked(new Repetition(), text).size(), text);
     }
 
     @ParameterizedTest
@@ -51,7 +52,7 @@ class PolishMechanicsTest {
         }
     )
     void acceptsDistinctWords(String text) {
-        assertEquals(0, new PolishText(this.root).checked(new Repetition(), text).size(), text);
+        assertEquals(0, new LanguageText(this.root, Language.POLISH).checked(new Repetition(), text).size(), text);
     }
 
     @ParameterizedTest
@@ -60,12 +61,18 @@ class PolishMechanicsTest {
             "Zasada jest prosta: Łączymy tylko zapisane pliki."}
     )
     void objectsToACapitalWithADiacriticAfterAColon(String text) {
-        assertEquals(1, new PolishText(this.root).checked(new ColonCase(new Vocabulary(Set.of())), text).size(), text);
+        assertEquals(
+            1, new LanguageText(this.root, Language.POLISH).checked(new ColonCase(new Vocabulary(Set.of())), text)
+                .size(), text
+        );
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"Wynik jest jeden: źródło danych nie odpowiada.", "Pole ma nazwę: ŁĄCZNIK_GŁÓWNY."})
     void acceptsLowercaseOrShoutedWordsAfterAColon(String text) {
-        assertEquals(0, new PolishText(this.root).checked(new ColonCase(new Vocabulary(Set.of())), text).size(), text);
+        assertEquals(
+            0, new LanguageText(this.root, Language.POLISH).checked(new ColonCase(new Vocabulary(Set.of())), text)
+                .size(), text
+        );
     }
 }

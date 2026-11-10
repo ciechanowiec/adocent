@@ -3,7 +3,8 @@ package eu.ciechanowiec.adocent.rule.convention;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.io.TempDir;
@@ -35,7 +36,7 @@ class PolishConventionTest {
         }
     )
     void objectsToASymbolAndANameInOneAmount(String text) {
-        List<Finding> found = new PolishText(this.root).checked(new Currency(), text);
+        List<Finding> found = new LanguageText(this.root, Language.POLISH).checked(new Currency(), text);
         assertEquals(1, found.size(), text);
     }
 
@@ -49,13 +50,13 @@ class PolishConventionTest {
         }
     )
     void acceptsAnAmountWithOneCurrencyMark(String text) {
-        assertEquals(List.of(), new PolishText(this.root).checked(new Currency(), text), text);
+        assertEquals(List.of(), new LanguageText(this.root, Language.POLISH).checked(new Currency(), text), text);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"Wybierz wartość między 5-10.", "Limit wynosi pomiędzy 5 - 10 zapytań."})
     void objectsToARangeIntroducedByAWord(String text) {
-        assertEquals(1, new PolishText(this.root).checked(new Ranges(), text).size(), text);
+        assertEquals(1, new LanguageText(this.root, Language.POLISH).checked(new Ranges(), text).size(), text);
     }
 
     @ParameterizedTest
@@ -67,7 +68,7 @@ class PolishConventionTest {
         }
     )
     void acceptsARangeTheDashAloneCarries(String text) {
-        assertEquals(List.of(), new PolishText(this.root).checked(new Ranges(), text), text);
+        assertEquals(List.of(), new LanguageText(this.root, Language.POLISH).checked(new Ranges(), text), text);
     }
 
     @ParameterizedTest
@@ -77,7 +78,7 @@ class PolishConventionTest {
         }
     )
     void objectsToAPluralEndingInParentheses(String text) {
-        assertEquals(1, new PolishText(this.root).checked(new OptionalPlurals(), text).size(), text);
+        assertEquals(1, new LanguageText(this.root, Language.POLISH).checked(new OptionalPlurals(), text).size(), text);
     }
 
     @ParameterizedTest
@@ -88,7 +89,9 @@ class PolishConventionTest {
         }
     )
     void acceptsParenthesesThatMarkNoPlural(String text) {
-        assertEquals(List.of(), new PolishText(this.root).checked(new OptionalPlurals(), text), text);
+        assertEquals(
+            List.of(), new LanguageText(this.root, Language.POLISH).checked(new OptionalPlurals(), text), text
+        );
     }
 
     @ParameterizedTest
@@ -99,7 +102,7 @@ class PolishConventionTest {
         }
     )
     void objectsToAnAlternativeEndingInParentheses(String text) {
-        List<Finding> found = new PolishText(this.root).checked(new OptionalPlurals(), text);
+        List<Finding> found = new LanguageText(this.root, Language.POLISH).checked(new OptionalPlurals(), text);
         assertEquals(1, found.size(), text);
         String word = text.substring(0, text.indexOf(')') + 1);
         assertEquals(
@@ -116,7 +119,9 @@ class PolishConventionTest {
         }
     )
     void acceptsAParenthesisThatHoldsNoAlternativeEnding(String text) {
-        assertEquals(List.of(), new PolishText(this.root).checked(new OptionalPlurals(), text), text);
+        assertEquals(
+            List.of(), new LanguageText(this.root, Language.POLISH).checked(new OptionalPlurals(), text), text
+        );
     }
 
     @ParameterizedTest
@@ -129,7 +134,7 @@ class PolishConventionTest {
         }
     )
     void objectsToAUnitAgainstItsNumber(String text) {
-        List<Finding> found = new PolishText(this.root).checked(new Units(), text);
+        List<Finding> found = new LanguageText(this.root, Language.POLISH).checked(new Units(), text);
         assertEquals(1, found.size(), text);
     }
 
@@ -142,6 +147,6 @@ class PolishConventionTest {
         }
     )
     void acceptsANumberWithoutAUnitAgainstIt(String text) {
-        assertEquals(List.of(), new PolishText(this.root).checked(new Units(), text), text);
+        assertEquals(List.of(), new LanguageText(this.root, Language.POLISH).checked(new Units(), text), text);
     }
 }

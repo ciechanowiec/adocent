@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.rule.drawio;
+package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
 /**
  * A defect in a positively identified draw.io encoding, carrying no untrusted XML or labels.

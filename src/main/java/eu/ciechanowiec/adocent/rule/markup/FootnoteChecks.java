@@ -7,7 +7,7 @@ import lombok.experimental.UtilityClass;
 /**
  * Every markup rule about a footnote and where it attaches.
  *
- * <p>The batch exists so that no one type has to name twenty-nine rules.
+ * <p>The batch exists so that no one type has to name every markup rule.
  */
 @UtilityClass
 final class FootnoteChecks {
