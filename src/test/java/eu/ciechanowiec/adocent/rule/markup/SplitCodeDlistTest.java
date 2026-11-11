@@ -69,6 +69,7 @@ class SplitCodeDlistTest {
             "[source,text]\n----\nSet `namespace:: value` in the configuration file.\n----",
             "////\nSet `namespace:: value` in the configuration file.\n////",
             "`namespace`:: The configured value.",
+            "`namespace` :: The configured value.",
             "Set `namespace;; value` in the configuration file."
         }
     )
@@ -84,6 +85,21 @@ class SplitCodeDlistTest {
             List.of(new SourceSpan(INPUT, SOURCE_LINE, DELIMITER_COLUMN, SOURCE_LINE, DELIMITER_COLUMN)),
             new SplitCodeDlist().findings(parsed).stream().map(Finding::span).toList()
         );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {" ", "\t", "   "})
+    void reportsTheDelimiterOfABrokenTermWrittenWithBlanksBeforeIt(String blanks) {
+        String body = "Set `namespace" + blanks + ":: value` in the configuration file.";
+        int column = body.indexOf("::") + 1;
+        assertEquals(
+            List.of(new SourceSpan(INPUT, SOURCE_LINE, column, SOURCE_LINE, column)),
+            new SplitCodeDlist().findings(this.parsed(body)).stream().map(Finding::span).toList()
+        );
+        try (Asciidoctor engine = Asciidoctor.Factory.create()) {
+            String html = engine.convert(body, Options.builder().safe(SafeMode.SECURE).standalone(false).build());
+            assertTrue(html.contains("<dl>"), html);
+        }
     }
 
     @Test
@@ -102,7 +118,9 @@ class SplitCodeDlistTest {
             ". The configuration follows.\n+\nSet `namespace:: value` in the configuration file.",
             "[quote]\n____\nSet `namespace:: value` in the configuration file.\n____",
             "Outer:: Description.\n+\nSet `namespace::: value` in the configuration file.",
-            "Outer:: Description.\n+\n[cols=\"a\"]\n|===\na|Set `namespace:: value`\n|==="
+            "Outer:: Description.\n+\n[cols=\"a\"]\n|===\na|Set `namespace:: value`\n|===",
+            ". Write the controller.\n+\n----\nreturn view;\n----\n+\nFor a partial update, `view` returns "
+                + "`tasks/list :: results`, the fragment of `tasks/list.html`."
         }
     )
     void reportsBrokenTermsInNestedNativeContexts(String body) {

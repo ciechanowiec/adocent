@@ -18,7 +18,8 @@ import org.asciidoctor.ast.Table;
  *
  * <p>Descriptions can contain further blocks, lists and independent AsciiDoc cell documents.
  * Those descendants keep their own source contexts. A missing cursor or a source mismatch supplies
- * no term fact rather than a guessed location.
+ * no term fact rather than a guessed location. The parser keeps any blanks written between a term
+ * and its delimiter as part of the term, so they are dropped before the term is located.
  *
  * @param root    the native document or descendant being read
  * @param context its outer or independent cell source context
@@ -68,7 +69,7 @@ record NativeDescriptionTerms(StructuralNode root, ProseContext context) {
     }
 
     private Optional<DescriptionTerm> located(ListItem term) {
-        String text = term.getSource();
+        String text = term.getSource().stripTrailing();
         return SourceRecords.position(term)
             .filter(position -> position <= this.context().spans().source().count())
             .filter(_ -> !text.contains("\n"))
