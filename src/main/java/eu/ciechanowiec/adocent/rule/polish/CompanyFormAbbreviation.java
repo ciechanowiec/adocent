@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.notation.ActAbbreviationCandidate;
+import eu.ciechanowiec.adocent.notation.CaseSignatures;
 import eu.ciechanowiec.adocent.notation.CompanyForm;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
@@ -19,6 +20,9 @@ import java.util.stream.Stream;
 
 /**
  * Statutory company forms retain their punctuation, spacing and sentence-sensitive capitalization.
+ *
+ * <p>A recognized case signature, such as {@code III SA/Wa 1062/24}, names a court repertory with the
+ * same letters as a bare company form, so its letters are never read as a company.
  */
 record CompanyFormAbbreviation() implements BuiltInCheck {
 
@@ -53,7 +57,9 @@ record CompanyFormAbbreviation() implements BuiltInCheck {
     }
 
     private static Stream<Finding> findings(LegalReferenceWording wording, CompanyForm form, Set<String> introduced) {
+        CaseSignatures signatures = new CaseSignatures(wording.text());
         return form.rejectedIn(wording.text()).stream()
+            .filter(match -> signatures.outside(match.start(), match.end()))
             .filter(match -> !form.ambiguous() || company(wording, match, introduced))
             .filter(match -> !capitalizedOpening(wording, match, form))
             .map(

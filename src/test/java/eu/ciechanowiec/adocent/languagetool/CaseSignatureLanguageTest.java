@@ -71,6 +71,35 @@ class CaseSignatureLanguageTest {
         assertTrue(findings(root, language, text).stream().anyMatch(CaseSignatureLanguageTest::spelling));
     }
 
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void omitsEveryObjectionThatBeginsInsideATribunalSignature(Language language, @TempDir Path root) {
+        String text = language == Language.POLISH
+            ? "Trybunał orzekł w wyroku z 12 lipca 2011 r. (P 14/10). Uchwała z 7 marca 1994 r. (W 10/93), "
+                + "OTK 1994, ustaliła wykładnię."
+            : "The Tribunal ruled on 12 July 2011 (P 14/10). The resolution of 7 March 1994 (W 10/93), "
+                + "OTK 1994, set the reading.";
+        List<LanguageToolFinding> found = findings(root, language, text);
+        for (String signature : List.of("P 14/10", "W 10/93")) {
+            int first = text.indexOf(signature) + 1;
+            assertTrue(
+                found.stream().map(finding -> finding.finding().span())
+                    .noneMatch(
+                        span -> span.startLine() == 3 && first <= span.startColumn()
+                            && span.startColumn() < first + signature.length()
+                    ), signature + found
+            );
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void keepsAnObjectionThatBeginsBesideATribunalSignature(Language language, @TempDir Path root) {
+        String text = language == Language.POLISH ? "Trybunał orzekł w wyroku z 12 lipca 2011 r. (P 14/10) o towarrah."
+            : "The Tribunal ruled on 12 July 2011 (P 14/10) on godds.";
+        assertTrue(findings(root, language, text).stream().anyMatch(CaseSignatureLanguageTest::spelling));
+    }
+
     private static String namedCase(Language language) {
         String sentence = language == Language.POLISH ? "Sprawa _Polbudd_ dotyczy umowy."
             : "The case _Polbudd_ concerns a contract.";

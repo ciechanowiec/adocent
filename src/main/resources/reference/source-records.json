@@ -2316,6 +2316,25 @@
       "example": "Ts 244/11"
     },
     {
+      "id": "constitutionalInterpretation",
+      "court": "Trybunał Konstytucyjny",
+      "issuerPattern": "(?:Trybunał Konstytucyjny|TK|Constitutional Tribunal)(?:[ ,].+)?",
+      "grammar": "{symbol}{space}[1-9][0-9]*{year}",
+      "symbols": [
+        "W"
+      ],
+      "seats": [],
+      "suffixes": [],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "Trybunał Konstytucyjny: Informacja o problemach wynikających z działalności i orzecznictwa Trybunału Konstytucyjnego w 1997 r., Załącznik 3",
+        "url": "https://trybunal.gov.pl/publikacje/informacje-o-problemach-wynikajacych-z-dzialalnosci-i-orzecznictwa-tk/1997/zalacznik-3",
+        "provisions": "Part B: resolutions on the universally binding interpretation of statutes, signatures W 6/96 to W 1/97",
+        "kind": "official-court-publication"
+      },
+      "example": "W 6/96"
+    },
+    {
       "id": "procurementControl",
       "court": "Krajowa Izba Odwoławcza",
       "issuerPattern": "(?:Krajowa Izba Odwoławcza|KIO|National Appeals Chamber)(?:[ ,].+)?",

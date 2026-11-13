@@ -199,6 +199,21 @@ class ActAbbreviationBoundaryTest {
         );
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"art. 100 zd. 1", "art. 87 ust. 2 zd. 2", "art. 5 zd. pierwsze", "art. 5 tiret drugie"})
+    void readsAFollowingUnitLabelAsPartOfTheReference(String reference, @TempDir Path root) {
+        assertEquals(
+            List.of(), findings(root, "Kodeks cywilny (k.c.) obowiązuje. Przepis " + reference + " k.c. działa.")
+        );
+    }
+
+    @Test
+    void stillReadsTheActAfterTheUnitLabel(@TempDir Path root) {
+        List<Finding> found = findings(root, "Przepis art. 87 ust. 2 zd. 2 uptu określa wyjątek.");
+        assertEquals(1, found.size(), found.toString());
+        assertTrue(found.getFirst().message().startsWith("Write 'u.p.t.u.' instead of 'uptu'"), found.toString());
+    }
+
     private static List<Finding> findings(Path root, String body) {
         return new LanguageText(root, Language.POLISH).checked(new ActAbbreviation(false), body);
     }

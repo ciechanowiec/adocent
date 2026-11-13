@@ -32,7 +32,7 @@ class CaseSignaturesTest {
             "C-12/25 PPU",
             "T-12/25 RENV", "F-16/05", "C-629/21 P(R)", "C-542/18 RX-II",
             "T-646/16 P RENV-RX", "T-646/16 P-RENV-RX", "F-142/11 RENV", "T-12/25 Int II",
-            "Ts 244/11", "Tw 12/25", "S 4/15",
+            "Ts 244/11", "Tw 12/25", "S 4/15", "W 10/93", "W 6/96", "P 14/10", "K 6/98", "U 4/06", "Pp 1/07",
             "BI.XII Ns-Rej. KRS 777/03/108", "WA.XIII NS-REJ.KRS/061137/25/001",
             "BI.XII.Ns-Rej. KRS 777/03/108/REGON", "WA.XI Ns-Rej. Za 12/25/001", "VII Ns-Rej. Pr 12/25"
         }

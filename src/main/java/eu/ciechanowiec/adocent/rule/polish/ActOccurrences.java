@@ -32,6 +32,10 @@ record ActOccurrences(ParsedDocument parsed) {
 
     private static final Pattern BARE = Pattern.compile("(?U)\\G\\s+(?<short>\\p{L}{2,})(?![\\p{L}\\p{N}_])");
 
+    private static final Pattern UNIT_LABEL = Pattern.compile(
+        "(?U)" + PolishLegalNotation.alternatives(PolishLegalNotation.unitKeywords()) + "(?!\\p{L})"
+    );
+
     List<ActOccurrence> all() {
         List<LegalReferenceWording> wordings = LegalReferenceWording.in(this.parsed());
         List<ActOccurrence> introductions = wordings.stream()
@@ -77,7 +81,8 @@ record ActOccurrences(ParsedDocument parsed) {
             .filter(token -> token.written().codePoints().anyMatch(Character::isLowerCase))
             .filter(token -> !quantity(wording.text(), token));
         Stream<ActToken> referenced = new LegalReferenceGrammar(wording.text()).units().stream()
-            .flatMap(unit -> this.following(wording.text(), unit.match().end()).stream());
+            .flatMap(unit -> this.following(wording.text(), unit.match().end()).stream())
+            .filter(token -> !label(wording.text(), token));
         Stream<ActToken> known = introductions.stream().filter(ActOccurrences::matching)
             .map(introduction -> introduction.token().canonical())
             .distinct().flatMap(canonical -> known(wording.text(), canonical))
@@ -105,6 +110,14 @@ record ActOccurrences(ParsedDocument parsed) {
                 Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
             ).matcher(text).results()
         ).map(match -> new ActToken(match.group(), match.start(), match.end()));
+    }
+
+    /*
+     * A catalog unit label after a designation, as "zd." in "art. 100 zd. 1", continues the
+     * reference rather than naming the cited act.
+     */
+    private static boolean label(String text, ActToken token) {
+        return UNIT_LABEL.matcher(text).region(token.start(), text.length()).lookingAt();
     }
 
     private static boolean quantity(String text, ActToken token) {

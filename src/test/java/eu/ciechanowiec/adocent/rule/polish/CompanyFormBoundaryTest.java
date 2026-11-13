@@ -69,6 +69,25 @@ class CompanyFormBoundaryTest {
         assertEquals(1, new LanguageText(root, Language.POLISH).checked(new CompanyFormAbbreviation(), body).size());
     }
 
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"Sąd oddalił skargę wyrokiem z 7 sierpnia 2024 r. (III SA/Wa 1062/24).",
+            "WSA w Gdańsku wydał wyrok II SA/Gd 12/20 z 3 marca 2020 r.",
+            "Wyrok z 23 lutego 2016 r., sygn. III SA/Gd 912/15, jest prawomocny.",
+            "Skarga dotyczyła sprawy VIII SA/Wa 5/21."}
+    )
+    void readsTheRepertoryOfARecognizedCaseSignatureAsNoCompany(String body, @TempDir Path root) {
+        assertEquals(List.of(), new LanguageText(root, Language.POLISH).checked(new CompanyFormAbbreviation(), body));
+    }
+
+    @Test
+    void stillReportsACompanyBesideACaseSignature(@TempDir Path root) {
+        String body = "Spółka ABC SA przegrała sprawę III SA/Wa 1062/24.";
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(new CompanyFormAbbreviation(), body);
+        assertEquals(1, found.size(), found.toString());
+        assertEquals(body.indexOf("SA ") + 1, found.getFirst().span().startColumn());
+    }
+
     @Test
     void requiresMatchingLettersBeforeProtectingATwoLetterAcronym(@TempDir Path root) {
         String body = "Grupa autorów (SA) działa. ABC SA działa. SA (Grupa autorów) działa.";
