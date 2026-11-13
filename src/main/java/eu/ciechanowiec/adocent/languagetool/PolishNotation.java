@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.languagetool.rules.RuleMatch;
 import org.languagetool.rules.spelling.SpellingCheckRule;
 
@@ -20,10 +21,10 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * <p>A quotation of a Polish act may keep a designation and a closing parenthesis, as in
  * {@code art. 6 ust. 1 lit. f)} or {@code pkt 3)}. The parenthesis belongs to the quoted designation and has
  * no mate, so the engine reads it as a stray bracket and the letter before it as a misspelled word.
- * A designation of one or two lowercase letters, or a number with an optional letter, is therefore
- * a reference when it follows {@code lit.}, {@code pkt}, {@code ppkt}, {@code ust.} or {@code art.}
- * with its number, and a match lying within it is left out. Nothing else is a reference, so a label
- * typed at the start of a paragraph and a parenthesis that really is unpaired are reported.
+ * A designation of one or two lowercase letters, or a number with up to three lowercase letters, is
+ * therefore a reference when it follows a catalog unit label, such as {@code lit.}, {@code pkt} or
+ * {@code art.} with its number, and a match lying within it is left out. Nothing else is a reference,
+ * so a label typed at the start of a paragraph and a parenthesis that really is unpaired are reported.
  *
  * <p>The engine still reads the sentence as written rather than with the reference replaced. A
  * replacement would change what the words around the reference are read beside, and the engine would
@@ -44,7 +45,7 @@ record PolishNotation(String text, List<MatchResult> references, List<MatchResul
 
     private static final Pattern REFERENCE = Pattern.compile(
         "(?<![\\p{L}\\p{N}_])(?:" + PolishLegalNotation.units().stream().map(PolishNotation::quotedLabel)
-            .collect(Collectors.joining("|")) + ")\\s+((?:\\p{Ll}{1,2}|\\d+\\p{Ll}?)\\))"
+            .collect(Collectors.joining("|")) + ")\\s+((?:\\p{Ll}{1,2}|\\d+\\p{Ll}{0,3})\\))"
     );
 
     private static final int DESIGNATION = 1;
@@ -60,7 +61,7 @@ record PolishNotation(String text, List<MatchResult> references, List<MatchResul
 
     private static String quotedLabel(LegalUnit unit) {
         return Pattern.quote(unit.keyword()) + ("number-superscript-letter".equals(unit.designation())
-            ? "(?:\\s+\\d+\\p{Ll}?)?" : "");
+            ? "(?:\\s+\\d+\\p{Ll}{0,3})?" : "");
     }
 
     /**
@@ -106,7 +107,21 @@ record PolishNotation(String text, List<MatchResult> references, List<MatchResul
             ending -> ending.start() <= match.getFromPos() && match.getToPos() <= ending.end()
                 && match.getToPos() > ending.start(OptionalEnding.ENDING)
         );
-        return !referenced && !ended && !this.legalSpelling(match);
+        boolean known = this.legalSpelling(match) || this.interruptedOpening(match);
+        return !(referenced || ended || known);
+    }
+
+    /*
+     * A stray period inside one reference, as in "art. 50a. ust. 1", is reported by the Polish
+     * reference rule, which names the period. The engine's objection to "ust." as a lowercase sentence
+     * opening is a second and less exact report of the same period.
+     */
+    private boolean interruptedOpening(RuleMatch match) {
+        return "UPPERCASE_SENTENCE_START".equals(match.getRule().getId()) && IntStream.range(1, this.units().size())
+            .anyMatch(
+                at -> this.units().get(at - 1).strayPeriodBefore(this.text(), this.units().get(at))
+                    && this.units().get(at).match().start() == match.getFromPos()
+            );
     }
 
     private boolean legalSpelling(RuleMatch match) {

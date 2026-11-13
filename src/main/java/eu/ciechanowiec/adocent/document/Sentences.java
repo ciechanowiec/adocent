@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -58,6 +60,8 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
 
     private static final String OPENERS = " \t\n([{\"'";
 
+    private static final Pattern JOINED = Pattern.compile("(?s).+");
+
     Sentences(SourceFragment fragment, ProseContext context) {
         this(fragment, context.attributes(), context.language());
     }
@@ -92,10 +96,22 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
     private List<MatchResult> references(String masked) {
         List<LegalUnitSpan> units = this.language() == Language.POLISH
             ? new LegalReferenceGrammar(masked).units() : List.of();
+        Stream<MatchResult> interrupted = IntStream.range(1, units.size())
+            .filter(at -> units.get(at - 1).strayPeriodBefore(masked, units.get(at)))
+            .mapToObj(at -> joined(masked, units.get(at - 1), units.get(at)));
         return Stream.of(
-            units.stream().map(LegalUnitSpan::match), new CaseSignatures(masked).matches().stream(),
+            units.stream().map(LegalUnitSpan::match), interrupted, new CaseSignatures(masked).matches().stream(),
             new JournalReferences(masked).matches()
         ).flatMap(matches -> matches).toList();
+    }
+
+    /*
+     * A stray period inside one reference, as in "art. 50a. ust. 1", is reported by the Polish
+     * reference rule. The reference stays one sentence, so no rule reads "ust." as a sentence opening.
+     */
+    private static MatchResult joined(String masked, LegalUnitSpan before, LegalUnitSpan after) {
+        Matcher joined = JOINED.matcher(masked).region(before.match().start(), after.match().end());
+        return joined.matches() ? joined.toMatchResult() : before.match();
     }
 
     /*

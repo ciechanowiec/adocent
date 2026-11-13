@@ -13,6 +13,7 @@ import eu.ciechanowiec.adocent.notation.RejectedUnitForm;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.MatchResult;
@@ -31,7 +32,9 @@ record LegalUnitReference() implements BuiltInCheck {
 
     private static final Pattern SPACES = Pattern.compile("(?U)\\s+");
 
-    private static final Pattern LABEL_PREFIX = Pattern.compile("(?U)[=#\\s\\x{0}]*");
+    private static final Pattern LABEL_PREFIX = Pattern.compile("(?U)[=#.\\s\\x{0}]*");
+
+    private static final Pattern BLOCK_TITLE = Pattern.compile("(?U)\\.(?=[^\\s.])");
 
     private static final Pattern LABEL_SUFFIX = Pattern.compile("(?U)\\.?[\\s\\x{0}]*");
 
@@ -50,14 +53,16 @@ record LegalUnitReference() implements BuiltInCheck {
     }
 
     /*
-     * A heading made of nothing but one statutory unit, such as "== Art. 27.", labels the provision
-     * below it rather than citing one. A heading with any other wording remains checked.
+     * A heading or block title made of nothing but one statutory unit, such as "== Art. 27." or
+     * ".Artykuł 12", labels the provision below it rather than citing one. A heading or title with any
+     * other wording remains checked.
      */
     private static boolean ownLabel(LegalReferenceWording wording, Set<HeadingLine> headings) {
         SourceSpan line = wording.span(0, 0);
+        boolean label = headings.contains(new HeadingLine(line.path(), line.startLine()))
+            || BLOCK_TITLE.matcher(wording.text()).lookingAt();
         List<LegalUnitSpan> units = new LegalReferenceGrammar(wording.text()).units();
-        return headings.contains(new HeadingLine(line.path(), line.startLine())) && units.size() == 1
-            && bare(wording.text(), units.getFirst());
+        return label && units.size() == 1 && bare(wording.text(), units.getFirst());
     }
 
     private static boolean bare(String text, LegalUnitSpan unit) {
@@ -76,10 +81,11 @@ record LegalUnitReference() implements BuiltInCheck {
         Stream<Finding> spelling = units.stream().flatMap(unit -> spelling(line, unit).stream());
         Stream<Finding> phrases = units.stream().flatMap(unit -> phrases(line, unit));
         Stream<Finding> order = IntStream.range(1, units.size())
-            .mapToObj(at -> order(line, units.get(at - 1), units.get(at))).flatMap(Optional::stream);
-        return Stream.concat(
-            Stream.concat(spelling, Stream.concat(phrases, order)), new ReferencedAct(line, units).missing()
-        );
+            .mapToObj(at -> order(line, units.subList(0, at), units.get(at))).flatMap(Optional::stream);
+        Stream<Finding> periods = IntStream.range(1, units.size())
+            .mapToObj(at -> period(line, units.get(at - 1), units.get(at))).flatMap(Optional::stream);
+        return Stream.of(spelling, phrases, order, periods, new ReferencedAct(line, units).missing())
+            .flatMap(findings -> findings);
     }
 
     private static Optional<Finding> spelling(LegalReferenceWording line, LegalUnitSpan unit) {
@@ -111,23 +117,17 @@ record LegalUnitReference() implements BuiltInCheck {
         String prefix = text.substring(0, unit.match().start());
         boolean opening = prefix.isBlank() || sentenceEnded(prefix)
             || prefix.matches("(?U)[=*.\\s]*");
+        String label = unit.match().group("label");
         boolean capital = opening && unit.unit().rejected().stream().anyMatch(
-            form -> "mid-sentence".equals(form.context()) && form.form().equals(unit.match().group("label"))
+            form -> form.writes(label) && ("mid-sentence".equals(form.context()) || form.fullWord())
         );
-        String labelled = capital ? unit.match().group("label") + canonical.substring(unit.unit().keyword().length())
+        String labelled = capital ? canonical.substring(0, 1).toUpperCase(Locale.ROOT) + canonical.substring(1)
             : canonical;
-        return enclosing(text, unit) ? labelled + ")" : labelled;
+        return ReferencedAct.enclosing(text, unit) ? labelled + ")" : labelled;
     }
 
     private static boolean sentenceEnded(String prefix) {
-        return prefix.matches("(?Us).*[.!?]\\s*") && !new ActAbbreviationCandidate(prefix).endsHere();
-    }
-
-    private static boolean enclosing(String text, LegalUnitSpan unit) {
-        String designation = unit.match().group("designation");
-        String prefix = text.substring(0, unit.match().start());
-        return designation.endsWith(")") && !designation.matches(".*[0-9]\\([0-9]+\\)$")
-            && prefix.lastIndexOf('(') > prefix.lastIndexOf(')');
+        return prefix.matches("(?Us).*[.!?][\\s\\x{0}]*") && !new ActAbbreviationCandidate(prefix).endsHere();
     }
 
     private static Stream<Finding> phrases(LegalReferenceWording line, LegalUnitSpan unit) {
@@ -142,17 +142,71 @@ record LegalUnitReference() implements BuiltInCheck {
         return found(line, match, "Replace '%s' with %s".formatted(form.form(), form.canonical()), Optional.empty());
     }
 
-    private static Optional<Finding> order(LegalReferenceWording line, LegalUnitSpan before, LegalUnitSpan after) {
-        boolean adjacent = line.text().substring(before.match().end(), after.match().start()).matches("(?U)\\s*");
-        if (!adjacent || before.unit().order() < after.unit().order()) {
+    private static Optional<Finding> order(
+        LegalReferenceWording line, List<LegalUnitSpan> preceding, LegalUnitSpan after
+    ) {
+        LegalUnitSpan before = preceding.getLast();
+        if (!adjacent(line, before, after) || before.unit().order() < after.unit().order()) {
             return Optional.empty();
         }
-        String hierarchy = PolishLegalNotation.units().stream().map(LegalUnit::keyword).collect(
-            Collectors.joining(" ")
+        return repeated(line, preceding, after).or(
+            () -> {
+                String hierarchy = PolishLegalNotation.units().stream().map(LegalUnit::keyword).collect(
+                    Collectors.joining(" ")
+                );
+                return Optional.of(
+                    found(
+                        line, after.match(), "Write legal units once each in this order: '" + hierarchy + "'",
+                        Optional.empty()
+                    )
+                );
+            }
         );
+    }
+
+    /*
+     * In "art. 33 ust. 1 oraz 34 ust. 1" the list after "ust." swallows "34", which the second "ust."
+     * shows to be an article. The broader label written earlier in the same reference is the one the
+     * author left out.
+     */
+    private static Optional<Finding> repeated(
+        LegalReferenceWording line, List<LegalUnitSpan> preceding, LegalUnitSpan after
+    ) {
+        LegalUnitSpan before = preceding.getLast();
+        List<String> designations = before.designations();
+        if (designations.size() < 2) {
+            return Optional.empty();
+        }
+        int at = preceding.size() - 1;
+        while (at > 0 && adjacent(line, preceding.get(at - 1), preceding.get(at))) {
+            at -= 1;
+        }
+        return preceding.subList(at, preceding.size() - 1).reversed().stream()
+            .filter(unit -> unit.unit().order() < after.unit().order()).findFirst().map(
+                parent -> {
+                    String item = designations.getLast();
+                    int end = before.match().end("designation");
+                    return new Finding(
+                        line.span(end - item.length(), end),
+                        "Repeat '%s' before '%s'".formatted(parent.unit().keyword(), item), Optional.empty()
+                    );
+                }
+            );
+    }
+
+    private static boolean adjacent(LegalReferenceWording line, LegalUnitSpan before, LegalUnitSpan after) {
+        return line.text().substring(before.match().end(), after.match().start()).matches("(?U)\\s*");
+    }
+
+    private static Optional<Finding> period(LegalReferenceWording line, LegalUnitSpan before, LegalUnitSpan after) {
+        if (!before.strayPeriodBefore(line.text(), after)) {
+            return Optional.empty();
+        }
+        String designation = before.match().group("designation");
+        int end = before.match().end();
         return Optional.of(
-            found(
-                line, after.match(), "Write legal units once each in this order: '" + hierarchy + "'", Optional.empty()
+            new Finding(
+                line.span(end, end + 1), "Remove the period after '%s'".formatted(designation), Optional.of("")
             )
         );
     }

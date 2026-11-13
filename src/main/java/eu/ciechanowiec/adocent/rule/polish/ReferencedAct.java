@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -48,15 +49,34 @@ record ReferencedAct(LegalReferenceWording wording, List<LegalUnitSpan> units) {
         if (new ActAbbreviationCandidate(this.wording().text()).after(end).isPresent()) {
             return Optional.empty();
         }
-        String reference = this.wording().text().substring(first.match().start(), last.match().end());
+        int until = enclosing(this.wording().text(), last) ? last.match().end() - 1 : last.match().end();
+        String reference = this.units().stream()
+            .filter(unit -> first.match().start() <= unit.match().start() && unit.match().end() <= last.match().end())
+            .map(unit -> this.wording().text().substring(unit.match().start(), Math.min(unit.match().end(), until)))
+            .collect(Collectors.joining(" "));
         return Optional.of(
             new Finding(
-                this.wording().span(first.match().start(), last.match().end()),
+                this.wording().span(first.match().start(), until),
                 "Add the cited act's abbreviation immediately after '%s'".formatted(
                     SPACES.matcher(reference).replaceAll(" ")
                 ), Optional.empty()
             )
         );
+    }
+
+    /**
+     * Says whether a unit's closing parenthesis closes a parenthesis opened before the whole reference,
+     * as in {@code (pkt 2)}, rather than belonging to the act layout's designation.
+     *
+     * @param text the prose owner's wording
+     * @param unit the unit whose designation may end in a parenthesis
+     * @return whether the parenthesis encloses the reference
+     */
+    static boolean enclosing(String text, LegalUnitSpan unit) {
+        String designation = unit.match().group("designation");
+        String prefix = text.substring(0, unit.match().start());
+        return designation.endsWith(")") && !designation.matches(".*[0-9]\\([0-9]+\\)$")
+            && prefix.lastIndexOf('(') > prefix.lastIndexOf(')');
     }
 
     private boolean starts(int index) {
@@ -70,11 +90,14 @@ record ReferencedAct(LegalReferenceWording wording, List<LegalUnitSpan> units) {
     }
 
     private boolean independent(int index) {
-        return index == 0 || !SPACE.matcher(
-            this.wording().text().substring(
-                this.units().get(index - 1).match().end(), this.units().get(index).match().start()
-            )
-        ).matches();
+        if (index == 0) {
+            return true;
+        }
+        LegalUnitSpan before = this.units().get(index - 1);
+        LegalUnitSpan after = this.units().get(index);
+        String text = this.wording().text();
+        return !SPACE.matcher(text.substring(before.match().end(), after.match().start())).matches()
+            && !before.strayPeriodBefore(text, after);
     }
 
     private int afterRejectedPhrase(int end) {

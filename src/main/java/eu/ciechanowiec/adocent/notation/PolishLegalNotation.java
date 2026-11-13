@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import tools.jackson.databind.JsonNode;
 
@@ -25,6 +26,21 @@ public final class PolishLegalNotation {
      */
     public static List<String> unitKeywords() {
         return CATALOG.get("units").valueStream().map(unit -> unit.get("keyword").asString()).toList();
+    }
+
+    /**
+     * Gives the labels that introduce a legal unit identifier, together with their rejected spellings.
+     *
+     * @return the unit labels and the rejected forms that still identify a unit, such as a full word
+     */
+    public static List<String> unitLabels() {
+        return CATALOG.get("units").valueStream().flatMap(
+            unit -> Stream.concat(
+                Stream.of(unit.get("keyword").asString()),
+                Optional.ofNullable(unit.get("rejected")).stream().flatMap(JsonNode::valueStream)
+                    .map(form -> form.get("form").asString())
+            )
+        ).toList();
     }
 
     /**

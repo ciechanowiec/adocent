@@ -16,6 +16,8 @@ public record LegalUnitSpan(LegalUnit unit, MatchResult match) {
         LegalDesignation.CONTINUATION, Pattern.UNICODE_CHARACTER_CLASS
     );
 
+    private static final Pattern STRAY_PERIOD = Pattern.compile("(?U)\\.\\s+\\p{Ll}");
+
     /**
      * Gives the individual designations, preserving their original spelling.
      *
@@ -41,5 +43,18 @@ public record LegalUnitSpan(LegalUnit unit, MatchResult match) {
      */
     public boolean validDesignations() {
         return this.designations().stream().map(LegalDesignation::canonical).allMatch(this.unit()::accepts);
+    }
+
+    /**
+     * Says whether only a period separates this unit from a narrower one, as in {@code art. 50a. ust. 1}.
+     * A lowercase label cannot open a sentence, so the period interrupts one reference.
+     *
+     * @param text  the wording both units were read from
+     * @param after the unit that follows this one
+     * @return whether a stray period joins the two units
+     */
+    public boolean strayPeriodBefore(String text, LegalUnitSpan after) {
+        return this.unit().order() < after.unit().order() && STRAY_PERIOD.matcher(text)
+            .region(this.match().end(), after.match().start() + 1).matches();
     }
 }

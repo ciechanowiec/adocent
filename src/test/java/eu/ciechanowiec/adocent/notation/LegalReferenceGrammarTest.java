@@ -34,8 +34,8 @@ class LegalReferenceGrammarTest {
 
     @Test
     void keepsAMalformedDesignationAvailableForDiagnostics() {
-        LegalUnitSpan span = new LegalReferenceGrammar("§1a").units().getFirst();
-        assertEquals("§1a", span.match().group());
+        LegalUnitSpan span = new LegalReferenceGrammar("ust.1ab").units().getFirst();
+        assertEquals("ust.1ab", span.match().group());
         assertFalse(span.validDesignations());
     }
 

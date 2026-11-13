@@ -247,6 +247,36 @@ class PolishNotationTest {
         assertTrue(this.rulesOf(prose, Language.POLISH).contains(POLISH_SPELLING), prose);
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        textBlock = """
+            POLISH|Wyjątek opisują art. 14na, art. 119zzk i art. 14k-14nb ustawy.
+            ENGLISH|The exception is described in Articles 14na, 119zzk and 14k-14nb of the act.
+            POLISH|Artykuł 5b ustawy opisuje wyjątek.
+            ENGLISH|Article 5b of the act describes the exception.
+            """
+    )
+    void acceptsSeveralSuffixLettersAndAFullWordLabel(Language language, String prose) {
+        assertFalse(
+            this.rulesOf(prose, language).contains(
+                language == Language.POLISH ? POLISH_SPELLING : ENGLISH_SPELLING
+            ), prose
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        textBlock = """
+            Przepis art. 50a. ust. 1 ustawy obowiązuje.|false
+            Przepis art. 7. zd. 2 ustawy obowiązuje.|false
+            """
+    )
+    void leavesAStrayPeriodInsideAReferenceToTheReferenceRule(String prose, boolean opening) {
+        assertEquals(opening, this.rulesOf(prose, Language.POLISH).contains("UPPERCASE_SENTENCE_START"), prose);
+    }
+
     private List<String> rulesOf(String prose, Language language) {
         return new LanguageToolCheck(this.parsed("= Title\n\n" + prose + "\n", language), NOTHING)
             .raised().stream().map(raised -> raised.rule().name()).toList();

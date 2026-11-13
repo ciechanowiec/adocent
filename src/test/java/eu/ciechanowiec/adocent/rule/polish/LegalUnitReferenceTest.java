@@ -86,7 +86,7 @@ class LegalUnitReferenceTest {
         strings = {
             "Przepis art. 4 pkt 2 ust. 1 k.s.h. określa wyjątek.",
             "Przepis art. 4 § 1 § 2 k.s.h. określa wyjątek.",
-            "Przepis § 1a k.s.h. określa wyjątek.",
+            "Przepis § a k.s.h. określa wyjątek.",
             "Przepis ppkt 2 k.s.h. określa wyjątek.",
             "Przepis lit. ab k.s.h. określa wyjątek.",
             "Przepis ust. 2^1^ k.s.h. określa wyjątek.",
@@ -106,7 +106,7 @@ class LegalUnitReferenceTest {
     @ParameterizedTest
     @ValueSource(
         strings = {"== Art. 27.", "== Art. 27", "=== § 1.", "=== § 2a.", "== Art. 32a.", "==== art. 5.",
-            "== Art. 21^1^."}
+            "== Art. 21^1^.", "== Artykuł 27", "== Art. 119zzk."}
     )
     void skipsAHeadingThatOnlyLabelsItsOwnProvision(String heading, @TempDir Path root) {
         assertEquals(List.of(), findings(root, heading + "\n\nKonsument może odstąpić od umowy."), heading);
@@ -127,7 +127,7 @@ class LegalUnitReferenceTest {
 
     @Test
     void stillReportsAMalformedDesignationInsideAHeadingWithOtherWording(@TempDir Path root) {
-        List<Finding> found = findings(root, "=== Zmiana § 2a\n\nTekst.");
+        List<Finding> found = findings(root, "=== Zmiana ust. 2ab\n\nTekst.");
         assertEquals(2, found.size(), found.toString());
         assertTrue(found.getFirst().message().contains("needs a designation"), found.toString());
     }
@@ -178,7 +178,7 @@ class LegalUnitReferenceTest {
     @ParameterizedTest
     @CsvSource(
         delimiter = '|', quoteCharacter = '"', textBlock = """
-            Przepis § 1-2a k.s.h. określa wyjątek.|'§ 1-2a' needs a designation in the form '§ N[^k^]'
+            Przepis ust. 1-2ab k.s.h. określa wyjątek.|'ust. 1-2ab' needs a designation in the form 'ust. N[a]'
             Przepis lit. a-bc k.s.h. określa wyjątek.|'lit. a-bc' needs a designation in the form 'lit. x'
             Przepis art. 5, 21¹ k.s.h. określa wyjątek.|Write 'art. 5, 21^1^' instead of 'art. 5, 21¹'
             """

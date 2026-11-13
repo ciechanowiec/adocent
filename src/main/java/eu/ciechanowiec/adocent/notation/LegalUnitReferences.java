@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 /**
  * Numeric legal unit identifiers, including the ranges and lists governed by their labels.
  *
- * <p>The identifier may carry an AsciiDoc or Unicode superscript and a lowercase suffix. Its
+ * <p>The identifier may carry an AsciiDoc or Unicode superscript and up to three suffix letters. Its
  * digits identify a provision, page or item rather than counting things. Recognition does not
  * decide whether the reference uses the preferred legal grammar.
  *
@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
  */
 public record LegalUnitReferences(CharSequence text) {
 
-    private static final String IDENTIFIER = "\\p{Nd}+(?:\\^\\p{Nd}+\\^|[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\\p{Ll}?"
+    private static final String IDENTIFIER = "\\p{Nd}+(?:\\^\\p{Nd}+\\^|[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?[\\p{Ll}\\p{Lu}]{0,3}"
         + "(?![\\p{L}\\p{M}\\p{N}_^])";
 
     private static final String JOIN = alternatives(PolishLegalNotation.listJoins());
@@ -25,7 +25,7 @@ public record LegalUnitReferences(CharSequence text) {
         + "\\s+)?|\\s+" + JOIN + "\\s+)";
 
     private static final Pattern REFERENCE = Pattern.compile(
-        "(?U)(?<![\\p{L}\\p{M}\\p{N}_])" + alternatives(PolishLegalNotation.unitKeywords())
+        "(?U)(?<![\\p{L}\\p{M}\\p{N}_])" + alternatives(PolishLegalNotation.unitLabels())
             + "\\s+" + IDENTIFIER + "(?:" + CONTINUATION + IDENTIFIER + ")*"
     );
 

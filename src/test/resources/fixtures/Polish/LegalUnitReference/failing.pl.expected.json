@@ -78,5 +78,45 @@
     "line": 21,
     "column": 26,
     "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "Write 'Art. 9' instead of 'Artykuł 9'",
+    "line": 23,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "Write 'art. 14na' instead of 'art. 14 na'",
+    "line": 25,
+    "column": 9,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "Repeat 'art.' before '34'",
+    "line": 27,
+    "column": 30,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "Remove the period after '50a'",
+    "line": 29,
+    "column": 17,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "Add the cited act's abbreviation immediately after 'pkt 2'",
+    "line": 31,
+    "column": 23,
+    "severity": "error"
   }
 ]

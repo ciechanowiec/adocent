@@ -9,17 +9,117 @@
           "form": "Art.",
           "context": "mid-sentence",
           "canonical": "art."
+        },
+        {
+          "form": "artykuł",
+          "context": "full-word",
+          "canonical": "art."
+        },
+        {
+          "form": "artykułu",
+          "context": "full-word",
+          "canonical": "art."
+        },
+        {
+          "form": "artykułowi",
+          "context": "full-word",
+          "canonical": "art."
+        },
+        {
+          "form": "artykułem",
+          "context": "full-word",
+          "canonical": "art."
+        },
+        {
+          "form": "artykule",
+          "context": "full-word",
+          "canonical": "art."
+        },
+        {
+          "form": "artykuły",
+          "context": "full-word",
+          "canonical": "art."
+        },
+        {
+          "form": "artykułów",
+          "context": "full-word",
+          "canonical": "art."
+        },
+        {
+          "form": "artykułom",
+          "context": "full-word",
+          "canonical": "art."
+        },
+        {
+          "form": "artykułami",
+          "context": "full-word",
+          "canonical": "art."
+        },
+        {
+          "form": "artykułach",
+          "context": "full-word",
+          "canonical": "art."
         }
       ]
     },
     {
       "keyword": "§",
       "order": 2,
-      "designation": "number-superscript",
+      "designation": "number-superscript-letter",
       "rejected": [
         {
           "form": "par.",
           "context": "author-prose",
+          "canonical": "§"
+        },
+        {
+          "form": "paragraf",
+          "context": "full-word",
+          "canonical": "§"
+        },
+        {
+          "form": "paragrafu",
+          "context": "full-word",
+          "canonical": "§"
+        },
+        {
+          "form": "paragrafowi",
+          "context": "full-word",
+          "canonical": "§"
+        },
+        {
+          "form": "paragrafem",
+          "context": "full-word",
+          "canonical": "§"
+        },
+        {
+          "form": "paragrafie",
+          "context": "full-word",
+          "canonical": "§"
+        },
+        {
+          "form": "paragrafy",
+          "context": "full-word",
+          "canonical": "§"
+        },
+        {
+          "form": "paragrafów",
+          "context": "full-word",
+          "canonical": "§"
+        },
+        {
+          "form": "paragrafom",
+          "context": "full-word",
+          "canonical": "§"
+        },
+        {
+          "form": "paragrafami",
+          "context": "full-word",
+          "canonical": "§"
+        },
+        {
+          "form": "paragrafach",
+          "context": "full-word",
           "canonical": "§"
         }
       ]
@@ -98,12 +198,8 @@
   },
   "designations": {
     "number-superscript-letter": {
-      "pattern": "[0-9]+(?:\\^[0-9]+\\^)?[a-z]?",
+      "pattern": "[0-9]+(?:\\^[0-9]+\\^)?[a-z]{0,3}",
       "example": "N[^k^][a]"
-    },
-    "number-superscript": {
-      "pattern": "[0-9]+(?:\\^[0-9]+\\^)?",
-      "example": "N[^k^]"
     },
     "number-letter": {
       "pattern": "[0-9]+[a-z]?",

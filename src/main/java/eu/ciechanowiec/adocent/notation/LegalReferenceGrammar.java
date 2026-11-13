@@ -46,7 +46,7 @@ public record LegalReferenceGrammar(String text) {
             .filter(at -> !continues(unit, designation, separators, at))
             .map(at -> match.start("designation") + separators.get(at).start()).findFirst()
             .orElse(match.end());
-        Matcher bounded = pattern(unit).matcher(this.text()).region(match.start(), end);
+        Matcher bounded = pattern(unit).matcher(this.text()).region(match.start(), end).useTransparentBounds(true);
         return new LegalUnitSpan(unit, bounded.lookingAt() ? bounded.toMatchResult() : match);
     }
 

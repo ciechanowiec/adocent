@@ -575,7 +575,6 @@
               "designation": {
                 "enum": [
                   "number-superscript-letter",
-                  "number-superscript",
                   "number-letter",
                   "letter",
                   "ordinal-word",
@@ -595,7 +594,8 @@
                     "context": {
                       "enum": [
                         "mid-sentence",
-                        "author-prose"
+                        "author-prose",
+                        "full-word"
                       ]
                     },
                     "canonical": {
@@ -707,24 +707,6 @@
                 "example"
               ]
             },
-            "number-superscript": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "pattern": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "example": {
-                  "type": "string",
-                  "minLength": 1
-                }
-              },
-              "required": [
-                "pattern",
-                "example"
-              ]
-            },
             "number-letter": {
               "type": "object",
               "additionalProperties": false,
@@ -800,7 +782,6 @@
           },
           "required": [
             "number-superscript-letter",
-            "number-superscript",
             "number-letter",
             "letter",
             "ordinal-word",

@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.notation;
 
 import java.util.List;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -27,9 +28,9 @@ public record LegalUnit(String keyword, int order, String designation, List<Reje
      * @return the pattern of the canonical label and its known alternatives
      */
     public String labelPattern() {
-        return PolishLegalNotation.alternatives(
-            Stream.concat(Stream.of(this.keyword()), this.rejected().stream().map(RejectedUnitForm::form)).toList()
-        );
+        return Stream.concat(
+            Stream.of(Pattern.quote(this.keyword())), this.rejected().stream().map(RejectedUnitForm::labelPattern)
+        ).collect(Collectors.joining("|", "(?:", ")"));
     }
 
     /**
