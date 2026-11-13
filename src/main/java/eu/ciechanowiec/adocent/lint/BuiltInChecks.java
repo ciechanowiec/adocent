@@ -2,7 +2,6 @@ package eu.ciechanowiec.adocent.lint;
 
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
-import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.citation.CitationChecks;
@@ -123,19 +122,11 @@ public record BuiltInChecks(
     public List<BuiltInCheck> wording() {
         return Stream.of(
             new ProseChecks(this.vocabulary()).all(),
-            new TerminologyChecks(
-                this.repository(), this.configuration().flag(
-                    RuleId.of("Terminology", "Acronyms")
-                ).orElseThrow()
-            ).all(),
+            new TerminologyChecks(this.repository(), this.configuration().expandInEachSection()).all(),
             new ConventionChecks(this.vocabulary()).all(),
             new ReadabilityChecks(this.configuration()).all(),
             new EnglishChecks(this.vocabulary()).all(),
-            new PolishChecks(
-                this.vocabulary(), this.configuration().flag(
-                    RuleId.of("Polish", "ActAbbreviation")
-                ).orElseThrow()
-            ).all()
+            new PolishChecks(this.vocabulary(), this.configuration().expandInEachSection()).all()
         ).flatMap(List::stream).toList();
     }
 }

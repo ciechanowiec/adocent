@@ -153,18 +153,16 @@ class RulesCommandTest {
     }
 
     @Test
-    void writesBooleanSettingsAsBooleansAndValidatesTheRealAnswer(@TempDir Path workspace) {
+    void leavesTheDocumentExpansionSettingOutOfEitherRuleAndValidatesTheRealAnswer(@TempDir Path workspace) {
         CommandRun run = prepared(workspace);
         run.configured(
             """
-                rules:
-                  Terminology.Acronyms:
-                    expandInEachSection: false
+                document:
+                  expandInEachSection: false
                 languages:
                   pl:
-                    rules:
-                      Polish.ActAbbreviation:
-                        expandInEachSection: true
+                    document:
+                      expandInEachSection: true
                 """
         );
         Outcome outcome = listed(run);
@@ -174,14 +172,13 @@ class RulesCommandTest {
             List.of(), SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12)
                 .getSchema(new CarriedResource("/reference/rules-output.schema.json").text()).validate(rules)
         );
-        JsonNode acronyms = named(run, "Terminology.Acronyms");
-        JsonNode effective = acronyms.get("effectiveSettings").get("pl").get("expandInEachSection");
-        assertTrue(effective.isBoolean());
-        assertFalse(effective.asBoolean());
-        assertTrue(acronyms.get("defaultSettings").get("expandInEachSection").get("en").asBoolean());
-        JsonNode acts = named(run, "Polish.ActAbbreviation");
-        assertFalse(acts.get("defaultSettings").get("expandInEachSection").get("pl").asBoolean());
-        assertTrue(acts.get("effectiveSettings").get("pl").get("expandInEachSection").asBoolean());
+        for (String identifier : List.of("Terminology.Acronyms", "Polish.ActAbbreviation")) {
+            JsonNode rule = named(run, identifier);
+            assertFalse(rule.has("defaultSettings") && rule.get("defaultSettings").has("expandInEachSection"));
+            assertTrue(
+                rule.get("effectiveSettings").valueStream().noneMatch(settings -> settings.has("expandInEachSection"))
+            );
+        }
     }
 
     private static List<String> languages(CommandRun run, String identifier) {

@@ -62,7 +62,11 @@ class AcronymOrderTest {
     )
     void doesNotBorrowWordsFromAnotherNativeOwner(String prose, @TempDir Path root) {
         assertEquals(
-            List.of("'%s' is used before the document expands it".formatted(this.acronym())),
+            List.of(
+                "'%s' is used before the document expands it; write its full name followed by '(%s)'".formatted(
+                    this.acronym(), this.acronym()
+                )
+            ),
             raised(root, prose).stream().map(Finding::message).toList()
         );
     }
@@ -208,7 +212,11 @@ class AcronymOrderTest {
     @Test
     void stillReportsUnintroducedPluralForms(@TempDir Path root) {
         assertEquals(
-            List.of(this.nativeText("'CSOs' is used before the document expands it")),
+            List.of(
+                this.nativeText(
+                    "'CSOs' is used before the document expands it; write its full name followed by '(CSOs)'"
+                )
+            ),
             raised(root, "The CSOs met.").stream().map(Finding::message).toList()
         );
     }
@@ -216,7 +224,7 @@ class AcronymOrderTest {
     @Test
     void recognizesTheUnicodeUppercaseCandidate(@TempDir Path root) {
         assertEquals(
-            List.of("'ŻZW' is used before the document expands it"),
+            List.of("'ŻZW' is used before the document expands it; write its full name followed by '(ŻZW)'"),
             raised(root, "ŻZW działa.").stream().map(Finding::message).toList()
         );
     }

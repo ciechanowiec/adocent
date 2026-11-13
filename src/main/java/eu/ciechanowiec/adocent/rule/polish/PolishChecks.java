@@ -23,12 +23,12 @@ public record PolishChecks(Vocabulary vocabulary, boolean expandInEachSection) {
     private static final String GROUP = "Polish";
 
     /**
-     * Uses the document-wide act introduction policy.
+     * Uses the built-in policy, an introduction in each top-level section.
      *
      * @param vocabulary the project vocabulary
      */
     public PolishChecks(Vocabulary vocabulary) {
-        this(vocabulary, false);
+        this(vocabulary, true);
     }
 
     /**

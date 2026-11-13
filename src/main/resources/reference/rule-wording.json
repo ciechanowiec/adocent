@@ -4773,6 +4773,17 @@
         "ZIP"
       ]
     },
+    "terminology/acronyms-pl": {
+      "kind": "terms",
+      "language": "pl",
+      "entries": [
+        "KRS",
+        "NIP",
+        "PESEL",
+        "REGON",
+        "VAT"
+      ]
+    },
     "terminology/animal-labels": {
       "kind": "replacements",
       "language": "en",

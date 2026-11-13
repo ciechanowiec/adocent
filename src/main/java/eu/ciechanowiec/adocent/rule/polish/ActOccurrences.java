@@ -13,8 +13,11 @@ import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -45,6 +48,56 @@ record ActOccurrences(ParsedDocument parsed) {
             .flatMap(wording -> this.uses(wording, introductions));
         return Stream.concat(introductions.stream(), uses)
             .sorted(Comparator.comparingInt(ActOccurrence::offset)).distinct().toList();
+    }
+
+    /**
+     * Finds the full title of an introduced act written again, word for word apart from the case of
+     * its first word, as "ustawy" for the introduced "ustawa".
+     *
+     * <p>A title written again with its abbreviation in parentheses is another introduction, and a
+     * title right after a statutory unit is a reference that names its act by the title, so neither
+     * is a use of the title alone.
+     *
+     * @param introduction the introduced abbreviation with its title
+     * @param occurrences  every abbreviation occurrence of the document
+     * @return the later uses of the title, in every prose owner
+     */
+    Stream<ActTitleUse> titles(ActOccurrence introduction, List<ActOccurrence> occurrences) {
+        String title = introduction.introduction().orElseThrow().title().strip();
+        Matcher first = Pattern.compile("(?U)^\\p{L}+").matcher(title);
+        if (!first.find() || first.end() == title.length()) {
+            return Stream.empty();
+        }
+        String rest = Pattern.quote(title.substring(first.end()).strip()).replaceAll("\\s+", "\\\\E\\\\s+\\\\Q");
+        Pattern repeated = Pattern.compile("(?U)(?<![\\p{L}\\p{N}_])(\\p{L}+)\\s+" + rest + "(?![\\p{L}\\p{N}_])");
+        String head = first.group();
+        Set<String> lemmas = lemmas(head);
+        return LegalReferenceWording.in(this.parsed()).stream().flatMap(
+            wording -> repeated.matcher(wording.text()).results()
+                .filter(match -> match.group(1).equals(head) || shared(lemmas, lemmas(match.group(1))))
+                .filter(match -> unreferenced(wording.text(), match.start()))
+                .map(match -> new ActTitleUse(wording, match.start(), match.end(), this.offset(wording, match.start())))
+        ).filter(use -> use.offset() > introduction.offset()).filter(use -> alone(use, occurrences));
+    }
+
+    private static boolean alone(ActTitleUse use, List<ActOccurrence> occurrences) {
+        return occurrences.stream().filter(other -> other.wording().equals(use.wording()))
+            .flatMap(other -> other.introduction().stream())
+            .noneMatch(title -> title.start() <= use.start() && use.start() < title.end());
+    }
+
+    private static Set<String> lemmas(String word) {
+        return new WordReadings(Language.POLISH).of(word).stream().map(WordReadings::lemma)
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
+    private static boolean shared(Set<String> one, Set<String> other) {
+        return one.stream().anyMatch(other::contains);
+    }
+
+    private static boolean unreferenced(String text, int start) {
+        return new LegalReferenceGrammar(text).units().stream()
+            .noneMatch(unit -> unit.match().end() <= start && text.substring(unit.match().end(), start).isBlank());
     }
 
     private Stream<ActOccurrence> introductions(LegalReferenceWording wording) {

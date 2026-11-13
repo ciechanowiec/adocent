@@ -60,8 +60,8 @@ public record AcronymOccurrences(ParsedDocument parsed) {
         int offset = this.offset(fragment.firstLine(), fragment.firstColumn());
         return AcronymExpansions.located(fragment.raw()).stream().map(
             expansion -> new AcronymExpansion(
-                expansion.term(), expansion.first() + offset,
-                expansion.offset() + offset
+                expansion.term(), expansion.first() + offset, expansion.offset() + offset, expansion.name(),
+                expansion.abbreviated(), expansion.direct()
             )
         );
     }

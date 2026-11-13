@@ -70,7 +70,7 @@ class ParenthesesCommandTest {
         strings = {
             "The library holds the archive. It lends the books.",
             "The library lends the books.",
-            "The central processing unit (CPU) runs the program.",
+            "The central control unit (CCU) runs the program.",
             "The function `f(x)` returns the sum.",
             "The function stem:[f(x)] returns the sum.",
             "The value (x + 1) is positive.",
@@ -117,7 +117,10 @@ class ParenthesesCommandTest {
     void retainsTheSeparateExpansionDutyForTheCurrencyToken(String sentence, int column) {
         List<JsonNode> findings = findings(prepared(sentence));
         assertEquals(List.of("Terminology.Acronyms"), rules(findings));
-        assertFinding(findings.getFirst(), sentence, "CHF", "'CHF' is used before the document expands it");
+        assertFinding(
+            findings.getFirst(), sentence, "CHF",
+            "'CHF' is used before the document expands it; write its full name followed by '(CHF)'"
+        );
         assertEquals(column, findings.getFirst().get("column").asInt());
     }
 

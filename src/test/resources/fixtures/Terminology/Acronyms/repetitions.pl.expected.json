@@ -1,0 +1,50 @@
+[
+  {
+    "path": "repetitions.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'dochód narodowy brutto' was already shortened to 'DNB' at line 3; write 'DNB'",
+    "line": 3,
+    "column": 51,
+    "severity": "error"
+  },
+  {
+    "path": "repetitions.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'DNB' was already expanded at line 3; use the acronym alone",
+    "line": 5,
+    "column": 29,
+    "severity": "error"
+  },
+  {
+    "path": "repetitions.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'NIP' needs no expansion; write 'NIP' alone",
+    "line": 7,
+    "column": 33,
+    "severity": "error"
+  },
+  {
+    "path": "repetitions.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "Introduce 'PKB' as 'produkt krajowy brutto (PKB)'",
+    "line": 9,
+    "column": 40,
+    "severity": "error"
+  },
+  {
+    "path": "repetitions.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "Write 'NIP' instead of 'Nip'",
+    "line": 17,
+    "column": 14,
+    "severity": "error"
+  },
+  {
+    "path": "repetitions.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "Write 'VAT' instead of 'vat'",
+    "line": 17,
+    "column": 38,
+    "severity": "error"
+  }
+]

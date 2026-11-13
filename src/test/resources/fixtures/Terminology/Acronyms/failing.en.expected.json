@@ -2,7 +2,7 @@
   {
     "path": "failing.en.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'XYZ' is used before the document expands it",
+    "message": "'XYZ' is used before the document expands it; write its full name followed by '(XYZ)'",
     "line": 3,
     "column": 27,
     "severity": "error"

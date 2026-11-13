@@ -37,48 +37,65 @@ class BooleanSettingsTest {
         assertDoesNotThrow(
             () -> new ConfigurationSchema().validated(
                 new YamlText(
-                    "version: " + new JarVersion().reported()
-                        + "\nrules:\n  Terminology.Acronyms:\n    expandInEachSection: " + value
+                    "version: " + new JarVersion().reported() + "\ndocument:\n  expandInEachSection: " + value
                 ).parsed()
             )
         );
         assertEquals(
-            Optional.of(Boolean.valueOf(value)), this.of(
-                "rules:\n  Terminology.Acronyms:\n    expandInEachSection: " + value
-            ).flag(ACRONYMS)
+            Boolean.valueOf(value), this.of("document:\n  expandInEachSection: " + value).expandInEachSection()
         );
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"0", "1", "1.0", "'false'", "'true'", "on", "off", "null", "[]", "{}"})
     void rejectsEveryNonBooleanPolicyValue(String value) {
-        String written = "version: " + new JarVersion().reported()
-            + "\nrules:\n  Terminology.Acronyms:\n    expandInEachSection: " + value;
+        String written = "version: " + new JarVersion().reported() + "\ndocument:\n  expandInEachSection: " + value;
         assertThrows(
             FailedRunException.class, () -> new ConfigurationSchema().validated(new YamlText(written).parsed())
         );
-        assertThrows(FailedRunException.class, () -> this.of(written).flag(ACRONYMS));
     }
 
     @Test
-    void keepsBooleanAndNumericDefaultsDistinct() {
+    void expandsInEachSectionByDefault() {
         EffectiveConfiguration configuration = this.of("rules: {}");
-        assertEquals(Optional.of(true), configuration.flag(ACRONYMS));
-        assertEquals(Optional.of(false), configuration.flag(RuleId.of("Polish", "ActAbbreviation")));
+        assertTrue(configuration.expandInEachSection());
         assertEquals(Optional.empty(), configuration.setting(ACRONYMS));
-        assertEquals(Optional.empty(), configuration.flag(RuleId.of("Readability", "Index")));
-        assertEquals(Optional.empty(), configuration.flag(RuleId.of("Markup", "NoDashes")));
+        assertEquals(Optional.empty(), configuration.setting(RuleId.of("Polish", "ActAbbreviation")));
     }
 
     @Test
-    void inheritsAnExplicitOffStateAcrossABooleanMapping() {
-        EffectiveConfiguration configuration = this.of(
-            "rules:\n  Terminology.Acronyms: off\nlanguages:\n  "
-                + this.language.label()
-                + ":\n    rules:\n      Terminology.Acronyms:\n        expandInEachSection: false"
+    void takesTheLanguageValueBeforeTheTopLevelValue() {
+        assertFalse(this.of("document:\n  expandInEachSection: false").expandInEachSection());
+        assertTrue(
+            this.of(
+                "document:\n  expandInEachSection: false\nlanguages:\n  " + this.language.label()
+                    + ":\n    document:\n      expandInEachSection: true"
+            ).expandInEachSection()
         );
-        assertFalse(configuration.enabled(ACRONYMS));
-        assertEquals(Optional.of(false), configuration.flag(ACRONYMS));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "rules:\n  Terminology.Acronyms:\n    expandInEachSection: false|rules.Terminology.Acronyms",
+            "rules:\n  Polish.ActAbbreviation:\n    expandInEachSection: true|rules.Polish.ActAbbreviation",
+            "languages:\n  pl:\n    rules:\n      Polish.ActAbbreviation:\n        expandInEachSection: true"
+                + "|languages.pl.rules.Polish.ActAbbreviation"
+        }
+    )
+    void namesTheDocumentSettingForTheRetiredRuleSetting(String written) {
+        int bar = written.indexOf('|');
+        FailedRunException refused = assertThrows(
+            FailedRunException.class, () -> new ConfigurationSchema().validated(
+                new YamlText("version: " + new JarVersion().reported() + "\n" + written.substring(0, bar)).parsed()
+            )
+        );
+        assertEquals(
+            ("The configuration file sets expandInEachSection under %s; the setting is "
+                + "document.expandInEachSection at the same level, where it governs "
+                + "Terminology.Acronyms and Polish.ActAbbreviation together").formatted(written.substring(bar + 1)),
+            refused.getMessage()
+        );
     }
 
     @Test
@@ -90,16 +107,6 @@ class BooleanSettingsTest {
         );
         assertFalse(configuration.enabled(rule));
         assertEquals(Optional.of(4), configuration.setting(rule));
-    }
-
-    @Test
-    void inheritsTheBooleanSettingAcrossAnExplicitOnState() {
-        EffectiveConfiguration configuration = this.of(
-            "rules:\n  Terminology.Acronyms:\n    expandInEachSection: false"
-                + "\nlanguages:\n  " + this.language.label() + ":\n    rules:\n      Terminology.Acronyms: on"
-        );
-        assertTrue(configuration.enabled(ACRONYMS));
-        assertEquals(Optional.of(false), configuration.flag(ACRONYMS));
     }
 
     @ParameterizedTest

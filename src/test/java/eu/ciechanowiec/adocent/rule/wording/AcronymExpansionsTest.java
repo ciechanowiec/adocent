@@ -34,9 +34,7 @@ class AcronymExpansionsTest {
     void recognizesItalicExpansionsAtTheirOriginalOffsets(String wording) {
         String term = wording.substring(wording.indexOf('(') + 1, wording.indexOf(')'));
         int first = Math.toIntExact(wording.chars().takeWhile(character -> character == '_').count());
-        assertEquals(
-            List.of(new AcronymExpansion(term, first, wording.indexOf(term))), AcronymExpansions.located(wording)
-        );
+        assertEquals(List.of(placed(term, first, wording.indexOf(term), true)), placed(wording));
     }
 
     @ParameterizedTest
@@ -130,8 +128,12 @@ class AcronymExpansionsTest {
     void startsTheExpansionAtTheFirstWordThatSpellsTheAcronym() {
         String wording = "Each record has a universally unique identifier (UUID).";
         assertEquals(
-            List.of(new AcronymExpansion("UUID", wording.indexOf("universally"), wording.indexOf("UUID"))),
-            AcronymExpansions.located(wording)
+            List.of(
+                new AcronymExpansion(
+                    "UUID", wording.indexOf("universally"), wording.indexOf("UUID"), "universally unique identifier",
+                    "UUID", true
+                )
+            ), AcronymExpansions.located(wording)
         );
     }
 
@@ -222,7 +224,7 @@ class AcronymExpansionsTest {
         }
     )
     void recognizesAFullNameAfterTheAcronym(String wording, String term) {
-        assertEquals(List.of(new AcronymExpansion(term, 0, 0)), AcronymExpansions.located(wording));
+        assertEquals(List.of(placed(term, 0, 0, false)), placed(wording));
     }
 
     @ParameterizedTest
@@ -264,5 +266,15 @@ class AcronymExpansionsTest {
     )
     void rejectsAHyphenatedAcronymWhosePartsTheWordsDoNotSpell(String wording) {
         assertEquals(Set.of(), AcronymExpansions.in(wording));
+    }
+
+    private static List<String> placed(String wording) {
+        return AcronymExpansions.located(wording).stream()
+            .map(expansion -> placed(expansion.term(), expansion.first(), expansion.offset(), expansion.direct()))
+            .toList();
+    }
+
+    private static String placed(String term, int first, int offset, boolean direct) {
+        return "%s at %d, %d, %s".formatted(term, first, offset, direct ? "established" : "variant");
     }
 }

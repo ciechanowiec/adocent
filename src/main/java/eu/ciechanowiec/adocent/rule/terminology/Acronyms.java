@@ -12,7 +12,7 @@ import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AcronymExpansion;
 import eu.ciechanowiec.adocent.rule.wording.AcronymOccurrences;
-import eu.ciechanowiec.adocent.rule.wording.ExpansionSections;
+import eu.ciechanowiec.adocent.rule.wording.ExpansionScopes;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
 import eu.ciechanowiec.adocent.vocabulary.TermText;
@@ -22,6 +22,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -31,6 +32,12 @@ import java.util.stream.Stream;
 /**
  * Requires an unfamiliar acronym's introduction before its use in each top-level section.
  *
+ * <p>The introduction has one form, the full name followed by the acronym in parentheses, and inside
+ * its scope it is written once and followed only by the acronym. {@link AcronymRepetitions} reports
+ * the other forms, a second expansion and the full name written again. An acronym better known than
+ * its expansion is never expanded, and in a Polish document the acronyms of the tax and register
+ * identifiers keep their one spelling in capitals.
+ *
  * <p>A hyphenated acronym such as {@code OGIF-BR} is read whole when its whole form is introduced, and
  * otherwise by its parts. An all-capital word that the dictionary of the document's language knows is
  * ordinary wording written in capitals, not an acronym, when it has five letters, stands beside another
@@ -39,11 +46,14 @@ import java.util.stream.Stream;
  * capitals joined by a dot to a web domain label, as in {@code GOV.UK}, are not acronyms.
  *
  * @param vocabulary          the project-declared familiar terms
- * @param expandInEachSection whether each top-level section requires a fresh expansion
+ * @param expandInEachSection whether each top-level section requires a fresh expansion, or the document
+ *                            one expansion
  */
 record Acronyms(Vocabulary vocabulary, boolean expandInEachSection) implements BuiltInCheck {
 
     private static final String FAMILIAR = "terminology/acronyms";
+
+    private static final String CAPITALS = "terminology/acronyms-pl";
 
     private static final Pattern HYPHENATED
         = Pattern.compile("(?<![\\p{L}\\p{N}_-])\\p{Lu}{2,5}-\\p{Lu}{1,4}(?![\\p{L}\\p{N}_-])");
@@ -87,19 +97,24 @@ record Acronyms(Vocabulary vocabulary, boolean expandInEachSection) implements B
         TermText named = new TermText(wording);
         List<MatchResult> names = this.vocabulary().nameOccurrences(named);
         AcronymOccurrences occurrences = new AcronymOccurrences(parsed);
-        Set<String> established = established(parsed.document().language());
+        Language language = parsed.document().language();
+        Set<String> established = established(language);
+        Set<String> capitals = capitals(language);
+        Set<String> unexpanded = Stream.concat(new WordingCorpus(FAMILIAR).entries().stream(), capitals.stream())
+            .collect(Collectors.toUnmodifiableSet());
         List<AcronymExpansion> expansions = occurrences.expansions().stream()
             .filter(expansion -> unfamiliar(expansion.term(), established)).toList();
-        List<Integer> boundaries = this.expandInEachSection() ? new ExpansionSections(parsed).offsets() : List.of();
+        ExpansionScopes scopes = ExpansionScopes.of(parsed, this.expandInEachSection());
         Set<Integer> numbered = new RomanNumbering(parsed).offsets();
         List<MatchResult> whole = HYPHENATED.matcher(wording).results()
-            .filter(hyphenated -> introduced(hyphenated, expansions, boundaries)).toList();
-        WordReadings readings = new WordReadings(parsed.document().language());
-        Set<String> familiar = Stream.of(
-            new WordingCorpus(FAMILIAR).entries(), this.vocabulary().accepted(), established
-        ).flatMap(Collection::stream).collect(Collectors.toUnmodifiableSet());
+            .filter(hyphenated -> introduced(hyphenated, expansions, scopes)).toList();
+        WordReadings readings = new WordReadings(language);
+        Set<String> familiar = Stream.of(unexpanded, this.vocabulary().accepted(), established)
+            .flatMap(Collection::stream).collect(Collectors.toUnmodifiableSet());
         Set<SourceSpan> openings = parsed.document().body().paragraphs().stream()
             .map(Paragraph::span).map(Acronyms::point).collect(Collectors.toUnmodifiableSet());
+        AcronymRepetitions repetitions = new AcronymRepetitions(wording, expansions, scopes, occurrences, readings);
+        List<AcronymExpansion> written = repetitions.written();
         Stream<Finding> missing = occurrences.uses().stream()
             .filter(use -> !admonition(wording, use, occurrences, openings))
             .filter(use -> lettered(wording, use, numbered))
@@ -107,58 +122,43 @@ record Acronyms(Vocabulary vocabulary, boolean expandInEachSection) implements B
             .filter(use -> !capitalized(wording, use, readings))
             .filter(use -> unfamiliar(use, familiar))
             .filter(use -> named.outside(names, use.start(), use.end()))
-            .filter(use -> !introduced(use, expansions, boundaries))
-            .map(use -> new Finding(occurrences.span(use), message(use, expansions, occurrences), Optional.empty()));
-        return Stream.concat(missing, this.repeated(expansions, occurrences)).toList();
-    }
-
-    private Stream<Finding> repeated(List<AcronymExpansion> expansions, AcronymOccurrences occurrences) {
-        if (this.expandInEachSection()) {
-            return Stream.empty();
-        }
-        return expansions.stream().filter(expansion -> earlier(expansion, expansions).isPresent())
-            .map(
-                expansion -> {
-                    SourceSpan here = occurrences.span(expansion.offset());
-                    SourceSpan there = occurrences.span(earlier(expansion, expansions).orElseThrow().first());
-                    return new Finding(
-                        here, "'%s' was already expanded %s; use the acronym alone".formatted(
-                            expansion.term(), place(there, here)
-                        ), Optional.empty()
-                    );
-                }
-            ).distinct();
-    }
-
-    private static Optional<AcronymExpansion> earlier(AcronymExpansion here, List<AcronymExpansion> expansions) {
-        return expansions.stream().filter(expansion -> expansion.offset() < here.offset())
-            .filter(expansion -> expansion.term().replaceFirst("s$", "").equals(here.term().replaceFirst("s$", "")))
-            .min(Comparator.comparingInt(AcronymExpansion::offset));
+            .filter(use -> !introduced(use, expansions, scopes))
+            .map(use -> new Finding(occurrences.span(use), message(use, written, occurrences), Optional.empty()));
+        return Stream.of(
+            missing, repetitions.findings(this.undeclared(unexpanded)),
+            new AcronymCapitals(wording, capitals, occurrences).findings()
+        ).flatMap(Function.identity()).toList();
     }
 
     /*
-     * An expansion written before the use but outside its top-level section is named, so the writer
-     * repeats it instead of searching for one that is missing.
+     * The project vocabulary declares a term the document uses in its own meaning, so its expansion
+     * isn't a needless expansion of a familiar acronym.
      */
-    private static String message(MatchResult use, List<AcronymExpansion> expansions, AcronymOccurrences occurrences) {
-        SourceSpan here = occurrences.span(use);
-        return expansions.stream().filter(expansion -> same(expansion, use) && expansion.offset() <= use.start())
-            .max(Comparator.comparingInt(AcronymExpansion::first))
-            .map(expansion -> occurrences.span(expansion.first()))
-            .map(
-                there -> "'%s' is spelled out %s, in another section; ".formatted(use.group(), place(there, here))
-                    + "spell it out again at its first use in this section"
-            ).orElseGet(() -> "'%s' is used before the document expands it".formatted(use.group()));
+    private List<String> undeclared(Collection<String> unexpanded) {
+        Set<String> declared = this.vocabulary().accepted();
+        return unexpanded.stream().filter(term -> declared.stream().noneMatch(term::equals)).toList();
     }
 
-    private static String place(SourceSpan there, SourceSpan here) {
-        return there.path().equals(here.path())
-            ? "at line %d".formatted(there.startLine())
-            : "at line %d of %s".formatted(there.startLine(), there.path());
+    /*
+     * An expansion written before the use but outside its top-level section is named in the form the
+     * writer repeats, so the writer doesn't search for an expansion that is missing.
+     */
+    private static String message(MatchResult use, List<AcronymExpansion> written, AcronymOccurrences occurrences) {
+        SourceSpan here = occurrences.span(use);
+        return written.stream().filter(expansion -> same(expansion, use) && expansion.offset() <= use.start())
+            .max(Comparator.comparingInt(AcronymExpansion::first))
+            .map(
+                expansion -> "'%s' is spelled out %s, in another section; ".formatted(
+                    use.group(), AcronymRepetitions.place(occurrences.span(expansion.first()), here)
+                ) + "write '%s' at its first use in this section".formatted(expansion.established())
+            ).orElseGet(
+                () -> "'%s' is used before the document expands it; write its full name followed by '(%s)'"
+                    .formatted(use.group(), use.group())
+            );
     }
 
     private static boolean same(AcronymExpansion expansion, MatchResult use) {
-        return expansion.term().replaceFirst("s$", "").equals(use.group().replaceFirst("s$", ""));
+        return AcronymRepetitions.stem(expansion.term()).equals(AcronymRepetitions.stem(use.group()));
     }
 
     private static boolean admonition(
@@ -216,13 +216,18 @@ record Acronyms(Vocabulary vocabulary, boolean expandInEachSection) implements B
         return !familiar.contains(use.group().replaceFirst("s$", "")) && !familiar.contains(use.group());
     }
 
-    private static boolean introduced(
-        MatchResult use, List<AcronymExpansion> expansions, List<Integer> boundaries
-    ) {
-        int boundary = boundaries.stream().filter(offset -> offset <= use.start())
-            .mapToInt(Integer::intValue).max().orElse(0);
+    private static boolean introduced(MatchResult use, List<AcronymExpansion> expansions, ExpansionScopes scopes) {
+        int scope = scopes.start(use.start());
         return expansions.stream().anyMatch(
-            expansion -> same(expansion, use) && boundary <= expansion.first() && expansion.offset() <= use.start()
+            expansion -> same(expansion, use) && scope <= expansion.first() && expansion.offset() <= use.start()
         );
+    }
+
+    /*
+     * In a Polish document, the acronyms of the Polish tax and register identifiers, such as NIP, are
+     * better known than their expansions and have one spelling, in capitals.
+     */
+    private static Set<String> capitals(Language language) {
+        return language == Language.POLISH ? Set.copyOf(new WordingCorpus(CAPITALS).entries()) : Set.of();
     }
 }

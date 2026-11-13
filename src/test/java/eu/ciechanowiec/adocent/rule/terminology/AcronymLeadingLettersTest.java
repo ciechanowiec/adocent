@@ -56,7 +56,7 @@ class AcronymLeadingLettersTest {
         List<Finding> raised = raised(root, prose, language);
         assertEquals(uses, raised.size());
         assertEquals(
-            List.of("'UUID' is used before the document expands it"),
+            List.of("'UUID' is used before the document expands it; write its full name followed by '(UUID)'"),
             raised.stream().map(Finding::message).distinct().toList()
         );
     }

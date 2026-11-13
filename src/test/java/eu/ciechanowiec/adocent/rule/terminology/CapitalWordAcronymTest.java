@@ -72,7 +72,11 @@ class CapitalWordAcronymTest {
     )
     void keepsShortWordsAcronymNeighboursAndUnknownTokens(Language language, String acronym, String prose) {
         assertEquals(
-            List.of("'%s' is used before the document expands it".formatted(acronym)),
+            List.of(
+                "'%s' is used before the document expands it; write its full name followed by '(%s)'".formatted(
+                    acronym, acronym
+                )
+            ),
             this.raised(language, prose).stream().map(Finding::message).toList()
         );
     }

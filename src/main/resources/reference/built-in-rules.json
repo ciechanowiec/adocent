@@ -1271,20 +1271,18 @@
     "name": "Acronyms",
     "languages": "any",
     "severity": "error",
-    "summary": "Acronym introduction missing or repeated against the configured section policy",
-    "rationale": "Expand an unfamiliar acronym at first use. By default, expand it again in each top-level section. With expandInEachSection false, introduce it once in the document and use the acronym alone afterwards.",
+    "summary": "Acronym introduction missing, varied or repeated, or an acronym expanded or spelled against its one form",
+    "rationale": "Expand an unfamiliar acronym at first use as its full name followed by the acronym in parentheses, and use the acronym alone afterwards. By default, expand it again in each top-level section. A document whose document.expandInEachSection is false expands it once. Never expand an acronym better known than its expansion. In Polish, write the listed identifiers such as NIP only in capitals.",
     "reference": "README-guideline-writing.adoc#acronyms-and-abbreviations",
     "failingExample": "The gateway rejects every XYZ request.",
-    "setting": {
-      "name": "expandInEachSection",
-      "type": "boolean",
-      "en": true,
-      "pl": true
-    },
     "datasets": [
       {
         "catalog": "rule-wording",
         "entry": "terminology/acronyms"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "terminology/acronyms-pl"
       },
       {
         "catalog": "embedded-vocabulary",
@@ -2480,15 +2478,9 @@
     "languages": "pl",
     "severity": "error",
     "summary": "Act abbreviation without a matching introduction or with noncanonical spelling",
-    "rationale": "Introduce every act abbreviation directly after the full title, including dictionary-known abbreviations. Write lowercase letters separated and ended by periods. The letters must match the title supplied by the author; a finding never guesses a title. Introduce it once by default, or in each top-level section when expandInEachSection is true. Project vocabulary cannot waive the requirement.",
+    "rationale": "Introduce every act abbreviation directly after the full title, including dictionary-known abbreviations, and use the abbreviation alone afterwards. Write lowercase letters separated and ended by periods. The letters must match the title supplied by the author; a finding never guesses a title. Introduce it in each top-level section by default, or once when document.expandInEachSection is false. Project vocabulary cannot waive the requirement.",
     "reference": "README.adoc#polish-legal-writing",
-    "failingExample": "Przepis art. 58 k.c. określa skutek.",
-    "setting": {
-      "name": "expandInEachSection",
-      "type": "boolean",
-      "en": false,
-      "pl": false
-    }
+    "failingExample": "Przepis art. 58 k.c. określa skutek."
   },
   {
     "id": "Polish.ActTypeCase",

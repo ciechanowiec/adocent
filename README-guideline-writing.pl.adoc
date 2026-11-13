@@ -1118,7 +1118,7 @@ _Zatwierdzony Budżet_ projektu to limit wydatków zatwierdzony przez zarząd. Z
 [[skrotowce-i-skroty]]
 ==== Rozwinięcie nieznanych skrótowców przy pierwszym użyciu
 
-Nieznany skrótowiec rozwija się przy pierwszym wystąpieniu w dokumencie w formie _Pełna nazwa (SKRÓTOWIEC)_ oraz ponownie przy pierwszym wystąpieniu w każdej sekcji najwyższego poziomu. Alternatywnie dokument może rozwijać każdy skrótowiec tylko raz. Po każdym rozwinięciu używa się skrótowca aż do kolejnego wymaganego rozwinięcia. Skrótowców bardziej rozpoznawalnych niż ich rozwinięcia, takich jak DNA, UTC i PDF, nie trzeba rozwijać, chyba że rozwinięcie dodaje informację potrzebną czytelnikowi.
+Nieznany skrótowiec rozwija się przy pierwszym wystąpieniu w dokumencie w formie _Pełna nazwa (SKRÓTOWIEC)_ oraz ponownie przy pierwszym wystąpieniu w każdej sekcji najwyższego poziomu. W dokumencie prawnym, takim jak akt prawny, umowa lub wyrok, każdy skrótowiec można natomiast rozwinąć tylko raz. Po każdym rozwinięciu używa się skrótowca aż do kolejnego wymaganego rozwinięcia. Skrótowców bardziej rozpoznawalnych niż ich rozwinięcia, takich jak DNA, UTC i PDF, nigdy się nie rozwija.
 
 [.bad-example]
 .{bad-icon} Zły przykład

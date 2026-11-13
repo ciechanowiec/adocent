@@ -40,7 +40,7 @@
     },
     "document": {
       "$ref": "#/$defs/documentFragments",
-      "description": "The `document` mapping defines the exact AsciiDoc source fragments that adocent requires at fixed positions in a document."
+      "description": "The `document` mapping defines the exact AsciiDoc source fragments that adocent requires at fixed positions in a document, and how often a document introduces its short forms."
     },
     "languages": {
       "description": "The `languages` mapping defines configuration specific to English and Polish documents. Its only permitted keys are `en` and `pl`. Each language may set only `document` and `rules`. A language-specific value takes precedence over the corresponding top-level value. Each omitted key inherits its own top-level or built-in value.",
@@ -201,6 +201,11 @@
         "htmlFooter": {
           "$ref": "#/$defs/documentFragment",
           "description": "`Structure.HTMLFooter` requires the `htmlFooter` fragment once as the last block in the document. The fragment contains exactly one `ifdef::backend-html5[]` conditional around exactly one `passthrough` block."
+        },
+        "expandInEachSection": {
+          "type": "boolean",
+          "default": true,
+          "description": "The `expandInEachSection` value governs both `Terminology.Acronyms` and `Polish.ActAbbreviation`. With `true`, a document introduces each acronym and act abbreviation again at its first use in every top-level section. With `false`, a document introduces each one once, which suits a legal document such as an act, a contract, or a judgment. This value isn't a fragment. A rule entry can't set it."
         }
       }
     },
@@ -334,14 +339,6 @@
         "Readability.Index": {
           "$ref": "#/$defs/entryMax",
           "description": "Configures `Readability.Index`. The built-in rule catalog defines its setting and language-specific defaults."
-        },
-        "Terminology.Acronyms": {
-          "$ref": "#/$defs/entryExpandInEachSection",
-          "description": "Configures `Terminology.Acronyms`. The built-in rule catalog defines its Boolean default."
-        },
-        "Polish.ActAbbreviation": {
-          "$ref": "#/$defs/entryExpandInEachSection",
-          "description": "Configures `Polish.ActAbbreviation`. The built-in rule catalog defines its Boolean default."
         }
       },
       "patternProperties": {
@@ -599,25 +596,6 @@
         "Polish.MarginalNumber",
         "Polish.CurrencyCode",
         "Polish.DateLeadIn"
-      ]
-    },
-    "entryExpandInEachSection": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/toggle"
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "expandInEachSection"
-          ],
-          "properties": {
-            "expandInEachSection": {
-              "type": "boolean"
-            }
-          }
-        }
       ]
     }
   }

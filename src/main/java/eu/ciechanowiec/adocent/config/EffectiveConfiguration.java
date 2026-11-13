@@ -31,6 +31,8 @@ public record EffectiveConfiguration(
 
     private static final String RULES = "rules";
 
+    private static final String EXPANSION = "expandInEachSection";
+
     private static final String OFF = "off";
 
     private static final String LANGUAGE_TOOL = "LanguageTool";
@@ -113,14 +115,15 @@ public record EffectiveConfiguration(
     }
 
     /**
-     * Resolves a flag independently of the rule's enabled state.
+     * Resolves whether short forms are introduced again in each top-level section.
      *
-     * @param identifier the rule ID
-     * @return the flag's value, or no value for a rule without a flag setting
+     * <p>The one value governs acronyms and act abbreviations together, so a document never mixes the
+     * two modes. A document that declares {@code false} introduces each short form once.
+     *
+     * @return whether each top-level section repeats the introductions, which is the built-in value
      */
-    public Optional<Boolean> flag(RuleId identifier) {
-        return this.value(identifier).filter(SettingValue.Flag.class::isInstance)
-            .map(SettingValue.Flag.class::cast).map(SettingValue.Flag::value);
+    public boolean expandInEachSection() {
+        return this.entry(DOCUMENT, EXPANSION).map(JsonNode::asBoolean).orElse(true);
     }
 
     /**

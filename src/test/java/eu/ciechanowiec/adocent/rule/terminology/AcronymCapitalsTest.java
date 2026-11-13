@@ -1,0 +1,107 @@
+package eu.ciechanowiec.adocent.rule.terminology;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/**
+ * A Polish document writes the acronyms of the tax and register identifiers without an expansion,
+ * in capitals only, and an acronym better known than its expansion is never expanded.
+ *
+ * <p>The Polish identifiers are no familiar acronyms of an English document, which expands them like
+ * any other acronym, and an English word such as {@code vat} stays ordinary wording there.
+ */
+class AcronymCapitalsTest {
+
+    private static final Acronyms RULE = new Acronyms(new Vocabulary(Set.of()));
+
+    @TempDir
+    private Path root;
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Firma podaje NIP, REGON, KRS i PESEL, a faktura wykazuje VAT.",
+            "Wpisz numer NIP-u. Potem podaj NIP.",
+            "Sklep nalicza VAT. Rejestr KRS jest jawny.\n\n== Dane\n\nPodaj PESEL."
+        }
+    )
+    void acceptsTheCapitalsWithoutAnExpansionInPolish(String prose) {
+        assertEquals(List.of(), this.raised(Language.POLISH, prose));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Firma podaje Nip.|Write 'NIP' instead of 'Nip'",
+            "Firma podaje nip-u.|Write 'NIP' instead of 'nip'",
+            "Faktura wykazuje vat.|Write 'VAT' instead of 'vat'",
+            "Vat rośnie.|Write 'VAT' instead of 'Vat'",
+            "Firma podaje N.I.P. w umowie.|Write 'NIP' instead of 'N.I.P.'",
+            "Podaj Pesel i Regon.|Write 'PESEL' instead of 'Pesel'",
+            "Rejestr krs jest jawny.|Write 'KRS' instead of 'krs'"
+        }
+    )
+    void namesTheCapitalsForAnotherSpellingInPolish(String prose, String message) {
+        assertEquals(message, this.raised(Language.POLISH, prose).getFirst().message());
+    }
+
+    @Test
+    void reportsEachOtherSpellingOnce() {
+        assertEquals(2, this.raised(Language.POLISH, "Podaj Pesel i Regon.").size());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "POLISH|Numer Identyfikacji Podatkowej (NIP) jest stały.|NIP",
+            "POLISH|Krajowy Rejestr Sądowy (KRS) jest jawny.|KRS",
+            "ENGLISH|The Portable Document Format (PDF) is stable.|PDF",
+            "ENGLISH|Each Uniform Resource Locator (URL) is stable.|URL"
+        }
+    )
+    void reportsTheExpansionOfAnAcronymThatNeedsNone(Language language, String prose, String acronym) {
+        assertEquals(
+            List.of("'%s' needs no expansion; write '%s' alone".formatted(acronym, acronym)),
+            this.raised(language, prose).stream().map(Finding::message).toList()
+        );
+    }
+
+    @Test
+    void expandsThePolishIdentifiersInEnglish() {
+        assertEquals(
+            List.of(
+                "'NIP' is used before the document expands it; write its full name followed by '(NIP)'"
+            ), this.raised(Language.ENGLISH, "The NIP is fixed.").stream().map(Finding::message).toList()
+        );
+    }
+
+    @Test
+    void readsTheEnglishWordAsOrdinaryWording() {
+        assertEquals(List.of(), this.raised(Language.ENGLISH, "The brewer filled the vat."));
+    }
+
+    @SneakyThrows
+    private List<Finding> raised(Language language, String prose) {
+        Path input = this.root.resolve("notes.adoc");
+        Files.writeString(input, "= Notes\n\n" + prose + "\n");
+        ProjectRepository repository = new ProjectRepository(this.root);
+        return RULE.findings(new DocumentParse(repository, repository.required(input), language).parsed());
+    }
+}

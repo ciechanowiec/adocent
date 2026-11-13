@@ -28,7 +28,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 @EnumSource(Language.class)
 class WellKnownAcronymTest {
 
-    private static final String OBJECTION = "'%s' is used before the document expands it";
+    private static final String OBJECTION
+        = "'%1$s' is used before the document expands it; write its full name followed by '(%1$s)'";
 
     private final Language language;
 

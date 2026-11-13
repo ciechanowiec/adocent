@@ -95,7 +95,9 @@ class AcronymCommandTest {
         assertEquals(
             "'%s' is spelled out at line %d, in another section; ".formatted(
                 wording(language, "GNI", "PKB"), expanded
-            ) + "spell it out again at its first use in this section",
+            ) + "write '%s' at its first use in this section".formatted(
+                wording(language, "gross national income (GNI)", "produkt krajowy brutto (PKB)")
+            ),
             findings.getFirst().get("message").asString()
         );
     }
@@ -128,7 +130,10 @@ class AcronymCommandTest {
         List<JsonNode> findings = CitationFormCommandTest.findings(run, language).stream()
             .filter(finding -> "Terminology.Acronyms".equals(finding.get("rule").asString())).toList();
         assertEquals(1, findings.size(), findings.toString());
-        assertEquals("'UUID' is used before the document expands it", findings.getFirst().get("message").asString());
+        assertEquals(
+            "'UUID' is used before the document expands it; write its full name followed by '(UUID)'", findings
+                .getFirst().get("message").asString()
+        );
     }
 
     private static void configure(CommandRun run, String heading, String sentence) {

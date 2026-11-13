@@ -29,12 +29,14 @@ import java.util.stream.Stream;
  * Hyphenated components supply letters separately, but a candidate must start at the beginning of
  * the complete compound rather than discard its earlier components.
  *
- * <p>The full name may also precede {@code , or ACRONYM} or the Polish {@code , czyli ACRONYM}, or
- * follow the acronym in parentheses, as in {@code GNI (gross national income)}, also after a language
- * label such as {@code ang.} or after the acronym and a comma inside the parentheses. An inline role
- * such as {@code [.abbr]#HMCTS#} is read as its content. Parentheses that
- * follow the full name may continue after the acronym and a comma or semicolon. A hyphenated acronym
- * such as {@code OGIF-BR} is spelled part by part by consecutive words of its full name.
+ * <p>The established form writes the full name before the acronym in parentheses, which may repeat
+ * the full name's head word before the acronym, and may continue after the acronym and a comma or
+ * semicolon. The variants are read too, so that the rule can name the established form: the full
+ * name before {@code , or ACRONYM} or the Polish {@code , czyli ACRONYM}, or after the acronym in
+ * parentheses, as in {@code GNI (gross national income)}, also after a language label such as
+ * {@code ang.} or after the acronym and a comma inside the parentheses. An inline role such as
+ * {@code [.abbr]#HMCTS#} is read as its content. A hyphenated acronym such as {@code OGIF-BR} is
+ * spelled part by part by consecutive words of its full name.
  *
  * <p>Valid italic delimiters are blanked before the expansion is matched. Folding a fragment's
  * line breaks to single spaces also permits wrapped italic spans without moving any character's
@@ -58,9 +60,14 @@ public record AcronymExpansions(Set<String> terms) {
 
     private static final String LABEL = "(?:(?:z[ \t]+)?ang\\.|łac\\.|English)" + SPACE;
 
+    private static final String HEAD = "\\p{L}+(?:[ \t]+\\p{L}+){0,2}";
+
     private static final Pattern WORDS = Pattern.compile(
-        "\\b(" + NAME + ")" + SPACE + "\\([ \t]*(" + ACRONYM + ")[ \t]*(?:\\)|[,;])", Pattern.UNICODE_CHARACTER_CLASS
+        "\\b(" + NAME + ")" + SPACE + "\\([ \t]*(?:(" + HEAD + ")[ \t]+)?(" + ACRONYM + ")[ \t]*(?:\\)|[,;])",
+        Pattern.UNICODE_CHARACTER_CLASS
     );
+
+    private static final Pattern FOLDED = Pattern.compile("\\s+");
 
     private static final Pattern ALIAS = Pattern.compile(
         "\\b(" + NAME + ")," + SPACE + "(?:or|czyli)" + SPACE + "(" + ACRONYM + ")(?![\\p{L}\\p{N}_-])",
@@ -126,14 +133,31 @@ public record AcronymExpansions(Set<String> terms) {
             new TermText(wording.toString().replace('\n', ' ').replace('\r', ' ')).unmarked()
         ).replaceAll(role -> " ".repeat(role.group().length()));
         return Stream.of(
-            EXPANDED.matcher(unmarked).results()
-                .map(match -> new AcronymExpansion(match.group(1), match.start(), match.start(1))),
-            Stream.concat(WORDS.matcher(unmarked).results(), ALIAS.matcher(unmarked).results()).flatMap(
-                match -> ordinary(match.group(1), match.start(1), match.group(2), match.start(2)).stream()
+            EXPANDED.matcher(unmarked).results().map(
+                match -> new AcronymExpansion(
+                    match.group(1), match.start(), match.start(1),
+                    folded(unmarked.substring(match.start(), unmarked.lastIndexOf('(', match.start(1)))),
+                    match.group(1), true
+                )
+            ),
+            WORDS.matcher(unmarked).results().flatMap(
+                match -> ordinary(
+                    new Spelled(match.group(1), match.start(1), match.group(3), match.start(3)),
+                    Optional.ofNullable(match.group(2)), true
+                ).stream()
+            ),
+            ALIAS.matcher(unmarked).results().flatMap(
+                match -> ordinary(
+                    new Spelled(match.group(1), match.start(1), match.group(2), match.start(2)), Optional.empty(), false
+                ).stream()
             ),
             Stream.concat(REVERSED.matcher(unmarked).results(), ANNOTATED.matcher(unmarked).results())
                 .flatMap(match -> reversed(match).stream())
         ).flatMap(Function.identity()).distinct().toList();
+    }
+
+    private static String folded(String name) {
+        return FOLDED.matcher(name.strip()).replaceAll(" ");
     }
 
     /*
@@ -141,22 +165,42 @@ public record AcronymExpansions(Set<String> terms) {
      * reading it always had, and fewer words supplying longer leading runs are tried only after that.
      * Lowercase linking words inside the full name may supply no letter, and the full name may end
      * with one word that supplies none, as "injections" ends "intra-articular corticosteroid
-     * injections (IACs)".
+     * injections (IACs)". A head word repeated before the acronym inside the parentheses, as "Prezes"
+     * in "Prezes Urzędu Ochrony Danych Osobowych (Prezes UODO)", has to stand right before the words
+     * that spell the acronym, or before linking words that lead them, and it begins the full name.
      */
-    private static Optional<AcronymExpansion> ordinary(String name, int start, String term, int offset) {
+    private static Optional<AcronymExpansion> ordinary(Spelled spelled, Optional<String> head, boolean direct) {
+        String name = spelled.name();
         List<MatchResult> words = WORD.matcher(name).results().toList();
-        List<String> parts = parts(term);
+        List<String> heads = head.map(value -> WORD.matcher(value).results().map(MatchResult::group).toList())
+            .orElse(List.of());
+        List<String> parts = parts(spelled.term());
         long linking = words.stream().filter(word -> LINKING.contains(word.group())).count();
         int most = Math.toIntExact(
-            Math.min(parts.stream().mapToInt(String::length).sum() + linking + 1, words.size())
+            Math.min(parts.stream().mapToInt(String::length).sum() + linking + 1, words.size() - heads.size())
         );
         return IntStream.iterate(most, count -> count > 0, count -> count - 1)
-            .mapToObj(count -> words.subList(words.size() - count, words.size()))
+            .mapToObj(count -> words.subList(words.size() - count - heads.size(), words.size()))
             .filter(
                 trailing -> trailing.getFirst().start() == 0 || name.charAt(trailing.getFirst().start() - 1) != '-'
-            ).filter(trailing -> named(trailing.stream().map(MatchResult::group).toList(), parts))
-            .findFirst()
-            .map(trailing -> new AcronymExpansion(term, start + trailing.getFirst().start(), offset));
+            ).filter(trailing -> headed(trailing, heads))
+            .filter(
+                trailing -> named(
+                    trailing.subList(heads.size(), trailing.size()).stream().map(MatchResult::group)
+                        .dropWhile(word -> !heads.isEmpty() && LINKING.contains(word)).toList(), parts
+                )
+            ).findFirst()
+            .map(
+                trailing -> new AcronymExpansion(
+                    spelled.term(), spelled.start() + trailing.getFirst().start(), spelled.offset(),
+                    folded(name.substring(trailing.getFirst().start())),
+                    String.join(" ", Stream.concat(heads.stream(), Stream.of(spelled.term())).toList()), direct
+                )
+            );
+    }
+
+    private static boolean headed(List<MatchResult> trailing, List<String> heads) {
+        return IntStream.range(0, heads.size()).allMatch(index -> trailing.get(index).group().equals(heads.get(index)));
     }
 
     /**
@@ -172,7 +216,11 @@ public record AcronymExpansions(Set<String> terms) {
     }
 
     private static boolean named(List<String> words, List<String> parts) {
-        return Stream.of(words, words.subList(0, words.size() - 1)).filter(candidate -> !candidate.isEmpty())
+        if (words.isEmpty()) {
+            return false;
+        }
+        Stream<List<String>> candidates = Stream.of(words, words.subList(0, words.size() - 1));
+        return candidates.filter(candidate -> !candidate.isEmpty())
             .anyMatch(candidate -> new AcronymLetters(candidate, parts, LINKING).matches());
     }
 
@@ -188,7 +236,11 @@ public record AcronymExpansions(Set<String> terms) {
         List<String> parts = parts(match.group(1));
         return Stream.of(words, capitalized).filter(candidate -> !candidate.isEmpty())
             .filter(candidate -> new AcronymLetters(candidate, parts, Set.of()).matches()).findFirst()
-            .map(_ -> new AcronymExpansion(match.group(1), match.start(1), match.start(1)));
+            .map(
+                _ -> new AcronymExpansion(
+                    match.group(1), match.start(1), match.start(1), folded(match.group(2)), match.group(1), false
+                )
+            );
     }
 
     private static List<String> parts(String term) {
@@ -208,5 +260,11 @@ public record AcronymExpansions(Set<String> terms) {
     @Override
     public Set<String> terms() {
         return Set.copyOf(this.terms);
+    }
+
+    /*
+     * A full name before its acronym, both at offsets inside the wording being read.
+     */
+    private record Spelled(String name, int start, String term, int offset) {
     }
 }

@@ -6,7 +6,7 @@ import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.notation.EstablishedAct;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.wording.ExpansionSections;
+import eu.ciechanowiec.adocent.rule.wording.ExpansionScopes;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -15,7 +15,12 @@ import java.util.stream.Stream;
 /**
  * Lowercase dotted act abbreviations introduced after the author's actual full title.
  *
- * @param expandInEachSection whether each top-level section requires its own introduction
+ * <p>Inside its scope, a top-level section or the whole document, an abbreviation is introduced once
+ * and then written alone. A second introduction and the full title written again after the
+ * introduction are reported with the abbreviation the writer uses instead.
+ *
+ * @param expandInEachSection whether each top-level section requires its own introduction, or the
+ *                            document one introduction
  */
 record ActAbbreviation(boolean expandInEachSection) implements BuiltInCheck {
 
@@ -26,21 +31,39 @@ record ActAbbreviation(boolean expandInEachSection) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        List<ActOccurrence> occurrences = new ActOccurrences(parsed).all();
-        List<Integer> sections = this.expandInEachSection() ? new ExpansionSections(parsed).offsets() : List.of();
-        Stream<Finding> abbreviations = occurrences.stream().map(use -> this.finding(use, occurrences, sections))
+        ActOccurrences found = new ActOccurrences(parsed);
+        List<ActOccurrence> occurrences = found.all();
+        ExpansionScopes scopes = ExpansionScopes.of(parsed, this.expandInEachSection());
+        Stream<Finding> abbreviations = occurrences.stream().map(use -> finding(use, occurrences, scopes))
             .flatMap(Optional::stream);
+        Stream<Finding> titles = occurrences.stream().filter(ActOccurrence::introduced)
+            .filter(introduction -> earlier(introduction, occurrences, scopes).isEmpty())
+            .flatMap(
+                introduction -> found.titles(introduction, occurrences)
+                    .filter(use -> scopes.same(introduction.offset(), use.offset()))
+                    .map(use -> retitled(use, introduction))
+            );
         Stream<Finding> qualified = LegalReferenceWording.in(parsed).stream()
             .flatMap(wording -> new EstablishedNames(wording).qualified());
-        return Stream.concat(abbreviations, qualified).distinct().toList();
+        return Stream.of(abbreviations, titles, qualified).flatMap(stream -> stream).distinct().toList();
     }
 
-    private Optional<Finding> finding(ActOccurrence use, List<ActOccurrence> occurrences, List<Integer> sections) {
-        int boundary = sections.stream().filter(at -> at <= use.offset()).mapToInt(Integer::intValue).max().orElse(0);
-        boolean introduced = introducedBefore(use, occurrences, boundary);
+    private static Optional<Finding> finding(
+        ActOccurrence use, List<ActOccurrence> occurrences, ExpansionScopes scopes
+    ) {
+        boolean introduced = introducedBefore(use, occurrences, scopes);
         return named(use).or(() -> undashed(use)).or(
             () -> malformed(use, introduced).map(message -> new Finding(use.span(), message, Optional.empty()))
-        ).or(() -> this.introduction(use, earlier(use, occurrences), introduced));
+        ).or(() -> introduction(use, occurrences, scopes, introduced));
+    }
+
+    private static Finding retitled(ActTitleUse use, ActOccurrence introduction) {
+        return new Finding(
+            use.span(), "'%s' was already introduced as '%s' %s; write '%s'".formatted(
+                use.written(), introduction.token().canonical(), place(introduction.titleSpan(), use.span()),
+                introduction.token().canonical()
+            ), Optional.empty()
+        );
     }
 
     /*
@@ -56,9 +79,11 @@ record ActAbbreviation(boolean expandInEachSection) implements BuiltInCheck {
         );
     }
 
-    private Optional<Finding> introduction(ActOccurrence use, Optional<ActOccurrence> earlier, boolean introduced) {
+    private static Optional<Finding> introduction(
+        ActOccurrence use, List<ActOccurrence> occurrences, ExpansionScopes scopes, boolean introduced
+    ) {
         if (use.introduced()) {
-            return this.expandInEachSection() ? Optional.empty() : earlier.map(
+            return earlier(use, occurrences, scopes).map(
                 first -> new Finding(
                     use.span(),
                     "'%s' was already introduced %s; use the abbreviation alone".formatted(
@@ -69,7 +94,7 @@ record ActAbbreviation(boolean expandInEachSection) implements BuiltInCheck {
         }
         return introduced ? Optional.empty() : Optional.of(
             new Finding(
-                use.span(), earlier.map(
+                use.span(), earlier(use, occurrences, new ExpansionScopes(List.of())).map(
                     first -> ("'%s' was introduced %s, in another section; "
                         + "introduce it directly after the full title in this section")
                         .formatted(use.token().canonical(), place(first.titleSpan(), use.span()))
@@ -141,15 +166,24 @@ record ActAbbreviation(boolean expandInEachSection) implements BuiltInCheck {
         return Optional.empty();
     }
 
-    private static boolean introducedBefore(ActOccurrence use, List<ActOccurrence> occurrences, int boundary) {
+    private static boolean introducedBefore(
+        ActOccurrence use, List<ActOccurrence> occurrences, ExpansionScopes scopes
+    ) {
+        int scope = scopes.start(use.offset());
         return occurrences.stream().filter(ActOccurrence::introduced)
             .filter(first -> first.token().canonical().equals(use.token().canonical()))
-            .anyMatch(first -> boundary <= first.offset() && first.offset() < use.offset());
+            .anyMatch(first -> scope <= first.offset() && first.offset() < use.offset());
     }
 
-    private static Optional<ActOccurrence> earlier(ActOccurrence use, List<ActOccurrence> occurrences) {
+    /*
+     * The first introduction of the same abbreviation before an occurrence, inside its scope.
+     */
+    private static Optional<ActOccurrence> earlier(
+        ActOccurrence use, List<ActOccurrence> occurrences, ExpansionScopes scopes
+    ) {
         return occurrences.stream().filter(ActOccurrence::introduced).filter(first -> first.offset() < use.offset())
             .filter(first -> first.token().canonical().equals(use.token().canonical()))
+            .filter(first -> scopes.same(first.offset(), use.offset()))
             .min(Comparator.comparingInt(ActOccurrence::offset));
     }
 

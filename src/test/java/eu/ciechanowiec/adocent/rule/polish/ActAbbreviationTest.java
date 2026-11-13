@@ -194,6 +194,54 @@ class ActAbbreviationTest {
     }
 
     @Test
+    void trueRejectsASecondIntroductionInTheSameSection(@TempDir Path root) {
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(
+            new ActAbbreviation(true), "Kodeks cywilny (k.c.) obowiązuje.\n\nPotem Kodeks cywilny (k.c.) zmieniono."
+        );
+        assertEquals(1, found.size());
+        assertEquals("'k.c.' was already introduced at line 3; use the abbreviation alone", found.getFirst().message());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void reportsTheFullTitleWrittenAgainInAnyCase(boolean each, @TempDir Path root) {
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(
+            new ActAbbreviation(each), "Ustawa z 23 kwietnia 1964 r. - Kodeks cywilny (k.c.) reguluje umowy. "
+                + "Strony stosują ustawę z 23 kwietnia 1964 r. - Kodeks cywilny."
+        );
+        assertEquals(
+            List.of(
+                "'ustawę z 23 kwietnia 1964 r. - Kodeks cywilny' was already introduced as 'k.c.' at line 3; "
+                    + "write 'k.c.'"
+            ), found.stream().map(Finding::message).toList()
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Strony stosują art. 5 ustawy z 23 kwietnia 1964 r. - Kodeks cywilny.",
+            "Strony stosują ustawę z 24 kwietnia 1964 r. - Kodeks cywilny.",
+            "Strony stosują ustawę z 23 kwietnia 1964 r. - Kodeks cywilny w brzmieniu pierwotnym (k.c.).",
+            "Strony stosują k.c."
+        }
+    )
+    void leavesOtherWordingAfterTheIntroductionToOtherFindings(String sentence, @TempDir Path root) {
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(
+            new ActAbbreviation(true), "Ustawa z 23 kwietnia 1964 r. - Kodeks cywilny (k.c.) reguluje umowy. "
+                + sentence
+        );
+        assertTrue(found.stream().noneMatch(finding -> finding.message().contains("already introduced as")));
+    }
+
+    @Test
+    void trueAcceptsTheFullTitleInTheNextSectionAndFalseReportsIt(@TempDir Path root) {
+        String body = "Kodeks cywilny (k.c.) obowiązuje.\n\n== Umowy\n\nKodeks cywilny reguluje umowy.";
+        assertEquals(List.of(), new LanguageText(root, Language.POLISH).checked(new ActAbbreviation(true), body));
+        assertEquals(1, findings(root, body).size());
+    }
+
+    @Test
     void trueAcceptsTheRepeatedIntroduction(@TempDir Path root) {
         assertEquals(
             List.of(), new LanguageText(root, Language.POLISH).checked(

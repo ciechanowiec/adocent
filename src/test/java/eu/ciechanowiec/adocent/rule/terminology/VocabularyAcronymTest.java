@@ -32,7 +32,8 @@ class VocabularyAcronymTest {
 
     private static final String UNDECLARED = "WVT";
 
-    private static final String OBJECTION = "'%s' is used before the document expands it";
+    private static final String OBJECTION
+        = "'%1$s' is used before the document expands it; write its full name followed by '(%1$s)'";
 
     private static final String FILE = "notes.adoc";
 

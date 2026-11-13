@@ -2,7 +2,7 @@
   {
     "path": "sections.pl.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'PKB' is spelled out at line 3, in another section; spell it out again at its first use in this section",
+    "message": "'PKB' is spelled out at line 3, in another section; write 'produkt krajowy brutto (PKB)' at its first use in this section",
     "line": 7,
     "column": 1,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "sections.pl.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'PKB' is spelled out at line 9, in another section; spell it out again at its first use in this section",
+    "message": "'PKB' is spelled out at line 9, in another section; write 'Produkt krajowy brutto (PKB)' at its first use in this section",
     "line": 13,
     "column": 1,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "sections.pl.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'XYZ' is used before the document expands it",
+    "message": "'XYZ' is used before the document expands it; write its full name followed by '(XYZ)'",
     "line": 15,
     "column": 28,
     "severity": "error"

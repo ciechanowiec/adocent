@@ -32,7 +32,7 @@ class EstablishedActAcronymTest {
     @Test
     void keepsTheSameCapitalsAnAcronymInEnglishText(@TempDir Path root) {
         assertEquals(
-            List.of("'RODO' is used before the document expands it"),
+            List.of("'RODO' is used before the document expands it; write its full name followed by '(RODO)'"),
             new LanguageText(root, Language.ENGLISH).checked(RULE, "The company applies RODO.").stream()
                 .map(Finding::message).toList()
         );
@@ -41,7 +41,7 @@ class EstablishedActAcronymTest {
     @Test
     void stillChecksAnotherAcronymInPolishText(@TempDir Path root) {
         assertEquals(
-            List.of("'UODO' is used before the document expands it"),
+            List.of("'UODO' is used before the document expands it; write its full name followed by '(UODO)'"),
             new LanguageText(root, Language.POLISH).checked(RULE, "Spółka zawiadamia UODO.").stream()
                 .map(Finding::message).toList()
         );

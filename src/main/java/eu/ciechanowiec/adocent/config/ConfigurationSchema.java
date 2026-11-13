@@ -6,7 +6,10 @@ import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
 import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import tools.jackson.databind.JsonNode;
@@ -23,6 +26,8 @@ public final class ConfigurationSchema {
     private static final int DIAGNOSTIC_LENGTH = 160;
 
     private static final String RESOURCE = "/reference/adocent.schema.json";
+
+    private static final String RETIRED = "expandInEachSection";
 
     private final String text;
 
@@ -45,6 +50,15 @@ public final class ConfigurationSchema {
             .getSchema(this.text);
         List<Error> errors = schema.validate(configuration);
         if (!errors.isEmpty()) {
+            retired(configuration).ifPresent(
+                place -> {
+                    throw new FailedRunException(
+                        ("The configuration file sets expandInEachSection under %s; the setting is "
+                            + "document.expandInEachSection at the same level, where it governs "
+                            + "Terminology.Acronyms and Polish.ActAbbreviation together").formatted(place)
+                    );
+                }
+            );
             throw new FailedRunException(
                 "The configuration file does not match the configuration schema at %s: %s".formatted(
                     errors.getFirst().getInstanceLocation(),
@@ -52,6 +66,27 @@ public final class ConfigurationSchema {
                 )
             );
         }
+    }
+
+    /*
+     * Both rules once declared the setting of their own, so a configuration written for that version
+     * names it under a rule entry. The schema refuses it there, and the refusal names where it now
+     * stands rather than the shapes a rule entry may take.
+     */
+    private static Optional<String> retired(JsonNode configuration) {
+        Map<String, JsonNode> levels = new LinkedHashMap<>();
+        Optional.ofNullable(configuration.get("rules")).ifPresent(rules -> levels.put("rules", rules));
+        JsonNode languages = configuration.path("languages");
+        languages.properties().forEach(
+            language -> Optional.ofNullable(language.getValue().get("rules")).ifPresent(
+                rules -> levels.put("languages.%s.rules".formatted(language.getKey()), rules)
+            )
+        );
+        return levels.entrySet().stream().flatMap(
+            level -> level.getValue().properties().stream()
+                .filter(rule -> rule.getValue().isObject() && rule.getValue().has(RETIRED))
+                .map(rule -> "%s.%s".formatted(level.getKey(), rule.getKey()))
+        ).findFirst();
     }
 
     /*

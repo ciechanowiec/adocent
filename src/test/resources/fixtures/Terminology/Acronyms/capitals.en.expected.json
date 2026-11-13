@@ -2,7 +2,7 @@
   {
     "path": "capitals.en.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'IRS' is used before the document expands it",
+    "message": "'IRS' is used before the document expands it; write its full name followed by '(IRS)'",
     "line": 9,
     "column": 5,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "capitals.en.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'CDI' is used before the document expands it",
+    "message": "'CDI' is used before the document expands it; write its full name followed by '(CDI)'",
     "line": 11,
     "column": 18,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "capitals.en.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'DVI' is used before the document expands it",
+    "message": "'DVI' is used before the document expands it; write its full name followed by '(DVI)'",
     "line": 11,
     "column": 36,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "capitals.en.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'IIII' is used before the document expands it",
+    "message": "'IIII' is used before the document expands it; write its full name followed by '(IIII)'",
     "line": 13,
     "column": 20,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "capitals.en.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'XVX' is used before the document expands it",
+    "message": "'XVX' is used before the document expands it; write its full name followed by '(XVX)'",
     "line": 13,
     "column": 29,
     "severity": "error"
