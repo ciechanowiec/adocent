@@ -100,7 +100,7 @@ public record ChosenCapitals(Set<String> words) {
     private static ChosenCapitals read(ParsedDocument parsed, Set<String> openers) {
         List<WordedLine> lines = new Wording(parsed).lines().stream()
             .filter(line -> !DICTATED.matcher(line.wording()).matches())
-            .map(ChosenCapitals::setApart)
+            .map(ChosenCapitals::withoutSetApart)
             .toList();
         Stream<String> prose = lines.stream().map(WordedLine::wording).flatMap(wording -> chosen(wording, openers));
         return new ChosenCapitals(
@@ -108,7 +108,7 @@ public record ChosenCapitals(Set<String> words) {
         );
     }
 
-    private static WordedLine setApart(WordedLine line) {
+    private static WordedLine withoutSetApart(WordedLine line) {
         SourceLine masked = line.masked();
         String wording = SET_APART.matcher(line.wording()).replaceAll(found -> SPACE.repeat(found.group().length()));
         return new WordedLine(new SourceLine(masked.path(), masked.number(), wording));

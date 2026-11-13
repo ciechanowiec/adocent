@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.polish;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
@@ -147,7 +148,7 @@ class EstablishedActNameTest {
             new ActAbbreviation(true), RODO_TITLE + "\n\n== Obowiązki\n\nZgodnie z art. 33 RODO administrator działa."
         );
         assertEquals(1, found.size(), found.toString());
-        assertEquals(true, found.getFirst().message().contains("another section"));
+        assertTrue(found.getFirst().message().contains("another section"));
     }
 
     @ParameterizedTest
