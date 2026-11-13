@@ -11,6 +11,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import org.languagetool.AnalyzedToken;
 
 /**
  * Catalog-backed title contexts distinguish a named act from an isolated common word.
@@ -31,6 +32,14 @@ record ActTitles(String text) {
 
     private static final Pattern NUMBER = Pattern.compile("(?U)\\b(?:nr|Nr)\\s+[0-9/]+\\s*");
 
+    private static final Pattern LEADING_SPACE = Pattern.compile("(?U)\\s*");
+
+    /*
+     * An official title separates its title head with a hyphen. An en dash or em dash in its place is
+     * a typographic variant that Markup.NoDashes reports, so it still separates the letters here.
+     */
+    private static final Pattern DASH = Pattern.compile("(?U)\\s+[-\\u2013\\u2014]\\s+");
+
     List<ActHeadSpan> heads() {
         List<MatchResult> words = WORD.matcher(this.text()).results().toList();
         List<ActHead> heads = cataloguedHeads();
@@ -38,6 +47,7 @@ record ActTitles(String text) {
             at -> heads.stream()
                 .filter(head -> head.matches(words, at))
                 .filter(head -> this.connected(words, at, head.words().size()))
+                .filter(head -> !head.proper() || singular(words.get(at).group()))
                 .map(head -> new ActHeadSpan(head, words.get(at), words.get(at + head.words().size() - 1).end()))
         ).sorted(Comparator.comparingInt(span -> span.first().start())).toList();
     }
@@ -50,13 +60,22 @@ record ActTitles(String text) {
             );
     }
 
+    /*
+     * A title names one act, so a proper head in the plural, as "Praw" in "Rzecznik Praw
+     * Obywatelskich", belongs to another name.
+     */
+    private static boolean singular(String word) {
+        List<AnalyzedToken> readings = new WordReadings(Language.POLISH).of(word);
+        return readings.isEmpty() || readings.stream().anyMatch(reading -> WordReadings.tagged(reading, "subst:sg"));
+    }
+
     boolean title(ActHeadSpan head) {
         return this.title(head, false);
     }
 
     private boolean title(ActHeadSpan head, boolean introduction) {
         String tail = this.text().substring(head.end());
-        return marked(head, tail) || tail.matches("(?Us)^\\s+-\\s+\\p{Lu}.*")
+        return marked(head, tail) || tail.matches("(?Us)^\\s+[-\\u2013\\u2014]\\s+\\p{Lu}.*")
             || this.properTitle(head, tail, introduction);
     }
 
@@ -113,15 +132,41 @@ record ActTitles(String text) {
 
     String lettersFrom(ActHeadSpan head, int end) {
         String title = this.text().substring(head.first().start(), end).strip();
-        Matcher hyphen = Pattern.compile("(?U)\\s+-\\s+").matcher(title);
-        if (hyphen.find()) {
-            return title.substring(hyphen.end());
+        Matcher dash = DASH.matcher(title);
+        if (dash.find()) {
+            return title.substring(dash.end());
         }
+        return this.undashed(head, end).map(undashed -> this.text().substring(undashed.start(), end).strip())
+            .orElseGet(() -> this.formLetters(head, end));
+    }
+
+    private String formLetters(ActHeadSpan head, int end) {
         String form = this.text().substring(head.first().start(), head.end());
         String tail = this.text().substring(head.end(), end);
         String unissued = head.head().proper() ? tail : ISSUER.matcher(tail).replaceFirst(" ");
         String unnumbered = LegalSourceCatalog.euActNumber().matcher(unnumbered(unissued)).replaceAll(" ");
         return form + " " + DATE.matcher(unnumbered).replaceAll(" ").strip();
+    }
+
+    /**
+     * Finds a proper title head written directly after the date of a common form without the hyphen
+     * that an official title places before it, as "Ordynacja" in "ustawa z 29 sierpnia 1997 r.
+     * Ordynacja podatkowa".
+     *
+     * @param head the title's common legal form
+     * @param end  the exclusive end of the title
+     * @return the proper title head's first word, when the hyphen is missing
+     */
+    Optional<MatchResult> undashed(ActHeadSpan head, int end) {
+        boolean dashed = DASH.matcher(this.text().substring(head.first().start(), end)).find();
+        Matcher date = DATE.matcher(this.text()).region(head.end(), end);
+        Matcher space = LEADING_SPACE.matcher(this.text()).region(head.end(), end);
+        boolean dated = space.lookingAt() && date.region(space.end(), end).lookingAt();
+        return head.head().proper() || dashed || !dated ? Optional.empty() : this.heads().stream()
+            .filter(other -> other.head().proper())
+            .filter(other -> other.first().start() > date.end() && other.first().start() < end)
+            .filter(other -> this.text().substring(date.end(), other.first().start()).matches("(?U)\\s+"))
+            .map(ActHeadSpan::first).findFirst();
     }
 
     private static String unnumbered(String tail) {

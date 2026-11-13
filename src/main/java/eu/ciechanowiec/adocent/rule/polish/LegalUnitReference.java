@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.rule.polish;
 
+import eu.ciechanowiec.adocent.document.CrossReference;
+import eu.ciechanowiec.adocent.document.CrossReferences;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
@@ -83,8 +85,19 @@ record LegalUnitReference() implements BuiltInCheck {
             .mapToObj(at -> order(line, units.subList(0, at), units.get(at))).flatMap(Optional::stream);
         Stream<Finding> periods = IntStream.range(1, units.size())
             .mapToObj(at -> period(line, units.get(at - 1), units.get(at))).flatMap(Optional::stream);
-        return Stream.of(spelling, phrases, order, periods, new ReferencedAct(line, units).missing())
+        List<LegalUnitSpan> cited = units.stream().filter(unit -> !linked(line, unit)).toList();
+        return Stream.of(spelling, phrases, order, periods, new ReferencedAct(line, cited).missing())
             .flatMap(findings -> findings);
+    }
+
+    /*
+     * A reference to the document's own provision is an xref, as in "xref:#par-5[§ 5]". Its label names
+     * no act, while its notation remains checked.
+     */
+    private static boolean linked(LegalReferenceWording line, LegalUnitSpan unit) {
+        String written = line.source().raw().substring(line.offset(), line.offset() + line.text().length());
+        return new CrossReferences(written).all().stream().filter(CrossReference::local)
+            .anyMatch(reference -> reference.start() <= unit.match().start() && unit.match().end() <= reference.end());
     }
 
     private static Optional<Finding> spelling(LegalReferenceWording line, LegalUnitSpan unit) {

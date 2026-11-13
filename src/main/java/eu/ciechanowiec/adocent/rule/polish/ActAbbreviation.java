@@ -4,11 +4,13 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.notation.EstablishedAct;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.ExpansionSections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Lowercase dotted act abbreviations introduced after the author's actual full title.
@@ -26,19 +28,32 @@ record ActAbbreviation(boolean expandInEachSection) implements BuiltInCheck {
     public List<Finding> findings(ParsedDocument parsed) {
         List<ActOccurrence> occurrences = new ActOccurrences(parsed).all();
         List<Integer> sections = this.expandInEachSection() ? new ExpansionSections(parsed).offsets() : List.of();
-        return occurrences.stream().map(use -> this.finding(use, occurrences, sections))
-            .flatMap(Optional::stream).distinct().toList();
+        Stream<Finding> abbreviations = occurrences.stream().map(use -> this.finding(use, occurrences, sections))
+            .flatMap(Optional::stream);
+        Stream<Finding> qualified = LegalReferenceWording.in(parsed).stream()
+            .flatMap(wording -> new EstablishedNames(wording).qualified());
+        return Stream.concat(abbreviations, qualified).distinct().toList();
     }
 
     private Optional<Finding> finding(ActOccurrence use, List<ActOccurrence> occurrences, List<Integer> sections) {
         int boundary = sections.stream().filter(at -> at <= use.offset()).mapToInt(Integer::intValue).max().orElse(0);
         boolean introduced = introducedBefore(use, occurrences, boundary);
-        Optional<String> malformed = malformed(use, introduced);
-        if (malformed.isPresent()) {
-            return Optional.of(new Finding(use.span(), malformed.orElseThrow(), Optional.empty()));
-        }
-        Optional<ActOccurrence> earlier = earlier(use, occurrences);
-        return this.introduction(use, earlier, introduced);
+        return named(use).or(() -> undashed(use)).or(
+            () -> malformed(use, introduced).map(message -> new Finding(use.span(), message, Optional.empty()))
+        ).or(() -> this.introduction(use, earlier(use, occurrences), introduced));
+    }
+
+    /*
+     * The letters of an established name that needs no introduction, as "K.R.P." for "Konstytucja",
+     * are a variant of that name.
+     */
+    private static Optional<Finding> named(ActOccurrence use) {
+        return use.token().established().filter(act -> !act.introduced()).map(
+            act -> new Finding(
+                use.span(), "Name the act '%s', its established name, in its grammatical case, instead of '%s'"
+                    .formatted(act.name(), use.token().written()), Optional.empty()
+            )
+        );
     }
 
     private Optional<Finding> introduction(ActOccurrence use, Optional<ActOccurrence> earlier, boolean introduced) {
@@ -58,20 +73,47 @@ record ActAbbreviation(boolean expandInEachSection) implements BuiltInCheck {
                     first -> ("'%s' was introduced %s, in another section; "
                         + "introduce it directly after the full title in this section")
                         .formatted(use.token().canonical(), place(first.titleSpan(), use.span()))
-                ).orElseGet(
-                    () -> "Introduce '%s' in parentheses directly after the act's full title before using it"
-                        .formatted(use.token().canonical())
-                ), Optional.empty()
+                ).orElseGet(() -> introduce(use.token())), Optional.empty()
             )
         );
+    }
+
+    private static String introduce(ActToken token) {
+        return token.established().flatMap(EstablishedAct::identifier).map(
+            number -> ("Introduce '%s' in parentheses directly after the full title of the act numbered '%s' "
+                + "before using it").formatted(token.canonical(), number)
+        ).orElseGet(
+            () -> "Introduce '%s' in parentheses directly after the act's full title before using it"
+                .formatted(token.canonical())
+        );
+    }
+
+    /*
+     * An official title separates its title head with a hyphen, as in "ustawa z 29 sierpnia 1997 r. -
+     * Ordynacja podatkowa". Without it, the letters are read from the title head, so the finding asks
+     * for the hyphen rather than for other letters.
+     */
+    private static Optional<Finding> undashed(ActOccurrence use) {
+        return use.introduction().filter(introduction -> introduction.matches(use.token()))
+            .flatMap(ActIntroduction::undashed).map(
+                head -> new Finding(
+                    use.wording().span(head.start(), head.end()),
+                    "Add ' - ' before the title head '%s'".formatted(head.group()), Optional.empty()
+                )
+            );
     }
 
     private static Optional<String> malformed(ActOccurrence use, boolean introduced) {
         ActToken token = use.token();
         if (use.introduction().filter(introduction -> !introduction.matches(token)).isPresent()) {
             return Optional.of(
-                "The letters of '%s' do not match the supplied full title; correct the abbreviation or title"
-                    .formatted(token.written())
+                token.established().flatMap(EstablishedAct::identifier).map(
+                    number -> "'%s' names the act numbered '%s'; write that act's full title before '(%s)'"
+                        .formatted(token.written(), number, token.canonical())
+                ).orElseGet(
+                    () -> ("The letters of '%s' do not match the supplied full title; "
+                        + "correct the abbreviation or title").formatted(token.written())
+                )
             );
         }
         return malformedForm(use, introduced);

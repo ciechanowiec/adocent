@@ -1,7 +1,10 @@
 package eu.ciechanowiec.adocent.rule.polish;
 
+import eu.ciechanowiec.adocent.document.CrossReference;
+import eu.ciechanowiec.adocent.document.CrossReferences;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.notation.ActAbbreviationCandidate;
+import eu.ciechanowiec.adocent.notation.EstablishedAct;
 import eu.ciechanowiec.adocent.notation.LegalUnitSpan;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import java.util.List;
@@ -23,6 +26,10 @@ record ReferencedAct(LegalReferenceWording wording, List<LegalUnitSpan> units) {
     private static final Pattern SPACE = Pattern.compile("(?U)\\s*");
 
     private static final Pattern SPACES = Pattern.compile("(?U)\\s+");
+
+    private static final Pattern SPACE_ONLY = Pattern.compile("(?U)[\\s\\x{0}]+");
+
+    private static final Pattern CLAUSE = Pattern.compile("(?U)^(?:\\br\\.|[^.;!?])*");
 
     ReferencedAct {
         units = List.copyOf(units);
@@ -46,7 +53,10 @@ record ReferencedAct(LegalReferenceWording wording, List<LegalUnitSpan> units) {
 
     private Optional<Finding> missing(LegalUnitSpan first, LegalUnitSpan last) {
         int end = this.afterRejectedPhrase(last.match().end());
-        if (new ActAbbreviationCandidate(this.wording().text()).after(end).isPresent()) {
+        String text = this.wording().text();
+        boolean named = new ActAbbreviationCandidate(text).after(end).isPresent()
+            || EstablishedNames.after(text, end).isPresent();
+        if (named) {
             return Optional.empty();
         }
         int until = enclosing(this.wording().text(), last) ? last.match().end() - 1 : last.match().end();
@@ -57,11 +67,60 @@ record ReferencedAct(LegalReferenceWording wording, List<LegalUnitSpan> units) {
         return Optional.of(
             new Finding(
                 this.wording().span(first.match().start(), until),
-                "Add the cited act's abbreviation immediately after '%s'".formatted(
-                    SPACES.matcher(reference).replaceAll(" ")
-                ), Optional.empty()
+                this.message(SPACES.matcher(reference).replaceAll(" "), end), Optional.empty()
             )
         );
+    }
+
+    /*
+     * The words after the reference select the form the finding names. An act's title, a defined name
+     * or a cross-reference to a definition gives way to the act's abbreviation, or to the established
+     * name of a catalogued act. Without them, the reference may cite this document's own provision,
+     * which an xref links.
+     */
+    private String message(String reference, int end) {
+        return this.definition(end).map(label -> named(reference, label, "a cross-reference to its definition"))
+            .or(() -> this.title(end).map(clause -> named(reference, clause, "its title"))).orElseGet(
+                () -> ("Add the cited act's abbreviation immediately after '%s', "
+                    + "or link the document's own provision with an xref").formatted(reference)
+            );
+    }
+
+    private static String named(String reference, String naming, String form) {
+        return PolishLegalNotation.establishedActs().stream()
+            .filter(act -> act.identifiedBy(naming) || spelled(act, naming))
+            .findFirst().map(
+                act -> "End '%s' with '%s', the established name of this act, instead of %s".formatted(
+                    reference, act.name(), form
+                )
+            ).orElseGet(
+                () -> ("End '%s' with the act's abbreviation instead of %s: use the abbreviation introduced "
+                    + "for this act, or introduce one in parentheses after its full title").formatted(reference, form)
+            );
+    }
+
+    private static boolean spelled(EstablishedAct act, String naming) {
+        return act.introduced() && act.spelledBy(naming.strip());
+    }
+
+    private Optional<String> definition(int end) {
+        String text = this.wording().text();
+        String written = this.wording().source().raw()
+            .substring(this.wording().offset(), this.wording().offset() + text.length());
+        return new CrossReferences(written).all().stream().filter(CrossReference::local)
+            .filter(cross -> cross.start() > end && SPACE_ONLY.matcher(text.substring(end, cross.start())).matches())
+            .findFirst().map(cross -> cross.supplied().orElse(""));
+    }
+
+    private Optional<String> title(int end) {
+        String text = this.wording().text();
+        ActTitles titles = new ActTitles(text);
+        return titles.heads().stream().filter(head -> head.first().start() > end)
+            .filter(head -> SPACE_ONLY.matcher(text.substring(end, head.first().start())).matches())
+            .filter(head -> !head.head().proper() || titles.title(head)).findFirst().map(
+                head -> CLAUSE.matcher(text.substring(head.first().start())).results().findFirst()
+                    .map(MatchResult::group).orElse("")
+            );
     }
 
     /**

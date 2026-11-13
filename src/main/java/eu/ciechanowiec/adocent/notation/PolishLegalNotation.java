@@ -157,6 +157,22 @@ public final class PolishLegalNotation {
     }
 
     /**
+     * Gives the closed list of acts that every reference names by an established name.
+     *
+     * @return the established names with their titles, introductions and rejected variants
+     */
+    public static List<EstablishedAct> establishedActs() {
+        return CATALOG.get("establishedActs").valueStream().map(
+            entry -> new EstablishedAct(
+                entry.get("name").asString(), entry.get("title").asString(),
+                "after-title".equals(entry.get("introduction").asString()), entry.get("letters").asString(),
+                Optional.ofNullable(entry.get("identifier")).map(JsonNode::asString),
+                entry.get("rejectedQualifiers").valueStream().map(JsonNode::asString).toList()
+            )
+        ).toList();
+    }
+
+    /**
      * Gives rejected introduction grammars with a placeholder for the introduced name.
      *
      * @return patterns containing the literal placeholder {short}

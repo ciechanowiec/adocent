@@ -920,6 +920,72 @@
             }
           }
         },
+        "establishedActs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "title",
+              "introduction",
+              "letters",
+              "rejectedQualifiers"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-ZĄĆĘŁŃÓŚŹŻ][A-Za-ząćęłńóśźżĄĆĘŁŃÓŚŹŻ]+$"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "introduction": {
+                "enum": [
+                  "none",
+                  "after-title"
+                ]
+              },
+              "letters": {
+                "type": "string",
+                "pattern": "^[A-ZĄĆĘŁŃÓŚŹŻ]{2,}$"
+              },
+              "identifier": {
+                "type": "string",
+                "pattern": "^\\S+$"
+              },
+              "rejectedQualifiers": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^\\S(?:.*\\S)?$"
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "introduction": {
+                  "const": "after-title"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "identifier"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "identifier"
+                ]
+              }
+            }
+          }
+        },
         "introductions": {
           "type": "object",
           "additionalProperties": false,
@@ -1072,6 +1138,7 @@
         "designationNotation",
         "companyForms",
         "quantityAbbreviations",
+        "establishedActs",
         "introductions",
         "replacements",
         "promulgationPhrases",

@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.polish;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.notation.ActAbbreviationCandidate;
+import eu.ciechanowiec.adocent.notation.EstablishedAct;
 import eu.ciechanowiec.adocent.notation.LegalNotationSpans;
 import eu.ciechanowiec.adocent.notation.LegalReferenceGrammar;
 import eu.ciechanowiec.adocent.notation.LegalSourceCatalog;
@@ -68,7 +69,9 @@ record ActOccurrences(ParsedDocument parsed) {
                 head -> new ActOccurrence(
                     wording, token, Optional.of(
                         new ActIntroduction(
-                            head.first().start(), match.end(), titles.lettersFrom(head, match.start()), direct
+                            head.first().start(), match.end(), titles.lettersFrom(head, match.start()), direct,
+                            wording.text().substring(head.first().start(), match.start()),
+                            titles.undashed(head, match.start())
                         )
                     ), this.offset(wording, token.start())
                 )
@@ -83,9 +86,12 @@ record ActOccurrences(ParsedDocument parsed) {
         Stream<ActToken> referenced = new LegalReferenceGrammar(wording.text()).units().stream()
             .flatMap(unit -> this.following(wording.text(), unit.match().end()).stream())
             .filter(token -> !label(wording.text(), token));
-        Stream<ActToken> known = introductions.stream().filter(ActOccurrences::matching)
-            .map(introduction -> introduction.token().canonical())
-            .distinct().flatMap(canonical -> known(wording.text(), canonical))
+        Stream<String> established = PolishLegalNotation.establishedActs().stream()
+            .filter(EstablishedAct::introduced).map(EstablishedAct::name);
+        Stream<ActToken> known = Stream.concat(
+            introductions.stream().filter(ActOccurrences::matching)
+                .map(introduction -> introduction.token().canonical()), established
+        ).distinct().flatMap(canonical -> known(wording.text(), canonical))
             .filter(token -> new LegalNotationSpans(wording.text()).outside(token.start(), token.end()));
         return Stream.of(dotted, referenced, known).flatMap(stream -> stream).distinct()
             .map(token -> new ActOccurrence(wording, token, Optional.empty(), this.offset(wording, token.start())))

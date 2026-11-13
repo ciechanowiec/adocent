@@ -136,7 +136,7 @@
   {
     "rule": "Polish.ActAbbreviation",
     "counterparts": [],
-    "reason": "Polish legal writing uses introduced lowercase dotted act abbreviations. English statutory naming differs; Terminology.Acronyms checks generic English introductions with the same Boolean section policy."
+    "reason": "Polish legal writing uses introduced lowercase dotted act abbreviations and a closed catalog of established act names, such as Konstytucja and RODO. English statutory naming differs; Terminology.Acronyms checks generic English introductions with the same Boolean section policy."
   },
   {
     "rule": "Polish.ActTypeCase",

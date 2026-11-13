@@ -148,7 +148,10 @@ class LegalUnitNotationTest {
         String body = "Sąd oddalił powództwo w pozostałym zakresie (pkt 2).";
         List<Finding> found = findings(root, body);
         assertEquals(
-            List.of("Add the cited act's abbreviation immediately after 'pkt 2'"),
+            List.of(
+                "Add the cited act's abbreviation immediately after 'pkt 2', "
+                    + "or link the document's own provision with an xref"
+            ),
             found.stream().map(Finding::message).toList()
         );
         assertEquals(body.indexOf("pkt 2)") + "pkt 2".length(), found.getFirst().span().endColumn());
@@ -163,7 +166,10 @@ class LegalUnitNotationTest {
     @Test
     void stillChecksAReferenceInsideABlockTitleWithOtherWording(@TempDir Path root) {
         assertEquals(
-            List.of("Add the cited act's abbreviation immediately after 'art. 5'"),
+            List.of(
+                "Add the cited act's abbreviation immediately after 'art. 5', "
+                    + "or link the document's own provision with an xref"
+            ),
             findings(root, ".Stosowanie art. 5\nKonsument może odstąpić od umowy.").stream().map(Finding::message)
                 .toList()
         );

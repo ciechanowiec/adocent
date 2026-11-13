@@ -42,12 +42,19 @@ public record ActAbbreviationCandidate(String text) {
     }
 
     /**
-     * Writes the supplied abbreviation letters in the required dotted lowercase form.
+     * Writes the supplied abbreviation letters in the required dotted lowercase form. The letters of an
+     * established act name that is introduced after its title, such as {@code r.o.d.o.}, keep the
+     * catalog's name instead.
      *
      * @param written the author's abbreviation
      * @return the same letters in canonical notation
      */
     public static String canonical(String written) {
+        return EstablishedAct.spelling(written).filter(EstablishedAct::introduced)
+            .map(EstablishedAct::name).orElseGet(() -> lowercaseDotted(written));
+    }
+
+    private static String lowercaseDotted(String written) {
         return written.toLowerCase(Locale.ROOT).codePoints().filter(Character::isLetter)
             .mapToObj(letter -> Character.toString(letter) + ".").collect(Collectors.joining());
     }

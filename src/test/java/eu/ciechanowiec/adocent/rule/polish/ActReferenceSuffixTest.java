@@ -23,6 +23,10 @@ class ActReferenceSuffixTest {
 
     private static final String MISSING = "Add the cited act's abbreviation immediately after '";
 
+    private static final String OWN = "', or link the document's own provision with an xref";
+
+    private static final String TITLED = "End '";
+
     @ParameterizedTest
     @ValueSource(
         strings = {
@@ -105,7 +109,7 @@ class ActReferenceSuffixTest {
     void requiresEveryReferenceInARelationToNameItsOwnAct(@TempDir Path root) {
         List<Finding> missing = missing(root, "Przepis art. 58 § 1 w zw. z art. 17 § 1 reguluje umowę.");
         assertEquals(
-            List.of(MISSING + "art. 58 § 1'", MISSING + "art. 17 § 1'"),
+            List.of(MISSING + "art. 58 § 1" + OWN, MISSING + "art. 17 § 1" + OWN),
             missing.stream().map(Finding::message).toList()
         );
     }
@@ -113,7 +117,7 @@ class ActReferenceSuffixTest {
     @Test
     void keepsTheMessageSpecificWithoutInventingATitle(@TempDir Path root) {
         Finding missing = missing(root, "Przepis art. 210 § 1 reguluje umowę.").getFirst();
-        assertEquals(MISSING + "art. 210 § 1'", missing.message());
+        assertEquals(MISSING + "art. 210 § 1" + OWN, missing.message());
         assertEquals("Przepis ".length() + 1, missing.span().startColumn());
         assertEquals("Przepis art. 210 § 1".length(), missing.span().endColumn());
     }
@@ -155,11 +159,15 @@ class ActReferenceSuffixTest {
             """;
         List<Finding> found = missing(root, body);
         assertEquals(1, found.size());
-        assertTrue(found.getFirst().message().endsWith("'art. 17 § 1'"));
+        assertTrue(found.getFirst().message().contains("'art. 17 § 1'"));
     }
 
     private static List<Finding> missing(Path root, String body) {
-        return findings(root, body).stream().filter(finding -> finding.message().startsWith(MISSING)).toList();
+        return findings(root, body).stream().filter(ActReferenceSuffixTest::missing).toList();
+    }
+
+    private static boolean missing(Finding finding) {
+        return finding.message().startsWith(MISSING) || finding.message().startsWith(TITLED);
     }
 
     private static List<Finding> findings(Path root, String body) {

@@ -2,10 +2,13 @@ package eu.ciechanowiec.adocent.rule.terminology;
 
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.notation.EstablishedAct;
+import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AcronymExpansion;
 import eu.ciechanowiec.adocent.rule.wording.AcronymOccurrences;
@@ -14,6 +17,7 @@ import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
 import eu.ciechanowiec.adocent.vocabulary.TermText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -83,15 +87,17 @@ record Acronyms(Vocabulary vocabulary, boolean expandInEachSection) implements B
         TermText named = new TermText(wording);
         List<MatchResult> names = this.vocabulary().nameOccurrences(named);
         AcronymOccurrences occurrences = new AcronymOccurrences(parsed);
-        List<AcronymExpansion> expansions = occurrences.expansions();
+        Set<String> established = established(parsed.document().language());
+        List<AcronymExpansion> expansions = occurrences.expansions().stream()
+            .filter(expansion -> unfamiliar(expansion.term(), established)).toList();
         List<Integer> boundaries = this.expandInEachSection() ? new ExpansionSections(parsed).offsets() : List.of();
         Set<Integer> numbered = new RomanNumbering(parsed).offsets();
         List<MatchResult> whole = HYPHENATED.matcher(wording).results()
             .filter(hyphenated -> introduced(hyphenated, expansions, boundaries)).toList();
         WordReadings readings = new WordReadings(parsed.document().language());
-        Set<String> familiar = Stream.concat(
-            new WordingCorpus(FAMILIAR).entries().stream(), this.vocabulary().accepted().stream()
-        ).collect(Collectors.toUnmodifiableSet());
+        Set<String> familiar = Stream.of(
+            new WordingCorpus(FAMILIAR).entries(), this.vocabulary().accepted(), established
+        ).flatMap(Collection::stream).collect(Collectors.toUnmodifiableSet());
         Set<SourceSpan> openings = parsed.document().body().paragraphs().stream()
             .map(Paragraph::span).map(Acronyms::point).collect(Collectors.toUnmodifiableSet());
         Stream<Finding> missing = occurrences.uses().stream()
@@ -190,6 +196,20 @@ record Acronyms(Vocabulary vocabulary, boolean expandInEachSection) implements B
         boolean label = LABEL_BEFORE.matcher(before).find() && LABEL_AFTER.matcher(after).find();
         boolean placed = longWord || run || label;
         return placed && !readings.of(use.group()).isEmpty();
+    }
+
+    /*
+     * In a Polish document an established act name such as RODO is introduced after the act's full
+     * title, and Polish.ActAbbreviation checks that introduction instead of the letters.
+     */
+    private static Set<String> established(Language language) {
+        return language == Language.POLISH ? PolishLegalNotation.establishedActs().stream()
+            .filter(EstablishedAct::introduced).map(EstablishedAct::name).collect(Collectors.toUnmodifiableSet())
+            : Set.of();
+    }
+
+    private static boolean unfamiliar(String term, Set<String> familiar) {
+        return !familiar.contains(term);
     }
 
     private static boolean unfamiliar(MatchResult use, Set<String> familiar) {

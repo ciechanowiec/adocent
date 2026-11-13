@@ -37,7 +37,7 @@ class ActAbbreviationTest {
             "Przepis wynika z ustawy o fundacji rodzinnej (u.f.r.).",
             "Przepis wynika z Kodeksu cywilnego (k.c.).",
             "Przepis wynika z Prawa upadłościowego (p.u.).",
-            "Konstytucja Rzeczypospolitej Polskiej (k.r.p.) określa ustrój.",
+            "Ustawa z 29 sierpnia 1997 r. - Ordynacja podatkowa (o.p.) określa procedurę.",
             "Uchwała Sejmu w sprawie kontroli (u.s.k.) określa zasady.",
             "Regulamin Sejmu (r.s.) określa procedurę.",
             "Ordynacja podatkowa (o.p.) określa procedurę.",

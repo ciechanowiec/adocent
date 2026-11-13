@@ -46,5 +46,45 @@
     "line": 13,
     "column": 17,
     "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.ActAbbreviation",
+    "message": "Add ' - ' before the title head 'Ordynacja'",
+    "line": 15,
+    "column": 30,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.ActAbbreviation",
+    "message": "Write 'Konstytucji' instead of 'Konstytucji RP'",
+    "line": 17,
+    "column": 18,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.ActAbbreviation",
+    "message": "Name the act 'Konstytucja', its established name, in its grammatical case, instead of 'K.R.P.'",
+    "line": 19,
+    "column": 8,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.ActAbbreviation",
+    "message": "'RODO' names the act numbered '2016/679'; write that act's full title before '(RODO)'",
+    "line": 21,
+    "column": 50,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.ActAbbreviation",
+    "message": "Write 'RODO' instead of 'Rodo'; introduce it directly after the act's full title",
+    "line": 23,
+    "column": 18,
+    "severity": "error"
   }
 ]

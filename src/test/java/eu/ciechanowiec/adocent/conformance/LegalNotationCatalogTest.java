@@ -61,7 +61,12 @@ class LegalNotationCatalogTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"units", "designations", "ordinals", "designationNotation", "unitPhrases", "introductions"})
+    @ValueSource(
+        strings = {
+            "units", "designations", "ordinals", "designationNotation", "unitPhrases", "introductions",
+            "establishedActs"
+        }
+    )
     void refusesAMissingGrammarSection(String section) {
         ObjectNode catalog = (ObjectNode) new CatalogSample(
             CATALOG

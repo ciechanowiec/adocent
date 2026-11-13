@@ -66,7 +66,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Add the cited act's abbreviation immediately after 'art. 210 § 1'",
+    "message": "Add the cited act's abbreviation immediately after 'art. 210 § 1', or link the document's own provision with an xref",
     "line": 19,
     "column": 9,
     "severity": "error"
@@ -74,7 +74,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Add the cited act's abbreviation immediately after 'art. 17 § 1'",
+    "message": "Add the cited act's abbreviation immediately after 'art. 17 § 1', or link the document's own provision with an xref",
     "line": 21,
     "column": 26,
     "severity": "error"
@@ -114,9 +114,41 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Add the cited act's abbreviation immediately after 'pkt 2'",
+    "message": "Add the cited act's abbreviation immediately after 'pkt 2', or link the document's own provision with an xref",
     "line": 31,
     "column": 23,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "End 'art. 361' with the act's abbreviation instead of its title: use the abbreviation introduced for this act, or introduce one in parentheses after its full title",
+    "line": 33,
+    "column": 11,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "End 'art. 33' with 'RODO', the established name of this act, instead of its title",
+    "line": 35,
+    "column": 11,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "Add the cited act's abbreviation immediately after '§ 5 ust. 2', or link the document's own provision with an xref",
+    "line": 37,
+    "column": 11,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "End 'art. 415' with the act's abbreviation instead of a cross-reference to its definition: use the abbreviation introduced for this act, or introduce one in parentheses after its full title",
+    "line": 41,
+    "column": 11,
     "severity": "error"
   }
 ]

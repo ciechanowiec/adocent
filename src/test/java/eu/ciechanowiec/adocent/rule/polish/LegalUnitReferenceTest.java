@@ -146,7 +146,10 @@ class LegalUnitReferenceTest {
     void endsTheReferenceBeforeOrdinaryWordsAfterASeparator(String body, String reference, @TempDir Path root) {
         List<Finding> found = findings(root, body);
         assertEquals(
-            List.of("Add the cited act's abbreviation immediately after '%s'".formatted(reference)),
+            List.of(
+                ("Add the cited act's abbreviation immediately after '%s', "
+                    + "or link the document's own provision with an xref").formatted(reference)
+            ),
             found.stream().map(Finding::message).toList()
         );
         assertEquals(body.indexOf(reference) + 1, found.getFirst().span().startColumn());
@@ -158,7 +161,8 @@ class LegalUnitReferenceTest {
         assertEquals(
             List.of(
                 "Write 'lit. a' instead of 'lit. a)'",
-                "Add the cited act's abbreviation immediately after 'art. 9 ust. 2 lit. a)'"
+                "Add the cited act's abbreviation immediately after 'art. 9 ust. 2 lit. a)', "
+                    + "or link the document's own provision with an xref"
             ), found.stream().map(Finding::message).toList()
         );
     }
