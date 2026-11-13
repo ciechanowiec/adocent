@@ -3,7 +3,11 @@ package eu.ciechanowiec.adocent.rule.wording;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.regex.MatchResult;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -27,25 +31,22 @@ import java.util.stream.Stream;
  * because the reading of the heading's case already leaves them out.
  *
  * <p>A language that declines its names may also accept another form of a name. A heading word then
- * keeps its capital when it opens with the same letters as a single word the prose capitalizes by
- * choice or the vocabulary declares with a capital, as {@code Ziemią} shares its opening with
- * {@code Ziemi}. A form recognized this way vouches for itself alone and not for the words beside it,
- * so a capital that stands next to it is still judged.
+ * keeps its capital when the dictionary gives it the same base form as a single word the prose
+ * capitalizes by choice or the vocabulary declares with a capital, as {@code Ziemią} shares the base
+ * form {@code ziemia} with {@code Ziemi}. A form recognized this way vouches for itself alone and not
+ * for the words beside it, so a capital that stands next to it is still judged. A name of several
+ * words is recognized in another form when each of its words is, in the same order, as {@code Sądu
+ * Okręgowego} after {@code Sąd Okręgowy}.
  *
- * @param capital the dictionary readings of capitalized words in the document's language
- * @param chosen  the words the document's prose capitalizes by choice
- * @param stem    the number of opening letters another form of a name has to share, or zero when only
- *                the exact spelling counts
+ * @param capital  the dictionary readings of capitalized words in the document's language
+ * @param chosen   the words the document's prose capitalizes by choice
+ * @param declined whether another form of a name counts, or only its exact spelling
  */
-public record SentenceCase(CapitalizedWord capital, ChosenCapitals chosen, int stem) {
+public record SentenceCase(CapitalizedWord capital, ChosenCapitals chosen, boolean declined) {
 
     private static final String NONE = "";
 
     private static final String SPACE = " ";
-
-    private static final int EXACT = 0;
-
-    private static final int DECLINED = 4;
 
     /**
      * Prepares the judgement for one document.
@@ -57,7 +58,7 @@ public record SentenceCase(CapitalizedWord capital, ChosenCapitals chosen, int s
      */
     public static SentenceCase of(ParsedDocument parsed, Vocabulary vocabulary) {
         return new SentenceCase(
-            new CapitalizedWord(parsed.document().language(), vocabulary), ChosenCapitals.opened(parsed), EXACT
+            new CapitalizedWord(parsed.document().language(), vocabulary), ChosenCapitals.opened(parsed), false
         );
     }
 
@@ -71,7 +72,7 @@ public record SentenceCase(CapitalizedWord capital, ChosenCapitals chosen, int s
      */
     public static SentenceCase declined(ParsedDocument parsed, Vocabulary vocabulary) {
         return new SentenceCase(
-            new CapitalizedWord(parsed.document().language(), vocabulary), ChosenCapitals.of(parsed), DECLINED
+            new CapitalizedWord(parsed.document().language(), vocabulary), ChosenCapitals.of(parsed), true
         );
     }
 
@@ -97,9 +98,34 @@ public record SentenceCase(CapitalizedWord capital, ChosenCapitals chosen, int s
     public boolean lowered(HeadingCase casing, List<Integer> later) {
         List<MatchResult> occurrences = casing.occurrences();
         List<MatchResult> names = this.chosen().occurrences(casing.wording());
+        Set<Integer> declinedNames = this.declinedNames(casing.wording(), occurrences);
         List<String> words = casing.ordinary();
-        return later.stream()
-            .noneMatch(index -> !covered(occurrences.get(index), names) && this.misplaced(words, index));
+        return later.stream().noneMatch(
+            index -> !covered(occurrences.get(index), names) && !declinedNames.contains(index)
+                && this.misplaced(words, index)
+        );
+    }
+
+    /*
+     * The positions of the heading words that write a complete name of several words the prose
+     * capitalizes by choice, each word in a form with the base form of the name's word at its place.
+     */
+    private Set<Integer> declinedNames(String wording, List<MatchResult> occurrences) {
+        return this.declined() ? this.chosen().words().stream().filter(name -> name.contains(SPACE))
+            .map(name -> List.of(name.split(SPACE)))
+            .flatMap(
+                parts -> IntStream.rangeClosed(0, occurrences.size() - parts.size())
+                    .filter(first -> this.declines(wording, occurrences.subList(first, first + parts.size()), parts))
+                    .boxed().flatMap(first -> IntStream.range(first, first + parts.size()).boxed())
+            ).collect(Collectors.toUnmodifiableSet()) : Set.of();
+    }
+
+    private boolean declines(String wording, List<MatchResult> words, List<String> parts) {
+        boolean joined = IntStream.range(1, words.size())
+            .allMatch(at -> wording.substring(words.get(at - 1).end(), words.get(at).start()).isBlank());
+        return joined && IntStream.range(0, parts.size()).allMatch(
+            at -> HeadingCase.capitalized(words.get(at).group()) && this.inflected(words.get(at).group(), parts.get(at))
+        );
     }
 
     private static boolean covered(MatchResult word, List<MatchResult> names) {
@@ -117,10 +143,28 @@ public record SentenceCase(CapitalizedWord capital, ChosenCapitals chosen, int s
     }
 
     private boolean kindred(String word) {
-        return this.stem() > EXACT && word.length() >= this.stem()
+        return this.declined()
             && Stream.concat(this.chosen().words().stream(), this.capital().vocabulary().accepted().stream())
-                .filter(name -> !name.contains(SPACE) && name.length() >= this.stem())
-                .anyMatch(name -> name.regionMatches(0, word, 0, this.stem()));
+                .filter(name -> !name.contains(SPACE) && HeadingCase.capitalized(name))
+                .anyMatch(name -> this.inflected(word, name));
+    }
+
+    /*
+     * Two spellings write one word when the dictionary gives them a common base form. A spelling the
+     * dictionary doesn't know is its own base form, so it writes only itself.
+     */
+    private boolean inflected(String word, String name) {
+        Set<String> forms = this.baseForms(name);
+        return this.baseForms(word).stream().anyMatch(forms::contains);
+    }
+
+    private Set<String> baseForms(String word) {
+        Set<String> forms = new WordReadings(this.capital().language()).of(word).stream()
+            .map(WordReadings::lemma)
+            .filter(lemma -> !lemma.isEmpty())
+            .map(lemma -> lemma.toLowerCase(Locale.ROOT))
+            .collect(Collectors.toUnmodifiableSet());
+        return forms.isEmpty() ? Set.of(word.toLowerCase(Locale.ROOT)) : forms;
     }
 
     private boolean named(String word) {

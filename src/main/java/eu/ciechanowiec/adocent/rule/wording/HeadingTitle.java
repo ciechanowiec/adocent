@@ -10,7 +10,9 @@ import java.util.regex.Pattern;
  * does a typed {@link HeadingLabel}, such as {@code 2.1.} in {@code 2.1. Uwierzytelnianie tokenem},
  * {@code a)} or {@code IV.}, whose first word is the word after the label. A single number without
  * label punctuation, as in {@code 5 kroków}, and an ordinal before a lowercase word, as in
- * {@code 18. urodziny}, remain part of the title.
+ * {@code 18. urodziny}, remain part of the title. A paragraph sign before a number, with or without a
+ * period, as in {@code § 1. Postanowienia ogólne}, numbers a section of a contract or terms of service,
+ * so the word after it opens the title as well.
  * Both readings lose the same prefix, so code and names retain their positions within the title.
  * Findings still belong to the original heading, which keeps their source columns unchanged.
  * Paragraph headers keep their own sentence boundary.
@@ -27,6 +29,10 @@ public record HeadingTitle(String written, String wording) {
             + IDENTIFIER + "|`" + IDENTIFIER + "`|``" + IDENTIFIER + "``):\\h+)"
     );
 
+    private static final Pattern SECTION = Pattern.compile(
+        "^\\h*[*_]{0,2}§\\h*[1-9]\\p{Nd}{0,2}\\.?[*_]{0,2}\\h+(?=\\S)"
+    );
+
     /**
      * Reads the title boundary once for both the written and masked heading content.
      *
@@ -37,7 +43,9 @@ public record HeadingTitle(String written, String wording) {
         String written = heading.written().text().substring(heading.column() - 1);
         Matcher prefix = PREFIX.matcher(written);
         String wording = heading.wording();
-        int start = prefix.find() ? prefix.end() : HeadingLabel.of(wording).map(HeadingLabel::end).orElse(0);
+        Matcher section = SECTION.matcher(wording);
+        int label = section.find() ? section.end() : HeadingLabel.of(wording).map(HeadingLabel::end).orElse(0);
+        int start = prefix.find() ? prefix.end() : label;
         return new HeadingTitle(written.substring(start), wording.substring(start));
     }
 }

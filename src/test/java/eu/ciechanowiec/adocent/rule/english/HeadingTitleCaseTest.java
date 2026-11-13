@@ -102,7 +102,10 @@ class HeadingTitleCaseTest {
             "Who Can Join the \"Family Home\" Program|0",
             "1. Obtaining the access token|1",
             "2.1. Authenticating with a token|1",
-            "Who can Join the \"Family Home\" Program|1"
+            "Who can Join the \"Family Home\" Program|1",
+            "§ 1. General Provisions|0",
+            "§ 2 Handling Confidential Information|0",
+            "§ 1. general provisions|1"
         }
     )
     void judgesTitleCaseAfterATypedNumberAndAroundAQuotedName(String heading, int expected, @TempDir Path root) {

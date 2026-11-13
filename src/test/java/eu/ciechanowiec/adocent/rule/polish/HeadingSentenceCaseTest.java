@@ -73,6 +73,28 @@ class HeadingSentenceCaseTest {
     }
 
     /*
+     * A name of several words keeps its capitals in another form when each of its words has the base
+     * form of the prose's word at the same place, so a part of the name alone or a word of another
+     * name is still judged.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Ocena Sądu Okręgowego|Apelację rozpoznał Sąd Okręgowy.|0",
+            "Ocena Sądu Okręgowego|Wyrok wydał Sąd Okręgowy w Gliwicach.|0",
+            "Stanowisko Sądu Okręgowego|Pismo trafiło do Sądu Okręgowego.|0",
+            "Ocena Sądu Rejonowego|Apelację rozpoznał Sąd Okręgowy.|1",
+            "Ocena Sądu Okręgowego|Apelację rozpoznał sąd okręgowy.|1",
+            "Ocena Okręgowego Sądu|Apelację rozpoznał Sąd Okręgowy.|1",
+            "Ocena Sądu Okręgowego|Sąd Okręgowy zmienił wyrok.|1"
+        }
+    )
+    void keepsAnotherFormOfANameOfSeveralWords(String heading, String prose, int expected, @TempDir Path root) {
+        assertEquals(expected, raised(root, prose + "\n\n== " + heading + BODY).size(), heading);
+    }
+
+    /*
      * A link to a defined name shows that name in the case the author chose for it, so its label
      * vouches for a capital in the middle of a sentence. A label opening its sentence and a label of
      * a link to a section vouch for nothing.
@@ -143,7 +165,11 @@ class HeadingSentenceCaseTest {
             "18. urodziny klienta|0",
             "1. Uzyskanie Tokena Dostępowego|1",
             "2.1. Uwierzytelnianie Tokenem|1",
-            "5 Kroków do wdrożenia|1"
+            "5 Kroków do wdrożenia|1",
+            "§ 1. Postanowienia ogólne|0",
+            "§ 2 Postępowanie z informacjami poufnymi|0",
+            "§ 12. Postanowienia Końcowe|1",
+            "§ 2 Postępowanie z Informacjami poufnymi|1"
         }
     )
     void readsTheWordAfterATypedNumberAsTheFirstWord(String heading, int expected, @TempDir Path root) {
