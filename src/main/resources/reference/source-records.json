@@ -1549,9 +1549,85 @@
     {
       "id": "DzUrz",
       "pattern": "Dz. Urz. ISSUER z YYYY r. poz. N",
-      "regex": "Dz\\. Urz\\. (?!UE(?: |$))\\p{L}[^;\\r\\n]* z [1-9][0-9]{3} r\\. poz\\. [1-9][0-9]*",
+      "regex": "Dz\\. Urz\\. (?!UE(?: |$)|Woj(?:\\.|ewództwa))\\p{L}[^;\\r\\n]* z [1-9][0-9]{3} r\\. poz\\. [1-9][0-9]*",
       "legalOrder": "polish",
-      "recognitionRegex": "(?U)(?<![\\p{L}\\p{N}])(?i:Dz\\.\\s*Urz\\.)\\s*(?!(?i:UE)(?:\\s|$))(?<issuer>\\p{Lu}[\\p{L}.]*(?:\\s+(?:\\p{Lu}[\\p{L}.]*|i|do|spraw))*?)\\s+(?i:z\\s*)?(?<year>[1-9][0-9]{3})\\s*(?i:r\\.\\s*)?(?i:poz\\.)\\s*(?<position>[1-9][0-9]*)(?![\\p{L}\\p{N}/])",
+      "recognitionRegex": "(?U)(?<![\\p{L}\\p{N}])(?i:Dz\\.\\s*Urz\\.)\\s*(?!(?i:UE)(?:\\s|$)|(?i:Woj)(?:\\.|ewództwa))(?<issuer>\\p{Lu}[\\p{L}.]*(?:\\s+(?:\\p{Lu}[\\p{L}.]*|i|do|spraw))*?)\\s+(?i:z\\s*)?(?<year>[1-9][0-9]{3})\\s*(?i:r\\.\\s*)?(?i:poz\\.)\\s*(?<position>[1-9][0-9]*)(?![\\p{L}\\p{N}/])",
+      "repairTemplates": [
+        "Dz. Urz. ${issuer} z ${year} r. poz. ${position}"
+      ]
+    },
+    {
+      "id": "DzUrzWoj",
+      "pattern": "Dz. Urz. ISSUER z YYYY r. poz. N",
+      "regex": "Dz\\. Urz\\. (?:Woj\\. Doln\\.|Woj\\. Kuj\\.-Pom\\.|Woj\\. Lub\\.|Woj\\. Lubuskiego|Woj\\. Łódzkiego|Woj\\. Małop\\.|Woj\\. Maz\\.|Woj\\. Opolskiego|Woj\\. Podkarpackiego|Woj\\. Podlaskiego|Woj\\. Pom\\.|Woj\\. Śląskiego|Woj\\. Świętokrzyskiego|Woj\\. Warmińsko-Mazurskiego|Woj\\. Wlkp\\.|Woj\\. Zach\\.) z [1-9][0-9]{3} r\\. poz\\. [1-9][0-9]*",
+      "legalOrder": "polish",
+      "recognitionRegex": "(?U)(?<![\\p{L}\\p{N}])(?i:Dz\\.\\s*Urz\\.)\\s*(?<issuer>(?i:Woj(?:\\.|ewództwa))\\s*\\p{Lu}[\\p{L}.]*(?:\\s*-\\s*\\p{Lu}[\\p{L}.]*)?)\\s+(?:(?i:z\\s*)?(?<year>[1-9][0-9]{3})\\s*(?i:r\\.\\s*)?)?(?:(?i:pod)\\s+)?(?i:poz\\.)\\s*(?<position>[1-9][0-9]*)(?![\\p{L}\\p{N}/])",
+      "issuers": [
+        {
+          "form": "Woj. Doln.",
+          "name": "Województwa Dolnośląskiego"
+        },
+        {
+          "form": "Woj. Kuj.-Pom.",
+          "name": "Województwa Kujawsko-Pomorskiego"
+        },
+        {
+          "form": "Woj. Lub.",
+          "name": "Województwa Lubelskiego"
+        },
+        {
+          "form": "Woj. Lubuskiego",
+          "name": "Województwa Lubuskiego"
+        },
+        {
+          "form": "Woj. Łódzkiego",
+          "name": "Województwa Łódzkiego"
+        },
+        {
+          "form": "Woj. Małop.",
+          "name": "Województwa Małopolskiego"
+        },
+        {
+          "form": "Woj. Maz.",
+          "name": "Województwa Mazowieckiego"
+        },
+        {
+          "form": "Woj. Opolskiego",
+          "name": "Województwa Opolskiego"
+        },
+        {
+          "form": "Woj. Podkarpackiego",
+          "name": "Województwa Podkarpackiego"
+        },
+        {
+          "form": "Woj. Podlaskiego",
+          "name": "Województwa Podlaskiego"
+        },
+        {
+          "form": "Woj. Pom.",
+          "name": "Województwa Pomorskiego"
+        },
+        {
+          "form": "Woj. Śląskiego",
+          "name": "Województwa Śląskiego"
+        },
+        {
+          "form": "Woj. Świętokrzyskiego",
+          "name": "Województwa Świętokrzyskiego"
+        },
+        {
+          "form": "Woj. Warmińsko-Mazurskiego",
+          "name": "Województwa Warmińsko-Mazurskiego"
+        },
+        {
+          "form": "Woj. Wlkp.",
+          "name": "Województwa Wielkopolskiego"
+        },
+        {
+          "form": "Woj. Zach.",
+          "name": "Województwa Zachodniopomorskiego"
+        }
+      ],
       "repairTemplates": [
         "Dz. Urz. ${issuer} z ${year} r. poz. ${position}"
       ]

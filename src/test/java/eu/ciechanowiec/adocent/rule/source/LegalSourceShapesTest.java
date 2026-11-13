@@ -16,7 +16,7 @@ class LegalSourceShapesTest {
             "PROMULGATION|Dz. U. z 2012 r. poz. 1|Dz. U. z 2012 r. Nr 1, poz. 1",
             "PROMULGATION|Dz. U. z 2011 r. Nr 1, poz. 1|Dz.U. z 2011 r. Nr 1, poz. 1",
             "PROMULGATION|M. P. z 2023 r. poz. 100|M.P. z 2023 r. poz. 100",
-            "PROMULGATION|Dz. Urz. Woj. Mazowieckiego z 2026 r. poz. 1|Dz. Urz. z 2026 r. poz. 1",
+            "PROMULGATION|Dz. Urz. Woj. Maz. z 2026 r. poz. 1|Dz. Urz. z 2026 r. poz. 1",
             "PROMULGATION|Dz. Urz. UE C 1 z 29 lutego 2024 r., s. 1|Dz. Urz. UE C 1 z 29 lutego 2023 r., s. 1",
             "PROMULGATION|Dz. Urz. UE L, 2024/1967 z 15 lipca 2024 r.|Dz. Urz. UE L 2024/1967 z 15 lipca 2024 r.",
             "PROMULGATION|Dz. Urz. UE C, C/2025/4390 z 9 września 2025 r.|"

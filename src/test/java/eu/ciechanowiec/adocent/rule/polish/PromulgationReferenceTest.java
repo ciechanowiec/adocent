@@ -42,7 +42,7 @@ class PromulgationReferenceTest {
     @ValueSource(
         strings = {"Dz. U. z 2024 r. poz. 18", "Dz. U. z 2000 r. Nr 94, poz. 1037",
             "Dz. U. z 2011 r. Nr 1, poz. 1", "Dz. U. z 2012 r. poz. 1", "M. P. z 2023 r. poz. 100",
-            "M. P. z 2011 r. Nr 1, poz. 1", "Dz. Urz. Woj. Mazowieckiego z 2026 r. poz. 1",
+            "M. P. z 2011 r. Nr 1, poz. 1", "Dz. Urz. Woj. Maz. z 2026 r. poz. 1", "Dz. Urz. MS z 2026 r. poz. 1",
             "Dz. Urz. UE L 169 z 30 czerwca 2017 r., s. 46", "Dz. Urz. UE C 1 z 29 lutego 2024 r., s. 1",
             "Dz. Urz. UE L, 2024/1967 z 15 lipca 2024 r.", "Dz. Urz. UE C, C/2025/4390 z 9 września 2025 r.",
             "Dz. U.\nz 2024 r. poz. 18", "Dz.[U+00A0]U. z 2024 r. poz. 18", "To tekst jednolity.",
@@ -135,7 +135,8 @@ class PromulgationReferenceTest {
             Dz.Urz. UE L 169 z 30.06.2017, s. 46|Dz. Urz. UE L 169 z 30 czerwca 2017 r., s. 46
             Dz.Urz. UE L 2024/1967 z 15 lipca 2024 r.|Dz. Urz. UE L, 2024/1967 z 15 lipca 2024 r.
             Dz.Urz. UE C C/2025/4390 z 9 września 2025 r.|Dz. Urz. UE C, C/2025/4390 z 9 września 2025 r.
-            Dz.Urz. Woj. Mazowieckiego 2026 poz.1|Dz. Urz. Woj. Mazowieckiego z 2026 r. poz. 1
+            Dz.Urz. Woj. Mazowieckiego 2026 poz.1|Dz. Urz. Woj. Maz. z 2026 r. poz. 1
+            Dz.Urz. MS 2026 poz.1|Dz. Urz. MS z 2026 r. poz. 1
             """
     )
     void proposesTheExactAddressWithoutChangingItsIdentifiers(String written, String expected, @TempDir Path root) {
@@ -150,6 +151,45 @@ class PromulgationReferenceTest {
     )
     void asksForMissingOrAmbiguousInformationWithoutInventingIt(String written, @TempDir Path root) {
         assertEquals(Optional.empty(), findings(root, written).getFirst().replacement());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            Dz. Urz. Woj. Pomorskiego z 2018 r. poz. 102|Dz. Urz. Woj. Pom. z 2018 r. poz. 102
+            Dz. Urz. Województwa Kujawsko-Pomorskiego z 2019 r. poz. 7|Dz. Urz. Woj. Kuj.-Pom. z 2019 r. poz. 7
+            Dz. Urz. Woj. Wielkopolskiego z 2019 r. poz. 5|Dz. Urz. Woj. Wlkp. z 2019 r. poz. 5
+            Dz. Urz. Woj. Śl. z 2020 r. poz. 3|Dz. Urz. Woj. Śląskiego z 2020 r. poz. 3
+            Dz. Urz. Woj. Lodzkiego z 2020 r. poz. 4|Dz. Urz. Woj. Łódzkiego z 2020 r. poz. 4
+            Dz.Urz.Woj.Lubus. 2021 poz. 9|Dz. Urz. Woj. Lubuskiego z 2021 r. poz. 9
+            Dz. Urz. Woj. Warm. - Maz. z 2022 r. poz. 11|Dz. Urz. Woj. Warmińsko-Mazurskiego z 2022 r. poz. 11
+            Dz. Urz. Woj. Pom. z 2018 r. pod poz. 102|Dz. Urz. Woj. Pom. z 2018 r. poz. 102
+            """
+    )
+    void namesTheSingleAbbreviationOfAVoivodeshipJournal(String written, String expected, @TempDir Path root) {
+        List<Finding> found = findings(root, written);
+        assertEquals(1, found.size(), found.toString());
+        assertEquals(Optional.of(expected), found.getFirst().replacement());
+        assertTrue(found.getFirst().message().endsWith(expected + "."), found.getFirst().message());
+    }
+
+    @Test
+    void namesTheVoivodeshipFormWhenTheYearIsMissing(@TempDir Path root) {
+        List<Finding> found = findings(root, "Zmianę ogłoszono (Dz. Urz. Woj. Pomorskiego poz. 2547).");
+        assertEquals(1, found.size(), found.toString());
+        assertEquals(Optional.empty(), found.getFirst().replacement());
+        assertTrue(found.getFirst().message().endsWith(": Dz. Urz. Woj. Pom. z YYYY r. poz. N."), found.toString());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"Dz. Urz. Woj. Pod. z 2020 r. poz. 8", "Dz. Urz. Woj. Xyz. z 2020 r. poz. 8",
+            "Dz. Urz. Woj. Lub z 2020 r. poz. 8"}
+    )
+    void listsTheVoivodeshipAbbreviationsForAnUnclearIssuer(String written, @TempDir Path root) {
+        List<Finding> found = findings(root, written);
+        assertEquals(Optional.empty(), found.getFirst().replacement());
+        assertTrue(found.getFirst().message().contains("Dz. Urz. Woj. Podlaskiego z YYYY r. poz. N"), found.toString());
     }
 
     private static List<Finding> findings(Path root, String body) {

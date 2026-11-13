@@ -2552,7 +2552,7 @@
     "languages": "pl",
     "severity": "error",
     "summary": "Noncanonical journal address or unnamed amendment and consolidated-text shorthand",
-    "rationale": "Use the journal forms in the shared source catalog, including named-month EU dates and the modern L and C publication identifiers. Nr is accepted only before 2012. Record consolidation and each later amendment in the source record. Author prose, ordinary notes and citation locators are checked; quotations, exact titles and code retain their wording.",
+    "rationale": "Use the journal forms in the shared source catalog, including named-month EU dates, the modern L and C publication identifiers, and one abbreviation per voivodeship journal. Nr is accepted only before 2012. Record consolidation and each later amendment in the source record. Author prose, ordinary notes and citation locators are checked; quotations, exact titles and code retain their wording.",
     "reference": "README.adoc#polish-legal-writing",
     "failingExample": "Dz.U. 2024 poz. 18"
   },

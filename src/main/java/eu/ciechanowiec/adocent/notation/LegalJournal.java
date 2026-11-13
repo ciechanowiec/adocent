@@ -21,6 +21,10 @@ public final class LegalJournal {
         "d MMMM uuuu", Locale.forLanguageTag("pl")
     ).withResolverStyle(ResolverStyle.STRICT);
 
+    private static final String ISSUER = "ISSUER";
+
+    private static final String ISSUER_GROUP = "issuer";
+
     private final JsonNode definition;
 
     LegalJournal(JsonNode definition) {
@@ -48,10 +52,36 @@ public final class LegalJournal {
     /**
      * Gives the accepted address forms as author-facing symbolic examples.
      *
-     * @return current, historical and additional publication forms
+     * @return current, historical and additional publication forms, or one form per issuer of a journal
+     *         family with a closed issuer list
      */
     public List<String> forms() {
+        List<JournalIssuer> issuers = this.issuers();
+        if (!issuers.isEmpty()) {
+            String pattern = this.definition.get("pattern").asString();
+            return issuers.stream().map(issuer -> pattern.replace(ISSUER, issuer.form())).toList();
+        }
         return this.values("pattern", "legacyPattern").toList();
+    }
+
+    /**
+     * Gives the accepted forms for one written address, narrowed to its issuer when a closed issuer list
+     * names exactly one.
+     *
+     * @param written the recognized address as the author wrote it
+     * @return the forms that would satisfy the address
+     */
+    public List<String> forms(CharSequence written) {
+        Matcher match = this.recognitionPattern().matcher(written);
+        List<JournalIssuer> named = match.matches() ? this.issuers().stream()
+            .filter(issuer -> issuer.named(match.group(ISSUER_GROUP))).toList() : List.of();
+        String pattern = this.definition.get("pattern").asString();
+        return named.size() == 1 ? List.of(pattern.replace(ISSUER, named.getFirst().form())) : this.forms();
+    }
+
+    private List<JournalIssuer> issuers() {
+        return Optional.ofNullable(this.definition.get("issuers")).stream().flatMap(JsonNode::valueStream)
+            .map(issuer -> new JournalIssuer(issuer.get("form").asString(), issuer.get("name").asString())).toList();
     }
 
     /**
@@ -77,7 +107,7 @@ public final class LegalJournal {
             return Optional.empty();
         }
         List<String> candidates = this.definition.get("repairTemplates").valueStream().map(JsonNode::asString)
-            .flatMap(template -> new JournalCorrection(match.toMatchResult()).apply(template).stream())
+            .flatMap(template -> new JournalCorrection(match.toMatchResult(), this.issuers()).apply(template).stream())
             .filter(this::accepts).distinct().toList();
         return candidates.size() == 1 ? Optional.of(candidates.getFirst()) : Optional.empty();
     }

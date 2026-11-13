@@ -215,6 +215,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(match -> AcronymWord.keeps(written, match))
             .filter(match -> ClassificationCode.keeps(written, match))
             .filter(new CaseNotation(written)::keeps)
+            .filter(new JournalNotation(written)::keeps)
             .filter(match -> AcceptedNamePhrase.keeps(worded, this.vocabulary(), match))
             .filter(match -> FixedCaseName.keeps(worded, this.vocabulary(), match))
             .filter(match -> AcronymNameSpelling.keeps(worded, this.vocabulary(), match))

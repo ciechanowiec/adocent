@@ -69,7 +69,7 @@ class LegalSourceRecordTest {
         assertEquals(
             List.of(), findings(
                 root, language, local
-                    + "Promulgated in:: Dz. Urz. Woj. Mazowieckiego z 2026 r. poz. 1\nLaw as of:: 2026\n"
+                    + "Promulgated in:: Dz. Urz. Woj. Maz. z 2026 r. poz. 1\nLaw as of:: 2026\n"
             )
         );
         assertEquals(

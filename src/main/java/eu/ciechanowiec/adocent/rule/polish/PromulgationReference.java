@@ -48,7 +48,7 @@ record PromulgationReference() implements BuiltInCheck {
     private static Finding address(LegalReferenceWording wording, JournalReference reference) {
         MatchResult match = reference.match();
         Optional<String> correction = reference.journal().corrected(match.group());
-        String forms = correction.orElseGet(() -> String.join("; ", reference.journal().forms()));
+        String forms = correction.orElseGet(() -> String.join("; ", reference.journal().forms(match.group())));
         String message = WordingCatalog.carried().text(LegalProseWording.JOURNAL_FORM, Language.POLISH)
             .formatted(forms);
         return new Finding(wording.span(match.start(), match.end()), message, correction);

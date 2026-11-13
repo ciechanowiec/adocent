@@ -70,7 +70,7 @@ class LegalSourceCatalogTest {
     @Test
     void recognizesJournalIdentityWithoutAcceptingMalformedNotation() {
         assertEquals(
-            List.of("DU", "MP", "DzUrz", "OJEU"),
+            List.of("DU", "MP", "DzUrz", "DzUrzWoj", "OJEU"),
             LegalSourceCatalog.journals().stream().map(LegalJournal::id).toList()
         );
         LegalJournal journal = LegalSourceCatalog.journals().getFirst();
