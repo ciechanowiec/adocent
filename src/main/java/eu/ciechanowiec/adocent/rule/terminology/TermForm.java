@@ -23,9 +23,9 @@ import java.util.stream.Stream;
  * Objects to one multi-word term or one word written in different forms in one document.
  *
  * <p>Two occurrences are the same term when their words have the same dictionary forms in the same
- * order, so inflection, plural and the articles around a term never make it another term. The form
- * the first occurrence chose is then the form of the term: the hyphen or space between two words,
- * the diacritics of a Polish word and, for a name, the order a Polish name puts its words in. The
+ * order, so inflection, plural and the articles around a term never make it another term, while the
+ * same words in another order write another phrase. The form the first occurrence chose is then the
+ * form of the term: the hyphen or space between two words and the diacritics of a Polish word. The
  * case of every word whose case the language leaves to the author is the case the document writes
  * most often in the middle of a sentence, and lowercase when it writes a capital no more often than
  * lowercase. Every other occurrence written otherwise is reported

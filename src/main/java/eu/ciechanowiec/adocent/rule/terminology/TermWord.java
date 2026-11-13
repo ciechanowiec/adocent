@@ -114,6 +114,15 @@ record TermWord(String written, int start, int end, String lemma, TermSense sens
      * @return whether the word has a nominal reading and no function reading
      */
     boolean common() {
+        return this.sense() == TermSense.COMMON || this.sense() == TermSense.ACTION;
+    }
+
+    /**
+     * Tells whether the dictionary reads the word as a common noun or adjective and never as a verb.
+     *
+     * @return whether the word can only name or describe
+     */
+    boolean nominal() {
         return this.sense() == TermSense.COMMON;
     }
 

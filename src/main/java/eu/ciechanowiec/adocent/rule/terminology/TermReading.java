@@ -47,6 +47,12 @@ record TermReading(Language language) {
         "twój", "nasz", "wasz", "sam", "pewien", "niektóry", "oba", "jaki", "czyj", "inny"
     );
 
+    private static final Set<String> POLISH_VERBAL = Set.of(
+        "fin", "inf", "impt", "praet", "bedzie", "imps", "pcon", "pant", "winien"
+    );
+
+    private static final String ENGLISH_VERB = "VB";
+
     private static final String ENGLISH_NOUN = "NN";
 
     private static final String ENGLISH_ADJECTIVE = "JJ";
@@ -69,12 +75,13 @@ record TermReading(Language language) {
      *
      * @param word the word as written
      * @return whether the dictionary doesn't know the word, knows it otherwise or reads it as a common
-     *         noun or adjective
+     *         noun or adjective, with or without a verb reading
      */
     TermSense sense(String word) {
         List<AnalyzedToken> readings = new WordReadings(this.language()).of(word);
         boolean common = this.nominal(readings).isPresent();
-        TermSense known = common ? TermSense.COMMON : TermSense.OTHER;
+        TermSense nominal = readings.stream().anyMatch(this::verbal) ? TermSense.ACTION : TermSense.COMMON;
+        TermSense known = common ? nominal : TermSense.OTHER;
         return readings.isEmpty() ? TermSense.UNKNOWN : known;
     }
 
@@ -115,6 +122,11 @@ record TermReading(Language language) {
         String tag = Optional.ofNullable(token.getPOSTag()).orElse("");
         return this.language() == Language.ENGLISH ? ENGLISH_FUNCTION.contains(tag)
             : POLISH_FUNCTION.contains(head(tag));
+    }
+
+    private boolean verbal(AnalyzedToken token) {
+        String tag = Optional.ofNullable(token.getPOSTag()).orElse("");
+        return this.language() == Language.ENGLISH ? tag.startsWith(ENGLISH_VERB) : POLISH_VERBAL.contains(head(tag));
     }
 
     private boolean describing(AnalyzedToken token) {

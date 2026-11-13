@@ -16,7 +16,13 @@ enum TermSense {
     OTHER,
 
     /**
-     * The dictionary reads the word as a common noun or adjective.
+     * The dictionary reads the word as a common noun or adjective, and never as a verb.
      */
-    COMMON
+    COMMON,
+
+    /**
+     * The dictionary reads the word as a common noun or adjective, and also as a verb, as it reads
+     * "use" or "record".
+     */
+    ACTION
 }

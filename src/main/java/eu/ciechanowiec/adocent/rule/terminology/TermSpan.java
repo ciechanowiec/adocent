@@ -53,15 +53,6 @@ record TermSpan(SourceLine line, List<TermWord> words, boolean embedded) {
     }
 
     /**
-     * Gives the dictionary forms in alphabetical order, which is the same for two word orders.
-     *
-     * @return the sorted forms, separated by spaces
-     */
-    String orderKey() {
-        return this.words().stream().map(TermWord::lemma).sorted().collect(Collectors.joining(" "));
-    }
-
-    /**
      * Gives the lowercase written words with their diacritics removed.
      *
      * @return the folded words, separated by spaces
@@ -144,16 +135,6 @@ record TermSpan(SourceLine line, List<TermWord> words, boolean embedded) {
     }
 
     /**
-     * Tells whether the occurrence is a name: two adjacent capitalized words, at least one of them
-     * capitalized by choice rather than by position.
-     *
-     * @return whether the occurrence writes a name
-     */
-    boolean named() {
-        return IntStream.range(1, this.words().size()).anyMatch(this::capitalizedPair);
-    }
-
-    /**
      * Tells whether a word whose case is the author's choice is written in another case than in the
      * given occurrence.
      *
@@ -188,24 +169,6 @@ record TermSpan(SourceLine line, List<TermWord> words, boolean embedded) {
     }
 
     /**
-     * Tells whether two fragments share characters of the same physical source line.
-     *
-     * <p>Overlapping fragments reuse authored words, so they cannot establish two independently
-     * chosen word orders. Identical columns on different lines or in different included files are
-     * separate occurrences.
-     *
-     * @param other the fragment to compare
-     * @return whether the source character ranges overlap
-     */
-    boolean overlaps(TermSpan other) {
-        boolean sameLine = this.line().path().equals(other.line().path())
-            && this.line().number() == other.line().number();
-        boolean columnsOverlap = this.words().getFirst().start() < other.words().getLast().end()
-            && other.words().getFirst().start() < this.words().getLast().end();
-        return sameLine && columnsOverlap;
-    }
-
-    /**
      * Raises a finding about the occurrence.
      *
      * @param message what the rule objects to
@@ -213,13 +176,6 @@ record TermSpan(SourceLine line, List<TermWord> words, boolean embedded) {
      */
     Finding found(String message) {
         return new Finding(this.span(), message, Optional.empty());
-    }
-
-    private boolean capitalizedPair(int index) {
-        TermWord before = this.words().get(index - 1);
-        TermWord after = this.words().get(index);
-        boolean chosen = !before.neutral() || !after.neutral();
-        return before.capitalized() && after.capitalized() && chosen;
     }
 
     private String joined(Function<TermWord, String> form) {

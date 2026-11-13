@@ -148,7 +148,12 @@ class TermFormTest {
                 "Strony podpisały umowę ramową w marcu. Umowa Ramowa obowiązuje od stycznia.", List.of("Umowa Ramowa")
             ),
             Arguments.of(
-                "Klient przyjął Ofertę Wiążącą. Zespół wysłał Wiążącą Ofertę.", List.of("Wiążącą Ofertę")
+                "Klient prowadzi działalność gospodarczą. Wpis dotyczy Działalności Gospodarczej klienta.",
+                List.of("Działalności Gospodarczej")
+            ),
+            Arguments.of(
+                "Postanowienia wydaje naczelnik urzędu skarbowego. Postanowienie wydał Naczelnik Urzędu Skarbowego.",
+                List.of("Naczelnik Urzędu Skarbowego")
             ),
             Arguments.of(
                 "Zespół przygotował ofertę wiążącą. Klient odrzucił ofertę wiazaca.", List.of("ofertę wiazaca")
@@ -325,6 +330,32 @@ class TermFormTest {
     @MethodSource("polishPlacementAccepted")
     void acceptsAPolishCapitalItsPlaceOrATitleExplains(String body) {
         assertEquals(List.of(), new LanguageText(this.root, Language.POLISH).checked(RULE, body), body);
+    }
+
+    /*
+     * Only words in the same order form one term, and a stretch inside a longer name follows the
+     * name: across a short linking word, before a place, or after a word whose capital the opening of
+     * the sentence dictates. Each language has the same scenarios.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|The Price List is attached. The List Price is lower.",
+            "ENGLISH|The Office for Civil Rights handles complaints. Each person has civil rights.",
+            "ENGLISH|Staff read the error log. Daily Error Log entries are archived.",
+            "POLISH|Klient przyjął Ofertę Wiążącą. Zespół wysłał Wiążącą Ofertę.",
+            "POLISH|Z dokonanych obliczeń Sąd Rejonowy wywiódł kwotę. Dalej Sąd Rejonowy obliczeń nie powtarzał.",
+            "POLISH|Wpis trafia do Centralnej Ewidencji i Informacji o Działalności Gospodarczej."
+                + " Klient prowadzi działalność gospodarczą.",
+            "POLISH|Wyrok wydał Sąd Rejonowy w Gliwicach. Klient zna wyrok, który wydał sąd rejonowy.",
+            "POLISH|Postanowienia wydaje naczelnik urzędu skarbowego."
+                + " Postanowienie wydał Naczelnik Urzędu Skarbowego w P.",
+            "POLISH|Skargi rozpoznają sądy administracyjne. Naczelny Sąd Administracyjny oddalił skargę."
+        }
+    )
+    void acceptsAnotherOrderAndAStretchOfALongerName(Language language, String body) {
+        assertEquals(List.of(), new LanguageText(this.root, language).checked(RULE, body), body);
     }
 
     /*

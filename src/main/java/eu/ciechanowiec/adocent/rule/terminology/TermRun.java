@@ -30,17 +30,22 @@ record TermRun(SourceLine line, List<TermWord> words) {
 
     /*
      * The short words a longer name keeps in lowercase between its capitalized words, in English and
-     * in Polish, as in "the Preservation of the Ozone Layer" or "Urząd do Spraw Kombatantów i Osób
-     * Represjonowanych".
+     * in Polish, as in "the Preservation of the Ozone Layer", "Urząd do Spraw Kombatantów i Osób
+     * Represjonowanych", "Centralna Ewidencja i Informacja o Działalności Gospodarczej" or "Sąd
+     * Rejonowy w Gliwicach".
      */
     private static final String LINKING
-        = "(?:of|for|and|the|de|des|du|la|le|di|da|del|della|von|van|der|i|oraz|do|dla)";
+        = "(?:of|for|and|the|de|des|du|la|le|di|da|del|della|von|van|der|i|oraz|do|dla|o|w|we)";
 
     private static final Pattern RUN_BEFORE = Pattern.compile(
         "(\\p{Lu}[\\p{L}\\p{N}]*)(?: " + LINKING + ")+ $"
     );
 
     private static final Pattern RUN_AFTER = Pattern.compile("^(?: " + LINKING + ")+ \\p{Lu}");
+
+    private static final Pattern LABEL_AFTER = Pattern.compile(
+        "^(?:\\s+\\p{Lu}[\\p{L}\\p{N}'\\u2019-]*){0,5}[:.](?:\\s|$)"
+    );
 
     private static final String SKIPPED = " \t*_\"'([-=#+";
 
@@ -103,7 +108,23 @@ record TermRun(SourceLine line, List<TermWord> words) {
         int after = first + length;
         boolean before = first > 0 && this.words().get(first - 1).naming();
         boolean following = after < this.words().size() && this.words().get(after).naming();
-        return before || following || this.joinedName(first, after - 1) || this.linkedName(first, after - 1);
+        boolean named = before || following || this.openedName(first, after - 1);
+        return named || this.joinedName(first, after - 1) || this.linkedName(first, after - 1);
+    }
+
+    /*
+     * A name can open a sentence with a word whose capital the position dictates, as "Naczelny" opens
+     * "Naczelny Sąd Administracyjny orzekł", so a stretch written with capitals by choice directly after
+     * such a word is still part of the longer name. A word that may also be a verb, as "Use" in "Use Plain
+     * Language", opens the sentence with an instruction instead. A label of capitalized words that opens a list item
+     * and ends with a colon or a period is written in title case instead, so its words form no name.
+     */
+    private boolean openedName(int first, int last) {
+        TermWord opening = this.words().get(Math.max(0, first - 1));
+        boolean opened = first > 0 && opening.capitalized() && opening.neutral() && opening.nominal();
+        boolean chosen = this.words().get(first).capitalized() && !this.words().get(first).neutral();
+        String rest = this.line().text().substring(this.words().get(last).end());
+        return opened && chosen && !LABEL_AFTER.matcher(rest).find();
     }
 
     private boolean linkedName(int first, int last) {

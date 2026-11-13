@@ -28,13 +28,11 @@ import java.util.stream.Stream;
  * @param first   the first occurrence of each term
  * @param cased   the first occurrence of each term in its most frequent case, among occurrences with
  *                every word cased by choice
- * @param ordered the first named occurrence of each set of words, in any order
  * @param spelled the first occurrence of each spelling without diacritics
  * @param polish  whether the document is Polish
  */
 record TermChoices(
-    Map<String, TermSpan> first, Map<String, TermSpan> cased, Map<String, TermSpan> ordered,
-    Map<String, TermSpan> spelled, boolean polish
+    Map<String, TermSpan> first, Map<String, TermSpan> cased, Map<String, TermSpan> spelled, boolean polish
 ) {
 
     private static final String CAPITALIZED = "C";
@@ -44,7 +42,6 @@ record TermChoices(
     TermChoices {
         first = Map.copyOf(first);
         cased = Map.copyOf(cased);
-        ordered = Map.copyOf(ordered);
         spelled = Map.copyOf(spelled);
     }
 
@@ -56,11 +53,6 @@ record TermChoices(
     @Override
     public Map<String, TermSpan> cased() {
         return Map.copyOf(this.cased);
-    }
-
-    @Override
-    public Map<String, TermSpan> ordered() {
-        return Map.copyOf(this.ordered);
     }
 
     @Override
@@ -80,7 +72,6 @@ record TermChoices(
         return new TermChoices(
             chosen(spans.stream(), TermSpan::key, earlier),
             frequent(spans.stream().filter(TermSpan::cased).toList()),
-            chosen(spans.stream().filter(TermSpan::named), TermSpan::orderKey, earlier),
             chosen(spans.stream(), TermSpan::foldKey, TermChoices::spelledRight),
             language == Language.POLISH
         );
@@ -93,7 +84,7 @@ record TermChoices(
      * @return the occurrence that made the choice, or nothing when the occurrence follows every choice
      */
     Optional<TermSpan> departed(TermSpan span) {
-        return Stream.of(this.joined(span), this.casedOtherwise(span), this.reordered(span), this.misspelled(span))
+        return Stream.of(this.joined(span), this.casedOtherwise(span), this.misspelled(span))
             .flatMap(Optional::stream)
             .findFirst();
     }
@@ -129,13 +120,6 @@ record TermChoices(
         return Optional.ofNullable(this.cased().get(span.key()))
             .filter(chosen -> !chosen.equals(span))
             .filter(span::casedOtherwise);
-    }
-
-    private Optional<TermSpan> reordered(TermSpan span) {
-        return Optional.ofNullable(this.ordered().get(span.orderKey()))
-            .filter(_ -> this.polish() && span.named())
-            .filter(chosen -> !span.overlaps(chosen))
-            .filter(chosen -> !chosen.key().equals(span.key()));
     }
 
     private Optional<TermSpan> misspelled(TermSpan span) {

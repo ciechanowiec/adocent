@@ -57,9 +57,9 @@ class TermOverlapTest {
     @SneakyThrows
     void keepsOccurrencesInDifferentIncludedFilesIndependent(Language language) {
         String chosen = language == Language.POLISH
-            ? "Zespół wybrał Ofertę Wiążącą." : "Staff chose the choice record.";
+            ? "Zespół wybrał ofertę wiążącą." : "Staff chose the choice record.";
         String changed = language == Language.POLISH
-            ? "Zespół wybrał Wiążącą Ofertę." : "Staff chose the Choice Record.";
+            ? "Zespół wybrał Ofertę Wiążącą." : "Staff chose the Choice Record.";
         Files.writeString(this.root.resolve("first.adoc"), chosen + "\n");
         Files.writeString(this.root.resolve("second.adoc"), changed + "\n");
         List<Finding> findings = this.findings(language, "include::first.adoc[]\n\ninclude::second.adoc[]");
@@ -67,7 +67,7 @@ class TermOverlapTest {
         Finding finding = findings.getFirst();
         assertEquals(Path.of("second.adoc"), finding.span().path());
         assertEquals(1, finding.span().startLine());
-        String rejected = language == Language.POLISH ? "Wiążącą Ofertę" : "Choice Record";
+        String rejected = language == Language.POLISH ? "Ofertę Wiążącą" : "Choice Record";
         assertEquals(changed.indexOf(rejected) + 1, finding.span().startColumn());
     }
 
