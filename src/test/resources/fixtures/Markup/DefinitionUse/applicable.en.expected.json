@@ -2,17 +2,9 @@
   {
     "path": "applicable.en.adoc",
     "rule": "Markup.DefinitionUse",
-    "message": "Use the defined capitalization 'beacon'",
-    "line": 9,
-    "column": 15,
-    "severity": "error"
-  },
-  {
-    "path": "applicable.en.adoc",
-    "rule": "Markup.DefinitionUse",
-    "message": "Use the defined capitalization 'beacon'",
-    "line": 11,
-    "column": 25,
+    "message": "Use the defined capitalization 'Beacon'",
+    "line": 13,
+    "column": 21,
     "severity": "error"
   }
 ]

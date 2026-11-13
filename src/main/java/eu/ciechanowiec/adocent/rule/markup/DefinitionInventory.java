@@ -71,9 +71,7 @@ record DefinitionInventory(Document document, List<DefinitionPassage> passages, 
     private static DefinitionTerm term(MatchResult match, DefinitionPassage passage, DefinedName names) {
         String written = ReferenceWords.plain(match.group(2));
         boolean opening = passage.initial(match.start());
-        return new DefinitionTerm(
-            match.group(1), names.established(written, opening), passage, names.ambiguousInitial(written, opening)
-        );
+        return new DefinitionTerm(match.group(1), written, passage, names.sentenceInitial(written, opening));
     }
 
     private boolean unique(String identifier) {

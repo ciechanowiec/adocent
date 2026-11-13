@@ -9,3 +9,5 @@ Zespół sprawdza xref:#budget[Zatwierdzony Budżet].
 Zespół używa xref:#latarnia[_Latarnia_].
 
 Administrator otwiera xref:#latarnia[_Latarnia_].
+
+Operator zamyka xref:#latarnia[_latarnia_].

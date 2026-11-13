@@ -9,3 +9,5 @@ The team checks xref:#budget[Approved Budget].
 The team uses xref:#beacon[_Beacon_].
 
 The administrator opens xref:#beacon[_Beacon_].
+
+The operator closes xref:#beacon[_beacon_].

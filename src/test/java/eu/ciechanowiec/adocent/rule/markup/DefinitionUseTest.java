@@ -279,8 +279,8 @@ class DefinitionUseTest {
             root, "[[beacon]]_%s_ is the administrative app.".formatted(written), Language.ENGLISH
         );
         assertEquals(
-            List.of(established),
-            new DefinitionInventory(document, vocabulary).terms().stream().map(DefinitionTerm::name).toList()
+            List.of(established), new DefinitionInventory(document, vocabulary).terms().stream()
+                .map(term -> term.settled(List.of()).name()).toList()
         );
     }
 

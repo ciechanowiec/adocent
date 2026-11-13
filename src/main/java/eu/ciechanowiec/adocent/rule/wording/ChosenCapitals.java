@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.wording;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.vocabulary.TermText;
 import java.util.List;
 import java.util.Locale;
@@ -24,7 +25,8 @@ import java.util.stream.Stream;
  * <p>Only prose vouches for a capital. Headings, block titles and bold paragraph headers are the wording
  * whose case is judged, so they would otherwise vouch for themselves. Quoted and italic wording mentions
  * words in the case of their source, and a link label names its target in the case of that target,
- * which the run of blanks left by its masked address keeps apart from the word before it.
+ * which the run of blanks left by its masked address keeps apart from the word before it. The label of
+ * a link to a defined name is the exception that {@link DefinitionLabels} reads.
  *
  * <p>A consecutive run of capitalized words establishes a complete name, not separate permissions for
  * each component. Only an exact occurrence of that complete name preserves all its capitals in a
@@ -96,14 +98,20 @@ public record ChosenCapitals(Set<String> words) {
     }
 
     private static ChosenCapitals read(ParsedDocument parsed, Set<String> openers) {
+        List<WordedLine> lines = new Wording(parsed).lines().stream()
+            .filter(line -> !DICTATED.matcher(line.wording()).matches())
+            .map(ChosenCapitals::setApart)
+            .toList();
+        Stream<String> prose = lines.stream().map(WordedLine::wording).flatMap(wording -> chosen(wording, openers));
         return new ChosenCapitals(
-            new Wording(parsed).lines().stream()
-                .map(WordedLine::wording)
-                .filter(wording -> !DICTATED.matcher(wording).matches())
-                .map(wording -> SET_APART.matcher(wording).replaceAll(found -> SPACE.repeat(found.group().length())))
-                .flatMap(wording -> chosen(wording, openers))
-                .collect(Collectors.toUnmodifiableSet())
+            Stream.concat(prose, new DefinitionLabels(parsed).names(lines)).collect(Collectors.toUnmodifiableSet())
         );
+    }
+
+    private static WordedLine setApart(WordedLine line) {
+        SourceLine masked = line.masked();
+        String wording = SET_APART.matcher(line.wording()).replaceAll(found -> SPACE.repeat(found.group().length()));
+        return new WordedLine(new SourceLine(masked.path(), masked.number(), wording));
     }
 
     @Override

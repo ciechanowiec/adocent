@@ -29,7 +29,11 @@ record DefinitionUse(Vocabulary vocabulary) implements BuiltInCheck {
         Document document = parsed.document();
         DefinitionInventory inventory = new DefinitionInventory(parsed, this.vocabulary());
         ReferenceTargets targets = new ReferenceTargets(parsed);
-        DefinitionMentions mentions = new DefinitionMentions(inventory.terms(), targets, document.language());
+        List<DefinitionTerm> written = inventory.terms();
+        List<DefinitionTerm> terms = written.stream().anyMatch(DefinitionTerm::sentenceInitial)
+            ? settled(written, inventory.passages(), new DefinitionMentions(written, targets, document.language()))
+            : written;
+        DefinitionMentions mentions = new DefinitionMentions(terms, targets, document.language());
         return inventory.passages().stream().flatMap(passage -> findings(passage, mentions, targets)).toList();
     }
 
@@ -66,5 +70,22 @@ record DefinitionUse(Vocabulary vocabulary) implements BuiltInCheck {
             : "First explicit use of defined term '%s' in this paragraph needs xref:#%s with that definition's name";
         return correct ? Optional.empty()
             : Optional.of(message.formatted(mention.term().name(), mention.term().identifier()));
+    }
+
+    /*
+     * A definition opening its sentence leaves the case of its first letter to the uses of its name
+     * inside sentences, where no position dictates the case.
+     */
+    private static List<DefinitionTerm> settled(
+        List<DefinitionTerm> written, List<DefinitionPassage> passages, DefinitionMentions mentions
+    ) {
+        List<DefinitionMention> inside = passages.stream().flatMap(
+            passage -> mentions.in(passage).stream().filter(mention -> !passage.initial(mention.start()))
+        ).toList();
+        return written.stream().map(
+            term -> term.settled(
+                inside.stream().filter(mention -> mention.term().equals(term)).map(DefinitionMention::name).toList()
+            )
+        ).toList();
     }
 }

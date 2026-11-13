@@ -72,6 +72,29 @@ class HeadingSentenceCaseTest {
         assertEquals(expected, raised(root, prose + "\n\n== " + heading + BODY).size());
     }
 
+    /*
+     * A link to a defined name shows that name in the case the author chose for it, so its label
+     * vouches for a capital in the middle of a sentence. A label opening its sentence and a label of
+     * a link to a section vouch for nothing.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Klient przestrzega xref:#regulamin[Regulaminu].|0",
+            "Klient zna treść xref:#regulamin[Regulaminu] i ją akceptuje.|0",
+            "Klient zna treść <<regulamin,Regulaminu>>.|0",
+            "xref:#regulamin[Regulamin] obowiązuje od dziś.|1",
+            "Klient przestrzega xref:#regulamin[regulaminu].|1",
+            "Klient przestrzega xref:#zasady[Regulaminu].|1"
+        }
+    )
+    void keepsTheCapitalOfADefinedNameItsLinksShow(String use, int expected, @TempDir Path root) {
+        String body = "[[regulamin]]_Regulamin_ to ten dokument.\n\n" + use + "\n\n== Zakres Regulaminu"
+            + BODY + "\n\n[[zasady]]\n== Zasady sprzedaży" + BODY;
+        assertEquals(expected, raised(root, body).size(), use);
+    }
+
     @ParameterizedTest
     @CsvSource(
         delimiter = '|',

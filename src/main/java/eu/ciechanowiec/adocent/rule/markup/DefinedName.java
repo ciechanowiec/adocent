@@ -13,16 +13,16 @@ import org.languagetool.AnalyzedToken;
 import org.languagetool.Languages;
 
 /**
- * The name a definition establishes, read apart from the capital its sentence gives it.
+ * Whether a definition's capital may belong to its sentence rather than to the name it defines.
  *
  * <p>A definition opening its sentence writes its name with a capital, as a Polish definition with to
- * usually does, so the capital may belong to the sentence rather than to the name. It is read as the
- * sentence's when the name carries no other capital and the dictionary reads its first word, as written,
- * as an ordinary word and never as a name, unless a single-word vocabulary entry fixes its written
- * case. Zlecenie is therefore established as zlecenie, while Warszawa, Limit Dnia, a word the dictionary
- * does not know and a first word whose case the vocabulary fixes keep the case they are written in.
- * A multiword name with both ordinary and proper readings of its opening word retains its written
- * form but also permits a lowercase initial, because the sentence alone cannot settle that choice.
+ * usually does, so the capital may belong to the sentence rather than to the name. It may when the
+ * name carries no other capital and the dictionary reads its first word, as written, as an ordinary
+ * word and never as a name, unless a single-word vocabulary entry fixes its written case. So may the
+ * capital of a multiword name whose first word the dictionary reads both as an ordinary word and as a
+ * name. Warszawa, Limit Dnia, a word the dictionary does not know and a first word whose case the
+ * vocabulary fixes keep the case they are written in. The sentence alone cannot settle the case of
+ * Zlecenie or Klient, so the uses of the name inside sentences settle it.
  *
  * @param language   the document language
  * @param vocabulary the effective document vocabulary
@@ -32,30 +32,21 @@ record DefinedName(Language language, Vocabulary vocabulary) {
     private static final Pattern WORD = Pattern.compile("[\\p{L}\\p{M}]+");
 
     /**
-     * Gives the name the definition establishes.
+     * Says whether the capital of a defined name may be the capital of its sentence.
      *
      * @param written the name as the definition writes it
      * @param opening whether the definition opens its sentence
-     * @return the name, its first letter lowered when the capital is the sentence's
+     * @return whether the uses of the name, rather than the definition, settle its first letter
      */
-    String established(String written, boolean opening) {
-        return opening && this.sentenceCapital(written) ? lowered(written) : written;
+    boolean sentenceInitial(String written, boolean opening) {
+        boolean several = WORD.matcher(written).results().count() > 1;
+        boolean undecided = opening && initialOnly(written);
+        return undecided && this.unfixedFirst(written).filter(word -> this.sentenceWord(word, several)).isPresent();
     }
 
-    /**
-     * Identifies a multiword name whose sentence-initial capital has two dictionary readings.
-     *
-     * @param written the name as the definition writes it
-     * @param opening whether the definition opens its sentence
-     * @return whether the initial may belong to the sentence or to the name
-     */
-    boolean ambiguousInitial(String written, boolean opening) {
-        return opening && initialOnly(written) && WORD.matcher(written).results().count() > 1
-            && this.unfixedFirst(written).filter(this::ambiguous).isPresent();
-    }
-
-    private boolean sentenceCapital(String written) {
-        return initialOnly(written) && this.unfixedFirst(written).filter(this::ordinary).isPresent();
+    private boolean sentenceWord(String word, boolean several) {
+        boolean ambiguous = several && this.ambiguous(word);
+        return ambiguous || this.ordinary(word);
     }
 
     private Optional<String> unfixedFirst(String written) {
