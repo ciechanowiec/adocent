@@ -41,6 +41,8 @@ The retention period is settled by the plain copy.footnote:plain-copy[<<plain-co
 
 The records are destroyed after that period.footnote:wrapped[<<pdf-copy>>, page 1: "+Records are retained for 90 calendar days and then destroyed under the storage policy of the platform.+"]
 
+The records are destroyed after that period.footnote:omitted[<<pdf-copy>>, page 1: "+Records are retained [...\] and then destroyed+"]
+
 [[sources]]
 == Sources
 

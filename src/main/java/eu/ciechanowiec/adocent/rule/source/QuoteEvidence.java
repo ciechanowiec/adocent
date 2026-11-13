@@ -33,7 +33,9 @@ import java.util.stream.Collectors;
  * caret notation compared alike. Text the recognition models read is searched with every whitespace character removed
  * from both sides instead, because the models predict the spaces between words rather than measure
  * them, and a space they lost is not a letter the source lacks. Nothing else about the two texts is
- * normalized: a quote that differs from its source in a letter or a case differs from its source.
+ * normalized: a quote that differs from its source in a letter or a case differs from its source. A
+ * quote that leaves wording out and marks each omission with {@code [...]} is found where the passages
+ * it keeps stand in the text in the order it keeps them.
  *
  * <p>A quote found in a file read as written text is also measured against a locator naming lines of
  * that file, a quote found in a workbook against a locator naming its cells, and a quote found in a
@@ -249,15 +251,23 @@ record QuoteEvidence(SourceReading reading) {
          */
         QuoteCheck checked(Searched searched, Positions positions) {
             QuoteOutcome outcome = searched.outcome(this.quote());
-            String wanted = Searched.wanted(this.quote(), false);
             Optional<LocatorFault> fault = Optional.of(outcome)
                 .filter(QuoteOutcome.VERIFIED::equals)
                 .flatMap(
-                    _ -> this.act()
-                        ? new ActQuoteLocation(this.location()).fault(positions.acts(), searched.read(), wanted)
-                        : positions.fault(this.location(), wanted)
+                    _ -> searched.kept(this.quote()).stream().map(wanted -> this.fault(searched, positions, wanted))
+                        .flatMap(Optional::stream).findFirst()
                 );
             return new QuoteCheck(this.footnote(), this.item(), this.path(), outcome, fault);
+        }
+
+        /*
+         * Every passage a quote keeps lies where its locator leads, so the first passage that does not
+         * is the fault of the whole quote.
+         */
+        private Optional<LocatorFault> fault(Searched searched, Positions positions, String wanted) {
+            return this.act()
+                ? new ActQuoteLocation(this.location()).fault(positions.acts(), searched.read(), wanted)
+                : positions.fault(this.location(), wanted);
         }
 
         private QuoteLocation location() {
@@ -297,8 +307,6 @@ record QuoteEvidence(SourceReading reading) {
 
         private static final String NOTHING = "";
 
-        private static final Pattern ESCAPED_BRACKET = Pattern.compile("\\\\]");
-
         /*
          * A single file of the plain kind is text as it is written, so the text is kept as read for
          * its lines, while every other kind is text some reading took out of a container, a page or
@@ -337,12 +345,55 @@ record QuoteEvidence(SourceReading reading) {
             return body.filter(_ -> ActLocatorPolicy.supported(file) && !this.read().recognized()).map(ActUnits::of);
         }
 
+        /*
+         * A quote is verified as written, or by the passages it keeps between omissions marked with
+         * the one marker. A quote the text carries only once another mark of an omission is read as
+         * one is told apart, because its marker, and not its wording, is what departs from the source.
+         */
         QuoteOutcome outcome(CharSequence quote) {
-            String wanted = wanted(quote, this.read().recognized());
-            if (this.text().filter(said -> said.contains(wanted)).isPresent()) {
-                return QuoteOutcome.VERIFIED;
+            if (this.text().isEmpty()) {
+                return QuoteOutcome.UNREADABLE;
             }
-            return this.text().isEmpty() ? QuoteOutcome.UNREADABLE : this.absent();
+            QuoteOmissions omissions = new QuoteOmissions(quote);
+            boolean verified = this.carried(quote) || this.ordered(omissions.marked());
+            return verified ? QuoteOutcome.VERIFIED : this.unverified(omissions);
+        }
+
+        private QuoteOutcome unverified(QuoteOmissions omissions) {
+            boolean mismarked = !this.read().recognized() && omissions.variant().isPresent()
+                && this.ordered(omissions.variants());
+            return mismarked ? QuoteOutcome.MISMARKED : this.absent();
+        }
+
+        /*
+         * The passages a verified quote was found by: the whole quote where the text carries it as
+         * written, and otherwise the passages between its omissions.
+         */
+        List<String> kept(CharSequence quote) {
+            return this.carried(quote) ? List.of(wanted(quote, false))
+                : new QuoteOmissions(quote).marked().stream().map(passage -> wanted(passage, false)).toList();
+        }
+
+        private boolean carried(CharSequence quote) {
+            String wanted = wanted(quote, this.read().recognized());
+            return this.text().filter(said -> said.contains(wanted)).isPresent();
+        }
+
+        /*
+         * The passages stand in the text in the order the quote keeps them, none overlapping another.
+         */
+        private boolean ordered(List<String> passages) {
+            String said = this.text().orElse(NOTHING);
+            int from = 0;
+            for (String passage : passages) {
+                String wanted = wanted(passage, this.read().recognized());
+                int found = said.indexOf(wanted, from);
+                if (found < 0) {
+                    return false;
+                }
+                from = found + wanted.length();
+            }
+            return !passages.isEmpty();
         }
 
         /*
@@ -354,7 +405,7 @@ record QuoteEvidence(SourceReading reading) {
         }
 
         static String wanted(CharSequence quote, boolean recognized) {
-            return comparable(searchable(quote), recognized);
+            return comparable(QuoteOmissions.searchable(quote), recognized);
         }
 
         private static String comparable(CharSequence text, boolean recognized) {
@@ -364,10 +415,6 @@ record QuoteEvidence(SourceReading reading) {
 
         private static String collapsed(CharSequence text) {
             return RUN.matcher(text).replaceAll(SPACE).strip();
-        }
-
-        private static String searchable(CharSequence quote) {
-            return collapsed(ESCAPED_BRACKET.matcher(quote).replaceAll("]"));
         }
     }
 }

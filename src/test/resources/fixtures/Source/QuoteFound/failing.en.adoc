@@ -2,11 +2,13 @@
 
 // adocent-fixture: source sample.pdf
 
-One quote is capitalized where the copy is not, and one states a period the copy never states.
+One quote is capitalized where the copy is not, one states a period the copy never states, and one marks an omission with three bare periods.
 
 The retention period is settled by the archived copy.footnote:cased[<<pdf-copy>>, page 1: "+The Retention Period Is 90 Calendar Days.+"]
 
 The records are held for a month.footnote:absent[<<pdf-copy>>, page 1: "+The retention period is 30 calendar days.+"]
+
+The records are destroyed after that period.footnote:mismarked[<<pdf-copy>>, page 1: "+Records are retained ... and then destroyed+"]
 
 [[sources]]
 == Sources

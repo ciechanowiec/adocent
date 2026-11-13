@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Rejects a quote that is not in the text of the source it was taken from.
@@ -13,7 +14,9 @@ import java.util.List;
  * reader opens rather than against the source as it stands today. A quote the archived copy does not
  * carry is therefore not a source that moved: it is support that was never there or that the entry
  * has since been pointed away from, and either way the claim now rests on nothing the reader can
- * find.
+ * find. A quote that leaves wording out marks each omission with {@code [...]}. A quote the archived
+ * copy carries only once another mark, such as three bare periods, is read as an omission is reported
+ * too, with the one marker named, because that mark can be wording of the source itself.
  *
  * @param evidence the quotes of a document searched for in their sources, gathered once each
  */
@@ -21,6 +24,10 @@ record QuoteFound(ProjectEvidence evidence) implements BuiltInCheck {
 
     private static final String MESSAGE
         = "The quote is not in the text extracted from \"%s\", so what the claim rests on is not there";
+
+    private static final String MISMARKED
+        = "The quote is in the text extracted from \"%%s\" only where '%s' marks an omission, so mark each "
+            + "omission with '[...\\]'";
 
     @Override
     public RuleId id() {
@@ -32,8 +39,16 @@ record QuoteFound(ProjectEvidence evidence) implements BuiltInCheck {
         return this.evidence()
             .quotes(parsed)
             .stream()
-            .filter(check -> check.outcome() == QuoteOutcome.MISSING)
-            .map(check -> check.found(MESSAGE))
+            .flatMap(check -> wording(check).map(check::found).stream())
             .toList();
+    }
+
+    private static Optional<String> wording(QuoteCheck check) {
+        return switch (check.outcome()) {
+            case MISSING -> Optional.of(MESSAGE);
+            case MISMARKED -> check.item().quote().flatMap(quote -> new QuoteOmissions(quote).variant())
+                .map(MISMARKED::formatted);
+            case VERIFIED, UNREADABLE, UNRECOGNIZED -> Optional.empty();
+        };
     }
 }
