@@ -8,6 +8,7 @@ import eu.ciechanowiec.adocent.notation.LegalUnitSpan;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import eu.ciechanowiec.adocent.rule.wording.OptionalEnding;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -30,6 +31,11 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * replacement would change what the words around the reference are read beside, and the engine would
  * object to punctuation the author placed correctly after the parenthesis.
  *
+ * <p>A unit reference names a provision rather than counting anything. The numeral rules read its last
+ * designation as the count of the noun after it, as in {@code art. 32 ust. 1 i 2 Konstytucji} or
+ * {@code art. 5 ust. 5 ustawy}, and ask for another case of the act's name, so a numeral finding on the
+ * word directly after a reference is left out. The same word after an ordinary number stays checked.
+ *
  * <p>An alternative ending in parentheses, as in {@code pracowałeś(-aś)}, is objected to by the
  * convention check on optional endings. What the engine says about the word with that ending, that
  * the ending is misspelled or wants a space before it, is a second and less exact objection to the
@@ -49,6 +55,10 @@ record PolishNotation(String text, List<MatchResult> references, List<MatchResul
     );
 
     private static final int DESIGNATION = 1;
+
+    private static final Set<String> NUMERAL_RULES = Set.of(
+        "SKLADNIA_LICZEBNIKA", "NIEZGODNOSC_PRZYPADKU_PO_LICZEBNIKU"
+    );
 
     /**
      * Copies the recognized occurrences for the lifetime of this sentence.
@@ -107,7 +117,7 @@ record PolishNotation(String text, List<MatchResult> references, List<MatchResul
             ending -> ending.start() <= match.getFromPos() && match.getToPos() <= ending.end()
                 && match.getToPos() > ending.start(OptionalEnding.ENDING)
         );
-        boolean known = this.legalSpelling(match) || this.interruptedOpening(match);
+        boolean known = this.legalSpelling(match) || this.interruptedOpening(match) || this.designated(match);
         return !(referenced || ended || known);
     }
 
@@ -122,6 +132,18 @@ record PolishNotation(String text, List<MatchResult> references, List<MatchResul
                 at -> this.units().get(at - 1).strayPeriodBefore(this.text(), this.units().get(at))
                     && this.units().get(at).match().start() == match.getFromPos()
             );
+    }
+
+    /*
+     * The last designation of a unit reference names a provision, as "2" in "art. 32 ust. 1 i 2
+     * Konstytucji" does. The numeral rules read it as the count of the noun after it and ask for
+     * another case, which would misname the act.
+     */
+    private boolean designated(RuleMatch match) {
+        return NUMERAL_RULES.contains(match.getRule().getId()) && this.units().stream().anyMatch(
+            span -> span.match().end() <= match.getFromPos()
+                && this.text().substring(span.match().end(), match.getFromPos()).isBlank()
+        );
     }
 
     private boolean legalSpelling(RuleMatch match) {
