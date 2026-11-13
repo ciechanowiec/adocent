@@ -12,6 +12,7 @@ import eu.ciechanowiec.adocent.facts.LegalValue;
 import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.CatalogSample;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.notation.CourtAbbreviation;
 import eu.ciechanowiec.adocent.notation.CourtRepertory;
 import eu.ciechanowiec.adocent.notation.LegalForm;
 import eu.ciechanowiec.adocent.notation.LegalJournal;
@@ -140,6 +141,33 @@ class LegalSourceCatalogTest {
         );
         assertTrue(
             definitions.valueStream().noneMatch(entry -> entry.get("basis").get("provisions").asString().isBlank())
+        );
+    }
+
+    @Test
+    void pairsEveryCourtAbbreviationWithTheNameTheSameRepertoriesAccept() {
+        List<CourtAbbreviation> courts = LegalSourceCatalog.courtAbbreviations();
+        List<CourtRepertory> repertories = LegalSourceCatalog.repertories();
+        assertEquals(courts.size(), courts.stream().map(CourtAbbreviation::abbreviation).distinct().count());
+        for (CourtAbbreviation court : courts) {
+            assertTrue(
+                repertories.stream().anyMatch(repertory -> repertory.covers(court.abbreviation())), court.abbreviation()
+            );
+            assertTrue(
+                repertories.stream().allMatch(
+                    repertory -> repertory.covers(court.abbreviation()) == repertory.covers(court.name())
+                ), court.name()
+            );
+        }
+    }
+
+    @Test
+    void rejectsACourtAbbreviationThatIsNotUppercase() {
+        String source = new CarriedResource("/reference/source-records.json").text();
+        assertThrows(
+            FailedRunException.class, () -> new CatalogSample("source-records").validate(
+                source.replace("\"abbreviation\": \"SN\"", "\"abbreviation\": \"Sn\"")
+            )
         );
     }
 

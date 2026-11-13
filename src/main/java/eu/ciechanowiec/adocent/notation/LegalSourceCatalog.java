@@ -59,6 +59,17 @@ public final class LegalSourceCatalog {
     }
 
     /**
+     * Gives the courts written by an abbreviation, each with the full name it stands for.
+     *
+     * @return the closed abbreviation list, in catalog order
+     */
+    public static List<CourtAbbreviation> courtAbbreviations() {
+        return CATALOG.get("courtAbbreviations").valueStream().map(
+            entry -> new CourtAbbreviation(entry.get("abbreviation").asString(), entry.get("name").asString())
+        ).toList();
+    }
+
+    /**
      * Gives the controlled values belonging to a legal field shape.
      *
      * @param shape the declared shape identity

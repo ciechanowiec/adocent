@@ -2471,6 +2471,36 @@
       "example": "I PK 7/20"
     }
   ],
+  "courtAbbreviations": [
+    {
+      "abbreviation": "SN",
+      "name": "Sąd Najwyższy"
+    },
+    {
+      "abbreviation": "NSA",
+      "name": "Naczelny Sąd Administracyjny"
+    },
+    {
+      "abbreviation": "WSA",
+      "name": "Wojewódzki Sąd Administracyjny"
+    },
+    {
+      "abbreviation": "TK",
+      "name": "Trybunał Konstytucyjny"
+    },
+    {
+      "abbreviation": "KIO",
+      "name": "Krajowa Izba Odwoławcza"
+    },
+    {
+      "abbreviation": "TSUE",
+      "name": "Trybunał Sprawiedliwości Unii Europejskiej"
+    },
+    {
+      "abbreviation": "CJEU",
+      "name": "Court of Justice of the European Union"
+    }
+  ],
   "rulingReferences": {
     "pattern": "(?iU)(?<![\\p{L}\\p{N}_])(?:(?:LEX|Legalis)\\s+(?:nr\\.?\\s+)?[0-9]+|(?:OSNC(?:P|-ZD)?|OSNKW|OSNAPiUS|OSNP|OSNwSK|ONSA|ONSAiWSA|OTK(?:-A|-B)?|OSP|OSA|ZNSA)(?:\\s+ZU)?\\s+(?:(?:nr\\s+)?[0-9]+(?:/[AB])?/)?[0-9]{4}\\b)",
     "description": "Ruling records and prose omit database numbers and report-series references; cite the court, date and case number."

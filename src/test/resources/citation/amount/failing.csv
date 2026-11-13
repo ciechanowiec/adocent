@@ -1,0 +1,21 @@
+language,claim,quote,unsupported
+POLISH,Spółka wykazała do zwrotu 121 301 zł,"w kwocie 121.301,50 zł",121 301
+POLISH,Spółka wykazała do zwrotu 121 301 zł,"w pozycji 121.301,00 deklaracji",121 301
+POLISH,Spółka wykazała do zwrotu 121 301 zł,w wersji 121.301 programu,121 301
+POLISH,Kapitał zakładowy wynosi 50 000 zł,"z kapitałem zakładowym 50.000,50 zł",50 000
+POLISH,Zaliczka wynosi 2500 zł,zaliczka 2.50 zł,2500
+POLISH,Kara wynosi 7700 zł,"kara w kwocie 7.701,00 zł",7700
+POLISH,Opłata wynosi 1200 zł,opłata 1.200 metrów,1200
+POLISH,Opłata wynosi 1200 zł,"opłata 11.200,00 zł",1200
+POLISH,Opłata wynosi 5 zł,"opłata 5,05 zł",5
+POLISH,Opłata wynosi 5 zł,opłata 1.5 zł,5
+ENGLISH,"The fee is $121,301","a fee of $121,301.50","121,301"
+ENGLISH,"The fee is $121,301",row 121.301 of the ledger,"121,301"
+ENGLISH,"The capital is 50,000 euros","capital of EUR 50.000,50","50,000"
+ENGLISH,"The deposit is 2,500 dollars",a deposit of $2.50,"2,500"
+ENGLISH,"The fine is 7,700 zlotys","a fine of 7.701,00 zł","7,700"
+ENGLISH,"The charge is 1,200 zlotys",a charge for 1.200 metres,"1,200"
+ENGLISH,"The charge is 1,200 zlotys","a charge of 11.200,00 zł","1,200"
+ENGLISH,The fee is $5,a fee of $5.05,5
+ENGLISH,The fee is $5,a fee of $1.5,5
+ENGLISH,"The refund is 121,301 zlotys","a refund of 121.301,00 units","121,301"

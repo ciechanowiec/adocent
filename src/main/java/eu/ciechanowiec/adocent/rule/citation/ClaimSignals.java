@@ -91,19 +91,22 @@ record ClaimSignals(List<ClaimSignal> catalog, Language language, boolean numera
      * Names every signal written in quoted evidence.
      *
      * <p>Evidence retains its source notation. An English grouped integer remains a possible count
-     * even in a Polish document, while unambiguous comma decimals contribute no integer parts.
+     * even in a Polish document, while unambiguous comma decimals contribute no integer parts. A whole
+     * amount of money counts as its integer in any grouping and with a zero fraction, and a court
+     * abbreviation supports the words of the court's name.
      *
      * @param text the stretch to read
      * @return the names of the signals it writes
      */
     Set<String> names(CharSequence text) {
+        String evidence = new QuotedCourts(text).named();
         Stream<SignalMatch> shared = Arrays.stream(Language.values()).flatMap(
             quotedLanguage -> Stream.concat(
-                new CountReading(text.toString(), quotedLanguage, false).matches().stream().map(CountMatch::signal),
-                scopes(text, quotedLanguage)
+                new CountReading(evidence, quotedLanguage, false).matches().stream().map(CountMatch::signal),
+                scopes(evidence, quotedLanguage)
             )
         );
-        return Stream.concat(this.terms(text), shared)
+        return Stream.of(this.terms(evidence), shared, new QuotedAmounts(text).counts()).flatMap(Function.identity())
             .map(SignalMatch::name).collect(Collectors.toUnmodifiableSet());
     }
 

@@ -3183,6 +3183,28 @@
             ]
           }
         },
+        "courtAbbreviations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "abbreviation": {
+                "type": "string",
+                "pattern": "^[A-Z]{2,}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "abbreviation",
+              "name"
+            ]
+          }
+        },
         "rulingReferences": {
           "type": "object",
           "additionalProperties": false,
@@ -3242,6 +3264,7 @@
         "conditions",
         "journals",
         "repertories",
+        "courtAbbreviations",
         "rulingReferences",
         "euActNumber",
         "administrativeReference"
