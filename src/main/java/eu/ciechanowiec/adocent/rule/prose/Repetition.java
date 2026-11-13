@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.prose;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.notation.AnonymizedNames;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -12,6 +13,9 @@ import java.util.regex.Pattern;
  *
  * <p>An immediate repetition is almost always a typing slip that survived a review, and a reader who
  * meets one stops to decide whether it was deliberate. Either way the second copy carries nothing.
+ *
+ * <p>A one-letter word before an initial of the same letter, as in {@code w W.}, repeats nothing, because
+ * the initial stands for an anonymized name, as {@link AnonymizedNames} describes.
  */
 record Repetition() implements BuiltInCheck {
 
@@ -26,8 +30,16 @@ record Repetition() implements BuiltInCheck {
     private static final TokenSweep SWEEP = new TokenSweep(
         Pattern.compile(TWICE),
         "'%s' repeats the same word twice in a row",
-        ProseLine::unbroken
+        (line, match) -> line.unbroken(match) && !initial(line.unmarked(), match.end())
     );
+
+    /*
+     * A preposition before an initial, as in "w W.", is no repeated word: the capital and its period
+     * stand for an anonymized name.
+     */
+    private static boolean initial(String text, int end) {
+        return new AnonymizedNames(text).initials().stream().anyMatch(run -> run.start() == end - 1);
+    }
 
     @Override
     public RuleId id() {

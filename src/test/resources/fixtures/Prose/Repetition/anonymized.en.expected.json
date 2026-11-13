@@ -1,0 +1,10 @@
+[
+  {
+    "path": "anonymized.en.adoc",
+    "rule": "Prose.Repetition",
+    "message": "'in in' repeats the same word twice in a row",
+    "line": 5,
+    "column": 15,
+    "severity": "error"
+  }
+]

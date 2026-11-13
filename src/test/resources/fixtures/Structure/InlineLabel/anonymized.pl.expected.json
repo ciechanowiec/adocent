@@ -1,0 +1,18 @@
+[
+  {
+    "path": "anonymized.pl.adoc",
+    "rule": "Structure.InlineLabel",
+    "message": "List item opens with the inline label 'Gmina Ł.'; write it as a bold paragraph header in sentence case on its own line, with the text of the item below it",
+    "line": 8,
+    "column": 3,
+    "severity": "error"
+  },
+  {
+    "path": "anonymized.pl.adoc",
+    "rule": "Structure.InlineLabel",
+    "message": "List item opens with the inline label 'Gmina Łódź.'; write it as a bold paragraph header in sentence case on its own line, with the text of the item below it",
+    "line": 9,
+    "column": 3,
+    "severity": "error"
+  }
+]

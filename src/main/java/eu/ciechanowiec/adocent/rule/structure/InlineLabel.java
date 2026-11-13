@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.structure;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.notation.AnonymizedNames;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Locale;
@@ -20,7 +21,8 @@ import java.util.regex.Pattern;
  * a bold paragraph header in sentence case standing alone on the line of the item, with the text
  * below it, and a note is written as an admonition block. A bold paragraph header alone on its line
  * is therefore no label, nor is an answer word such as {@code Yes} opening an item, nor a word whose
- * period belongs to an abbreviation, as in {@code Dr. Smith}.
+ * period belongs to an abbreviation, as in {@code Dr. Smith}, nor an initial followed by a lowercase
+ * word, as in {@code Gmina Ł. pozwała}, whose period belongs to an anonymized name.
  */
 record InlineLabel() implements BuiltInCheck {
 
@@ -83,6 +85,7 @@ record InlineLabel() implements BuiltInCheck {
         return Optional.of(plain)
             .filter(Matcher::lookingAt)
             .filter(found -> labeling(found, abbreviation))
+            .filter(found -> !anonymized(text, found))
             .map(found -> finding(line, found, found.group(2)));
     }
 
@@ -97,6 +100,18 @@ record InlineLabel() implements BuiltInCheck {
         boolean numbered = Character.isDigit(found.group("next").codePointAt(0));
         boolean abbreviated = PERIOD.equals(found.group(3)) && (numbered || shortened(words, abbreviation));
         return !answer && !abbreviated;
+    }
+
+    /*
+     * A period closing an initial, as in "Gmina Ł. pozwała", belongs to an anonymized name when a
+     * lowercase word follows it, so the words before it open the sentence of the item rather than
+     * labeling it.
+     */
+    private static boolean anonymized(String text, Matcher found) {
+        int period = found.end("label");
+        return new AnonymizedNames(text).continuations().stream().anyMatch(
+            run -> run.start() < period && period < run.end() && text.substring(period, run.end() - 1).isBlank()
+        );
     }
 
     /*

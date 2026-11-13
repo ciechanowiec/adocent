@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.Sentence;
+import eu.ciechanowiec.adocent.notation.AnonymizedNames;
 import eu.ciechanowiec.adocent.notation.CaseSignatures;
 import eu.ciechanowiec.adocent.notation.JournalReferences;
 import eu.ciechanowiec.adocent.notation.LegalReferenceGrammar;
@@ -44,6 +45,10 @@ import java.util.stream.Stream;
  * reference renders as one run of words. The words a link shows may end in a question mark followed
  * by the caret asking for a new window, and a sentence ending between the two would hand each half of
  * the link to the rules as though it were not a reference.
+ *
+ * <p>A boundary read after an initial followed by a lowercase word, as in {@code Gmina Ł. z siedzibą},
+ * is passed over, because a sentence never opens lowercase and the period belongs to an anonymized
+ * name, as {@link AnonymizedNames} describes.
  *
  * <p>A boundary read at a period inside a name joined at least twice, such as
  * {@code Acme.Billing.Tests\Invoices}, is passed over as well, because the name is one technical
@@ -101,7 +106,7 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
             .mapToObj(at -> joined(masked, units.get(at - 1), units.get(at)));
         return Stream.of(
             units.stream().map(LegalUnitSpan::match), interrupted, new CaseSignatures(masked).matches().stream(),
-            new JournalReferences(masked).matches()
+            new JournalReferences(masked).matches(), new AnonymizedNames(masked).continuations().stream()
         ).flatMap(matches -> matches).toList();
     }
 

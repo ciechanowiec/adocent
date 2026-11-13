@@ -1,0 +1,10 @@
+[
+  {
+    "path": "anonymized.pl.adoc",
+    "rule": "Prose.Repetition",
+    "message": "'w w' repeats the same word twice in a row",
+    "line": 5,
+    "column": 18,
+    "severity": "error"
+  }
+]

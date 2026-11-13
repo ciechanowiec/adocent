@@ -35,8 +35,12 @@ public record LegalNotationSpans(String text) {
             .noneMatch(match -> match.start() <= start && end <= match.end());
     }
 
+    /*
+     * A company form follows the company's name, which may be a capitalized word or, in an anonymized
+     * publication, an initial or the marker "(...)", as in "O. Sp. z o.o.".
+     */
     private static boolean namedCompany(String before) {
-        return Pattern.compile("(?U)\\p{Lu}\\p{L}*\\s+$").matcher(before).find();
+        return Pattern.compile("(?U)\\p{Lu}\\p{L}*\\s+$").matcher(before).find() || AnonymizedNames.endsIn(before);
     }
 
     private static String spaced(String form) {
