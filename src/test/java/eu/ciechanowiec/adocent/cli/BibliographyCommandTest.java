@@ -405,7 +405,7 @@ class BibliographyCommandTest {
         Files.writeString(root.resolve(".adocent/vocabulary.txt"), "Sources\n");
         Files.createDirectories(root.resolve("bibliography"));
         String entry = new SourceNotation(language).fields(
-            "pl".equals(language) ? ENTRY.replace("20 September 2026", "20 września 2026") : ENTRY
+            "pl".equals(language) ? ENTRY.replace("20 September 2026", "20 września 2026 r.") : ENTRY
         );
         Files.writeString(root.resolve("bibliography/first.adoc"), entry);
         Files.writeString(

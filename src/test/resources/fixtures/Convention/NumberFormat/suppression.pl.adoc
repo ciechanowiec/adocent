@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Convention.NumberFormat
+Najemca płaci 7 000 zł.
+// adocent-enable Convention.NumberFormat

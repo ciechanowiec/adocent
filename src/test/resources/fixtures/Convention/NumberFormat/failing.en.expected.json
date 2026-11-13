@@ -1,0 +1,42 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Convention.NumberFormat",
+    "message": "Write '5,000': English groups four or more digits with commas",
+    "line": 3,
+    "column": 19,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Convention.NumberFormat",
+    "message": "Write '3,310.32': English groups digits with commas, not periods",
+    "line": 5,
+    "column": 16,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Convention.NumberFormat",
+    "message": "Write '12.50': English writes a decimal point",
+    "line": 5,
+    "column": 49,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Convention.NumberFormat",
+    "message": "Write '50,000': English groups digits with commas, not periods",
+    "line": 7,
+    "column": 15,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Convention.NumberFormat",
+    "message": "Write '6,534': English groups digits with commas",
+    "line": 7,
+    "column": 35,
+    "severity": "error"
+  }
+]

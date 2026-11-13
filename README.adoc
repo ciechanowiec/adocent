@@ -631,6 +631,15 @@ include::src/main/resources/reference/language-parity.json[]
 . In English, a hyphenated form followed directly by another word modifies that word, so `short-term loans` isn't compared with `in the short term`. A first part that ends in `-ly` is the exception, so `tightly-coupled applications` is compared with `tightly coupled`. A pair with a function word, such as `may be` and `maybe`, isn't compared. Words in headings, code, quotations, italics, link addresses, and domain names aren't compared either, so the domain name `wojsko-polskie.pl` isn't reported. A number written in digits isn't compared with the same number written in words, as in `15-latkowie` and `piętnastolatkowie`. A capitalized form next to another capitalized word within a sentence belongs to a longer name and keeps its spelling, as `E-mail` does in `the E-mail Club`.
 . Quotation punctuation follows the passage's language. English places an ordinary comma or period inside the closing quotation mark. Polish places an ordinary comma or sentence-final period outside it and retains the period of an abbreviation. These checks preserve verbatim evidence and don't rewrite source quotations.
 
+[[dates-and-numbers]]
+=== Dates and Numbers
+
+. `Convention.DateFormat` requires the year marker `r.` after a Polish full date and after a Polish month with its year, as in `31 sierpnia 2028 r.` and `sierpień 2028 r.`. The finding names the date with the marker, as in `Write '3 marca 2028 r.'`. A year closed by `roku` receives the same request, so `5 maja 2020 roku` becomes `5 maja 2020 r.`. A year alone stays as written, as in `w 2028 roku`, because a check can't reliably tell a year from another number. The typed date fields of a source record use the same form. English dates take no marker. A date inside quotation marks, a quotation, code, or an exact source title keeps its form.
+. `Convention.NumberFormat` requires one notation for amounts and quantities in each language. Polish writes a decimal comma and separates the digits of a number longer than four digits into groups of three with spaces, as in `121 301,00 zł`. A four-digit number has no space, as in `7000 zł`. English writes a decimal point and separates the digits of a number longer than three digits into groups of three with commas, as in `$121,301.00` and `$7,000`. A whole amount takes no `,-` in either language. The finding names the form, as in `Write '121 301,00'`.
+. `Convention.NumberFormat` reads a number whose notation shows that it's a quantity. Polish findings include `121.301,00 zł`, `50.000,- zł`, `7 000 zł`, `5 000 dzieci`, `121301 zł`, and `12.50 zł`. English findings include `3.310,32 USD`, `$121 301`, `6 534 students`, `$5000`, and `EUR 12,50`. An ungrouped number or a decimal in the notation of the other language counts only beside a currency symbol, code, or name, because a year, an identifier, or a version looks the same. In English, a four-digit number needs a currency symbol or code, so `2001 dollars` stays as written. A single group after a period without a currency also stays as written, as in `version 1.500`.
+. A number inside a quotation, code, a legal identifier, a statutory unit reference, an exact project name, or a passage marked as another language keeps its notation. So do a telephone number, whose groups aren't groups of three digits, and a number after `nr`, `poz.`, `s.`, or `tel.`. A xref:#quote[quotation] keeps the notation of its source, as the section xref:#citation-workflow[] describes.
+. `Convention.AmountInWords` reports a number in digits that the document repeats in words with another value. The words follow `słownie:` in Polish or `in words:` in English, inside parentheses directly after the number or its currency, as in `597 zł (słownie: pięćset dziewięćdziesiąt siedem złotych)`. The words may end with the currency and with hundredths, such as `00/100`. The marker selects the language of the words. Words that aren't one complete number, such as `około sześciuset złotych`, aren't compared, and neither is a number inside a quotation. Correct the digits or the words, whichever is wrong.
+
 [[readability-measures]]
 === Readability Measures
 
@@ -1062,7 +1071,7 @@ Organ wydający:: Sejm Rzeczypospolitej Polskiej
 Status:: obowiązujący
 Publikator:: Dz. U. z 2024 r. poz. 18
 ELI:: DU/2024/18
-Stan prawny na:: 5 grudnia 2023
+Stan prawny na:: 5 grudnia 2023 r.
 Zarchiwizowano jako:: `.adocent/resources/sources/ksh-dz-u-2024-18.pdf`
 SHA-256:: `+a55ce36d5e9c2aa014106f0d7d0cd3b47c078254a06278c6dbb3902178235782+`
 ----

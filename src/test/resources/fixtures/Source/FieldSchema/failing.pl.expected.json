@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.FieldSchema",
-    "message": "The \"Data dostępu\" value \"2024-03-12\" is not a date written as 31 sierpnia 2028, sierpień 2028 or a four-digit year",
+    "message": "The \"Data dostępu\" value \"2024-03-12\" is not a date written as 31 sierpnia 2028 r., sierpień 2028 r. or a four-digit year",
     "line": 15,
     "column": 1,
     "severity": "error"

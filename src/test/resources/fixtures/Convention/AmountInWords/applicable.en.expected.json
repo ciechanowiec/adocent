@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Convention.AmountInWords",
+    "message": "'1,250' and its words 'one thousand two hundred five dollars' state different numbers; make the digits and the words agree",
+    "line": 9,
+    "column": 17,
+    "severity": "error"
+  }
+]

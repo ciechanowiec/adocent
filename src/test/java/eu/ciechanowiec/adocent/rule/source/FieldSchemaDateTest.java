@@ -78,21 +78,34 @@ class FieldSchemaDateTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"31 sierpnia 2028", "31 sierpnia 2028 r.", "31 sierpnia 2028 roku"})
+    @ValueSource(strings = {"31 sierpnia 2028 r.", "1 stycznia 2028 r.", "2028 r.", "2028 roku"})
     void acceptsPolishDateFields(String value) {
         assertTrue(BasicFieldShape.PARTIAL_DATE.fits(value, Language.POLISH));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"sierpień 2028", "sierpniu 2028", "2028", "31 sierpnia 2028"})
+    @ValueSource(strings = {"31 sierpnia 2028", "31 sierpnia 2028 roku", "sierpień 2028", "sierpniu 2028 roku"})
+    void rejectsAPolishDateFieldWhoseYearNoMarkerCloses(String value) {
+        assertFalse(BasicFieldShape.PARTIAL_DATE.fits(value, Language.POLISH));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"31 sierpnia 2028 17:00 UTC", "31 sierpnia 2028 roku 17:00 UTC"})
+    void rejectsAPolishMomentFieldWhoseYearNoMarkerCloses(String value) {
+        assertFalse(BasicFieldShape.MOMENT.fits(value, Language.POLISH));
+        assertTrue(BasicFieldShape.MOMENT.fits(value.replaceFirst(" 2028( roku)?", " 2028 r."), Language.POLISH));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"sierpień 2028 r.", "sierpniu 2028 r.", "2028", "31 sierpnia 2028 r."})
     void acceptsPolishPartialDateFields(String value) {
         assertTrue(BasicFieldShape.PARTIAL_DATE.fits(value, Language.POLISH));
     }
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"31 sierpnia 2028 17:00 UTC", "31 sierpnia 2028 r. 17:00:25Z",
-            "31 sierpnia 2028 17:00 Europe/Warsaw"}
+        strings = {"31 sierpnia 2028 r. 17:00 UTC", "31 sierpnia 2028 r. 17:00:25Z",
+            "31 sierpnia 2028 r. 17:00 Europe/Warsaw"}
     )
     void acceptsPolishDateAndTimeFields(String value) {
         assertTrue(BasicFieldShape.MOMENT.fits(value, Language.POLISH));
@@ -104,7 +117,7 @@ class FieldSchemaDateTest {
         assertFalse(BasicFieldShape.PARTIAL_DATE.fits("2028-08", Language.POLISH));
         assertFalse(BasicFieldShape.MOMENT.fits("2028-08-31T17:00:25Z", Language.POLISH));
         assertFalse(BasicFieldShape.PARTIAL_DATE.fits("31 August 2028", Language.POLISH));
-        assertFalse(BasicFieldShape.PARTIAL_DATE.fits("31 sierpień 2028", Language.POLISH));
+        assertFalse(BasicFieldShape.PARTIAL_DATE.fits("31 sierpień 2028 r.", Language.POLISH));
     }
 
     @Test

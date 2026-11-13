@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Convention.AmountInWords",
+    "message": "'597' and its words 'pięćset dziewięćdziesiąt osiem złotych' state different numbers; make the digits and the words agree",
+    "line": 3,
+    "column": 14,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Convention.AmountInWords",
+    "message": "'14' and its words 'piętnastu' state different numbers; make the digits and the words agree",
+    "line": 5,
+    "column": 15,
+    "severity": "error"
+  }
+]

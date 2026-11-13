@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Convention.AmountInWords
+Sąd zasądził 597 zł (słownie: pięćset dziewięćdziesiąt osiem złotych).
+// adocent-enable Convention.AmountInWords

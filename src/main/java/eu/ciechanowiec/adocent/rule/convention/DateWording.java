@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.rule.source.AuthoredCharacters;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import java.util.regex.MatchResult;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -38,6 +40,20 @@ record DateWording(ParsedDocument parsed) {
      * @return findings at exact positions or the known field owner
      */
     List<Finding> findings(Vocabulary vocabulary, Function<String, List<MatchResult>> defects, String message) {
+        return this.findings(vocabulary, defects, message::formatted);
+    }
+
+    /**
+     * Checks located wording and retained field values with an explanation built from each match.
+     *
+     * @param vocabulary the exact names whose notation is preserved
+     * @param defects    the recognizable violations
+     * @param message    the explanation for one matched expression, given its wording
+     * @return findings at exact positions or the known field owner
+     */
+    List<Finding> findings(
+        Vocabulary vocabulary, Function<String, List<MatchResult>> defects, UnaryOperator<String> message
+    ) {
         if (this.document().source().count() == 0) {
             return List.of();
         }
@@ -47,13 +63,15 @@ record DateWording(ParsedDocument parsed) {
             .map(
                 match -> new Finding(
                     located.spanOf(match.start(), match.end()),
-                    message.formatted(match.group().replaceAll("\\s+", " ")), Optional.empty()
+                    message.apply(match.group().replaceAll("\\s+", " ")), Optional.empty()
                 )
             );
         return Stream.concat(exact, this.owned(vocabulary, defects, message)).distinct().toList();
     }
 
-    private Stream<Finding> owned(Vocabulary vocabulary, Function<String, List<MatchResult>> defects, String message) {
+    private Stream<Finding> owned(
+        Vocabulary vocabulary, Function<String, List<MatchResult>> defects, UnaryOperator<String> message
+    ) {
         AuthoredCharacters wording = new AuthoredCharacters(this.parsed());
         return wording.unlocated().stream()
             .filter(field -> !"Duration".equals(field.key())).flatMap(
@@ -62,7 +80,7 @@ record DateWording(ParsedDocument parsed) {
                     .map(
                         match -> Finding.at(
                             field.line(), "Field '" + field.key() + "': "
-                                + message.formatted(match.group().replaceAll("\\s+", " "))
+                                + message.apply(match.group().replaceAll("\\s+", " "))
                         )
                     )
             );
@@ -94,12 +112,22 @@ record DateWording(ParsedDocument parsed) {
             .flatMap(entry -> Stream.of(entry.label(), entry.fields().getOrDefault(CommonField.TITLE, "")))
             .filter(title -> !title.isBlank())
             .filter(
-                title -> DateNotation.defects(title, this.document().language()).stream()
-                    .anyMatch(match -> match.start() > 0 || match.end() < title.length())
+                title -> this.dated(title).anyMatch(match -> match.start() > 0 || match.end() < title.length())
                     || !DurationNotation.defects(title).isEmpty()
             ).distinct()
             .sorted((left, right) -> Integer.compare(right.length(), left.length()))
             .toList();
+    }
+
+    /*
+     * A title keeps every date it writes, including a Polish date whose year no marker closes.
+     */
+    private Stream<MatchResult> dated(String title) {
+        Language language = this.document().language();
+        Stream<MatchResult> marked = language == Language.POLISH
+            ? Stream.concat(DateNotation.unmarked(title).stream(), DateNotation.worded(title).stream())
+            : Stream.empty();
+        return Stream.concat(DateNotation.defects(title, language).stream(), marked);
     }
 
     private static SourceLine blank(SourceLine original) {

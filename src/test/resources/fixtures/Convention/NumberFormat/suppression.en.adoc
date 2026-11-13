@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Convention.NumberFormat
+The grant totals $5000.

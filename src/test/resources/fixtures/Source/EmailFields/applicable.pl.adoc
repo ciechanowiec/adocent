@@ -11,7 +11,7 @@ The example below is markup on display rather than an entry of this document:
 Tytuł:: The shown notice
 Typ:: Wiadomość e-mail
 Nadawca:: Clerk <clerk@example.invalid>
-Wysłano:: 16 czerwca 2026 09:12 UTC
+Wysłano:: 16 czerwca 2026 r. 09:12 UTC
 Zarchiwizowano jako:: `.adocent/resources/sources/sample.eml`
 ----
 
@@ -23,7 +23,7 @@ Zarchiwizowano jako:: `.adocent/resources/sources/sample.eml`
 Tytuł:: The printed notice
 Typ:: Wiadomość e-mail
 Nadawca:: Clerk <clerk@example.invalid>
-Wysłano:: 16 czerwca 2026 09:12 UTC
+Wysłano:: 16 czerwca 2026 r. 09:12 UTC
 Nie zarchiwizowano:: paper copy kept by the registrar
 
 . [[notice,The retention notice]]_The retention notice_
@@ -31,5 +31,5 @@ Nie zarchiwizowano:: paper copy kept by the registrar
 Tytuł:: The retention notice
 Typ:: Wiadomość e-mail
 Nadawca:: Clerk <clerk@example.invalid>
-Wysłano:: 15 czerwca 2026 09:12 UTC
+Wysłano:: 15 czerwca 2026 r. 09:12 UTC
 Zarchiwizowano jako:: `.adocent/resources/sources/sample.eml`

@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Convention.DateFormat",
-    "message": "'2026-05-19' uses a date form outside the Polish convention; use '31 sierpnia 2028', 'sierpień 2028', or a four-digit year as appropriate",
+    "message": "'2026-05-19' uses a date form outside the Polish convention; use '31 sierpnia 2028 r.', 'sierpień 2028 r.', or a four-digit year as appropriate",
     "line": 8,
     "column": 21,
     "severity": "error"

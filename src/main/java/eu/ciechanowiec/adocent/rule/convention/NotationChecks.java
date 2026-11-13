@@ -10,8 +10,9 @@ import lombok.experimental.UtilityClass;
  *
  * <p>They are assembled apart from the rules about dates so that no one type has to name all
  * the convention rules. What holds them together is that each of them reads the notation a
- * document writes something in rather than the thing itself: a quantity, an amount of money, a
- * range, a plural, an acronym, a quotation, the space after a sentence, a decimal, and a
+ * document writes something in rather than the thing itself: a quantity, an amount of money, the
+ * grouping and decimal separator of a number, a number repeated in words, a range, a plural, an acronym, a quotation,
+ * the space after a sentence, a decimal, and a
  * calculation written out with its result.
  */
 @UtilityClass
@@ -27,6 +28,8 @@ final class NotationChecks {
         return List.of(
             new Units(),
             new Currency(),
+            new NumberFormat(vocabulary),
+            new AmountInWords(),
             new Ranges(),
             new OptionalPlurals(),
             new AcronymPeriods(),

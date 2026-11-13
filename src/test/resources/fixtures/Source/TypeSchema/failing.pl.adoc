@@ -32,5 +32,5 @@ SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
 
 . [[annual-report,Annual Report]]_Annual Report_
 [horizontal.source-fields]
-Data zlecenia:: 17 września 2026
+Data zlecenia:: 17 września 2026 r.
 Kanał:: Museum director

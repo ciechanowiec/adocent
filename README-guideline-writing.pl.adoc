@@ -96,7 +96,7 @@ Badanie porównuje dwa harmonogramy podlewania fasoli uprawianej w tej samej szk
 [.good-example]
 .{good-icon} Dobry przykład: krótkie zawiadomienie bez streszczenia
 ====
-Biblioteka miejska zostanie zamknięta 3 października 2026 o 16:00 z powodu prac konserwacyjnych.
+Biblioteka miejska zostanie zamknięta 3 października 2026 r. o 16:00 z powodu prac konserwacyjnych.
 ====
 
 [[podzial-wedlug-tematu-nie-zlecenia]]
@@ -248,19 +248,19 @@ Wielkość podaje się za pomocą liczby i jednostki wraz z warunkami, które na
 ====
 Wiele faktur pozostaje niezapłaconych, a niektóre są od dawna przeterminowane.
 
-(Dostarczone zestawienie na koniec miesiąca zawiera 120 faktur, z których 18 pozostaje niezapłaconych. Łączna wartość tych 18 faktur wynosi 8 400 EUR, a termin płatności każdej z nich upłynął ponad 30 dni temu).
+(Dostarczone zestawienie na koniec miesiąca zawiera 120 faktur, z których 18 pozostaje niezapłaconych. Łączna wartość tych 18 faktur wynosi 8400 EUR, a termin płatności każdej z nich upłynął ponad 30 dni temu).
 ====
 
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Na koniec miesiąca 18 ze 120 faktur pozostaje niezapłaconych. Ich łączna wartość wynosi 8 400 EUR, a termin płatności każdej z nich upłynął ponad 30 dni temu.
+Na koniec miesiąca 18 ze 120 faktur pozostaje niezapłaconych. Ich łączna wartość wynosi 8400 EUR, a termin płatności każdej z nich upłynął ponad 30 dni temu.
 ====
 
 [[daty-i-godziny]]
 === Daty z nazwami miesięcy i jednoznaczne godziny
 
-. Pełne daty w tekście zawierają dzień, pełną nazwę miesiąca w języku dokumentu i czterocyfrowy rok. Przykłady to [.lang-en]_31 August 2028_ i _31 sierpnia 2028_. Nazwy miesięcy podlegają pisowni i gramatyce danego języka. Dzień nie ma zera na początku ani przyrostka liczebnika porządkowego. Nagłówki, podpisy, tabele i pola w xref:#wykaz-zrodel[wykazie źródeł] stosują ten sam format. Datę znaną tylko z dokładnością do miesiąca lub roku zapisuje się na przykład jako [.lang-en]_August 2028_, _sierpień 2028_ lub _2028_.
+. Pełne daty w tekście zawierają dzień, pełną nazwę miesiąca w języku dokumentu i czterocyfrowy rok. Przykłady to [.lang-en]_31 August 2028_ po angielsku i _31 sierpnia 2028 r._ po polsku. Nazwy miesięcy podlegają pisowni i gramatyce danego języka. Dzień nie ma zera na początku ani przyrostka liczebnika porządkowego. Nagłówki, podpisy, tabele i pola w xref:#wykaz-zrodel[wykazie źródeł] stosują ten sam format. Datę znaną tylko z dokładnością do miesiąca lub roku zapisuje się na przykład jako [.lang-en]_August 2028_, _sierpień 2028 r._ lub _2028_.
 . Cytaty, dokładne tytuły źródeł, identyfikatory i dane przeznaczone do odczytu maszynowego zachowują oryginalny lub wymagany format daty, w tym daty ISO tam, gdzie mają zastosowanie.
 . Godziny zawierają przesunięcie względem UTC lub nazwę strefy czasowej, gdy czytelnicy mogą znajdować się w różnych strefach lub gdy strefa nie wynika jasno z kontekstu. Czas trwania zapisuje się w formacie ISO 8601, na przykład `P30D`, lub z wyraźną jednostką, na przykład _30 dni kalendarzowych_. Unika się określeń względnych, takich jak _wczoraj_, _w przyszłym tygodniu_ czy _trzeci kwartał_, chyba że punktem odniesienia jest podana data obowiązywania dokumentu.
 
@@ -277,7 +277,7 @@ Wysłuchanie publiczne rozpoczyna się 2026-05-19 o 17:00.
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Wysłuchanie publiczne rozpoczyna się 19 maja 2026 o 17:00 Europe/Warsaw.
+Wysłuchanie publiczne rozpoczyna się 19 maja 2026 r. o 17:00 Europe/Warsaw.
 ====
 
 [[zrodla-i-przypisanie-twierdzen]]
@@ -312,7 +312,7 @@ Wysłuchanie publiczne rozpoczyna się 19 maja 2026 o 17:00 Europe/Warsaw.
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Rada wymaga otwarcia parku do 30 listopada 2026 w ramach budżetu 100 000 EUR. Ukończenie ścieżek przed sadzeniem zmniejszyłoby ryzyko uszkodzenia nowych roślin. (Pierwsze zdanie przekazuje treść specyfikacji projektu, a drugie wyprowadza wniosek z planowanych prac, ale żadne nie wskazuje źródła).
+Rada wymaga otwarcia parku do 30 listopada 2026 r. w ramach budżetu 100 000 EUR. Ukończenie ścieżek przed sadzeniem zmniejszyłoby ryzyko uszkodzenia nowych roślin. (Pierwsze zdanie przekazuje treść specyfikacji projektu, a drugie wyprowadza wniosek z planowanych prac, ale żadne nie wskazuje źródła).
 ====
 +
 [.good-example]
@@ -427,13 +427,13 @@ Przypis prowadzi do pozycji w wykazie źródeł, która identyfikuje skoroszyt z
 ====
 Liczby pochodzą z arkusza z cennikiem przesłanego przez klienta. (Który plik, jaka wersja, kiedy przesłany, gdzie zapisany? Nie da się ponownie sprawdzić twierdzenia na podstawie materiału użytego przez autora).
 
-(Dostarczony skoroszyt nosi tytuł _Cennik na 2026_, wskazuje dział zakupów klienta jako właściciela i jest datowany na 20 maja 2026. Autor zarchiwizował go pod ścieżką `.adocent/resources/sources/pricing-sheet.xlsx` i obliczył jego skrót).
+(Dostarczony skoroszyt nosi tytuł _Cennik na 2026_, wskazuje dział zakupów klienta jako właściciela i jest datowany na 20 maja 2026 r. Autor zarchiwizował go pod ścieżką `.adocent/resources/sources/pricing-sheet.xlsx` i obliczył jego skrót).
 ====
 
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Pola pozycji mają wartości: `Tytuł` - Cennik na 2026. `Typ` - `Skoroszyt`. `Właściciel` - dział zakupów klienta. `Data` - 20 maja 2026. `Zarchiwizowano jako` - `.adocent/resources/sources/pricing-sheet.xlsx`. `SHA-256` - skrót zarchiwizowanych bajtów.
+Pola pozycji mają wartości: `Tytuł` - Cennik na 2026. `Typ` - `Skoroszyt`. `Właściciel` - dział zakupów klienta. `Data` - 20 maja 2026 r. `Zarchiwizowano jako` - `.adocent/resources/sources/pricing-sheet.xlsx`. `SHA-256` - skrót zarchiwizowanych bajtów.
 ====
 
 [[klasa-zrodla]]
@@ -502,7 +502,7 @@ Pola pozycji mają wartości: `Tytuł` - Cennik na 2026. `Typ` - `Skoroszyt`. `W
 [[status-zrodla]]
 ===== Odróżnienie źródeł roboczych od ostatecznych
 
-. [[definicja-statusu-zrodla]]_Status_ określa stan materiału w polu `Status`: `roboczy` dla wersji roboczej lub `ostateczny` dla postaci ostatecznej, na przykład podpisanej, opublikowanej, wysłanej lub obowiązującej. Po tym słowie następuje dowolne rozwinięcie, na przykład _roboczy v3 z 15 lipca 2026_ lub _ostateczny, zawarto 30 lipca 2026_. Pozycja xref:#typ-zrodla-umowa[typu `Umowa`] zawsze podaje status. Pozostałe pozycje podają go wtedy, gdy stan materiału może budzić wątpliwości.
+. [[definicja-statusu-zrodla]]_Status_ określa stan materiału w polu `Status`: `roboczy` dla wersji roboczej lub `ostateczny` dla postaci ostatecznej, na przykład podpisanej, opublikowanej, wysłanej lub obowiązującej. Po tym słowie następuje dowolne rozwinięcie, na przykład _roboczy v3 z 15 lipca 2026 r._ lub _ostateczny, zawarto 30 lipca 2026 r._ Pozycja xref:#typ-zrodla-umowa[typu `Umowa`] zawsze podaje status. Pozostałe pozycje podają go wtedy, gdy stan materiału może budzić wątpliwości.
 . Wersja robocza pokazuje, co proponowano. Nie ustala, co uzgodniono, wydano lub uchwalono. Takie stwierdzenia wymagają źródła ostatecznego.
 
 [.bad-example]
@@ -510,13 +510,13 @@ Pola pozycji mają wartości: `Tytuł` - Cennik na 2026. `Typ` - `Skoroszyt`. `W
 ====
 Notatka wskazuje roboczą wersję umowy o świadczenie usług w pliku `docx` jako źródło twierdzenia, że strony uzgodniły 30-dniowy termin płatności. Wersja robocza proponowała ten termin. To podpisana umowa ustala, co strony uzgodniły.
 
-(Dostarczony podpisany plik PDF potwierdza zawarcie umowy 30 lipca 2026).
+(Dostarczony podpisany plik PDF potwierdza zawarcie umowy 30 lipca 2026 r.).
 ====
 
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Pozycja dotycząca podpisanego pliku PDF ma pole `Status` - _ostateczny, zawarto 30 lipca 2026_. Notatka wskazuje ją jako źródło uzgodnionego terminu, a pozycję wersji roboczej przywołuje tylko w odniesieniu do historii prac nad umową.
+Pozycja dotycząca podpisanego pliku PDF ma pole `Status` - _ostateczny, zawarto 30 lipca 2026 r._ Notatka wskazuje ją jako źródło uzgodnionego terminu, a pozycję wersji roboczej przywołuje tylko w odniesieniu do historii prac nad umową.
 ====
 
 [[zakres-odsylacza-zrodlowego]]
@@ -1417,13 +1417,13 @@ Bieżące warunki i powtarzalne procesy opisuje się w czasie teraźniejszym, na
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Zespół zebrał próbki 3 marca 2028 i mierzy je 4 marca 2028. (Obie czynności zakończono przed napisaniem raportu).
+Zespół zebrał próbki 3 marca 2028 r. i mierzy je 4 marca 2028 r. (Obie czynności zakończono przed napisaniem raportu).
 ====
 
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Zespół zebrał próbki 3 marca 2028 i zmierzył je 4 marca 2028.
+Zespół zebrał próbki 3 marca 2028 r. i zmierzył je 4 marca 2028 r.
 ====
 
 [[osoba-gramatyczna]]
@@ -1582,13 +1582,13 @@ Wyraz łączący wyjaśnia rzeczywisty związek między stwierdzeniami. Słowa t
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Konsultacje rozpoczynają się 1 kwietnia 2026. Ponadto uwagi można przesyłać pocztą. Co więcej, uwagi można składać przez internet. Dodatkowo konsultacje kończą się 30 kwietnia 2026.
+Konsultacje rozpoczynają się 1 kwietnia 2026 r. Ponadto uwagi można przesyłać pocztą. Co więcej, uwagi można składać przez internet. Dodatkowo konsultacje kończą się 30 kwietnia 2026 r.
 ====
 
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Konsultacje trwają od 1 do 30 kwietnia 2026. Uwagi można przesyłać pocztą lub składać przez internet.
+Konsultacje trwają od 1 do 30 kwietnia 2026 r. Uwagi można przesyłać pocztą lub składać przez internet.
 ====
 
 [[poczatek-z-trescia]]
@@ -1809,13 +1809,13 @@ Przykłady używają rozpoznawalnych sytuacji i wiarygodnych szczegółów, taki
 // adocent-disable-next-line Prose.TooWordy
 Firma X dostarczy pewne przedmioty Firmie Y w późniejszym terminie.
 
-(Dostarczone zamówienie wskazuje Drukarnię Portową jako dostawcę i Muzeum Nadbrzeżne jako odbiorcę. Określa dostawę 500 katalogów wystawy do 30 września 2026, każdy po 48 stron i z kartonową okładką).
+(Dostarczone zamówienie wskazuje Drukarnię Portową jako dostawcę i Muzeum Nadbrzeżne jako odbiorcę. Określa dostawę 500 katalogów wystawy do 30 września 2026 r., każdy po 48 stron i z kartonową okładką).
 ====
 
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Drukarnia Portowa dostarczy Muzeum Nadbrzeżnemu 500 egzemplarzy katalogu wystawy do 30 września 2026. Każdy egzemplarz będzie miał 48 stron i kartonową okładkę.
+Drukarnia Portowa dostarczy Muzeum Nadbrzeżnemu 500 egzemplarzy katalogu wystawy do 30 września 2026 r. Każdy egzemplarz będzie miał 48 stron i kartonową okładkę.
 ====
 
 [[oznaczanie-przykladow]]
@@ -1826,13 +1826,13 @@ Drukarnia Portowa dostarczy Muzeum Nadbrzeżnemu 500 egzemplarzy katalogu wystaw
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Sklep wydaje 2 000 EUR miesięcznie na reklamę. (Jeden przykładowy budżet przedstawiono jako kwotę wydawaną przez każdy sklep).
+Sklep wydaje 2000 EUR miesięcznie na reklamę. (Jeden przykładowy budżet przedstawiono jako kwotę wydawaną przez każdy sklep).
 ====
 
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Budżet reklamowy zależy od kampanii i finansów sklepu. Na przykład sklep może przeznaczyć 2 000 EUR na miesięczną kampanię.
+Budżet reklamowy zależy od kampanii i finansów sklepu. Na przykład sklep może przeznaczyć 2000 EUR na miesięczną kampanię.
 ====
 
 [.bad-example]
@@ -1894,13 +1894,13 @@ Każdy rysunek ma podpis określający, co przedstawia. Ani ikona śródtekstowa
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-`image::monthly-sales.png[]` (Wykres nie ma podpisu ani tekstu opisującego wartości. Przedstawia sprzedaż 10 000 EUR w styczniu, 12 000 EUR w lutym i 9 000 EUR w marcu).
+`image::monthly-sales.png[]` (Wykres nie ma podpisu ani tekstu opisującego wartości. Przedstawia sprzedaż 10 000 EUR w styczniu, 12 000 EUR w lutym i 9000 EUR w marcu).
 ====
 
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-`image::monthly-sales.png["Sprzedaż wyniosła 10 000 EUR w styczniu, 12 000 EUR w lutym i 9 000 EUR w marcu.",title="Miesięczna sprzedaż w pierwszym kwartale"]`
+`image::monthly-sales.png["Sprzedaż wyniosła 10 000 EUR w styczniu, 12 000 EUR w lutym i 9000 EUR w marcu.",title="Miesięczna sprzedaż w pierwszym kwartale"]`
 ====
 
 [[dokumentacja-oprogramowania]]
@@ -2256,7 +2256,7 @@ xref:#numerowany-akapit[Numerowany akapit] może zaczynać się [[naglowek-akapi
 ----
 . *Reguły Zatwierdzania Płatności*
 +
-Dyrektor finansowy zatwierdza płatności powyżej 5 000 EUR.
+Dyrektor finansowy zatwierdza płatności powyżej 5000 EUR.
 ----
 ====
 
@@ -2267,7 +2267,7 @@ Dyrektor finansowy zatwierdza płatności powyżej 5 000 EUR.
 ----
 . *Reguły zatwierdzania płatności*
 +
-Dyrektor finansowy zatwierdza płatności powyżej 5 000 EUR.
+Dyrektor finansowy zatwierdza płatności powyżej 5000 EUR.
 ----
 ====
 
@@ -2278,7 +2278,7 @@ Dyrektor finansowy zatwierdza płatności powyżej 5 000 EUR.
 ----
 == Organizacja wystawy
 
-. Wystawa trwa od 1 do 30 czerwca 2026.
+. Wystawa trwa od 1 do 30 czerwca 2026 r.
 . *Wstęp*
 +
 Bilety sprzedaje się przy wejściu. Każdy bilet obejmuje jedną wizytę, a wstęp kończy się 30 minut przed zamknięciem. Wizyty grupowe trzeba rezerwować z wyprzedzeniem.
@@ -2465,7 +2465,7 @@ Warunki płatności opisano w <<_płatności_czynszu>>.
 
 Czynsz jest płatny pierwszego dnia każdego miesiąca.
 
-_Kaucja najmu_ to kwota przechowywana jako zabezpieczenie zobowiązań najemcy. Kaucja na podstawie tej umowy wynosi 1 000 EUR.
+_Kaucja najmu_ to kwota przechowywana jako zabezpieczenie zobowiązań najemcy. Kaucja na podstawie tej umowy wynosi 1000 EUR.
 ----
 
 (Automatycznie wygenerowany cel zmienia się po zmianie nagłówka).
@@ -2485,7 +2485,7 @@ Warunki płatności opisano w sekcji xref:#platnosci-czynszu[].
 
 [[harmonogram-platnosci-czynszu]]Czynsz jest płatny pierwszego dnia każdego miesiąca.
 
-[[kaucja-najmu]]_Kaucja najmu_ to kwota przechowywana jako zabezpieczenie zobowiązań najemcy. [[kwota-kaucji]]Kaucja na podstawie tej umowy wynosi 1 000 EUR.
+[[kaucja-najmu]]_Kaucja najmu_ to kwota przechowywana jako zabezpieczenie zobowiązań najemcy. [[kwota-kaucji]]Kaucja na podstawie tej umowy wynosi 1000 EUR.
 ----
 
 (Sekcja, harmonogram płatności, zdefiniowany termin i kwota mają osobne jawne cele).
@@ -2529,7 +2529,7 @@ Najemca wpłaca xref:#kaucja-najmu[kaucję najmu].
 ====
 [source,asciidoc]
 ----
-[[termin-zlozenia]]Termin złożenia to 15 maja 2026.
+[[termin-zlozenia]]Termin złożenia to 15 maja 2026 r.
 
 Wniosek musi dotrzeć do xref:#termin-zlozenia[].
 ----
@@ -2542,7 +2542,7 @@ Wniosek musi dotrzeć do xref:#termin-zlozenia[].
 ====
 [source,asciidoc]
 ----
-[[termin-zlozenia]]Termin złożenia to 15 maja 2026.
+[[termin-zlozenia]]Termin złożenia to 15 maja 2026 r.
 
 Wniosek musi dotrzeć do xref:#termin-zlozenia[terminu złożenia].
 ----
@@ -2603,8 +2603,8 @@ Wniosek musi dotrzeć do xref:#termin-zlozenia[terminu złożenia].
 Tytuł:: Umowa druku katalogów
 Typ:: Umowa
 Strony:: Drukarnia Portowa i Muzeum Nadbrzeżne
-Zawarto:: 15 czerwca 2026
-Status:: ostateczny, podpisano 15 czerwca 2026
+Zawarto:: 15 czerwca 2026 r.
+Status:: ostateczny, podpisano 15 czerwca 2026 r.
 Zarchiwizowano jako:: `.adocent/resources/sources/delivery-agreement.pdf`
 SHA-256:: `+9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08+`
 
@@ -2639,9 +2639,9 @@ Nie zarchiwizowano:: książka papierowa
 +
 [source,asciidoc]
 ----
-Dostawca dostarczy 500 katalogów do 30 września 2026.footnote:dostawa[<<umowa-dostawy>>, punkt 2: "+dostarczyć 500 katalogów do 2026-09-30+".]
+Dostawca dostarczy 500 katalogów do 30 września 2026 r.footnote:dostawa[<<umowa-dostawy>>, punkt 2: "+dostarczyć 500 katalogów do 2026-09-30+".]
 
-Termin dostawy to 30 września 2026.footnote:dostawa[]
+Termin dostawy to 30 września 2026 r.footnote:dostawa[]
 
 Pierwsza dostawa zapewnia połowę miejsc siedzących sali.footnote:pojemnosc[Wniosek na podstawie: <<umowa-dostawy>>, punkt 3: "+pierwsza dostawa zawiera 50 krzeseł+"; <<plan-obiektu>>, s. 2: "+sala mieści 100 krzeseł+".]
 ----
@@ -2693,7 +2693,7 @@ Sala mieści 100 osób.footnote:[Liczba obejmuje prelegentów]
 
 Oszacowanie obejmuje dostawę.footnote:[Czy oszacowanie obejmuje montaż.]
 
-Dostawca dostarczy 500 katalogów do 30 września 2026.footnote:dostawa[<<umowa-dostawy>>, punkt 2: "+dostarczyć 500 katalogów do 2026-09-30+"]
+Dostawca dostarczy 500 katalogów do 30 września 2026 r.footnote:dostawa[<<umowa-dostawy>>, punkt 2: "+dostarczyć 500 katalogów do 2026-09-30+"]
 ----
 ====
 
@@ -2706,9 +2706,9 @@ Sala mieści 100 osób.footnote:[Liczba obejmuje prelegentów.]
 
 Oszacowanie obejmuje dostawę.footnote:[Czy oszacowanie obejmuje montaż?]
 
-Dostawca dostarczy 500 katalogów do 30 września 2026.footnote:dostawa[<<umowa-dostawy>>, punkt 2: "+dostarczyć 500 katalogów do 2026-09-30+".]
+Dostawca dostarczy 500 katalogów do 30 września 2026 r.footnote:dostawa[<<umowa-dostawy>>, punkt 2: "+dostarczyć 500 katalogów do 2026-09-30+".]
 
-Termin dostawy to 30 września 2026.footnote:dostawa[]
+Termin dostawy to 30 września 2026 r.footnote:dostawa[]
 ----
 ====
 

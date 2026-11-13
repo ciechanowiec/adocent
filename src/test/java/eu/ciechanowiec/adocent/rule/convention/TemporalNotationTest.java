@@ -69,14 +69,16 @@ class TemporalNotationTest {
     @ParameterizedTest
     @CsvSource(
         delimiter = '|', value = {
-            "w sierpniu 2028|0", "w sierpień 2028|0", "w sierpnia 2028|1", "we wrześniu 2028|0", "we wrzesień 2028|0",
-            "we września 2028|1",
-            "od sierpnia 2028|0", "od sierpniu 2028|1", "do lutego 2028|0", "do lutym 2028|1",
-            "przed lutym 2028|0", "przed sierpniem 2028|0", "przed sierpnia 2028|1",
-            "na sierpień 2028|0", "na sierpniu 2028|0", "na sierpnia 2028|1", "Skupmy się na sierpniu 2028|0",
-            "Celujemy w sierpień 2028|0", "Sierpień 2028|0", "od 31 sierpnia 2028|0",
-            "Zestawienie wyników marca 2028 r. leży w archiwum.|0", "Lista projektów sierpnia 2028 jest gotowa.|0",
-            "Spis zadań w sierpnia 2028|1", "Przegląd wyników w marcu 2028|0", "Liczba błędów do lutym 2028|1"
+            "w sierpniu 2028 r.|0", "w sierpień 2028 r.|0", "w sierpnia 2028 r.|1", "we wrześniu 2028 r.|0",
+            "we wrzesień 2028 r.|0",
+            "we września 2028 r.|1",
+            "od sierpnia 2028 r.|0", "od sierpniu 2028 r.|1", "do lutego 2028 r.|0", "do lutym 2028 r.|1",
+            "przed lutym 2028 r.|0", "przed sierpniem 2028 r.|0", "przed sierpnia 2028 r.|1",
+            "na sierpień 2028 r.|0", "na sierpniu 2028 r.|0", "na sierpnia 2028 r.|1",
+            "Skupmy się na sierpniu 2028 r.|0",
+            "Celujemy w sierpień 2028 r.|0", "Sierpień 2028 r.|0", "od 31 sierpnia 2028 r.|0",
+            "Zestawienie wyników marca 2028 r. leży w archiwum.|0", "Lista projektów sierpnia 2028 r. jest gotowa.|0",
+            "Spis zadań w sierpnia 2028 r.|1", "Przegląd wyników w marcu 2028 r.|0", "Liczba błędów do lutym 2028 r.|1"
         }
     )
     void checksTheExplicitPolishGovernorWithoutGuessingMissingContext(String text, int expected, @TempDir Path root) {

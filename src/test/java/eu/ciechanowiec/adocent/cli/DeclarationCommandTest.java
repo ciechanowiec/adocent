@@ -139,7 +139,7 @@ class DeclarationCommandTest {
     }
 
     private static String entry(String language, String identifier, String label) {
-        String date = "pl".equals(language) ? "21 września 2026" : "21 September 2026";
+        String date = "pl".equals(language) ? "21 września 2026 r." : "21 September 2026";
         String shown = label.isEmpty() ? "Record" : label;
         return new SourceNotation(language).fields(
             (". [[%s,%s]]_%s_%n[horizontal.source-fields]%nTitle:: Record"

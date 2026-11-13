@@ -55,7 +55,7 @@ class EmailFieldsTest {
             "Anna Nowak <anna.nowak@example.com>|23 September 2026 14:05 Mars/Olympus",
             "Anna Nowak <anna.nowak@example.com>|29 March 2026 02:30 Europe/Warsaw",
             "Anna Nowak <anna.nowak@example.com>|23 September 2026 14:05",
-            "Anna Nowak <anna.nowak@example.com>|23 września 2026 14:05 +02:00",
+            "Anna Nowak <anna.nowak@example.com>|23 września 2026 r. 14:05 +02:00",
             "Anna  Nowak <anna.nowak@example.com>|22 September 2026 14:05 +02:00",
             "unknown|unknown", "bob@example|unknown", "Bob<bob@example.com>|unknown"
         }
@@ -106,12 +106,12 @@ class EmailFieldsTest {
     @CsvSource(
         delimiter = '|',
         value = {
-            "Anna Nowak <anna.nowak@example.com>|22 września 2026 14:05:31 +02:00|true",
+            "Anna Nowak <anna.nowak@example.com>|22 września 2026 r. 14:05:31 +02:00|true",
             "anna.nowak@example.com|22 września 2026 r. 12:05 UTC|true",
             "anna.nowak@example.com|22 września 2026 roku 14:05 Europe/Warsaw|true",
             "anna.nowak@example.com|22 September 2026 14:05 +02:00|true",
             "anna.nowak@example.com|23 września 2026 r. 14:05 +02:00|false",
-            "anna.nowak@example.com|22 września 2026 14:05:30 +02:00|false"
+            "anna.nowak@example.com|22 września 2026 r. 14:05:30 +02:00|false"
         }
     )
     void readsThePolishNotationOfAPolishDocument(String sender, String sent, boolean agrees) {

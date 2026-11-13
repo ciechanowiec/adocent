@@ -203,19 +203,19 @@ class DateFormatTest {
     @ParameterizedTest
     @ValueSource(
         strings = {
-            "Termin przypada na 17 stycznia 2028.", "Termin przypada na 17 lutego 2028.",
-            "Termin przypada na 17 marca 2028.", "Termin przypada na 17 kwietnia 2028.",
-            "Termin przypada na 17 maja 2028.", "Termin przypada na 17 czerwca 2028.",
-            "Termin przypada na 17 lipca 2028.", "Termin przypada na 17 sierpnia 2028.",
-            "Termin przypada na 17 września 2028.", "Termin przypada na 17 października 2028.",
-            "Termin przypada na 17 listopada 2028.", "Termin przypada na 17 grudnia 2028.",
-            "Termin przypada na 31 sierpnia 2028 r.", "Termin przypada na 31 sierpnia 2028 roku.",
-            "W sierpniu 2028 muzeum będzie zamknięte.", "Przed sierpniem 2028 muzeum będzie otwarte.",
-            "Od sierpnia 2028 zmieni się cena.", "Plan na sierpień 2028 jest gotowy.",
-            "Plan obejmuje 2027 i 2028.", "Termin: od 1 do 30 sierpnia 2028.",
-            "Termin: od 31 sierpnia do 2 września 2028.", "Termin: 31\nsierpnia 2028.",
+            "Termin przypada na 17 stycznia 2028 r.", "Termin przypada na 17 lutego 2028 r.",
+            "Termin przypada na 17 marca 2028 r.", "Termin przypada na 17 kwietnia 2028 r.",
+            "Termin przypada na 17 maja 2028 r.", "Termin przypada na 17 czerwca 2028 r.",
+            "Termin przypada na 17 lipca 2028 r.", "Termin przypada na 17 sierpnia 2028 r.",
+            "Termin przypada na 17 września 2028 r.", "Termin przypada na 17 października 2028 r.",
+            "Termin przypada na 17 listopada 2028 r.", "Termin przypada na 17 grudnia 2028 r.",
+            "Termin przypada na 31 sierpnia 2028 r.", "Termin przypada na 31 sierpnia 2028 r., a nie później.",
+            "W sierpniu 2028 r. muzeum będzie zamknięte.", "Przed sierpniem 2028 r. muzeum będzie otwarte.",
+            "Od sierpnia 2028 r. zmieni się cena.", "Plan na sierpień 2028 r. jest gotowy.",
+            "Plan obejmuje 2027 i 2028 r.", "Termin: od 1 do 30 sierpnia 2028 r.",
+            "Termin: od 31 sierpnia do 2 września 2028 r.", "Termin: 31\nsierpnia 2028 r.",
             "Dane: `2028-08-31`, https://example.invalid/2028-08-31.",
-            "[quote]\n____\nTermin: 2028-08-31.\n____", "== Sierpień 2028"
+            "[quote]\n____\nTermin: 2028-08-31.\n____", "== Sierpień 2028 r."
         }
     )
     void acceptsPolishMonthNamesAndGrammar(String text, @TempDir Path workspace) {
@@ -225,9 +225,9 @@ class DateFormatTest {
     @ParameterizedTest
     @ValueSource(
         strings = {
-            "2028-08-31", "2028-08", "31.08.2028", "31/08/2028", "31 sierpień 2028",
-            "31 Sierpnia 2028", "31 sierpnia 28", "01 sierpnia 2028", "31 VIII 2028",
-            "31 sie 2028", "31 August 2028", "31. sierpnia 2028", "sierpień 31, 2028"
+            "2028-08-31", "2028-08", "31.08.2028", "31/08/2028", "31 sierpień 2028 r.",
+            "31 Sierpnia 2028", "31 sierpnia 28", "01 sierpnia 2028 r.", "31 VIII 2028",
+            "31 sie 2028", "31 August 2028", "31. sierpnia 2028 r.", "sierpień 31, 2028"
         }
     )
     void rejectsNonconformingPolishDates(String date, @TempDir Path workspace) {

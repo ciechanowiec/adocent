@@ -32,7 +32,7 @@ class LanguageSpanSpellingTest {
     @ValueSource(
         strings = {
             "The invoice header reads [.lang-pl]#Terminy płatności#.",
-            "Examples are _31 August 2028_ and [.lang-pl]_31 sierpnia 2028_.",
+            "Examples are _31 August 2028_ and [.lang-pl]_31 sierpnia 2028 r._.",
             "The German label reads [.lang-de]#Zahlungsbedingungen#.",
             "[.lang-pl]\nNajemca płaci czynsz do dziesiątego dnia miesiąca."
         }

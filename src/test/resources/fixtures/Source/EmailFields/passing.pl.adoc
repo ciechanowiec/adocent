@@ -10,7 +10,7 @@
 Tytuł:: The retention notice
 Typ:: Wiadomość e-mail
 Nadawca:: Registrar <registrar@example.invalid>
-Wysłano:: 15 czerwca 2026 09:12 UTC
+Wysłano:: 15 czerwca 2026 r. 09:12 UTC
 Zarchiwizowano jako:: `.adocent/resources/sources/sample.eml`
 
 . [[notice-local,The retention notice in local time]]_The retention notice in local time_
@@ -18,5 +18,5 @@ Zarchiwizowano jako:: `.adocent/resources/sources/sample.eml`
 Tytuł:: The retention notice in local time
 Typ:: Wiadomość e-mail
 Nadawca:: registrar@EXAMPLE.invalid
-Wysłano:: 15 czerwca 2026 11:12:00 Europe/Warsaw
+Wysłano:: 15 czerwca 2026 r. 11:12:00 Europe/Warsaw
 Zarchiwizowano jako:: `.adocent/resources/sources/sample.eml`

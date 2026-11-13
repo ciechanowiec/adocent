@@ -1,0 +1,9 @@
+= Title
+
+The example below is text on display rather than prose:
+
+----
+The buyer pays $1,250 (in words: one thousand two hundred five dollars).
+----
+
+The buyer pays $1,250 (in words: one thousand two hundred five dollars).

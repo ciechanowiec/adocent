@@ -161,7 +161,7 @@ class SourceFieldCommandTest {
     }
 
     private static String date(String language) {
-        return "pl".equals(language) ? "20 września 2026" : "20 September 2026";
+        return "pl".equals(language) ? "20 września 2026 r." : "20 September 2026";
     }
 
     private static String key(SourceClass kind) {

@@ -1541,6 +1541,28 @@
     "failingExample": "The license costs $40 dollars a year."
   },
   {
+    "id": "Convention.NumberFormat",
+    "group": "Convention",
+    "name": "NumberFormat",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Amount or quantity written outside the number notation of the document's language",
+    "rationale": "One thing has one written form. Polish writes 7000 zł and 121 301,00 zł, English writes $7,000 and $121,301.00, and a whole amount takes no ,- in either language. A reader who meets 121.301,00 zł, 7 000 zł or 50.000,- zł beside the established form has to work out that both state the same notation. Quotations, legal identifiers and statutory unit references keep their notation.",
+    "reference": "README.adoc#built-in-rules",
+    "failingExample": "The grant totals $5000."
+  },
+  {
+    "id": "Convention.AmountInWords",
+    "group": "Convention",
+    "name": "AmountInWords",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Number in digits whose repetition in words states another number",
+    "rationale": "A document repeats an amount in words so that each form guards the other. When the digits and the words disagree, the reader cannot tell which amount the document means.",
+    "reference": "README.adoc#built-in-rules",
+    "failingExample": "The buyer pays $1,250 (in words: one thousand two hundred five dollars)."
+  },
+  {
     "id": "Convention.Ranges",
     "group": "Convention",
     "name": "Ranges",

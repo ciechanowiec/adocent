@@ -519,6 +519,8 @@
         "Convention.DateMidnight",
         "Convention.Units",
         "Convention.Currency",
+        "Convention.NumberFormat",
+        "Convention.AmountInWords",
         "Convention.Ranges",
         "Convention.OptionalPlurals",
         "Convention.AcronymPeriods",

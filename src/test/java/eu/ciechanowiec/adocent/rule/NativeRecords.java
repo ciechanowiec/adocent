@@ -28,7 +28,7 @@ public record NativeRecords(Language language) {
     private static final DateTimeFormatter ENGLISH = DateTimeFormatter.ofPattern("d MMMM uuuu", Locale.ENGLISH);
 
     private static final DateTimeFormatter POLISH = DateTimeFormatter.ofPattern(
-        "d MMMM uuuu", Locale.forLanguageTag("pl")
+        "d MMMM uuuu 'r.'", Locale.forLanguageTag("pl")
     );
 
     /**

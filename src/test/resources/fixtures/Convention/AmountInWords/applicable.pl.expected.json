@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Convention.AmountInWords",
+    "message": "'597' and its words 'pięćset dziewięćdziesiąt osiem złotych' state different numbers; make the digits and the words agree",
+    "line": 8,
+    "column": 14,
+    "severity": "error"
+  }
+]

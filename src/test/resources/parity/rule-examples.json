@@ -1701,7 +1701,7 @@
     "rule": "Prose.RelativeTime",
     "scenario": "accepted-1",
     "en": "The pool has been closed since 3 March 2028.",
-    "pl": "Basen jest zamknięty od 3 marca 2028."
+    "pl": "Basen jest zamknięty od 3 marca 2028 r."
   },
   {
     "rule": "Prose.RelativeTime",
@@ -3432,7 +3432,7 @@
     "rule": "Convention.DateFormat",
     "scenario": "accepted-date",
     "en": "The deadline is 31 August 2028.",
-    "pl": "Termin to 31 sierpnia 2028."
+    "pl": "Termin to 31 sierpnia 2028 r."
   },
   {
     "rule": "Convention.DateFormat",
@@ -4113,5 +4113,77 @@
     "scenario": "affirmative-instruction-control",
     "en": "Returning the parcel is <error>straightforward</error> - follow the steps.",
     "pl": "Zwrot paczki jest <error>łatwy</error> - postępuj według instrukcji."
+  },
+  {
+    "rule": "Convention.DateFormat",
+    "scenario": "year-marker",
+    "en": "The deadline is 31 August 2028.",
+    "pl": "Termin to <error>31 sierpnia 2028</error>."
+  },
+  {
+    "rule": "Convention.DateFormat",
+    "scenario": "year-word",
+    "en": "The office opened in May 2020.",
+    "pl": "Biuro otwarto w <error>maju 2020</error> roku."
+  },
+  {
+    "rule": "Convention.NumberFormat",
+    "scenario": "period-grouping",
+    "en": "The refund is <error>3.310,32</error> USD.",
+    "pl": "Zwrot wynosi <error>121.301,00</error> zł."
+  },
+  {
+    "rule": "Convention.NumberFormat",
+    "scenario": "closing-dash",
+    "en": "The capital is <error>50,-</error> dollars.",
+    "pl": "Kapitał wynosi <error>500,-</error> zł."
+  },
+  {
+    "rule": "Convention.NumberFormat",
+    "scenario": "space-grouping",
+    "en": "The schools teach <error>6 534</error> students.",
+    "pl": "Szkoły uczą <error>6 534</error> dzieci."
+  },
+  {
+    "rule": "Convention.NumberFormat",
+    "scenario": "ungrouped-amount",
+    "en": "The grant totals $<error>12000</error>.",
+    "pl": "Dotacja wynosi <error>12000</error> zł."
+  },
+  {
+    "rule": "Convention.NumberFormat",
+    "scenario": "accepted",
+    "en": "The grant totals $12,000 and EUR 121,301.00.",
+    "pl": "Dotacja wynosi 12 000 zł, a zwrot 121 301,00 zł."
+  },
+  {
+    "rule": "Convention.NumberFormat",
+    "scenario": "identifier",
+    "en": "Section 12301 and the case C-106/16 apply.",
+    "pl": "Stosuje się art. 5 ust. 2 i wyrok III SA/Wa 1062/24."
+  },
+  {
+    "rule": "Convention.NumberFormat",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nThe grant totals $12000.\n____",
+    "pl": "[quote]\n____\nDotacja wynosi 121.301,00 zł.\n____"
+  },
+  {
+    "rule": "Convention.AmountInWords",
+    "scenario": "disagreement",
+    "en": "The buyer pays $<error>1,250 (in words: one thousand two hundred five dollars)</error>.",
+    "pl": "Kupujący płaci <error>1250 zł (słownie: tysiąc dwieście pięć złotych)</error>."
+  },
+  {
+    "rule": "Convention.AmountInWords",
+    "scenario": "agreement",
+    "en": "The buyer pays $1,250 (in words: one thousand two hundred fifty dollars).",
+    "pl": "Kupujący płaci 1250 zł (słownie: tysiąc dwieście pięćdziesiąt złotych)."
+  },
+  {
+    "rule": "Convention.AmountInWords",
+    "scenario": "unreadable-words",
+    "en": "The buyer pays $600 (in words: about six hundred dollars).",
+    "pl": "Kupujący płaci 600 zł (słownie: około sześciuset złotych)."
   }
 ]

@@ -27,7 +27,7 @@ class SourceWordingTest {
         Tytuł:: Potwierdzenie dostawy
         Typ:: Wiadomość e-mail
         Nadawca:: anna@example.com
-        Wysłano:: 22 września 2026 14:05 +02:00
+        Wysłano:: 22 września 2026 r. 14:05 +02:00
         Status:: ostateczny, wysłano
         Nie zarchiwizowano:: papierowy wydruk
         """;
@@ -45,7 +45,7 @@ class SourceWordingTest {
     @Test
     void reportsWrongWordingWithoutHidingTheTimestampShape(@TempDir Path root) {
         ParsedDocument parsed = read(
-            root, EMAIL.replace("Wysłano:: 22 września 2026 14:05 +02:00", "Sent on:: broken")
+            root, EMAIL.replace("Wysłano:: 22 września 2026 r. 14:05 +02:00", "Sent on:: broken")
         );
         assertEquals(1, new SourceWording().findings(parsed).size());
         assertTrue(new SourceWording().findings(parsed).getFirst().message().contains("Wysłano"));

@@ -10,7 +10,7 @@ Every field is written in the form its schema states, and the one gap left is a 
 Tytuł:: Storage of customer records
 Typ:: Specyfikacja
 System:: unknown
-Data:: 15 stycznia 2026
+Data:: 15 stycznia 2026 r.
 Status:: ostateczny
 Zarchiwizowano jako:: `./.adocent/./resources/sources/nested/../storage-spec.pdf`
 SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
@@ -22,4 +22,4 @@ Typ:: Strona internetowa
 Witryna:: Records platform handbook
 Status:: ostateczny
 URL:: https://example.invalid/retention
-Data dostępu:: 12 marca 2026
+Data dostępu:: 12 marca 2026 r.

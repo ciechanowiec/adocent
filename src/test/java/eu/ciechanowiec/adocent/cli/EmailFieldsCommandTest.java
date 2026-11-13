@@ -52,7 +52,7 @@ class EmailFieldsCommandTest {
         delimiter = '|',
         value = {
             "en|22 September 2026 14:05 +02:00|22 September 2026 12:05:31 UTC",
-            "pl|22 września 2026 14:05 +02:00|22 września 2026 r. 12:05:31 UTC"
+            "pl|22 września 2026 r. 14:05 +02:00|22 września 2026 r. 12:05:31 UTC"
         }
     )
     @SneakyThrows

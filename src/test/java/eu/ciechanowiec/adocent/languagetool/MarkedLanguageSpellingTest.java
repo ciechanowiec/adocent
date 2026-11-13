@@ -27,7 +27,7 @@ class MarkedLanguageSpellingTest {
     @ValueSource(
         strings = {
             "The invoice header reads [.lang-pl]#Terminy płatności# above the table.",
-            "Examples are _31 August 2028_ and [.lang-pl]_31 sierpnia 2028_.",
+            "Examples are _31 August 2028_ and [.lang-pl]_31 sierpnia 2028 r._.",
             "In Polish, [.lang-pl]_sekcja_ or [.lang-pl]_załącznik_ appears before the title.",
             "[.lang-pl]\nNajemca płaci czynsz do dziesiątego dnia miesiąca."
         }

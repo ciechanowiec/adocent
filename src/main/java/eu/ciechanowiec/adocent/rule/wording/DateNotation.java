@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.facts.Language;
 import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 
 /**
@@ -70,6 +71,33 @@ public final class DateNotation {
         POLISH_FULL + " \\d{2}:\\d{2}(?::\\d{2})? ?" + ZONE
     );
 
+    /*
+     * The one form a typed Polish value writes a full date or a month and year in: the year closed
+     * by the marker r. A year alone keeps both of its forms.
+     */
+    private static final String POLISH_MARKED_YEAR = "[0-9]{4}[ \\t]+r\\.";
+
+    private static final String POLISH_MARKED_FULL = "%s%s(?:%s)%s%s"
+        .formatted(DAY, GAP, POLISH_DAY_MONTH, GAP, POLISH_MARKED_YEAR);
+
+    private static final Pattern POLISH_MARKED_DATE = Pattern.compile(
+        "(?:%s|(?iu:%s)%s%s|%s)".formatted(POLISH_MARKED_FULL, POLISH_MONTH, GAP, POLISH_MARKED_YEAR, POLISH_YEAR)
+    );
+
+    private static final Pattern POLISH_MARKED_MOMENT = Pattern.compile(
+        POLISH_MARKED_FULL + " \\d{2}:\\d{2}(?::\\d{2})? ?" + ZONE
+    );
+
+    /*
+     * What follows a Polish date whose year the marker closes, and what follows one whose year the
+     * word roku closes instead.
+     */
+    private static final Pattern MARKER = Pattern.compile("(?:[ \\t\\u00A0]|\\{nbsp})+r\\.");
+
+    private static final Pattern WORD_MARKER = Pattern.compile("(?:[ \\t\\u00A0]|\\{nbsp})+roku(?![\\p{L}\\p{N}_])");
+
+    private static final Pattern FOUR_DIGIT_YEAR = Pattern.compile("(?<![0-9])[0-9]{4}$");
+
     private static final String ANY_MONTH = RECOGNIZED_MONTH + "|" + POLISH_RECOGNIZED_MONTH;
 
     private static final String DAY_MONTH = ANY_MONTH + "|(?-i:I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)";
@@ -132,13 +160,38 @@ public final class DateNotation {
     }
 
     /**
+     * Accepts the one form a typed value writes a date in.
+     *
+     * <p>A Polish full date or month and year closes its year with the marker r., while recognition
+     * of a date elsewhere accepts it without the marker too.
+     *
+     * @param value    the value to check
+     * @param language the document's language
+     * @return whether the full value is a full date, a month and year, or a year in that form
+     */
+    public static boolean typed(CharSequence value, Language language) {
+        return language == Language.POLISH ? POLISH_MARKED_DATE.matcher(value).matches() : partial(value, language);
+    }
+
+    /**
+     * Accepts the one form a typed value writes a date and time in.
+     *
+     * @param value    the value to check
+     * @param language the document's language
+     * @return whether the full value is a date and time in that form
+     */
+    public static boolean typedMoment(CharSequence value, Language language) {
+        return language == Language.POLISH ? POLISH_MARKED_MOMENT.matcher(value).matches() : moment(value, language);
+    }
+
+    /**
      * Gives a full-date example in the document's language.
      *
      * @param language the document's language
      * @return a correctly written full date
      */
     public static String fullExample(Language language) {
-        return language == Language.POLISH ? "31 sierpnia 2028" : "31 August 2028";
+        return language == Language.POLISH ? "31 sierpnia 2028 r." : "31 August 2028";
     }
 
     /**
@@ -148,7 +201,7 @@ public final class DateNotation {
      * @return a correctly written month and year
      */
     public static String monthExample(Language language) {
-        return language == Language.POLISH ? "sierpień 2028" : "August 2028";
+        return language == Language.POLISH ? "sierpień 2028 r." : "August 2028";
     }
 
     /**
@@ -168,5 +221,42 @@ public final class DateNotation {
                     return notation || grammar;
                 }
             ).toList();
+    }
+
+    /**
+     * Finds Polish full dates and months with years whose year no marker r. closes.
+     *
+     * <p>Only a date in the Polish notation is read, so a date another rule already reports is not
+     * reported twice. A year alone is left as written, because a number cannot reliably be told from
+     * a year.
+     *
+     * @param wording the text to read
+     * @return each date without a marker, ending at its year
+     */
+    public static List<MatchResult> unmarked(CharSequence wording) {
+        return written(wording).filter(
+            match -> !MARKER.matcher(wording).region(match.end(), wording.length()).lookingAt()
+                && !WORD_MARKER.matcher(wording).region(match.end(), wording.length()).lookingAt()
+        ).toList();
+    }
+
+    /**
+     * Finds Polish full dates and months with years whose year the word roku closes instead of the
+     * marker r.
+     *
+     * @param wording the text to read
+     * @return each such date, ending at its year, without the word that follows it
+     */
+    public static List<MatchResult> worded(CharSequence wording) {
+        return written(wording)
+            .filter(match -> WORD_MARKER.matcher(wording).region(match.end(), wording.length()).lookingAt())
+            .toList();
+    }
+
+    private static Stream<MatchResult> written(CharSequence wording) {
+        return POLISH_CANDIDATE.matcher(wording).results()
+            .filter(match -> FOUR_DIGIT_YEAR.matcher(match.group()).find())
+            .filter(match -> partial(match.group(), Language.POLISH))
+            .filter(match -> PolishDateGrammar.accepts(wording, match));
     }
 }

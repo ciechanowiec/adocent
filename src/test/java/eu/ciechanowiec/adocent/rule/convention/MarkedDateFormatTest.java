@@ -24,7 +24,9 @@ class MarkedDateFormatTest {
 
     @Test
     void acceptsAPolishDateMarkedAsPolishInAnEnglishDocument() {
-        assertEquals(List.of(), this.checked("Examples are _31 August 2028_ and [.lang-pl]_31 sierpnia 2028_."));
+        assertEquals(
+            List.of(), this.checked("Examples are _31 August 2028_ and [.lang-pl]_31 sierpnia 2028 r._ in Polish.")
+        );
     }
 
     @Test

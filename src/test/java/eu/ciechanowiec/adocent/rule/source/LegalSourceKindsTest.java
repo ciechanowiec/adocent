@@ -79,7 +79,7 @@ class LegalSourceKindsTest {
             1, LegalSourceRecordTest.findings(root, language, EU_ACT.replace("30 czerwca", "31 czerwca")).size()
         );
         assertEquals(
-            1, LegalSourceRecordTest.findings(root, language, EU_ACT.replace("30 czerwca 2017", "30.06.2017"))
+            1, LegalSourceRecordTest.findings(root, language, EU_ACT.replace("30 czerwca 2017 r.", "30.06.2017"))
                 .size()
         );
         assertEquals(

@@ -1,0 +1,50 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Convention.NumberFormat",
+    "message": "Write '121 301,00': Polish groups digits with spaces, not periods",
+    "line": 3,
+    "column": 17,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Convention.NumberFormat",
+    "message": "Write '50 000': Polish groups digits with spaces, not periods",
+    "line": 3,
+    "column": 42,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Convention.NumberFormat",
+    "message": "Write '7000': Polish groups digits with spaces only from five digits",
+    "line": 5,
+    "column": 15,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Convention.NumberFormat",
+    "message": "Write '5000': Polish groups digits with spaces only from five digits",
+    "line": 5,
+    "column": 39,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Convention.NumberFormat",
+    "message": "Write '121 301': Polish groups five or more digits with spaces",
+    "line": 7,
+    "column": 14,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Convention.NumberFormat",
+    "message": "Write '12,50': Polish writes a decimal comma",
+    "line": 7,
+    "column": 34,
+    "severity": "error"
+  }
+]

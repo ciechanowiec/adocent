@@ -25,7 +25,7 @@ class TemporalCommandTest {
         String previous = wording(language, "The note describes the gate.", "Ten opis dotyczy bramy.");
         String sentence = wording(language, "The museum opens at 17:00.", "Muzeum otwiera się o 17:00.");
         String heading = wording(language, "== About the Document", "== Opis dokumentu");
-        String month = wording(language, "August 2028", "sierpień 2028");
+        String month = wording(language, "August 2028", "sierpień 2028 r.");
         String control = original.replace(previous, sentence).replace(
             new SourceNotation(language).fields("Type:: Report"),
             new SourceNotation(language).fields("Type:: Report\nDate:: " + month)

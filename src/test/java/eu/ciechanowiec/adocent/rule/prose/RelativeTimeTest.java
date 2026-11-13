@@ -114,7 +114,7 @@ class RelativeTimeTest {
 
     static Stream<String> polishAccepted() {
         return Stream.of(
-            "Biuro jest zamknięte od 3 marca 2028.",
+            "Biuro jest zamknięte od 3 marca 2028 r.",
             "Instalator pobiera najnowsze wydanie.",
             "Uruchom polecenie w bieżącym katalogu.",
             "Plan opisano w czasie przyszłym.",

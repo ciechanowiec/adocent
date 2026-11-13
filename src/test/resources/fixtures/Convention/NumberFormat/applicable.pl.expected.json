@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Convention.NumberFormat",
+    "message": "Write '7000': Polish groups digits with spaces only from five digits",
+    "line": 10,
+    "column": 15,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Convention.NumberFormat",
+    "message": "Write '5,000': English groups four or more digits with commas",
+    "line": 11,
+    "column": 19,
+    "severity": "error"
+  }
+]

@@ -667,5 +667,17 @@
   "Terminology.WordList/multiple",
   "Terminology.WordList/quotation",
   "Terminology.WordList/suppression",
-  "Terminology.WordList/table"
+  "Terminology.WordList/table",
+  "Convention.DateFormat/year-marker",
+  "Convention.DateFormat/year-word",
+  "Convention.NumberFormat/period-grouping",
+  "Convention.NumberFormat/closing-dash",
+  "Convention.NumberFormat/space-grouping",
+  "Convention.NumberFormat/ungrouped-amount",
+  "Convention.NumberFormat/accepted",
+  "Convention.NumberFormat/identifier",
+  "Convention.NumberFormat/quotation",
+  "Convention.AmountInWords/disagreement",
+  "Convention.AmountInWords/agreement",
+  "Convention.AmountInWords/unreadable-words"
 ]

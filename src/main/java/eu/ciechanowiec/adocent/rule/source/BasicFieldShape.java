@@ -89,8 +89,8 @@ enum BasicFieldShape implements FieldShape {
             case DURATION -> DurationNotation.accepts(value);
             case STANDING -> Stream.of(MarkerWording.STATUS_DRAFT, MarkerWording.STATUS_FINAL)
                 .anyMatch(term -> WordingCatalog.carried().prefix(term, value.toString()).isPresent());
-            case PARTIAL_DATE -> DateNotation.partial(value, language);
-            case MOMENT -> DateNotation.moment(value, language);
+            case PARTIAL_DATE -> DateNotation.typed(value, language);
+            case MOMENT -> DateNotation.typedMoment(value, language);
             default -> this.written.matcher(value).matches();
         };
     }

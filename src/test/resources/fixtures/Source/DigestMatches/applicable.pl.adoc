@@ -19,4 +19,4 @@ SHA-256:: `+0000000000000000000000000000000000000000000000000000000000000000+`
 Tytuł:: Web
 Typ:: Strona internetowa
 URL:: https://example.invalid/
-Data dostępu:: 20 września 2026
+Data dostępu:: 20 września 2026 r.

@@ -12,7 +12,7 @@ Each entry below records a sender or a sending time the archived message does no
 Tytuł:: The retention notice
 Typ:: Wiadomość e-mail
 Nadawca:: Clerk <clerk@example.invalid>
-Wysłano:: 15 czerwca 2026 09:12 UTC
+Wysłano:: 15 czerwca 2026 r. 09:12 UTC
 Zarchiwizowano jako:: `.adocent/resources/sources/sample.eml`
 
 . [[notice-late,The retention notice a day late]]_The retention notice a day late_
@@ -20,5 +20,5 @@ Zarchiwizowano jako:: `.adocent/resources/sources/sample.eml`
 Tytuł:: The retention notice a day late
 Typ:: Wiadomość e-mail
 Nadawca:: Registrar <registrar@example.invalid>
-Wysłano:: 16 czerwca 2026 09:12 UTC
+Wysłano:: 16 czerwca 2026 r. 09:12 UTC
 Zarchiwizowano jako:: `.adocent/resources/sources/sample.eml`

@@ -1,0 +1,5 @@
+= Title
+
+The buyer pays $1,250 (in words: one thousand two hundred five dollars).
+
+The seller refunds $300 (in words: three hundred dollars and 50/100).

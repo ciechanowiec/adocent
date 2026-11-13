@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Convention.AmountInWords
+The buyer pays $1,250 (in words: one thousand two hundred five dollars).

@@ -28,7 +28,7 @@ class ArithmeticCommandTest {
         delimiter = '|',
         value = {
             "en|The gate is open.footnote|The gate has 20 posts: 1,250 / 62.5 = 20.",
-            "pl|Brama jest otwarta.footnote|Brama ma 20 słupków: 1 250 / 62,5 = 20."
+            "pl|Brama jest otwarta.footnote|Brama ma 20 słupków: 1250 / 62,5 = 20."
         }
     )
     @SneakyThrows

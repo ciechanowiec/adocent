@@ -31,7 +31,7 @@ class FieldSchemaTemporalTest {
     )
     void acceptsKnownMonthAndYearWithoutInventingADay(String type, String field, @TempDir Path root) {
         for (Language language : List.of(Language.ENGLISH, Language.POLISH)) {
-            String month = language == Language.ENGLISH ? "August 2028" : "sierpień 2028";
+            String month = language == Language.ENGLISH ? "August 2028" : "sierpień 2028 r.";
             assertEquals(List.of(), findings(root, fields(type, field, month), language));
             assertEquals(List.of(), findings(root, fields(type, field, "2028"), language));
             assertEquals(1, findings(root, fields(type, field, "2028-08"), language).size());
@@ -60,8 +60,8 @@ class FieldSchemaTemporalTest {
     @ParameterizedTest
     @CsvSource(
         delimiter = '|', value = {
-            "31 sierpnia 2028 17:00|1", "sierpień 2028|1", "unknown|0",
-            "31 sierpnia 2028 17:00 UTC|0", "31 sierpnia 2028 r. 17:00:25Z|0"
+            "31 sierpnia 2028 r. 17:00|1", "sierpień 2028 r.|1", "unknown|0",
+            "31 sierpnia 2028 r. 17:00 UTC|0", "31 sierpnia 2028 r. 17:00:25Z|0"
         }
     )
     void appliesTheSameTimestampBoundaryInPolish(String value, int expected, @TempDir Path root) {

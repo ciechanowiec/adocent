@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Convention.AmountInWords",
+    "message": "'1,250' and its words 'one thousand two hundred five dollars' state different numbers; make the digits and the words agree",
+    "line": 3,
+    "column": 17,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Convention.AmountInWords",
+    "message": "'300' and its words 'three hundred dollars and 50/100' state different numbers; make the digits and the words agree",
+    "line": 5,
+    "column": 21,
+    "severity": "error"
+  }
+]

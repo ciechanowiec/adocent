@@ -1,0 +1,10 @@
+= Dokument
+
+[source,text]
+----
+Najemca płaci 7 000 zł.
+----
+
+Wyrok III SA/Wa 1062/24 cytuje "kwotę 121.301,00 zł", a art. 5 ust. 2 100 osób nie dotyczy.
+
+Najemca płaci 7 000 zł.

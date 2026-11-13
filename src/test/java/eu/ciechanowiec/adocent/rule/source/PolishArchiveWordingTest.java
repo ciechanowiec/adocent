@@ -69,7 +69,7 @@ class PolishArchiveWordingTest {
         Files.write(file, bytes);
         String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
         return "Tytuł:: Dostawa\nTyp:: Wiadomość e-mail\nNadawca:: anna@example.com\n"
-            + "Wysłano:: 22 września 2026 14:05 +02:00\nZarchiwizowano jako:: `" + ARCHIVE + "`\n"
+            + "Wysłano:: 22 września 2026 r. 14:05 +02:00\nZarchiwizowano jako:: `" + ARCHIVE + "`\n"
             + "SHA-256:: `+" + digest + "+`\n";
     }
 
