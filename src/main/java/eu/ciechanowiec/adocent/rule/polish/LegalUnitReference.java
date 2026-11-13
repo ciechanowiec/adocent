@@ -4,7 +4,6 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
-import eu.ciechanowiec.adocent.notation.ActAbbreviationCandidate;
 import eu.ciechanowiec.adocent.notation.LegalReferenceGrammar;
 import eu.ciechanowiec.adocent.notation.LegalUnit;
 import eu.ciechanowiec.adocent.notation.LegalUnitSpan;
@@ -101,7 +100,7 @@ record LegalUnitReference() implements BuiltInCheck {
                 )
             );
         }
-        String canonical = canonical(line.text(), unit);
+        String canonical = canonical(line, unit);
         return canonical.equals(SPACES.matcher(match.group()).replaceAll(" ")) ? Optional.empty()
             : Optional.of(
                 found(
@@ -112,11 +111,10 @@ record LegalUnitReference() implements BuiltInCheck {
             );
     }
 
-    private static String canonical(String text, LegalUnitSpan unit) {
+    private static String canonical(LegalReferenceWording line, LegalUnitSpan unit) {
+        String text = line.text();
         String canonical = SPACES.matcher(unit.canonical()).replaceAll(" ");
-        String prefix = text.substring(0, unit.match().start());
-        boolean opening = prefix.isBlank() || sentenceEnded(prefix)
-            || prefix.matches("(?U)[=*.\\s]*");
+        boolean opening = SentenceOpening.at(line, unit.match().start());
         String label = unit.match().group("label");
         boolean capital = opening && unit.unit().rejected().stream().anyMatch(
             form -> form.writes(label) && ("mid-sentence".equals(form.context()) || form.fullWord())
@@ -124,10 +122,6 @@ record LegalUnitReference() implements BuiltInCheck {
         String labelled = capital ? canonical.substring(0, 1).toUpperCase(Locale.ROOT) + canonical.substring(1)
             : canonical;
         return ReferencedAct.enclosing(text, unit) ? labelled + ")" : labelled;
-    }
-
-    private static boolean sentenceEnded(String prefix) {
-        return prefix.matches("(?Us).*[.!?][\\s\\x{0}]*") && !new ActAbbreviationCandidate(prefix).endsHere();
     }
 
     private static Stream<Finding> phrases(LegalReferenceWording line, LegalUnitSpan unit) {

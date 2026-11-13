@@ -87,4 +87,27 @@ class ActTypeCaseTest {
         assertEquals(1, found.size(), body);
         assertEquals(Optional.of("ustawa"), found.getFirst().replacement());
     }
+
+    /*
+     * A reader sees neither an inline anchor nor the text of a footnote where it is written, so the
+     * word after an anchor opening its sentence, or after a footnote closing the previous sentence,
+     * opens the sentence. Visible text before the anchor still places the form inside the sentence.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "[[ustawa-o-fundacji]]_Ustawa o fundacji rodzinnej_ reguluje fundacje.|0",
+            ". [[ustawa-o-fundacji]]_Ustawa o fundacji rodzinnej_ reguluje fundacje.|0",
+            "To przepis. [[ustawa-o-fundacji]]Ustawa o fundacji rodzinnej reguluje fundacje.|0",
+            "To przepis.footnote:[Zob. przypis.] Ustawa o fundacji rodzinnej reguluje fundacje.|0",
+            "To przepis.footnote:[Zob. przypis.] [[ustawa]]_Ustawa o fundacji rodzinnej_ reguluje fundacje.|0",
+            "Fundacje reguluje [[ustawa-o-fundacji]]_Ustawa o fundacji rodzinnej_.|1",
+            "To przepis.footnote:[Zob. przypis.] `kod` Ustawa o fundacji rodzinnej obowiązuje.|1",
+            "Fundacje.footnote:[Zob. przypis.] reguluje Ustawa o fundacji rodzinnej.|1"
+        }
+    )
+    void readsTheOpeningAfterAnAnchorOrAFootnote(String body, int expected, @TempDir Path root) {
+        assertEquals(expected, new LanguageText(root, Language.POLISH).checked(new ActTypeCase(), body).size(), body);
+    }
 }

@@ -3,7 +3,6 @@ package eu.ciechanowiec.adocent.rule.polish;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
-import eu.ciechanowiec.adocent.notation.ActAbbreviationCandidate;
 import eu.ciechanowiec.adocent.notation.CaseSignatures;
 import eu.ciechanowiec.adocent.notation.CompanyForm;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
@@ -91,10 +90,7 @@ record CompanyFormAbbreviation() implements BuiltInCheck {
     private static boolean capitalizedOpening(LegalReferenceWording wording, MatchResult match, CompanyForm form) {
         String capitalized = form.abbreviation().substring(0, 1).toUpperCase(Locale.ROOT)
             + form.abbreviation().substring(1);
-        String prefix = wording.text().substring(0, match.start());
-        boolean beginning = prefix.matches("(?U)[=*.\\s]*");
-        boolean afterSentence = prefix.matches("(?Us).*[.!?]\\s*") && !new ActAbbreviationCandidate(prefix).endsHere();
-        boolean opening = beginning || afterSentence;
-        return match.group().replaceAll("(?U)\\s+", " ").equals(capitalized) && opening;
+        return match.group().replaceAll("(?U)\\s+", " ").equals(capitalized)
+            && SentenceOpening.at(wording, match.start());
     }
 }

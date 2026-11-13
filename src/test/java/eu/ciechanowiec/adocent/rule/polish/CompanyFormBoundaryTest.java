@@ -12,6 +12,7 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class CompanyFormBoundaryTest {
@@ -92,5 +93,23 @@ class CompanyFormBoundaryTest {
     void requiresMatchingLettersBeforeProtectingATwoLetterAcronym(@TempDir Path root) {
         String body = "Grupa autorów (SA) działa. ABC SA działa. SA (Grupa autorów) działa.";
         assertEquals(1, new LanguageText(root, Language.POLISH).checked(new CompanyFormAbbreviation(), body).size());
+    }
+
+    /*
+     * A company form opening a sentence after a footnote or an inline anchor keeps its capital, while
+     * the same form inside a sentence is reported.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Umowę zawarto.footnote:[Zob. przypis.] Sp. z o.o. ABC ją podpisała.|0",
+            "Umowę zawarto. [[firma]]Sp. z o.o. ABC ją podpisała.|0",
+            "Umowę zawarto.footnote:[Zob. przypis.] Podpisała ją ABC Sp. z o.o. w Krakowie.|1"
+        }
+    )
+    void readsTheOpeningAfterAFootnoteOrAnAnchor(String body, int expected, @TempDir Path root) {
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(new CompanyFormAbbreviation(), body);
+        assertEquals(expected, found.size(), body);
     }
 }
