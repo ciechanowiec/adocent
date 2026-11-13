@@ -1,0 +1,10 @@
+[
+  {
+    "path": "identifiers.en.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'DKN' is used before the document expands it",
+    "line": 5,
+    "column": 5,
+    "severity": "error"
+  }
+]

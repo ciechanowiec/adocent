@@ -7,7 +7,7 @@ import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
-import eu.ciechanowiec.adocent.notation.CaseSignatures;
+import eu.ciechanowiec.adocent.notation.LegalIdentifiers;
 import eu.ciechanowiec.adocent.vocabulary.TermText;
 import java.util.List;
 import java.util.regex.MatchResult;
@@ -28,15 +28,17 @@ public record AcronymOccurrences(ParsedDocument parsed) {
      * Gives the mechanically recognized acronym candidates in occurrence order.
      *
      * <p>The underscores of italics are read as spaces, so an acronym written in italics is a
-     * candidate like any other, while one joined to an identifier by an underscore is not.
+     * candidate like any other, while one joined to an identifier by an underscore is not. Letters
+     * inside a recognized legal identifier, such as {@code DKN} in {@code DKN.5131.17.2024}, are no
+     * candidate.
      *
      * @return the candidates at their original offsets
      */
     public List<MatchResult> uses() {
         String wording = new TermText(this.wording()).unmarked();
-        CaseSignatures signatures = new CaseSignatures(wording);
+        LegalIdentifiers identifiers = new LegalIdentifiers(wording);
         return USED.matcher(wording).results()
-            .filter(match -> signatures.outside(match.start(), match.end())).toList();
+            .filter(match -> !identifiers.holds(match.start(), match.end())).toList();
     }
 
     /**

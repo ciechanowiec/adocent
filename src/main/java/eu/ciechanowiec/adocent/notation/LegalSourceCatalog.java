@@ -18,6 +18,10 @@ public final class LegalSourceCatalog {
     private static final List<CourtRepertory> REPERTORIES = CATALOG.get("repertories").valueStream()
         .map(CourtRepertory::new).toList();
 
+    private static final Pattern ADMINISTRATIVE_REFERENCE = Pattern.compile(
+        CATALOG.get("administrativeReference").get("pattern").asString()
+    );
+
     /**
      * Gives the full hierarchy of legal forms.
      *
@@ -93,6 +97,15 @@ public final class LegalSourceCatalog {
      */
     public static Pattern euActNumber() {
         return Pattern.compile(CATALOG.get("euActNumber").get("pattern").asString());
+    }
+
+    /**
+     * Gives the pattern identifying an authority's file mark, whose unit symbol holds a capital letter.
+     *
+     * @return the file-mark grammar
+     */
+    public static Pattern administrativeReference() {
+        return ADMINISTRATIVE_REFERENCE;
     }
 
     /**
