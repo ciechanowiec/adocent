@@ -3,6 +3,8 @@ package eu.ciechanowiec.adocent.rule.structure;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.StructureListMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -87,8 +89,8 @@ class NumberingHierarchyTest {
     void rejectsUnorderedItemsAtEveryPosition(String marker, @TempDir Path root) {
         assertEquals(
             List.of(
-                "Unordered lists are prohibited; use one dot per ordered nesting level",
-                "Unordered lists are prohibited; use one dot per ordered nesting level"
+                WordingCatalog.carried().text(StructureListMessage.UNORDERED, this.language),
+                WordingCatalog.carried().text(StructureListMessage.UNORDERED, this.language)
             ),
             new StructureWorkspace(root, this.language).raised(
                 "= Title\n\n. Parent.\n" + marker + " first\n" + marker + " second\n. Sibling.\n",
@@ -101,7 +103,7 @@ class NumberingHierarchyTest {
     @ValueSource(strings = {"1.", "a.", "A.", "i)", "I)"})
     void rejectsExplicitOrderedMarkers(String marker, @TempDir Path root) {
         assertEquals(
-            List.of("Explicit list numbers and letters are prohibited; use one dot per nesting level"),
+            List.of(WordingCatalog.carried().text(StructureListMessage.EXPLICIT_NUMBER, this.language)),
             new StructureWorkspace(root, this.language).raised(
                 "= Title\n\n" + marker + " Item.\n", new NumberingDepth()
             )
@@ -111,7 +113,7 @@ class NumberingHierarchyTest {
     @Test
     void reportsAnEighthLevelOnlyOnce(@TempDir Path root) {
         assertEquals(
-            List.of("Ordered list marker has 8 dots; at most seven ordered levels are permitted"),
+            List.of(WordingCatalog.carried().formatted(StructureListMessage.MARKER_DOTS, this.language, 8)),
             new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
@@ -133,7 +135,9 @@ class NumberingHierarchyTest {
     @Test
     void rejectsADotMarkerThatSkipsAnIntermediateLevel(@TempDir Path root) {
         assertEquals(
-            List.of("List nesting level 2 requires marker '..', not '....'"),
+            List.of(
+                WordingCatalog.carried().formatted(StructureListMessage.LEVEL_MARKER, this.language, 2, "..", "....")
+            ),
             new StructureWorkspace(root, this.language).raised("= Title\n\n. One.\n.... Four.\n", new NumberingDepth())
         );
     }
@@ -174,7 +178,7 @@ class NumberingHierarchyTest {
     void retainsContinuationChecksAtDeepOrderedLevels(int depth, @TempDir Path root) {
         assertEquals(
             List.of(
-                "Deeper list follows a continuation paragraph without the required extra `+` line"
+                WordingCatalog.carried().text(StructureListMessage.CONTINUATION_CONTENT, this.language)
             ),
             new StructureWorkspace(root, this.language).raised(
                 "= Title\n\n" + ".".repeat(depth - 1) + " Parent.\n+\nAn attached explanation.\n"

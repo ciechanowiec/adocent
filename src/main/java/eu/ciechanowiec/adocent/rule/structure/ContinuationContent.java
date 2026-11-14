@@ -7,7 +7,9 @@ import eu.ciechanowiec.adocent.facts.ListGroup;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceLine;
+import eu.ciechanowiec.adocent.facts.StructureListMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -29,9 +31,6 @@ record ContinuationContent() implements BuiltInCheck {
 
     private static final String CONTINUATION = "+";
 
-    private static final String MESSAGE
-        = "Deeper list follows a continuation paragraph without the required extra `+` line";
-
     @Override
     public RuleId id() {
         return StructureReading.rule("ContinuationContent");
@@ -40,12 +39,14 @@ record ContinuationContent() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         Document document = parsed.document();
+        String message = WordingCatalog.carried().text(StructureListMessage.CONTINUATION_CONTENT, document.language());
         Set<Integer> excluded = new AuthorWording(parsed).excluded();
         Stream<Finding> nativeChildren = new ListRuns(parsed).all().stream().filter(ListGroup::afterContinuation)
             .filter(group -> !closingPlus(document, group.position(), excluded))
-            .map(group -> Finding.at(group.items().getFirst().item(), MESSAGE));
+            .map(group -> Finding.at(group.items().getFirst().item(), message));
         return Stream.concat(
-            new StructureReading(parsed).parsedLists(ContinuationContent::over).stream(), nativeChildren
+            new StructureReading(parsed).parsedLists((lines, swallowed) -> over(lines, swallowed, message)).stream(),
+            nativeChildren
         ).distinct().toList();
     }
 
@@ -61,28 +62,28 @@ record ContinuationContent() implements BuiltInCheck {
      * it. A deeper list is reported only where the parse shows the renderer swallowed its marker,
      * which is what tells a list the renderer refused from one it nested correctly.
      */
-    private static List<Finding> over(List<StructureLine> lines, SwallowedMarkup swallowed) {
+    private static List<Finding> over(List<StructureLine> lines, SwallowedMarkup swallowed, String message) {
         return IntStream.range(0, lines.size())
-            .mapToObj(at -> finding(lines, at, swallowed))
+            .mapToObj(at -> finding(lines, at, swallowed, message))
             .flatMap(Optional::stream)
             .toList();
     }
 
     private static Optional<Finding> finding(
-        List<StructureLine> lines, int at, SwallowedMarkup swallowed
+        List<StructureLine> lines, int at, SwallowedMarkup swallowed, String message
     ) {
         return Optional.of(lines.get(at))
             .filter(StructureLine::markup)
             .filter(swallowed::swallowed)
             .flatMap(line -> new ListMarker(line).rank())
-            .flatMap(child -> detached(lines, at, child));
+            .flatMap(child -> detached(lines, at, child, message));
     }
 
-    private static Optional<Finding> detached(List<StructureLine> lines, int at, int child) {
+    private static Optional<Finding> detached(List<StructureLine> lines, int at, int child, String message) {
         return attachment(lines, at)
             .flatMap(plus -> parent(lines, plus))
             .filter(parent -> child > parent)
-            .map(_ -> raised(lines.get(at)));
+            .map(_ -> Finding.at(lines.get(at).written(), message));
     }
 
     /*
@@ -116,12 +117,5 @@ record ContinuationContent() implements BuiltInCheck {
             .map(above -> new ListMarker(above).rank())
             .flatMap(Optional::stream)
             .findFirst();
-    }
-
-    private static Finding raised(StructureLine line) {
-        return Finding.at(
-            line.written(),
-            MESSAGE
-        );
     }
 }

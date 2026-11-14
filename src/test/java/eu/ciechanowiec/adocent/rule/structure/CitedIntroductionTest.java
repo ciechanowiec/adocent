@@ -6,7 +6,9 @@ import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.StructureProseMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -29,15 +31,13 @@ class CitedIntroductionTest {
     private static final String CITATION
         = "footnote:named[<<the-source>>, section 2: \"+the quoted wording+\".]";
 
-    private static final String OBJECTION
-        = "Plain paragraph in a section body of 3 paragraphs, where only one period-ended opening "
-            + "paragraph immediately followed by numbered paragraphs may remain plain; "
-            + "number a paragraph introducing a standalone block and attach the block with '+'";
-
     private final Language language;
+
+    private final String objection;
 
     CitedIntroductionTest(Language language) {
         this.language = language;
+        this.objection = WordingCatalog.carried().formatted(StructureProseMessage.PLAIN_PARAGRAPH, language, 3);
     }
 
     @Test
@@ -52,13 +52,13 @@ class CitedIntroductionTest {
 
     @Test
     void reportsAnOpeningParagraphThatEndsNoSentence(@TempDir Path workspace) {
-        assertEquals(List.of(OBJECTION), raised(workspace, "The specification names two modules"));
+        assertEquals(List.of(this.objection), raised(workspace, "The specification names two modules"));
     }
 
     @Test
     void reportsAnOpeningParagraphWhoseCitationStandsWhereTheMarkShould(@TempDir Path workspace) {
         assertEquals(
-            List.of(OBJECTION), raised(workspace, "The specification names two modules%s".formatted(CITATION))
+            List.of(this.objection), raised(workspace, "The specification names two modules%s".formatted(CITATION))
         );
     }
 

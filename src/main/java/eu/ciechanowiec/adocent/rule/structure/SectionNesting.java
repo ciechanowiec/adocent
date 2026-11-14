@@ -2,10 +2,13 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.StructureHeadingMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.ConfiguredSetting;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -29,15 +32,14 @@ record SectionNesting(EffectiveConfiguration configuration) implements BuiltInCh
         int cap = new ConfiguredSetting(this.configuration(), this.id()).value();
         return new StructureReading(parsed).sections().stream()
             .filter(heading -> heading.level() - 1 > cap)
-            .map(heading -> finding(heading, cap))
+            .map(heading -> finding(heading, cap, parsed.document().language()))
             .toList();
     }
 
-    private static Finding finding(Heading heading, int cap) {
+    private static Finding finding(Heading heading, int cap, Language language) {
         return Finding.at(
             heading.line().written(),
-            "Heading is %d levels deep, exceeding the guideline maximum of %d"
-                .formatted(heading.level() - 1, cap)
+            WordingCatalog.carried().formatted(StructureHeadingMessage.DEEP_HEADING, language, heading.level() - 1, cap)
         );
     }
 }

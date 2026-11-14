@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.NumberedParagraphs",
-    "message": "Plain paragraph in a section body of 2 paragraphs, where only one period-ended opening paragraph immediately followed by numbered paragraphs may remain plain; number a paragraph introducing a standalone block and attach the block with '+'",
+    "message": "Akapit bez numeru w treści sekcji z kilkoma akapitami (2); bez numeru może pozostać tylko jeden akapit otwierający, który kończy się kropką i bezpośrednio poprzedza numerowane akapity; ponumeruj akapit wprowadzający samodzielny blok i dołącz ten blok znakiem '+'",
     "line": 15,
     "column": 1,
     "severity": "error"

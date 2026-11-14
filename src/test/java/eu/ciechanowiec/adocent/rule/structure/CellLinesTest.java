@@ -3,6 +3,8 @@ package eu.ciechanowiec.adocent.rule.structure;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.StructureListMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -27,27 +29,25 @@ import org.junit.jupiter.params.provider.EnumSource;
 @EnumSource(Language.class)
 class CellLinesTest {
 
-    private static final String ORDERED
-        = "Single-item list: the `.` list has one item where a list needs two or more, so write the "
-            + "item as prose";
-
-    private static final String DEEP
-        = "Ordered list marker has 8 dots; at most seven ordered levels are permitted";
-
-    private static final String NESTED
-        = "Single-item list: the `..` list has one item where a list needs two or more, so write "
-            + "the item as prose";
-
     private final Language language;
+
+    private final String ordered;
+
+    private final String deep;
+
+    private final String nested;
 
     CellLinesTest(Language language) {
         this.language = language;
+        this.ordered = WordingCatalog.carried().formatted(StructureListMessage.LONE_ITEM, language, ".");
+        this.deep = WordingCatalog.carried().formatted(StructureListMessage.MARKER_DOTS, language, 8);
+        this.nested = WordingCatalog.carried().formatted(StructureListMessage.LONE_ITEM, language, "..");
     }
 
     @Test
     void countsTheItemsOfOneCellApartFromThoseOfTheCellBesideIt(@TempDir Path root) {
         assertEquals(
-            List.of(ORDERED, ORDERED),
+            List.of(this.ordered, this.ordered),
             new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
@@ -67,7 +67,7 @@ class CellLinesTest {
     @Test
     void countsAContinuationAttachedUnderAnItemAsNoItemOfItsOwn(@TempDir Path root) {
         assertEquals(
-            List.of(ORDERED),
+            List.of(this.ordered),
             new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
@@ -87,7 +87,7 @@ class CellLinesTest {
     @Test
     void endsAListOfACellAtTheProseWrittenOfItsOwnBelowIt(@TempDir Path root) {
         assertEquals(
-            List.of(ORDERED, ORDERED),
+            List.of(this.ordered, this.ordered),
             new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
@@ -109,7 +109,7 @@ class CellLinesTest {
     @Test
     void countsALevelNestedInsideACellApartFromTheLevelAroundIt(@TempDir Path root) {
         assertEquals(
-            List.of(NESTED),
+            List.of(this.nested),
             new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
@@ -147,7 +147,7 @@ class CellLinesTest {
     @Test
     void readsMarkupOfACellThatOpensItsContentOnTheLineOfItsOwnSpecifier(@TempDir Path root) {
         assertEquals(
-            List.of(DEEP, DEEP),
+            List.of(this.deep, this.deep),
             new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
@@ -182,7 +182,7 @@ class CellLinesTest {
     @Test
     void readsTheMarkupOfACellWrittenUnderACommentOfItsOwn(@TempDir Path root) {
         assertEquals(
-            List.of(DEEP),
+            List.of(this.deep),
             new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
@@ -201,7 +201,7 @@ class CellLinesTest {
     @Test
     void readsABlockNestedInsideACellAsABlockOfItsOwn(@TempDir Path root) {
         assertEquals(
-            List.of(ORDERED),
+            List.of(this.ordered),
             new StructureWorkspace(root, this.language).raised(
                 """
                     = Title

@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.NumberingDepth",
-    "message": "Ordered list marker has 8 dots; at most seven ordered levels are permitted",
+    "message": "Znacznik listy uporządkowanej ma za dużo kropek (8); dozwolonych jest najwyżej siedem poziomów",
     "line": 11,
     "column": 1,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.NumberingDepth",
-    "message": "Ordered list marker has 8 dots; at most seven ordered levels are permitted",
+    "message": "Znacznik listy uporządkowanej ma za dużo kropek (8); dozwolonych jest najwyżej siedem poziomów",
     "line": 17,
     "column": 1,
     "severity": "error"

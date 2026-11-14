@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.SectionBodyLength",
-    "message": "Section body holds 656 words before the next heading, exceeding the cap of 600; split it into subsections",
+    "message": "Treść sekcji przed następnym nagłówkiem ma za dużo słów (656, limit 600); podziel ją na podsekcje",
     "line": 3,
     "column": 1,
     "severity": "error"

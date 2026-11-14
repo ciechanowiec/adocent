@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.document.SourcesSection;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceLine;
@@ -52,7 +53,7 @@ record AboutSection(EffectiveConfiguration configuration) implements BuiltInChec
         StructureReading reading = new StructureReading(parsed);
         FragmentBlock block = new FragmentBlock(document.source(), fragment);
         SourcesSection bibliography = new SourcesSection(parsed);
-        return fragment.isEmpty() ? List.of() : raised(reading, block, bibliography);
+        return fragment.isEmpty() ? List.of() : raised(reading, block, bibliography, document.language());
     }
 
     /*
@@ -61,7 +62,7 @@ record AboutSection(EffectiveConfiguration configuration) implements BuiltInChec
      * rather than once by each of the two.
      */
     private static List<Finding> raised(
-        StructureReading reading, FragmentBlock block, SourcesSection bibliography
+        StructureReading reading, FragmentBlock block, SourcesSection bibliography, Language language
     ) {
         int sources = bibliography.heading().map(SourceLine::number).orElse(ABSENT);
         List<Heading> sections = reading.headings().stream()
@@ -73,7 +74,7 @@ record AboutSection(EffectiveConfiguration configuration) implements BuiltInChec
                 heading -> heading.line().written().text().stripTrailing()
                     .equals(block.lines().getFirst())
             ).toList();
-        RequiredFragment required = new RequiredFragment(block, KEY);
+        RequiredFragment required = new RequiredFragment(block, KEY, language);
         return written.isEmpty()
             ? List.of(required.missing(block.last()))
             : reported(written, closing(sections, written), required, block);

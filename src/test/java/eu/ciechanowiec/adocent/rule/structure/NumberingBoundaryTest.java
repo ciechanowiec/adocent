@@ -37,7 +37,9 @@ class NumberingBoundaryTest {
         Files.writeString(root.resolve("opening.adoc"), "The note describes the gate.\n");
         List<Finding> findings = findings(root, "include::opening.adoc[]\n" + BLOCK + ITEMS);
         assertEquals(List.of("opening.adoc:1:1"), locations(findings));
-        assertTrue(findings.getFirst().message().contains("immediately followed"));
+        assertTrue(
+            findings.getFirst().message().contains(this.english("immediately followed", "bezpośrednio poprzedza"))
+        );
     }
 
     @Test
@@ -48,7 +50,7 @@ class NumberingBoundaryTest {
         assertEquals(List.of(), findings(root, include + include));
         List<Finding> findings = findings(root, include + BLOCK + include);
         assertEquals(List.of("items.adoc:1:3"), locations(findings));
-        assertTrue(findings.getFirst().message().contains("separate list"));
+        assertTrue(findings.getFirst().message().contains(this.english("separate list", "osobną listę")));
     }
 
     @Test
@@ -100,5 +102,9 @@ class NumberingBoundaryTest {
             finding -> finding.span().path() + ":" + finding.span().startLine()
                 + ":" + finding.span().startColumn()
         ).toList();
+    }
+
+    private String english(String english, String polish) {
+        return Language.ENGLISH == this.language ? english : polish;
     }
 }

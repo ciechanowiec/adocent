@@ -1,9 +1,12 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.StructureListMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -26,7 +29,8 @@ record OrphanContinuation() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return new StructureReading(parsed).parsedLists(OrphanContinuation::over);
+        Language language = parsed.document().language();
+        return new StructureReading(parsed).parsedLists((lines, swallowed) -> over(lines, swallowed, language));
     }
 
     /*
@@ -34,13 +38,13 @@ record OrphanContinuation() implements BuiltInCheck {
      * it. A marker is reported only where the parse shows the renderer read it as text, so a marker
      * that attached a block is left alone however far above it the item stands.
      */
-    private static List<Finding> over(List<StructureLine> lines, SwallowedMarkup swallowed) {
+    private static List<Finding> over(List<StructureLine> lines, SwallowedMarkup swallowed, Language language) {
         return IntStream.range(0, lines.size())
             .filter(at -> lines.get(at).markup())
             .filter(at -> CONTINUATION.equals(lines.get(at).token()))
             .filter(at -> !opened(lines, at))
             .filter(at -> swallowed.literal(lines.get(at)))
-            .mapToObj(at -> finding(lines.get(at)))
+            .mapToObj(at -> finding(lines.get(at), language))
             .toList();
     }
 
@@ -56,11 +60,9 @@ record OrphanContinuation() implements BuiltInCheck {
             .anyMatch(previous -> new ListMarker(previous).opensList());
     }
 
-    private static Finding finding(StructureLine line) {
+    private static Finding finding(StructureLine line, Language language) {
         return Finding.at(
-            line.written(),
-            "List continuation `+` with no list item open above it, so it renders as a literal `+` "
-                + "instead of attaching a block"
+            line.written(), WordingCatalog.carried().text(StructureListMessage.ORPHAN_CONTINUATION, language)
         );
     }
 }

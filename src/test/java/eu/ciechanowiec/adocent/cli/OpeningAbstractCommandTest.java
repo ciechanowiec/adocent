@@ -51,8 +51,12 @@ class OpeningAbstractCommandTest {
         assertEquals(1, finding.get("column").asInt());
         assertEquals("error", finding.get("severity").asString());
         assertEquals(
-            "A marked abstract opens the document, but a section heading, paragraph, list or earlier marked "
-                + "abstract comes before it", finding.get("message").asString()
+            "en".equals(language)
+                ? "A marked abstract opens the document, but a section heading, paragraph, list or earlier marked "
+                    + "abstract comes before it"
+                : "Oznaczone streszczenie otwiera dokument, ale przed nim stoi nagłówek sekcji, akapit, lista albo "
+                    + "wcześniejsze oznaczone streszczenie",
+            finding.get("message").asString()
         );
         Files.writeString(input, original);
         assertEquals(List.of(), CitationFormCommandTest.findings(run, language));

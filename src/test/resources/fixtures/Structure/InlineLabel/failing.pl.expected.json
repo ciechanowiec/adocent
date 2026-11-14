@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.InlineLabel",
-    "message": "List item opens with the inline label 'Wypłata Dywidendy.'; write it as a bold paragraph header in sentence case on its own line, with the text of the item below it",
+    "message": "Element listy zaczyna się etykietą 'Wypłata Dywidendy.'; zapisz ją w osobnym wierszu jako pogrubiony nagłówek akapitu w pisowni zdaniowej, a tekst elementu umieść pod nią",
     "line": 5,
     "column": 3,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.InlineLabel",
-    "message": "List item opens with the inline label '_Zmiana rozmiaru:_'; write it as a bold paragraph header in sentence case on its own line, with the text of the item below it",
+    "message": "Element listy zaczyna się etykietą '_Zmiana rozmiaru:_'; zapisz ją w osobnym wierszu jako pogrubiony nagłówek akapitu w pisowni zdaniowej, a tekst elementu umieść pod nią",
     "line": 6,
     "column": 3,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.InlineLabel",
-    "message": "List item opens with the inline label 'Uwaga:'; write the note as an AsciiDoc NOTE: block instead",
+    "message": "Element listy zaczyna się etykietą 'Uwaga:'; zapisz uwagę jako blok AsciiDoc NOTE:",
     "line": 7,
     "column": 3,
     "severity": "error"

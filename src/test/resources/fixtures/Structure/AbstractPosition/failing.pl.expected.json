@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.AbstractPosition",
-    "message": "A marked abstract opens the document, but a section heading, paragraph, list or earlier marked abstract comes before it",
+    "message": "Oznaczone streszczenie otwiera dokument, ale przed nim stoi nagłówek sekcji, akapit, lista albo wcześniejsze oznaczone streszczenie",
     "line": 8,
     "column": 1,
     "severity": "error"

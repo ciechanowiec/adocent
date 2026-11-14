@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.NumberingDepth",
-    "message": "Ordered list marker has 8 dots; at most seven ordered levels are permitted",
+    "message": "Znacznik listy uporządkowanej ma za dużo kropek (8); dozwolonych jest najwyżej siedem poziomów",
     "line": 5,
     "column": 1,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.NumberingDepth",
-    "message": "Unordered lists are prohibited; use one dot per ordered nesting level",
+    "message": "Listy nieuporządkowane są niedozwolone; użyj jednej kropki na każdy poziom listy uporządkowanej",
     "line": 7,
     "column": 1,
     "severity": "error"

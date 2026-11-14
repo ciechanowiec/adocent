@@ -3,6 +3,8 @@ package eu.ciechanowiec.adocent.rule.structure;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.StructureListMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -21,20 +23,19 @@ import org.junit.jupiter.params.provider.EnumSource;
 @EnumSource(Language.class)
 class MarkerAboveTest {
 
-    private static final String GLUED
-        = "List item is glued to the paragraph above it with no blank line between them, so the list "
-            + "opens no continuations and any `+` under it renders as literal text";
-
     private final Language language;
+
+    private final String glued;
 
     MarkerAboveTest(Language language) {
         this.language = language;
+        this.glued = WordingCatalog.carried().text(StructureListMessage.GLUED_ITEM, language);
     }
 
     @Test
     void findsNoItemOpenAboveAParagraphTheDocumentOpensWith(@TempDir Path root) {
         assertEquals(
-            List.of(GLUED),
+            List.of(this.glued),
             new StructureWorkspace(root, this.language).raised(
                 """
                     The steps are glued:
@@ -48,7 +49,7 @@ class MarkerAboveTest {
     @Test
     void findsNoItemOpenAboveAParagraphWrittenStraightUnderAHeading(@TempDir Path root) {
         assertEquals(
-            List.of(GLUED),
+            List.of(this.glued),
             new StructureWorkspace(root, this.language).raised(
                 """
                     = Title

@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.OrphanContinuation",
-    "message": "List continuation `+` with no list item open above it, so it renders as a literal `+` instead of attaching a block",
+    "message": "Znak kontynuacji listy `+` nie ma nad sobą otwartego elementu listy, więc wyświetla się jako zwykły `+` i nie dołącza bloku",
     "line": 7,
     "column": 1,
     "severity": "error"

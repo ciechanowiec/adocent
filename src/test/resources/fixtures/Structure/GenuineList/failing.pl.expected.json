@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.GenuineList",
-    "message": "Genuine list: write the common opening word 'Materiały' in lowercase",
+    "message": "Lista właściwa: zapisz zwykłe słowo początkowe 'Materiały' małą literą",
     "line": 7,
     "column": 3,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.GenuineList",
-    "message": "Genuine list: end this final fragment with '.'",
+    "message": "Lista właściwa: zakończ ten ostatni fragment znakiem '.'",
     "line": 8,
     "column": 3,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.GenuineList",
-    "message": "Genuine list: use a fragment, or keep the explanation as numbered prose after a period-ended introduction",
+    "message": "Lista właściwa: użyj fragmentu albo zostaw wyjaśnienie jako numerowany akapit po wprowadzeniu zakończonym kropką",
     "line": 14,
     "column": 3,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.GenuineList",
-    "message": "Genuine list: end the introduction with a period, or rewrite the items as fragments",
+    "message": "Lista właściwa: zakończ wprowadzenie kropką albo przepisz pozycje jako fragmenty",
     "line": 19,
     "column": 1,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.GenuineList",
-    "message": "Genuine list: rewrite the items as fragments that complete the introduction",
+    "message": "Lista właściwa: przepisz pozycje jako fragmenty, które dopełniają wprowadzenie",
     "line": 26,
     "column": 1,
     "severity": "error"
@@ -42,7 +42,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.GenuineList",
-    "message": "Genuine list: rewrite the items as fragments that complete the introduction",
+    "message": "Lista właściwa: przepisz pozycje jako fragmenty, które dopełniają wprowadzenie",
     "line": 33,
     "column": 1,
     "severity": "error"
@@ -50,7 +50,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.GenuineList",
-    "message": "Genuine list: rewrite the items as fragments that complete the introduction",
+    "message": "Lista właściwa: przepisz pozycje jako fragmenty, które dopełniają wprowadzenie",
     "line": 40,
     "column": 1,
     "severity": "error"
@@ -58,7 +58,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.GenuineList",
-    "message": "Genuine list: end the introduction with a period, or rewrite the items as fragments",
+    "message": "Lista właściwa: zakończ wprowadzenie kropką albo przepisz pozycje jako fragmenty",
     "line": 47,
     "column": 1,
     "severity": "error"

@@ -48,7 +48,9 @@ class InterruptedNumberingTest {
         List<Finding> findings = findings(root, body);
         assertEquals(List.of(1), findings.stream().map(finding -> finding.span().startLine()).toList());
         assertEquals(1, findings.getFirst().span().startColumn());
-        assertTrue(findings.getFirst().message().contains("immediately followed"));
+        assertTrue(
+            findings.getFirst().message().contains(this.english("immediately followed", "bezpośrednio poprzedza"))
+        );
         assertEquals(List.of(), findings(root, ". " + OPENING + "\n+\n" + block + LINE_BREAK + FIRST));
     }
 
@@ -62,7 +64,7 @@ class InterruptedNumberingTest {
                 .map(finding -> (long) finding.span().startLine()).toList()
         );
         assertEquals(3, findings.getFirst().span().startColumn());
-        assertTrue(findings.getFirst().message().contains("separate list"));
+        assertTrue(findings.getFirst().message().contains(this.english("separate list", "osobną listę")));
         assertTrue(findings.getFirst().replacement().isEmpty());
         assertEquals(List.of(), findings(root, FIRST + "+\n" + block + LINE_BREAK + SECOND));
     }
@@ -73,7 +75,7 @@ class InterruptedNumberingTest {
         String gap = "//".equals(separator) ? "//" : TABLE + GAP + separator;
         List<Finding> findings = findings(root, FIRST + LINE_BREAK + gap + LINE_BREAK + SECOND);
         assertEquals(1, findings.size());
-        assertTrue(findings.getFirst().message().contains("separate list"));
+        assertTrue(findings.getFirst().message().contains(this.english("separate list", "osobną listę")));
     }
 
     @ParameterizedTest
@@ -93,8 +95,20 @@ class InterruptedNumberingTest {
             List.of(before.lines().count() + 1), findings.stream()
                 .map(finding -> (long) finding.span().startLine()).toList()
         );
-        assertTrue(findings.getFirst().message().contains("blank line before a '//' line comment caused the split"));
-        assertTrue(findings.getFirst().message().contains("remove that blank line to continue the list"));
+        assertTrue(
+            findings.getFirst().message().contains(
+                this.english(
+                    "blank line before a '//' line comment caused the split", "pustego wiersza przed komentarzem '//'"
+                )
+            )
+        );
+        assertTrue(
+            findings.getFirst().message().contains(
+                this.english(
+                    "remove that blank line to continue the list", "usuń ten pusty wiersz, aby kontynuować listę"
+                )
+            )
+        );
         assertTrue(findings.getFirst().replacement().isEmpty());
         assertEquals(List.of(), findings(root, attached + comments + LINE_BREAK + SECOND));
     }
@@ -135,5 +149,9 @@ class InterruptedNumberingTest {
 
     private List<Finding> findings(Path root, String body) {
         return new NumberedParagraphs().findings(new StructureWorkspace(root, this.language).parsed(body));
+    }
+
+    private String english(String english, String polish) {
+        return Language.ENGLISH == this.language ? english : polish;
     }
 }

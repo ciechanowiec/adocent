@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.TableHeaders",
-    "message": "Table columns require nonblank headers; uncovered columns: [2]",
+    "message": "Kolumny tabeli wymagają niepustych nagłówków; kolumny bez nagłówka: [2]",
     "line": 4,
     "column": 1,
     "severity": "error"

@@ -1,9 +1,12 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.StructureMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -47,22 +50,22 @@ record ConfiguredAttribute() implements BuiltInCheck {
         return IntStream.range(0, lines.size())
             .filter(at -> !quoted.contains(at))
             .mapToObj(lines::get)
-            .flatMap(line -> owned(line).stream())
+            .flatMap(line -> owned(line, parsed.document().language()).stream())
             .toList();
     }
 
-    private static List<Finding> owned(StructureLine line) {
+    private static List<Finding> owned(StructureLine line, Language language) {
         Matcher declared = DECLARATION.matcher(line.written().text().strip());
         return declared.find() && OWNED.contains(declared.group(1))
-            ? List.of(reported(line, declared.group(1)))
+            ? List.of(reported(line, declared.group(1), language))
             : List.of();
     }
 
-    private static Finding reported(StructureLine line, String attribute) {
+    private static Finding reported(StructureLine line, String attribute, Language language) {
         return Finding.at(
-            line.written(),
-            ("The %s attribute is set by the conversion itself, from the configuration file, "
-                + "so the declaration here is read by nobody").formatted(attribute)
+            line.written(), WordingCatalog.carried().formatted(
+                StructureMessage.CONFIGURED_ATTRIBUTE, language, attribute
+            )
         );
     }
 }

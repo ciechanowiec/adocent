@@ -1,9 +1,12 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.StructureHeadingMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -30,7 +33,7 @@ record LoneSubsection() implements BuiltInCheck {
         return IntStream.range(0, sections.size())
             .mapToObj(at -> lone(sections, at))
             .flatMap(Optional::stream)
-            .map(LoneSubsection::finding)
+            .map(heading -> finding(heading, parsed.document().language()))
             .toList();
     }
 
@@ -47,10 +50,9 @@ record LoneSubsection() implements BuiltInCheck {
             .toList();
     }
 
-    private static Finding finding(Heading heading) {
+    private static Finding finding(Heading heading, Language language) {
         return Finding.at(
-            heading.line().written(),
-            "Lone subsection where a section needs zero subsections or two or more"
+            heading.line().written(), WordingCatalog.carried().text(StructureHeadingMessage.LONE_SUBSECTION, language)
         );
     }
 }

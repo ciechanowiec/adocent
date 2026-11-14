@@ -8,8 +8,10 @@ import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.StructureProseMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -50,12 +52,7 @@ class GenuineListSentenceTest {
             """
     )
     void reportsSentenceItemsOnceAtTheirIntroduction(Language language, String body, @TempDir Path root) {
-        List<Finding> found = rule().findings(parsed(root, body.formatted(), language));
-        assertEquals(List.of(INTRODUCTION_LINE), found.stream().map(finding -> finding.span().startLine()).toList());
-        assertEquals(
-            "Genuine list: end the introduction with a period, or rewrite the items as fragments",
-            found.getFirst().message()
-        );
+        assertEndingTheIntroduction(language, body, root);
     }
 
     @ParameterizedTest
@@ -79,7 +76,8 @@ class GenuineListSentenceTest {
         List<Finding> found = rule().findings(parsed(root, body.formatted(), language));
         assertEquals(List.of(INTRODUCTION_LINE), found.stream().map(finding -> finding.span().startLine()).toList());
         assertEquals(
-            "Genuine list: rewrite the items as fragments that complete the introduction", found.getFirst().message()
+            WordingCatalog.carried().text(StructureProseMessage.COMPLETE_INTRODUCTION, language),
+            found.getFirst().message()
         );
     }
 
@@ -97,12 +95,7 @@ class GenuineListSentenceTest {
             """
     )
     void offersAPeriodWhenTheIntroductionIsComplete(Language language, String body, @TempDir Path root) {
-        List<Finding> found = rule().findings(parsed(root, body.formatted(), language));
-        assertEquals(List.of(INTRODUCTION_LINE), found.stream().map(finding -> finding.span().startLine()).toList());
-        assertEquals(
-            "Genuine list: end the introduction with a period, or rewrite the items as fragments",
-            found.getFirst().message()
-        );
+        assertEndingTheIntroduction(language, body, root);
     }
 
     @ParameterizedTest
@@ -113,9 +106,7 @@ class GenuineListSentenceTest {
             """
     )
     void reportsANestedSentenceGroupAtItsParentItem(Language language, String body, @TempDir Path root) {
-        List<Finding> found = rule().findings(parsed(root, body.formatted(), language));
-        assertEquals(List.of(INTRODUCTION_LINE), found.stream().map(finding -> finding.span().startLine()).toList());
-        assertTrue(found.getFirst().message().contains("end the introduction with a period"));
+        assertEndingTheIntroduction(language, body, root);
     }
 
     @ParameterizedTest
@@ -200,7 +191,7 @@ class GenuineListSentenceTest {
     ) {
         List<Finding> found = rule().findings(parsed(root, body.formatted(), language));
         assertEquals(1, found.size());
-        assertTrue(found.getFirst().message().contains("in lowercase"));
+        assertTrue(found.getFirst().message().contains(Language.ENGLISH == language ? "in lowercase" : "małą literą"));
     }
 
     @ParameterizedTest
@@ -214,7 +205,7 @@ class GenuineListSentenceTest {
     )
     void keepsTheCommaAdviceForANamedOpening(Language language, String body, @TempDir Path root) {
         assertEquals(
-            List.of("Genuine list: end this nonfinal fragment with ','"),
+            List.of(nonfinal(language)),
             rule().findings(parsed(root, body.formatted(), language)).stream().map(Finding::message).toList()
         );
     }
@@ -250,7 +241,22 @@ class GenuineListSentenceTest {
         List<Finding> found = rule().findings(parsed(root, body.formatted(), language));
         assertTrue(found.stream().allMatch(finding -> finding.span().startLine() > INTRODUCTION_LINE));
         assertEquals(FIRST_ITEM_LINE, found.getFirst().span().startLine());
-        assertTrue(found.getFirst().message().startsWith("Genuine list: end this nonfinal fragment with ','"));
+        assertTrue(found.getFirst().message().startsWith(nonfinal(language)));
+    }
+
+    private static void assertEndingTheIntroduction(Language language, String body, Path root) {
+        List<Finding> found = rule().findings(parsed(root, body.formatted(), language));
+        assertEquals(List.of(INTRODUCTION_LINE), found.stream().map(finding -> finding.span().startLine()).toList());
+        assertEquals(
+            WordingCatalog.carried().text(StructureProseMessage.END_INTRODUCTION, language), found.getFirst().message()
+        );
+    }
+
+    private static String nonfinal(Language language) {
+        return WordingCatalog.carried().formatted(
+            StructureProseMessage.GENUINE_LIST, language,
+            WordingCatalog.carried().text(StructureProseMessage.NONFINAL_FRAGMENT, language)
+        );
     }
 
     private static GenuineList rule() {

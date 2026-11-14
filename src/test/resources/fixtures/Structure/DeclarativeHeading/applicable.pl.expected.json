@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.DeclarativeHeading",
-    "message": "Heading asks a question, where a heading states the topic of its section outright",
+    "message": "Nagłówek zadaje pytanie; nagłówek wprost nazywa temat swojej sekcji",
     "line": 9,
     "column": 30,
     "severity": "error"

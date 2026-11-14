@@ -1,10 +1,13 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.StructureListMessage;
 import eu.ciechanowiec.adocent.notation.AnonymizedNames;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -53,40 +56,41 @@ record InlineLabel() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        ClosingAbbreviation abbreviation = new ClosingAbbreviation(parsed.document().language());
+        LabelReading reading = new LabelReading(
+            new ClosingAbbreviation(parsed.document().language()), parsed.document().language()
+        );
         return new StructureReading(parsed).lines().stream()
             .filter(StructureLine::markup)
             .filter(line -> new ListMarker(line).written().isPresent())
-            .flatMap(line -> label(line, abbreviation).stream())
+            .flatMap(line -> label(line, reading).stream())
             .toList();
     }
 
-    private static Optional<Finding> label(StructureLine line, ClosingAbbreviation abbreviation) {
+    private static Optional<Finding> label(StructureLine line, LabelReading reading) {
         String text = line.written().text();
         Matcher marker = MARKER.matcher(text);
         return Optional.of(marker)
             .filter(Matcher::find)
             .flatMap(
-                found -> formatted(line, text, found.end()).or(() -> plain(line, text, found.end(), abbreviation))
+                found -> formatted(line, text, found.end(), reading.language())
+                    .or(() -> plain(line, text, found.end(), reading))
             );
     }
 
-    private static Optional<Finding> formatted(StructureLine line, String text, int start) {
+    private static Optional<Finding> formatted(StructureLine line, String text, int start, Language language) {
         Matcher formatted = FORMATTED.matcher(text).region(start, text.length());
         return Optional.of(formatted)
             .filter(Matcher::lookingAt)
-            .map(found -> finding(line, found, found.group(3)));
+            .map(found -> finding(line, found, found.group(3), language));
     }
 
-    private static Optional<Finding> plain(
-        StructureLine line, String text, int start, ClosingAbbreviation abbreviation
-    ) {
+    private static Optional<Finding> plain(StructureLine line, String text, int start, LabelReading reading) {
         Matcher plain = PLAIN.matcher(text).region(start, text.length());
         return Optional.of(plain)
             .filter(Matcher::lookingAt)
-            .filter(found -> labeling(found, abbreviation))
+            .filter(found -> labeling(found, reading.abbreviation()))
             .filter(found -> !anonymized(text, found))
-            .map(found -> finding(line, found, found.group(2)));
+            .map(found -> finding(line, found, found.group(2), reading.language()));
     }
 
     /*
@@ -126,15 +130,19 @@ record InlineLabel() implements BuiltInCheck {
      * The label is reported from its first character to the colon or period and the closing markup
      * that end it, which is everything before the space that separates it from the text of the item.
      */
-    private static Finding finding(StructureLine line, Matcher found, String words) {
+    private static Finding finding(StructureLine line, Matcher found, String words, Language language) {
         String written = found.group("label");
         boolean note = NOTES.contains(words.strip().toLowerCase(Locale.ROOT));
-        String message = note
-            ? "List item opens with the inline label '%s'; write the note as an AsciiDoc NOTE: block instead"
-            : "List item opens with the inline label '%s'; write it as a bold paragraph header in sentence case "
-                + "on its own line, with the text of the item below it";
+        StructureListMessage message = note ? StructureListMessage.INLINE_NOTE : StructureListMessage.INLINE_LABEL;
         return new Finding(
-            line.span(found.start("label") + 1, found.end("label")), message.formatted(written), Optional.empty()
+            line.span(found.start("label") + 1, found.end("label")),
+            WordingCatalog.carried().formatted(message, language, written), Optional.empty()
         );
+    }
+
+    /*
+     * The reading of the abbreviations a label period may close, and the language findings are worded in.
+     */
+    private record LabelReading(ClosingAbbreviation abbreviation, Language language) {
     }
 }

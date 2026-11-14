@@ -4,9 +4,12 @@ import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentElement;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.StructureMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -46,28 +49,28 @@ record DocumentHeader(EffectiveConfiguration configuration) implements BuiltInCh
         StructureReading reading = new StructureReading(parsed);
         return fragment.isEmpty()
             ? List.of()
-            : raised(reading, fragment, new FragmentBlock(document.source(), fragment).quoted());
+            : raised(reading, fragment, new FragmentBlock(document.source(), fragment).quoted(), document.language());
     }
 
     private static List<Finding> raised(
-        StructureReading reading, List<String> fragment, Collection<Integer> quoted
+        StructureReading reading, List<String> fragment, Collection<Integer> quoted, Language language
     ) {
         List<StructureLine> lines = reading.lines();
         return reading.headings().stream()
             .filter(heading -> heading.level() == TITLE)
             .findFirst()
-            .map(title -> reported(title, declarations(lines, title.index(), quoted), fragment))
-            .orElseGet(() -> List.of(missing(lines.getFirst().written())));
+            .map(title -> reported(title, declarations(lines, title.index(), quoted), fragment, language))
+            .orElseGet(() -> List.of(missing(lines.getFirst().written(), language)));
     }
 
     private static List<Finding> reported(
-        Heading title, List<StructureLine> declared, List<String> fragment
+        Heading title, List<StructureLine> declared, List<String> fragment, Language language
     ) {
         return differing(declared, fragment)
             .map(
                 at -> at < declared.size()
-                    ? changed(declared.get(at).written(), fragment.get(at))
-                    : missing(title.line().written())
+                    ? changed(declared.get(at).written(), fragment.get(at), language)
+                    : missing(title.line().written(), language)
             ).map(List::of)
             .orElseGet(List::of);
     }
@@ -97,15 +100,13 @@ record DocumentHeader(EffectiveConfiguration configuration) implements BuiltInCh
             .toList();
     }
 
-    private static Finding missing(DocumentElement title) {
-        return Finding.at(title, "The document.header required document fragment is missing");
+    private static Finding missing(DocumentElement title, Language language) {
+        return Finding.at(title, WordingCatalog.carried().formatted(StructureMessage.FRAGMENT_MISSING, language, KEY));
     }
 
-    private static Finding changed(DocumentElement written, String required) {
+    private static Finding changed(DocumentElement written, String required, Language language) {
         return Finding.at(
-            written,
-            "The document.header required document fragment is changed: `%s` is required here"
-                .formatted(required)
+            written, WordingCatalog.carried().formatted(StructureMessage.FRAGMENT_CHANGED, language, KEY, required)
         );
     }
 }

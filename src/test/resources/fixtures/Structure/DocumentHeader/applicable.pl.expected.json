@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.DocumentHeader",
-    "message": "The document.header required document fragment is missing",
+    "message": "Brakuje wymaganego fragmentu dokumentu document.header",
     "line": 1,
     "column": 1,
     "severity": "error"

@@ -1,10 +1,13 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.StructureHeadingMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.HeadingLabel;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,18 +29,18 @@ record HeadingNumber() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
+        Language language = parsed.document().language();
         return new StructureReading(parsed).actualHeadings().stream()
             .filter(heading -> heading.level() >= 2)
-            .flatMap(heading -> finding(heading).stream())
+            .flatMap(heading -> finding(heading, language).stream())
             .toList();
     }
 
-    private static Optional<Finding> finding(Heading heading) {
+    private static Optional<Finding> finding(Heading heading, Language language) {
         return HeadingLabel.of(heading.wording()).map(
             label -> new Finding(
                 heading.line().span(heading.column() + label.offset(), heading.column() + label.end() - 1),
-                "Heading opens with the typed label \"%s\", where adocent numbers sections automatically"
-                    .formatted(label.label()),
+                WordingCatalog.carried().formatted(StructureHeadingMessage.TYPED_LABEL, language, label.label()),
                 Optional.of(heading.written().substring(label.offset(), label.end()))
                     .filter(written -> written.strip().equals(label.label()))
                     .map(_ -> "")

@@ -36,6 +36,10 @@ class InlineLabelTest {
 
     private static final String HEADER = "write it as a bold paragraph header";
 
+    private static final String POLISH_NOTE = "zapisz uwagę jako blok AsciiDoc NOTE:";
+
+    private static final String POLISH_HEADER = "jako pogrubiony nagłówek akapitu";
+
     @TempDir
     private Path root;
 
@@ -86,22 +90,27 @@ class InlineLabelTest {
 
     static Stream<Arguments> polish() {
         return Stream.of(
-            Arguments.of(". Wypłata Dywidendy. Fundusz wypłaca dochód.", "Wypłata Dywidendy.", HEADER),
-            Arguments.of(". Płynność. Inwestor sprzedaje udziały w każdy dzień roboczy.", "Płynność.", HEADER),
-            Arguments.of(". Apteczka: leki przyjmowane na stałe.", "Apteczka:", HEADER),
+            Arguments.of(". Wypłata Dywidendy. Fundusz wypłaca dochód.", "Wypłata Dywidendy.", POLISH_HEADER),
+            Arguments.of(". Płynność. Inwestor sprzedaje udziały w każdy dzień roboczy.", "Płynność.", POLISH_HEADER),
+            Arguments.of(". Apteczka: leki przyjmowane na stałe.", "Apteczka:", POLISH_HEADER),
             Arguments.of(
-                ". Wartość Aktywów Netto (WAN). Wartość każdego udziału rośnie.", "Wartość Aktywów Netto (WAN).", HEADER
+                ". Wartość Aktywów Netto (WAN). Wartość każdego udziału rośnie.", "Wartość Aktywów Netto (WAN).",
+                POLISH_HEADER
             ),
-            Arguments.of(". _Zmiana rozmiaru:_ Podzasób zmienia limity kontenera.", "_Zmiana rozmiaru:_", HEADER),
-            Arguments.of(".. _Stanu kontenera_: Stan odzwierciedla poprzednie żądanie.", "_Stanu kontenera_:", HEADER),
-            Arguments.of(". *Elementy planu:* Plan wymienia sześć elementów.", "*Elementy planu:*", HEADER),
-            Arguments.of(".. Przydzielone Zasoby: Zasoby nadane kontenerowi.", "Przydzielone Zasoby:", HEADER),
-            Arguments.of("* Śledzenie: Zapis tego, co robi użytkownik.", "Śledzenie:", HEADER),
-            Arguments.of(". Uwaga: Opłata dotyczy każdego przelewu.", "Uwaga:", NOTE),
-            Arguments.of(". _Uwaga:_ Opłata dotyczy każdego przelewu.", "_Uwaga:_", NOTE),
+            Arguments.of(
+                ". _Zmiana rozmiaru:_ Podzasób zmienia limity kontenera.", "_Zmiana rozmiaru:_", POLISH_HEADER
+            ),
+            Arguments.of(
+                ".. _Stanu kontenera_: Stan odzwierciedla poprzednie żądanie.", "_Stanu kontenera_:", POLISH_HEADER
+            ),
+            Arguments.of(". *Elementy planu:* Plan wymienia sześć elementów.", "*Elementy planu:*", POLISH_HEADER),
+            Arguments.of(".. Przydzielone Zasoby: Zasoby nadane kontenerowi.", "Przydzielone Zasoby:", POLISH_HEADER),
+            Arguments.of("* Śledzenie: Zapis tego, co robi użytkownik.", "Śledzenie:", POLISH_HEADER),
+            Arguments.of(". Uwaga: Opłata dotyczy każdego przelewu.", "Uwaga:", POLISH_NOTE),
+            Arguments.of(". _Uwaga:_ Opłata dotyczy każdego przelewu.", "_Uwaga:_", POLISH_NOTE),
             Arguments.of(
                 ". Jeden Dwa Trzy Cztery Pięć Sześć: Etykieta ma sześć słów.", "Jeden Dwa Trzy Cztery Pięć Sześć:",
-                HEADER
+                POLISH_HEADER
             )
         );
     }

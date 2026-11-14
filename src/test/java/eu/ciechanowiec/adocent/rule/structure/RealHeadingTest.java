@@ -71,7 +71,7 @@ class RealHeadingTest {
     void rejectsPolishSubordinateClauses(String heading, @TempDir Path root) {
         List<Finding> findings = RULE.findings(parsed(root, LEVEL + heading, Language.POLISH));
         assertEquals(1, findings.size(), heading);
-        assertTrue(findings.getFirst().message().contains("clause opening with"), findings.getFirst().message());
+        assertTrue(findings.getFirst().message().contains("zaczynającym się od"), findings.getFirst().message());
     }
 
     @ParameterizedTest

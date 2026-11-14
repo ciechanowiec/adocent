@@ -3,6 +3,8 @@ package eu.ciechanowiec.adocent.rule.structure;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.StructureListMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -22,17 +24,16 @@ import org.junit.jupiter.params.provider.EnumSource;
 @EnumSource(Language.class)
 class SwallowedMarkupTest {
 
-    private static final String GLUED_MARKER
-        = "List item is glued to the paragraph above it with no blank line between them, so the "
-            + "list opens no continuations and any `+` under it renders as literal text";
-
-    private static final String DETACHED
-        = "Deeper list follows a continuation paragraph without the required extra `+` line";
-
     private final Language language;
+
+    private final String glued;
+
+    private final String detached;
 
     SwallowedMarkupTest(Language language) {
         this.language = language;
+        this.glued = WordingCatalog.carried().text(StructureListMessage.GLUED_ITEM, language);
+        this.detached = WordingCatalog.carried().text(StructureListMessage.CONTINUATION_CONTENT, language);
     }
 
     @Test
@@ -56,7 +57,7 @@ class SwallowedMarkupTest {
     @Test
     void readsADescriptionListGluedToTheProseAboveItAsSwallowed(@TempDir Path root) {
         assertEquals(
-            List.of(GLUED_MARKER),
+            List.of(this.glued),
             new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
@@ -113,7 +114,7 @@ class SwallowedMarkupTest {
     @Test
     void requiresExtraPlusEvenWhenTheRendererNestsAfterABlankLine(@TempDir Path root) {
         assertEquals(
-            List.of("Deeper list follows a continuation paragraph without the required extra `+` line"),
+            List.of(this.detached),
             new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
@@ -133,7 +134,7 @@ class SwallowedMarkupTest {
     @Test
     void readsADeeperListWrittenWithNoBlankLineAsSwallowed(@TempDir Path root) {
         assertEquals(
-            List.of(DETACHED),
+            List.of(this.detached),
             new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
@@ -294,7 +295,7 @@ class SwallowedMarkupTest {
     @Test
     void readsADeeperListUnderTheSecondBlockOfAnItemAsSwallowed(@TempDir Path root) {
         assertEquals(
-            List.of(DETACHED),
+            List.of(this.detached),
             new StructureWorkspace(root, this.language).raised(
                 """
                     = Title

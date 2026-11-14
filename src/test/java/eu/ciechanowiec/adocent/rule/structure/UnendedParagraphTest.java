@@ -6,12 +6,16 @@ import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.StructureProseMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -22,8 +26,9 @@ import org.junit.jupiter.params.provider.CsvSource;
  */
 class UnendedParagraphTest {
 
-    private static final String MESSAGE
-        = "Numbered prose uses normal sentence capitalization and ends with sentence punctuation";
+    private static final Set<String> MESSAGE = Stream.of(Language.values())
+        .map(language -> WordingCatalog.carried().text(StructureProseMessage.NUMBERED_PROSE, language))
+        .collect(Collectors.toUnmodifiableSet());
 
     private static final int TARGET_LINE = 6;
 
@@ -170,9 +175,11 @@ class UnendedParagraphTest {
             root, body.formatted() + "%n%n[[steps]]%n=== Steps%n%nRestore it.".formatted(), language
         );
         assertEquals(
-            List.of(
-                "Genuine list: end this nonfinal fragment with ','", "Genuine list: end this final fragment with '.'"
-            ),
+            Stream.of(StructureProseMessage.NONFINAL_FRAGMENT, StructureProseMessage.FINAL_FRAGMENT).map(
+                ending -> WordingCatalog.carried().formatted(
+                    StructureProseMessage.GENUINE_LIST, language, WordingCatalog.carried().text(ending, language)
+                )
+            ).toList(),
             new GenuineList(new Vocabulary(Set.of())).findings(parsed).stream().map(Finding::message).toList()
         );
         assertEquals(List.of(), lines(numbered(parsed)));
@@ -204,7 +211,7 @@ class UnendedParagraphTest {
 
     private static List<Finding> numbered(ParsedDocument parsed) {
         return new NumberedParagraphs().findings(parsed).stream()
-            .filter(finding -> MESSAGE.equals(finding.message())).toList();
+            .filter(finding -> MESSAGE.contains(finding.message())).toList();
     }
 
     private static List<Integer> lines(List<Finding> findings) {

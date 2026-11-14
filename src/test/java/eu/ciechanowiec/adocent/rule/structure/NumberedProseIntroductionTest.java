@@ -82,7 +82,7 @@ class NumberedProseIntroductionTest {
         List<Finding> found = RULE.findings(parsed(root, introduction + POLISH, Language.POLISH));
         assertEquals(1, found.size());
         assertEquals(5, found.getFirst().span().startLine());
-        assertTrue(found.getFirst().message().contains("shared subject"));
+        assertTrue(found.getFirst().message().contains("wspólnego tematu"));
     }
 
     @Test

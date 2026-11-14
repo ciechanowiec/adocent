@@ -7,8 +7,10 @@ import eu.ciechanowiec.adocent.facts.ListMember;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.StructureProseMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -23,9 +25,6 @@ record NumberedProseIntroduction(Vocabulary vocabulary) implements BuiltInCheck 
 
     private static final Pattern END = Pattern.compile("[.!?][\"')\\]_*]*\\s*$");
 
-    private static final String MESSAGE = "Introduce numbered explanatory paragraphs with a direct statement "
-        + "of their shared subject, scope, or conditions instead of a forward-pointing enumeration.";
-
     @Override
     public RuleId id() {
         return StructureReading.rule("NumberedProseIntroduction");
@@ -37,11 +36,13 @@ record NumberedProseIntroduction(Vocabulary vocabulary) implements BuiltInCheck 
         ClauseShape shape = new ClauseShape(parsed.document().language());
         ExplanatoryClause clause = new ExplanatoryClause(parsed.document().language());
         ForwardIntroduction phrase = new ForwardIntroduction(parsed.document().language(), this.vocabulary());
+        String message = WordingCatalog.carried()
+            .text(StructureProseMessage.FORWARD_INTRODUCTION, parsed.document().language());
         return new ListRuns(parsed).all().stream().filter(group -> eligible(group, wording, shape, clause))
             .flatMap(group -> group.introduction().stream())
             .filter(introduction -> END.matcher(wording.of(introduction)).find())
             .filter(introduction -> phrase.matches(IntroductionWording.of(introduction, parsed)))
-            .map(introduction -> Finding.at(introduction, MESSAGE)).distinct().toList();
+            .map(introduction -> Finding.at(introduction, message)).distinct().toList();
     }
 
     private static boolean eligible(

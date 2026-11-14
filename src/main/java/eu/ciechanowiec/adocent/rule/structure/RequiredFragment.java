@@ -3,7 +3,10 @@ package eu.ciechanowiec.adocent.rule.structure;
 import eu.ciechanowiec.adocent.facts.DocumentElement;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.SourceLine;
+import eu.ciechanowiec.adocent.facts.StructureMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -24,7 +27,7 @@ import java.util.Optional;
  * @param block the fragment matched against the lines of the document
  * @param key   the name the configuration carries the fragment under
  */
-record RequiredFragment(FragmentBlock block, String key) {
+record RequiredFragment(FragmentBlock block, String key, Language language) {
 
     /**
      * Gives every defect the document writes the fragment with.
@@ -59,11 +62,7 @@ record RequiredFragment(FragmentBlock block, String key) {
      * @return the finding, placed at that line
      */
     Finding repeated(DocumentElement line) {
-        return Finding.at(
-            line,
-            "The document.%s required document fragment is written more than once"
-                .formatted(this.key())
-        );
+        return Finding.at(line, this.said(StructureMessage.FRAGMENT_REPEATED));
     }
 
     /**
@@ -73,11 +72,7 @@ record RequiredFragment(FragmentBlock block, String key) {
      * @return the finding, placed at that line
      */
     Finding misplaced(DocumentElement line) {
-        return Finding.at(
-            line,
-            "The document.%s required document fragment is written where it does not belong"
-                .formatted(this.key())
-        );
+        return Finding.at(line, this.said(StructureMessage.FRAGMENT_MISPLACED));
     }
 
     /**
@@ -87,10 +82,7 @@ record RequiredFragment(FragmentBlock block, String key) {
      * @return the finding, placed at that line
      */
     Finding missing(DocumentElement absent) {
-        return Finding.at(
-            absent,
-            "The document.%s required document fragment is missing".formatted(this.key())
-        );
+        return Finding.at(absent, this.said(StructureMessage.FRAGMENT_MISSING));
     }
 
     private List<Finding> placed(Collection<Integer> found, int start) {
@@ -114,10 +106,14 @@ record RequiredFragment(FragmentBlock block, String key) {
 
     private Finding changed(DocumentElement line, String required) {
         return Finding.at(
-            line,
-            "The document.%s required document fragment is changed: `%s` is required here"
-                .formatted(this.key(), required)
+            line, WordingCatalog.carried().formatted(
+                StructureMessage.FRAGMENT_CHANGED, this.language(), this.key(), required
+            )
         );
+    }
+
+    private String said(StructureMessage message) {
+        return WordingCatalog.carried().formatted(message, this.language(), this.key());
     }
 
     private Optional<SourceLine> line(int index) {

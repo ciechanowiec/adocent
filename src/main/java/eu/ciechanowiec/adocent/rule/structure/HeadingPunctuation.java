@@ -4,9 +4,11 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.StructureHeadingMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.TerminalMark;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,19 +34,20 @@ record HeadingPunctuation(Vocabulary vocabulary) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
+        Language language = parsed.document().language();
         return new StructureReading(parsed).actualHeadings().stream()
-            .map(this::finding)
+            .map(heading -> this.finding(heading, language))
             .flatMap(Optional::stream)
             .toList();
     }
 
-    private Optional<Finding> finding(Heading heading) {
+    private Optional<Finding> finding(Heading heading, Language language) {
         String wording = heading.wording();
         return TerminalMark.of(heading.written())
             .filter(mark -> mark.kind() != TerminalMark.Kind.QUESTION)
             .filter(mark -> authored(wording, mark))
             .filter(mark -> this.vocabulary().outsideSpelling(wording, mark.offset(), mark.end()))
-            .map(mark -> at(heading, mark));
+            .map(mark -> at(heading, mark, language));
     }
 
     /*
@@ -56,12 +59,11 @@ record HeadingPunctuation(Vocabulary vocabulary) implements BuiltInCheck {
         return !wording.substring(Math.min(mark.end() - 1, length), Math.min(mark.end(), length)).isBlank();
     }
 
-    private static Finding at(Heading heading, TerminalMark mark) {
+    private static Finding at(Heading heading, TerminalMark mark, Language language) {
         int column = heading.column() + mark.offset();
         return new Finding(
             heading.line().span(column, column + mark.length() - 1),
-            "Heading ends in %s, where a heading names a topic instead of stating a sentence"
-                .formatted(mark.name(Language.ENGLISH)),
+            WordingCatalog.carried().formatted(StructureHeadingMessage.CLOSING_MARK, language, mark.name(language)),
             Optional.of("")
         );
     }

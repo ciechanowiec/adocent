@@ -3,10 +3,13 @@ package eu.ciechanowiec.adocent.rule.structure;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceLine;
+import eu.ciechanowiec.adocent.facts.StructureMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -64,9 +67,9 @@ record HtmlPreamble(EffectiveConfiguration configuration) implements BuiltInChec
         if (fragment.isEmpty()) {
             return List.of();
         }
-        RequiredFragment required = new RequiredFragment(block, KEY);
+        RequiredFragment required = new RequiredFragment(block, KEY, document.language());
         return Stream.concat(
-            unseparated(lines, block, start).stream(),
+            unseparated(lines, block, start, document.language()).stream(),
             required.defects(start, opening(lines, block, start)).stream()
         ).toList();
     }
@@ -77,26 +80,22 @@ record HtmlPreamble(EffectiveConfiguration configuration) implements BuiltInChec
      * expected line can make a renderer read the following document as raw text.
      */
     private static Optional<Finding> unseparated(
-        List<StructureLine> lines, FragmentBlock block, int start
+        List<StructureLine> lines, FragmentBlock block, int start, Language language
     ) {
         return Optional.of(start)
             .filter(block.occurrences()::contains)
             .filter(
                 at -> missingBlank(lines, at - 1)
                     || missingBlank(lines, at + block.lines().size())
-            ).map(at -> separationFinding(lines.get(at).written()));
+            ).map(at -> separationFinding(lines.get(at).written(), language));
     }
 
     private static boolean missingBlank(List<StructureLine> lines, int at) {
         return at < 0 || at >= lines.size() || !lines.get(at).token().isEmpty();
     }
 
-    private static Finding separationFinding(SourceLine line) {
-        return Finding.at(
-            line,
-            "At least one blank line is required before and after the document.htmlPreamble "
-                + "required document fragment"
-        );
+    private static Finding separationFinding(SourceLine line, Language language) {
+        return Finding.at(line, WordingCatalog.carried().text(StructureMessage.PREAMBLE_SEPARATION, language));
     }
 
     private static SourceLine opening(List<StructureLine> lines, FragmentBlock block, int start) {

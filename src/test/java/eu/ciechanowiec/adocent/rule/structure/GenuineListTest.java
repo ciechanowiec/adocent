@@ -106,7 +106,7 @@ class GenuineListTest {
             )
         );
         assertEquals(1, found.size());
-        assertTrue(found.getFirst().message().contains("lowercase"));
+        assertTrue(found.getFirst().message().contains("małą literą"));
     }
 
     @Test

@@ -3,6 +3,8 @@ package eu.ciechanowiec.adocent.rule.structure;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.StructureHeadingMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Path;
 import java.text.Normalizer;
 import java.util.List;
@@ -53,8 +55,9 @@ class StructuralLengthTest {
     void reportsASectionOneWordAboveTheDefaultLimit(Normalizer.Form form) {
         assertEquals(
             List.of(
-                "Section body holds 601 words before the next heading, exceeding the cap of 600; "
-                    + "split it into subsections"
+                WordingCatalog.carried().formatted(
+                    StructureHeadingMessage.LONG_SECTION_BODY, this.language, SECTION_CAP + 1, SECTION_CAP
+                )
             ),
             this.workspace().messages(section(this.words(SECTION_CAP + 1, form)), SectionBodyLength::new)
         );
@@ -72,7 +75,11 @@ class StructuralLengthTest {
     @EnumSource(value = Normalizer.Form.class, names = {COMPOSED, DECOMPOSED})
     void reportsAHeadingOneWordAboveTheDefaultLimit(Normalizer.Form form) {
         assertEquals(
-            List.of("Heading holds 9 words, exceeding the cap of 8"),
+            List.of(
+                WordingCatalog.carried().formatted(
+                    StructureHeadingMessage.LONG_HEADING, this.language, HEADING_CAP + 1, HEADING_CAP
+                )
+            ),
             this.workspace().messages("= Test\n\n== " + this.words(HEADING_CAP + 1, form), HeadingLength::new)
         );
     }
@@ -89,13 +96,12 @@ class StructuralLengthTest {
             """;
         String words = this.words(3, form);
         assertEquals(
-            List.of("Heading holds 3 words, exceeding the cap of 2"),
+            List.of(WordingCatalog.carried().formatted(StructureHeadingMessage.LONG_HEADING, this.language, 3, 2)),
             this.workspace().messages(settings, "= Test\n\n== " + words, HeadingLength::new)
         );
         assertEquals(
             List.of(
-                "Section body holds 3 words before the next heading, exceeding the cap of 2; "
-                    + "split it into subsections"
+                WordingCatalog.carried().formatted(StructureHeadingMessage.LONG_SECTION_BODY, this.language, 3, 2)
             ),
             this.workspace().messages(settings, section(words), SectionBodyLength::new)
         );
@@ -129,7 +135,11 @@ class StructuralLengthTest {
             );
         }
         assertEquals(
-            List.of("Heading holds 9 words, exceeding the cap of 8"),
+            List.of(
+                WordingCatalog.carried().formatted(
+                    StructureHeadingMessage.LONG_HEADING, this.language, HEADING_CAP + 1, HEADING_CAP
+                )
+            ),
             this.workspace().messages("= Test\n\n== IV. " + this.words(HEADING_CAP + 1, form), HeadingLength::new)
         );
     }

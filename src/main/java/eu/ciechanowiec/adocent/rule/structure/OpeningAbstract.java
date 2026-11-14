@@ -4,7 +4,9 @@ import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.StructureMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -16,9 +18,6 @@ import java.util.List;
  */
 record OpeningAbstract() implements BuiltInCheck {
 
-    private static final String MESSAGE = "A marked abstract opens the document, but a section heading, "
-        + "paragraph, list or earlier marked abstract comes before it";
-
     @Override
     public RuleId id() {
         return StructureReading.rule("AbstractPosition");
@@ -27,9 +26,10 @@ record OpeningAbstract() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         Document document = parsed.document();
+        String message = WordingCatalog.carried().text(StructureMessage.ABSTRACT_POSITION, document.language());
         return parsed.facts().structure().references().abstracts().stream()
             .filter(marked -> !marked.opening())
-            .map(marked -> Finding.at(document.source().at(marked.position()), MESSAGE))
+            .map(marked -> Finding.at(document.source().at(marked.position()), message))
             .toList();
     }
 }

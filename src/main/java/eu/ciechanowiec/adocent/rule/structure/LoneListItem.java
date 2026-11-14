@@ -3,7 +3,9 @@ package eu.ciechanowiec.adocent.rule.structure;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.StructureListMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -22,9 +24,10 @@ record LoneListItem() implements BuiltInCheck {
             .map(
                 group -> Finding.at(
                     group.items().getFirst().item(),
-                    ("Single-item list: the `%s` list has one item where a list needs two or more, "
-                        + "so write the item as prose")
-                        .formatted(group.items().getFirst().item().marker())
+                    WordingCatalog.carried().formatted(
+                        StructureListMessage.LONE_ITEM, parsed.document().language(),
+                        group.items().getFirst().item().marker()
+                    )
                 )
             ).distinct().toList();
     }

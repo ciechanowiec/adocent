@@ -2,9 +2,12 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.StructureListMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -34,7 +37,7 @@ record GluedListItem() implements BuiltInCheck {
         List<List<StructureLine>> readings = new StructureReading(parsed).readings();
         SwallowedMarkup swallowed = SwallowedMarkup.of(document, readings.getFirst());
         return readings.stream()
-            .flatMap(lines -> over(lines, swallowed).stream())
+            .flatMap(lines -> over(lines, swallowed, document.language()).stream())
             .toList();
     }
 
@@ -43,13 +46,13 @@ record GluedListItem() implements BuiltInCheck {
      * it. A marker is reported only where the parse shows the renderer swallowed it, so a marker the
      * renderer opened a list with is left alone however it was written.
      */
-    private static List<Finding> over(List<StructureLine> lines, SwallowedMarkup swallowed) {
+    private static List<Finding> over(List<StructureLine> lines, SwallowedMarkup swallowed, Language language) {
         return IntStream.range(1, lines.size())
             .filter(at -> lines.get(at).markup())
             .filter(at -> new ListMarker(lines.get(at)).opensList())
             .filter(at -> glued(lines, at))
             .filter(at -> swallowed.swallowed(lines.get(at)))
-            .mapToObj(at -> finding(lines.get(at))).toList();
+            .mapToObj(at -> finding(lines.get(at), language)).toList();
     }
 
     private static boolean glued(List<StructureLine> lines, int at) {
@@ -59,11 +62,7 @@ record GluedListItem() implements BuiltInCheck {
             && new MarkerAbove(lines).clear(at - 1);
     }
 
-    private static Finding finding(StructureLine line) {
-        return Finding.at(
-            line.written(),
-            "List item is glued to the paragraph above it with no blank line between them, so the "
-                + "list opens no continuations and any `+` under it renders as literal text"
-        );
+    private static Finding finding(StructureLine line, Language language) {
+        return Finding.at(line.written(), WordingCatalog.carried().text(StructureListMessage.GLUED_ITEM, language));
     }
 }

@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.HeadingPunctuation",
-    "message": "Heading ends in a period, where a heading names a topic instead of stating a sentence",
+    "message": "Nagłówek kończy się kropką; nagłówek nazywa temat, a nie wypowiada zdanie",
     "line": 3,
     "column": 17,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.HeadingPunctuation",
-    "message": "Heading ends in a colon, where a heading names a topic instead of stating a sentence",
+    "message": "Nagłówek kończy się dwukropkiem; nagłówek nazywa temat, a nie wypowiada zdanie",
     "line": 5,
     "column": 19,
     "severity": "error"

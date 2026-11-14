@@ -11,7 +11,9 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.ProseBody;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.facts.StructureProseMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -28,9 +30,6 @@ record NumberedParagraphs() implements BuiltInCheck {
 
     private static final Pattern END = Pattern.compile("[.!?][\"')\\]_*]*\\s*$");
 
-    private static final String MESSAGE
-        = "Numbered prose uses normal sentence capitalization and ends with sentence punctuation";
-
     private static final Pattern FIRST_LETTER = Pattern.compile("\\p{L}");
 
     @Override
@@ -41,6 +40,7 @@ record NumberedParagraphs() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         Document document = parsed.document();
+        String message = WordingCatalog.carried().text(StructureProseMessage.NUMBERED_PROSE, document.language());
         ListWording wording = new ListWording(parsed);
         ClauseShape shape = new ClauseShape(document.language());
         Set<ItemPlace> fragments = new ListRuns(parsed).all().stream()
@@ -63,7 +63,8 @@ record NumberedParagraphs() implements BuiltInCheck {
                         paragraph -> form(
                             paragraph, wording, introductions.contains(
                                 new ItemPlace(member.position(), paragraph.span())
-                            ) || ListWording.introducesBlock(member) || ListWording.introducesQuotation(member)
+                            ) || ListWording.introducesBlock(member) || ListWording.introducesQuotation(member),
+                            message
                         ).stream()
                     )
             );
@@ -74,7 +75,7 @@ record NumberedParagraphs() implements BuiltInCheck {
                     member -> member.item().header().stream().filter(
                         paragraph -> !fragments.contains(new ItemPlace(member.position(), paragraph.span()))
                     )
-                ).map(paragraph -> Finding.at(paragraph, MESSAGE))
+                ).map(paragraph -> Finding.at(paragraph, message))
         );
         return Stream.concat(Stream.concat(bodies(parsed, fragments, wording), forms), ends).distinct().toList();
     }
@@ -95,7 +96,7 @@ record NumberedParagraphs() implements BuiltInCheck {
                                     ).toList()
                             )
                         ).filter(NumberedParagraphs::substantive).toList()
-                    ), wording
+                    ), wording, parsed.document().language()
                 ).findings()
             );
     }
@@ -114,7 +115,9 @@ record NumberedParagraphs() implements BuiltInCheck {
      * that label's own spelling, so the capital is read only where the item opens with its own words.
      * Masking the label away and reading the next letter would ask for a capital in mid-sentence.
      */
-    private static Optional<Finding> form(Paragraph paragraph, ListWording wording, boolean introduction) {
+    private static Optional<Finding> form(
+        Paragraph paragraph, ListWording wording, boolean introduction, String message
+    ) {
         String text = wording.of(paragraph).strip();
         boolean capital = FIRST_LETTER.matcher(wording.initial(paragraph)).results().findFirst()
             .map(match -> Character.isUpperCase(match.group().codePointAt(0))).orElse(true);
@@ -123,7 +126,7 @@ record NumberedParagraphs() implements BuiltInCheck {
         return capital && ended ? Optional.empty() : Optional.of(
             Finding.at(
                 paragraph,
-                MESSAGE
+                message
             )
         );
     }

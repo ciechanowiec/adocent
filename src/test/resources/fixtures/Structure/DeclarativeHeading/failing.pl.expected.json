@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.DeclarativeHeading",
-    "message": "Heading asks a question, where a heading states the topic of its section outright",
+    "message": "Nagłówek zadaje pytanie; nagłówek wprost nazywa temat swojej sekcji",
     "line": 3,
     "column": 30,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.DeclarativeHeading",
-    "message": "Heading is a clause opening with 'Jeśli'; name the topic with a noun phrase",
+    "message": "Nagłówek jest zdaniem zaczynającym się od 'Jeśli'; nazwij temat wyrażeniem rzeczownikowym",
     "line": 5,
     "column": 4,
     "severity": "error"

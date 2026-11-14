@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.HeadingPunctuation",
-    "message": "Heading ends in a period, where a heading names a topic instead of stating a sentence",
+    "message": "Nagłówek kończy się kropką; nagłówek nazywa temat, a nie wypowiada zdanie",
     "line": 9,
     "column": 17,
     "severity": "error"

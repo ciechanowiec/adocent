@@ -35,7 +35,7 @@ record HtmlFooter(EffectiveConfiguration configuration) implements DocumentCheck
         FragmentBlock block = new FragmentBlock(document.source(), fragment);
         return fragment.isEmpty()
             ? List.of()
-            : new RequiredFragment(block, KEY).defects(tail(block), block.last());
+            : new RequiredFragment(block, KEY, document.language()).defects(tail(block), block.last());
     }
 
     private static int tail(FragmentBlock block) {

@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.HeadingLength",
-    "message": "Heading holds 11 words, exceeding the cap of 8",
+    "message": "Nagłówek ma za dużo słów (11, limit 8)",
     "line": 9,
     "column": 4,
     "severity": "error"

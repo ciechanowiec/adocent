@@ -11,6 +11,7 @@ public sealed interface FindingWording extends FixedWording permits CitationBibl
     DiagramDrawioMessage, DiagramDrawioReasonMessage, DiagramMessage, LanguageToolMessage, MarkupAnchorMessage,
     MarkupBlockMessage, MarkupCharacterMessage, MarkupCodeMessage, MarkupMessage, MarkupSpaceMessage,
     MarkupSyntaxMessage, MarkupTextMessage, PolishActMessage, PolishMessage, PolishReferenceMessage, ProseMessage,
-    ProseSentenceMessage, ReadabilityMessage, TerminologyMessage {
+    ProseSentenceMessage, ReadabilityMessage, StructureHeadingMessage, StructureListMessage, StructureMessage,
+    StructureProseMessage, TerminologyMessage {
 
 }

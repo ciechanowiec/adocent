@@ -30,6 +30,10 @@ import eu.ciechanowiec.adocent.facts.ProseMessage;
 import eu.ciechanowiec.adocent.facts.ProseSentenceMessage;
 import eu.ciechanowiec.adocent.facts.ReadabilityMessage;
 import eu.ciechanowiec.adocent.facts.RenderLabel;
+import eu.ciechanowiec.adocent.facts.StructureHeadingMessage;
+import eu.ciechanowiec.adocent.facts.StructureListMessage;
+import eu.ciechanowiec.adocent.facts.StructureMessage;
+import eu.ciechanowiec.adocent.facts.StructureProseMessage;
 import eu.ciechanowiec.adocent.facts.TerminologyMessage;
 import java.util.Arrays;
 import java.util.List;
@@ -53,7 +57,8 @@ final class FixedTerms {
             MarkupMessage.values(), MarkupSpaceMessage.values(), MarkupSyntaxMessage.values(),
             MarkupTextMessage.values(), PolishActMessage.values(), PolishMessage.values(),
             PolishReferenceMessage.values(), ProseMessage.values(), ProseSentenceMessage.values(),
-            ReadabilityMessage.values(), TerminologyMessage.values()
+            ReadabilityMessage.values(), StructureHeadingMessage.values(), StructureListMessage.values(),
+            StructureMessage.values(), StructureProseMessage.values(), TerminologyMessage.values()
         ).flatMap(Arrays::stream).toList();
     }
 }

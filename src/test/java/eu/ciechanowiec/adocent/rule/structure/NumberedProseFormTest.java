@@ -4,7 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.StructureProseMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Stream;
@@ -83,7 +85,11 @@ class NumberedProseFormTest {
         assertEquals(
             expected, new NumberedParagraphs().findings(
                 new DocumentParse(repository, repository.required(file), this.language).parsed()
-            ).stream().filter(finding -> finding.message().startsWith("Numbered prose")).count()
+            ).stream().filter(
+                finding -> finding.message().equals(
+                    WordingCatalog.carried().text(StructureProseMessage.NUMBERED_PROSE, this.language)
+                )
+            ).count()
         );
     }
 
@@ -99,7 +105,11 @@ class NumberedProseFormTest {
         assertEquals(
             expected, new NumberedParagraphs().findings(
                 new DocumentParse(repository, repository.required(file), this.language).parsed()
-            ).stream().filter(finding -> finding.message().startsWith("Numbered prose")).count()
+            ).stream().filter(
+                finding -> finding.message().equals(
+                    WordingCatalog.carried().text(StructureProseMessage.NUMBERED_PROSE, this.language)
+                )
+            ).count()
         );
     }
 

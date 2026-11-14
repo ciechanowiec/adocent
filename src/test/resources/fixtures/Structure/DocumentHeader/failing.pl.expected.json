@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.DocumentHeader",
-    "message": "The document.header required document fragment is changed: `:toc: left` is required here",
+    "message": "Wymagany fragment dokumentu document.header został zmieniony; w tym miejscu napisz `:toc: left`",
     "line": 10,
     "column": 1,
     "severity": "error"

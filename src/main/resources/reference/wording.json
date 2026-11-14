@@ -2088,6 +2088,170 @@
     "message.diagram.drawio.compressedData": {
       "en": "invalid compressed data",
       "pl": "błędne dane skompresowane"
+    },
+    "message.structure.headingPunctuation.mark": {
+      "en": "Heading ends in %s, where a heading names a topic instead of stating a sentence",
+      "pl": "Nagłówek kończy się %s; nagłówek nazywa temat, a nie wypowiada zdanie"
+    },
+    "message.structure.headingLength.words": {
+      "en": "Heading holds %d words, exceeding the cap of %d",
+      "pl": "Nagłówek ma za dużo słów (%d, limit %d)"
+    },
+    "message.structure.headingNumber.label": {
+      "en": "Heading opens with the typed label \"%s\", where adocent numbers sections automatically",
+      "pl": "Nagłówek zaczyna się ręcznie wpisanym oznaczeniem \"%s\"; adocent numeruje sekcje automatycznie"
+    },
+    "message.structure.sectionNesting.depth": {
+      "en": "Heading is %d levels deep, exceeding the guideline maximum of %d",
+      "pl": "Nagłówek jest zagnieżdżony za głęboko (poziom %d, limit wytycznych %d)"
+    },
+    "message.structure.loneSubsection.lone": {
+      "en": "Lone subsection where a section needs zero subsections or two or more",
+      "pl": "Pojedyncza podsekcja; sekcja ma zero podsekcji albo co najmniej dwie"
+    },
+    "message.structure.duplicateHeading.repeated": {
+      "en": "Heading repeats the content and the level of an earlier heading: %s",
+      "pl": "Nagłówek powtarza treść i poziom wcześniejszego nagłówka: %s"
+    },
+    "message.structure.declarativeHeading.clause": {
+      "en": "Heading states a finite clause; name the topic with a noun phrase",
+      "pl": "Nagłówek jest zdaniem z orzeczeniem; nazwij temat wyrażeniem rzeczownikowym"
+    },
+    "message.structure.declarativeHeading.subordinate": {
+      "en": "Heading is a clause opening with '%s'; name the topic with a noun phrase",
+      "pl": "Nagłówek jest zdaniem zaczynającym się od '%s'; nazwij temat wyrażeniem rzeczownikowym"
+    },
+    "message.structure.declarativeHeading.question": {
+      "en": "Heading asks a question, where a heading states the topic of its section outright",
+      "pl": "Nagłówek zadaje pytanie; nagłówek wprost nazywa temat swojej sekcji"
+    },
+    "message.structure.sectionBodyLength.words": {
+      "en": "Section body holds %d words before the next heading, exceeding the cap of %d; split it into subsections",
+      "pl": "Treść sekcji przed następnym nagłówkiem ma za dużo słów (%d, limit %d); podziel ją na podsekcje"
+    },
+    "message.structure.continuationContent.plus": {
+      "en": "Deeper list follows a continuation paragraph without the required extra `+` line",
+      "pl": "Głębsza lista następuje po dołączonym akapicie bez wymaganego dodatkowego wiersza `+`"
+    },
+    "message.structure.gluedListItem.glued": {
+      "en": "List item is glued to the paragraph above it with no blank line between them, so the list opens no continuations and any `+` under it renders as literal text",
+      "pl": "Element listy przylega do akapitu powyżej bez pustego wiersza, więc lista nie przyjmuje dołączonych bloków, a każdy `+` pod nią wyświetla się jako zwykły tekst"
+    },
+    "message.structure.loneListItem.lone": {
+      "en": "Single-item list: the `%s` list has one item where a list needs two or more, so write the item as prose",
+      "pl": "Lista z jednym elementem: lista `%s` ma jeden element, a lista wymaga co najmniej dwóch, więc zapisz ten element jako zwykły tekst"
+    },
+    "message.structure.inlineLabel.note": {
+      "en": "List item opens with the inline label '%s'; write the note as an AsciiDoc NOTE: block instead",
+      "pl": "Element listy zaczyna się etykietą '%s'; zapisz uwagę jako blok AsciiDoc NOTE:"
+    },
+    "message.structure.inlineLabel.label": {
+      "en": "List item opens with the inline label '%s'; write it as a bold paragraph header in sentence case on its own line, with the text of the item below it",
+      "pl": "Element listy zaczyna się etykietą '%s'; zapisz ją w osobnym wierszu jako pogrubiony nagłówek akapitu w pisowni zdaniowej, a tekst elementu umieść pod nią"
+    },
+    "message.structure.orphanContinuation.plus": {
+      "en": "List continuation `+` with no list item open above it, so it renders as a literal `+` instead of attaching a block",
+      "pl": "Znak kontynuacji listy `+` nie ma nad sobą otwartego elementu listy, więc wyświetla się jako zwykły `+` i nie dołącza bloku"
+    },
+    "message.structure.numberingDepth.depth": {
+      "en": "Ordered list exceeds the maximum of seven levels",
+      "pl": "Lista uporządkowana przekracza limit siedmiu poziomów"
+    },
+    "message.structure.numberingDepth.marker": {
+      "en": "List nesting level %d requires marker '%s', not '%s'",
+      "pl": "Poziom zagnieżdżenia listy %d wymaga znacznika '%s' zamiast '%s'"
+    },
+    "message.structure.numberingDepth.dots": {
+      "en": "Ordered list marker has %d dots; at most seven ordered levels are permitted",
+      "pl": "Znacznik listy uporządkowanej ma za dużo kropek (%d); dozwolonych jest najwyżej siedem poziomów"
+    },
+    "message.structure.numberingDepth.unordered": {
+      "en": "Unordered lists are prohibited; use one dot per ordered nesting level",
+      "pl": "Listy nieuporządkowane są niedozwolone; użyj jednej kropki na każdy poziom listy uporządkowanej"
+    },
+    "message.structure.numberingDepth.explicit": {
+      "en": "Explicit list numbers and letters are prohibited; use one dot per nesting level",
+      "pl": "Wpisane numery i litery listy są niedozwolone; użyj jednej kropki na każdy poziom zagnieżdżenia"
+    },
+    "message.structure.numberedParagraphs.form": {
+      "en": "Numbered prose uses normal sentence capitalization and ends with sentence punctuation",
+      "pl": "Numerowany akapit stosuje zwykłą pisownię wielkich liter i kończy się znakiem końca zdania"
+    },
+    "message.structure.numberedProseIntroduction.forward": {
+      "en": "Introduce numbered explanatory paragraphs with a direct statement of their shared subject, scope, or conditions instead of a forward-pointing enumeration.",
+      "pl": "Wprowadź numerowane wyjaśnienia bezpośrednim stwierdzeniem ich wspólnego tematu, zakresu lub warunków zamiast zapowiedzi wyliczenia."
+    },
+    "message.structure.numberedParagraphs.plain": {
+      "en": "Plain paragraph in a section body of %d paragraphs, where only one period-ended opening paragraph immediately followed by numbered paragraphs may remain plain; number a paragraph introducing a standalone block and attach the block with '+'",
+      "pl": "Akapit bez numeru w treści sekcji z kilkoma akapitami (%d); bez numeru może pozostać tylko jeden akapit otwierający, który kończy się kropką i bezpośrednio poprzedza numerowane akapity; ponumeruj akapit wprowadzający samodzielny blok i dołącz ten blok znakiem '+'"
+    },
+    "message.structure.numberedParagraphs.split": {
+      "en": "Numbered prose starts a separate list in the same section body; if a blank line before a '//' line comment caused the split, remove that blank line to continue the list; otherwise attach intervening content to its owning numbered paragraph with '+' or begin a separate section",
+      "pl": "Numerowane akapity zaczynają osobną listę w tej samej treści sekcji; jeśli podział wynika z pustego wiersza przed komentarzem '//', usuń ten pusty wiersz, aby kontynuować listę; w przeciwnym razie dołącz treść pośrednią do jej numerowanego akapitu znakiem '+' albo zacznij osobną sekcję"
+    },
+    "message.structure.genuineList.issues": {
+      "en": "Genuine list: %s",
+      "pl": "Lista właściwa: %s"
+    },
+    "message.structure.genuineList.complete": {
+      "en": "Genuine list: rewrite the items as fragments that complete the introduction",
+      "pl": "Lista właściwa: przepisz pozycje jako fragmenty, które dopełniają wprowadzenie"
+    },
+    "message.structure.genuineList.end": {
+      "en": "Genuine list: end the introduction with a period, or rewrite the items as fragments",
+      "pl": "Lista właściwa: zakończ wprowadzenie kropką albo przepisz pozycje jako fragmenty"
+    },
+    "message.structure.genuineList.introduce": {
+      "en": "introduce the fragment list with a sentence or phrase ending in a colon",
+      "pl": "wprowadź listę fragmentów zdaniem lub wyrażeniem zakończonym dwukropkiem"
+    },
+    "message.structure.genuineList.lowercase": {
+      "en": "write the common opening word '%s' in lowercase",
+      "pl": "zapisz zwykłe słowo początkowe '%s' małą literą"
+    },
+    "message.structure.genuineList.explanation": {
+      "en": "use a fragment, or keep the explanation as numbered prose after a period-ended introduction",
+      "pl": "użyj fragmentu albo zostaw wyjaśnienie jako numerowany akapit po wprowadzeniu zakończonym kropką"
+    },
+    "message.structure.genuineList.finalEnding": {
+      "en": "end this final fragment with '.'",
+      "pl": "zakończ ten ostatni fragment znakiem '.'"
+    },
+    "message.structure.genuineList.nonfinalEnding": {
+      "en": "end this nonfinal fragment with ','",
+      "pl": "zakończ ten nieostatni fragment znakiem ','"
+    },
+    "message.structure.requiredFragment.repeated": {
+      "en": "The document.%s required document fragment is written more than once",
+      "pl": "Wymagany fragment dokumentu document.%s występuje więcej niż raz"
+    },
+    "message.structure.requiredFragment.misplaced": {
+      "en": "The document.%s required document fragment is written where it does not belong",
+      "pl": "Wymagany fragment dokumentu document.%s stoi w niewłaściwym miejscu"
+    },
+    "message.structure.requiredFragment.missing": {
+      "en": "The document.%s required document fragment is missing",
+      "pl": "Brakuje wymaganego fragmentu dokumentu document.%s"
+    },
+    "message.structure.requiredFragment.changed": {
+      "en": "The document.%s required document fragment is changed: `%s` is required here",
+      "pl": "Wymagany fragment dokumentu document.%s został zmieniony; w tym miejscu napisz `%s`"
+    },
+    "message.structure.htmlPreamble.separation": {
+      "en": "At least one blank line is required before and after the document.htmlPreamble required document fragment",
+      "pl": "Przed wymaganym fragmentem dokumentu document.htmlPreamble i po nim wstaw co najmniej jeden pusty wiersz"
+    },
+    "message.structure.configuredAttribute.declared": {
+      "en": "The %s attribute is set by the conversion itself, from the configuration file, so the declaration here is read by nobody",
+      "pl": "Atrybut %s ustawia sama konwersja na podstawie pliku konfiguracji, więc ta deklaracja nie ma żadnego skutku"
+    },
+    "message.structure.abstractPosition.late": {
+      "en": "A marked abstract opens the document, but a section heading, paragraph, list or earlier marked abstract comes before it",
+      "pl": "Oznaczone streszczenie otwiera dokument, ale przed nim stoi nagłówek sekcji, akapit, lista albo wcześniejsze oznaczone streszczenie"
+    },
+    "message.structure.tableHeaders.uncovered": {
+      "en": "Table columns require nonblank headers; uncovered columns: %s",
+      "pl": "Kolumny tabeli wymagają niepustych nagłówków; kolumny bez nagłówka: %s"
     }
   }
 }

@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.StructureHeadingMessage;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -62,7 +64,7 @@ class HeadingNumberTest {
         assertEquals(1, found.size(), heading);
         Finding finding = found.getFirst();
         assertEquals(
-            "Heading opens with the typed label \"%s\", where adocent numbers sections automatically".formatted(label),
+            WordingCatalog.carried().formatted(StructureHeadingMessage.TYPED_LABEL, language, label),
             finding.message()
         );
         assertEquals(columns, finding.span().startColumn() + "-" + finding.span().endColumn());

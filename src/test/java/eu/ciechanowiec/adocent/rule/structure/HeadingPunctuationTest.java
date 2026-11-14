@@ -43,13 +43,13 @@ class HeadingPunctuationTest {
             "ENGLISH|Pooling and More...|an ellipsis|20-22",
             "ENGLISH|Pooling and More<ellipsis>|an ellipsis|20-20",
             "ENGLISH|Options for `cache`:|a colon|23-23",
-            "POLISH|Możesz skorzystać ze zniżki, jeśli:|a colon|38-38",
-            "POLISH|Pula połączeń.|a period|17-17",
-            "POLISH|Pula połączeń;|a semicolon|17-17",
-            "POLISH|Pula połączeń,|a comma|17-17",
-            "POLISH|Pula wraca!|an exclamation mark|14-14",
-            "POLISH|Pula połączeń i inne...|an ellipsis|24-26",
-            "POLISH|Opcje dla `cache`:|a colon|21-21"
+            "POLISH|Możesz skorzystać ze zniżki, jeśli:|dwukropkiem|38-38",
+            "POLISH|Pula połączeń.|kropką|17-17",
+            "POLISH|Pula połączeń;|średnikiem|17-17",
+            "POLISH|Pula połączeń,|przecinkiem|17-17",
+            "POLISH|Pula wraca!|wykrzyknikiem|14-14",
+            "POLISH|Pula połączeń i inne...|wielokropkiem|24-26",
+            "POLISH|Opcje dla `cache`:|dwukropkiem|21-21"
         }
     )
     void reportsTheClosingMark(Language language, String heading, String mark, String columns) {
@@ -60,7 +60,9 @@ class HeadingPunctuationTest {
         );
         assertEquals(Optional.of(""), found.getFirst().replacement());
         assertEquals(
-            "Heading ends in " + mark + ", where a heading names a topic instead of stating a sentence",
+            Language.ENGLISH == language
+                ? "Heading ends in " + mark + ", where a heading names a topic instead of stating a sentence"
+                : "Nagłówek kończy się " + mark + "; nagłówek nazywa temat, a nie wypowiada zdanie",
             found.getFirst().message()
         );
     }

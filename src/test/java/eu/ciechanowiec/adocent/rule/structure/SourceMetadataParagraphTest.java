@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.StructureProseMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -61,10 +63,8 @@ class SourceMetadataParagraphTest {
         assertEquals(Path.of("document.adoc"), found.getFirst().span().path());
         assertEquals(1, found.getFirst().span().startColumn());
         assertEquals(
-            "Plain paragraph in a section body of 2 paragraphs, where only one period-ended opening "
-                + "paragraph immediately followed by numbered paragraphs may remain plain; "
-                + "number a paragraph introducing a standalone block and attach the block with '+'", found.getFirst()
-                    .message()
+            WordingCatalog.carried().formatted(StructureProseMessage.PLAIN_PARAGRAPH, this.language, 2),
+            found.getFirst().message()
         );
         ParsedDocument repaired = new StructureWorkspace(root, this.language).parsed(
             BODY.replace("Ordinary prose", ". Ordinary prose")

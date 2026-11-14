@@ -2,7 +2,7 @@
   {
     "path": "anonymized.pl.adoc",
     "rule": "Structure.InlineLabel",
-    "message": "List item opens with the inline label 'Gmina Ł.'; write it as a bold paragraph header in sentence case on its own line, with the text of the item below it",
+    "message": "Element listy zaczyna się etykietą 'Gmina Ł.'; zapisz ją w osobnym wierszu jako pogrubiony nagłówek akapitu w pisowni zdaniowej, a tekst elementu umieść pod nią",
     "line": 8,
     "column": 3,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "anonymized.pl.adoc",
     "rule": "Structure.InlineLabel",
-    "message": "List item opens with the inline label 'Gmina Łódź.'; write it as a bold paragraph header in sentence case on its own line, with the text of the item below it",
+    "message": "Element listy zaczyna się etykietą 'Gmina Łódź.'; zapisz ją w osobnym wierszu jako pogrubiony nagłówek akapitu w pisowni zdaniowej, a tekst elementu umieść pod nią",
     "line": 9,
     "column": 3,
     "severity": "error"

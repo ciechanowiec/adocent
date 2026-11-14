@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.ConfiguredAttribute",
-    "message": "The pdf-theme attribute is set by the conversion itself, from the configuration file, so the declaration here is read by nobody",
+    "message": "Atrybut pdf-theme ustawia sama konwersja na podstawie pliku konfiguracji, więc ta deklaracja nie ma żadnego skutku",
     "line": 3,
     "column": 1,
     "severity": "error"

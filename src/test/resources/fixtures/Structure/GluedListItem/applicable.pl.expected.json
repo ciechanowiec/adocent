@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.GluedListItem",
-    "message": "List item is glued to the paragraph above it with no blank line between them, so the list opens no continuations and any `+` under it renders as literal text",
+    "message": "Element listy przylega do akapitu powyżej bez pustego wiersza, więc lista nie przyjmuje dołączonych bloków, a każdy `+` pod nią wyświetla się jako zwykły tekst",
     "line": 14,
     "column": 1,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.GluedListItem",
-    "message": "List item is glued to the paragraph above it with no blank line between them, so the list opens no continuations and any `+` under it renders as literal text",
+    "message": "Element listy przylega do akapitu powyżej bez pustego wiersza, więc lista nie przyjmuje dołączonych bloków, a każdy `+` pod nią wyświetla się jako zwykły tekst",
     "line": 22,
     "column": 1,
     "severity": "error"

@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RenderDiagnostic;
+import eu.ciechanowiec.adocent.facts.StructureHeadingMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
@@ -25,13 +27,9 @@ import org.junit.jupiter.params.provider.CsvSource;
  */
 class LevelOffsetHeadingsTest {
 
-    private static final String LONE = "Lone subsection where a section needs zero subsections or two or more";
-
     private static final String CHAPTER = "chapter.adoc";
 
     private static final String SLASH = "/";
-
-    private static final String TOO_DEEP = "Heading is 6 levels deep, exceeding the guideline maximum of 5";
 
     private static final Map<Language, String> TITLE = Map.of(
         Language.ENGLISH, "= Guide", Language.POLISH, "= Przewodnik"
@@ -85,7 +83,11 @@ class LevelOffsetHeadingsTest {
     void reportsTheLoneSubsectionOfAnIncludedTitle(
         Language language, String document, String chapter, @TempDir Path root
     ) {
-        assertEquals(List.of(LONE), written(root, language, chapter).raised(including(document), new LoneSubsection()));
+        assertEquals(
+            List.of(WordingCatalog.carried().text(StructureHeadingMessage.LONE_SUBSECTION, language)), written(
+                root, language, chapter
+            ).raised(including(document), new LoneSubsection())
+        );
     }
 
     /*
@@ -137,7 +139,11 @@ class LevelOffsetHeadingsTest {
             ),
             SectionNesting::new
         );
-        assertEquals(Collections.nCopies(count, TOO_DEEP), raised);
+        assertEquals(
+            Collections.nCopies(
+                count, WordingCatalog.carried().formatted(StructureHeadingMessage.DEEP_HEADING, language, 6, 5)
+            ), raised
+        );
     }
 
     private static String including(String document) {

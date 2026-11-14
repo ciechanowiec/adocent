@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.NumberedProseIntroduction",
-    "message": "Introduce numbered explanatory paragraphs with a direct statement of their shared subject, scope, or conditions instead of a forward-pointing enumeration.",
+    "message": "Wprowadź numerowane wyjaśnienia bezpośrednim stwierdzeniem ich wspólnego tematu, zakresu lub warunków zamiast zapowiedzi wyliczenia.",
     "line": 5,
     "column": 1,
     "severity": "error"

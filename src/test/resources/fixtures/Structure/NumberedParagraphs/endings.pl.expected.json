@@ -2,7 +2,7 @@
   {
     "path": "endings.pl.adoc",
     "rule": "Structure.NumberedParagraphs",
-    "message": "Numbered prose uses normal sentence capitalization and ends with sentence punctuation",
+    "message": "Numerowany akapit stosuje zwykłą pisownię wielkich liter i kończy się znakiem końca zdania",
     "line": 15,
     "column": 3,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "endings.pl.adoc",
     "rule": "Structure.NumberedParagraphs",
-    "message": "Numbered prose uses normal sentence capitalization and ends with sentence punctuation",
+    "message": "Numerowany akapit stosuje zwykłą pisownię wielkich liter i kończy się znakiem końca zdania",
     "line": 21,
     "column": 3,
     "severity": "error"

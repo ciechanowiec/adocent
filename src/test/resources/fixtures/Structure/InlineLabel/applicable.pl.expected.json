@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.InlineLabel",
-    "message": "List item opens with the inline label 'Płynność:'; write it as a bold paragraph header in sentence case on its own line, with the text of the item below it",
+    "message": "Element listy zaczyna się etykietą 'Płynność:'; zapisz ją w osobnym wierszu jako pogrubiony nagłówek akapitu w pisowni zdaniowej, a tekst elementu umieść pod nią",
     "line": 11,
     "column": 3,
     "severity": "error"

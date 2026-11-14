@@ -3,10 +3,13 @@ package eu.ciechanowiec.adocent.rule.structure;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.StructureHeadingMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.ConfiguredSetting;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,20 +36,20 @@ record SectionBodyLength(EffectiveConfiguration configuration) implements BuiltI
         StructureReading reading = new StructureReading(parsed);
         DocumentSource masked = reading.masked();
         return reading.bodies().stream()
-            .map(body -> finding(body, masked, cap))
+            .map(body -> finding(body, masked, cap, parsed.document().language()))
             .flatMap(Optional::stream)
             .toList();
     }
 
-    private static Optional<Finding> finding(SectionBody body, DocumentSource masked, int cap) {
+    private static Optional<Finding> finding(SectionBody body, DocumentSource masked, int cap, Language language) {
         long words = words(body, masked);
         return Optional.of(words)
             .filter(counted -> counted > cap)
             .map(
                 counted -> Finding.at(
                     body.heading().line().written(),
-                    ("Section body holds %d words before the next heading, exceeding the cap of %d; "
-                        + "split it into subsections").formatted(counted, cap)
+                    WordingCatalog.carried()
+                        .formatted(StructureHeadingMessage.LONG_SECTION_BODY, language, counted, cap)
                 )
             );
     }

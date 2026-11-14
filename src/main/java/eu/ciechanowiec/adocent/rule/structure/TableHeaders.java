@@ -3,10 +3,13 @@ package eu.ciechanowiec.adocent.rule.structure;
 import eu.ciechanowiec.adocent.document.CharacterReferences;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.HeaderCell;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.StructureMessage;
 import eu.ciechanowiec.adocent.facts.TableGrid;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -29,16 +32,16 @@ record TableHeaders() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         return parsed.facts().structure().tables().stream()
-            .flatMap(table -> missing(table).stream()).toList();
+            .flatMap(table -> missing(table, parsed.document().language()).stream()).toList();
     }
 
-    private static Optional<Finding> missing(TableGrid table) {
+    private static Optional<Finding> missing(TableGrid table, Language language) {
         List<Integer> columns = IntStream.rangeClosed(1, table.columns())
             .filter(column -> table.headers().stream().noneMatch(header -> covers(header, column))).boxed().toList();
         return columns.isEmpty() ? Optional.empty() : Optional.of(
             new Finding(
                 table.span(),
-                "Table columns require nonblank headers; uncovered columns: " + columns, Optional.empty()
+                WordingCatalog.carried().formatted(StructureMessage.TABLE_HEADERS, language, columns), Optional.empty()
             )
         );
     }

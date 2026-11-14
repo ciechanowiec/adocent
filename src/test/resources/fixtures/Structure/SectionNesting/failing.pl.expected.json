@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.SectionNesting",
-    "message": "Heading is 6 levels deep, exceeding the guideline maximum of 5",
+    "message": "Nagłówek jest zagnieżdżony za głęboko (poziom 6, limit wytycznych 5)",
     "line": 13,
     "column": 1,
     "severity": "error"
