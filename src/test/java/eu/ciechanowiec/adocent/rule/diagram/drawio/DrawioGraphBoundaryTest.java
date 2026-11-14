@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
@@ -77,7 +78,7 @@ class DrawioGraphBoundaryTest {
         String model = DrawioExamples.model("<mxCell id=\"a\" target=\"absent\"/>");
         String file = "<mxfile><diagram>" + model + "</diagram></mxfile>";
         DrawioAssessment result = new DrawioModels(new DrawioBudget()).assessed(file);
-        assertEquals("1", result.issues().getFirst().page());
+        assertEquals(Optional.of("1"), result.issues().getFirst().page());
     }
 
     @Test

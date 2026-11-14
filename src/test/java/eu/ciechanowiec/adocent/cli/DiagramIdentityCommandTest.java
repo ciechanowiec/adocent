@@ -38,7 +38,7 @@ class DiagramIdentityCommandTest {
         = new CarriedResource("/fixtures/Diagram/Charset/museum-unicode.txt").text().stripTrailing();
 
     private static final String POLISH_MESSAGE
-        = "Use ASCII drawing characters; only recognized labels may also contain precomposed Polish letters";
+        = "Rysuj znakami ASCII; polskie litery mogą stać tylko w rozpoznanych etykietach";
 
     private static final String ENGLISH_MESSAGE
         = "Use ASCII characters in an English diagram; mark a Polish diagram block with lang-pl";

@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
+import eu.ciechanowiec.adocent.facts.DiagramDrawioMessage;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * An assessment's coverage and proven defects. Operational failures are propagated separately.
@@ -14,12 +16,10 @@ record DrawioAssessment(boolean supported, List<DrawioIssue> issues) {
         issues = List.copyOf(issues);
     }
 
-    static DrawioAssessment malformed(String page, DrawioMalformedException exception) {
+    static DrawioAssessment malformed(Optional<String> page, DrawioMalformedException exception) {
         return new DrawioAssessment(
             true, List.of(
-                new DrawioIssue(
-                    "DrawioParse", page, exception.getMessage() + "; repair the source and export the image again"
-                )
+                new DrawioIssue("DrawioParse", page, DiagramDrawioMessage.MALFORMED, List.of(exception.reason()))
             )
         );
     }

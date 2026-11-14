@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
+import eu.ciechanowiec.adocent.facts.DiagramDrawioReasonMessage;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.IOException;
 import java.io.StringReader;
@@ -46,7 +47,7 @@ record DrawioXml(DrawioBudget budget) {
         } catch (ParserConfigurationException exception) {
             throw new FailedRunException("Draw.io XML parser could not be configured", exception);
         } catch (SAXException | IOException exception) {
-            throw new DrawioMalformedException("malformed XML", exception);
+            throw new DrawioMalformedException(DiagramDrawioReasonMessage.MALFORMED_XML, exception);
         }
     }
 
@@ -62,7 +63,7 @@ record DrawioXml(DrawioBudget budget) {
         try {
             return this.closedAfterSvg(factory().createXMLStreamReader(new StringReader(text)));
         } catch (XMLStreamException exception) {
-            throw new DrawioMalformedException("malformed XML", exception);
+            throw new DrawioMalformedException(DiagramDrawioReasonMessage.MALFORMED_XML, exception);
         }
     }
 
@@ -79,7 +80,7 @@ record DrawioXml(DrawioBudget budget) {
             XMLStreamReader reader = factory().createXMLStreamReader(new StringReader(text));
             this.closedAfterScan(reader);
         } catch (XMLStreamException exception) {
-            throw new DrawioMalformedException("malformed XML", exception);
+            throw new DrawioMalformedException(DiagramDrawioReasonMessage.MALFORMED_XML, exception);
         }
     }
 

@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
+import eu.ciechanowiec.adocent.facts.DiagramMessage;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -69,5 +71,16 @@ record DiagramBlock(List<DiagramLine> lines, Language language) {
      */
     boolean is(int row, int column, String set) {
         return set.indexOf(this.at(row, column)) >= 0;
+    }
+
+    /**
+     * Words a message about the drawing in the language of its text.
+     *
+     * @param message   the identity of the message
+     * @param arguments the values the message names
+     * @return the message, in the language of the drawing
+     */
+    String said(DiagramMessage message, Object... arguments) {
+        return WordingCatalog.carried().formatted(message, this.language(), arguments);
     }
 }

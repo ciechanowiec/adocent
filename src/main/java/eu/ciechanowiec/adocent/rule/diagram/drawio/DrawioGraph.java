@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
+import eu.ciechanowiec.adocent.facts.DiagramDrawioMessage;
+import eu.ciechanowiec.adocent.facts.DiagramDrawioReasonMessage;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -27,7 +29,7 @@ record DrawioGraph(String page, Element model, DrawioBudget budget) {
     DrawioAssessment assessed() {
         List<Element> roots = DrawioXml.children(this.model(), "root");
         if (roots.size() != 1) {
-            throw new DrawioMalformedException("expected one graph root");
+            throw new DrawioMalformedException(DiagramDrawioReasonMessage.GRAPH_ROOT);
         }
         List<Element> records = DrawioXml.children(roots.getFirst());
         DrawioBudget.atMost(records.size(), CELLS, "cells per page");
@@ -59,9 +61,7 @@ record DrawioGraph(String page, Element model, DrawioBudget budget) {
         Set<String> seen = new HashSet<>();
         return cells.stream().map(DrawioCell::id).filter(id -> !seen.add(id)).distinct()
             .map(
-                id -> this.issue(
-                    "DrawioDuplicateId", "cell " + id + " repeats an identifier; give each cell a unique ID"
-                )
+                id -> this.issue("DrawioDuplicateId", DiagramDrawioMessage.DUPLICATE_ID, id)
             ).toList();
     }
 
@@ -72,8 +72,8 @@ record DrawioGraph(String page, Element model, DrawioBudget budget) {
                 .filter(field -> !cells.containsKey(cell.element().getAttribute(field)))
                 .map(
                     field -> this.issue(
-                        "DrawioReference", "cell %s names missing %s %s; restore that cell or correct the reference"
-                            .formatted(cell.id(), field, cell.element().getAttribute(field))
+                        "DrawioReference", DiagramDrawioMessage.MISSING_REFERENCE, cell.id(), field,
+                        cell.element().getAttribute(field)
                     )
                 )
         ).toList();
@@ -96,12 +96,7 @@ record DrawioGraph(String page, Element model, DrawioBudget budget) {
             String current = cursor.removeFirst();
             if (!path.add(current)) {
                 finished.addAll(path);
-                return Optional.of(
-                    this.issue(
-                        "DrawioHierarchy", "cell " + current
-                            + " belongs to a parent cycle; remove the cyclic parent reference"
-                    )
-                );
+                return Optional.of(this.issue("DrawioHierarchy", DiagramDrawioMessage.PARENT_CYCLE, current));
             }
             Optional.ofNullable(cells.get(current)).orElseThrow().parent().ifPresent(cursor::add);
         }
@@ -109,8 +104,8 @@ record DrawioGraph(String page, Element model, DrawioBudget budget) {
         return Optional.empty();
     }
 
-    private DrawioIssue issue(String rule, String detail) {
+    private DrawioIssue issue(String rule, DiagramDrawioMessage detail, Object... arguments) {
         this.budget().finding();
-        return new DrawioIssue(rule, this.page(), detail);
+        return new DrawioIssue(rule, Optional.of(this.page()), detail, List.of(arguments));
     }
 }

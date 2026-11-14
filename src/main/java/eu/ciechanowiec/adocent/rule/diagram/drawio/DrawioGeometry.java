@@ -1,7 +1,9 @@
 package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
+import eu.ciechanowiec.adocent.facts.DiagramDrawioMessage;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -64,9 +66,8 @@ record DrawioGeometry(String page, DrawioBudget budget) {
     private DrawioIssue issue(DrawioCell cell, Element element, String name) {
         this.budget().finding();
         return new DrawioIssue(
-            "DrawioGeometry", this.page(),
-            "cell %s has invalid %s.%s; use a finite decimal value and nonnegative ordinary vertex dimensions"
-                .formatted(cell.id(), element.getTagName(), name)
+            "DrawioGeometry", Optional.of(this.page()), DiagramDrawioMessage.GEOMETRY,
+            List.of(cell.id(), element.getTagName(), name)
         );
     }
 

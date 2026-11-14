@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
+import eu.ciechanowiec.adocent.facts.DiagramDrawioReasonMessage;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Set;
@@ -44,7 +45,7 @@ record DrawioPngChunk(String type, ByteBuffer content, long checksum) {
 
     String xml(DrawioBudget budget) {
         if (this.content.remaining() <= KEY.length || this.content.get(KEY.length) != 0) {
-            throw new DrawioMalformedException("invalid PNG text compression method");
+            throw new DrawioMalformedException(DiagramDrawioReasonMessage.PNG_COMPRESSION);
         }
         byte[] compressed = new byte[this.content.remaining() - KEY.length - 1];
         this.content.get(KEY.length + 1, compressed);

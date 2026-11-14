@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Diagram.CornerSupport",
-    "message": "Box corner has no wall directly above or below it",
+    "message": "Narożnik ramki nie ma ściany bezpośrednio nad sobą ani pod sobą",
     "line": 7,
     "column": 4,
     "severity": "error"

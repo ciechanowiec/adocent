@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
+import eu.ciechanowiec.adocent.facts.DiagramMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
@@ -15,8 +16,6 @@ import java.util.stream.Stream;
  */
 record LifelineAlignment() implements BuiltInCheck {
 
-    private static final String MESSAGE = "Lifeline is not aligned with the fixed column its participant keeps";
-
     @Override
     public RuleId id() {
         return DiagramChecks.rule("LifelineAlignment");
@@ -31,7 +30,7 @@ record LifelineAlignment() implements BuiltInCheck {
         List<Integer> columns = new SequenceLifelines(block).columns();
         return columns.isEmpty() ? Stream.empty() : block.lines().stream().skip(1).flatMap(
             line -> line.columnsOf('|').stream().filter(column -> !columns.contains(column))
-                .map(column -> line.found(column, MESSAGE))
+                .map(column -> line.found(column, block.said(DiagramMessage.STRAY_LIFELINE)))
         );
     }
 }

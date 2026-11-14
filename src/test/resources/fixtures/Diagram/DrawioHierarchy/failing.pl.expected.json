@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Diagram.DrawioHierarchy",
-    "message": "Embedded draw.io source in .adocent/resources/sources/drawio-parent-cycle.pl.svg, page page-one: cell a belongs to a parent cycle; remove the cyclic parent reference",
+    "message": "Osadzone źródło draw.io w pliku .adocent/resources/sources/drawio-parent-cycle.pl.svg, strona page-one: komórka a należy do cyklu rodziców; usuń cykliczne odwołanie do rodzica",
     "line": 3,
     "column": 1,
     "severity": "error"

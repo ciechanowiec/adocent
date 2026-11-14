@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
+import eu.ciechanowiec.adocent.facts.DiagramMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
@@ -21,9 +22,6 @@ record Tabs() implements BuiltInCheck {
 
     private static final char TAB = '\t';
 
-    private static final String MESSAGE
-        = "A tab shifts every column of the diagram after it; draw the diagram with spaces";
-
     @Override
     public RuleId id() {
         return DiagramChecks.rule("Tabs");
@@ -32,10 +30,11 @@ record Tabs() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         return new Diagrams(parsed).all().stream()
-            .flatMap(block -> block.lines().stream())
             .flatMap(
-                line -> line.columnsOf(TAB).stream().limit(1)
-                    .map(column -> line.found(column, MESSAGE))
+                block -> block.lines().stream().flatMap(
+                    line -> line.columnsOf(TAB).stream().limit(1)
+                        .map(column -> line.found(column, block.said(DiagramMessage.TAB)))
+                )
             ).toList();
     }
 }

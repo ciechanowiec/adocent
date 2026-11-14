@@ -7,6 +7,9 @@ import eu.ciechanowiec.adocent.facts.CommonMessage;
 import eu.ciechanowiec.adocent.facts.ConventionDateMessage;
 import eu.ciechanowiec.adocent.facts.ConventionMessage;
 import eu.ciechanowiec.adocent.facts.ConventionNumberMessage;
+import eu.ciechanowiec.adocent.facts.DiagramDrawioMessage;
+import eu.ciechanowiec.adocent.facts.DiagramDrawioReasonMessage;
+import eu.ciechanowiec.adocent.facts.DiagramMessage;
 import eu.ciechanowiec.adocent.facts.FixedWording;
 import eu.ciechanowiec.adocent.facts.LanguageToolMessage;
 import eu.ciechanowiec.adocent.facts.LegalProseWording;
@@ -44,7 +47,8 @@ final class FixedTerms {
             MarkerWording.values(), LocatorWord.values(), RenderLabel.values(), LegalProseWording.values(),
             CitationBibliographyMessage.values(), CitationEntryMessage.values(), CitationMessage.values(),
             CommonMessage.values(), ConventionDateMessage.values(), ConventionMessage.values(),
-            ConventionNumberMessage.values(), LanguageToolMessage.values(), MarkupAnchorMessage.values(),
+            ConventionNumberMessage.values(), DiagramDrawioMessage.values(), DiagramDrawioReasonMessage.values(),
+            DiagramMessage.values(), LanguageToolMessage.values(), MarkupAnchorMessage.values(),
             MarkupBlockMessage.values(), MarkupCharacterMessage.values(), MarkupCodeMessage.values(),
             MarkupMessage.values(), MarkupSpaceMessage.values(), MarkupSyntaxMessage.values(),
             MarkupTextMessage.values(), PolishActMessage.values(), PolishMessage.values(),

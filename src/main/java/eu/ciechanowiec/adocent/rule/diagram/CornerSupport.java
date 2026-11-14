@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
+import eu.ciechanowiec.adocent.facts.DiagramMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
@@ -21,8 +22,6 @@ record CornerSupport() implements BuiltInCheck {
 
     private static final String VERTICAL = "|+^v";
 
-    private static final String MESSAGE = "Box corner has no wall directly above or below it";
-
     @Override
     public RuleId id() {
         return DiagramChecks.rule("CornerSupport");
@@ -43,7 +42,7 @@ record CornerSupport() implements BuiltInCheck {
         DiagramLine line = block.line(row);
         return line.corners().stream()
             .filter(column -> !supported(block, row, column))
-            .map(column -> line.found(column, MESSAGE));
+            .map(column -> line.found(column, block.said(DiagramMessage.LOOSE_CORNER)));
     }
 
     private static boolean supported(DiagramBlock block, int row, int column) {

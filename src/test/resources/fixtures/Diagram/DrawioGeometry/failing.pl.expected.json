@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Diagram.DrawioGeometry",
-    "message": "Embedded draw.io source in .adocent/resources/sources/drawio-negative-width.pl.svg, page page-one: cell a has invalid mxGeometry.width; use a finite decimal value and nonnegative ordinary vertex dimensions",
+    "message": "Osadzone źródło draw.io w pliku .adocent/resources/sources/drawio-negative-width.pl.svg, strona page-one: komórka a ma błędną wartość mxGeometry.width; podaj skończoną liczbę dziesiętną, a dla zwykłego wierzchołka nieujemne wymiary",
     "line": 3,
     "column": 1,
     "severity": "error"

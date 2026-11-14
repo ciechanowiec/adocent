@@ -8,8 +8,9 @@ package eu.ciechanowiec.adocent.facts;
  */
 public sealed interface FindingWording extends FixedWording permits CitationBibliographyMessage, CitationEntryMessage,
     CitationMessage, CommonMessage, ConventionDateMessage, ConventionMessage, ConventionNumberMessage,
-    LanguageToolMessage, MarkupAnchorMessage, MarkupBlockMessage, MarkupCharacterMessage, MarkupCodeMessage,
-    MarkupMessage, MarkupSpaceMessage, MarkupSyntaxMessage, MarkupTextMessage, PolishActMessage, PolishMessage,
-    PolishReferenceMessage, ProseMessage, ProseSentenceMessage, ReadabilityMessage, TerminologyMessage {
+    DiagramDrawioMessage, DiagramDrawioReasonMessage, DiagramMessage, LanguageToolMessage, MarkupAnchorMessage,
+    MarkupBlockMessage, MarkupCharacterMessage, MarkupCodeMessage, MarkupMessage, MarkupSpaceMessage,
+    MarkupSyntaxMessage, MarkupTextMessage, PolishActMessage, PolishMessage, PolishReferenceMessage, ProseMessage,
+    ProseSentenceMessage, ReadabilityMessage, TerminologyMessage {
 
 }

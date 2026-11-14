@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
+import eu.ciechanowiec.adocent.facts.DiagramMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
@@ -16,9 +17,6 @@ import java.util.stream.Stream;
  */
 record TrailingSpace() implements BuiltInCheck {
 
-    private static final String MESSAGE
-        = "The line of the diagram ends in whitespace that draws nothing; remove it";
-
     @Override
     public RuleId id() {
         return DiagramChecks.rule("TrailingSpace");
@@ -27,13 +25,13 @@ record TrailingSpace() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         return new Diagrams(parsed).all().stream()
-            .flatMap(block -> block.lines().stream())
-            .flatMap(TrailingSpace::trailing)
+            .flatMap(block -> block.lines().stream().flatMap(line -> trailing(block, line)))
             .toList();
     }
 
-    private static Stream<Finding> trailing(DiagramLine line) {
+    private static Stream<Finding> trailing(DiagramBlock block, DiagramLine line) {
         int drawn = line.stripped();
-        return drawn == line.count() ? Stream.empty() : Stream.of(line.found(drawn, MESSAGE));
+        return drawn == line.count() ? Stream.empty()
+            : Stream.of(line.found(drawn, block.said(DiagramMessage.TRAILING_SPACE)));
     }
 }

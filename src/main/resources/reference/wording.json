@@ -1960,6 +1960,134 @@
     "message.prose.editingCommentary.commentary": {
       "en": "Remove the commentary about editing this section to apply the writing guideline",
       "pl": "Usuń komentarz o redagowaniu tej sekcji zgodnie z wytycznymi pisania"
+    },
+    "message.diagram.arrowDirection.twoHeads": {
+      "en": "Arrow has two directions; use one head or draw separate arrows",
+      "pl": "Strzałka ma dwa kierunki; zostaw jeden grot albo narysuj osobne strzałki"
+    },
+    "message.diagram.arrowEndpoints.unnamed": {
+      "en": "Arrow does not connect two named elements; attach both ends to labelled boxes or named lifelines",
+      "pl": "Strzałka nie łączy dwóch nazwanych elementów; dołącz oba końce do ramek z etykietami albo do nazwanych linii życia"
+    },
+    "message.diagram.boxAlignment.wall": {
+      "en": "Box wall is missing at its border column %d",
+      "pl": "Brakuje ściany ramki w jej kolumnie brzegowej %d"
+    },
+    "message.diagram.charset.english": {
+      "en": "Use ASCII characters in an English diagram; mark a Polish diagram block with lang-pl",
+      "pl": "W diagramie angielskim używaj tylko znaków ASCII; diagram polski oznacz rolą lang-pl"
+    },
+    "message.diagram.charset.polish": {
+      "en": "Use ASCII drawing characters; only recognized labels may also contain precomposed Polish letters",
+      "pl": "Rysuj znakami ASCII; polskie litery mogą stać tylko w rozpoznanych etykietach"
+    },
+    "message.diagram.cornerSupport.corner": {
+      "en": "Box corner has no wall directly above or below it",
+      "pl": "Narożnik ramki nie ma ściany bezpośrednio nad sobą ani pod sobą"
+    },
+    "message.diagram.elementLabels.box": {
+      "en": "Box has no label; name the element inside its outline",
+      "pl": "Ramka nie ma etykiety; nazwij element wewnątrz jej obrysu"
+    },
+    "message.diagram.junctionSupport.junction": {
+      "en": "Connector junction has only one attached segment; align it with its vertical branch or remove the dangling plus sign",
+      "pl": "Węzeł łącznika ma tylko jeden dołączony odcinek; wyrównaj go z pionowym odgałęzieniem albo usuń zbędny plus"
+    },
+    "message.diagram.lifelineAlignment.column": {
+      "en": "Lifeline is not aligned with the fixed column its participant keeps",
+      "pl": "Linia życia nie stoi w stałej kolumnie swojego uczestnika"
+    },
+    "message.diagram.tabs.tab": {
+      "en": "A tab shifts every column of the diagram after it; draw the diagram with spaces",
+      "pl": "Tabulator przesuwa każdą dalszą kolumnę diagramu; rysuj diagram spacjami"
+    },
+    "message.diagram.trailingSpace.space": {
+      "en": "The line of the diagram ends in whitespace that draws nothing; remove it",
+      "pl": "Wiersz diagramu kończy się białymi znakami, które nic nie rysują; usuń je"
+    },
+    "message.diagram.drawio.source": {
+      "en": "Embedded draw.io source in %s, page %s: %s",
+      "pl": "Osadzone źródło draw.io w pliku %s, strona %s: %s"
+    },
+    "message.diagram.drawio.unknownPage": {
+      "en": "unknown",
+      "pl": "nieznana"
+    },
+    "message.diagram.drawio.duplicateId": {
+      "en": "cell %s repeats an identifier; give each cell a unique ID",
+      "pl": "komórka %s powtarza identyfikator; nadaj każdej komórce unikatowy identyfikator"
+    },
+    "message.diagram.drawio.reference": {
+      "en": "cell %s names missing %s %s; restore that cell or correct the reference",
+      "pl": "komórka %s wskazuje w atrybucie %s brakującą komórkę %s; przywróć tę komórkę albo popraw odwołanie"
+    },
+    "message.diagram.drawio.hierarchy": {
+      "en": "cell %s belongs to a parent cycle; remove the cyclic parent reference",
+      "pl": "komórka %s należy do cyklu rodziców; usuń cykliczne odwołanie do rodzica"
+    },
+    "message.diagram.drawio.geometry": {
+      "en": "cell %s has invalid %s.%s; use a finite decimal value and nonnegative ordinary vertex dimensions",
+      "pl": "komórka %s ma błędną wartość %s.%s; podaj skończoną liczbę dziesiętną, a dla zwykłego wierzchołka nieujemne wymiary"
+    },
+    "message.diagram.drawio.malformed": {
+      "en": "%s; repair the source and export the image again",
+      "pl": "%s; napraw źródło i ponownie wyeksportuj obraz"
+    },
+    "message.diagram.drawio.graphRoot": {
+      "en": "expected one graph root",
+      "pl": "model nie ma dokładnie jednego korzenia grafu"
+    },
+    "message.diagram.drawio.pagePayloads": {
+      "en": "contradictory page payloads",
+      "pl": "strona zawiera sprzeczne dane modelu"
+    },
+    "message.diagram.drawio.xml": {
+      "en": "malformed XML",
+      "pl": "błędny XML"
+    },
+    "message.diagram.drawio.pngPayloads": {
+      "en": "duplicate PNG model payloads",
+      "pl": "plik PNG zawiera powtórzone dane modelu"
+    },
+    "message.diagram.drawio.pngFraming": {
+      "en": "invalid PNG framing or checksum",
+      "pl": "błędna struktura lub suma kontrolna pliku PNG"
+    },
+    "message.diagram.drawio.pngTruncated": {
+      "en": "truncated PNG chunk",
+      "pl": "obcięty fragment pliku PNG"
+    },
+    "message.diagram.drawio.pngLength": {
+      "en": "invalid PNG chunk length",
+      "pl": "błędna długość fragmentu pliku PNG"
+    },
+    "message.diagram.drawio.pngCompression": {
+      "en": "invalid PNG text compression method",
+      "pl": "błędna metoda kompresji tekstu w pliku PNG"
+    },
+    "message.diagram.drawio.cellIdentifiers": {
+      "en": "conflicting wrapper and cell identifiers",
+      "pl": "sprzeczne identyfikatory opakowania i komórki"
+    },
+    "message.diagram.drawio.utf8": {
+      "en": "invalid UTF-8",
+      "pl": "błędne kodowanie UTF-8"
+    },
+    "message.diagram.drawio.uriEncoding": {
+      "en": "invalid URI encoding",
+      "pl": "błędne kodowanie URI"
+    },
+    "message.diagram.drawio.base64": {
+      "en": "invalid page base64",
+      "pl": "błędne kodowanie base64 strony"
+    },
+    "message.diagram.drawio.trailingData": {
+      "en": "incomplete or trailing compressed data",
+      "pl": "niepełne lub nadmiarowe dane skompresowane"
+    },
+    "message.diagram.drawio.compressedData": {
+      "en": "invalid compressed data",
+      "pl": "błędne dane skompresowane"
     }
   }
 }

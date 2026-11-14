@@ -28,7 +28,7 @@ record DrawioAsset(String suffix, DrawioBudget budget) {
             return xml.map(text -> new DrawioModels(this.budget()).assessed(text))
                 .orElseGet(() -> new DrawioAssessment(false, List.of()));
         } catch (DrawioMalformedException exception) {
-            return DrawioAssessment.malformed("unknown", exception);
+            return DrawioAssessment.malformed(Optional.empty(), exception);
         }
     }
 

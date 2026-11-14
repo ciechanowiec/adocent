@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Diagram.LifelineAlignment",
-    "message": "Lifeline is not aligned with the fixed column its participant keeps",
+    "message": "Linia życia nie stoi w stałej kolumnie swojego uczestnika",
     "line": 9,
     "column": 11,
     "severity": "error"

@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Diagram.ArrowEndpoints",
-    "message": "Arrow does not connect two named elements; attach both ends to labelled boxes or named lifelines",
+    "message": "Strzałka nie łączy dwóch nazwanych elementów; dołącz oba końce do ramek z etykietami albo do nazwanych linii życia",
     "line": 5,
     "column": 14,
     "severity": "error"

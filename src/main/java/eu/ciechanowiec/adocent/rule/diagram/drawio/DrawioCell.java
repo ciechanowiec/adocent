@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
+import eu.ciechanowiec.adocent.facts.DiagramDrawioReasonMessage;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -33,7 +34,7 @@ record DrawioCell(String id, Element element) {
         Element identified = wrapper.hasAttribute(ID) ? wrapper : cell;
         String identity = identified.getAttribute(ID);
         if (wrapper.hasAttribute(ID) && cell.hasAttribute(ID) && !identity.equals(cell.getAttribute(ID))) {
-            throw new DrawioMalformedException("conflicting wrapper and cell identifiers");
+            throw new DrawioMalformedException(DiagramDrawioReasonMessage.CELL_IDENTIFIERS);
         }
         return identified(identity, cell);
     }

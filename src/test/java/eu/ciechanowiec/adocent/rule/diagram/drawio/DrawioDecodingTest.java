@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -26,7 +27,7 @@ class DrawioDecodingTest {
     void reportsMalformedCompressedPagesAtTheirPageId(String data) {
         DrawioAssessment result = new DrawioModels(new DrawioBudget()).assessed(DrawioExamples.page(data));
         assertEquals(List.of("DrawioParse"), result.issues().stream().map(DrawioIssue::rule).toList());
-        assertEquals("page-one", result.issues().getFirst().page());
+        assertEquals(Optional.of("page-one"), result.issues().getFirst().page());
     }
 
     @ParameterizedTest

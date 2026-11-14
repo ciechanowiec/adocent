@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
+import eu.ciechanowiec.adocent.facts.DiagramMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
@@ -29,9 +30,6 @@ record JunctionSupport() implements BuiltInCheck {
 
     private static final long ALONE = 1;
 
-    private static final String MESSAGE = "Connector junction has only one attached segment; "
-        + "align it with its vertical branch or remove the dangling plus sign";
-
     @Override
     public RuleId id() {
         return DiagramChecks.rule("JunctionSupport");
@@ -50,7 +48,7 @@ record JunctionSupport() implements BuiltInCheck {
         DiagramLine line = block.line(row);
         return line.columnsOf(JUNCTION).stream()
             .filter(column -> attached(block, row, column) == ALONE)
-            .map(column -> line.found(column, MESSAGE));
+            .map(column -> line.found(column, block.said(DiagramMessage.LOOSE_JUNCTION)));
     }
 
     private static long attached(DiagramBlock block, int row, int column) {

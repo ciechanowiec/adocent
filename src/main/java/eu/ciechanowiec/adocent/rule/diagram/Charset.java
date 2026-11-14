@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
 import eu.ciechanowiec.adocent.document.DrawingCharacters;
+import eu.ciechanowiec.adocent.facts.DiagramMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
@@ -19,12 +20,6 @@ record Charset() implements BuiltInCheck {
 
     private static final int ASCII_LIMIT = 128;
 
-    private static final String ENGLISH_MESSAGE
-        = "Use ASCII characters in an English diagram; mark a Polish diagram block with lang-pl";
-
-    private static final String POLISH_MESSAGE
-        = "Use ASCII drawing characters; only recognized labels may also contain precomposed Polish letters";
-
     @Override
     public RuleId id() {
         return DiagramChecks.rule("Charset");
@@ -37,7 +32,7 @@ record Charset() implements BuiltInCheck {
 
     private static Stream<Finding> nonAscii(DiagramBlock block) {
         boolean polish = block.language() == Language.POLISH;
-        String message = polish ? POLISH_MESSAGE : ENGLISH_MESSAGE;
+        String message = block.said(polish ? DiagramMessage.POLISH_CHARACTER : DiagramMessage.ENGLISH_CHARACTER);
         DrawingCharacters characters = new DrawingCharacters(
             block.lines().stream().map(line -> line.written().text()).toList()
         );

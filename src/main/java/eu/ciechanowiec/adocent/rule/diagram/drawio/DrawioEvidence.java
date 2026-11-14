@@ -77,7 +77,11 @@ public final class DrawioEvidence {
             _ -> new DrawioAsset(suffix.endsWith(PNG) ? "png" : "svg", new DrawioBudget()).assessed(bytes)
         );
         return result.issues().stream().filter(issue -> rule.equals(issue.rule()))
-            .map(issue -> new Finding(visual.origin().span(), issue.message(relative), Optional.empty()));
+            .map(
+                issue -> new Finding(
+                    visual.origin().span(), issue.message(relative, parsed.document().language()), Optional.empty()
+                )
+            );
     }
 
     private static Stream<String> local(NativeVisual visual) {

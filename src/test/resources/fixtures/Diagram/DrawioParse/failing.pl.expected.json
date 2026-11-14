@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Diagram.DrawioParse",
-    "message": "Embedded draw.io source in .adocent/resources/sources/drawio-malformed-xml.pl.svg, page unknown: malformed XML; repair the source and export the image again",
+    "message": "Osadzone źródło draw.io w pliku .adocent/resources/sources/drawio-malformed-xml.pl.svg, strona nieznana: błędny XML; napraw źródło i ponownie wyeksportuj obraz",
     "line": 3,
     "column": 1,
     "severity": "error"

@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
 import eu.ciechanowiec.adocent.document.DrawingBox;
+import eu.ciechanowiec.adocent.facts.DiagramMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
@@ -12,8 +13,6 @@ import java.util.stream.Stream;
  * Rejects empty rectangular elements without choosing their label's wording or position.
  */
 record ElementLabels() implements BuiltInCheck {
-
-    private static final String MESSAGE = "Box has no label; name the element inside its outline";
 
     @Override
     public RuleId id() {
@@ -28,6 +27,6 @@ record ElementLabels() implements BuiltInCheck {
     private static Stream<Finding> empty(DiagramBlock block) {
         List<String> rows = block.lines().stream().map(line -> line.written().text()).toList();
         return DrawingBox.of(rows).stream().filter(box -> !box.labelled(rows))
-            .map(box -> block.line(box.top()).found(box.left(), MESSAGE));
+            .map(box -> block.line(box.top()).found(box.left(), block.said(DiagramMessage.UNLABELED_BOX)));
     }
 }

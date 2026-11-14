@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Diagram.Charset",
-    "message": "Use ASCII drawing characters; only recognized labels may also contain precomposed Polish letters",
+    "message": "Rysuj znakami ASCII; polskie litery mogą stać tylko w rozpoznanych etykietach",
     "line": 4,
     "column": 1,
     "severity": "error"

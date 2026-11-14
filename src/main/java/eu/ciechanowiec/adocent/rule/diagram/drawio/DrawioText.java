@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
+import eu.ciechanowiec.adocent.facts.DiagramDrawioReasonMessage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -27,13 +28,13 @@ record DrawioText(DrawioBudget budget) {
         try {
             return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
         } catch (CharacterCodingException exception) {
-            throw new DrawioMalformedException("invalid UTF-8", exception);
+            throw new DrawioMalformedException(DiagramDrawioReasonMessage.UTF8, exception);
         }
     }
 
     String uri(String text) {
         if (INVALID_ESCAPE.matcher(text).find()) {
-            throw new DrawioMalformedException("invalid URI encoding");
+            throw new DrawioMalformedException(DiagramDrawioReasonMessage.URI_ENCODING);
         }
         Matcher escaped = ESCAPES.matcher(text);
         StringBuilder decoded = new StringBuilder();
@@ -50,7 +51,7 @@ record DrawioText(DrawioBudget budget) {
             byte[] compressed = Base64.getDecoder().decode(encoded.strip());
             return this.uri(this.inflate(compressed, true));
         } catch (IllegalArgumentException exception) {
-            throw new DrawioMalformedException("invalid page base64", exception);
+            throw new DrawioMalformedException(DiagramDrawioReasonMessage.BASE64, exception);
         }
     }
 
@@ -63,11 +64,11 @@ record DrawioText(DrawioBudget budget) {
             byte[] expanded = stream.readNBytes(DrawioBudget.TEXT_BYTES + 1);
             this.budget().expanded(expanded.length);
             if (!inflater.finished() || inflater.getRemaining() != 0 || bytes.available() != 0) {
-                throw new DrawioMalformedException("incomplete or trailing compressed data");
+                throw new DrawioMalformedException(DiagramDrawioReasonMessage.TRAILING_DATA);
             }
             return this.utf8(expanded);
         } catch (IOException exception) {
-            throw new DrawioMalformedException("invalid compressed data", exception);
+            throw new DrawioMalformedException(DiagramDrawioReasonMessage.COMPRESSED_DATA, exception);
         }
     }
 }

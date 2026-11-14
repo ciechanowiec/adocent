@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Diagram.Tabs",
-    "message": "A tab shifts every column of the diagram after it; draw the diagram with spaces",
+    "message": "Tabulator przesuwa każdą dalszą kolumnę diagramu; rysuj diagram spacjami",
     "line": 5,
     "column": 2,
     "severity": "error"

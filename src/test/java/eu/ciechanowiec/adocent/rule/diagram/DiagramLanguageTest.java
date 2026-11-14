@@ -143,6 +143,19 @@ class DiagramLanguageTest {
         assertEquals(1, new Charset().findings(parsed).size());
     }
 
+    @Test
+    void wordsAFindingInTheLanguageOfTheDrawing() {
+        String unlabeled = "+---+    +---+\n| A |--->|   |\n+---+    +---+\n";
+        ParsedDocument parsed = this.read(literal(unlabeled) + "\n[.lang-en]\n" + literal(unlabeled), Language.POLISH);
+        assertEquals(
+            List.of(
+                "Ramka nie ma etykiety; nazwij element wewnątrz jej obrysu",
+                "Box has no label; name the element inside its outline"
+            ),
+            new ElementLabels().findings(parsed).stream().map(Finding::message).toList()
+        );
+    }
+
     private static String literal(String drawing) {
         return "....\n" + drawing + "....\n";
     }

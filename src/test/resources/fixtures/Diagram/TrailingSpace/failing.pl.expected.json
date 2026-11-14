@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Diagram.TrailingSpace",
-    "message": "The line of the diagram ends in whitespace that draws nothing; remove it",
+    "message": "Wiersz diagramu kończy się białymi znakami, które nic nie rysują; usuń je",
     "line": 5,
     "column": 24,
     "severity": "error"

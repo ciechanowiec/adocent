@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Diagram.JunctionSupport",
-    "message": "Connector junction has only one attached segment; align it with its vertical branch or remove the dangling plus sign",
+    "message": "Węzeł łącznika ma tylko jeden dołączony odcinek; wyrównaj go z pionowym odgałęzieniem albo usuń zbędny plus",
     "line": 7,
     "column": 8,
     "severity": "error"

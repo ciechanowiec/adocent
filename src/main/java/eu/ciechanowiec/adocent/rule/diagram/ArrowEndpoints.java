@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.diagram;
 
 import eu.ciechanowiec.adocent.document.DrawingArrow;
 import eu.ciechanowiec.adocent.document.DrawingPoint;
+import eu.ciechanowiec.adocent.facts.DiagramMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
@@ -13,9 +14,6 @@ import java.util.stream.Stream;
  * Requires named endpoints on supported direct paths, leaving junction routing unassessed.
  */
 record ArrowEndpoints() implements BuiltInCheck {
-
-    private static final String MESSAGE = "Arrow does not connect two named elements; "
-        + "attach both ends to labelled boxes or named lifelines";
 
     @Override
     public RuleId id() {
@@ -39,6 +37,7 @@ record ArrowEndpoints() implements BuiltInCheck {
 
     private static Finding found(ArrowGeometry geometry, DrawingArrow arrow) {
         DrawingPoint head = geometry.head(arrow);
-        return geometry.block().line(head.row()).found(head.column(), MESSAGE);
+        return geometry.block().line(head.row())
+            .found(head.column(), geometry.block().said(DiagramMessage.LOOSE_ARROW));
     }
 }

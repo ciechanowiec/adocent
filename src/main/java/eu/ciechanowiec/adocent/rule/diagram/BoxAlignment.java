@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
 import eu.ciechanowiec.adocent.document.DrawingBox;
+import eu.ciechanowiec.adocent.facts.DiagramMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
@@ -49,7 +50,7 @@ record BoxAlignment() implements BuiltInCheck {
             : IntStream.range(box.top() + 1, box.bottom())
                 .mapToObj(block::line)
                 .filter(line -> inside(line, shared))
-                .flatMap(line -> missing(line, shared));
+                .flatMap(line -> missing(block, line, shared));
     }
 
     /*
@@ -60,14 +61,10 @@ record BoxAlignment() implements BuiltInCheck {
         return line.is(shared.getFirst(), WALLS) || line.is(shared.getLast(), WALLS);
     }
 
-    private static Stream<Finding> missing(DiagramLine line, Collection<Integer> shared) {
+    private static Stream<Finding> missing(DiagramBlock block, DiagramLine line, Collection<Integer> shared) {
         return shared.stream()
             .filter(column -> !line.is(column, WALLS))
-            .map(
-                column -> line.found(
-                    column, "Box wall is missing at its border column %d".formatted(column + 1)
-                )
-            );
+            .map(column -> line.found(column, block.said(DiagramMessage.MISSING_WALL, column + 1)));
     }
 
     private static List<Integer> shared(DiagramLine top, DiagramLine bottom) {

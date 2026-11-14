@@ -1,6 +1,9 @@
 package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
+import eu.ciechanowiec.adocent.facts.DiagramDrawioReasonMessage;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -30,7 +33,7 @@ record DrawioPng(DrawioBudget budget) {
         boolean identified = models.stream().anyMatch(DrawioPngChunk::supported);
         verified(chunks, identified);
         if (identified && models.size() > 1) {
-            throw new DrawioMalformedException("duplicate PNG model payloads");
+            throw new DrawioMalformedException(DiagramDrawioReasonMessage.PNG_PAYLOADS);
         }
         return models.stream().filter(DrawioPngChunk::supported)
             .map(chunk -> chunk.xml(this.budget())).findFirst();
@@ -47,7 +50,7 @@ record DrawioPng(DrawioBudget budget) {
 
     private static void verified(List<DrawioPngChunk> chunks, boolean identified) {
         if (!container(chunks) || chunks.stream().anyMatch(chunk -> !chunk.valid())) {
-            throw corrupt(identified, "invalid PNG framing or checksum");
+            throw corrupt(identified, DiagramDrawioReasonMessage.PNG_FRAMING);
         }
     }
 
@@ -62,13 +65,15 @@ record DrawioPng(DrawioBudget budget) {
 
     private static DrawioPngChunk chunk(ByteBuffer bytes, List<DrawioPngChunk> previous) {
         if (bytes.remaining() < FRAMING) {
-            throw corrupt(previous.stream().anyMatch(DrawioPngChunk::supported), "truncated PNG chunk");
+            throw corrupt(
+                previous.stream().anyMatch(DrawioPngChunk::supported), DiagramDrawioReasonMessage.PNG_TRUNCATED
+            );
         }
         long length = Integer.toUnsignedLong(bytes.getInt());
         byte[] type = new byte[TYPE_BYTES];
         bytes.get(type);
         if (length > bytes.remaining() - Integer.BYTES) {
-            throw corrupt(previous.stream().anyMatch(DrawioPngChunk::supported), "invalid PNG chunk length");
+            throw corrupt(previous.stream().anyMatch(DrawioPngChunk::supported), DiagramDrawioReasonMessage.PNG_LENGTH);
         }
         byte[] content = new byte[(int) length];
         bytes.get(content);
@@ -94,9 +99,13 @@ record DrawioPng(DrawioBudget budget) {
         return header && trailer;
     }
 
-    private static DrawioMalformedException corrupt(boolean identified, String detail) {
+    private static DrawioMalformedException corrupt(boolean identified, DiagramDrawioReasonMessage detail) {
         if (!identified) {
-            throw new FailedRunException("Draw.io assessment could not inspect an image: " + detail);
+            throw new FailedRunException(
+                "Draw.io assessment could not inspect an image: " + WordingCatalog.carried().text(
+                    detail, Language.ENGLISH
+                )
+            );
         }
         return new DrawioMalformedException(detail);
     }

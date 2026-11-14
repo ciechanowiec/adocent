@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
+import eu.ciechanowiec.adocent.facts.DiagramDrawioReasonMessage;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -26,7 +28,7 @@ record DrawioModels(DrawioBudget budget) {
             this.budget().tick();
             return result;
         } catch (DrawioMalformedException exception) {
-            return DrawioAssessment.malformed("unknown", exception);
+            return DrawioAssessment.malformed(Optional.empty(), exception);
         }
     }
 
@@ -47,7 +49,7 @@ record DrawioModels(DrawioBudget budget) {
         try {
             return this.graph(id, this.model(page));
         } catch (DrawioMalformedException exception) {
-            return DrawioAssessment.malformed(id, exception);
+            return DrawioAssessment.malformed(Optional.of(id), exception);
         }
     }
 
@@ -57,7 +59,7 @@ record DrawioModels(DrawioBudget budget) {
             return new DrawioXml(this.budget()).root(new DrawioText(this.budget()).page(page.getTextContent()));
         }
         if (contents.size() != 1 || directText(page)) {
-            throw new DrawioMalformedException("contradictory page payloads");
+            throw new DrawioMalformedException(DiagramDrawioReasonMessage.PAGE_PAYLOADS);
         }
         return contents.getFirst();
     }

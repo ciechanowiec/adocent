@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Diagram.ArrowDirection",
-    "message": "Arrow has two directions; use one head or draw separate arrows",
+    "message": "Strzałka ma dwa kierunki; zostaw jeden grot albo narysuj osobne strzałki",
     "line": 5,
     "column": 10,
     "severity": "error"
