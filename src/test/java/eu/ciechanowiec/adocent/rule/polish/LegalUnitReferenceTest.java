@@ -113,6 +113,20 @@ class LegalUnitReferenceTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"== § 1 Informacje poufne", "== § 2. Postanowienia ogólne", "== § 2a Zmiana umowy"})
+    void leavesATypedParagraphLabelToTheHeadingNumberRule(String heading, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, heading + "\n\nKonsument może odstąpić od umowy."), heading);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"== § 2 Stosowanie art. 5", "== § 5 umowy a prawo konsumenckie"})
+    void stillChecksAReferenceAfterOrInsteadOfATypedParagraphLabel(String heading, @TempDir Path root) {
+        List<Finding> found = findings(root, heading + "\n\nKonsument może odstąpić od umowy.");
+        assertEquals(1, found.size(), found.toString());
+        assertTrue(found.getFirst().message().startsWith("Dodaj skrót przywoływanego aktu"), found.toString());
+    }
+
+    @ParameterizedTest
     @ValueSource(
         strings = {"== Stosowanie art. 5", "== Art. 27. Odstąpienie od umowy", "== Zmiana § 1",
             "== Art. 27 i art. 28", "Art. 27.", ". Art. 27.", "[.lead]\nArt. 27."}

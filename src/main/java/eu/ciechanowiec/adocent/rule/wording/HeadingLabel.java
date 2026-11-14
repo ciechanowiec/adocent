@@ -10,8 +10,11 @@ import java.util.regex.Pattern;
  *
  * <p>A label is an arabic number of one to three digits per level, such as {@code 1.}, {@code 2.1.},
  * {@code 2.1} or {@code 1)}, a single Latin letter, such as {@code a)} or {@code A.}, or a Roman
- * numeral, such as {@code IV.}, each also enclosed in brackets, as in {@code (a)}. More wording follows
- * it after whitespace, and bold or italic marks may enclose it. A number or a word that carries no label punctuation
+ * numeral, such as {@code IV.}, each also enclosed in brackets, as in {@code (a)}. A paragraph sign with
+ * a number, as in {@code § 1. Postanowienia ogólne} or {@code § 2 Zakres umowy}, numbers a section of a
+ * contract or terms of service. Without a period it is a label only before a capitalized word, because
+ * {@code § 5 umowy} cites a provision. More wording follows the label after whitespace, and bold or
+ * italic marks may enclose it. A number or a word that carries no label punctuation
  * stays wording, so
  * {@code 2024 w liczbach}, {@code 5G}, {@code II wojna} and {@code A Guide} open with no label. A
  * single number with a period before a lowercase word is a Polish ordinal, as in {@code 18. urodziny},
@@ -31,9 +34,11 @@ public record HeadingLabel(String label, int offset, int end) {
 
     private static final String CORE = "(?:%s(?:\\.%s)*|[A-Za-z]|%s)".formatted(NUMBER, NUMBER, ROMAN);
 
+    private static final String SECTION = "§\\h*" + NUMBER + "[a-z]{0,3}\\.?";
+
     private static final Pattern LABEL = Pattern.compile(
-        "^\\h*[*_]{0,2}(?<label>\\(%s\\)|%s[.)]|%s(?:\\.%s)+)[*_]{0,2}\\h+(?=(?<next>\\S+))"
-            .formatted(CORE, CORE, NUMBER, NUMBER)
+        "^\\h*[*_]{0,2}(?<label>\\(%s\\)|%s[.)]|%s(?:\\.%s)+|%s)[*_]{0,2}\\h+(?=(?<next>\\S+))"
+            .formatted(CORE, CORE, NUMBER, NUMBER, SECTION)
     );
 
     private static final Pattern ORDINAL = Pattern.compile(NUMBER + "\\.");
@@ -65,6 +70,11 @@ public record HeadingLabel(String label, int offset, int end) {
         String next = found.group("next");
         boolean ordinal = ORDINAL.matcher(label).matches() && Character.isLowerCase(next.codePointAt(0));
         boolean quantity = DECIMAL.matcher(label).matches() && UNITS.contains(next.replaceFirst("[,.;:]$", ""));
-        return !ordinal && !quantity;
+        boolean citation = label.startsWith("§") && !label.endsWith(".") && opensLowercase(next);
+        return !(ordinal || quantity || citation);
+    }
+
+    private static boolean opensLowercase(String word) {
+        return word.codePoints().filter(Character::isLetter).findFirst().stream().noneMatch(Character::isUpperCase);
     }
 }

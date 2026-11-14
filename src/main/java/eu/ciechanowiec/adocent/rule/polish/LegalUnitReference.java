@@ -15,6 +15,7 @@ import eu.ciechanowiec.adocent.notation.LegalUnitSpan;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import eu.ciechanowiec.adocent.notation.RejectedUnitPhrase;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.HeadingLabel;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Path;
 import java.util.List;
@@ -57,7 +58,27 @@ record LegalUnitReference() implements BuiltInCheck {
             .collect(Collectors.toUnmodifiableSet());
         Language language = parsed.document().language();
         return LegalReferenceWording.in(parsed).stream().filter(wording -> !ownLabel(wording, headings))
-            .flatMap(wording -> on(wording, language)).distinct().toList();
+            .flatMap(wording -> on(wording, cited(wording, headings), language)).distinct().toList();
+    }
+
+    /*
+     * A heading that opens with a typed paragraph number, as in "== § 1 Informacje poufne", numbers its
+     * section rather than citing a provision. Structure.HeadingNumber reports that label, so the unit
+     * is left out here, while the rest of the heading remains checked.
+     */
+    private static List<LegalUnitSpan> cited(LegalReferenceWording wording, Set<HeadingLine> headings) {
+        List<LegalUnitSpan> units = new LegalReferenceGrammar(wording.text()).units();
+        SourceSpan line = wording.span(0, 0);
+        boolean heading = headings.contains(new HeadingLine(line.path(), line.startLine()));
+        boolean typed = heading && !units.isEmpty() && typedLabel(wording.text(), units.getFirst());
+        return typed ? units.subList(1, units.size()) : units;
+    }
+
+    private static boolean typedLabel(String text, LegalUnitSpan unit) {
+        int start = unit.match().start();
+        return LABEL_PREFIX.matcher(text.substring(0, start)).matches()
+            && HeadingLabel.of(text.substring(start)).filter(label -> label.offset() == 0)
+                .filter(label -> label.label().startsWith("§")).isPresent();
     }
 
     /*
@@ -84,8 +105,7 @@ record LegalUnitReference() implements BuiltInCheck {
         return new Finding(source.span(match.start(), match.end()), message, replacement);
     }
 
-    private static Stream<Finding> on(LegalReferenceWording line, Language language) {
-        List<LegalUnitSpan> units = new LegalReferenceGrammar(line.text()).units();
+    private static Stream<Finding> on(LegalReferenceWording line, List<LegalUnitSpan> units, Language language) {
         Stream<Finding> spelling = units.stream().flatMap(unit -> spelling(line, unit, language).stream());
         Stream<Finding> phrases = units.stream().flatMap(unit -> phrases(line, unit, language));
         Stream<Finding> order = IntStream.range(1, units.size())
