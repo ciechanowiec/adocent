@@ -13,9 +13,10 @@ import java.util.regex.Pattern;
  */
 record DateMidnight() implements BuiltInCheck {
 
+    private static final String MESSAGE = "'%s' reads as midnight to one reader and as noon to another";
+
     private static final BannedWording SWEEP = new BannedWording(
-        Pattern.compile(MeridiemTime.START + "12(?::00){0,2}\\h*" + MeridiemTime.MARKER + MeridiemTime.END),
-        "'%s' reads as midnight to one reader and as noon to another"
+        Pattern.compile(MeridiemTime.START + "12(?::00){0,2}\\h*" + MeridiemTime.MARKER + MeridiemTime.END)
     );
 
     @Override
@@ -25,6 +26,6 @@ record DateMidnight() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.found(parsed, MESSAGE);
     }
 }

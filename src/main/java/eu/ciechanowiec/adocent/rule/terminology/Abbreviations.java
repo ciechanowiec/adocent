@@ -31,10 +31,11 @@ record Abbreviations(Vocabulary vocabulary) implements BuiltInCheck {
     private static final Bilingual<SwappedWording> SWEEP = Bilingual.of(
         language -> SwappedWording.of(
             "terminology/abbreviations-%s".formatted(language.label()),
-            WordingCase.ANY_SCRIPT,
-            "'%s' shortens a word that prose writes out as '%s'"
+            WordingCase.ANY_SCRIPT
         )
     );
+
+    private static final String MESSAGE = "'%s' shortens a word that prose writes out as '%s'";
 
     @Override
     public RuleId id() {
@@ -47,8 +48,8 @@ record Abbreviations(Vocabulary vocabulary) implements BuiltInCheck {
         List<Pattern> terms = this.vocabulary().names().stream()
             .map(name -> Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(name) + "\\p{L}*"))
             .toList();
-        return SWEEP.in(parsed).found(parsed).stream().filter(finding -> !termed(finding.span(), source, terms))
-            .toList();
+        return SWEEP.in(parsed).found(parsed, MESSAGE).stream()
+            .filter(finding -> !termed(finding.span(), source, terms)).toList();
     }
 
     private static boolean termed(SourceSpan span, DocumentSource source, List<Pattern> terms) {

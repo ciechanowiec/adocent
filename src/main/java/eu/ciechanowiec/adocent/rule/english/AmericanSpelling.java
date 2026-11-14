@@ -24,10 +24,11 @@ import java.util.List;
  */
 record AmericanSpelling(Vocabulary vocabulary) implements BuiltInCheck {
 
+    private static final String MESSAGE = "'%s' is British spelling; American English writes '%s'";
+
     private static final BannedWording SWEEP = BannedWording.of(
         "english/american-spelling",
-        WordingCase.ANY,
-        "'%s' is British spelling; American English writes '%s'"
+        WordingCase.ANY
     );
 
     @Override
@@ -37,6 +38,6 @@ record AmericanSpelling(Vocabulary vocabulary) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed, this.vocabulary(), british -> new AmericanForm(british).american());
+        return SWEEP.found(parsed, this.vocabulary(), MESSAGE, british -> new AmericanForm(british).american());
     }
 }

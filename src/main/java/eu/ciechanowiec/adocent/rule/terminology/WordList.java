@@ -27,9 +27,7 @@ record WordList(Vocabulary vocabulary) implements BuiltInCheck {
     private static final Bilingual<SwappedWording> SWEEP = Bilingual.of(
         language -> SwappedWording.of(
             "terminology/word-list-%s".formatted(language.label()),
-            WordingCase.EXACT,
-            "'%s' is outside the spelling the word list fixes, which is '%s'",
-            "write %2$s instead of '%1$s'"
+            WordingCase.EXACT
         )
     );
 
@@ -42,6 +40,8 @@ record WordList(Vocabulary vocabulary) implements BuiltInCheck {
     public List<Finding> findings(ParsedDocument parsed) {
         Document document = parsed.document();
         NamedWording names = new NamedWording(document, this.vocabulary());
-        return SWEEP.in(parsed).found(parsed).stream().filter(finding -> names.outside(finding.span())).toList();
+        return SWEEP.in(parsed).found(
+            parsed, "'%s' is outside the spelling the word list fixes, which is '%s'", "write %2$s instead of '%1$s'"
+        ).stream().filter(finding -> names.outside(finding.span())).toList();
     }
 }

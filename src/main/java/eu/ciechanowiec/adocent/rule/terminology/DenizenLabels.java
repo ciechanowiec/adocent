@@ -16,10 +16,11 @@ import java.util.List;
  */
 record DenizenLabels() implements BuiltInCheck {
 
+    private static final String MESSAGE = "'%s' is not the demonym of the place, which is '%s'";
+
     private static final SwappedWording SWEEP = SwappedWording.of(
         "terminology/denizen-labels",
-        WordingCase.EXACT,
-        "'%s' is not the demonym of the place, which is '%s'"
+        WordingCase.EXACT
     );
 
     @Override
@@ -29,6 +30,6 @@ record DenizenLabels() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.found(parsed, MESSAGE);
     }
 }

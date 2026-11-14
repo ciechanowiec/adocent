@@ -31,8 +31,7 @@ record QuotePunctuation() implements BuiltInCheck {
     );
 
     private static final BannedWording SWEEP = new BannedWording(
-        Pattern.compile("\"[^\"]+\"[.,]"),
-        "'%s' leaves the comma or the period outside the quotation mark"
+        Pattern.compile("\"[^\"]+\"[.,]")
     );
 
     @Override
@@ -44,7 +43,7 @@ record QuotePunctuation() implements BuiltInCheck {
     public List<Finding> findings(ParsedDocument parsed) {
         return parsed.document().language() == Language.POLISH
             ? new Wording(parsed).lines().stream().flatMap(QuotePunctuation::polish).toList()
-            : SWEEP.found(parsed);
+            : SWEEP.found(parsed, "'%s' leaves the comma or the period outside the quotation mark");
     }
 
     private static Stream<Finding> polish(WordedLine line) {

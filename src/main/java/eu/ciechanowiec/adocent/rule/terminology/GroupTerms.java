@@ -21,10 +21,7 @@ record GroupTerms() implements BuiltInCheck {
     private static final Bilingual<SwappedWording> SWEEP = Bilingual.of(
         language -> SwappedWording.of(
             "terminology/group-terms-%s".formatted(language.label()),
-            WordingCase.ANY_SCRIPT,
-            language == Language.POLISH
-                ? "'%s' uses an incompatible collective term; inflect the dictionary form '%s' for this sentence"
-                : "'%s' is not the collective noun of the group, which is '%s'"
+            WordingCase.ANY_SCRIPT
         )
     );
 
@@ -35,6 +32,10 @@ record GroupTerms() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.in(parsed).found(parsed);
+        return SWEEP.in(parsed).found(
+            parsed, parsed.document().language() == Language.POLISH
+                ? "'%s' uses an incompatible collective term; inflect the dictionary form '%s' for this sentence"
+                : "'%s' is not the collective noun of the group, which is '%s'"
+        );
     }
 }

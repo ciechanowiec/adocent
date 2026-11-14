@@ -29,10 +29,11 @@ record BadWords() implements BuiltInCheck {
 
     private static final Pattern AMOUNT = Pattern.compile("\\s+(?:\\S+\\s+)?\\d.*");
 
+    private static final String MESSAGE = "'%s' is a filler phrase, and the sentence says the same with it struck out";
+
     private static final BannedWording SWEEP = BannedWording.of(
         "polish/bad-words",
-        WordingCase.ANY_SCRIPT,
-        "'%s' is a filler phrase, and the sentence says the same with it struck out"
+        WordingCase.ANY_SCRIPT
     );
 
     @Override
@@ -43,7 +44,7 @@ record BadWords() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         DocumentSource source = parsed.document().source();
-        return SWEEP.found(parsed).stream().filter(finding -> !total(finding.span(), source)).toList();
+        return SWEEP.found(parsed, MESSAGE).stream().filter(finding -> !total(finding.span(), source)).toList();
     }
 
     private static boolean total(SourceSpan span, DocumentSource source) {

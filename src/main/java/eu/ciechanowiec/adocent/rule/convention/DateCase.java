@@ -16,9 +16,11 @@ import java.util.regex.Pattern;
  */
 record DateCase() implements BuiltInCheck {
 
+    private static final String MESSAGE
+        = "'%s' writes the meridiem marker in lowercase without the periods that form takes";
+
     private static final BannedWording SWEEP = new BannedWording(
-        Pattern.compile(MeridiemTime.START + MeridiemTime.HOUR + "\\h*[ap]m" + MeridiemTime.END),
-        "'%s' writes the meridiem marker in lowercase without the periods that form takes"
+        Pattern.compile(MeridiemTime.START + MeridiemTime.HOUR + "\\h*[ap]m" + MeridiemTime.END)
     );
 
     @Override
@@ -28,6 +30,6 @@ record DateCase() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.found(parsed, MESSAGE);
     }
 }

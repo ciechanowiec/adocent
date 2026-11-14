@@ -23,15 +23,13 @@ import java.util.stream.Stream;
  *
  * <p>The message names both the wording found and the wording due, because for these rules the
  * repair is a word rather than a rewrite. A rule may say something else where an entry offers several
- * alternatives, each named on its own, so that a reader sees choices rather than one long phrase.
+ * alternatives, each named on its own, so that a reader sees choices rather than one long phrase. The
+ * rule gives both when it reads a document, worded in the language of that document.
  *
  * @param pattern the expression matching any entry of the corpus
  * @param swaps   the entries, each able to recognize itself and to name the wording due
- * @param message what the rule says, with the wording found and the wording due filled into it
- * @param choices what the rule says where the wording due offers alternatives, with the wording found
- *                and the quoted alternatives filled into it, or nothing to say the message there too
  */
-public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String message, Optional<String> choices) {
+public record SwappedWording(Pattern pattern, List<WordSwap> swaps) {
 
     private static final String ALTERNATIVE = " or ";
 
@@ -43,59 +41,47 @@ public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String messa
     }
 
     /**
-     * Builds a sweep that says the same message whatever the wording due offers.
-     *
-     * @param pattern the expression matching any entry of the corpus
-     * @param swaps   the entries, each able to recognize itself and to name the wording due
-     * @param message what the rule says, with the wording found and the wording due filled into it
-     */
-    public SwappedWording(Pattern pattern, List<WordSwap> swaps, String message) {
-        this(pattern, swaps, message, Optional.empty());
-    }
-
-    /**
      * Reads one corpus of swaps the JAR carries.
      *
-     * @param corpus  the name of the corpus
-     * @param regard  whether the wording is matched with regard to its case
-     * @param message what the rule says about wording it found
+     * @param corpus the name of the corpus
+     * @param regard whether the wording is matched with regard to its case
      * @return the sweep, ready to read a document
      */
-    public static SwappedWording of(String corpus, WordingCase regard, String message) {
-        return of(corpus, regard, message, Optional.empty());
-    }
-
-    /**
-     * Reads one corpus of swaps the JAR carries, saying something else where an entry offers choices.
-     *
-     * @param corpus  the name of the corpus
-     * @param regard  whether the wording is matched with regard to its case
-     * @param message what the rule says about wording it found
-     * @param choices what the rule says where the wording due offers alternatives
-     * @return the sweep, ready to read a document
-     */
-    public static SwappedWording of(String corpus, WordingCase regard, String message, String choices) {
-        return of(corpus, regard, message, Optional.of(choices));
-    }
-
-    private static SwappedWording of(String corpus, WordingCase regard, String message, Optional<String> choices) {
+    public static SwappedWording of(String corpus, WordingCase regard) {
         List<LexicalReplacement> entries = new LexicalCorpus(corpus).replacements();
         return new SwappedWording(
             WordingCorpus.anyOf(entries.stream().map(LexicalReplacement::pattern).toList(), regard),
-            entries.stream().map(entry -> swap(entry, regard)).toList(),
-            message,
-            choices
+            entries.stream().map(entry -> swap(entry, regard)).toList()
         );
     }
 
     /**
      * Finds every stretch of wording the corpus objects to.
      *
-     * @param parsed the document to read
+     * @param parsed  the document to read
+     * @param message what the rule says, with the wording found and the wording due filled into it
      * @return one finding for each match, at the columns the match covers
      */
-    public List<Finding> found(ParsedDocument parsed) {
-        return new Wording(parsed).lines().stream().flatMap(this::on).toList();
+    public List<Finding> found(ParsedDocument parsed, String message) {
+        return this.found(parsed, message, Optional.empty());
+    }
+
+    /**
+     * Finds every stretch of wording the corpus objects to, saying something else where an entry offers
+     * choices.
+     *
+     * @param parsed  the document to read
+     * @param message what the rule says, with the wording found and the wording due filled into it
+     * @param choices what the rule says where the wording due offers alternatives, with the wording found
+     *                and the quoted alternatives filled into it
+     * @return one finding for each match, at the columns the match covers
+     */
+    public List<Finding> found(ParsedDocument parsed, String message, String choices) {
+        return this.found(parsed, message, Optional.of(choices));
+    }
+
+    private List<Finding> found(ParsedDocument parsed, String message, Optional<String> choices) {
+        return new Wording(parsed).lines().stream().flatMap(line -> this.on(line, message, choices)).toList();
     }
 
     @Override
@@ -107,21 +93,20 @@ public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String messa
      * The marks of italics, bold and highlight are read as spaces, so an entry is recognized however
      * the word it objects to is emphasized, and the columns it is reported at stay the written ones.
      */
-    private Stream<Finding> on(WordedLine line) {
+    private Stream<Finding> on(WordedLine line, String message, Optional<String> choices) {
         String plain = FormattingMarks.unemphasized(line.wording());
         return this.pattern()
             .matcher(plain)
             .results()
             .filter(match -> this.swap(plain, match).outsideReplacement(plain, match.start(), match.end()))
-            .map(match -> line.found(match, this.said(line, plain, match)));
+            .map(match -> line.found(match, said(line.matched(match), this.swap(plain, match), message, choices)));
     }
 
-    private String said(WordedLine line, String plain, MatchResult match) {
-        String due = this.swap(plain, match).due();
-        List<String> alternatives = List.of(due.split(ALTERNATIVE));
-        return this.choices().filter(_ -> alternatives.size() > 1)
-            .map(choice -> choice.formatted(line.matched(match), listed(alternatives)))
-            .orElseGet(() -> this.message().formatted(line.matched(match), due));
+    private static String said(String found, WordSwap swap, String message, Optional<String> choices) {
+        List<String> alternatives = List.of(swap.due().split(ALTERNATIVE));
+        return choices.filter(_ -> alternatives.size() > 1)
+            .map(choice -> choice.formatted(found, listed(alternatives)))
+            .orElseGet(() -> message.formatted(found, swap.due()));
     }
 
     /*

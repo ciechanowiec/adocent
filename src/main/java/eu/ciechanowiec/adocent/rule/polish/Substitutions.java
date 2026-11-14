@@ -17,10 +17,11 @@ import java.util.List;
  */
 record Substitutions() implements BuiltInCheck {
 
+    private static final String MESSAGE = "'%s' misspells the fixed phrase, which Polish writes as '%s'";
+
     private static final SwappedWording SWEEP = SwappedWording.of(
         "polish/substitutions",
-        WordingCase.ANY_SCRIPT,
-        "'%s' misspells the fixed phrase, which Polish writes as '%s'"
+        WordingCase.ANY_SCRIPT
     );
 
     @Override
@@ -30,6 +31,6 @@ record Substitutions() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.found(parsed, MESSAGE);
     }
 }

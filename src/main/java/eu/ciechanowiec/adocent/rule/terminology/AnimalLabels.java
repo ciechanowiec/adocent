@@ -16,10 +16,11 @@ import java.util.List;
  */
 record AnimalLabels() implements BuiltInCheck {
 
+    private static final String MESSAGE = "'%s' describes what the single adjective '%s' names";
+
     private static final SwappedWording SWEEP = SwappedWording.of(
         "terminology/animal-labels",
-        WordingCase.EXACT,
-        "'%s' describes what the single adjective '%s' names"
+        WordingCase.EXACT
     );
 
     @Override
@@ -29,6 +30,6 @@ record AnimalLabels() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.found(parsed, MESSAGE);
     }
 }

@@ -20,21 +20,21 @@ import java.util.regex.Pattern;
  * <p>One heading yields at most one finding, which is what the specification allows for one defect
  * at one source location, so the first word that matches is the one the rule reports.
  *
- * @param opener  the expression matching a heading that opens with a word of the corpus
- * @param message what the rule says, with the word it found filled into it
+ * <p>The rule gives the message when it reads a document, worded in the language of that document.
+ *
+ * @param opener the expression matching a heading that opens with a word of the corpus
  */
-public record HeadingOpening(Pattern opener, String message) {
+public record HeadingOpening(Pattern opener) {
 
     /**
      * Reads one corpus of opening words the JAR carries.
      *
-     * @param corpus  the name of the corpus
-     * @param regard  whether the words are matched with regard to their case
-     * @param message what the rule says about a heading opening with one of them
+     * @param corpus the name of the corpus
+     * @param regard whether the words are matched with regard to their case
      * @return the sweep, ready to read a document
      */
-    public static HeadingOpening of(String corpus, WordingCase regard, String message) {
-        return new HeadingOpening(opener(new WordingCorpus(corpus).entries(), regard), message);
+    public static HeadingOpening of(String corpus, WordingCase regard) {
+        return new HeadingOpening(opener(new WordingCorpus(corpus).entries(), regard));
     }
 
     /*
@@ -52,30 +52,32 @@ public record HeadingOpening(Pattern opener, String message) {
     /**
      * Finds every heading the corpus objects to.
      *
-     * @param parsed the document to read
+     * @param parsed  the document to read
+     * @param message what the rule says about a heading opening with a word of the corpus, with the
+     *                word it found filled into it
      * @return one finding for each heading that opens with a word of the corpus
      */
-    public List<Finding> found(ParsedDocument parsed) {
+    public List<Finding> found(ParsedDocument parsed, String message) {
         return new Wording(parsed).headings().stream()
-            .map(this::on)
+            .map(heading -> this.on(heading, message))
             .flatMap(Optional::stream)
             .toList();
     }
 
-    private Optional<Finding> on(WordedHeading heading) {
+    private Optional<Finding> on(WordedHeading heading, String message) {
         return this.opener()
             .matcher(heading.wording())
             .results()
             .findFirst()
-            .map(match -> this.at(heading, match));
+            .map(match -> at(heading, match, message));
     }
 
-    private Finding at(WordedHeading heading, MatchResult match) {
+    private static Finding at(WordedHeading heading, MatchResult match, String message) {
         int start = heading.column() + match.start();
         return heading.found(
             start,
             start + match.end() - match.start() - 1,
-            this.message().formatted(heading.wording().substring(match.start(), match.end()))
+            message.formatted(heading.wording().substring(match.start(), match.end()))
         );
     }
 }

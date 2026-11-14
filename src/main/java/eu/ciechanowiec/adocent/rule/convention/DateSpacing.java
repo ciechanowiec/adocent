@@ -13,9 +13,10 @@ import java.util.regex.Pattern;
  */
 record DateSpacing() implements BuiltInCheck {
 
+    private static final String MESSAGE = "'%s' writes the meridiem marker with no space in front of it";
+
     private static final BannedWording SWEEP = new BannedWording(
-        Pattern.compile(MeridiemTime.START + MeridiemTime.HOUR + MeridiemTime.MARKER + MeridiemTime.END),
-        "'%s' writes the meridiem marker with no space in front of it"
+        Pattern.compile(MeridiemTime.START + MeridiemTime.HOUR + MeridiemTime.MARKER + MeridiemTime.END)
     );
 
     @Override
@@ -25,6 +26,6 @@ record DateSpacing() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.found(parsed, MESSAGE);
     }
 }

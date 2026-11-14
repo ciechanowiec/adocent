@@ -32,11 +32,11 @@ record Ranges() implements BuiltInCheck {
     private static final String MESSAGE = "'%s' introduces a range with a word the dash already carries";
 
     private static final BannedWording ENGLISH = new BannedWording(
-        Pattern.compile("(?:from|between)" + RANGE), MESSAGE
+        Pattern.compile("(?:from|between)" + RANGE)
     );
 
     private static final BannedWording POLISH = new BannedWording(
-        Pattern.compile("(?<![\\p{L}\\p{N}_])(?:między|pomiędzy)" + RANGE), MESSAGE
+        Pattern.compile("(?<![\\p{L}\\p{N}_])(?:między|pomiędzy)" + RANGE)
     );
 
     @Override
@@ -46,6 +46,6 @@ record Ranges() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return (parsed.document().language() == Language.POLISH ? POLISH : ENGLISH).found(parsed);
+        return (parsed.document().language() == Language.POLISH ? POLISH : ENGLISH).found(parsed, MESSAGE);
     }
 }

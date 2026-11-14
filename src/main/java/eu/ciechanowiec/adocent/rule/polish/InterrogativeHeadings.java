@@ -18,10 +18,12 @@ import java.util.List;
  */
 record InterrogativeHeadings() implements BuiltInCheck {
 
+    private static final String MESSAGE
+        = "'%s' opens a question-style heading, where a heading names its topic with a noun phrase";
+
     private static final HeadingOpening SWEEP = HeadingOpening.of(
         "polish/interrogative-openers",
-        WordingCase.ANY_SCRIPT,
-        "'%s' opens a question-style heading, where a heading names its topic with a noun phrase"
+        WordingCase.ANY_SCRIPT
     );
 
     @Override
@@ -31,6 +33,6 @@ record InterrogativeHeadings() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.found(parsed, MESSAGE);
     }
 }

@@ -18,11 +18,13 @@ import java.util.List;
  */
 record InterrogativeHeadings() implements BuiltInCheck {
 
+    private static final String MESSAGE
+        = "'%s' opens the heading with an interrogative or conditional word, where a heading names its topic "
+            + "with a noun phrase";
+
     private static final HeadingOpening SWEEP = HeadingOpening.of(
         "english/interrogative-openers",
-        WordingCase.ANY,
-        "'%s' opens the heading with an interrogative or conditional word, where a heading names its topic "
-            + "with a noun phrase"
+        WordingCase.ANY
     );
 
     @Override
@@ -32,6 +34,6 @@ record InterrogativeHeadings() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.found(parsed, MESSAGE);
     }
 }

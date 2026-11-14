@@ -25,7 +25,7 @@ record Currency() implements BuiltInCheck {
         = "'%s' writes the currency symbol and the name of the currency in one amount";
 
     private static final BannedWording ENGLISH = new BannedWording(
-        Pattern.compile("(?i)\\$(?:\\d{1,3}(?:,\\d{3})+|\\d*) ?(?:dollars|usd|us dollars)"), MESSAGE
+        Pattern.compile("(?i)\\$(?:\\d{1,3}(?:,\\d{3})+|\\d*) ?(?:dollars|usd|us dollars)")
     );
 
     private static final String AMOUNT = "\\d+(?:[ \\u00A0]\\d{3})*(?:,\\d+)?";
@@ -38,8 +38,7 @@ record Currency() implements BuiltInCheck {
         Pattern.compile(
             "(?iu)(?<![\\p{L}\\p{N}_])(?:%1$s ?zł ?%2$s|pln ?%1$s ?zł|(?:\\$ ?%1$s|%1$s ?\\$) ?%3$s)%4$s"
                 .formatted(AMOUNT, ZLOTY, DOLLAR, "(?![\\p{L}\\p{N}_])")
-        ),
-        MESSAGE
+        )
     );
 
     @Override
@@ -49,6 +48,6 @@ record Currency() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return (parsed.document().language() == Language.POLISH ? POLISH : ENGLISH).found(parsed);
+        return (parsed.document().language() == Language.POLISH ? POLISH : ENGLISH).found(parsed, MESSAGE);
     }
 }

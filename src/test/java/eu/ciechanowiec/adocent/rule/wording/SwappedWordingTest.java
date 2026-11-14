@@ -12,7 +12,6 @@ import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import java.util.regex.Pattern;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
@@ -93,17 +92,17 @@ class SwappedWordingTest {
         Pattern combined = WordingCorpus.anyOf(
             swaps.stream().map(entry -> entry.wording().pattern()).toList(), WordingCase.EXACT
         );
-        SwappedWording wording = new SwappedWording(
-            combined, swaps, MESSAGE, Optional.of("write %2$s instead of '%1$s'")
-        );
+        SwappedWording wording = new SwappedWording(combined, swaps);
+        String choices = "write %2$s instead of '%1$s'";
         assertEquals(
             List.of(
                 "write 'alpha', 'gamma' or 'delta' instead of 'beta'", "write 'eta' or 'theta' instead of 'zeta'",
                 MESSAGE.formatted("kappa", "lambda")
             ),
-            wording.found(this.parsed("The beta, the zeta and the kappa.")).stream().map(Finding::message).toList()
+            wording.found(this.parsed("The beta, the zeta and the kappa."), MESSAGE, choices).stream()
+                .map(Finding::message).toList()
         );
-        assertEquals(List.of(), wording.found(this.parsed("The alpha, the theta and the lambda.")));
+        assertEquals(List.of(), wording.found(this.parsed("The alpha, the theta and the lambda."), MESSAGE, choices));
     }
 
     @Test
@@ -128,16 +127,16 @@ class SwappedWordingTest {
 
     @Test
     void failsWhenAMatchedExpressionHasNoOwningEntry() {
-        SwappedWording wording = new SwappedWording(Pattern.compile("absent"), List.of(), MESSAGE);
+        SwappedWording wording = new SwappedWording(Pattern.compile("absent"), List.of());
         ParsedDocument parsed = this.parsed("The absent entry.");
-        assertThrows(FailedRunException.class, () -> wording.found(parsed));
+        assertThrows(FailedRunException.class, () -> wording.found(parsed, MESSAGE));
     }
 
     private List<Finding> findings(String text, List<WordSwap> swaps) {
         Pattern combined = WordingCorpus.anyOf(
             swaps.stream().map(swap -> swap.wording().pattern()).toList(), WordingCase.EXACT
         );
-        return new SwappedWording(combined, swaps, MESSAGE).found(this.parsed(text));
+        return new SwappedWording(combined, swaps).found(this.parsed(text), MESSAGE);
     }
 
     @SneakyThrows

@@ -20,8 +20,7 @@ record RasSyndrome() implements BuiltInCheck {
     private static final Bilingual<BannedWording> SWEEP = Bilingual.of(
         language -> BannedWording.of(
             "terminology/ras-syndrome-%s".formatted(language.label()),
-            WordingCase.EXACT_SCRIPT,
-            "'%s' repeats a word already expressed by the acronym"
+            WordingCase.EXACT_SCRIPT
         )
     );
 
@@ -32,6 +31,6 @@ record RasSyndrome() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.in(parsed).found(parsed);
+        return SWEEP.in(parsed).found(parsed, "'%s' repeats a word already expressed by the acronym");
     }
 }

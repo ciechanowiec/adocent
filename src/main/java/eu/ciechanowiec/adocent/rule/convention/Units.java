@@ -20,11 +20,12 @@ import java.util.regex.Pattern;
  */
 record Units() implements BuiltInCheck {
 
+    private static final String MESSAGE = "'%s' writes no non-breaking space between the number and the unit";
+
     private static final BannedWording SWEEP = new BannedWording(
         Pattern.compile(
             "(?U)\\b\\d+(?:B|kB|MB|GB|TB)(?!\\p{L})|\\b(?!(?:1\\d\\d|20\\d)0s\\b)\\d+(?:ns|ms|s|min|h|d)(?!\\p{L})"
-        ),
-        "'%s' writes no non-breaking space between the number and the unit"
+        )
     );
 
     @Override
@@ -34,6 +35,6 @@ record Units() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.found(parsed, MESSAGE);
     }
 }

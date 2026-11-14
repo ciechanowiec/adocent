@@ -16,10 +16,11 @@ import java.util.List;
  */
 record Diacritical() implements BuiltInCheck {
 
+    private static final String MESSAGE = "'%s' is written without the diacritics of '%s'";
+
     private static final SwappedWording SWEEP = SwappedWording.of(
         "terminology/diacritical",
-        WordingCase.ANY,
-        "'%s' is written without the diacritics of '%s'"
+        WordingCase.ANY
     );
 
     @Override
@@ -29,6 +30,6 @@ record Diacritical() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.found(parsed, MESSAGE);
     }
 }

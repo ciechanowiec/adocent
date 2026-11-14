@@ -17,6 +17,8 @@ import java.util.regex.Pattern;
  */
 record DecimalPlaces() implements BuiltInCheck {
 
+    private static final String MESSAGE = "'%s' is rounded to fewer decimal places than the claim it supports needs";
+
     private static final Bilingual<BannedWording> SWEEP = new Bilingual<>(
         sweep("\\."), sweep("[.,]")
     );
@@ -28,7 +30,7 @@ record DecimalPlaces() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.in(parsed).found(parsed);
+        return SWEEP.in(parsed).found(parsed, MESSAGE);
     }
 
     private static BannedWording sweep(String separator) {
@@ -36,8 +38,7 @@ record DecimalPlaces() implements BuiltInCheck {
             Pattern.compile(
                 "(?iu)(?<![\\p{L}\\p{N}_])p\\h*=\\h*0" + separator
                     + "0{2,4}(?![\\p{L}\\p{N}_]|[.,][0-9])"
-            ),
-            "'%s' is rounded to fewer decimal places than the claim it supports needs"
+            )
         );
     }
 }

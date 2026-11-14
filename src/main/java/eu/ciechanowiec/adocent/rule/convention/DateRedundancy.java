@@ -14,6 +14,8 @@ import java.util.regex.Pattern;
  */
 record DateRedundancy() implements BuiltInCheck {
 
+    private static final String MESSAGE = "'%s' names the part of the day the meridiem marker already carries";
+
     private static final Bilingual<BannedWording> SWEEP = new Bilingual<>(
         sweep("in the morning", "in the (?:evening|afternoon)|at night"),
         sweep("rano|przed południem", "po południu|wieczorem|w nocy")
@@ -26,7 +28,7 @@ record DateRedundancy() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.in(parsed).found(parsed);
+        return SWEEP.in(parsed).found(parsed, MESSAGE);
     }
 
     private static BannedWording sweep(String morning, String evening) {
@@ -35,8 +37,7 @@ record DateRedundancy() implements BuiltInCheck {
                 "(?iu)" + MeridiemTime.START + MeridiemTime.HOUR
                     + "\\h*(?:(?:am|a\\.m\\.)\\h+(?:" + morning + ")|(?:pm|p\\.m\\.)\\h+(?:"
                     + evening + "))" + MeridiemTime.END
-            ),
-            "'%s' names the part of the day the meridiem marker already carries"
+            )
         );
     }
 }
