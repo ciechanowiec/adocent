@@ -37,13 +37,13 @@ class QuoteLocatedPdfTest {
 
     private static final String ACROSS = "The gate is open. Revenue rose";
 
-    private static final String ELSEWHERE
-        = "The quote is not on the pages the locator \"%s\" names in \"%s\", but on %s "
-            + "of the file, and the pages it stands on print no number the locator names";
+    private static final int PLAIN_PAGES = 5;
 
-    private static final String NONE = "The locator \"%s\" names no pages of \"%s\", which has %d pages";
+    private static final Worded THREE_PAGES = SourceSaid.listed(
+        SourceSaid.pages("1"), SourceSaid.pages("3"), SourceSaid.pages("4")
+    );
 
-    private static final String UNPRINTED = ", and the pages the quote stands on print no number it names";
+    private static final int ARTICLE_PAGES = 4;
 
     /*
      * Five pages printing no numbers of their own, so only the count of the file numbers them.
@@ -102,7 +102,9 @@ class QuoteLocatedPdfTest {
     void rejectsPagesThatDoNotCarryAQuoteTheFileCarriesElsewhere(String locator, @TempDir Path root) {
         List<Finding> found = findings(root, PLAIN, locator, GATE);
         assertEquals(1, found.size());
-        assertEquals(ELSEWHERE.formatted(locator, PATH, THIRD), found.getFirst().message());
+        assertEquals(
+            SourceSaid.pagesElsewhere(this.language, locator, PATH, SourceSaid.pages("3")), found.getFirst().message()
+        );
         assertEquals(3, found.getFirst().span().startLine());
         assertEquals(OPENING.length() + 1, found.getFirst().span().startColumn());
         assertEquals(OPENING.length() + locator.length(), found.getFirst().span().endColumn());
@@ -111,7 +113,9 @@ class QuoteLocatedPdfTest {
     @Test
     void asksARangeOfAQuoteRunningOntoTheNextPage(@TempDir Path root) {
         assertEquals(
-            List.of(ELSEWHERE.formatted(THIRD, PATH, "pages 3-4")), messages(root, PLAIN, THIRD, ACROSS)
+            List.of(SourceSaid.pagesElsewhere(this.language, THIRD, PATH, SourceSaid.pages("3-4"))), messages(
+                root, PLAIN, THIRD, ACROSS
+            )
         );
         assertEquals(List.of(), findings(root, PLAIN, "pages 3-4", ACROSS));
         assertEquals(List.of(), findings(root, PLAIN, "strony 2-5", ACROSS));
@@ -119,18 +123,35 @@ class QuoteLocatedPdfTest {
 
     @Test
     void rejectsPagesTheFileDoesNotHave(@TempDir Path root) {
-        assertEquals(List.of(NONE.formatted("page 9", PATH, 5) + UNPRINTED), messages(root, PLAIN, "page 9", GATE));
         assertEquals(
-            List.of(NONE.formatted("strony 3-6", PATH, 5) + UNPRINTED), messages(root, PLAIN, "strony 3-6", GATE)
+            List.of(
+                SourceSaid.noPages(this.language, "page 9", PATH, PLAIN_PAGES) + SourceSaid.unprinted(this.language)
+            ), messages(root, PLAIN, "page 9", GATE)
         );
-        assertEquals(List.of(NONE.formatted("page 0", PATH, 5)), messages(root, PLAIN, "page 0", GATE));
         assertEquals(
-            List.of("The locator \"page 2\" names no pages of \"%s\", which has 1 page".formatted(PATH) + UNPRINTED),
+            List.of(
+                SourceSaid.noPages(this.language, "strony 3-6", PATH, PLAIN_PAGES) + SourceSaid.unprinted(this.language)
+            ), messages(root, PLAIN, "strony 3-6", GATE)
+        );
+        assertEquals(
+            List.of(SourceSaid.noPages(this.language, "page 0", PATH, PLAIN_PAGES)), messages(
+                root, PLAIN, "page 0", GATE
+            )
+        );
+        assertEquals(
+            List.of(SourceSaid.noPages(this.language, "page 2", PATH, 1) + SourceSaid.unprinted(this.language)),
             messages(root, new PagedPdf(List.of(List.of(GATE)), false), "page 2", GATE)
         );
-        assertEquals(List.of(NONE.formatted("pages 3-2", PATH, 5)), messages(root, PLAIN, "pages 3-2", GATE));
         assertEquals(
-            List.of(NONE.formatted("page 99999999999999999999", PATH, 5) + UNPRINTED),
+            List.of(SourceSaid.noPages(this.language, "pages 3-2", PATH, PLAIN_PAGES)), messages(
+                root, PLAIN, "pages 3-2", GATE
+            )
+        );
+        assertEquals(
+            List.of(
+                SourceSaid.noPages(this.language, "page 99999999999999999999", PATH, PLAIN_PAGES) + SourceSaid
+                    .unprinted(this.language)
+            ),
             messages(root, PLAIN, "page 99999999999999999999", GATE)
         );
     }
@@ -148,9 +169,15 @@ class QuoteLocatedPdfTest {
     @ParameterizedTest
     @ValueSource(strings = {"page 2", "strona 5", "page 4", "pages 4-5"})
     void rejectsAPageOfAReportWithFrontMatterThatNeitherCountsNorPrints(String locator, @TempDir Path root) {
-        assertEquals(List.of(ELSEWHERE.formatted(locator, PATH, THIRD)), messages(root, NUMBERED, locator, GATE));
         assertEquals(
-            List.of(NONE.formatted("page 6", PATH, 5) + UNPRINTED), messages(root, NUMBERED, "page 6", GATE)
+            List.of(SourceSaid.pagesElsewhere(this.language, locator, PATH, SourceSaid.pages("3"))), messages(
+                root, NUMBERED, locator, GATE
+            )
+        );
+        assertEquals(
+            List.of(
+                SourceSaid.noPages(this.language, "page 6", PATH, PLAIN_PAGES) + SourceSaid.unprinted(this.language)
+            ), messages(root, NUMBERED, "page 6", GATE)
         );
     }
 
@@ -165,7 +192,12 @@ class QuoteLocatedPdfTest {
     void readsThePagesAnArticleWasPrintedOn(String locator, int count, @TempDir Path root) {
         List<String> found = messages(root, ARTICLE, locator, GATE);
         assertEquals(count, found.size());
-        found.forEach(message -> assertEquals(NONE.formatted(locator, PATH, 4) + UNPRINTED, message));
+        found.forEach(
+            message -> assertEquals(
+                SourceSaid.noPages(this.language, locator, PATH, ARTICLE_PAGES) + SourceSaid.unprinted(this.language),
+                message
+            )
+        );
     }
 
     /*
@@ -177,7 +209,9 @@ class QuoteLocatedPdfTest {
         assertEquals(List.of(), findings(root, ARTICLE, "pages 246-247", ACROSS));
         assertEquals(List.of(), findings(root, ARTICLE, "pages 2-3", ACROSS));
         assertEquals(
-            List.of(NONE.formatted("page 246", PATH, 4) + UNPRINTED), messages(root, ARTICLE, "page 246", ACROSS)
+            List.of(
+                SourceSaid.noPages(this.language, "page 246", PATH, ARTICLE_PAGES) + SourceSaid.unprinted(this.language)
+            ), messages(root, ARTICLE, "page 246", ACROSS)
         );
     }
 
@@ -205,12 +239,12 @@ class QuoteLocatedPdfTest {
             List.of(List.of(GATE), List.of(), List.of(GATE), List.of(GATE), List.of(GATE), List.of("End")), false
         );
         assertEquals(
-            List.of(ELSEWHERE.formatted("page 6", PATH, "page 1, page 3 and page 4")),
+            List.of(SourceSaid.pagesElsewhere(this.language, "page 6", PATH, THREE_PAGES)),
             messages(root, repeated, "page 6", GATE)
         );
         assertEquals(List.of(), findings(root, repeated, "page 5", GATE));
         assertEquals(
-            List.of(ELSEWHERE.formatted("page 2", PATH, "page 1, page 3 and page 4")),
+            List.of(SourceSaid.pagesElsewhere(this.language, "page 2", PATH, THREE_PAGES)),
             messages(root, repeated, "page 2", GATE)
         );
     }

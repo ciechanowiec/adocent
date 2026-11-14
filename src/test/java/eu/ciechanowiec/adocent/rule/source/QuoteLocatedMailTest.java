@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.SourceMailMessage;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -28,12 +29,9 @@ class QuoteLocatedMailTest {
 
     private static final String EML = ".eml";
 
-    private static final String ELSEWHERE
-        = "The quote is not in the message the locator \"%s\" names in \"%s\", but in %s";
+    private static final String ANNA = "Anna Nowak <anna.nowak@example.com>";
 
-    private static final String ANNA_SENT = "the message from Anna Nowak <anna.nowak@example.com> sent ";
-
-    private static final String PIOTR_SENT = "the message from Piotr Zielinski <piotr@example.com> sent ";
+    private static final String PIOTR = "Piotr Zielinski <piotr@example.com>";
 
     private static final String OFFICE = "Office <office@example.com>";
 
@@ -82,8 +80,8 @@ class QuoteLocatedMailTest {
         List<Finding> found = findings(root, path, locator, MailFiles.POSTPONED);
         assertEquals(1, found.size());
         assertEquals(
-            ELSEWHERE.formatted(locator, path, ANNA_SENT + "24 September 2026 16:45:00 +02:00"), found.getFirst()
-                .message()
+            this.elsewhere(locator, path, SourceSaid.message(ANNA, "24 Sep 2026 16:45:00 +0200")),
+            found.getFirst().message()
         );
         assertEquals(3, found.getFirst().span().startLine());
         assertEquals(OPENING.length() + 1, found.getFirst().span().startColumn());
@@ -96,10 +94,11 @@ class QuoteLocatedMailTest {
         String office = "office@example.com, 25 September 2026 07:00 UTC";
         assertEquals(
             List.of(
-                ELSEWHERE.formatted(
-                    office, path,
-                    "the messages from Piotr Zielinski <piotr@example.com> sent 23 September 2026 09:10:00 +02:00 "
-                        + "and from Anna Nowak <anna.nowak@example.com> sent 24 September 2026 16:45:00 +02:00"
+                SourceSaid.said(
+                    this.language, SourceMailMessage.MESSAGES_ELSEWHERE, office, path, SourceSaid.listed(
+                        SourceSaid.message(PIOTR, "23 Sep 2026 09:10:00 +0200"),
+                        SourceSaid.message(ANNA, "24 Sep 2026 16:45:00 +0200")
+                    )
                 )
             ),
             messages(findings(root, path, office, "+0200"))
@@ -107,8 +106,7 @@ class QuoteLocatedMailTest {
         String piotr = "piotr@example.com, 23 September 2026 09:10 +02:00";
         assertEquals(
             List.of(
-                "The quote is not in the message the locator \"%s\" names in \"%s\", ".formatted(piotr, path)
-                    + "and no one message carries it whole"
+                SourceSaid.said(this.language, SourceMailMessage.MESSAGE_SCATTERED, piotr, path)
             ),
             messages(findings(root, path, piotr, MailFiles.CONFIRMED + " Delivery schedule"))
         );
@@ -121,11 +119,13 @@ class QuoteLocatedMailTest {
         String locator = sender + ", 23 September 2026 09:10 +02:00";
         assertEquals(
             List.of(
-                ("The locator \"%s\" names no message of \"%s\", whose messages are from %s sent "
-                    + "25 September 2026 07:00:00 +00:00, from Piotr Zielinski <piotr@example.com> sent "
-                    + "23 September 2026 09:10:00 +02:00 and from Anna Nowak <anna.nowak@example.com> sent "
-                    + "24 September 2026 16:45:00 +02:00")
-                    .formatted(locator, path, OFFICE)
+                SourceSaid.said(
+                    this.language, SourceMailMessage.MESSAGE_NONE, locator, path, SourceSaid.listed(
+                        SourceSaid.message(OFFICE, "25 Sep 2026 07:00:00 +0000"),
+                        SourceSaid.message(PIOTR, "23 Sep 2026 09:10:00 +0200"),
+                        SourceSaid.message(ANNA, "24 Sep 2026 16:45:00 +0200")
+                    )
+                )
             ),
             messages(findings(root, path, locator, MailFiles.POSTPONED))
         );
@@ -206,11 +206,11 @@ class QuoteLocatedMailTest {
     )
     void tellsAForwardFromTheMessageItForwards(String encoding, String locator, String quote, @TempDir Path root) {
         String path = MailFiles.written(root, EML, MailFiles.forward(encoding));
-        String place = MailFiles.SECOND.equals(quote)
-            ? ANNA_SENT + "22 September 2026 14:05:31 +02:00"
-            : PIOTR_SENT + "24 September 2026 08:00:00 +00:00";
+        Worded place = MailFiles.SECOND.equals(quote)
+            ? SourceSaid.message(ANNA, "22 Sep 2026 14:05:31 +0200")
+            : SourceSaid.message(PIOTR, "24 Sep 2026 08:00:00 +0000");
         assertEquals(
-            List.of(ELSEWHERE.formatted(locator, path, place)), messages(findings(root, path, locator, quote))
+            List.of(this.elsewhere(locator, path, place)), messages(findings(root, path, locator, quote))
         );
     }
 
@@ -223,7 +223,7 @@ class QuoteLocatedMailTest {
         String path = MailFiles.written(root, EML, twice);
         String office = "office@example.com, 25 September 2026 07:00 UTC";
         assertEquals(
-            List.of(ELSEWHERE.formatted(office, path, ANNA_SENT + "22 September 2026 14:05:31 +02:00")),
+            List.of(this.elsewhere(office, path, SourceSaid.message(ANNA, "22 Sep 2026 14:05:31 +0200"))),
             messages(findings(root, path, office, MailFiles.SECOND))
         );
         assertEquals(
@@ -328,5 +328,9 @@ class QuoteLocatedMailTest {
             Archived as:: `%s`
             SHA-256:: `+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa+`
             """.formatted(OPENING, locator, quote, archived);
+    }
+
+    private String elsewhere(String locator, String path, Worded place) {
+        return SourceSaid.said(this.language, SourceMailMessage.MESSAGE_ELSEWHERE, locator, path, place);
     }
 }

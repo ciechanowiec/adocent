@@ -167,7 +167,7 @@ class ArchiveContainmentTest {
     private static void assertRejected(SourceReading reading) {
         List<Finding> findings = new FileExists(reading.repository()).findings(reading.parsed());
         assertEquals(1, findings.size());
-        assertTrue(findings.getFirst().message().contains("strictly inside .adocent/resources/sources/"));
+        assertTrue(findings.getFirst().message().contains(" .adocent/resources/sources/ "));
         assertEquals(10, findings.getFirst().span().startLine());
     }
 }

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.config.BuiltInDefaults;
 import eu.ciechanowiec.adocent.facts.SourceClass;
+import eu.ciechanowiec.adocent.facts.SourceSchemaMessage;
 import eu.ciechanowiec.adocent.host.GitCommand;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -63,7 +64,10 @@ class SourceFieldCommandTest {
         assertEquals(rejected.code(), plain.code());
         assertTrue(plain.output().contains(INCLUDED), plain.output());
         assertTrue(plain.output().contains("  " + line + ":1"), plain.output());
-        assertTrue(plain.output().contains("The \"%s\" field must not be blank".formatted(key)), plain.output());
+        assertTrue(
+            plain.output().contains(new SourceNotation(language).said(SourceSchemaMessage.FIELD_BLANK, key)),
+            plain.output()
+        );
         Files.writeString(included, original);
         Outcome restored = run.perform(LINT, document, "--json");
         assertEquals(ExitCode.COMPLETED, restored.code(), restored.output() + restored.diagnostics());

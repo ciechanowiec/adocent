@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.document.CitedItem;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
 import java.util.Optional;
 
@@ -25,19 +26,22 @@ record QuoteCheck(
     /**
      * Raises a finding placed at the reference the quoted item opens with.
      *
-     * @param wording what the rule objects to, with one place for the archive path
+     * @param message what the rule objects to
      * @return the finding
      */
-    Finding found(String wording) {
-        return SourceReading.found(this.footnote(), this.item(), wording.formatted(this.path()));
+    Finding found(String message) {
+        return SourceReading.found(this.footnote(), this.item(), message);
     }
 
     /**
      * Raises a finding placed at the locator that does not lead to the quote.
      *
+     * @param language the language the finding is worded in
      * @return the finding, or nothing when the locator leads to the quote or is not read
      */
-    Optional<Finding> misplaced() {
-        return this.fault().map(found -> this.footnote().found(found.message(), found.offset(), found.length()));
+    Optional<Finding> misplaced(Language language) {
+        return this.fault().map(
+            found -> this.footnote().found(found.message().in(language), found.offset(), found.length())
+        );
     }
 }

@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -43,7 +44,7 @@ sealed interface FieldShape permits BasicFieldShape, LegalFieldShape {
      * @return the expected written form
      */
     default String expected(Language language) {
-        return SourceRecords.expected(this.identifier());
+        return WordingCatalog.carried().text(SourceRecords.expected(this.identifier()), language);
     }
 
     /**

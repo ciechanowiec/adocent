@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.EmailFields",
-    "message": "The \"Nadawca\" value \"Clerk <clerk@example.invalid>\" is not the sender of \".adocent/resources/sources/sample.eml\", which is Registrar <registrar@example.invalid>",
+    "message": "Pole \"Nadawca\" podaje \"Clerk <clerk@example.invalid>\", ale nadawcą wiadomości \".adocent/resources/sources/sample.eml\" jest Registrar <registrar@example.invalid>",
     "line": 14,
     "column": 1,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.EmailFields",
-    "message": "The \"Wysłano\" value \"16 czerwca 2026 r. 09:12 UTC\" is not when \".adocent/resources/sources/sample.eml\" was sent, which is 15 June 2026 09:12:00 +00:00",
+    "message": "Pole \"Wysłano\" podaje \"16 czerwca 2026 r. 09:12 UTC\", ale wiadomość \".adocent/resources/sources/sample.eml\" wysłano 15 czerwca 2026 r. 09:12:00 +00:00",
     "line": 23,
     "column": 1,
     "severity": "error"

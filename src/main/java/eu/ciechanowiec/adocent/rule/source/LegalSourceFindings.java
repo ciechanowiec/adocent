@@ -6,6 +6,8 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.InstrumentType;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.LegalType;
+import eu.ciechanowiec.adocent.facts.SourceMessage;
+import eu.ciechanowiec.adocent.facts.SourceSchemaMessage;
 import eu.ciechanowiec.adocent.notation.LegalSourceCatalog;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Optional;
@@ -29,7 +31,8 @@ record LegalSourceFindings(SourceReading reading) {
         return replacement(identifier).stream().map(
             type -> this.reading().found(
                 entry, CommonField.TYPE,
-                "Use the source type \"%s\" for this legal identifier".formatted(
+                WordingCatalog.carried().formatted(
+                    SourceSchemaMessage.TYPE_FOR_IDENTIFIER, Language.POLISH,
                     WordingCatalog.carried().text(type, Language.POLISH)
                 )
             )
@@ -44,8 +47,9 @@ record LegalSourceFindings(SourceReading reading) {
             .filter(field -> LegalSourceCatalog.rulingReferences().matcher(field.value()).find())
             .map(
                 field -> Finding.at(
-                    field.line(), "A ruling record omits database numbers and report-series references; "
-                        + "identify the ruling by its court, date and case number"
+                    field.line(),
+                    WordingCatalog.carried()
+                        .text(SourceMessage.RULING_REFERENCE_FIELD, this.reading().document().language())
                 )
             );
     }

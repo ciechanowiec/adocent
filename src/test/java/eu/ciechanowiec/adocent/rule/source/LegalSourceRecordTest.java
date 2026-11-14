@@ -158,7 +158,10 @@ class LegalSourceRecordTest {
         for (String forbidden : List.of("OSNC 2019, nr 12, poz. 118", "LEX nr 123", "Legalis nr 123")) {
             List<Finding> found = findings(root, language, RULING + "Bench:: " + forbidden + "\n");
             assertEquals(1, found.size());
-            assertTrue(found.getFirst().message().contains("database numbers"));
+            assertTrue(
+                found.getFirst().message()
+                    .contains(language == Language.ENGLISH ? "database numbers" : "numerów z baz danych")
+            );
         }
         assertEquals(
             List.of(), findings(

@@ -63,7 +63,12 @@ public enum CommonMessage implements FindingWording {
     /**
      * An exclamation mark named as the mark a wording ends with.
      */
-    EXCLAMATION_MARK("message.common.exclamationMark");
+    EXCLAMATION_MARK("message.common.exclamationMark"),
+
+    /**
+     * The word joining the last two items of a list.
+     */
+    AND("message.common.and");
 
     private final String id;
 

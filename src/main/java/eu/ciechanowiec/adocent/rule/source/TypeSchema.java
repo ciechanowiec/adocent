@@ -4,11 +4,14 @@ import eu.ciechanowiec.adocent.document.SourceField;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceFieldName;
+import eu.ciechanowiec.adocent.facts.SourceSchemaMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -43,17 +46,23 @@ record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
 
     private static Stream<Finding> title(SourceReading reading, BibliographyEntry entry) {
         SourceFieldName key = EntrySchema.TITLE.key();
+        Language language = reading.document().language();
         if (!entry.fields().containsKey(key)) {
             return Stream.of(
                 Finding.at(
-                    entry, ("Every source entry requires a \"%s\" field, even when its "
-                        + "reference label gives the title").formatted(reading.label(key))
+                    entry,
+                    WordingCatalog.carried().formatted(SourceSchemaMessage.TITLE_REQUIRED, language, reading.label(key))
                 )
             );
         }
-        return BasicFieldShape.TEXT.fits(entry.fields().get(key), reading.document().language())
+        return BasicFieldShape.TEXT.fits(entry.fields().get(key), language)
             ? Stream.empty()
-            : Stream.of(reading.found(entry, key, "The \"%s\" field must not be blank".formatted(reading.label(key))));
+            : Stream.of(
+                reading.found(
+                    entry, key,
+                    WordingCatalog.carried().formatted(SourceSchemaMessage.FIELD_BLANK, language, reading.label(key))
+                )
+            );
     }
 
     /*
@@ -71,20 +80,22 @@ record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
     }
 
     private static Finding untyped(SourceReading reading, BibliographyEntry entry) {
-        String catalog = String.join(", ", SourceTypes.names(reading.document().language()));
+        Language language = reading.document().language();
+        String catalog = String.join(", ", SourceTypes.names(language));
+        WordingCatalog said = WordingCatalog.carried();
         return Optional.ofNullable(entry.fields().get(CommonField.TYPE))
             .map(
                 stated -> reading.found(
                     entry,
                     EntrySchema.TYPE.key(),
-                    "The entry states the type \"%s\", which the closed type catalog does not carry: %s"
-                        .formatted(stated, catalog)
+                    said.formatted(SourceSchemaMessage.TYPE_UNKNOWN, language, stated, catalog)
                 )
             ).orElseGet(
                 () -> Finding.at(
                     entry,
-                    "The entry states no \"%s\", which is picked from the closed type catalog: %s"
-                        .formatted(reading.label(EntrySchema.TYPE.key()), catalog)
+                    said.formatted(
+                        SourceSchemaMessage.TYPE_MISSING, language, reading.label(EntrySchema.TYPE.key()), catalog
+                    )
                 )
             );
     }
@@ -105,31 +116,21 @@ record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
         String stated = String.join(", ", keys.stream().map(reading::label).toList());
         Collection<Finding> found = new ArrayList<>();
         int previous = -1;
+        Placing placing = new Placing(stated, reading.document().language());
         for (SourceField field : reading.written(entry)) {
             int index = field.name().map(keys::indexOf).orElse(-1);
-            found.addAll(placed(field, index, previous, stated));
+            found.addAll(placed(field, index, previous, placing));
             previous = Math.max(previous, index);
         }
         return found.stream();
     }
 
-    private static List<Finding> placed(SourceField field, int index, int previous, String stated) {
+    private static List<Finding> placed(SourceField field, int index, int previous, Placing placing) {
         if (index < 0) {
-            return List.of(
-                Finding.at(
-                    field.line(),
-                    "\"%s\" is not a field of this entry, whose fields are: %s".formatted(field.key(), stated)
-                )
-            );
+            return List.of(Finding.at(field.line(), placing.said(SourceSchemaMessage.FIELD_UNKNOWN, field)));
         }
         return index < previous
-            ? List.of(
-                Finding.at(
-                    field.line(),
-                    "The field \"%s\" is written out of order, where the order is: %s"
-                        .formatted(field.key(), stated)
-                )
-            )
+            ? List.of(Finding.at(field.line(), placing.said(SourceSchemaMessage.FIELD_ORDER, field)))
             : List.of();
     }
 
@@ -145,9 +146,20 @@ record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
             .map(
                 field -> Finding.at(
                     entry,
-                    "The entry lacks the field \"%s\", which its type and its class require"
-                        .formatted(reading.label(field.key()))
+                    WordingCatalog.carried().formatted(
+                        SourceSchemaMessage.FIELD_LACKING, reading.document().language(), reading.label(field.key())
+                    )
                 )
             );
+    }
+
+    /*
+     * The fields of an entry in their order, as a finding lists them, and the language it is worded in.
+     */
+    private record Placing(String stated, Language language) {
+
+        String said(SourceSchemaMessage message, SourceField field) {
+            return WordingCatalog.carried().formatted(message, this.language(), field.key(), this.stated());
+        }
     }
 }

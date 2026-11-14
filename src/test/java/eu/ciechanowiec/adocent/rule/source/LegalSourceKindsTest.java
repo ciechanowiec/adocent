@@ -134,7 +134,11 @@ class LegalSourceKindsTest {
         ) {
             List<Finding> found = LegalSourceRecordTest.findings(root, language, generic + identifier + "\n");
             assertEquals(language == Language.POLISH ? 1 : 0, found.size(), identifier);
-            assertTrue(found.stream().allMatch(finding -> finding.message().contains("Use the source type")));
+            assertTrue(
+                found.stream().allMatch(
+                    finding -> finding.message().contains("Dla tego identyfikatora prawnego użyj typu źródła")
+                )
+            );
         }
         assertUnchangedIdentifiers(root, language, generic);
     }

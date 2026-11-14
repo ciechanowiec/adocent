@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Source.EmailFields",
-    "message": "The \"Nadawca\" value \"Clerk <clerk@example.invalid>\" is not the sender of \".adocent/resources/sources/sample.eml\", which is Registrar <registrar@example.invalid>",
+    "message": "Pole \"Nadawca\" podaje \"Clerk <clerk@example.invalid>\", ale nadawcą wiadomości \".adocent/resources/sources/sample.eml\" jest Registrar <registrar@example.invalid>",
     "line": 33,
     "column": 1,
     "severity": "error"

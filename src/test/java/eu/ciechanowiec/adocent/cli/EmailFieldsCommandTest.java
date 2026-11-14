@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.SourceMessage;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -73,8 +74,7 @@ class EmailFieldsCommandTest {
         );
         assertAt(
             QuoteLocatedCommandTest.lint(run, language), mailed, senderField + FIELD_SEPARATOR,
-            "The \"%s\" value \"%s\" is not the sender of \"%s\", which is %s"
-                .formatted(senderField, bob, MESSAGE, SENDER)
+            new SourceNotation(language).said(SourceMessage.SENDER_DIFFERS, senderField, bob, MESSAGE, SENDER)
         );
         String sentField = new SourceNotation(language).field("Sent on");
         String late = sent.replace("14:05", "14:06");
@@ -83,8 +83,10 @@ class EmailFieldsCommandTest {
         );
         assertAt(
             QuoteLocatedCommandTest.lint(run, language), mailed, sentField + FIELD_SEPARATOR,
-            "The \"%s\" value \"%s\" is not when \"%s\" was sent, which is 22 September 2026 14:05:31 +02:00"
-                .formatted(sentField, late, MESSAGE)
+            new SourceNotation(language).said(
+                SourceMessage.SENT_DIFFERS, sentField, late, MESSAGE,
+                "en".equals(language) ? "22 September 2026 14:05:31 +02:00" : "22 września 2026 r. 14:05:31 +02:00"
+            )
         );
         QuoteLocatedCommandTest.committed(
             root, included, mailed.replace(sentField + FIELD_SEPARATOR + sent, sentField + FIELD_SEPARATOR + repaired)

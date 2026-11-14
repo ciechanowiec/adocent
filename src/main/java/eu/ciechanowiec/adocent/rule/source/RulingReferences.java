@@ -6,9 +6,11 @@ import eu.ciechanowiec.adocent.document.SourceFragment;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.SourceMessage;
 import eu.ciechanowiec.adocent.notation.LegalSourceCatalog;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -29,11 +31,13 @@ record RulingReferences(ParsedDocument parsed) {
         SourceFragment fragment = new SourceFragment(
             source, 1, 1, source.count(), source.at(source.count()).text().length()
         );
-        Stream<Finding> body = found(fragment, author.text(), 0);
+        String message = WordingCatalog.carried()
+            .text(SourceMessage.RULING_REFERENCE, this.parsed().document().language());
+        Stream<Finding> body = found(fragment, author.text(), 0, message);
         Stream<Finding> notes = new CitationReading(this.parsed()).footnotes().stream()
             .filter(note -> !note.reuse())
             .filter(note -> !new QuotationLines(source).lines().contains(position(note)))
-            .flatMap(note -> note(note, author));
+            .flatMap(note -> note(note, author, message));
         return Stream.concat(body, notes).distinct().toList();
     }
 
@@ -44,23 +48,21 @@ record RulingReferences(ParsedDocument parsed) {
         ) + 1;
     }
 
-    private static Stream<Finding> note(CitedFootnote note, AuthorWording author) {
+    private static Stream<Finding> note(CitedFootnote note, AuthorWording author, String message) {
         if (!note.citation()) {
-            return found(note.source(), author.inline(note.body()), note.bodyStart());
+            return found(note.source(), author.inline(note.body()), note.bodyStart(), message);
         }
         return note.items().stream().filter(item -> item.locator().isPresent()).flatMap(
             item -> found(
-                note.source(), author.inline(item.locator().orElseThrow()), item.locatorOffset().orElseThrow()
+                note.source(), author.inline(item.locator().orElseThrow()), item.locatorOffset().orElseThrow(),
+                message
             )
         );
     }
 
-    private static Stream<Finding> found(SourceFragment source, CharSequence wording, int offset) {
+    private static Stream<Finding> found(SourceFragment source, CharSequence wording, int offset, String message) {
         return LegalSourceCatalog.rulingReferences().matcher(wording).results().map(
-            match -> new Finding(
-                source.spanOf(offset + match.start(), offset + match.end()),
-                "Omit the ruling database number or report-series reference; cite its source record", Optional.empty()
-            )
+            match -> new Finding(source.spanOf(offset + match.start(), offset + match.end()), message, Optional.empty())
         );
     }
 }

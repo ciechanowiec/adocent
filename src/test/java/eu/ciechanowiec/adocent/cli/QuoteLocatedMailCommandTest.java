@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.SourceMailMessage;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -33,13 +34,26 @@ class QuoteLocatedMailCommandTest {
 
     private static final String ROAD = "The road is closed.";
 
-    private static final String PIOTR
-        = "the message from Piotr Zielinski <piotr@example.com> sent 23 September 2026 09:10:00 +02:00";
+    private static final String ENGLISH = "en";
 
-    private static final String ANNA
-        = "the message from Anna Nowak <anna.nowak@example.com> sent 24 September 2026 16:45:00 +02:00";
+    private static final String POLISH = "pl";
 
-    private static final Map<String, String> WRONG = Map.of(
+    private static final Map<String, String> OFFICE = Map.of(
+        ENGLISH, "from Office <office@example.com> sent 25 September 2026 07:00:00 +00:00",
+        POLISH, "od Office <office@example.com>, wysłana 25 września 2026 r. 07:00:00 +00:00"
+    );
+
+    private static final Map<String, String> PIOTR = Map.of(
+        ENGLISH, "from Piotr Zielinski <piotr@example.com> sent 23 September 2026 09:10:00 +02:00",
+        POLISH, "od Piotr Zielinski <piotr@example.com>, wysłana 23 września 2026 r. 09:10:00 +02:00"
+    );
+
+    private static final Map<String, String> ANNA = Map.of(
+        ENGLISH, "from Anna Nowak <anna.nowak@example.com> sent 24 September 2026 16:45:00 +02:00",
+        POLISH, "od Anna Nowak <anna.nowak@example.com>, wysłana 24 września 2026 r. 16:45:00 +02:00"
+    );
+
+    private static final Map<String, Map<String, String>> WRONG = Map.of(
         "anna.nowak@example.com, 24 September 2026 16:45 +02:00", PIOTR,
         "Anna Nowak <anna.nowak@example.com>, 24 września 2026 14:45 UTC", PIOTR,
         "office@example.com, 25 September 2026 07:00 Z", PIOTR
@@ -60,17 +74,22 @@ class QuoteLocatedMailCommandTest {
         String original = Files.readString(root.resolve(INCLUDED));
         String mailed = mailed(root, original);
         WRONG.forEach(
-            (locator, place) -> assertAt(located(run, language, mailed, locator), original, locator, place)
+            (locator, place) -> assertAt(
+                located(run, language, mailed, locator), original, elsewhere(language, locator, place)
+            )
         );
         RIGHT.forEach(
             locator -> assertEquals(ExitCode.COMPLETED, located(run, language, mailed, locator).code(), locator)
         );
         String nobody = "nobody@example.com, 23 September 2026 09:10 +02:00";
         assertEquals(
-            ("The locator \"%s\" names no message of \"%s\", whose messages are from Office <office@example.com> "
-                + "sent 25 September 2026 07:00:00 +00:00, from Piotr Zielinski <piotr@example.com> sent "
-                + "23 September 2026 09:10:00 +02:00 and from Anna Nowak <anna.nowak@example.com> sent "
-                + "24 September 2026 16:45:00 +02:00").formatted(nobody, THREAD),
+            new SourceNotation(language).said(
+                SourceMailMessage.MESSAGE_NONE, nobody, THREAD, "%s, %s %s %s".formatted(
+                    OFFICE.getOrDefault(language, ""), PIOTR.getOrDefault(language, ""), ENGLISH.equals(language)
+                        ? "and" : "i",
+                    ANNA.getOrDefault(language, "")
+                )
+            ),
             QuoteLocatedCommandTest.locatedAt(located(run, language, mailed, nobody), original).get("message")
                 .asString()
         );
@@ -99,7 +118,7 @@ class QuoteLocatedMailCommandTest {
             new SourceNotation(language).citation(ITEM), new SourceNotation(language).item(ITEM, piotr)
         );
         QuoteLocatedCommandTest.committed(root, included, cited.replace(digest(thread), digest(moved)));
-        assertAt(QuoteLocatedCommandTest.lint(run, language), original, piotr, ANNA);
+        assertAt(QuoteLocatedCommandTest.lint(run, language), original, elsewhere(language, piotr, ANNA));
         String repaired = mailed.replace(
             new SourceNotation(language).citation(ITEM), new SourceNotation(language).item(ITEM, anna)
         );
@@ -107,7 +126,7 @@ class QuoteLocatedMailCommandTest {
         assertEquals(ExitCode.COMPLETED, QuoteLocatedCommandTest.lint(run, language).code());
         Files.writeString(root.resolve(THREAD), thread, StandardCharsets.ISO_8859_1);
         QuoteLocatedCommandTest.committed(root, included, repaired);
-        assertAt(QuoteLocatedCommandTest.lint(run, language), original, anna, PIOTR);
+        assertAt(QuoteLocatedCommandTest.lint(run, language), original, elsewhere(language, anna, PIOTR));
         QuoteLocatedCommandTest.committed(root, included, cited);
         assertEquals(ExitCode.COMPLETED, QuoteLocatedCommandTest.lint(run, language).code());
         QuoteLocatedCommandTest.committed(root, included, original);
@@ -137,11 +156,15 @@ class QuoteLocatedMailCommandTest {
         return QuoteLocatedCommandTest.lint(run, language);
     }
 
-    private static void assertAt(Outcome outcome, String original, String locator, String place) {
+    private static String elsewhere(String language, String locator, Map<String, String> place) {
+        return new SourceNotation(language).said(
+            SourceMailMessage.MESSAGE_ELSEWHERE, locator, THREAD, place.getOrDefault(language, "")
+        );
+    }
+
+    private static void assertAt(Outcome outcome, String original, String expected) {
         assertEquals(
-            "The quote is not in the message the locator \"%s\" names in \"%s\", but in %s".formatted(
-                locator, THREAD, place
-            ),
+            expected,
             QuoteLocatedCommandTest.locatedAt(outcome, original).get("message").asString()
         );
     }

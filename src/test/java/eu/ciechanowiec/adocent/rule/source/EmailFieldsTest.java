@@ -117,7 +117,8 @@ class EmailFieldsTest {
     void readsThePolishNotationOfAPolishDocument(String sender, String sent, boolean agrees) {
         String path = MailFiles.written(this.root, EML, MailFiles.single());
         List<String> expected = agrees ? List.of() : List.of(
-            NOT_SENT.replace("Sent on", "Wysłano").formatted(sent, path, ANNA_WHEN)
+            "Pole \"Wysłano\" podaje \"%s\", ale wiadomość \"%s\" wysłano 22 września 2026 r. 14:05:31 +02:00"
+                .formatted(sent, path)
         );
         assertEquals(
             expected,

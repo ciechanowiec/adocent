@@ -61,7 +61,8 @@ class CaseCitationCommandTest {
         assertTrue(
             answer.get("findings").valueStream().anyMatch(
                 finding -> "Source.FieldSchema".equals(finding.get("rule").asString())
-                    && finding.get("message").asString().contains("source record")
+                    && finding.get("message").asString()
+                        .contains(language == Language.ENGLISH ? "source record" : "wykazie źródeł")
             )
         );
     }

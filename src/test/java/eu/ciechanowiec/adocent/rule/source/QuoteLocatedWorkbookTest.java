@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.SourceLocatorMessage;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
@@ -32,8 +33,9 @@ class QuoteLocatedWorkbookTest {
 
     private static final String ODS = ".ods";
 
-    private static final String ELSEWHERE
-        = "The quote is not in the cells the locator \"%s\" names in \"%s\", but in %s";
+    private static final String PRICES = "Prices";
+
+    private static final int LAST_ROW = 1_048_576;
 
     private final Language language;
 
@@ -61,11 +63,13 @@ class QuoteLocatedWorkbookTest {
         strings = {"sheet Prices, row 3", "arkusz Archive, wiersz 1", "sheet Notes, rows 3-9", "sheet prices, row 1"}
     )
     void rejectsRowsThatDoNotCarryAQuoteTheWorkbookCarriesElsewhere(String locator, @TempDir Path root) {
-        String places = "sheet Prices, row 2, sheet Prices, row 4 and sheet Notes, row 2";
+        Worded places = SourceSaid.listed(
+            SourceSaid.rows(PRICES, "2"), SourceSaid.rows(PRICES, "4"), SourceSaid.rows("Notes", "2")
+        );
         for (String suffix : List.of(XLSX, ODS)) {
             List<Finding> found = findings(root, archived(root, suffix), locator, CHAIR);
             assertEquals(1, found.size());
-            assertEquals(ELSEWHERE.formatted(locator, WorkbookFiles.PATH + suffix, places), found.getFirst().message());
+            assertEquals(this.elsewhere(locator, WorkbookFiles.PATH + suffix, places), found.getFirst().message());
             assertEquals(3, found.getFirst().span().startLine());
             assertEquals(OPENING.length() + 1, found.getFirst().span().startColumn());
             assertEquals(OPENING.length() + locator.length(), found.getFirst().span().endColumn());
@@ -77,9 +81,10 @@ class QuoteLocatedWorkbookTest {
     void rejectsACellThatDoesNotCarryTheQuoteAndNamesTheCellsThatDo(String locator, @TempDir Path root) {
         assertEquals(
             List.of(
-                ELSEWHERE.formatted(
-                    locator, WorkbookFiles.PATH + XLSX,
-                    "sheet Prices, cell A2, sheet Prices, cell A4 and sheet Notes, cell A2"
+                this.elsewhere(
+                    locator, WorkbookFiles.PATH + XLSX, SourceSaid.listed(
+                        SourceSaid.cell(PRICES, "A2"), SourceSaid.cell(PRICES, "A4"), SourceSaid.cell("Notes", "A2")
+                    )
                 )
             ),
             messages(office(root, locator, CHAIR))
@@ -117,19 +122,19 @@ class QuoteLocatedWorkbookTest {
     void namesWhereAValueStandsWhenTheLocatorNamesAnotherCell(@TempDir Path root) {
         String path = WorkbookFiles.PATH + XLSX;
         assertEquals(
-            List.of(ELSEWHERE.formatted("sheet Prices, cell B6", path, "sheet Prices, cell A6")),
+            List.of(this.elsewhere("sheet Prices, cell B6", path, SourceSaid.cell(PRICES, "A6"))),
             messages(office(root, "sheet Prices, cell B6", "Prices include tax."))
         );
         assertEquals(
-            List.of(ELSEWHERE.formatted("sheet Prices, row 1", path, "sheet Archive, row 1")),
+            List.of(this.elsewhere("sheet Prices, row 1", path, SourceSaid.rows("Archive", "1"))),
             messages(office(root, "sheet Prices, row 1", "Discontinued: walnut desk."))
         );
         assertEquals(
-            List.of(ELSEWHERE.formatted("sheet Prices, cell B4", path, "sheet Prices, cell B2")),
+            List.of(this.elsewhere("sheet Prices, cell B4", path, SourceSaid.cell(PRICES, "B2"))),
             messages(office(root, "sheet Prices, cell B4", "59.8"))
         );
         assertEquals(
-            List.of(ELSEWHERE.formatted("sheet Prices, cell C9", WorkbookFiles.PATH + ODS, "sheet Prices, cell A7")),
+            List.of(this.elsewhere("sheet Prices, cell C9", WorkbookFiles.PATH + ODS, SourceSaid.cell(PRICES, "A7"))),
             messages(open(root, "sheet Prices, cell C9", "ditto"))
         );
     }
@@ -145,8 +150,9 @@ class QuoteLocatedWorkbookTest {
     void rejectsAQuoteThatCutsANumberOrCrossesASheet(String suffix, String locator, String quote, @TempDir Path root) {
         assertEquals(
             List.of(
-                ("The quote is not in the cells the locator \"%s\" names in \"%s\", "
-                    + "and no cells of one sheet carry it whole").formatted(locator, WorkbookFiles.PATH + suffix)
+                SourceSaid.said(
+                    this.language, SourceLocatorMessage.CELLS_SCATTERED, locator, WorkbookFiles.PATH + suffix
+                )
             ),
             messages(findings(root, archived(root, suffix), locator, quote))
         );
@@ -157,9 +163,13 @@ class QuoteLocatedWorkbookTest {
         for (String suffix : List.of(XLSX, ODS)) {
             assertEquals(
                 List.of(
-                    "The locator \"arkusz Budget, wiersz 2\" names no worksheet of \"%s\", whose worksheets are "
-                        .formatted(WorkbookFiles.PATH + suffix)
-                        + "\"Prices\", \"Notes\", \"Archive\" and \"Price list\""
+                    SourceSaid.said(
+                        this.language, SourceLocatorMessage.WORKSHEET_NONE, "arkusz Budget, wiersz 2",
+                        WorkbookFiles.PATH + suffix, SourceSaid.listed(
+                            Worded.fixed("\"Prices\""), Worded.fixed("\"Notes\""), Worded.fixed("\"Archive\""),
+                            Worded.fixed("\"Price list\"")
+                        )
+                    )
                 ),
                 messages(findings(root, archived(root, suffix), "arkusz Budget, wiersz 2", CHAIR))
             );
@@ -176,10 +186,10 @@ class QuoteLocatedWorkbookTest {
     void rejectsCellsOutsideTheGrid(String locator, @TempDir Path root) {
         assertEquals(
             List.of(
-                ("The locator \"%s\" names no cells of \"%s\", "
-                    + "whose rows run from 1 to 1048576 and whose columns run from A to XFD").formatted(
-                        locator, WorkbookFiles.PATH + XLSX
-                    )
+                SourceSaid.said(
+                    this.language, SourceLocatorMessage.CELLS_BEYOND, locator, WorkbookFiles.PATH + XLSX, LAST_ROW,
+                    "XFD"
+                )
             ), messages(office(root, locator, CHAIR))
         );
     }
@@ -260,5 +270,9 @@ class QuoteLocatedWorkbookTest {
             Archived as:: `%s`
             SHA-256:: `+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa+`
             """.formatted(OPENING, locator, quote, archived);
+    }
+
+    private String elsewhere(String locator, String path, Worded places) {
+        return SourceSaid.said(this.language, SourceLocatorMessage.CELLS_ELSEWHERE, locator, path, places);
     }
 }

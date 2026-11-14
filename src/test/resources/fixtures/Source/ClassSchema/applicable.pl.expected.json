@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Source.ClassSchema",
-    "message": "The entry states no route the reader reaches the source by, where exactly one of archived file (Zarchiwizowano jako, SHA-256), web (URL, Data dostępu), request (Data zlecenia, Kanał), not archived (Nie zarchiwizowano) applies",
+    "message": "Pozycja nie podaje, jak czytelnik dotrze do źródła; zastosuj dokładnie jedną z klas: plik zarchiwizowany (Zarchiwizowano jako, SHA-256), źródło internetowe (URL, Data dostępu), zlecenie (Data zlecenia, Kanał), źródło niezarchiwizowane (Nie zarchiwizowano)",
     "line": 18,
     "column": 1,
     "severity": "error"

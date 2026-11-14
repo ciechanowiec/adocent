@@ -104,15 +104,19 @@ enum BasicFieldShape implements FieldShape {
     @Override
     public String expected(Language language) {
         return switch (this) {
-            case PARTIAL_DATE -> "a date written as %s, %s or a four-digit year"
-                .formatted(DateNotation.fullExample(language), DateNotation.monthExample(language));
-            case MOMENT -> "a named-month date and time, such as %s 17:00 UTC, with an explicit time zone"
-                .formatted(DateNotation.fullExample(language));
-            case STANDING -> "%s or %s, with an elaboration allowed after it".formatted(
-                WordingCatalog.carried().text(MarkerWording.STATUS_DRAFT, language),
+            case PARTIAL_DATE -> this.formatted(
+                language, DateNotation.fullExample(language), DateNotation.monthExample(language)
+            );
+            case MOMENT -> this.formatted(language, DateNotation.fullExample(language));
+            case STANDING -> this.formatted(
+                language, WordingCatalog.carried().text(MarkerWording.STATUS_DRAFT, language),
                 WordingCatalog.carried().text(MarkerWording.STATUS_FINAL, language)
             );
             default -> FieldShape.super.expected(language);
         };
+    }
+
+    private String formatted(Language language, Object... arguments) {
+        return WordingCatalog.carried().formatted(SourceRecords.expected(this.identifier()), language, arguments);
     }
 }

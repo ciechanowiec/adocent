@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Source.FieldSchema",
-    "message": "The \"Data dostępu\" value \"2024-03-12\" is not a date written as 31 sierpnia 2028 r., sierpień 2028 r. or a four-digit year",
+    "message": "Pole \"Data dostępu\" podaje \"2024-03-12\", a oczekiwana postać to: data zapisana jako 31 sierpnia 2028 r., sierpień 2028 r. albo czterocyfrowy rok",
     "line": 26,
     "column": 1,
     "severity": "error"

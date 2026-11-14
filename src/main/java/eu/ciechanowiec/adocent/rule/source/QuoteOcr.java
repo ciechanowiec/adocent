@@ -3,7 +3,9 @@ package eu.ciechanowiec.adocent.rule.source;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.SourceMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -18,10 +20,6 @@ import java.util.List;
  */
 record QuoteOcr(ProjectEvidence evidence) implements BuiltInCheck {
 
-    private static final String MESSAGE
-        = "The quote is not in the text recognized in \"%s\", and recognition is lossy, so it has "
-            + "to be verified by eye";
-
     @Override
     public RuleId id() {
         return SourceReading.rule("QuoteOcr");
@@ -33,7 +31,11 @@ record QuoteOcr(ProjectEvidence evidence) implements BuiltInCheck {
             .quotes(parsed)
             .stream()
             .filter(check -> check.outcome() == QuoteOutcome.UNRECOGNIZED)
-            .map(check -> check.found(MESSAGE))
-            .toList();
+            .map(
+                check -> check.found(
+                    WordingCatalog.carried()
+                        .formatted(SourceMessage.QUOTE_OCR, parsed.document().language(), check.path())
+                )
+            ).toList();
     }
 }

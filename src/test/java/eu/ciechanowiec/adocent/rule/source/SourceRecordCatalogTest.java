@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.SourceType;
 import eu.ciechanowiec.adocent.host.CarriedJson;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -41,5 +42,27 @@ class SourceRecordCatalogTest {
                 shape + ": " + language
             );
         }
+    }
+
+    @ParameterizedTest
+    @MethodSource("fieldShapes")
+    void wordsTheFormOfEveryFieldShapeInEachLanguage(FieldShape shape) {
+        String english = shape.expected(Language.ENGLISH);
+        String polish = shape.expected(Language.POLISH);
+        assertTrue(!english.isBlank() && !polish.isBlank() && !english.equals(polish), shape.name());
+    }
+
+    @Test
+    void namesEveryAccessClassInEachLanguage() {
+        assertEquals(
+            List.of(
+                List.of("archived file", "web", "request", "not archived"),
+                List.of("plik zarchiwizowany", "źródło internetowe", "zlecenie", "źródło niezarchiwizowane")
+            ),
+            Stream.of(Language.ENGLISH, Language.POLISH).map(
+                language -> SourceRecords.classes().stream()
+                    .map(kind -> WordingCatalog.carried().text(kind.label(), language)).toList()
+            ).toList()
+        );
     }
 }

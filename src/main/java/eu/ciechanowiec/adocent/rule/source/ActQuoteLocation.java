@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.document.CitedItem;
+import eu.ciechanowiec.adocent.facts.SourceActMessage;
 import eu.ciechanowiec.adocent.notation.LegalLocator;
 import java.util.Optional;
 
@@ -14,38 +15,30 @@ record ActQuoteLocation(QuoteLocation location) {
     Optional<LocatorFault> fault(Optional<ActUnits> units, ReadText reading, String quote) {
         String written = this.location().item().locator().orElse("").strip();
         Optional<LegalLocator> locator = LegalLocator.read(written);
-        Optional<String> failure = this.limitation(locator, reading).or(
-            () -> units.isEmpty()
-                ? Optional.of("the archive supplies no readable act body with statutory boundaries") : Optional.empty()
+        Optional<Worded> failure = this.limitation(locator, reading).or(
+            () -> units.isEmpty() ? Optional.of(Worded.of(SourceActMessage.NO_ACT_BODY)) : Optional.empty()
         );
-        Optional<String> message = failure.map(
-            reason -> "The act locator \"%s\" cannot be verified in \"%s\": %s".formatted(
-                written, this.location().path(), reason
-            )
+        Optional<Worded> message = failure.map(
+            reason -> Worded.of(SourceActMessage.ACT_UNVERIFIABLE, written, this.location().path(), reason)
         ).or(() -> units.flatMap(act -> act.fault(locator.orElseThrow(), quote, written, this.location().path())));
         return message.map(this::placed);
     }
 
-    private Optional<String> limitation(Optional<LegalLocator> locator, ReadText reading) {
+    private Optional<Worded> limitation(Optional<LegalLocator> locator, ReadText reading) {
         if (locator.isEmpty()) {
-            return Optional.of(
-                "write a complete statutory unit locator beginning with the act's outer unit, "
-                    + "without an act abbreviation"
-            );
+            return Optional.of(Worded.of(SourceActMessage.INCOMPLETE_LOCATOR));
         }
         return this.readable(reading);
     }
 
-    private Optional<String> readable(ReadText reading) {
+    private Optional<Worded> readable(ReadText reading) {
         if (!ActLocatorPolicy.supported(this.location().file())) {
-            return Optional.of("unit locations require a PDF text layer, DOCX body or HTML text");
+            return Optional.of(Worded.of(SourceActMessage.UNSUPPORTED_FORMAT));
         }
-        return reading.recognized()
-            ? Optional.of("optical recognition does not establish reliable statutory unit boundaries")
-            : Optional.empty();
+        return reading.recognized() ? Optional.of(Worded.of(SourceActMessage.RECOGNIZED)) : Optional.empty();
     }
 
-    private LocatorFault placed(String message) {
+    private LocatorFault placed(Worded message) {
         CitedItem item = this.location().item();
         String written = item.locator().orElse("");
         int leading = written.length() - written.stripLeading().length();

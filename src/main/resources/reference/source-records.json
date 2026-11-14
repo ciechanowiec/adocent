@@ -1,7 +1,7 @@
 {
   "shapes": {
     "text": {
-      "expected": "nonblank text",
+      "expected": "message.source.shape.text",
       "description": "A value containing text.",
       "examples": {
         "en": [
@@ -13,7 +13,7 @@
       }
     },
     "partial-date": {
-      "expected": "a named-month date, month and year, or year",
+      "expected": "message.source.shape.partialDate",
       "description": "Use the precision the source supplies and the month name in the document language.",
       "examples": {
         "en": [
@@ -29,7 +29,7 @@
       }
     },
     "year": {
-      "expected": "a year written YYYY",
+      "expected": "message.source.shape.year",
       "description": "Exactly four digits.",
       "examples": {
         "en": [
@@ -41,7 +41,7 @@
       }
     },
     "path": {
-      "expected": "a monospaced archive path",
+      "expected": "message.source.shape.path",
       "description": "A path in backticks, relative to the Git repository root and inside .adocent/resources/sources/.",
       "examples": {
         "en": [
@@ -53,7 +53,7 @@
       }
     },
     "digest": {
-      "expected": "a monospaced literal of 64 hexadecimal digits",
+      "expected": "message.source.shape.digest",
       "description": "The actual SHA-256 digest in backticks, with a plus sign immediately inside each backtick. Use all 64 hexadecimal characters.",
       "examples": {
         "en": [],
@@ -61,7 +61,7 @@
       }
     },
     "address": {
-      "expected": "an http or https address",
+      "expected": "message.source.shape.address",
       "description": "A complete HTTP or HTTPS URL.",
       "examples": {
         "en": [
@@ -73,7 +73,7 @@
       }
     },
     "standing": {
-      "expected": "a source status",
+      "expected": "message.source.shape.standing",
       "description": "Start with the localized draft or final label. An explanation may follow.",
       "examples": {
         "en": [
@@ -87,7 +87,7 @@
       }
     },
     "mailbox": {
-      "expected": "an email address, optionally written as Name <address>",
+      "expected": "message.source.shape.mailbox",
       "description": "Use an email address, optionally preceded by its display name in the shown form.",
       "examples": {
         "en": [
@@ -101,7 +101,7 @@
       }
     },
     "moment": {
-      "expected": "a named-month date and time",
+      "expected": "message.source.shape.moment",
       "description": "Include a date, a time, and an explicit time zone.",
       "examples": {
         "en": [
@@ -113,7 +113,7 @@
       }
     },
     "duration": {
-      "expected": "an ISO 8601 duration or a number with explicit time units",
+      "expected": "message.source.shape.duration",
       "description": "Use ISO 8601 notation or a quantity with a supported time unit.",
       "examples": {
         "en": [
@@ -127,7 +127,7 @@
       }
     },
     "act-standing": {
-      "expected": "act standing from the localized catalog",
+      "expected": "message.source.shape.actStanding",
       "description": "Use exactly one localized controlled value.",
       "examples": {
         "en": [
@@ -151,7 +151,7 @@
       ]
     },
     "act-character": {
-      "expected": "act character from the localized catalog",
+      "expected": "message.source.shape.actCharacter",
       "description": "Use exactly one localized controlled value.",
       "examples": {
         "en": [
@@ -181,7 +181,7 @@
       ]
     },
     "finality": {
-      "expected": "finality from the localized catalog",
+      "expected": "message.source.shape.finality",
       "description": "Use exactly one localized controlled value.",
       "examples": {
         "en": [
@@ -205,7 +205,7 @@
       ]
     },
     "eli": {
-      "expected": "a Polish ELI identifier DU/YYYY/N or MP/YYYY/N",
+      "expected": "message.source.shape.eli",
       "description": "Copy the identifier from the source. Historical Monitor Polski identifiers can combine a three-digit issue with a four-digit position, preserving leading zeros, as the Sejm API documents at https://api.sejm.gov.pl/eli_pl.html. The syntax check does not verify the identified document.",
       "examples": {
         "en": [
@@ -222,7 +222,7 @@
       "pattern": "(?:(?:DU|MP)/[1-9][0-9]{3}/[1-9][0-9]*|MP/[1-9][0-9]{3}/(?!000)[0-9]{3}(?!0000)[0-9]{4})"
     },
     "celex": {
-      "expected": "a CELEX document identifier",
+      "expected": "message.source.shape.celex",
       "description": "Copy the CELEX identifier, including a treaty text or article suffix, a corrigendum number, or a consolidated-text date. Syntax does not verify the identified document.",
       "examples": {
         "en": [
@@ -247,7 +247,7 @@
       "pattern": "(?:[0-9][1-9][0-9]{3}[A-Z]{1,3}[0-9]{4,6}(?:\\([0-9]{2}\\))?(?:R\\([0-9]{2}\\))?(?:-[0-9]{8})?|1[1-9][0-9]{3}[A-Z](?:[0-9]{3}|N[0-9]{2}|/(?:TXT|AFI|(?:AFI/)?(?:PRO|DCL)/[0-9]{2}))?)"
     },
     "ecli": {
-      "expected": "an ECLI country, court, year and ordinal identifier",
+      "expected": "message.source.shape.ecli",
       "description": "Copy the identifier from the source. The syntax check does not verify the identified document.",
       "examples": {
         "en": [
@@ -260,7 +260,7 @@
       "pattern": "ECLI:[A-Z]{2}:[A-Z0-9]{1,7}:[1-9][0-9]{3}:[A-Za-z0-9.]{1,25}"
     },
     "legal-form": {
-      "expected": "a form declared for the source type",
+      "expected": "message.source.shape.legalForm",
       "description": "Use the form declared by the closed legal-source catalog.",
       "examples": {
         "en": [
@@ -272,7 +272,7 @@
       }
     },
     "promulgation": {
-      "expected": "a journal address from the journal catalog",
+      "expected": "message.source.shape.promulgation",
       "description": "Use the form declared by the closed legal-source catalog.",
       "examples": {
         "en": [
@@ -284,7 +284,7 @@
       }
     },
     "promulgation-list": {
-      "expected": "journal addresses separated by semicolons",
+      "expected": "message.source.shape.promulgationList",
       "description": "Use the form declared by the closed legal-source catalog.",
       "examples": {
         "en": [
@@ -296,7 +296,7 @@
       }
     },
     "case-signature": {
-      "expected": "a court signature from the repertory catalog",
+      "expected": "message.source.shape.caseSignature",
       "description": "A complete case number in the repertories grammar for its issuing court. Administrative authorities retain their reference as text. Symbols, seats, suffixes and provenance are declared only in repertories.",
       "examples": {
         "en": [
@@ -311,7 +311,7 @@
   "classes": [
     {
       "id": "archived-file",
-      "label": "archived file",
+      "label": "message.source.class.archivedFile",
       "required": [
         {
           "key": "source.field.archivedAs",
@@ -326,7 +326,7 @@
     },
     {
       "id": "web-source",
-      "label": "web",
+      "label": "message.source.class.webSource",
       "required": [
         {
           "key": "source.field.url",
@@ -346,7 +346,7 @@
     },
     {
       "id": "request",
-      "label": "request",
+      "label": "message.source.class.request",
       "required": [
         {
           "key": "source.field.requestOf",
@@ -361,7 +361,7 @@
     },
     {
       "id": "not-archivable",
-      "label": "not archived",
+      "label": "message.source.class.notArchivable",
       "required": [
         {
           "key": "source.field.notArchived",

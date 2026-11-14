@@ -4,8 +4,10 @@ import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.SourceMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,11 +42,13 @@ record FileExists(ProjectRepository repository) implements BuiltInCheck {
         return reading.file(entry).isPresent()
             ? Optional.empty()
             : reading.named(entry)
-                .map(path -> reading.found(entry, SourceReading.ARCHIVE, message(path)));
-    }
-
-    private static String message(String path) {
-        return ("The archive path \"%s\" must be relative to the repository root and resolve to a regular "
-            + "file strictly inside .adocent/resources/sources/ without symbolic links").formatted(path);
+                .map(
+                    path -> reading.found(
+                        entry, SourceReading.ARCHIVE,
+                        WordingCatalog.carried().formatted(
+                            SourceMessage.PATH_OUTSIDE, reading.document().language(), path
+                        )
+                    )
+                );
     }
 }

@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.facts.SourceLocatorMessage;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -40,8 +41,6 @@ record SourceSections(SourceLines paragraphs, List<SectionHeading> headings, Str
     private static final Pattern SPACE = Pattern.compile("\\s+");
 
     private static final String NOTHING = "";
-
-    private static final String NAMED = "The quote is not in the section the locator \"%s\" names in \"%s\", ";
 
     SourceSections {
         headings = List.copyOf(headings);
@@ -112,7 +111,7 @@ record SourceSections(SourceLines paragraphs, List<SectionHeading> headings, Str
      * @param path    the archive path of the document, as the entry writes it
      * @return what is wrong with the locator, absent when it leads to the quote or is not assessed
      */
-    Optional<String> fault(SectionAddress address, String quote, String written, String path) {
+    Optional<Worded> fault(SectionAddress address, String quote, String written, String path) {
         List<SectionHeading> named = this.named(address);
         return named.isEmpty() ? this.nowhere(address, written, path) : this.misplaced(named, quote, written, path);
     }
@@ -122,16 +121,15 @@ record SourceSections(SourceLines paragraphs, List<SectionHeading> headings, Str
      * a quote standing in a note of a word-processed document alone stands in no section at all, and
      * only when some place of it is not a clause typed as part of a named section.
      */
-    private Optional<String> misplaced(List<SectionHeading> named, String quote, String written, String path) {
+    private Optional<Worded> misplaced(List<SectionHeading> named, String quote, String written, String path) {
         return Optional.of(named)
             .filter(sections -> sections.stream().noneMatch(section -> this.carries(section, quote)))
             .map(_ -> this.paragraphs().spans(quote))
             .filter(spans -> !spans.isEmpty() && !this.clauses(named, spans))
             .map(this::places)
             .map(
-                places -> places.isEmpty()
-                    ? (NAMED + "and no one section carries it whole").formatted(written, path)
-                    : (NAMED + "but in %s").formatted(written, path, QuoteLocation.listed(places))
+                places -> places.isEmpty() ? Worded.of(SourceLocatorMessage.SECTION_SCATTERED, written, path)
+                    : Worded.of(SourceLocatorMessage.SECTION_ELSEWHERE, written, path, Worded.listed(places))
             );
     }
 
@@ -139,14 +137,11 @@ record SourceSections(SourceLines paragraphs, List<SectionHeading> headings, Str
      * A name no heading carries is said to name no section only when it is a plain name the body does
      * not mention either.
      */
-    private Optional<String> nowhere(SectionAddress address, String written, String path) {
+    private Optional<Worded> nowhere(SectionAddress address, String written, String path) {
         return Optional.of(address)
             .filter(SectionAddress::plain)
             .filter(plain -> !this.mentions(plain.name()))
-            .map(
-                plain -> ("The locator \"%s\" names no section of \"%s\", "
-                    + "which has no heading \"%s\" and does not mention it").formatted(written, path, plain.name())
-            );
+            .map(plain -> Worded.of(SourceLocatorMessage.SECTION_NONE, written, path, plain.name()));
     }
 
     /*
@@ -194,7 +189,7 @@ record SourceSections(SourceLines paragraphs, List<SectionHeading> headings, Str
     /*
      * The innermost section holding each span whole, each section once, as many as a message can name.
      */
-    private List<String> places(Collection<LineAddress> spans) {
+    private List<LocatorPlace> places(Collection<LineAddress> spans) {
         return spans.stream()
             .map(this::innermost)
             .flatMap(Optional::stream)

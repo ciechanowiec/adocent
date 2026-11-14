@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Source.QuoteFound",
-    "message": "The quote is not in the text extracted from \".adocent/resources/sources/sample.pdf\", so what the claim rests on is not there",
+    "message": "Cytatu nie ma w tekście wyodrębnionym z \".adocent/resources/sources/sample.pdf\", więc brakuje tego, na czym opiera się twierdzenie",
     "line": 15,
     "column": 50,
     "severity": "error"

@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -29,7 +30,7 @@ class MailMessagesTest {
                 "from Piotr Zielinski <piotr@example.com> sent 23 September 2026 09:10:00 +02:00",
                 "from Anna Nowak <anna.nowak@example.com> sent 24 September 2026 16:45:00 +02:00"
             ),
-            read.messages().stream().map(MailMessage::described).toList()
+            read.messages().stream().map(message -> message.described().in(Language.ENGLISH)).toList()
         );
         assertEquals(
             List.of(
@@ -74,7 +75,8 @@ class MailMessagesTest {
         MailMessage last = read.messages().getLast();
         assertEquals(Optional.empty(), last.sender());
         assertEquals(Optional.empty(), last.sent());
-        assertEquals("from an unreadable sender sent at an unreadable time", last.described());
+        assertEquals("from an unreadable sender sent at an unreadable time", last.described().in(Language.ENGLISH));
+        assertEquals("od nieczytelnego nadawcy, wysłana w nieczytelnym czasie", last.described().in(Language.POLISH));
         assertEquals(List.of(true, true), read.messages().stream().map(MailMessage::spoken).toList());
         assertEquals("Team: anna.nowak@example.com; 31 Feb 2026 10:00 +0000", own(read).getLast());
     }
@@ -100,7 +102,9 @@ class MailMessagesTest {
                     + "from Piotr Zielinski <piotr@example.com> sent 3 September 2026 09:00 +00:00, "
                     + "from Piotr Zielinski <piotr@example.com> sent 4 September 2026 09:00 +00:00 and 3 more"
             ),
-            read.fault(MailAddress.read(written).orElseThrow(), "Day.", written, "p")
+            read.fault(MailAddress.read(written).orElseThrow(), "Day.", written, "p").map(
+                said -> said.in(Language.ENGLISH)
+            )
         );
     }
 

@@ -1817,6 +1817,10 @@
       "en": "an exclamation mark",
       "pl": "wykrzyknikiem"
     },
+    "message.common.and": {
+      "en": "and",
+      "pl": "i"
+    },
     "message.readability.sentenceLength.words": {
       "en": "Sentence runs %d words, exceeding the cap of %d; split it so that one sentence carries one thought",
       "pl": "Zdanie ma za dużo słów (%d, limit %d); podziel je tak, aby jedno zdanie niosło jedną myśl"
@@ -2252,6 +2256,358 @@
     "message.structure.tableHeaders.uncovered": {
       "en": "Table columns require nonblank headers; uncovered columns: %s",
       "pl": "Kolumny tabeli wymagają niepustych nagłówków; kolumny bez nagłówka: %s"
+    },
+    "message.source.quoteFound.missing": {
+      "en": "The quote is not in the text extracted from \"%s\", so what the claim rests on is not there",
+      "pl": "Cytatu nie ma w tekście wyodrębnionym z \"%s\", więc brakuje tego, na czym opiera się twierdzenie"
+    },
+    "message.source.quoteFound.omission": {
+      "en": "The quote is in the text extracted from \"%s\" only where '%s' marks an omission, so mark each omission with '[...\\]'",
+      "pl": "Cytat występuje w tekście wyodrębnionym z \"%s\" tylko wtedy, gdy '%s' oznacza pominięcie; każde pominięcie oznacz jako '[...\\]'"
+    },
+    "message.source.quoteOcr.unrecognized": {
+      "en": "The quote is not in the text recognized in \"%s\", and recognition is lossy, so it has to be verified by eye",
+      "pl": "Cytatu nie ma w tekście rozpoznanym w \"%s\", a rozpoznawanie tekstu bywa niedokładne, więc sprawdź cytat wzrokowo"
+    },
+    "message.source.quoteUnverifiable.unreadable": {
+      "en": "No text can be extracted from \"%s\", so the quote has to be verified by eye",
+      "pl": "Z \"%s\" nie da się wyodrębnić tekstu, więc sprawdź cytat wzrokowo"
+    },
+    "message.source.digestMatches.mismatch": {
+      "en": "The recorded SHA-256 %s does not match the archived bytes; their SHA-256 is %s",
+      "pl": "Zapisany skrót SHA-256 %s nie zgadza się z zarchiwizowanym plikiem; jego skrót SHA-256 to %s"
+    },
+    "message.source.gitPinned.unpinned": {
+      "en": "The archived source \"%s\" is absent from the assessed commit, has staged changes, or differs from its committed bytes",
+      "pl": "Zarchiwizowanego źródła \"%s\" nie ma w ocenianym commicie, ma ono zmiany dodane do indeksu albo różni się od zatwierdzonej zawartości"
+    },
+    "message.source.lineEndings.crlf": {
+      "en": "The archived source \"%s\" contains CRLF line endings, while the assessed commit stores LF. Convert the file to LF, recompute its SHA-256, and update the \"SHA-256\" field",
+      "pl": "Zarchiwizowane źródło \"%s\" ma końce wierszy CRLF, a oceniany commit przechowuje LF. Zmień końce wierszy w pliku na LF, ponownie oblicz jego skrót SHA-256 i zaktualizuj pole \"SHA-256\""
+    },
+    "message.source.fileExists.path": {
+      "en": "The archive path \"%s\" must be relative to the repository root and resolve to a regular file strictly inside .adocent/resources/sources/ without symbolic links",
+      "pl": "Ścieżka archiwalna \"%s\" musi być względna wobec katalogu głównego repozytorium i wskazywać zwykły plik wewnątrz .adocent/resources/sources/ bez dowiązań symbolicznych"
+    },
+    "message.source.emailFields.sender": {
+      "en": "The \"%s\" value \"%s\" is not the sender of \"%s\", which is %s",
+      "pl": "Pole \"%s\" podaje \"%s\", ale nadawcą wiadomości \"%s\" jest %s"
+    },
+    "message.source.emailFields.sent": {
+      "en": "The \"%s\" value \"%s\" is not when \"%s\" was sent, which is %s",
+      "pl": "Pole \"%s\" podaje \"%s\", ale wiadomość \"%s\" wysłano %s"
+    },
+    "message.source.rulingReferences.prose": {
+      "en": "Omit the ruling database number or report-series reference; cite its source record",
+      "pl": "Pomiń numer orzeczenia w bazie danych lub odesłanie do zbioru orzeczeń; powołaj się na pozycję orzeczenia w wykazie źródeł"
+    },
+    "message.source.fieldSchema.rulingReference": {
+      "en": "A ruling record omits database numbers and report-series references; identify the ruling by its court, date and case number",
+      "pl": "Pozycja orzeczenia nie podaje numerów z baz danych ani odesłań do zbiorów orzeczeń; wskaż orzeczenie przez sąd, datę i sygnaturę"
+    },
+    "message.source.typeSchema.title": {
+      "en": "Every source entry requires a \"%s\" field, even when its reference label gives the title",
+      "pl": "Każda pozycja źródła wymaga pola \"%s\", nawet gdy etykieta odwołania podaje tytuł"
+    },
+    "message.source.typeSchema.blank": {
+      "en": "The \"%s\" field must not be blank",
+      "pl": "Pole \"%s\" nie może być puste"
+    },
+    "message.source.typeSchema.unknownType": {
+      "en": "The entry states the type \"%s\", which the closed type catalog does not carry: %s",
+      "pl": "Pozycja podaje typ \"%s\", którego nie ma w zamkniętym katalogu typów: %s"
+    },
+    "message.source.typeSchema.noType": {
+      "en": "The entry states no \"%s\", which is picked from the closed type catalog: %s",
+      "pl": "Pozycja nie podaje pola \"%s\"; wybierz typ z zamkniętego katalogu typów: %s"
+    },
+    "message.source.typeSchema.unknownField": {
+      "en": "\"%s\" is not a field of this entry, whose fields are: %s",
+      "pl": "\"%s\" nie jest polem tej pozycji; jej pola to: %s"
+    },
+    "message.source.typeSchema.order": {
+      "en": "The field \"%s\" is written out of order, where the order is: %s",
+      "pl": "Pole \"%s\" stoi w złej kolejności; właściwa kolejność to: %s"
+    },
+    "message.source.typeSchema.lacking": {
+      "en": "The entry lacks the field \"%s\", which its type and its class require",
+      "pl": "Pozycji brakuje pola \"%s\", którego wymagają jej typ i klasa"
+    },
+    "message.source.fieldSchema.shape": {
+      "en": "The \"%s\" value \"%s\" is not %s",
+      "pl": "Pole \"%s\" podaje \"%s\", a oczekiwana postać to: %s"
+    },
+    "message.source.fieldSchema.unknownAccess": {
+      "en": "The \"%s\" field cannot be \"%s\", because the class fields record the author's own acts of archiving, accessing and requesting",
+      "pl": "Pole \"%s\" nie może mieć wartości \"%s\", bo pola klasy zapisują własne czynności autora: archiwizację, dostęp i zlecenie"
+    },
+    "message.source.fieldSchema.optionalUnknown": {
+      "en": "The optional field \"%s\" states \"%s\", where an optional field with nothing in it is left out",
+      "pl": "Pole opcjonalne \"%s\" podaje \"%s\"; pole opcjonalne bez treści pomiń"
+    },
+    "message.source.classSchema.none": {
+      "en": "The entry states no route the reader reaches the source by, where exactly one of %s applies",
+      "pl": "Pozycja nie podaje, jak czytelnik dotrze do źródła; zastosuj dokładnie jedną z klas: %s"
+    },
+    "message.source.classSchema.mixed": {
+      "en": "The entry carries the fields of the %s classes at once, where exactly one of them applies",
+      "pl": "Pozycja łączy pola klas: %s; zastosuj dokładnie jedną z nich"
+    },
+    "message.source.classSchema.joiner": {
+      "en": "and the",
+      "pl": "i"
+    },
+    "message.source.statusRequired.missing": {
+      "en": "The %s entry states no \"%s\" field, where its standing - %s - decides what it can support",
+      "pl": "Pozycja typu %s nie podaje pola \"%s\", a od jej statusu (%s) zależy, co może uzasadniać"
+    },
+    "message.source.typeSchema.legalType": {
+      "en": "Use the source type \"%s\" for this legal identifier",
+      "pl": "Dla tego identyfikatora prawnego użyj typu źródła \"%s\""
+    },
+    "message.source.shape.text": {
+      "en": "nonblank text",
+      "pl": "niepusty tekst"
+    },
+    "message.source.shape.partialDate": {
+      "en": "a date written as %s, %s or a four-digit year",
+      "pl": "data zapisana jako %s, %s albo czterocyfrowy rok"
+    },
+    "message.source.shape.year": {
+      "en": "a year written YYYY",
+      "pl": "rok zapisany jako RRRR"
+    },
+    "message.source.shape.path": {
+      "en": "a monospaced archive path",
+      "pl": "ścieżka archiwalna zapisana czcionką o stałej szerokości"
+    },
+    "message.source.shape.digest": {
+      "en": "a monospaced literal of 64 hexadecimal digits",
+      "pl": "64 cyfry szesnastkowe zapisane dosłownie czcionką o stałej szerokości"
+    },
+    "message.source.shape.address": {
+      "en": "an http or https address",
+      "pl": "adres http albo https"
+    },
+    "message.source.shape.standing": {
+      "en": "%s or %s, with an elaboration allowed after it",
+      "pl": "%s albo %s, z dopuszczalnym objaśnieniem po tym słowie"
+    },
+    "message.source.shape.mailbox": {
+      "en": "an email address, optionally written as Name <address>",
+      "pl": "adres e-mail, opcjonalnie w postaci Nazwa <adres>"
+    },
+    "message.source.shape.moment": {
+      "en": "a named-month date and time, such as %s 17:00 UTC, with an explicit time zone",
+      "pl": "data ze słowną nazwą miesiąca i godzina z jawną strefą czasową, na przykład %s 17:00 UTC"
+    },
+    "message.source.shape.duration": {
+      "en": "an ISO 8601 duration or a number with explicit time units",
+      "pl": "czas trwania w zapisie ISO 8601 albo liczba z jawną jednostką czasu"
+    },
+    "message.source.class.archivedFile": {
+      "en": "archived file",
+      "pl": "plik zarchiwizowany"
+    },
+    "message.source.class.webSource": {
+      "en": "web",
+      "pl": "źródło internetowe"
+    },
+    "message.source.class.request": {
+      "en": "request",
+      "pl": "zlecenie"
+    },
+    "message.source.class.notArchivable": {
+      "en": "not archived",
+      "pl": "źródło niezarchiwizowane"
+    },
+    "message.source.shape.actStanding": {
+      "en": "act standing from the localized catalog",
+      "pl": "stan aktu z katalogu w języku dokumentu"
+    },
+    "message.source.shape.actCharacter": {
+      "en": "act character from the localized catalog",
+      "pl": "charakter aktu z katalogu w języku dokumentu"
+    },
+    "message.source.shape.finality": {
+      "en": "finality from the localized catalog",
+      "pl": "prawomocność albo ostateczność z katalogu w języku dokumentu"
+    },
+    "message.source.shape.eli": {
+      "en": "a Polish ELI identifier DU/YYYY/N or MP/YYYY/N",
+      "pl": "polski identyfikator ELI DU/RRRR/N albo MP/RRRR/N"
+    },
+    "message.source.shape.celex": {
+      "en": "a CELEX document identifier",
+      "pl": "identyfikator dokumentu CELEX"
+    },
+    "message.source.shape.ecli": {
+      "en": "an ECLI country, court, year and ordinal identifier",
+      "pl": "identyfikator ECLI z krajem, sądem, rokiem i numerem kolejnym"
+    },
+    "message.source.shape.legalForm": {
+      "en": "a form declared for the source type",
+      "pl": "forma zadeklarowana dla typu źródła"
+    },
+    "message.source.shape.promulgation": {
+      "en": "a journal address from the journal catalog",
+      "pl": "adres publikacyjny z katalogu dzienników urzędowych"
+    },
+    "message.source.shape.promulgationList": {
+      "en": "journal addresses separated by semicolons",
+      "pl": "adresy publikacyjne rozdzielone średnikami"
+    },
+    "message.source.shape.caseSignature": {
+      "en": "a court signature from the repertory catalog",
+      "pl": "sygnatura sądowa z katalogu repertoriów"
+    },
+    "message.source.quoteLocated.beyondLine": {
+      "en": "The locator \"%s\" names no lines of \"%s\", which has %d line",
+      "pl": "Lokalizator \"%s\" nie wskazuje żadnego wiersza pliku \"%s\", który ma tylko %d wiersz"
+    },
+    "message.source.quoteLocated.beyondLines": {
+      "en": "The locator \"%s\" names no lines of \"%s\", which has %d lines",
+      "pl": "Lokalizator \"%s\" nie wskazuje żadnego wiersza pliku \"%s\" (liczba wierszy: %d)"
+    },
+    "message.source.quoteLocated.lines": {
+      "en": "The quote is not on the lines the locator \"%s\" names in \"%s\", but on %s",
+      "pl": "Cytatu nie ma w wierszach wskazanych przez lokalizator \"%s\" w pliku \"%s\"; położenie cytatu: %s"
+    },
+    "message.source.quoteLocated.beyondCells": {
+      "en": "The locator \"%s\" names no cells of \"%s\", whose rows run from 1 to %d and whose columns run from A to %s",
+      "pl": "Lokalizator \"%s\" nie wskazuje żadnej komórki pliku \"%s\", w którym wiersze mają numery od 1 do %d, a kolumny litery od A do %s"
+    },
+    "message.source.quoteLocated.worksheet": {
+      "en": "The locator \"%s\" names no worksheet of \"%s\", whose worksheets are %s",
+      "pl": "Lokalizator \"%s\" nie wskazuje żadnego arkusza pliku \"%s\", którego arkusze to: %s"
+    },
+    "message.source.quoteLocated.noWorksheet": {
+      "en": "The locator \"%s\" names no worksheet of \"%s\", which has no worksheets",
+      "pl": "Lokalizator \"%s\" nie wskazuje żadnego arkusza pliku \"%s\", który nie ma arkuszy"
+    },
+    "message.source.quoteLocated.cellsNowhere": {
+      "en": "The quote is not in the cells the locator \"%s\" names in \"%s\", and no cells of one sheet carry it whole",
+      "pl": "Cytatu nie ma w komórkach wskazanych przez lokalizator \"%s\" w pliku \"%s\" i żadne komórki jednego arkusza nie zawierają go w całości"
+    },
+    "message.source.quoteLocated.cells": {
+      "en": "The quote is not in the cells the locator \"%s\" names in \"%s\", but in %s",
+      "pl": "Cytatu nie ma w komórkach wskazanych przez lokalizator \"%s\" w pliku \"%s\"; położenie cytatu: %s"
+    },
+    "message.source.quoteLocated.beyondPage": {
+      "en": "The locator \"%s\" names no pages of \"%s\", which has %d page",
+      "pl": "Lokalizator \"%s\" nie wskazuje żadnej strony pliku \"%s\", który ma tylko %d stronę"
+    },
+    "message.source.quoteLocated.beyondPages": {
+      "en": "The locator \"%s\" names no pages of \"%s\", which has %d pages",
+      "pl": "Lokalizator \"%s\" nie wskazuje żadnej strony pliku \"%s\" (liczba stron: %d)"
+    },
+    "message.source.quoteLocated.unprinted": {
+      "en": ", and the pages the quote stands on print no number it names",
+      "pl": ", a strony z cytatem nie mają wydrukowanego numeru, który wskazuje lokalizator"
+    },
+    "message.source.quoteLocated.pages": {
+      "en": "The quote is not on the pages the locator \"%s\" names in \"%s\", but on %s of the file, and the pages it stands on print no number the locator names",
+      "pl": "Cytatu nie ma na stronach wskazanych przez lokalizator \"%s\" w pliku \"%s\"; położenie cytatu w pliku: %s, a strony z cytatem nie mają wydrukowanego numeru, który wskazuje lokalizator"
+    },
+    "message.source.quoteLocated.sectionNowhere": {
+      "en": "The quote is not in the section the locator \"%s\" names in \"%s\", and no one section carries it whole",
+      "pl": "Cytatu nie ma w sekcji wskazanej przez lokalizator \"%s\" w pliku \"%s\" i żadna sekcja nie zawiera go w całości"
+    },
+    "message.source.quoteLocated.section": {
+      "en": "The quote is not in the section the locator \"%s\" names in \"%s\", but in %s",
+      "pl": "Cytatu nie ma w sekcji wskazanej przez lokalizator \"%s\" w pliku \"%s\"; położenie cytatu: %s"
+    },
+    "message.source.quoteLocated.noSection": {
+      "en": "The locator \"%s\" names no section of \"%s\", which has no heading \"%s\" and does not mention it",
+      "pl": "Lokalizator \"%s\" nie wskazuje żadnej sekcji pliku \"%s\", który nie ma nagłówka \"%s\" i nie wspomina tej nazwy"
+    },
+    "message.source.quoteLocated.noMessage": {
+      "en": "The locator \"%s\" names no message of \"%s\", whose messages are %s",
+      "pl": "Lokalizator \"%s\" nie wskazuje żadnej wiadomości z pliku \"%s\"; wiadomości w pliku to: %s"
+    },
+    "message.source.quoteLocated.messageNowhere": {
+      "en": "The quote is not in the message the locator \"%s\" names in \"%s\", and no one message carries it whole",
+      "pl": "Cytatu nie ma w wiadomości wskazanej przez lokalizator \"%s\" w pliku \"%s\" i żadna wiadomość nie zawiera go w całości"
+    },
+    "message.source.quoteLocated.message": {
+      "en": "The quote is not in the message the locator \"%s\" names in \"%s\", but in the message %s",
+      "pl": "Cytatu nie ma w wiadomości wskazanej przez lokalizator \"%s\" w pliku \"%s\"; cytat zawiera wiadomość %s"
+    },
+    "message.source.quoteLocated.messages": {
+      "en": "The quote is not in the message the locator \"%s\" names in \"%s\", but in the messages %s",
+      "pl": "Cytatu nie ma w wiadomości wskazanej przez lokalizator \"%s\" w pliku \"%s\"; cytat zawierają wiadomości: %s"
+    },
+    "message.source.mail.described": {
+      "en": "from %s sent %s",
+      "pl": "od %s, wysłana %s"
+    },
+    "message.source.mail.unreadableSender": {
+      "en": "an unreadable sender",
+      "pl": "nieczytelnego nadawcy"
+    },
+    "message.source.mail.unreadableTime": {
+      "en": "at an unreadable time",
+      "pl": "w nieczytelnym czasie"
+    },
+    "message.source.mail.more": {
+      "en": "%s and %d more",
+      "pl": "%s i jeszcze %d"
+    },
+    "message.source.actLocation.unverifiable": {
+      "en": "The act locator \"%s\" cannot be verified in \"%s\": %s",
+      "pl": "Lokalizatora aktu \"%s\" nie da się sprawdzić w pliku \"%s\": %s"
+    },
+    "message.source.actLocation.locator": {
+      "en": "The locator \"%s\" cannot be verified in \"%s\": %s",
+      "pl": "Lokalizatora \"%s\" nie da się sprawdzić w pliku \"%s\": %s"
+    },
+    "message.source.actLocation.nowhere": {
+      "en": "The quote is not in %s of \"%s\", and no established unit carries it whole",
+      "pl": "Cytatu nie ma w %s w pliku \"%s\" i żadna ustalona jednostka nie zawiera go w całości"
+    },
+    "message.source.actLocation.elsewhere": {
+      "en": "The quote is not in %s of \"%s\", but in %s",
+      "pl": "Cytatu nie ma w %s w pliku \"%s\"; położenie cytatu: %s"
+    },
+    "message.source.actLocation.noBody": {
+      "en": "the archive supplies no readable act body with statutory boundaries",
+      "pl": "archiwum nie zawiera czytelnej treści aktu z granicami jednostek redakcyjnych"
+    },
+    "message.source.actLocation.incomplete": {
+      "en": "write a complete statutory unit locator beginning with the act's outer unit, without an act abbreviation",
+      "pl": "napisz pełny lokalizator jednostki redakcyjnej, zaczynając od zewnętrznej jednostki aktu, bez skrótu nazwy aktu"
+    },
+    "message.source.actLocation.format": {
+      "en": "unit locations require a PDF text layer, DOCX body or HTML text",
+      "pl": "położenie jednostek wymaga warstwy tekstowej PDF, treści DOCX albo tekstu HTML"
+    },
+    "message.source.actLocation.recognized": {
+      "en": "optical recognition does not establish reliable statutory unit boundaries",
+      "pl": "optyczne rozpoznawanie tekstu nie ustala wiarygodnych granic jednostek redakcyjnych"
+    },
+    "message.source.actLocation.noOuterUnit": {
+      "en": "no reliable heading or boundary establishes an unambiguous explicit outer statutory unit",
+      "pl": "żaden wiarygodny nagłówek ani granica nie ustala jednoznacznej, jawnej zewnętrznej jednostki redakcyjnej"
+    },
+    "message.source.actLocation.outerUnit": {
+      "en": "begin with '%s', the outer statutory unit established by this archive",
+      "pl": "zacznij od '%s', zewnętrznej jednostki redakcyjnej ustalonej w tym archiwum"
+    },
+    "message.source.actLocation.backwards": {
+      "en": "the range runs backwards in the archived act",
+      "pl": "zakres biegnie wstecz w zarchiwizowanym akcie"
+    },
+    "message.source.actLocation.crosses": {
+      "en": "the range crosses unnamed enclosing provisions; include their unit labels",
+      "pl": "zakres przekracza nienazwane jednostki nadrzędne; dodaj ich oznaczenia"
+    },
+    "message.source.actLocation.unestablished": {
+      "en": "no reliable heading or boundary establishes %s %s",
+      "pl": "żaden wiarygodny nagłówek ani granica nie ustala jednostki %s %s"
+    },
+    "message.source.actLocation.ambiguous": {
+      "en": "more than one heading identifies %s %s; the unit is ambiguous",
+      "pl": "więcej niż jeden nagłówek wskazuje jednostkę %s %s; jednostka jest niejednoznaczna"
     }
   }
 }

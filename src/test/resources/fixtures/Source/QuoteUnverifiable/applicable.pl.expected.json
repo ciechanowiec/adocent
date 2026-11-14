@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Source.QuoteUnverifiable",
-    "message": "No text can be extracted from \".adocent/resources/sources/blank-page.pdf\", so the quote has to be verified by eye",
+    "message": "Z \".adocent/resources/sources/blank-page.pdf\" nie da się wyodrębnić tekstu, więc sprawdź cytat wzrokowo",
     "line": 15,
     "column": 58,
     "severity": "warning"

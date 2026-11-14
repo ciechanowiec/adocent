@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.SourceSchemaMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
@@ -45,12 +46,11 @@ record StatusRequired(ProjectRepository repository) implements BuiltInCheck {
             .map(
                 type -> Finding.at(
                     entry,
-                    ("The %s entry states no \"%s\" field, where its standing - %s - decides "
-                        + "what it can support").formatted(
-                            WordingCatalog.carried().text(type, language),
-                            WordingCatalog.carried().text(EntrySchema.STATUS.key(), language),
-                            new EntrySchema(entry).status().shape().expected(language)
-                        )
+                    WordingCatalog.carried().formatted(
+                        SourceSchemaMessage.STATUS_REQUIRED, language, WordingCatalog.carried().text(type, language),
+                        WordingCatalog.carried().text(EntrySchema.STATUS.key(), language),
+                        new EntrySchema(entry).status().shape().expected(language)
+                    )
                 )
             );
     }

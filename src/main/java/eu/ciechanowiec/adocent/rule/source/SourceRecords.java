@@ -1,6 +1,9 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.facts.FindingWording;
+import eu.ciechanowiec.adocent.facts.SourceCatalogMessage;
 import eu.ciechanowiec.adocent.facts.SourceClass;
+import eu.ciechanowiec.adocent.facts.SourceLegalShapeMessage;
 import eu.ciechanowiec.adocent.facts.SourceType;
 import eu.ciechanowiec.adocent.host.CarriedJson;
 import eu.ciechanowiec.adocent.host.FailedRunException;
@@ -8,6 +11,7 @@ import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import tools.jackson.databind.JsonNode;
 
@@ -19,8 +23,8 @@ final class SourceRecords {
 
     private static final JsonNode CATALOG = new CarriedJson("source-records").parsed();
 
-    static String expected(String shape) {
-        return CATALOG.get("shapes").get(shape).get("expected").asString();
+    static FindingWording expected(String shape) {
+        return wording(CATALOG.get("shapes").get(shape).get("expected").asString());
     }
 
     static List<SourceTypes> types() {
@@ -43,7 +47,8 @@ final class SourceRecords {
 
     private static SourceClasses sourceClass(JsonNode entry) {
         return new SourceClasses(
-            SourceClass.valueOf(enumName(entry.get("id").asString())), entry.get("label").asString(),
+            SourceClass.valueOf(enumName(entry.get("id").asString())),
+            (SourceCatalogMessage) wording(entry.get("label").asString()),
             fields(entry.get("required")), fields(entry.get("optional"))
         );
     }
@@ -55,6 +60,13 @@ final class SourceRecords {
                 FieldShape.valueOf(enumName(field.get("shape").asString()))
             )
         ).toList();
+    }
+
+    private static FindingWording wording(String identifier) {
+        return Stream.<FindingWording>concat(
+            Arrays.stream(SourceCatalogMessage.values()), Arrays.stream(SourceLegalShapeMessage.values())
+        ).filter(term -> term.id().equals(identifier)).findFirst()
+            .orElseThrow(() -> new FailedRunException("Unknown source catalog wording: " + identifier));
     }
 
     private static String enumName(String identifier) {

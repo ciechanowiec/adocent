@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.SourceLocatorMessage;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -55,6 +56,8 @@ class QuoteLocatedTest {
 
     private static final int MASK = 0xFF;
 
+    private static final int CODE_LINES = 5;
+
     private static final String OPENING = "The service stores the order.footnote:code[<<code>>, ";
 
     private final Language language;
@@ -80,7 +83,7 @@ class QuoteLocatedTest {
         List<Finding> found = findings(root, CODE, locator, DEFINITION);
         assertEquals(1, found.size());
         assertEquals(
-            "The quote is not on the lines the locator \"%s\" names in \"%s\", but on line 4".formatted(locator, PATH),
+            SourceSaid.said(this.language, SourceLocatorMessage.LINES_ELSEWHERE, locator, PATH, SourceSaid.lines("4")),
             found.getFirst().message()
         );
         assertEquals(3, found.getFirst().span().startLine());
@@ -94,8 +97,9 @@ class QuoteLocatedTest {
         List<Finding> found = findings(root, CODE, "line 4", BOTH);
         assertEquals(
             List.of(
-                "The quote is not on the lines the locator \"line 4\" names in \"%s\", but on lines 4-5"
-                    .formatted(PATH)
+                SourceSaid.said(
+                    this.language, SourceLocatorMessage.LINES_ELSEWHERE, "line 4", PATH, SourceSaid.lines("4-5")
+                )
             ),
             found.stream().map(Finding::message).toList()
         );
@@ -105,7 +109,7 @@ class QuoteLocatedTest {
     @ValueSource(strings = {"line 6", "line 0", "lines 5-4", "wiersze 2-6", "line 99999999999999"})
     void rejectsALocatorNamingLinesTheFileDoesNotHave(String locator, @TempDir Path root) {
         assertEquals(
-            List.of("The locator \"%s\" names no lines of \"%s\", which has 5 lines".formatted(locator, PATH)),
+            List.of(SourceSaid.said(this.language, SourceLocatorMessage.LINES_BEYOND, locator, PATH, CODE_LINES)),
             findings(root, CODE, locator, "import json").stream().map(Finding::message).toList()
         );
     }
@@ -115,8 +119,10 @@ class QuoteLocatedTest {
         String repeated = "x = 1\ny = 2\nx = 1\nx = 1\nx = 1\n";
         assertEquals(
             List.of(
-                "The quote is not on the lines the locator \"line 2\" names in \"%s\", ".formatted(PATH)
-                    + "but on line 1, line 3 and line 4"
+                SourceSaid.said(
+                    this.language, SourceLocatorMessage.LINES_ELSEWHERE, "line 2", PATH,
+                    SourceSaid.listed(SourceSaid.lines("1"), SourceSaid.lines("3"), SourceSaid.lines("4"))
+                )
             ),
             findings(root, repeated, "line 2", "x = 1").stream().map(Finding::message).toList()
         );
@@ -180,7 +186,7 @@ class QuoteLocatedTest {
         List<Finding> found = findings(root, CODE, first, "import json");
         assertEquals(1, found.size());
         assertEquals(
-            "The quote is not on the lines the locator \"line 5\" names in \"%s\", but on line 1".formatted(PATH),
+            SourceSaid.said(this.language, SourceLocatorMessage.LINES_ELSEWHERE, "line 5", PATH, SourceSaid.lines("1")),
             found.getFirst().message()
         );
         assertEquals(OPENING.length() + first.length() - "line 5".length() + 1, found.getFirst().span().startColumn());

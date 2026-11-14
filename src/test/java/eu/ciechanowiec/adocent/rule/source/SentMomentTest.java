@@ -2,8 +2,10 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.time.Instant;
 import java.util.Optional;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -35,7 +37,7 @@ class SentMomentTest {
     void readsTheInstantAndHowTheHeaderWritesIt(String header, String instant, String described) {
         SentMoment moment = SentMoment.header(header).orElseThrow();
         assertEquals(Instant.parse(instant), moment.instant());
-        assertEquals(described, moment.described());
+        assertEquals(described, moment.described(Language.ENGLISH));
     }
 
     @ParameterizedTest
@@ -49,5 +51,13 @@ class SentMomentTest {
     )
     void readsNoInstantFromADateItCannotPlace(String header) {
         assertEquals(Optional.empty(), SentMoment.header(header));
+    }
+
+    @Test
+    void describesTheTimeInPolishWithTheGenitiveMonthAndTheYearMarker() {
+        assertEquals(
+            "22 września 2026 r. 14:05:31 +02:00",
+            SentMoment.header("Tue, 22 Sep 2026 14:05:31 +0200").orElseThrow().described(Language.POLISH)
+        );
     }
 }

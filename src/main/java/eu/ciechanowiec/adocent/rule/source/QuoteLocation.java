@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.document.CitedItem;
+import eu.ciechanowiec.adocent.facts.SourceLocatorMessage;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -26,13 +27,7 @@ import java.util.Optional;
  */
 record QuoteLocation(CitedItem item, String path, Path file) {
 
-    private static final String AND = " and ";
-
-    private static final String COMMA = ", ";
-
     private static final String LAST_LETTERS = SheetAddress.letters(SheetAddress.LAST_COLUMN);
-
-    private static final String CELLS = "The quote is not in the cells the locator \"%s\" names in \"%s\", ";
 
     /**
      * Measures the quote of the item against the lines of the file.
@@ -168,7 +163,7 @@ record QuoteLocation(CitedItem item, String path, Path file) {
      * A sheet the workbook does not have is named first, since no rows or cells can be read without
      * one, and then rows or a cell outside the grid of every workbook.
      */
-    private Optional<String> unlocated(WorkbookCells cells, String quote, SheetAddress address) {
+    private Optional<Worded> unlocated(WorkbookCells cells, String quote, SheetAddress address) {
         String written = this.item().locator().orElseThrow().strip();
         List<Integer> sheets = cells.matching(address.sheet());
         return Optional.of(sheets)
@@ -178,25 +173,25 @@ record QuoteLocation(CitedItem item, String path, Path file) {
                 () -> Optional.of(address)
                     .filter(named -> !named.within())
                     .map(
-                        _ -> ("The locator \"%s\" names no cells of \"%s\", "
-                            + "whose rows run from 1 to %d and whose columns run from A to %s").formatted(
-                                written, this.path(), SheetAddress.LAST_ROW, LAST_LETTERS
-                            )
+                        _ -> Worded.of(
+                            SourceLocatorMessage.CELLS_BEYOND, written, this.path(), SheetAddress.LAST_ROW,
+                            LAST_LETTERS
+                        )
                     )
             ).or(() -> this.misplaced(cells, quote, address, sheets));
     }
 
-    private String sheetless(WorkbookCells cells, String written) {
-        List<String> names = cells.sheets().stream().map("\"%s\""::formatted).toList();
-        String listed = names.isEmpty() ? "which has no worksheets" : "whose worksheets are " + listed(names);
-        return "The locator \"%s\" names no worksheet of \"%s\", %s".formatted(written, this.path(), listed);
+    private Worded sheetless(WorkbookCells cells, String written) {
+        List<Worded> names = cells.sheets().stream().map("\"%s\""::formatted).map(Worded::fixed).toList();
+        return names.isEmpty() ? Worded.of(SourceLocatorMessage.WORKSHEET_EMPTY, written, this.path())
+            : Worded.of(SourceLocatorMessage.WORKSHEET_NONE, written, this.path(), Worded.listed(names));
     }
 
     /*
      * A name fitting several sheets in another letter case leads to none of them in particular, so
      * it is not measured.
      */
-    private Optional<String> misplaced(
+    private Optional<Worded> misplaced(
         WorkbookCells cells, String quote, SheetAddress address, List<Integer> sheets
     ) {
         String written = this.item().locator().orElseThrow().strip();
@@ -205,48 +200,35 @@ record QuoteLocation(CitedItem item, String path, Path file) {
             .filter(found -> !cells.carries(found.getFirst(), address, quote))
             .map(_ -> cells.places(quote, address.cell()))
             .map(
-                places -> places.isEmpty()
-                    ? (CELLS + "and no cells of one sheet carry it whole").formatted(written, this.path())
-                    : (CELLS + "but in %s").formatted(written, this.path(), listed(places))
+                places -> places.isEmpty() ? Worded.of(SourceLocatorMessage.CELLS_SCATTERED, written, this.path())
+                    : Worded.of(SourceLocatorMessage.CELLS_ELSEWHERE, written, this.path(), Worded.listed(places))
             );
     }
 
-    private Optional<String> problem(SourceLines lines, String quote, LineAddress address) {
+    private Optional<Worded> problem(SourceLines lines, String quote, LineAddress address) {
         String written = this.item().locator().orElseThrow().strip();
         if (!address.within(lines.count())) {
-            String unit = lines.count() == 1 ? "line" : "lines";
-            return Optional.of(
-                "The locator \"%s\" names no lines of \"%s\", which has %d %s"
-                    .formatted(written, this.path(), lines.count(), unit)
-            );
+            SourceLocatorMessage beyond = lines.count() == 1 ? SourceLocatorMessage.LINES_BEYOND_ONE
+                : SourceLocatorMessage.LINES_BEYOND;
+            return Optional.of(Worded.of(beyond, written, this.path(), lines.count()));
         }
         return Optional.of(address)
             .filter(named -> !lines.carries(quote, named))
             .map(_ -> lines.occurrences(quote))
             .filter(found -> !found.isEmpty())
             .map(
-                found -> "The quote is not on the lines the locator \"%s\" names in \"%s\", but on %s"
-                    .formatted(written, this.path(), listed(found.stream().map(LineAddress::described).toList()))
+                found -> Worded.of(
+                    SourceLocatorMessage.LINES_ELSEWHERE, written, this.path(),
+                    Worded.listed(found.stream().map(LineAddress::described).toList())
+                )
             );
     }
 
-    private Optional<LocatorFault> placed(String message) {
+    private Optional<LocatorFault> placed(Worded message) {
         String written = this.item().locator().orElseThrow();
         int leading = written.length() - written.stripLeading().length();
         return this.item()
             .locatorOffset()
             .map(offset -> new LocatorFault(offset + leading, written.strip().length(), message));
-    }
-
-    /**
-     * Joins the places or messages a finding names the way a sentence lists them.
-     *
-     * @param described each place or message, as the finding names it
-     * @return the first ones separated by commas and the last one by {@code and}
-     */
-    static String listed(List<String> described) {
-        return described.size() == 1
-            ? described.getFirst()
-            : String.join(COMMA, described.subList(0, described.size() - 1)) + AND + described.getLast();
     }
 }

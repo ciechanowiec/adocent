@@ -47,7 +47,9 @@ class PublicationFieldsTest {
             + field(PublicationField.EDITOR, "Jan Nowak", language);
         List<Finding> found = findings(reading(root, language, fields));
         assertEquals(1, found.size());
-        assertTrue(found.getFirst().message().contains("out of order"));
+        assertTrue(
+            found.getFirst().message().contains(language == Language.ENGLISH ? "out of order" : "w złej kolejności")
+        );
     }
 
     @ParameterizedTest

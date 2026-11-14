@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.facts.LocatorWord;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
@@ -133,7 +134,7 @@ final class WorkbookCells {
      * @param cells whether to name a place inside one cell by that cell rather than by its row
      * @return each place, once, in the order the occurrences are found
      */
-    List<String> places(String quote, boolean cells) {
+    List<LocatorPlace> places(String quote, boolean cells) {
         return this.found(quote, 0, this.text.length())
             .map(start -> this.place(start, start + quote.length(), cells))
             .flatMap(Optional::stream)
@@ -165,7 +166,7 @@ final class WorkbookCells {
     /*
      * An occurrence is a place a locator can name only when it lies in cells of one sheet.
      */
-    private Optional<String> place(int start, int end, boolean cells) {
+    private Optional<LocatorPlace> place(int start, int end, boolean cells) {
         return this.cell(start)
             .stream()
             .boxed()
@@ -179,16 +180,19 @@ final class WorkbookCells {
             );
     }
 
-    private String described(int first, int last, boolean cells) {
-        String sheet = "sheet %s, ".formatted(this.sheets.get(this.table.sheet(first)));
+    private LocatorPlace described(int first, int last, boolean cells) {
+        Optional<String> sheet = Optional.of(this.sheets.get(this.table.sheet(first)));
         if (cells && first == last) {
-            return sheet + "cell %s%d".formatted(
-                SheetAddress.letters(this.table.columns(first).first()), this.table.rows(first).first()
+            return new LocatorPlace(
+                sheet, LocatorWord.CELL, "%s%d".formatted(
+                    SheetAddress.letters(this.table.columns(first).first()), this.table.rows(first).first()
+                )
             );
         }
         int from = this.table.rows(first).first();
         int to = this.table.rows(last).last();
-        return sheet + (from == to ? "row %d".formatted(from) : "rows %d-%d".formatted(from, to));
+        return from == to ? new LocatorPlace(sheet, LocatorWord.ROW, Integer.toString(from))
+            : new LocatorPlace(sheet, LocatorWord.ROWS, "%d-%d".formatted(from, to));
     }
 
     /*

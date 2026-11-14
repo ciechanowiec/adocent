@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.facts.SourceActMessage;
 import eu.ciechanowiec.adocent.notation.LegalLocator;
 import eu.ciechanowiec.adocent.notation.LegalUnit;
 import eu.ciechanowiec.adocent.notation.LegalUnitSpan;
@@ -35,30 +36,27 @@ record ActUnits(String text, List<ActUnit> units, Optional<LegalUnit> outer) {
         return new ActUnits(text, outer.map(headings::units).orElse(List.of()), outer);
     }
 
-    Optional<String> fault(LegalLocator locator, String quote, String written, String path) {
+    Optional<Worded> fault(LegalLocator locator, String quote, String written, String path) {
         ActSelection selected = this.selected(locator);
         if (selected.problem().isPresent()) {
             return Optional.of(
-                "The locator \"%s\" cannot be verified in \"%s\": %s".formatted(
-                    written, path, selected.problem().orElseThrow()
-                )
+                Worded.of(SourceActMessage.LOCATOR_UNVERIFIABLE, written, path, selected.problem().orElseThrow())
             );
         }
         return this.carries(selected.units(), quote) ? Optional.empty() : this.misplaced(locator, quote, written, path);
     }
 
-    private Optional<String> misplaced(LegalLocator locator, String quote, String written, String path) {
-        List<String> places = this.places(quote, "zd.".equals(locator.units().getLast().unit().keyword()));
+    private Optional<Worded> misplaced(LegalLocator locator, String quote, String written, String path) {
+        List<Worded> places = this.places(quote, "zd.".equals(locator.units().getLast().unit().keyword())).stream()
+            .map(Worded::fixed).toList();
         return Optional.of(
-            "The quote is not in %s of \"%s\", %s".formatted(
-                written, path, places.isEmpty() ? "and no established unit carries it whole"
-                    : "but in " + QuoteLocation.listed(places)
-            )
+            places.isEmpty() ? Worded.of(SourceActMessage.ACT_SCATTERED, written, path)
+                : Worded.of(SourceActMessage.ACT_ELSEWHERE, written, path, Worded.listed(places))
         );
     }
 
     private ActSelection selected(LegalLocator locator) {
-        Optional<String> outerProblem = this.outerProblem(locator);
+        Optional<Worded> outerProblem = this.outerProblem(locator);
         if (outerProblem.isPresent()) {
             return new ActSelection(List.of(), outerProblem);
         }
@@ -81,22 +79,20 @@ record ActUnits(String text, List<ActUnit> units, Optional<LegalUnit> outer) {
     private ActSelection selectedChildren(ActSelection selection, LegalUnitSpan requested) {
         List<ActSelection> children = selection.units().stream()
             .map(parent -> ActSelection.of(this.children(parent, requested), requested)).toList();
-        Optional<String> problem = children.stream().flatMap(child -> child.problem().stream()).findFirst();
+        Optional<Worded> problem = children.stream().flatMap(child -> child.problem().stream()).findFirst();
         return new ActSelection(
             problem.isPresent() ? List.of()
                 : children.stream().flatMap(child -> child.units().stream()).distinct().toList(), problem
         );
     }
 
-    private Optional<String> outerProblem(LegalLocator locator) {
+    private Optional<Worded> outerProblem(LegalLocator locator) {
         if (this.outer().isEmpty()) {
-            return Optional.of(
-                "no reliable heading or boundary establishes an unambiguous explicit outer statutory unit"
-            );
+            return Optional.of(Worded.of(SourceActMessage.NO_OUTER_UNIT));
         }
         LegalUnit outerUnit = this.outer().orElseThrow();
         return outerUnit.equals(locator.units().getFirst().unit()) ? Optional.empty() : Optional.of(
-            "begin with '%s', the outer statutory unit established by this archive".formatted(outerUnit.keyword())
+            Worded.of(SourceActMessage.OUTER_UNIT, outerUnit.keyword())
         );
     }
 

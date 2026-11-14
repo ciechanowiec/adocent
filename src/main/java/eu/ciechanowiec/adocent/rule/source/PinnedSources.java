@@ -2,6 +2,8 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.SourceMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Map;
 
@@ -36,11 +38,11 @@ record PinnedSources(SourceReading reading, GitState git) {
         Map<String, GitFileState> states = this.git().assessed(archived.stream().map(Archived::key).toList());
         List<Finding> unpinned = archived.stream()
             .filter(source -> states.getOrDefault(source.key(), GitFileState.ABSENT).unpinned())
-            .map(source -> this.found(source.entry(), uncommitted(source.written())))
+            .map(source -> this.found(source.entry(), SourceMessage.UNPINNED, source.written()))
             .toList();
         List<Finding> endings = archived.stream()
             .filter(source -> states.getOrDefault(source.key(), GitFileState.ABSENT).bytes() == GitBytes.LINE_ENDINGS)
-            .map(source -> this.found(source.entry(), lineEndings(source.written())))
+            .map(source -> this.found(source.entry(), SourceMessage.LINE_ENDINGS, source.written()))
             .toList();
         return new GitAnswer(mode, this.git().commit(), unpinned, endings);
     }
@@ -60,18 +62,11 @@ record PinnedSources(SourceReading reading, GitState git) {
             ).toList();
     }
 
-    private Finding found(BibliographyEntry entry, String message) {
-        return this.reading().found(entry, SourceReading.ARCHIVE, message);
-    }
-
-    private static String uncommitted(String path) {
-        return ("The archived source \"%s\" is absent from the assessed commit, has staged changes, "
-            + "or differs from its committed bytes").formatted(path);
-    }
-
-    private static String lineEndings(String path) {
-        return ("The archived source \"%s\" contains CRLF line endings, while the assessed commit stores LF. "
-            + "Convert the file to LF, recompute its SHA-256, and update the \"SHA-256\" field").formatted(path);
+    private Finding found(BibliographyEntry entry, SourceMessage message, String path) {
+        return this.reading().found(
+            entry, SourceReading.ARCHIVE,
+            WordingCatalog.carried().formatted(message, this.reading().document().language(), path)
+        );
     }
 
     /*

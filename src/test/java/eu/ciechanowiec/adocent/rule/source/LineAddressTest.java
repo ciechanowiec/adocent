@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -61,7 +62,9 @@ class LineAddressTest {
 
     @Test
     void namesOneLineAndARangeTheWayALocatorWritesThem() {
-        assertEquals("line 4", new LineAddress(4, 4).described());
-        assertEquals("lines 4-5", new LineAddress(4, 5).described());
+        assertEquals("line 4", new LineAddress(4, 4).described().in(Language.ENGLISH));
+        assertEquals("lines 4-5", new LineAddress(4, 5).described().in(Language.ENGLISH));
+        assertEquals("wiersz 4", new LineAddress(4, 4).described().in(Language.POLISH));
+        assertEquals("wiersze 4-5", new LineAddress(4, 5).described().in(Language.POLISH));
     }
 }

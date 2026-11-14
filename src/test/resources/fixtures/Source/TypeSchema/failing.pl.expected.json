@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.TypeSchema",
-    "message": "The entry states the type \"Blueprint\", which the closed type catalog does not carry: Umowa, Źródło prawa, Pismo procesowe, Wpis urzędowy, Dokument finansowy, Norma, Korespondencja, Wiadomość e-mail, Protokół, Zgłoszenie, Repozytorium, Raport, Specyfikacja, Publikacja, Strona internetowa, Inny, Prezentacja, Skoroszyt, Dane z systemu, Obraz, Nagranie, Akt prawa polskiego, Orzeczenie lub rozstrzygnięcie polskiego organu, Stanowisko polskiego organu, Polski materiał legislacyjny, Akt prawa Unii Europejskiej, Orzeczenie sądu Unii Europejskiej",
+    "message": "Pozycja podaje typ \"Blueprint\", którego nie ma w zamkniętym katalogu typów: Umowa, Źródło prawa, Pismo procesowe, Wpis urzędowy, Dokument finansowy, Norma, Korespondencja, Wiadomość e-mail, Protokół, Zgłoszenie, Repozytorium, Raport, Specyfikacja, Publikacja, Strona internetowa, Inny, Prezentacja, Skoroszyt, Dane z systemu, Obraz, Nagranie, Akt prawa polskiego, Orzeczenie lub rozstrzygnięcie polskiego organu, Stanowisko polskiego organu, Polski materiał legislacyjny, Akt prawa Unii Europejskiej, Orzeczenie sądu Unii Europejskiej",
     "line": 11,
     "column": 1,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.TypeSchema",
-    "message": "The entry states no \"Typ\", which is picked from the closed type catalog: Umowa, Źródło prawa, Pismo procesowe, Wpis urzędowy, Dokument finansowy, Norma, Korespondencja, Wiadomość e-mail, Protokół, Zgłoszenie, Repozytorium, Raport, Specyfikacja, Publikacja, Strona internetowa, Inny, Prezentacja, Skoroszyt, Dane z systemu, Obraz, Nagranie, Akt prawa polskiego, Orzeczenie lub rozstrzygnięcie polskiego organu, Stanowisko polskiego organu, Polski materiał legislacyjny, Akt prawa Unii Europejskiej, Orzeczenie sądu Unii Europejskiej",
+    "message": "Pozycja nie podaje pola \"Typ\"; wybierz typ z zamkniętego katalogu typów: Umowa, Źródło prawa, Pismo procesowe, Wpis urzędowy, Dokument finansowy, Norma, Korespondencja, Wiadomość e-mail, Protokół, Zgłoszenie, Repozytorium, Raport, Specyfikacja, Publikacja, Strona internetowa, Inny, Prezentacja, Skoroszyt, Dane z systemu, Obraz, Nagranie, Akt prawa polskiego, Orzeczenie lub rozstrzygnięcie polskiego organu, Stanowisko polskiego organu, Polski materiał legislacyjny, Akt prawa Unii Europejskiej, Orzeczenie sądu Unii Europejskiej",
     "line": 16,
     "column": 1,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.TypeSchema",
-    "message": "The entry lacks the field \"System\", which its type and its class require",
+    "message": "Pozycji brakuje pola \"System\", którego wymagają jej typ i klasa",
     "line": 23,
     "column": 1,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.TypeSchema",
-    "message": "The field \"Autor\" is written out of order, where the order is: Tytuł, Typ, System, Autor, Data, Wersja, Status, Zarchiwizowano jako, SHA-256",
+    "message": "Pole \"Autor\" stoi w złej kolejności; właściwa kolejność to: Tytuł, Typ, System, Autor, Data, Wersja, Status, Zarchiwizowano jako, SHA-256",
     "line": 28,
     "column": 1,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.TypeSchema",
-    "message": "\"Wydawca\" is not a field of this entry, whose fields are: Tytuł, Typ, System, Autor, Data, Wersja, Status, Zarchiwizowano jako, SHA-256",
+    "message": "\"Wydawca\" nie jest polem tej pozycji; jej pola to: Tytuł, Typ, System, Autor, Data, Wersja, Status, Zarchiwizowano jako, SHA-256",
     "line": 29,
     "column": 1,
     "severity": "error"
@@ -42,7 +42,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.TypeSchema",
-    "message": "Every source entry requires a \"Tytuł\" field, even when its reference label gives the title",
+    "message": "Każda pozycja źródła wymaga pola \"Tytuł\", nawet gdy etykieta odwołania podaje tytuł",
     "line": 33,
     "column": 1,
     "severity": "error"

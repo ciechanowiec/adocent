@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.SourceCatalogMessage;
 import eu.ciechanowiec.adocent.facts.SourceClass;
 import eu.ciechanowiec.adocent.facts.SourceFieldName;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
@@ -24,7 +25,7 @@ import java.util.stream.Stream;
  * @param optional the fields an entry of this class carries when it has them
  */
 record SourceClasses(
-    SourceClass kind, String label, List<SchemaField> required, List<SchemaField> optional
+    SourceClass kind, SourceCatalogMessage label, List<SchemaField> required, List<SchemaField> optional
 ) {
 
     private static final List<SourceClasses> CATALOG = SourceRecords.classes();
@@ -77,7 +78,7 @@ record SourceClasses(
         return CATALOG.stream()
             .map(
                 declared -> "%s (%s)".formatted(
-                    declared.label(),
+                    WordingCatalog.carried().text(declared.label(), language),
                     declared.required().stream().map(field -> WordingCatalog.carried().text(field.key(), language))
                         .collect(Collectors.joining(", "))
                 )

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTimeout;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.io.IOException;
 import java.io.RandomAccessFile;
@@ -145,7 +146,7 @@ class MailLimitsTest {
         assertTrue(
             assertTimeout(
                 FIVE_SECONDS, () -> read.fault(MailAddress.read(nobody).orElseThrow(), "Item 4998.", nobody, "p")
-            ).orElseThrow()
+            ).orElseThrow().in(Language.ENGLISH)
                 .endsWith("and 4995 more")
         );
         assertTrue(

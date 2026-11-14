@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.SourceLocatorMessage;
 import eu.ciechanowiec.adocent.host.GitCommand;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -71,7 +72,7 @@ class QuoteLocatedCommandTest {
             );
             Outcome outcome = lint(run, language);
             if (WRONG.contains(locator)) {
-                assertElsewhere(outcome, original, notation.locator(locator));
+                assertElsewhere(outcome, original, notation, locator);
             } else {
                 assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.output() + outcome.diagnostics());
             }
@@ -83,8 +84,7 @@ class QuoteLocatedCommandTest {
         );
         JsonNode beyond = single(lint(run, language));
         assertEquals(
-            "The locator \"%s\" names no lines of \"%s\", which has 2 lines"
-                .formatted(new SourceNotation(language).locator("line 3"), ARCHIVE),
+            notation.said(SourceLocatorMessage.LINES_BEYOND, notation.locator("line 3"), ARCHIVE, 2),
             beyond.get("message").asString()
         );
         Files.writeString(root.resolve(ARCHIVE), BYTES);
@@ -110,10 +110,13 @@ class QuoteLocatedCommandTest {
         assertEquals("Source.QuoteFound", finding.get("rule").asString());
     }
 
-    private static void assertElsewhere(Outcome outcome, String original, String locator) {
+    private static void assertElsewhere(
+        Outcome outcome, String original, SourceNotation notation, String locator
+    ) {
         assertEquals(
-            "The quote is not on the lines the locator \"%s\" names in \"%s\", but on line 2"
-                .formatted(locator, ARCHIVE),
+            notation.said(
+                SourceLocatorMessage.LINES_ELSEWHERE, notation.locator(locator), ARCHIVE, notation.locator("line 2")
+            ),
             locatedAt(outcome, original).get("message").asString()
         );
     }

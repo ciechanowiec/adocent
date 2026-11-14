@@ -32,7 +32,7 @@ record QuoteLocated(ProjectEvidence evidence) implements BuiltInCheck {
         return this.evidence()
             .quotes(parsed)
             .stream()
-            .map(QuoteCheck::misplaced)
+            .map(check -> check.misplaced(parsed.document().language()))
             .flatMap(Optional::stream)
             .toList();
     }

@@ -1,9 +1,12 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.SourceMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,13 +25,6 @@ import java.util.Optional;
  */
 record QuoteFound(ProjectEvidence evidence) implements BuiltInCheck {
 
-    private static final String MESSAGE
-        = "The quote is not in the text extracted from \"%s\", so what the claim rests on is not there";
-
-    private static final String MISMARKED
-        = "The quote is in the text extracted from \"%%s\" only where '%s' marks an omission, so mark each "
-            + "omission with '[...\\]'";
-
     @Override
     public RuleId id() {
         return SourceReading.rule("QuoteFound");
@@ -39,15 +35,16 @@ record QuoteFound(ProjectEvidence evidence) implements BuiltInCheck {
         return this.evidence()
             .quotes(parsed)
             .stream()
-            .flatMap(check -> wording(check).map(check::found).stream())
+            .flatMap(check -> wording(check, parsed.document().language()).map(check::found).stream())
             .toList();
     }
 
-    private static Optional<String> wording(QuoteCheck check) {
+    private static Optional<String> wording(QuoteCheck check, Language language) {
+        WordingCatalog said = WordingCatalog.carried();
         return switch (check.outcome()) {
-            case MISSING -> Optional.of(MESSAGE);
+            case MISSING -> Optional.of(said.formatted(SourceMessage.QUOTE_MISSING, language, check.path()));
             case MISMARKED -> check.item().quote().flatMap(quote -> new QuoteOmissions(quote).variant())
-                .map(MISMARKED::formatted);
+                .map(variant -> said.formatted(SourceMessage.QUOTE_MISMARKED, language, check.path(), variant));
             case VERIFIED, UNREADABLE, UNRECOGNIZED -> Optional.empty();
         };
     }

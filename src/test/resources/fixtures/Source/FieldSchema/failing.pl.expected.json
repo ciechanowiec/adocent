@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.FieldSchema",
-    "message": "The optional field \"Witryna\" states \"unknown\", where an optional field with nothing in it is left out",
+    "message": "Pole opcjonalne \"Witryna\" podaje \"unknown\"; pole opcjonalne bez treści pomiń",
     "line": 12,
     "column": 1,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.FieldSchema",
-    "message": "The \"Data dostępu\" value \"2024-03-12\" is not a date written as 31 sierpnia 2028 r., sierpień 2028 r. or a four-digit year",
+    "message": "Pole \"Data dostępu\" podaje \"2024-03-12\", a oczekiwana postać to: data zapisana jako 31 sierpnia 2028 r., sierpień 2028 r. albo czterocyfrowy rok",
     "line": 15,
     "column": 1,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.FieldSchema",
-    "message": "The \"Warunki dostępu\" field cannot be \"unknown\", because the class fields record the author's own acts of archiving, accessing and requesting",
+    "message": "Pole \"Warunki dostępu\" nie może mieć wartości \"unknown\", bo pola klasy zapisują własne czynności autora: archiwizację, dostęp i zlecenie",
     "line": 16,
     "column": 1,
     "severity": "error"

@@ -2,6 +2,8 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.LocatorWord;
+import eu.ciechanowiec.adocent.facts.SourceLocatorMessage;
 import eu.ciechanowiec.adocent.rule.source.HeadedDocument;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,9 +32,6 @@ class QuoteLocatedSectionCommandTest {
 
     private static final String ROAD = "The road is closed.";
 
-    private static final String ELSEWHERE
-        = "The quote is not in the section the locator \"%s\" names in \"%s\", but in %s";
-
     private static final List<String> RIGHT = List.of(
         "section Scope", "section 2", "sekcja 2.1", "section retention", "Section Terms", "section 7"
     );
@@ -49,8 +48,9 @@ class QuoteLocatedSectionCommandTest {
         String reported = reported(root, original, archive, bytes(suffix, GATE, ROAD));
         List.of("section Terms", "sekcja 1", "terms" + suffix + ", section Terms").forEach(
             locator -> assertEquals(
-                ELSEWHERE.formatted(
-                    new SourceNotation(language).locator(locator), archive, "section \"2.1 Retention\""
+                new SourceNotation(language).said(
+                    SourceLocatorMessage.SECTION_ELSEWHERE, new SourceNotation(language).locator(locator), archive,
+                    new SourceNotation(language).place(LocatorWord.SECTION, "\"2.1 Retention\"")
                 ),
                 message(QuoteLocatedPdfCommandTest.located(run, language, reported, locator), original),
                 locator
@@ -62,9 +62,10 @@ class QuoteLocatedSectionCommandTest {
             )
         );
         assertEquals(
-            "The locator \"%s\" names no section of \"%s\", "
-                .formatted(new SourceNotation(language).locator("section Warranty"), archive)
-                + "which has no heading \"Warranty\" and does not mention it",
+            new SourceNotation(language).said(
+                SourceLocatorMessage.SECTION_NONE, new SourceNotation(language).locator("section Warranty"), archive,
+                "Warranty"
+            ),
             message(QuoteLocatedPdfCommandTest.located(run, language, reported, "section Warranty"), original)
         );
     }
@@ -97,7 +98,10 @@ class QuoteLocatedSectionCommandTest {
             root, included, cited.replace(digested, QuoteLocatedPdfCommandTest.digest(moved))
         );
         assertEquals(
-            ELSEWHERE.formatted(new SourceNotation(language).locator("section 2.1"), archive, "section \"Terms\""),
+            new SourceNotation(language).said(
+                SourceLocatorMessage.SECTION_ELSEWHERE, new SourceNotation(language).locator("section 2.1"), archive,
+                new SourceNotation(language).place(LocatorWord.SECTION, "\"Terms\"")
+            ),
             message(QuoteLocatedCommandTest.lint(run, language), original)
         );
         Files.write(root.resolve(archive), document);

@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.SourceLocatorMessage;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -80,7 +81,7 @@ class QuoteLocatedWorkbookCommandTest {
         committed(root, included, sheeted);
         WRONG.forEach(
             (locator, place) -> assertAt(
-                located(run, language, sheeted, locator), original, new SourceNotation(language).locator(locator), place
+                located(run, language, sheeted, locator), original, elsewhere(language, locator, place)
             )
         );
         RIGHT.forEach(
@@ -94,9 +95,10 @@ class QuoteLocatedWorkbookCommandTest {
         assertEquals(ExitCode.COMPLETED, lint(run, language).code());
         Files.writeString(included, numeric.replace("59.8+", "59+"));
         assertEquals(
-            "The quote is not in the cells the locator \"%s\" names in \"%s\", "
-                .formatted(new SourceNotation(language).locator("sheet Gates, cell C2"), WORKBOOK)
-                + "and no cells of one sheet carry it whole",
+            new SourceNotation(language).said(
+                SourceLocatorMessage.CELLS_SCATTERED, new SourceNotation(language).locator("sheet Gates, cell C2"),
+                WORKBOOK
+            ),
             single(lint(run, language)).get("message").asString()
         );
         byte[] moved = workbook(MOVED);
@@ -105,10 +107,7 @@ class QuoteLocatedWorkbookCommandTest {
             new SourceNotation(language).citation(ITEM), new SourceNotation(language).item(ITEM, "sheet Gates, row 2")
         );
         committed(root, included, cited.replace(digest(bytes), digest(moved)));
-        assertAt(
-            lint(run, language), original, new SourceNotation(language).locator("sheet Gates, row 2"),
-            "sheet Gates, row 3"
-        );
+        assertAt(lint(run, language), original, elsewhere(language, "sheet Gates, row 2", "sheet Gates, row 3"));
         Files.write(root.resolve(WORKBOOK), bytes);
         committed(root, included, cited);
         assertEquals(ExitCode.COMPLETED, lint(run, language).code());
@@ -126,11 +125,16 @@ class QuoteLocatedWorkbookCommandTest {
         return lint(run, language);
     }
 
-    private static void assertAt(Outcome outcome, String original, String locator, String place) {
+    private static String elsewhere(String language, String locator, String place) {
+        SourceNotation notation = new SourceNotation(language);
+        return notation.said(
+            SourceLocatorMessage.CELLS_ELSEWHERE, notation.locator(locator), WORKBOOK, notation.locator(place)
+        );
+    }
+
+    private static void assertAt(Outcome outcome, String original, String expected) {
         assertEquals(
-            "The quote is not in the cells the locator \"%s\" names in \"%s\", but in %s".formatted(
-                locator, WORKBOOK, place
-            ),
+            expected,
             QuoteLocatedCommandTest.locatedAt(outcome, original).get("message").asString()
         );
     }

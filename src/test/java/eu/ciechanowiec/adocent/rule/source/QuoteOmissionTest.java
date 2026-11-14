@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.SourceLocatorMessage;
+import eu.ciechanowiec.adocent.facts.SourceMessage;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -82,7 +84,7 @@ class QuoteOmissionTest {
     void namesTheOneMarkerWhereAnotherMarksTheOmission(String mark, String english, String polish) {
         String quote = this.text(english, polish);
         assertEquals(List.of(QuoteOutcome.MISMARKED), this.outcomes(LINE, quote));
-        assertEquals(List.of(message(mark)), this.found(LINE, quote));
+        assertEquals(List.of(this.message(mark)), this.found(LINE, quote));
     }
 
     @Test
@@ -91,7 +93,7 @@ class QuoteOmissionTest {
         String rest = this.text("and then destroyed", "a następnie niszczy");
         for (String mark : List.of(ELLIPSIS, "(" + ELLIPSIS + ")", "[" + ELLIPSIS + "\\]")) {
             String quote = passage + " " + mark + " " + rest;
-            assertEquals(List.of(message(mark.replace("\\", ""))), this.found(LINE, quote), quote);
+            assertEquals(List.of(this.message(mark.replace("\\", ""))), this.found(LINE, quote), quote);
         }
     }
 
@@ -109,8 +111,7 @@ class QuoteOmissionTest {
         assertEquals(List.of(QuoteOutcome.MISSING), this.outcomes(LINE, quote));
         assertEquals(
             List.of(
-                "The quote is not in the text extracted from \"%s\", so what the claim rests on is not there"
-                    .formatted(PATH)
+                SourceSaid.said(this.language, SourceMessage.QUOTE_MISSING, PATH)
             ),
             this.found(LINE, quote)
         );
@@ -124,16 +125,16 @@ class QuoteOmissionTest {
         assertEquals(List.of(QuoteOutcome.VERIFIED), this.outcomes(LINE, quote));
         assertEquals(
             List.of(
-                "The quote is not on the lines the locator \"line 2\" names in \"%s\", but on line 1"
-                    .formatted(PATH)
+                SourceSaid.said(
+                    this.language, SourceLocatorMessage.LINES_ELSEWHERE, "line 2", PATH, SourceSaid.lines("1")
+                )
             ),
             this.located(LINE, quote).stream().map(Finding::message).toList()
         );
     }
 
-    private static String message(String mark) {
-        return "The quote is in the text extracted from \"%s\" only where '%s' marks an omission, so mark each "
-            .formatted(PATH, mark) + "omission with '[...\\]'";
+    private String message(String mark) {
+        return SourceSaid.said(this.language, SourceMessage.QUOTE_MISMARKED, PATH, mark);
     }
 
     private String text(String english, String polish) {

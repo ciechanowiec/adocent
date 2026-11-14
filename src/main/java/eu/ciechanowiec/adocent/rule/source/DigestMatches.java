@@ -6,7 +6,9 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceFieldName;
+import eu.ciechanowiec.adocent.facts.SourceMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -56,8 +58,9 @@ record DigestMatches(ProjectEvidence evidence) implements BuiltInCheck {
                     .map(
                         state -> reading.found(
                             entry, DIGEST,
-                            "The recorded SHA-256 %s does not match the archived bytes; their SHA-256 is %s"
-                                .formatted(recorded, state.digest())
+                            WordingCatalog.carried().formatted(
+                                SourceMessage.DIGEST_MISMATCH, reading.document().language(), recorded, state.digest()
+                            )
                         )
                     )
             );

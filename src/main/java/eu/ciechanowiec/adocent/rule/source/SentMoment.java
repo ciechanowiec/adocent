@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -43,11 +44,6 @@ record SentMoment(Instant instant, ZoneOffset offset, boolean seconds) {
         "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"
     );
 
-    private static final List<String> NAMES = List.of(
-        "January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
-        "November", "December"
-    );
-
     private static final Map<String, Integer> ZONES = Map.of(
         "ut", 0, "gmt", 0, "edt", -4, "est", -5, "cdt", -5, "cst", -6, "mdt", -6, "mst", -7, "pdt", -7, "pst", -8
     );
@@ -81,14 +77,16 @@ record SentMoment(Instant instant, ZoneOffset offset, boolean seconds) {
      *
      * @return the day, the English month, the year, the time and the offset
      */
-    String described() {
+    String described(Language language) {
         LocalDateTime local = LocalDateTime.ofInstant(this.instant(), this.offset());
         String time = this.seconds()
             ? "%02d:%02d:%02d".formatted(local.getHour(), local.getMinute(), local.getSecond())
             : "%02d:%02d".formatted(local.getHour(), local.getMinute());
         String zone = this.offset().getTotalSeconds() == 0 ? "+00:00" : this.offset().getId();
-        return "%d %s %d %s %s".formatted(
-            local.getDayOfMonth(), NAMES.get(local.getMonthValue() - 1), local.getYear(), time, zone
+        boolean polish = language == Language.POLISH;
+        String month = WrittenTime.MONTHS.get(local.getMonthValue() - 1 + (polish ? MONTHS.size() : 0));
+        return (polish ? "%d %s %d r. %s %s" : "%d %s %d %s %s").formatted(
+            local.getDayOfMonth(), month, local.getYear(), time, zone
         );
     }
 

@@ -7,5 +7,5 @@ package eu.ciechanowiec.adocent.rule.source;
  * @param length  how many characters the locator covers
  * @param message what is wrong with it
  */
-record LocatorFault(int offset, int length, String message) {
+record LocatorFault(int offset, int length, Worded message) {
 }

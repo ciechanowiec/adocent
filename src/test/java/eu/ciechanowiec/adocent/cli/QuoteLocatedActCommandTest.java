@@ -7,6 +7,7 @@ import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.LegalValue;
+import eu.ciechanowiec.adocent.facts.SourceActMessage;
 import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.rule.source.ActArchive;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
@@ -54,7 +55,9 @@ class QuoteLocatedActCommandTest {
         Outcome misplaced = QuoteLocatedCommandTest.lint(run, language.label());
         JsonNode finding = QuoteLocatedCommandTest.locatedAt(misplaced, control);
         assertEquals(
-            "The quote is not in %s 2 of \"%s\", but in %s 1".formatted(outer, ARCHIVE, outer),
+            WordingCatalog.carried().formatted(
+                SourceActMessage.ACT_ELSEWHERE, language, outer + " 2", ARCHIVE, outer + " 1"
+            ),
             finding.get("message").asString()
         );
         String schema = new CarriedResource("/reference/lint-output.schema.json").text();

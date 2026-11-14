@@ -3,7 +3,9 @@ package eu.ciechanowiec.adocent.rule.source;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.SourceMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -19,9 +21,6 @@ import java.util.List;
  */
 record QuoteUnverifiable(ProjectEvidence evidence) implements BuiltInCheck {
 
-    private static final String MESSAGE
-        = "No text can be extracted from \"%s\", so the quote has to be verified by eye";
-
     @Override
     public RuleId id() {
         return SourceReading.rule("QuoteUnverifiable");
@@ -33,7 +32,11 @@ record QuoteUnverifiable(ProjectEvidence evidence) implements BuiltInCheck {
             .quotes(parsed)
             .stream()
             .filter(check -> check.outcome() == QuoteOutcome.UNREADABLE)
-            .map(check -> check.found(MESSAGE))
-            .toList();
+            .map(
+                check -> check.found(
+                    WordingCatalog.carried()
+                        .formatted(SourceMessage.QUOTE_UNVERIFIABLE, parsed.document().language(), check.path())
+                )
+            ).toList();
     }
 }

@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Source.StatusRequired",
-    "message": "The Umowa entry states no \"Status\" field, where its standing - roboczy or końcowy, with an elaboration allowed after it - decides what it can support",
+    "message": "Pozycja typu Umowa nie podaje pola \"Status\", a od jej statusu (roboczy albo końcowy, z dopuszczalnym objaśnieniem po tym słowie) zależy, co może uzasadniać",
     "line": 18,
     "column": 1,
     "severity": "error"

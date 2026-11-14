@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.QuoteFound",
-    "message": "The quote is not in the text extracted from \".adocent/resources/sources/sample.pdf\", so what the claim rests on is not there",
+    "message": "Cytatu nie ma w tekście wyodrębnionym z \".adocent/resources/sources/sample.pdf\", więc brakuje tego, na czym opiera się twierdzenie",
     "line": 7,
     "column": 69,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.QuoteFound",
-    "message": "The quote is not in the text extracted from \".adocent/resources/sources/sample.pdf\", so what the claim rests on is not there",
+    "message": "Cytatu nie ma w tekście wyodrębnionym z \".adocent/resources/sources/sample.pdf\", więc brakuje tego, na czym opiera się twierdzenie",
     "line": 9,
     "column": 50,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.QuoteFound",
-    "message": "The quote is in the text extracted from \".adocent/resources/sources/sample.pdf\" only where '...' marks an omission, so mark each omission with '[...\\]'",
+    "message": "Cytat występuje w tekście wyodrębnionym z \".adocent/resources/sources/sample.pdf\" tylko wtedy, gdy '...' oznacza pominięcie; każde pominięcie oznacz jako '[...\\]'",
     "line": 11,
     "column": 64,
     "severity": "error"

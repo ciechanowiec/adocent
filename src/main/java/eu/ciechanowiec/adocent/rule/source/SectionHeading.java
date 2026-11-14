@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.facts.LocatorWord;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -83,8 +84,8 @@ record SectionHeading(int first, int last, int level, String name) {
      *
      * @return {@code section "NAME"}
      */
-    String described() {
-        return "section \"%s\"".formatted(this.name());
+    LocatorPlace described() {
+        return LocatorPlace.of(LocatorWord.SECTION, "\"%s\"".formatted(this.name()));
     }
 
     private static boolean same(String heading, String written, boolean cased) {

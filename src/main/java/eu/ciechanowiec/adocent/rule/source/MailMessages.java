@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.SourceMailMessage;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -75,37 +77,38 @@ final class MailMessages {
      * @param path    the archive path of the source, as the entry writes it
      * @return what is wrong with the locator, absent when it leads to the quote or is not assessed
      */
-    Optional<String> fault(MailAddress address, String quote, String written, String path) {
+    Optional<Worded> fault(MailAddress address, String quote, String written, String path) {
         Set<MailMessage> named = this.messages.stream().filter(address::names).collect(Collectors.toUnmodifiableSet());
         if (named.isEmpty()) {
             return Optional.of(address.sender())
                 .filter(sender -> !sender.mentioned(this.text))
-                .map(
-                    _ -> "The locator \"%s\" names no message of \"%s\", whose messages are %s"
-                        .formatted(written, path, this.listing())
-                );
+                .map(_ -> Worded.of(SourceMailMessage.MESSAGE_NONE, written, path, this.listing()));
         }
-        String opening = "The quote is not in the message the locator \"%s\" names in \"%s\", ".formatted(
-            written, path
-        );
         return Optional.of(quote)
             .filter(wanted -> !wanted.isEmpty())
             .filter(wanted -> this.carrying(wanted).noneMatch(named::contains))
             .map(wanted -> this.carrying(wanted).limit(SHOWN).map(MailMessage::described).toList())
-            .map(places -> opening + misplaced(places));
+            .map(places -> misplaced(places, written, path));
     }
 
-    private static String misplaced(List<String> places) {
+    private static Worded misplaced(List<Worded> places, String written, String path) {
         if (places.isEmpty()) {
-            return "and no one message carries it whole";
+            return Worded.of(SourceMailMessage.MESSAGE_SCATTERED, written, path);
         }
-        return (places.size() == 1 ? "but in the message " : "but in the messages ") + QuoteLocation.listed(places);
+        SourceMailMessage where = places.size() == 1 ? SourceMailMessage.MESSAGE_ELSEWHERE
+            : SourceMailMessage.MESSAGES_ELSEWHERE;
+        return Worded.of(where, written, path, Worded.listed(places));
     }
 
-    private String listing() {
-        List<String> shown = this.messages.stream().limit(LISTED).map(MailMessage::described).toList();
+    private Worded listing() {
+        List<Worded> shown = this.messages.stream().limit(LISTED).map(MailMessage::described).toList();
         int rest = this.messages.size() - shown.size();
-        return rest == 0 ? QuoteLocation.listed(shown) : String.join(", ", shown) + " and %d more".formatted(rest);
+        return rest == 0 ? Worded.listed(shown)
+            : Worded.of(SourceMailMessage.MORE, (Worded) language -> joined(shown, language), rest);
+    }
+
+    private static String joined(List<Worded> shown, Language language) {
+        return String.join(", ", shown.stream().map(place -> place.in(language)).toList());
     }
 
     /*

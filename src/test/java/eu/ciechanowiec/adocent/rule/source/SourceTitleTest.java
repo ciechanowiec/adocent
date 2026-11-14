@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.SourceSchemaMessage;
 import eu.ciechanowiec.adocent.rule.NativeRecords;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -61,7 +62,7 @@ class SourceTitleTest {
         SourceReading changed = workspace.reading(text);
         List<Finding> found = new TypeSchema(changed.repository()).findings(changed.parsed());
         assertEquals(1, found.size());
-        assertEquals("The \"%s\" field must not be blank".formatted(this.title()), found.getFirst().message());
+        assertEquals(this.blank(), found.getFirst().message());
         assertEquals(Path.of("entry.adoc"), found.getFirst().span().path());
         assertEquals(6, found.getFirst().span().startLine());
         assertEquals(1, found.getFirst().span().startColumn());
@@ -88,7 +89,7 @@ class SourceTitleTest {
     @ValueSource(strings = {"", "Title::\n", "Title::   \n", "Title::  \n", "Title::  \n"})
     void rejectsAMissingOrBlankTitle(String title, @TempDir Path root) {
         assertEquals(
-            List.of(title.isEmpty() ? this.missing() : "The \"%s\" field must not be blank".formatted(this.title())),
+            List.of(title.isEmpty() ? this.missing() : this.blank()),
             messages(root, title + REQUEST)
         );
     }
@@ -119,7 +120,7 @@ class SourceTitleTest {
     @Test
     void keepsTitleFirst(@TempDir Path root) {
         assertEquals(
-            List.of("The field \"Title\" is written out of order, where the order is: " + this.order()),
+            List.of(SourceSaid.said(this.language, SourceSchemaMessage.FIELD_ORDER, "Title", this.order())),
             messages(root, REQUEST + "Title:: Annual Report\n")
         );
     }
@@ -135,7 +136,7 @@ class SourceTitleTest {
         assertEquals(Path.of("entry.adoc"), found.getFirst().span().path());
         assertEquals(title.isEmpty() ? 1 : 3, found.getFirst().span().startLine());
         assertEquals(
-            title.isEmpty() ? this.missing() : "The \"%s\" field must not be blank".formatted(this.title()), found
+            title.isEmpty() ? this.missing() : this.blank(), found
                 .getFirst().message()
         );
     }
@@ -159,7 +160,7 @@ class SourceTitleTest {
         List<Finding> found = new TypeSchema(changed.repository()).findings(changed.parsed());
         assertEquals(1, found.size());
         assertEquals(
-            title.isEmpty() ? this.missing() : "The \"%s\" field must not be blank".formatted(this.title()), found
+            title.isEmpty() ? this.missing() : this.blank(), found
                 .getFirst().message()
         );
         assertEquals(Path.of("entry.adoc"), found.getFirst().span().path());
@@ -181,8 +182,11 @@ class SourceTitleTest {
     }
 
     private String missing() {
-        return ("Every source entry requires a \"%s\" field, even when its "
-            + "reference label gives the title").formatted(this.title());
+        return SourceSaid.said(this.language, SourceSchemaMessage.TITLE_REQUIRED, this.title());
+    }
+
+    private String blank() {
+        return SourceSaid.said(this.language, SourceSchemaMessage.FIELD_BLANK, this.title());
     }
 
     private String order() {

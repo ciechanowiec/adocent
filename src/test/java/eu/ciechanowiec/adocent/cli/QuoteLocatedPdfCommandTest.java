@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.SourceLocatorMessage;
 import eu.ciechanowiec.adocent.rule.source.PagedPdf;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,6 +22,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class QuoteLocatedPdfCommandTest {
 
+    private static final int PAGES = 4;
+
     private static final String ARCHIVE = ".adocent/resources/sources/record.txt";
 
     private static final String REPORT = ".adocent/resources/sources/gates.pdf";
@@ -32,10 +35,6 @@ class QuoteLocatedPdfCommandTest {
     private static final String GATE = "The gate is open.";
 
     private static final String ROAD = "The road is closed.";
-
-    private static final String ELSEWHERE
-        = "The quote is not on the pages the locator \"%s\" names in \"%s\", but on %s "
-            + "of the file, and the pages it stands on print no number the locator names";
 
     private static final List<String> WRONG = List.of("page 2", "strona 4", "gates.pdf, page 2");
 
@@ -52,7 +51,10 @@ class QuoteLocatedPdfCommandTest {
         String reported = reported(root, original, report(GATE, ROAD));
         WRONG.forEach(
             locator -> assertEquals(
-                ELSEWHERE.formatted(new SourceNotation(language).locator(locator), REPORT, "page 3"),
+                new SourceNotation(language).said(
+                    SourceLocatorMessage.PAGES_ELSEWHERE, new SourceNotation(language).locator(locator), REPORT,
+                    new SourceNotation(language).locator("page 3")
+                ),
                 QuoteLocatedCommandTest.locatedAt(located(run, language, reported, locator), original).get("message")
                     .asString()
             )
@@ -61,9 +63,9 @@ class QuoteLocatedPdfCommandTest {
             locator -> assertEquals(ExitCode.COMPLETED, located(run, language, reported, locator).code(), locator)
         );
         assertEquals(
-            "The locator \"%s\" names no pages of \"%s\", which has 4 pages, "
-                .formatted(new SourceNotation(language).locator("page 9"), REPORT)
-                + "and the pages the quote stands on print no number it names",
+            new SourceNotation(language).said(
+                SourceLocatorMessage.PAGES_BEYOND, new SourceNotation(language).locator("page 9"), REPORT, PAGES
+            ) + new SourceNotation(language).said(SourceLocatorMessage.PAGES_UNPRINTED),
             QuoteLocatedCommandTest.locatedAt(located(run, language, reported, "page 9"), original).get("message")
                 .asString()
         );
@@ -91,7 +93,10 @@ class QuoteLocatedPdfCommandTest {
         );
         QuoteLocatedCommandTest.committed(root, included, cited.replace(digest(report), digest(moved)));
         assertEquals(
-            ELSEWHERE.formatted(new SourceNotation(language).locator("page 1"), REPORT, "page 4"),
+            new SourceNotation(language).said(
+                SourceLocatorMessage.PAGES_ELSEWHERE, new SourceNotation(language).locator("page 1"), REPORT,
+                new SourceNotation(language).locator("page 4")
+            ),
             QuoteLocatedCommandTest.locatedAt(QuoteLocatedCommandTest.lint(run, language), original).get("message")
                 .asString()
         );

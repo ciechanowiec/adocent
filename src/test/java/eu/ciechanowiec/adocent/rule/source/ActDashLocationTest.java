@@ -115,7 +115,9 @@ class ActDashLocationTest {
         );
         List<QuoteCheck> checks = new QuoteEvidence(reading).checks();
         assertEquals(List.of(QuoteOutcome.VERIFIED), checks.stream().map(QuoteCheck::outcome).toList());
-        return checks.stream().flatMap(check -> check.fault().stream()).map(LocatorFault::message).toList();
+        return checks.stream().flatMap(check -> check.fault().stream()).map(
+            fault -> fault.message().in(Language.ENGLISH)
+        ).toList();
     }
 
     private static byte[] pdf(String source) {

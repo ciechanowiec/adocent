@@ -27,7 +27,11 @@ class RulingReferenceWordingTest {
             + sourceRecord(language, "Report", "Record");
         List<Finding> found = findings(root, language, text);
         assertEquals(3, found.size(), found.toString());
-        assertTrue(found.stream().allMatch(finding -> finding.message().contains("source record")));
+        assertTrue(
+            found.stream().allMatch(
+                finding -> finding.message().contains(language == Language.ENGLISH ? "source record" : "wykazie źródeł")
+            )
+        );
     }
 
     @ParameterizedTest

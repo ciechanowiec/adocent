@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.facts.CommonField;
+import eu.ciechanowiec.adocent.facts.FindingWording;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.LocatorWord;
 import eu.ciechanowiec.adocent.facts.MarkerWording;
@@ -43,6 +44,14 @@ record SourceNotation(String language) {
     String citation(String written) {
         return written.replace(">>, line ", ">>, " + this.line() + " ")
             .replace(">>, wiersz ", ">>, " + this.line() + " ");
+    }
+
+    String said(FindingWording message, Object... arguments) {
+        return WordingCatalog.carried().formatted(message, this.selected(), arguments);
+    }
+
+    String place(LocatorWord unit, String at) {
+        return WordingCatalog.carried().text(unit, this.selected()) + " " + at;
     }
 
     String finalStatus() {

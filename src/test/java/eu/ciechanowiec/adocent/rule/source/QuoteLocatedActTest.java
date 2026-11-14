@@ -185,7 +185,7 @@ class QuoteLocatedActTest {
             Optional.empty(),
             ReadText.recognized(Optional.of("Art. 212. " + FIRST)), FIRST
         );
-        assertTrue(fault.orElseThrow().message().contains("optical recognition"));
+        assertTrue(fault.orElseThrow().message().in(Language.ENGLISH).contains("optical recognition"));
     }
 
     @Test
@@ -193,7 +193,7 @@ class QuoteLocatedActTest {
         CitedItem item = new CitedItem("<<act>>, art. 1: \"+" + FIRST + "+\"", 0);
         ActQuoteLocation location = new ActQuoteLocation(new QuoteLocation(item, "act.docx", Path.of("act.docx")));
         Optional<LocatorFault> fault = location.fault(Optional.empty(), ReadText.read(Optional.of(FIRST)), FIRST);
-        assertTrue(fault.orElseThrow().message().contains("no readable act body"));
+        assertTrue(fault.orElseThrow().message().in(Language.ENGLISH).contains("no readable act body"));
     }
 
     @Test
@@ -210,7 +210,7 @@ class QuoteLocatedActTest {
 
     private List<String> faults(Path root, String path, Citation citation) {
         return this.checks(root, path, citation).stream()
-            .flatMap(check -> check.fault().stream()).map(LocatorFault::message).toList();
+            .flatMap(check -> check.fault().stream()).map(fault -> fault.message().in(Language.ENGLISH)).toList();
     }
 
     private List<QuoteCheck> checks(Path root, String path, Citation citation) {

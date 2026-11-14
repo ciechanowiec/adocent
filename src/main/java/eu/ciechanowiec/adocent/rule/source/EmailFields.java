@@ -8,9 +8,11 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RecordType;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceFieldName;
+import eu.ciechanowiec.adocent.facts.SourceMessage;
 import eu.ciechanowiec.adocent.facts.SourceType;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -96,8 +98,10 @@ record EmailFields(ProjectRepository repository) implements BuiltInCheck {
                     .flatMap(recorded -> message.sender().filter(from -> !recorded.agrees(from)))
                     .map(
                         from -> reading.found(
-                            entry, SENDER, "The \"%s\" value \"%s\" is not the sender of \"%s\", which is %s"
-                                .formatted(reading.label(SENDER), value, path, from.described())
+                            entry, SENDER, WordingCatalog.carried().formatted(
+                                SourceMessage.SENDER_DIFFERS, language, reading.label(SENDER), value, path,
+                                from.described()
+                            )
                         )
                     )
             );
@@ -116,8 +120,10 @@ record EmailFields(ProjectRepository repository) implements BuiltInCheck {
                     .flatMap(recorded -> message.sent().filter(moment -> !recorded.names(moment)))
                     .map(
                         moment -> reading.found(
-                            entry, SENT, "The \"%s\" value \"%s\" is not when \"%s\" was sent, which is %s"
-                                .formatted(reading.label(SENT), value, path, moment.described())
+                            entry, SENT, WordingCatalog.carried().formatted(
+                                SourceMessage.SENT_DIFFERS, language, reading.label(SENT), value, path,
+                                moment.described(language)
+                            )
                         )
                     )
             );

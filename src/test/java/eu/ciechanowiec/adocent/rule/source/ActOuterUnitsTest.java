@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.source;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.notation.LegalLocator;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -148,6 +149,6 @@ class ActOuterUnitsTest {
         return ActUnits.of(source).fault(
             LegalLocator.read(locator).orElseThrow(),
             SourceLines.of(quote).collapsed(), locator, "regulation.pdf"
-        );
+        ).map(worded -> worded.in(Language.ENGLISH));
     }
 }

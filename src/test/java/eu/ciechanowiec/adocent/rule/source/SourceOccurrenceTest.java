@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.SourceSchemaMessage;
 import eu.ciechanowiec.adocent.rule.NativeRecords;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -68,7 +69,9 @@ class SourceOccurrenceTest {
         SourceReading changed = new SourceWorkspace(root, this.language).reading(SOURCE.formatted(""));
         List<Finding> findings = new FieldSchema(changed.repository()).findings(changed.parsed());
         assertEquals(1, findings.size());
-        assertEquals("The \"By\" field must not be blank", findings.getFirst().message());
+        assertEquals(
+            SourceSaid.said(this.language, SourceSchemaMessage.FIELD_BLANK, "By"), findings.getFirst().message()
+        );
         assertEquals(Path.of("sources.adoc"), findings.getFirst().span().path());
         assertEquals(SECOND_BY_LINE, findings.getFirst().span().startLine());
         assertEquals(1, findings.getFirst().span().startColumn());
@@ -91,7 +94,9 @@ class SourceOccurrenceTest {
         List<Finding> findings = new FieldSchema(changed.repository()).findings(changed.parsed());
         assertEquals(1, findings.size());
         assertEquals(SECOND_BY_LINE, findings.getFirst().span().startLine());
-        assertEquals("The \"By\" field must not be blank", findings.getFirst().message());
+        assertEquals(
+            SourceSaid.said(this.language, SourceSchemaMessage.FIELD_BLANK, "By"), findings.getFirst().message()
+        );
     }
 
     @Test

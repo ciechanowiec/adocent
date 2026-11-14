@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.FileExists",
-    "message": "The archive path \".adocent/resources/sources/absent-spec.pdf\" must be relative to the repository root and resolve to a regular file strictly inside .adocent/resources/sources/ without symbolic links",
+    "message": "Ścieżka archiwalna \".adocent/resources/sources/absent-spec.pdf\" musi być względna wobec katalogu głównego repozytorium i wskazywać zwykły plik wewnątrz .adocent/resources/sources/ bez dowiązań symbolicznych",
     "line": 14,
     "column": 1,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.FileExists",
-    "message": "The archive path \"../outside/.adocent/resources/sources/carrier-note.pdf\" must be relative to the repository root and resolve to a regular file strictly inside .adocent/resources/sources/ without symbolic links",
+    "message": "Ścieżka archiwalna \"../outside/.adocent/resources/sources/carrier-note.pdf\" musi być względna wobec katalogu głównego repozytorium i wskazywać zwykły plik wewnątrz .adocent/resources/sources/ bez dowiązań symbolicznych",
     "line": 23,
     "column": 1,
     "severity": "error"

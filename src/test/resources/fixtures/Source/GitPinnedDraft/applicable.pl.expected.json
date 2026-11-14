@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Source.GitPinnedDraft",
-    "message": "The archived source \".adocent/resources/sources/sample.pdf\" is absent from the assessed commit, has staged changes, or differs from its committed bytes",
+    "message": "Zarchiwizowanego źródła \".adocent/resources/sources/sample.pdf\" nie ma w ocenianym commicie, ma ono zmiany dodane do indeksu albo różni się od zatwierdzonej zawartości",
     "line": 23,
     "column": 1,
     "severity": "warning"

@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.SourceMessage;
+import eu.ciechanowiec.adocent.facts.SourceSchemaMessage;
 import eu.ciechanowiec.adocent.host.GitCommand;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
@@ -33,9 +35,6 @@ class DraftEvidenceCommandTest {
     private static final String ENGLISH = "en";
 
     private static final String RETIRED = "Source.DraftPinned";
-
-    private static final String PINNING = "The archived source \"" + ARCHIVE
-        + "\" is absent from the assessed commit, has staged changes, or differs from its committed bytes";
 
     @ParameterizedTest
     @CsvSource(
@@ -113,15 +112,14 @@ class DraftEvidenceCommandTest {
             line.indexOf("<<record>>") + 1
         );
         assertEquals(
-            "The quote is not in the text extracted from \"" + ARCHIVE
-                + "\", so what the claim rests on is not there", missing.get("message").asString()
+            new SourceNotation(language).said(SourceMessage.QUOTE_MISSING, ARCHIVE), missing.get("message").asString()
         );
         String actual = digest(quote.getBytes(StandardCharsets.UTF_8));
         String wrong = (actual.startsWith("0") ? "1" : "0") + actual.substring(1);
         run.document(INCLUDED, original.replace(actual, wrong));
         JsonNode mismatch = finding(findings(run, language), "Source.DigestMatches", number(original, "SHA-256::"), 1);
         assertEquals(
-            "The recorded SHA-256 " + wrong + " does not match the archived bytes; their SHA-256 is " + actual,
+            new SourceNotation(language).said(SourceMessage.DIGEST_MISMATCH, wrong, actual),
             mismatch.get("message").asString()
         );
         run.document(INCLUDED, original);
@@ -144,7 +142,12 @@ class DraftEvidenceCommandTest {
         );
         int status = number(original, "Status::");
         assertEquals(List.of(status, status, status + 1), found.stream().map(row -> row.get("line").asInt()).toList());
-        assertEquals("The \"Status\" field must not be blank", found.get(1).get("message").asString());
+        assertEquals(
+            new SourceNotation(language).said(
+                SourceSchemaMessage.FIELD_BLANK, new SourceNotation(language).field("Status")
+            ),
+            found.get(1).get("message").asString()
+        );
         for (JsonNode row : found) {
             assertEquals(INCLUDED, row.get("path").asString());
             assertEquals(1, row.get("column").asInt());
@@ -166,7 +169,11 @@ class DraftEvidenceCommandTest {
         GitCommand git = new GitCommand(root);
         git.said("rm", "--cached", "--", ARCHIVE);
         git.said("commit", "-q", "-m", "Leave archive uncommitted");
-        assertEquals(PINNING, finding(findings(run, language), "Source.GitPinned", line, 1).get("message").asString());
+        assertEquals(
+            new SourceNotation(language).said(SourceMessage.UNPINNED, ARCHIVE), finding(
+                findings(run, language), "Source.GitPinned", line, 1
+            ).get("message").asString()
+        );
         git.said("add", "--", ARCHIVE);
         run.document(INCLUDED, original + "\n");
         List<JsonNode> warning = findings(run, language);
@@ -177,7 +184,9 @@ class DraftEvidenceCommandTest {
         assertEquals(INCLUDED, warningFinding.get("path").asString());
         assertEquals(line, warningFinding.get("line").asInt());
         assertEquals(1, warningFinding.get("column").asInt());
-        assertEquals(PINNING, warningFinding.get("message").asString());
+        assertEquals(
+            new SourceNotation(language).said(SourceMessage.UNPINNED, ARCHIVE), warningFinding.get("message").asString()
+        );
         git.said("add", "--", INCLUDED);
         git.said("commit", "-q", "-m", "Record document and archive");
         assertEquals(List.of(), findings(run, language));

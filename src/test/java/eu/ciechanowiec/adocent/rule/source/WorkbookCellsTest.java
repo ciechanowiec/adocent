@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -167,13 +168,21 @@ class WorkbookCellsTest {
         WorkbookCells cells = office(root);
         assertEquals(
             List.of("sheet Notes, row 3", "sheet Prices, row 2", "sheet Prices, row 3"),
-            cells.places("Oak chair", false)
+            cells.places("Oak chair", false).stream().map(place -> place.in(Language.ENGLISH)).toList()
         );
         assertEquals(
             List.of("sheet Notes, cell C3", "sheet Prices, cell A2", "sheet Prices, cell A3"),
-            cells.places("Oak chair", true)
+            cells.places("Oak chair", true).stream().map(place -> place.in(Language.ENGLISH)).toList()
         );
-        assertEquals(List.of("sheet Prices, rows 2-3"), cells.places("1 Oak chair in stock", true));
+        assertEquals(
+            List.of("sheet Prices, rows 2-3"), cells.places("1 Oak chair in stock", true).stream().map(
+                place -> place.in(Language.ENGLISH)
+            ).toList()
+        );
+        assertEquals(
+            List.of("arkusz Prices, wiersze 2-3"),
+            cells.places("1 Oak chair in stock", true).stream().map(place -> place.in(Language.POLISH)).toList()
+        );
         assertEquals(List.of(), cells.places("Delivery is weekly. Oak chair Item", false));
         assertEquals(List.of(), cells.places("9.8", false));
         assertEquals(List.of(), open(root).places("Ann Reviewer", false));

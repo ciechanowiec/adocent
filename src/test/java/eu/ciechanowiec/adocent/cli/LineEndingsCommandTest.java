@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.cli;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.SourceMessage;
 import eu.ciechanowiec.adocent.host.GitCommand;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -69,9 +70,7 @@ class LineEndingsCommandTest {
         assertEquals(ArchiveIdentityCommandTest.fieldLine(entry, "Archived as"), finding.get("line").asInt());
         assertEquals(1, finding.get("column").asInt());
         assertEquals(
-            "The archived source \"" + archiveName
-                + "\" contains CRLF line endings, while the assessed commit stores LF. "
-                + "Convert the file to LF, recompute its SHA-256, and update the \"SHA-256\" field",
+            new SourceNotation(language).said(SourceMessage.LINE_ENDINGS, archiveName),
             finding.get("message").asString()
         );
     }

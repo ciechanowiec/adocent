@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.facts.SourceMailMessage;
 import java.util.Optional;
 
 /**
@@ -30,10 +31,13 @@ record MailMessage(Optional<Mailbox> sender, Optional<SentMoment> sent, int star
      *
      * @return {@code from} the sender, then {@code sent} and the timestamp
      */
-    String described() {
-        return "from %s sent %s".formatted(
-            this.sender().map(Mailbox::described).orElse("an unreadable sender"),
-            this.sent().map(SentMoment::described).orElse("at an unreadable time")
+    Worded described() {
+        return Worded.of(
+            SourceMailMessage.DESCRIBED,
+            this.sender().map(Mailbox::described).map(Worded::fixed)
+                .orElseGet(() -> Worded.of(SourceMailMessage.UNREADABLE_SENDER)),
+            this.sent().<Worded>map(moment -> moment::described)
+                .orElseGet(() -> Worded.of(SourceMailMessage.UNREADABLE_TIME))
         );
     }
 }

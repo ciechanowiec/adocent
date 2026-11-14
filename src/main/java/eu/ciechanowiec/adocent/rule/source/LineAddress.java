@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.facts.LocatorWord;
 import eu.ciechanowiec.adocent.wording.LocatorForm;
 import java.math.BigInteger;
 import java.util.Collection;
@@ -77,10 +78,10 @@ record LineAddress(int first, int last) {
      *
      * @return {@code line N} for one line, {@code lines N-M} for more
      */
-    String described() {
+    LocatorPlace described() {
         return this.first() == this.last()
-            ? "line %d".formatted(this.first())
-            : "lines %d-%d".formatted(this.first(), this.last());
+            ? LocatorPlace.of(LocatorWord.LINE, Integer.toString(this.first()))
+            : LocatorPlace.of(LocatorWord.LINES, "%d-%d".formatted(this.first(), this.last()));
     }
 
     private static LineAddress of(Matcher match) {

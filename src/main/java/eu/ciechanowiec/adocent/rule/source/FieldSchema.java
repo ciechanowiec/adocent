@@ -9,6 +9,7 @@ import eu.ciechanowiec.adocent.facts.MarkerWording;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceFieldName;
+import eu.ciechanowiec.adocent.facts.SourceSchemaMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
@@ -81,25 +82,29 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
     private static Optional<Finding> finding(
         SourceField field, RecordShape shape, Collection<SourceFieldName> required, Language language
     ) {
-        if (WordingCatalog.carried().find(List.of(MarkerWording.UNKNOWN), field.value()).isPresent()) {
-            return stated(field, required);
+        WordingCatalog said = WordingCatalog.carried();
+        if (said.find(List.of(MarkerWording.UNKNOWN), field.value()).isPresent()) {
+            return stated(field, required, language);
         }
         boolean blank = !BasicFieldShape.TEXT.fits(field.value(), language);
-        String message = blank
-            ? "The \"%s\" field must not be blank".formatted(field.key())
-            : "The \"%s\" value \"%s\" is not %s".formatted(field.key(), field.value(), shape.expected(language));
+        String message = blank ? said.formatted(SourceSchemaMessage.FIELD_BLANK, language, field.key())
+            : said.formatted(
+                SourceSchemaMessage.VALUE_SHAPE, language, field.key(), field.value(), shape.expected(language)
+            );
         return !blank && shape.fits(field.value(), language)
             ? shape.wording(field.value(), language).map(wording -> Finding.at(field.line(), wording))
             : Optional.of(Finding.at(field.line(), message));
     }
 
-    private static Optional<Finding> stated(SourceField field, Collection<SourceFieldName> required) {
+    private static Optional<Finding> stated(
+        SourceField field, Collection<SourceFieldName> required, Language language
+    ) {
+        WordingCatalog said = WordingCatalog.carried();
         if (field.name().filter(FieldSchema::reaching).isPresent()) {
             return Optional.of(
                 Finding.at(
                     field.line(),
-                    ("The \"%s\" field cannot be \"%s\", because the class fields record the author's own "
-                        + "acts of archiving, accessing and requesting").formatted(field.key(), field.value())
+                    said.formatted(SourceSchemaMessage.CLASS_FIELD_UNKNOWN, language, field.key(), field.value())
                 )
             );
         }
@@ -109,8 +114,7 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
             : Optional.of(
                 Finding.at(
                     field.line(),
-                    "The optional field \"%s\" states \"%s\", where an optional field with nothing in it is left out"
-                        .formatted(field.key(), field.value())
+                    said.formatted(SourceSchemaMessage.OPTIONAL_UNKNOWN, language, field.key(), field.value())
                 )
             );
     }

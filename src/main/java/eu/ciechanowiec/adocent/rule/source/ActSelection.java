@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.facts.SourceActMessage;
 import eu.ciechanowiec.adocent.notation.LegalUnitSpan;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.stream.IntStream;
  * @param units   the selected provisions, empty on a failure
  * @param problem the reason selection could not establish a unique scope
  */
-record ActSelection(List<ActUnit> units, Optional<String> problem) {
+record ActSelection(List<ActUnit> units, Optional<Worded> problem) {
 
     private static final Pattern WHITESPACE = Pattern.compile("\\s", Pattern.UNICODE_CHARACTER_CLASS);
 
@@ -23,7 +24,7 @@ record ActSelection(List<ActUnit> units, Optional<String> problem) {
 
     static ActSelection of(List<ActUnit> candidates, LegalUnitSpan requested) {
         List<String> names = requested.designations();
-        Optional<String> problem = names.stream().map(name -> problem(candidates, name, requested.unit().keyword()))
+        Optional<Worded> problem = names.stream().map(name -> problem(candidates, name, requested.unit().keyword()))
             .flatMap(Optional::stream).findFirst();
         if (problem.isPresent()) {
             return new ActSelection(List.of(), problem);
@@ -57,14 +58,14 @@ record ActSelection(List<ActUnit> units, Optional<String> problem) {
 
     private static ActSelection range(List<ActUnit> candidates, LegalUnitSpan requested, int first, int last) {
         if (last < first) {
-            return new ActSelection(List.of(), Optional.of("the range runs backwards in the archived act"));
+            return new ActSelection(List.of(), Optional.of(Worded.of(SourceActMessage.BACKWARDS)));
         }
         List<ActUnit> range = candidates.subList(first, last + 1);
-        Optional<String> ambiguity = range.stream().map(
+        Optional<Worded> ambiguity = range.stream().map(
             unit -> problem(candidates, unit.path().getLast().designation(), requested.unit().keyword())
         ).flatMap(Optional::stream).findFirst().or(
             () -> sameParent(range) ? Optional.empty()
-                : Optional.of("the range crosses unnamed enclosing provisions; include their unit labels")
+                : Optional.of(Worded.of(SourceActMessage.CROSSES_PROVISIONS))
         );
         return new ActSelection(ambiguity.isPresent() ? List.of() : range, ambiguity);
     }
@@ -73,14 +74,13 @@ record ActSelection(List<ActUnit> units, Optional<String> problem) {
         return range.stream().map(unit -> unit.path().subList(0, unit.path().size() - 1)).distinct().count() == 1;
     }
 
-    private static Optional<String> problem(List<ActUnit> candidates, String name, String keyword) {
+    private static Optional<Worded> problem(List<ActUnit> candidates, String name, String keyword) {
         long count = candidates.stream().filter(unit -> unit.path().getLast().names(name)).count();
         if (count == 1) {
             return Optional.empty();
         }
-        String message = count == 0 ? "no reliable heading or boundary establishes " + keyword + " " + name
-            : "more than one heading identifies " + keyword + " " + name + "; the unit is ambiguous";
-        return Optional.of(message);
+        SourceActMessage message = count == 0 ? SourceActMessage.UNIT_UNESTABLISHED : SourceActMessage.UNIT_AMBIGUOUS;
+        return Optional.of(Worded.of(message, keyword, name));
     }
 
     private static int position(List<ActUnit> candidates, String name) {

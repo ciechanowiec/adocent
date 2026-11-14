@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.facts.LocatorWord;
+import eu.ciechanowiec.adocent.facts.SourceLocatorMessage;
 import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.Map;
@@ -50,7 +52,7 @@ record SourcePages(SourceLines pages) {
      * @param path    the archive path of the document, as the entry writes it
      * @return what is wrong with the locator, absent when it leads to the quote
      */
-    Optional<String> fault(PageAddress address, String quote, String written, String path) {
+    Optional<Worded> fault(PageAddress address, String quote, String written, String path) {
         return Optional.of(address.span())
             .filter(named -> backward(named) || this.misses(quote, named))
             .flatMap(named -> this.unled(named, quote, written, path));
@@ -60,17 +62,19 @@ record SourcePages(SourceLines pages) {
      * A locator naming page 0 or a range ending before it starts names no pages whatever the
      * numbering, and one naming pages past the end of the file is told the count.
      */
-    private Optional<String> unled(LineAddress named, String quote, String written, String path) {
+    private Optional<Worded> unled(LineAddress named, String quote, String written, String path) {
         int count = this.pages().count();
-        String counted = "The locator \"%s\" names no pages of \"%s\", which has %d %s".formatted(
-            written, path, count, count == 1 ? "page" : "pages"
+        Worded counted = Worded.of(
+            count == 1 ? SourceLocatorMessage.PAGES_BEYOND_ONE : SourceLocatorMessage.PAGES_BEYOND, written, path,
+            count
         );
         if (backward(named)) {
             return Optional.of(counted);
         }
+        Worded unprinted = Worded.of(SourceLocatorMessage.PAGES_UNPRINTED);
         return named.within(count)
             ? this.elsewhere(quote, written, path)
-            : Optional.of(counted + ", and the pages the quote stands on print no number it names");
+            : Optional.of(language -> counted.in(language) + unprinted.in(language));
     }
 
     private static boolean backward(LineAddress named) {
@@ -86,14 +90,14 @@ record SourcePages(SourceLines pages) {
         return !(quote.isEmpty() || counts || this.printed(quote, named));
     }
 
-    private Optional<String> elsewhere(String quote, String written, String path) {
+    private Optional<Worded> elsewhere(String quote, String written, String path) {
         return Optional.of(this.pages().occurrences(quote))
             .filter(found -> !found.isEmpty())
             .map(
-                found -> ("The quote is not on the pages the locator \"%s\" names in \"%s\", but on %s of the file, "
-                    + "and the pages it stands on print no number the locator names").formatted(
-                        written, path, QuoteLocation.listed(found.stream().map(SourcePages::described).toList())
-                    )
+                found -> Worded.of(
+                    SourceLocatorMessage.PAGES_ELSEWHERE, written, path,
+                    Worded.listed(found.stream().map(SourcePages::described).toList())
+                )
             );
     }
 
@@ -123,9 +127,9 @@ record SourcePages(SourceLines pages) {
     /*
      * Names pages of the file the way a locator writes them.
      */
-    private static String described(LineAddress pages) {
+    private static LocatorPlace described(LineAddress pages) {
         return pages.first() == pages.last()
-            ? "page %d".formatted(pages.first())
-            : "pages %d-%d".formatted(pages.first(), pages.last());
+            ? LocatorPlace.of(LocatorWord.PAGE, Integer.toString(pages.first()))
+            : LocatorPlace.of(LocatorWord.PAGES, "%d-%d".formatted(pages.first(), pages.last()));
     }
 }
