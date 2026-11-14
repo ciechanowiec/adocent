@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.AnchorInCodeSpan",
-    "message": "An anchor inside a monospaced span registers as a live anchor and renders nothing",
+    "message": "Kotwica we fragmencie o stałej szerokości działa jako kotwica i nic nie wyświetla",
     "line": 9,
     "column": 5,
     "severity": "error"

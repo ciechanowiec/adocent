@@ -3,9 +3,12 @@ package eu.ciechanowiec.adocent.rule.markup;
 import eu.ciechanowiec.adocent.facts.Block;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupBlockMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.DocumentCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -31,11 +34,11 @@ record VerbatimFlushLeft() implements DocumentCheck {
     @Override
     public List<Finding> findings(Document document) {
         return document.body().blocks().stream()
-            .flatMap(VerbatimFlushLeft::on)
+            .flatMap(block -> on(block, document.language()))
             .toList();
     }
 
-    private static Stream<Finding> on(Block block) {
+    private static Stream<Finding> on(Block block, Language language) {
         return block.lines().stream().filter(line -> !line.isBlank())
             .mapToInt(VerbatimFlushLeft::leading).min()
             .stream()
@@ -43,9 +46,7 @@ record VerbatimFlushLeft() implements DocumentCheck {
             .mapToObj(
                 indent -> new Finding(
                     opening(block),
-                    ("Verbatim block content has %d shared leading whitespace character(s), "
-                        + "where the inset belongs to the ").formatted(indent)
-                        + "stylesheet and the shallowest line starts at column 1",
+                    WordingCatalog.carried().formatted(MarkupBlockMessage.INDENTED_VERBATIM, language, indent),
                     Optional.empty()
                 )
             );

@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupBlockMessage;
 import eu.ciechanowiec.adocent.facts.NativeBlock;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -57,7 +59,12 @@ class CodeTagCommandTest {
         assertEquals(block.block().span().startLine(), finding.get("line").asInt());
         assertEquals(1, finding.get("column").asInt());
         assertEquals("error", finding.get("severity").asString());
-        assertEquals("Source block declares no nonblank language tag", finding.get("message").asString());
+        assertEquals(
+            WordingCatalog.carried().text(
+                MarkupBlockMessage.UNTAGGED_LISTING, "pl".equals(language) ? Language.POLISH : Language.ENGLISH
+            ),
+            finding.get("message").asString()
+        );
         Files.writeString(file, original);
         QualifierRetirementCommandTest.configured(run, language, control);
         assertEquals(Optional.of("python"), this.blocks(language).getFirst().block().languageTag());

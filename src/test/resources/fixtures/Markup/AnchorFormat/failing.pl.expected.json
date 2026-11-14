@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.AnchorFormat",
-    "message": "Anchor identifier 'Connection_Pool' stands outside the lowercase kebab-case every identifier is written in",
+    "message": "Zapisz identyfikator kotwicy 'Connection_Pool' małymi literami w formacie kebab-case",
     "line": 3,
     "column": 1,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.AnchorFormat",
-    "message": "Anchor identifier 'connection pool' stands outside the lowercase kebab-case every identifier is written in",
+    "message": "Zapisz identyfikator kotwicy 'connection pool' małymi literami w formacie kebab-case",
     "line": 6,
     "column": 1,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.AnchorFormat",
-    "message": "Anchor identifier 'connection_pool' stands outside the lowercase kebab-case every identifier is written in",
+    "message": "Zapisz identyfikator kotwicy 'connection_pool' małymi literami w formacie kebab-case",
     "line": 9,
     "column": 1,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.AnchorFormat",
-    "message": "Anchor '[#attribute-anchor]' uses the block ID attribute form, where the canonical '[[attribute-anchor]]' anchor form is required",
+    "message": "Kotwica '[#attribute-anchor]' ma postać atrybutu ID bloku; użyj kanonicznej postaci '[[attribute-anchor]]'",
     "line": 12,
     "column": 1,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.AnchorFormat",
-    "message": "Only bibliography entries may declare reference labels; use '[[labeled-section]]' for this anchor",
+    "message": "Etykiety odwołań deklarują tylko pozycje wykazu źródeł; dla tej kotwicy użyj '[[labeled-section]]'",
     "line": 15,
     "column": 1,
     "severity": "error"
@@ -42,7 +42,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.AnchorFormat",
-    "message": "Only bibliography entries may declare reference labels; use '[[ordinary]]' for this anchor",
+    "message": "Etykiety odwołań deklarują tylko pozycje wykazu źródeł; dla tej kotwicy użyj '[[ordinary]]'",
     "line": 18,
     "column": 1,
     "severity": "error"

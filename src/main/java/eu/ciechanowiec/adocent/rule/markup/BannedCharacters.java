@@ -1,14 +1,17 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.document.SourceField;
+import eu.ciechanowiec.adocent.facts.CommonMessage;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupCharacterMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.source.AuthoredCharacters;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,7 +29,7 @@ import java.util.stream.Stream;
  * @param swaps   the banned characters, each mapped to what is written in its place
  * @param message what a rule says about a character it found
  */
-record BannedCharacters(Map<String, String> swaps, String message) {
+record BannedCharacters(Map<String, String> swaps, MarkupCharacterMessage message) {
 
     /**
      * Copies the swaps so that the set stays the set the rule declared.
@@ -46,13 +49,17 @@ record BannedCharacters(Map<String, String> swaps, String message) {
         Document document = parsed.document();
         AuthoredCharacters wording = new AuthoredCharacters(parsed);
         DocumentSource authored = wording.source();
+        Said said = new Said(WordingCatalog.carried().text(this.message(), document.language()), document);
         Stream<Finding> located = IntStream.rangeClosed(1, authored.count()).boxed()
-            .flatMap(number -> this.on(authored.at(number), document.source().at(number).text(), vocabulary));
-        Stream<Finding> owned = wording.unlocated().stream().flatMap(field -> this.owned(field, vocabulary, wording));
+            .flatMap(number -> this.on(authored.at(number), document.source().at(number).text(), vocabulary, said));
+        Stream<Finding> owned = wording.unlocated().stream()
+            .flatMap(field -> this.owned(field, vocabulary, wording, said));
         return Stream.concat(located, owned).distinct().toList();
     }
 
-    private Stream<Finding> owned(SourceField field, Vocabulary vocabulary, AuthoredCharacters wording) {
+    private Stream<Finding> owned(
+        SourceField field, Vocabulary vocabulary, AuthoredCharacters wording, Said said
+    ) {
         String authored = wording.inline(field.value());
         return IntStream.range(0, authored.length())
             .filter(index -> this.swaps().containsKey(authored.substring(index, index + 1)))
@@ -61,28 +68,40 @@ record BannedCharacters(Map<String, String> swaps, String message) {
             .filter(this.swaps()::containsKey)
             .map(
                 character -> Finding.at(
-                    field.line(), "Field '" + field.key() + "': "
-                        + this.message().formatted(character)
+                    field.line(), WordingCatalog.carried().formatted(
+                        CommonMessage.FIELD, said.document().language(), field.key(), said.message().formatted(
+                            character
+                        )
+                    )
                 )
             );
     }
 
-    private Stream<Finding> on(SourceLine line, String written, Vocabulary vocabulary) {
+    private Stream<Finding> on(SourceLine line, String written, Vocabulary vocabulary, Said said) {
         String text = line.text();
         return IntStream.range(0, text.length())
             .boxed()
             .filter(index -> this.swaps().containsKey(text.substring(index, index + 1)))
             .filter(index -> vocabulary.outsideName(written, index, index + 1))
-            .flatMap(index -> this.finding(line, text.substring(index, index + 1), index).stream());
+            .flatMap(index -> this.finding(line, text.substring(index, index + 1), index, said.message()).stream());
     }
 
-    private Optional<Finding> finding(SourceLine line, String banned, int index) {
+    private Optional<Finding> finding(SourceLine line, String banned, int index, String message) {
         return Optional.ofNullable(this.swaps().get(banned)).map(
             swap -> new Finding(
                 new SourceSpan(line.path(), line.number(), index + 1, line.number(), index + 1),
-                this.message().formatted(banned),
+                message.formatted(banned),
                 Optional.of(swap)
             )
         );
+    }
+
+    /**
+     * The message a rule gives, worded in the language of the document it reads.
+     *
+     * @param message  the worded message, with the character to fill in
+     * @param document the document being read
+     */
+    private record Said(String message, Document document) {
     }
 }

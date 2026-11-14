@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.ReferenceLocality",
-    "message": "Directional reference to 'amount' must stay in the same paragraph or same-parent sibling list",
+    "message": "Odwołanie kierunkowe do 'amount' musi wskazywać cel w tym samym akapicie albo na tej samej liście",
     "line": 5,
     "column": 8,
     "severity": "error"

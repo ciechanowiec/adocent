@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
@@ -60,7 +61,7 @@ record HeadingPunctuation(Vocabulary vocabulary) implements BuiltInCheck {
         return new Finding(
             heading.line().span(column, column + mark.length() - 1),
             "Heading ends in %s, where a heading names a topic instead of stating a sentence"
-                .formatted(mark.name()),
+                .formatted(mark.name(Language.ENGLISH)),
             Optional.of("")
         );
     }

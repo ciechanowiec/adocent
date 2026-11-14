@@ -1,9 +1,12 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupTextMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -34,12 +37,6 @@ record LinkText() implements BuiltInCheck {
 
     private static final Pattern WRITTEN = Pattern.compile("[^\\n]");
 
-    private static final String EMPTY_MESSAGE = "Link with empty text displays its bare address, which states "
-        + "nothing about what stands at the other end of it";
-
-    private static final String BARE_MESSAGE
-        = "Bare address in prose states nothing about what stands at the other end of it";
-
     @Override
     public RuleId id() {
         return MarkupReading.rule("LinkText");
@@ -47,26 +44,26 @@ record LinkText() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
+        Language language = parsed.document().language();
+        String bareMessage = WordingCatalog.carried().text(MarkupTextMessage.BARE_ADDRESS, language);
         return ProseRun.in(new MarkupReading(parsed))
             .stream()
-            .flatMap(run -> Stream.concat(labels(run), bare(run)))
+            .flatMap(run -> Stream.concat(labels(run, language), bare(run, bareMessage)))
             .toList();
     }
 
-    private static Stream<Finding> labels(ProseRun run) {
-        return LinkMacro.in(run).stream().flatMap(link -> label(link, run.excluded()).stream());
+    private static Stream<Finding> labels(ProseRun run, Language language) {
+        return LinkMacro.in(run).stream().flatMap(link -> label(link, run.excluded(), language).stream());
     }
 
-    private static Optional<Finding> label(LinkMacro link, boolean excluded) {
+    private static Optional<Finding> label(LinkMacro link, boolean excluded, Language language) {
         String shown = link.shown();
+        WordingCatalog catalog = WordingCatalog.carried();
         Optional<String> message = Optional.empty();
         if (HOLLOW.contains(shown.toLowerCase(Locale.ROOT))) {
-            message = Optional.of(
-                "Link text '%s' names no claim, where the link text is the phrase the source substantiates"
-                    .formatted(shown)
-            );
+            message = Optional.of(catalog.formatted(MarkupTextMessage.HOLLOW_LINK, language, shown));
         } else if (link.empty() && !excluded) {
-            message = Optional.of(EMPTY_MESSAGE);
+            message = Optional.of(catalog.text(MarkupTextMessage.EMPTY_LINK, language));
         }
         return message.map(text -> new Finding(link.start(), text, Optional.empty()));
     }
@@ -76,7 +73,7 @@ record LinkText() implements BuiltInCheck {
      * to carry, so neither is prose holding a bare address. Both are lines the author-written wording
      * view already sets aside, and each stands in a run of its own.
      */
-    private static Stream<Finding> bare(ProseRun run) {
+    private static Stream<Finding> bare(ProseRun run, String message) {
         if (run.excluded()) {
             return Stream.empty();
         }
@@ -90,6 +87,6 @@ record LinkText() implements BuiltInCheck {
             );
         return BARE.matcher(masked)
             .results()
-            .map(address -> new Finding(run.at(address.start()), BARE_MESSAGE, Optional.empty()));
+            .map(address -> new Finding(run.at(address.start()), message, Optional.empty()));
     }
 }

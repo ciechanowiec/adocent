@@ -3,11 +3,13 @@ package eu.ciechanowiec.adocent.rule.markup;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupCodeMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -39,18 +41,18 @@ record ScriptBoundary() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         DocumentSource masked = new AuthorWording(parsed).masked();
+        String message = WordingCatalog.carried().text(MarkupCodeMessage.JOINED_SCRIPT, parsed.document().language());
         return IntStream.rangeClosed(1, masked.count())
             .boxed()
-            .flatMap(number -> on(masked.at(number)))
+            .flatMap(number -> on(masked.at(number), message))
             .toList();
     }
 
-    private static Stream<Finding> on(SourceLine line) {
+    private static Stream<Finding> on(SourceLine line, String message) {
         return SCRIPT.matcher(line.text()).results().map(
             script -> new Finding(
                 new SourceSpan(line.path(), line.number(), script.start() + 1, line.number(), script.end()),
-                "Raised or lowered digits joined to the next word, which renders the number and the word "
-                    + "as one; type a space after the closing mark, as in '21^00^ w'",
+                message,
                 Optional.empty()
             )
         );

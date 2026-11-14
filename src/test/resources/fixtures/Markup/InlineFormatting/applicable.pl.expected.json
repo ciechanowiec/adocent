@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.InlineFormatting",
-    "message": "Bold is reserved for a numbered-item header standing alone before attached body content",
+    "message": "Pogrubienie służy tylko nagłówkowi numerowanego akapitu, który stoi w osobnym wierszu przed dołączoną treścią",
     "line": 6,
     "column": 2,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.InlineFormatting",
-    "message": "Bold is reserved for a numbered-item header standing alone before attached body content",
+    "message": "Pogrubienie służy tylko nagłówkowi numerowanego akapitu, który stoi w osobnym wierszu przed dołączoną treścią",
     "line": 10,
     "column": 14,
     "severity": "error"

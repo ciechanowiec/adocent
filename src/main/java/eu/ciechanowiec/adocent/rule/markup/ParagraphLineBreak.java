@@ -2,7 +2,9 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.document.FootnoteMarkup;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.MarkupCell;
+import eu.ciechanowiec.adocent.facts.MarkupTextMessage;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
@@ -10,6 +12,7 @@ import eu.ciechanowiec.adocent.facts.Sentence;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.TableCell;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -51,8 +54,12 @@ record ParagraphLineBreak() implements BuiltInCheck {
             .filter(paragraph -> !paragraph.blockTitle() && !paragraph.verse())
             .filter(paragraph -> paragraph.cell().map(markupCells::contains).orElse(true))
             .filter(paragraph -> paragraph.location().lineCount() > 1)
-            .map(paragraph -> Finding.at(paragraph, message(paragraph, lines(paragraph, source))))
+            .map(paragraph -> found(paragraph, source, parsed.document().language()))
             .toList();
+    }
+
+    private static Finding found(Paragraph paragraph, List<SourceLine> source, Language language) {
+        return Finding.at(paragraph, message(paragraph, lines(paragraph, source), language));
     }
 
     private static List<String> lines(Paragraph paragraph, List<SourceLine> source) {
@@ -61,17 +68,16 @@ record ParagraphLineBreak() implements BuiltInCheck {
         return source.subList(Math.max(first - 1, 0), last).stream().map(SourceLine::text).toList();
     }
 
-    private static String message(Paragraph paragraph, List<String> lines) {
+    private static String message(Paragraph paragraph, List<String> lines, Language language) {
         boolean broken = lines.subList(0, Math.max(lines.size() - 1, 0)).stream()
             .anyMatch(line -> HARD_BREAK.matcher(line).find());
+        WordingCatalog catalog = WordingCatalog.carried();
         if (broken) {
-            return "Paragraph is split by a ` +` hard line break; join it into one line, or write lines that "
-                + "stand apart, such as an address, as a list, a table or a `[verse]` block";
+            return catalog.text(MarkupTextMessage.HARD_BREAK, language);
         }
         return separated(paragraph)
-            ? "Paragraph writes exactly one sentence on each source line; "
-                + "write continuous prose without a line break for every sentence"
-            : "Paragraph spans %d source lines; write it on one line".formatted(paragraph.location().lineCount());
+            ? catalog.text(MarkupTextMessage.SENTENCE_PER_LINE, language)
+            : catalog.formatted(MarkupTextMessage.SPREAD_PARAGRAPH, language, paragraph.location().lineCount());
     }
 
     private static boolean separated(Paragraph paragraph) {

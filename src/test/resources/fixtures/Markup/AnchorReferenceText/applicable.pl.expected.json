@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.AnchorReferenceText",
-    "message": "Cross-reference to non-section anchor 'retention-schedule' requires explicit link text inside the brackets",
+    "message": "Odwołanie do kotwicy 'retention-schedule', która nie należy do sekcji, wymaga jawnego tekstu łącza w nawiasach",
     "line": 11,
     "column": 28,
     "severity": "error"

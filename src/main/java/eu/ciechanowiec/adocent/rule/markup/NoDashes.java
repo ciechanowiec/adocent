@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupCharacterMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
@@ -49,7 +50,7 @@ record NoDashes(Vocabulary vocabulary) implements BuiltInCheck {
             Character.toString(UNICODE_HYPHEN), HYPHEN, Character.toString(NONBREAKING_HYPHEN), HYPHEN,
             Character.toString(FIGURE_DASH), HYPHEN, Character.toString(MINUS), HYPHEN
         ),
-        "Dash '%s' where the hyphen this document writes every dash with is due"
+        MarkupCharacterMessage.DASH
     );
 
     @Override

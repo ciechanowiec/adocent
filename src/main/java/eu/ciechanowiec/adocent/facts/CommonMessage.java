@@ -28,7 +28,42 @@ public enum CommonMessage implements FindingWording {
     /**
      * A finding on a source field whose position the source does not keep.
      */
-    FIELD("message.common.field");
+    FIELD("message.common.field"),
+
+    /**
+     * An ellipsis named as the mark a wording ends with.
+     */
+    ELLIPSIS_MARK("message.common.ellipsisMark"),
+
+    /**
+     * A period named as the mark a wording ends with.
+     */
+    PERIOD_MARK("message.common.periodMark"),
+
+    /**
+     * A colon named as the mark a wording ends with.
+     */
+    COLON_MARK("message.common.colonMark"),
+
+    /**
+     * A semicolon named as the mark a wording ends with.
+     */
+    SEMICOLON_MARK("message.common.semicolonMark"),
+
+    /**
+     * A comma named as the mark a wording ends with.
+     */
+    COMMA_MARK("message.common.commaMark"),
+
+    /**
+     * A question mark named as the mark a wording ends with.
+     */
+    QUESTION_MARK("message.common.questionMark"),
+
+    /**
+     * An exclamation mark named as the mark a wording ends with.
+     */
+    EXCLAMATION_MARK("message.common.exclamationMark");
 
     private final String id;
 

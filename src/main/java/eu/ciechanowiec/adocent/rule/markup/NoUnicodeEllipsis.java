@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupCharacterMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
@@ -28,8 +29,7 @@ record NoUnicodeEllipsis(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static final BannedCharacters ELLIPSIS = new BannedCharacters(
         Map.of(Character.toString(POINT), "..."),
-        "Single-character ellipsis '%s' where the three periods this document writes every ellipsis "
-            + "with are due"
+        MarkupCharacterMessage.ELLIPSIS
     );
 
     @Override

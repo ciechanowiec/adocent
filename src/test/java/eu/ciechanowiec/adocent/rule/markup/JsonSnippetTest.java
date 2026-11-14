@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.markup;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -28,7 +29,7 @@ class JsonSnippetTest {
         }
     )
     void acceptsOneJsonText(String text) {
-        assertTrue(new JsonSnippet(text).fault().isEmpty(), text);
+        assertTrue(new JsonSnippet(text).fault(Language.ENGLISH).isEmpty(), text);
     }
 
     @ParameterizedTest
@@ -42,41 +43,47 @@ class JsonSnippetTest {
         }
     )
     void rejectsEveryTextOutsideTheGrammar(String text) {
-        assertTrue(new JsonSnippet(text).fault().isPresent(), text);
+        assertTrue(new JsonSnippet(text).fault(Language.ENGLISH).isPresent(), text);
     }
 
     @ParameterizedTest
     @ValueSource(ints = {501, 2000})
     void leavesNestingBeyondTheParserLimitUnassessed(int depth) {
-        assertTrue(new JsonSnippet("[".repeat(depth) + "]".repeat(depth)).fault().isEmpty());
+        assertTrue(new JsonSnippet("[".repeat(depth) + "]".repeat(depth)).fault(Language.ENGLISH).isEmpty());
     }
 
     @Test
     void leavesANumberBeyondTheParserLimitUnassessed() {
-        assertTrue(new JsonSnippet("[" + "1".repeat(LONG_NUMBER) + "]").fault().isEmpty());
+        assertTrue(new JsonSnippet("[" + "1".repeat(LONG_NUMBER) + "]").fault(Language.ENGLISH).isEmpty());
     }
 
     @Test
     void placesAFaultAtItsContentLineAndColumn() {
-        SyntaxFault fault = new JsonSnippet("{\n  \"a\": 1\n  // omitted\n}").fault().orElseThrow();
+        SyntaxFault fault = new JsonSnippet("{\n  \"a\": 1\n  // omitted\n}").fault(Language.ENGLISH).orElseThrow();
         assertEquals(2, fault.line());
         assertEquals("is not valid JSON at content line 3, column 3", fault.reason());
     }
 
     @Test
     void placesASecondValueWhereItStarts() {
-        SyntaxFault fault = new JsonSnippet("{}\n\n[]").fault().orElseThrow();
+        SyntaxFault fault = new JsonSnippet("{}\n\n[]").fault(Language.ENGLISH).orElseThrow();
         assertEquals(2, fault.line());
         assertEquals("holds a second JSON value after the first one at content line 3, column 1", fault.reason());
     }
 
     @Test
     void rejectsALeadingByteOrderMark() {
-        assertTrue(new JsonSnippet(BYTE_ORDER_MARK + "{\"a\": 1}").fault().isPresent());
+        assertTrue(new JsonSnippet(BYTE_ORDER_MARK + "{\"a\": 1}").fault(Language.ENGLISH).isPresent());
     }
 
     @Test
     void namesEmptyContent() {
-        assertEquals("holds no JSON value", new JsonSnippet(" ").fault().orElseThrow().reason());
+        assertEquals("holds no JSON value", new JsonSnippet(" ").fault(Language.ENGLISH).orElseThrow().reason());
+    }
+
+    @Test
+    void namesTheFaultInTheLanguageOfTheCheckedText() {
+        SyntaxFault fault = new JsonSnippet("{}\n\n[]").fault(Language.POLISH).orElseThrow();
+        assertEquals("zawiera drugą wartość JSON po pierwszej (wiersz treści 3, kolumna 1)", fault.reason());
     }
 }

@@ -3,9 +3,11 @@ package eu.ciechanowiec.adocent.rule.markup;
 import eu.ciechanowiec.adocent.document.AnchorDeclarations;
 import eu.ciechanowiec.adocent.document.QuotationWording;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupCodeMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -51,23 +53,19 @@ record CodeInItalics() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return new MarkupReading(parsed).prose().stream().flatMap(CodeInItalics::on).toList();
+        String message = WordingCatalog.carried().text(
+            MarkupCodeMessage.CODE_IN_ITALICS, parsed.document().language()
+        );
+        return new MarkupReading(parsed).prose().stream().flatMap(line -> on(line, message)).toList();
     }
 
-    private static Stream<Finding> on(MarkupLine line) {
+    private static Stream<Finding> on(MarkupLine line, String message) {
         String text = punctuated(AnchorDeclarations.withoutPassthrough(line.text()));
         return Stream.concat(
             UNCONSTRAINED.matcher(text).results(), CONSTRAINED.matcher(text).results()
         ).flatMap(CodeInItalics::column)
             .distinct()
-            .map(
-                column -> new Finding(
-                    line.at(column),
-                    "Monospaced span wrapped in italics, which marks one fragment twice and slants the "
-                        + "upright face the monospacing was chosen for",
-                    Optional.empty()
-                )
-            );
+            .map(column -> new Finding(line.at(column), message, Optional.empty()));
     }
 
     private static String punctuated(String text) {

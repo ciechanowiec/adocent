@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.CodeInItalics",
-    "message": "Monospaced span wrapped in italics, which marks one fragment twice and slants the upright face the monospacing was chosen for",
+    "message": "Fragment o stałej szerokości ujęty w kursywę oznacza ten sam fragment dwa razy i pochyla proste pismo, dla którego wybrano stałą szerokość",
     "line": 9,
     "column": 2,
     "severity": "error"

@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.InternalReferences",
-    "message": "Reference to 'connection-pool' written in the angle-bracket form, where a reference inside the document is written with the xref macro",
+    "message": "Odwołanie do 'connection-pool' zapisano w nawiasach ostrych; odwołanie wewnątrz dokumentu zapisz makrem xref",
     "line": 3,
     "column": 28,
     "severity": "error"

@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupTextMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -43,13 +45,13 @@ class ParagraphHeaderPunctuationTest {
             "ENGLISH|Lease limits and more...|an ellipsis|25",
             "ENGLISH|Lease limits and more<ellipsis>|an ellipsis|25",
             "ENGLISH|Settings for `cache`:|a colon|24",
-            "POLISH|Dostępne metody uwierzytelniania:|a colon|36",
-            "POLISH|Chcesz wiedzieć więcej na ten temat?|a question mark|39",
-            "POLISH|Zasady unieważniania pamięci.|a period|32",
-            "POLISH|Limity dzierżaw;|a semicolon|19",
-            "POLISH|Limity dzierżaw,|a comma|19",
-            "POLISH|Limity dzierżaw i inne...|an ellipsis|26",
-            "POLISH|Ustawienia dla `cache`:|a colon|26"
+            "POLISH|Dostępne metody uwierzytelniania:|dwukropkiem|36",
+            "POLISH|Chcesz wiedzieć więcej na ten temat?|znakiem zapytania|39",
+            "POLISH|Zasady unieważniania pamięci.|kropką|32",
+            "POLISH|Limity dzierżaw;|średnikiem|19",
+            "POLISH|Limity dzierżaw,|przecinkiem|19",
+            "POLISH|Limity dzierżaw i inne...|wielokropkiem|26",
+            "POLISH|Ustawienia dla `cache`:|dwukropkiem|26"
         }
     )
     void reportsTheClosingMark(Language language, String header, String mark, int column) {
@@ -57,8 +59,7 @@ class ParagraphHeaderPunctuationTest {
         assertEquals(1, found.size(), found.toString());
         assertEquals(column, found.getFirst().span().startColumn());
         assertEquals(
-            "Paragraph header must not end with " + mark
-                + "; if the bold line introduces what follows, write it as plain text",
+            WordingCatalog.carried().formatted(MarkupTextMessage.HEADER_PUNCTUATION, language, mark),
             found.getFirst().message()
         );
     }

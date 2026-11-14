@@ -2,7 +2,7 @@
   {
     "path": "quotation.pl.adoc",
     "rule": "Markup.NoDashes",
-    "message": "Dash '–' where the hyphen this document writes every dash with is due",
+    "message": "Zamiast myślnika '–' wpisz łącznik, którym dokument zapisuje każdy myślnik",
     "line": 3,
     "column": 22,
     "severity": "error"

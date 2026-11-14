@@ -1,12 +1,16 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.document.SourceField;
+import eu.ciechanowiec.adocent.facts.CommonMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupCharacterMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.source.AuthoredCharacters;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -30,8 +34,6 @@ record RenderedDashes(Vocabulary vocabulary) {
         "(?<![^ \\n])--(?=[ \\n]|$)|(?<=" + WORD + ")--(?=" + WORD + ")"
     );
 
-    private static final String MESSAGE = "Double hyphen '--' uses em-dash notation; write a plain hyphen";
-
     /**
      * Finds the renderer's dash notation in the same authored contexts as literal dash characters.
      *
@@ -39,21 +41,32 @@ record RenderedDashes(Vocabulary vocabulary) {
      * @return one finding per double hyphen outside protected wording
      */
     List<Finding> found(ParsedDocument parsed) {
-        return new AuthoredLines(parsed).findings(this::on, this::owned);
+        Language language = parsed.document().language();
+        String message = WordingCatalog.carried().text(MarkupCharacterMessage.DOUBLE_HYPHEN, language);
+        return new AuthoredLines(parsed).findings(
+            (line, authored) -> this.on(line, authored, message),
+            (field, wording) -> this.owned(field, wording, message, language)
+        );
     }
 
-    private Stream<Finding> on(SourceLine line, String authored) {
+    private Stream<Finding> on(SourceLine line, String authored, String message) {
         return this.matches(line.text(), authored).map(
             match -> new Finding(
                 new SourceSpan(line.path(), line.number(), match.start() + 1, line.number(), match.end()),
-                MESSAGE, Optional.of(match.start() > 0 && line.text().charAt(match.start() - 1) != ' ' ? " - " : "-")
+                message, Optional.of(match.start() > 0 && line.text().charAt(match.start() - 1) != ' ' ? " - " : "-")
             )
         );
     }
 
-    private Stream<Finding> owned(SourceField field, AuthoredCharacters wording) {
+    private Stream<Finding> owned(SourceField field, AuthoredCharacters wording, String message, Language language) {
         return this.matches(field.value(), wording.inline(field.value())).limit(1)
-            .map(_ -> Finding.at(field.line(), "Field '" + field.key() + "': " + MESSAGE));
+            .map(
+                _ -> Finding.at(
+                    field.line(), WordingCatalog.carried().formatted(
+                        CommonMessage.FIELD, language, field.key(), message
+                    )
+                )
+            );
     }
 
     private Stream<MatchResult> matches(String original, String authored) {

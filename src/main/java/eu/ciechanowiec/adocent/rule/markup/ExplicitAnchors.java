@@ -1,9 +1,11 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,15 +26,10 @@ record ExplicitAnchors() implements BuiltInCheck {
             .filter(
                 reference -> targets.resolve(reference.occurrence())
                     .filter(target -> target.local() && !target.explicit()).isPresent()
-            ).map(ExplicitAnchors::finding).toList();
+            ).map(reference -> new Finding(reference.span(), message(parsed), Optional.empty())).toList();
     }
 
-    private static Finding finding(ReferenceMark reference) {
-        return new Finding(
-            reference.span(),
-            "Reference to an identifier the renderer generated from a heading, "
-                + "which retitling that heading breaks without a word of warning",
-            Optional.empty()
-        );
+    private static String message(ParsedDocument parsed) {
+        return WordingCatalog.carried().text(MarkupMessage.GENERATED_IDENTIFIER, parsed.document().language());
     }
 }

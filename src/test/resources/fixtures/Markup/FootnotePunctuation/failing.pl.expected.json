@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.FootnotePunctuation",
-    "message": "Ordinary footnote text must end with a period, question mark, or exclamation mark",
+    "message": "Zakończ zwykły przypis kropką, znakiem zapytania albo wykrzyknikiem",
     "line": 3,
     "column": 30,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.FootnotePunctuation",
-    "message": "Citation footnote text must end with a period after its last source item",
+    "message": "Zakończ przypis źródłowy kropką po ostatniej pozycji źródła",
     "line": 5,
     "column": 30,
     "severity": "error"

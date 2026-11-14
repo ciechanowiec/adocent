@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.NoDashes",
-    "message": "Dash '—' where the hyphen this document writes every dash with is due",
+    "message": "Zamiast myślnika '—' wpisz łącznik, którym dokument zapisuje każdy myślnik",
     "line": 3,
     "column": 32,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.NoDashes",
-    "message": "Dash '‒' where the hyphen this document writes every dash with is due",
+    "message": "Zamiast myślnika '‒' wpisz łącznik, którym dokument zapisuje każdy myślnik",
     "line": 5,
     "column": 20,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.NoDashes",
-    "message": "Dash '−' where the hyphen this document writes every dash with is due",
+    "message": "Zamiast myślnika '−' wpisz łącznik, którym dokument zapisuje każdy myślnik",
     "line": 7,
     "column": 19,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.NoDashes",
-    "message": "Double hyphen '--' uses em-dash notation; write a plain hyphen",
+    "message": "Podwójny łącznik '--' to zapis pauzy; wpisz zwykły łącznik",
     "line": 9,
     "column": 18,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.NoDashes",
-    "message": "Double hyphen '--' uses em-dash notation; write a plain hyphen",
+    "message": "Podwójny łącznik '--' to zapis pauzy; wpisz zwykły łącznik",
     "line": 11,
     "column": 5,
     "severity": "error"
@@ -42,7 +42,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.NoDashes",
-    "message": "Double hyphen '--' uses em-dash notation; write a plain hyphen",
+    "message": "Podwójny łącznik '--' to zapis pauzy; wpisz zwykły łącznik",
     "line": 11,
     "column": 32,
     "severity": "error"

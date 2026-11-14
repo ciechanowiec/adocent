@@ -1,9 +1,11 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupTextMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -12,9 +14,6 @@ import java.util.Optional;
  */
 record FigureCaption() implements BuiltInCheck {
 
-    private static final String MESSAGE = "Figure has no caption; add a title to the visual "
-        + "or its qualifying enclosing example";
-
     @Override
     public RuleId id() {
         return MarkupReading.rule("FigureCaption");
@@ -22,9 +21,10 @@ record FigureCaption() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
+        String message = WordingCatalog.carried().text(MarkupTextMessage.NO_CAPTION, parsed.document().language());
         return parsed.facts().structure().references().visuals().stream()
             .filter(
                 visual -> visual.origin().figure() && visual.caption().assessed() && visual.caption().text().isEmpty()
-            ).map(visual -> new Finding(visual.origin().span(), MESSAGE, Optional.empty())).toList();
+            ).map(visual -> new Finding(visual.origin().span(), message, Optional.empty())).toList();
     }
 }

@@ -1,5 +1,8 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
+import eu.ciechanowiec.adocent.facts.CommonMessage;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Arrays;
 import java.util.Optional;
 
@@ -31,12 +34,13 @@ public record TerminalMark(int offset, Kind kind) {
     }
 
     /**
-     * Names the mark for a message.
+     * Names the mark for a message, in the form a message says a wording ends with it.
      *
-     * @return the mark's name with its article
+     * @param language the language of the message
+     * @return the mark's name, with its article in English and in the instrumental case in Polish
      */
-    public String name() {
-        return this.kind().named();
+    public String name(Language language) {
+        return WordingCatalog.carried().text(this.kind().named(), language);
     }
 
     /**
@@ -65,41 +69,41 @@ public record TerminalMark(int offset, Kind kind) {
         /**
          * Three periods typed in place of the ellipsis character.
          */
-        TYPED_ELLIPSIS("...", "an ellipsis"),
+        TYPED_ELLIPSIS("...", CommonMessage.ELLIPSIS_MARK),
         /**
          * The ellipsis character.
          */
-        ELLIPSIS(Character.toString(0x2026), "an ellipsis"),
+        ELLIPSIS(Character.toString(0x2026), CommonMessage.ELLIPSIS_MARK),
         /**
          * A period.
          */
-        PERIOD(".", "a period"),
+        PERIOD(".", CommonMessage.PERIOD_MARK),
         /**
          * A colon.
          */
-        COLON(":", "a colon"),
+        COLON(":", CommonMessage.COLON_MARK),
         /**
          * A semicolon.
          */
-        SEMICOLON(";", "a semicolon"),
+        SEMICOLON(";", CommonMessage.SEMICOLON_MARK),
         /**
          * A comma.
          */
-        COMMA(",", "a comma"),
+        COMMA(",", CommonMessage.COMMA_MARK),
         /**
          * A question mark.
          */
-        QUESTION("?", "a question mark"),
+        QUESTION("?", CommonMessage.QUESTION_MARK),
         /**
          * An exclamation mark.
          */
-        EXCLAMATION("!", "an exclamation mark");
+        EXCLAMATION("!", CommonMessage.EXCLAMATION_MARK);
 
         private final String written;
 
-        private final String named;
+        private final CommonMessage named;
 
-        Kind(String written, String named) {
+        Kind(String written, CommonMessage named) {
             this.written = written;
             this.named = named;
         }
@@ -108,7 +112,7 @@ public record TerminalMark(int offset, Kind kind) {
             return this.written;
         }
 
-        String named() {
+        CommonMessage named() {
             return this.named;
         }
     }

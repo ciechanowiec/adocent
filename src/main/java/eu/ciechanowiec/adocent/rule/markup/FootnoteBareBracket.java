@@ -1,9 +1,11 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupTextMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,27 +27,24 @@ record FootnoteBareBracket() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
+        String message = WordingCatalog.carried().text(
+            MarkupTextMessage.FOOTNOTE_BRACKET, parsed.document().language()
+        );
         return new MarkupReading(parsed).prose()
             .stream()
             .map(FootnoteMacro::in)
             .flatMap(List::stream)
-            .map(FootnoteBareBracket::finding)
+            .map(macro -> finding(macro, message))
             .flatMap(Optional::stream)
             .toList();
     }
 
-    private static Optional<Finding> finding(FootnoteMacro macro) {
+    private static Optional<Finding> finding(FootnoteMacro macro, String message) {
         return macro.body()
             .bare()
             .stream()
             .boxed()
-            .map(
-                offset -> new Finding(
-                    macro.line().at(offset + 1),
-                    "Bracket left unescaped inside a footnote body, so Asciidoctor ends the footnote "
-                        + "at the closing bracket that follows and spills the rest onto the page",
-                    Optional.empty()
-                )
-            ).findFirst();
+            .map(offset -> new Finding(macro.line().at(offset + 1), message, Optional.empty()))
+            .findFirst();
     }
 }

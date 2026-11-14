@@ -4,7 +4,9 @@ import eu.ciechanowiec.adocent.document.AnchorDeclaration;
 import eu.ciechanowiec.adocent.document.AnchorDeclarations;
 import eu.ciechanowiec.adocent.document.SourcesSection;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupAnchorMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -24,19 +26,16 @@ record AnchorPlacement(ParsedDocument parsed) {
     List<Finding> findings() {
         List<MarkupLine> lines = new MarkupReading(this.parsed()).lines();
         Optional<Integer> bibliography = new SourcesSection(this.parsed()).anchorPosition();
+        String message = WordingCatalog.carried().text(
+            MarkupAnchorMessage.PLACEMENT, this.parsed().document().language()
+        );
         return IntStream.range(0, lines.size()).filter(
             index -> bibliography.filter(position -> position == index + 1).isEmpty()
         ).filter(index -> lines.get(index).prose()).boxed().flatMap(
             index -> MarkupAnchors.on(lines.get(index)).filter(anchor -> !anchor.noncanonicalForm())
                 .filter(AnchorMark::resolves).filter(anchor -> !anchor.labeled())
                 .filter(anchor -> !this.direct(anchor, index + 1))
-                .map(
-                    anchor -> new Finding(
-                        anchor.span(), "Place a section anchor alone directly above its heading, "
-                            + "a table, figure, or titled literal/listing block anchor within its attached metadata, "
-                            + "or an ordinary anchor directly on its text", Optional.empty()
-                    )
-                )
+                .map(anchor -> new Finding(anchor.span(), message, Optional.empty()))
         ).toList();
     }
 

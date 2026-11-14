@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupTextMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
@@ -10,6 +12,7 @@ import eu.ciechanowiec.adocent.rule.wording.HeadingCase;
 import eu.ciechanowiec.adocent.rule.wording.SentenceCase;
 import eu.ciechanowiec.adocent.rule.wording.TerminalMark;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -34,11 +37,16 @@ record ParagraphHeaderCase(Vocabulary vocabulary) implements BuiltInCheck {
     public List<Finding> findings(ParsedDocument parsed) {
         SentenceCase sentence = SentenceCase.of(parsed, this.vocabulary());
         DefinedTerms defined = DefinedTerms.of(parsed);
-        return new ParagraphHeaders(parsed).all().stream().flatMap(header -> this.on(header, sentence, defined))
+        Language language = parsed.document().language();
+        return new ParagraphHeaders(parsed).all().stream()
+            .flatMap(header -> this.on(header, new HeaderReading(sentence, defined, language)))
             .toList();
     }
 
-    private Stream<Finding> on(ParagraphHeader header, SentenceCase sentence, DefinedTerms defined) {
+    private Stream<Finding> on(ParagraphHeader header, HeaderReading reading) {
+        SentenceCase sentence = reading.sentence();
+        DefinedTerms defined = reading.defined();
+        WordingCatalog catalog = WordingCatalog.carried();
         HeadingCase casing = new HeadingCase(
             defined.masked(MarkupLine.codeMasked(header.text())), List.of(), this.vocabulary()
         );
@@ -48,8 +56,7 @@ record ParagraphHeaderCase(Vocabulary vocabulary) implements BuiltInCheck {
             : Optional.of(
                 new Finding(
                     at(header, header.textColumn()),
-                    "Paragraph header uses sentence case: capitalize its first word and preserve only "
-                        + "established names or identifiers",
+                    catalog.text(MarkupTextMessage.HEADER_CASE, reading.language()),
                     Optional.empty()
                 )
             );
@@ -59,8 +66,9 @@ record ParagraphHeaderCase(Vocabulary vocabulary) implements BuiltInCheck {
             .map(
                 mark -> new Finding(
                     at(header, header.textColumn() + mark.offset()),
-                    ("Paragraph header must not end with %s; if the bold line introduces what follows, "
-                        + "write it as plain text").formatted(mark.name()),
+                    catalog.formatted(
+                        MarkupTextMessage.HEADER_PUNCTUATION, reading.language(), mark.name(reading.language())
+                    ),
                     Optional.empty()
                 )
             );
@@ -70,5 +78,16 @@ record ParagraphHeaderCase(Vocabulary vocabulary) implements BuiltInCheck {
     private static SourceSpan at(ParagraphHeader header, int column) {
         SourceSpan span = header.span();
         return new SourceSpan(span.path(), span.startLine(), column, span.startLine(), column);
+    }
+
+    /**
+     * What a paragraph header is read with: the sentence case and defined terms of the document,
+     * and the language its findings are worded in.
+     *
+     * @param sentence the sentence case of the document
+     * @param defined  the defined terms of the document
+     * @param language the language of the checked text
+     */
+    private record HeaderReading(SentenceCase sentence, DefinedTerms defined, Language language) {
     }
 }

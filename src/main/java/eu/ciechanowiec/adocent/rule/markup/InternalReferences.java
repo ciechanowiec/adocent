@@ -1,9 +1,12 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -35,16 +38,14 @@ record InternalReferences() implements BuiltInCheck {
             .stream()
             .filter(reference -> !reference.macro())
             .filter(reference -> !sources.contains(reference.target()))
-            .map(InternalReferences::finding)
+            .map(reference -> finding(reference, parsed.document().language()))
             .toList();
     }
 
-    private static Finding finding(ReferenceMark reference) {
+    private static Finding finding(ReferenceMark reference, Language language) {
         return new Finding(
             reference.span(),
-            "Reference to '%s' written in the angle-bracket form, where a reference inside the "
-                .formatted(reference.target())
-                + "document is written with the xref macro",
+            WordingCatalog.carried().formatted(MarkupMessage.ANGLE_BRACKETS, language, reference.target()),
             Optional.empty()
         );
     }

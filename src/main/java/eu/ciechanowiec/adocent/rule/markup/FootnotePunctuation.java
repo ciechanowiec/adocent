@@ -1,11 +1,14 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupTextMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -28,9 +31,6 @@ record FootnotePunctuation() implements BuiltInCheck {
 
     private static final String PERIOD = ".";
 
-    private static final String QUESTION_MESSAGE
-        = "Ordinary footnote ends its final question with a period, where the question requires a question mark";
-
     private static final Pattern BOUNDARY = Pattern.compile("[.!?]\\s+");
 
     private static final Pattern QUESTION = Pattern.compile(
@@ -49,32 +49,37 @@ record FootnotePunctuation() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
+        Language language = parsed.document().language();
         return new CitationReading(parsed).footnotes().stream()
             .filter(footnote -> !footnote.body().isEmpty())
-            .flatMap(footnote -> violation(footnote).stream().map(footnote::found))
+            .flatMap(footnote -> violation(footnote).stream().map(message -> said(footnote, message, language)))
             .toList();
     }
 
-    private static Optional<String> violation(CitedFootnote footnote) {
+    private static Finding said(CitedFootnote footnote, MarkupTextMessage message, Language language) {
+        return footnote.found(WordingCatalog.carried().text(message, language));
+    }
+
+    private static Optional<MarkupTextMessage> violation(CitedFootnote footnote) {
         String text = footnote.body().stripTrailing();
         if (footnote.citation()) {
             return text.endsWith(PERIOD)
                 ? Optional.empty()
-                : Optional.of("Citation footnote text must end with a period after its last source item");
+                : Optional.of(MarkupTextMessage.CITATION_FOOTNOTE_END);
         }
         return SENTENCE_END.matcher(text).find()
             ? question(text)
-            : Optional.of("Ordinary footnote text must end with a period, question mark, or exclamation mark");
+            : Optional.of(MarkupTextMessage.FOOTNOTE_END);
     }
 
-    private static Optional<String> question(String text) {
+    private static Optional<MarkupTextMessage> question(String text) {
         int start = BOUNDARY.matcher(text).results()
             .filter(boundary -> boundary.end() < text.length())
             .mapToInt(MatchResult::end)
             .max()
             .orElse(0);
         return QUESTION.matcher(text.substring(start)).matches()
-            ? Optional.of(QUESTION_MESSAGE)
+            ? Optional.of(MarkupTextMessage.FOOTNOTE_QUESTION)
             : Optional.empty();
     }
 }

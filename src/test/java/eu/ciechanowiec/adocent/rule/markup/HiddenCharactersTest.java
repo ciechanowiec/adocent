@@ -6,11 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupCharacterMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.LanguageText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -74,7 +76,8 @@ class HiddenCharactersTest {
         assertEquals(ENGLISH_COLUMN, english.getFirst().span().startColumn(), name);
         assertEquals(POLISH_COLUMN, polish.getFirst().span().startColumn(), name);
         assertEquals(Optional.of(repair), english.getFirst().replacement(), name);
-        assertEquals(english.getFirst().message(), polish.getFirst().message(), name);
+        assertTrue(polish.getFirst().message().startsWith("Niewidoczny w źródle znak: "), name);
+        assertEquals(repair.isEmpty(), polish.getFirst().message().endsWith("; usuń go"), name);
         assertTrue(english.getFirst().message().startsWith("Raw " + name + ","), name);
     }
 
@@ -101,10 +104,12 @@ class HiddenCharactersTest {
         String dash = Character.toString(Integer.decode(code));
         String written = repaired.replace("-", dash);
         assertDash(
-            new LanguageText(in(root, "en"), Language.ENGLISH).checked(dashes(), "Expect " + written + " here."), dash
+            new LanguageText(in(root, "en"), Language.ENGLISH).checked(dashes(), "Expect " + written + " here."), dash,
+            Language.ENGLISH
         );
         assertDash(
-            new LanguageText(in(root, "pl"), Language.POLISH).checked(dashes(), "Oczekuj " + written + " tutaj."), dash
+            new LanguageText(in(root, "pl"), Language.POLISH).checked(dashes(), "Oczekuj " + written + " tutaj."), dash,
+            Language.POLISH
         );
         assertEquals(
             List.of(), new LanguageText(in(root, "hyphen"), Language.ENGLISH).checked(
@@ -113,11 +118,11 @@ class HiddenCharactersTest {
         );
     }
 
-    private static void assertDash(List<Finding> found, String dash) {
+    private static void assertDash(List<Finding> found, String dash, Language language) {
         assertEquals(1, found.size(), dash);
         assertEquals(Optional.of("-"), found.getFirst().replacement());
         assertEquals(
-            "Dash '" + dash + "' where the hyphen this document writes every dash with is due",
+            WordingCatalog.carried().formatted(MarkupCharacterMessage.DASH, language, dash),
             found.getFirst().message()
         );
     }

@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
+import eu.ciechanowiec.adocent.facts.MarkupSyntaxMessage;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -55,24 +56,24 @@ record HttpBody(String wire, HttpHead head) {
         ).map(ends -> new HttpMessage(ends, !(this.head().response() || lengthed || coded)));
     }
 
-    private Optional<String> faulty(boolean lengthed, boolean coded, Optional<Long> length) {
+    private Optional<MarkupSyntaxMessage> faulty(boolean lengthed, boolean coded, Optional<Long> length) {
         return Stream.of(
-            Optional.of("Transfer-Encoding and Content-Length are sent together").filter(_ -> coded && lengthed),
-            Optional.of("Transfer-Encoding is sent in an HTTP/1.0 message").filter(
+            Optional.of(MarkupSyntaxMessage.BOTH_LENGTHS).filter(_ -> coded && lengthed),
+            Optional.of(MarkupSyntaxMessage.CODING_IN_OLD_VERSION).filter(
                 _ -> coded && this.head().version() == HTTP10
             ),
-            Optional.of("Content-Length is not one decimal length").filter(_ -> lengthed && length.isEmpty())
+            Optional.of(MarkupSyntaxMessage.LENGTH_VALUE).filter(_ -> lengthed && length.isEmpty())
         ).flatMap(Optional::stream).findFirst();
     }
 
     private HttpStep<List<Integer>> requested(boolean coded, Optional<Long> length) {
         if (coded) {
             return this.chunked() ? new HttpChunks(this.wire()).end(this.head().end()).map(List::of)
-                : HttpStep.failed(this.head().start(), "a request Transfer-Encoding does not end with chunked");
+                : HttpStep.failed(this.head().start(), MarkupSyntaxMessage.UNCHUNKED_REQUEST);
         }
         return length.map(this::sized).orElse(Optional.of(this.head().end()))
             .map(end -> HttpStep.done(List.of(end)))
-            .orElseGet(() -> HttpStep.failed(this.head().start(), "the body is shorter than its Content-Length"));
+            .orElseGet(() -> HttpStep.failed(this.head().start(), MarkupSyntaxMessage.SHORT_BODY));
     }
 
     private List<Integer> answers(boolean coded, Optional<Long> length) {

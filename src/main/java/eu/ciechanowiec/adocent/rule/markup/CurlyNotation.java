@@ -2,12 +2,16 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.document.QuotationWording;
 import eu.ciechanowiec.adocent.document.SourceField;
+import eu.ciechanowiec.adocent.facts.CommonMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupCharacterMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.source.AuthoredCharacters;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -29,10 +33,6 @@ import java.util.stream.Stream;
  */
 record CurlyNotation(Vocabulary vocabulary) {
 
-    private static final String APOSTROPHE
-        = "AsciiDoc curly apostrophe '`'' where the straight apostrophe this document writes every apostrophe "
-            + "with is due";
-
     private static final String STRAIGHT_APOSTROPHE = "'";
 
     private static final char QUOTE = '\'';
@@ -48,11 +48,15 @@ record CurlyNotation(Vocabulary vocabulary) {
      * @return one finding per mark, spanning its two source characters
      */
     List<Finding> found(ParsedDocument parsed) {
-        return new AuthoredLines(parsed).findings(this::on, this::owned);
+        Language language = parsed.document().language();
+        return new AuthoredLines(parsed).findings(
+            (line, authored) -> this.on(line, authored, language),
+            (field, wording) -> this.owned(field, wording, language)
+        );
     }
 
-    private Stream<Finding> on(SourceLine line, String authored) {
-        return this.marks(line.text(), authored).map(
+    private Stream<Finding> on(SourceLine line, String authored, Language language) {
+        return this.marks(line.text(), authored, language).map(
             mark -> new Finding(
                 new SourceSpan(line.path(), line.number(), mark.start() + 1, line.number(), mark.start() + WIDTH),
                 mark.message(), Optional.of(mark.replacement())
@@ -60,30 +64,38 @@ record CurlyNotation(Vocabulary vocabulary) {
         );
     }
 
-    private Stream<Finding> owned(SourceField field, AuthoredCharacters wording) {
-        return this.marks(field.value(), wording.inline(field.value())).map(Mark::message).distinct()
-            .map(message -> Finding.at(field.line(), "Field '" + field.key() + "': " + message));
+    private Stream<Finding> owned(SourceField field, AuthoredCharacters wording, Language language) {
+        return this.marks(field.value(), wording.inline(field.value()), language).map(Mark::message).distinct()
+            .map(
+                message -> Finding.at(
+                    field.line(), WordingCatalog.carried().formatted(
+                        CommonMessage.FIELD, language, field.key(), message
+                    )
+                )
+            );
     }
 
-    private Stream<Mark> marks(String original, String authored) {
+    private Stream<Mark> marks(String original, String authored, Language language) {
+        String apostrophe = WordingCatalog.carried().text(MarkupCharacterMessage.NOTATION_APOSTROPHE, language);
         Stream<Mark> quoted = QuotationWording.quotations(original)
             .filter(quotation -> !escaped(original, quotation.start()))
             .filter(quotation -> both(authored, quotation))
-            .flatMap(quotation -> pair(original, quotation));
+            .flatMap(quotation -> pair(original, quotation, language));
         Stream<Mark> apostrophes = QuotationWording.apostrophes(original)
-            .filter(apostrophe -> shown(authored, apostrophe.start(), QUOTE))
-            .map(apostrophe -> new Mark(apostrophe.start(), APOSTROPHE, STRAIGHT_APOSTROPHE));
+            .filter(written -> shown(authored, written.start(), QUOTE))
+            .map(written -> new Mark(written.start(), apostrophe, STRAIGHT_APOSTROPHE));
         return Stream.concat(quoted, apostrophes)
             .filter(mark -> this.vocabulary().outsideName(original, mark.start(), mark.start() + WIDTH));
     }
 
-    private static Stream<Mark> pair(String original, MatchResult quotation) {
+    private static Stream<Mark> pair(String original, MatchResult quotation, Language language) {
         String straight = quotation.group(1);
         int closing = quotation.end() - WIDTH;
         return Stream.of(quotation.start(), closing).map(
             start -> new Mark(
-                start, ("AsciiDoc curly quotation mark '%s' where the straight mark this document writes every "
-                    + "quotation with is due").formatted(original.substring(start, start + WIDTH)), straight
+                start, WordingCatalog.carried().formatted(
+                    MarkupCharacterMessage.NOTATION_QUOTE, language, original.substring(start, start + WIDTH)
+                ), straight
             )
         );
     }

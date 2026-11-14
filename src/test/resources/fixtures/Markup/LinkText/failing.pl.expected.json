@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.LinkText",
-    "message": "Link text 'tutaj' names no claim, where the link text is the phrase the source substantiates",
+    "message": "Tekst łącza 'tutaj' nie nazywa żadnego twierdzenia; tekstem łącza jest fraza, którą źródło uzasadnia",
     "line": 3,
     "column": 33,
     "severity": "error"

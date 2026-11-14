@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.SourceSyntax",
-    "message": "Source block declared as json is not valid JSON at content line 1, column 10",
+    "message": "Blok kodu oznaczony jako json nie jest poprawnym JSON-em (wiersz treści 1, kolumna 10)",
     "line": 5,
     "column": 1,
     "severity": "error"

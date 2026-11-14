@@ -58,7 +58,7 @@ class NativeReferenceRulesTest {
     void reportsMissingDuplicatedAndWrongTargetQualifiers(String prose, @TempDir Path root) {
         List<Finding> found = new SectionReferenceQualifier().findings(parsed(root, prose + TARGETS));
         assertEquals(1, found.size(), prose);
-        assertTrue(found.getFirst().message().contains("needs a qualifier"));
+        assertTrue(found.getFirst().message().contains(this.phrase("needs a qualifier", "wymaga słowa określającego")));
     }
 
     @Test
@@ -265,7 +265,7 @@ class NativeReferenceRulesTest {
         Finding finding = new AnchorReferenceText().findings(changed).getFirst();
         assertEquals(5, finding.span().startLine());
         assertEquals(5, finding.span().startColumn());
-        assertTrue(finding.message().contains("whitespace-only"));
+        assertTrue(finding.message().contains(this.phrase("whitespace-only", "samych białych znaków")));
     }
 
     @ParameterizedTest
@@ -295,7 +295,7 @@ class NativeReferenceRulesTest {
     void rejectsDirectionalLinksAcrossIndependentNativeScopes(String prose, @TempDir Path root) {
         List<Finding> found = new ReferenceLocality().findings(parsed(root, prose));
         assertEquals(1, found.size(), prose);
-        assertTrue(found.getFirst().message().contains("same-parent sibling list"));
+        assertTrue(found.getFirst().message().contains(this.phrase("same-parent sibling list", "tej samej liście")));
     }
 
     @SneakyThrows
@@ -313,5 +313,9 @@ class NativeReferenceRulesTest {
                 .replaceAll("(xref:[^\\[]*\\[[^]]*]) appendix", "załącznik $1")
                 .replace(" section", " sekcja").replace("|section", "|sekcja")
                 .replace(" appendix", " załącznik") : text;
+    }
+
+    private String phrase(String english, String polish) {
+        return this.language == Language.POLISH ? polish : english;
     }
 }

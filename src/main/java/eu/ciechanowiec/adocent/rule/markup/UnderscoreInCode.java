@@ -1,9 +1,11 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupCodeMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,19 +29,12 @@ record UnderscoreInCode() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
+        String message = WordingCatalog.carried().text(
+            MarkupCodeMessage.ODD_UNDERSCORES, parsed.document().language()
+        );
         return UNDERSCORE.odd(parsed)
             .stream()
-            .map(UnderscoreInCode::finding)
+            .map(span -> new Finding(span.line().at(span.column()), message, Optional.empty()))
             .toList();
-    }
-
-    private static Finding finding(CodeSpan span) {
-        return new Finding(
-            span.line().at(span.column()),
-            "Odd number of underscores inside a monospaced span, where Asciidoctor reads the odd one as "
-                + "an italic delimiter and pairs it with an underscore elsewhere in the paragraph; write "
-                + "the span as `+...+` to keep it literal",
-            Optional.empty()
-        );
     }
 }

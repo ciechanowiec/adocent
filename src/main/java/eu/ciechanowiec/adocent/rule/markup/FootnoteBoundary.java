@@ -1,9 +1,11 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupCodeMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,22 +32,16 @@ record FootnoteBoundary() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
+        String message = WordingCatalog.carried().text(
+            MarkupCodeMessage.JOINED_FOOTNOTE, parsed.document().language()
+        );
         return new MarkupReading(parsed).prose()
             .stream()
             .map(CodeSpan::in)
             .flatMap(List::stream)
             .filter(span -> !span.unconstrained())
             .filter(span -> FootnoteMacro.opens(span.tail()))
-            .map(FootnoteBoundary::finding)
+            .map(span -> new Finding(span.line().at(span.following()), message, Optional.empty()))
             .toList();
-    }
-
-    private static Finding finding(CodeSpan span) {
-        return new Finding(
-            span.line().at(span.following()),
-            "Footnote macro written directly after a monospaced span held by one backtick, which "
-                + "makes Asciidoctor render the delimiters of the span as literal characters",
-            Optional.empty()
-        );
     }
 }

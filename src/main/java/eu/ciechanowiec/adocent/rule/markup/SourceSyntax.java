@@ -4,17 +4,20 @@ import eu.ciechanowiec.adocent.facts.Block;
 import eu.ciechanowiec.adocent.facts.BlockOrigin;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupBlockMessage;
 import eu.ciechanowiec.adocent.facts.NativeBlock;
 import eu.ciechanowiec.adocent.facts.NativeContent;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Function;
+import java.util.function.BiFunction;
 import java.util.stream.IntStream;
 
 /**
@@ -38,8 +41,9 @@ record SourceSyntax() implements BuiltInCheck {
 
     private static final String SOURCE = "source";
 
-    private static final Map<String, Function<String, Optional<SyntaxFault>>> PARSERS = Map.of(
-        "json", text -> new JsonSnippet(text).fault(), "http", text -> new HttpStream(text).fault()
+    private static final Map<String, BiFunction<String, Language, Optional<SyntaxFault>>> PARSERS = Map.of(
+        "json", (text, language) -> new JsonSnippet(text).fault(language),
+        "http", (text, language) -> new HttpStream(text).fault(language)
     );
 
     private static final String FEED = "\n";
@@ -54,28 +58,29 @@ record SourceSyntax() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         DocumentSource source = parsed.document().source();
-        return parsed.facts().blocks().stream().flatMap(read -> finding(source, read).stream()).toList();
+        Language language = parsed.document().language();
+        return parsed.facts().blocks().stream().flatMap(read -> finding(source, read, language).stream()).toList();
     }
 
-    private static Optional<Finding> finding(DocumentSource source, NativeBlock read) {
+    private static Optional<Finding> finding(DocumentSource source, NativeBlock read, Language language) {
         Block block = read.block();
         Optional<BlockOrigin> origin = Optional.of(read.origin()).filter(
             assessed -> assessed.style().filter(SOURCE::equals).isPresent()
         );
         Optional<NativeContent> content = origin.flatMap(BlockOrigin::content)
             .filter(shown -> SHOWN.containsAll(shown.substitutions()));
-        String language = block.languageTag().orElse("");
-        return content.flatMap(shown -> fault(language, shown.text())).map(
+        String declared = block.languageTag().orElse("");
+        return content.flatMap(shown -> fault(declared, shown.text(), language)).map(
             fault -> new Finding(
                 place(source, block, origin.orElseThrow(), fault.line()),
-                "Source block declared as %s %s".formatted(language, fault.reason()),
+                WordingCatalog.carried().formatted(MarkupBlockMessage.SYNTAX_FAULT, language, declared, fault.reason()),
                 Optional.empty()
             )
         );
     }
 
-    private static Optional<SyntaxFault> fault(String language, String text) {
-        return Optional.ofNullable(PARSERS.get(language)).flatMap(parser -> parser.apply(text));
+    private static Optional<SyntaxFault> fault(String declared, String text, Language language) {
+        return Optional.ofNullable(PARSERS.get(declared)).flatMap(parser -> parser.apply(text, language));
     }
 
     private static SourceSpan place(DocumentSource source, Block block, BlockOrigin origin, int line) {

@@ -1,9 +1,11 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupTextMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,22 +27,14 @@ record ExternalLinkTarget() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
+        String message = WordingCatalog.carried().text(MarkupTextMessage.SAME_TAB, parsed.document().language());
         return ProseRun.in(new MarkupReading(parsed))
             .stream()
             .map(LinkMacro::in)
             .flatMap(List::stream)
             .filter(LinkMacro::outbound)
             .filter(link -> !link.newTab())
-            .map(ExternalLinkTarget::finding)
+            .map(link -> new Finding(link.start(), message, Optional.empty()))
             .toList();
-    }
-
-    private static Finding finding(LinkMacro link) {
-        return new Finding(
-            link.start(),
-            "Link leading away from the document ends its text without the caret that requests a "
-                + "separate browsing context, so following it costs the reader their place in the document",
-            Optional.empty()
-        );
     }
 }

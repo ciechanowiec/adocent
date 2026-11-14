@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.FigureCaption",
-    "message": "Figure has no caption; add a title to the visual or its qualifying enclosing example",
+    "message": "Rysunek nie ma podpisu; dodaj tytuł do obrazu albo do obejmującego go bloku przykładu",
     "line": 4,
     "column": 1,
     "severity": "error"

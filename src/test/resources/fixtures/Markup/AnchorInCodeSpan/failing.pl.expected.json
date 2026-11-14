@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.AnchorInCodeSpan",
-    "message": "An anchor inside a monospaced span registers as a live anchor and renders nothing",
+    "message": "Kotwica we fragmencie o stałej szerokości działa jako kotwica i nic nie wyświetla",
     "line": 3,
     "column": 5,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.AnchorInCodeSpan",
-    "message": "A footnote macro inside a monospaced span registers as a live footnote instead of the literal text it was written as",
+    "message": "Makro przypisu we fragmencie o stałej szerokości tworzy przypis zamiast pokazać zapisany tekst",
     "line": 5,
     "column": 5,
     "severity": "error"

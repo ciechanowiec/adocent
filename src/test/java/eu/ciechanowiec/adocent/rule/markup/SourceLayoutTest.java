@@ -89,19 +89,19 @@ class SourceLayoutTest {
         delimiterString = "=>",
         quoteCharacter = '\'',
         textBlock = """
-            Urząd przyjmuje dokumenty.\\nUrząd wydaje decyzję.                              => one sentence on each
-            . Urząd przyjmuje dokumenty.\\nUrząd wydaje decyzję.                            => one sentence on each
-            Serwer po wygenerowaniu\\ntokena wysyła odpowiedź.                              => spans 2
-            Por.\\nart. 5 ustawy.                                                           => spans 2
-            . Urząd przyjmuje\\ndokumenty i wydaje decyzję.                                 => spans 2
-            . Urząd przyjmuje dokumenty.\\n+\\nUrząd wydaje\\ndecyzję.                      => spans 2
-            UWAGA: Urząd przyjmuje\\ndokumenty.                                             => spans 2
-            NOTE: Urząd przyjmuje\\ndokumenty.                                              => spans 2
-            [source,text]\\n----\\notwórz <1>\\n----\\n<1> Wywołanie otwiera\\nraport.       => spans 2
-            [cols="a"]\\n|===\\na|Urząd przyjmuje\\ndokumenty.\\n|===                      => spans 2
-            . Urząd centralny +\\nskr. poczt. 11225 +\\nWarszawa                            => hard line break
-            Ważna zmiana +\\nUrząd przyjmuje dokumenty od stycznia.                         => hard line break
-            Urząd przyjmuje dokumenty. +\\nhttps://example.com[Godziny pracy]               => hard line break
+            Urząd przyjmuje dokumenty.\\nUrząd wydaje decyzję.                              => po jednym zdaniu w każdym
+            . Urząd przyjmuje dokumenty.\\nUrząd wydaje decyzję.                            => po jednym zdaniu w każdym
+            Serwer po wygenerowaniu\\ntokena wysyła odpowiedź.                              => źródłowych (2)
+            Por.\\nart. 5 ustawy.                                                           => źródłowych (2)
+            . Urząd przyjmuje\\ndokumenty i wydaje decyzję.                                 => źródłowych (2)
+            . Urząd przyjmuje dokumenty.\\n+\\nUrząd wydaje\\ndecyzję.                      => źródłowych (2)
+            UWAGA: Urząd przyjmuje\\ndokumenty.                                             => źródłowych (2)
+            NOTE: Urząd przyjmuje\\ndokumenty.                                              => źródłowych (2)
+            [source,text]\\n----\\notwórz <1>\\n----\\n<1> Wywołanie otwiera\\nraport.       => źródłowych (2)
+            [cols="a"]\\n|===\\na|Urząd przyjmuje\\ndokumenty.\\n|===                      => źródłowych (2)
+            . Urząd centralny +\\nskr. poczt. 11225 +\\nWarszawa                            => Twarde złamanie
+            Ważna zmiana +\\nUrząd przyjmuje dokumenty od stycznia.                         => Twarde złamanie
+            Urząd przyjmuje dokumenty. +\\nhttps://example.com[Godziny pracy]               => Twarde złamanie
             """
     )
     void rejectsPolishProseWrittenOverMoreThanOneSourceLine(String body, String kind, @TempDir Path root) {

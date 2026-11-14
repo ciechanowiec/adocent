@@ -5,10 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupTextMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
@@ -175,7 +178,7 @@ class FootnotePunctuationTest {
     @ValueSource(strings = {"Czy przyjdzie jutro.", "Czy przyjdzie z Wrocławia-Leśnicy.", "Is the hall-way open."})
     void reportsTheSameQuestionsWithoutADash(String body, @TempDir Path root) {
         assertEquals(
-            List.of(QUESTION),
+            List.of("Zakończ ostatnie pytanie zwykłego przypisu znakiem zapytania zamiast kropki"),
             findings(root, macro(body), Language.POLISH).stream().map(Finding::message).toList()
         );
     }
@@ -194,7 +197,7 @@ class FootnotePunctuationTest {
             Kosztorys jest podany.footnote:[Czy kosztorys obejmuje montaż.]
             """;
         assertEquals(
-            List.of(QUESTION, QUESTION),
+            Collections.nCopies(2, WordingCatalog.carried().text(MarkupTextMessage.FOOTNOTE_QUESTION, language)),
             findings(root, prose, language).stream().map(Finding::message).toList()
         );
     }
@@ -211,7 +214,7 @@ class FootnotePunctuationTest {
             The count is cited.footnote:[<<report>>, s. 2: "+Sala mieści 100 osób.+"?]
             """;
         assertEquals(
-            List.of(CITATION, CITATION),
+            Collections.nCopies(2, WordingCatalog.carried().text(MarkupTextMessage.CITATION_FOOTNOTE_END, language)),
             findings(root, prose, language).stream().map(Finding::message).toList()
         );
     }

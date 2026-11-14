@@ -2,9 +2,12 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupBlockMessage;
 import eu.ciechanowiec.adocent.facts.RenderDiagnostic;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.DocumentCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,14 +31,14 @@ record RenderDiagnostics() implements DocumentCheck {
         return document.reading()
             .diagnostics()
             .stream()
-            .map(RenderDiagnostics::finding)
+            .map(raised -> finding(raised, document.language()))
             .toList();
     }
 
-    private static Finding finding(RenderDiagnostic raised) {
+    private static Finding finding(RenderDiagnostic raised, Language language) {
         return new Finding(
             raised.where(),
-            "The renderer complained while reading the document: %s".formatted(raised.message()),
+            WordingCatalog.carried().formatted(MarkupBlockMessage.RENDERER_DIAGNOSTIC, language, raised.message()),
             Optional.empty()
         );
     }

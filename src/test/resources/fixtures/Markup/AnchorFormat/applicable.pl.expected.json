@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.AnchorFormat",
-    "message": "Anchor identifier 'Connection_Pool' stands outside the lowercase kebab-case every identifier is written in",
+    "message": "Zapisz identyfikator kotwicy 'Connection_Pool' małymi literami w formacie kebab-case",
     "line": 10,
     "column": 1,
     "severity": "error"

@@ -2,9 +2,11 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.DescriptionTerm;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupCodeMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -34,23 +36,15 @@ record SplitCodeDlist() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         Set<Integer> excluded = new MarkupReading(parsed).excluded();
+        String message = WordingCatalog.carried().text(MarkupCodeMessage.SPLIT_TERM, parsed.document().language());
         return parsed.facts().structure().descriptionTerms().stream()
             .filter(term -> !excluded.contains(term.position()))
             .filter(SplitCodeDlist::split)
-            .map(SplitCodeDlist::finding)
+            .map(term -> new Finding(term.delimiter(), message, Optional.empty()))
             .toList();
     }
 
     private static boolean split(DescriptionTerm term) {
         return term.text().chars().filter(character -> character == DELIMITER).count() % PAIR == 1;
-    }
-
-    private static Finding finding(DescriptionTerm term) {
-        return new Finding(
-            term.delimiter(),
-            "Description list term opens a monospaced span it never closes, so the span is split "
-                + "at the colons and both halves render their delimiters as characters",
-            Optional.empty()
-        );
     }
 }

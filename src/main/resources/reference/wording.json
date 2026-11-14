@@ -1424,6 +1424,398 @@
     "message.languageTool.literalTypo": {
       "en": "'%s' may be a misspelling of '%s'",
       "pl": "'%s' to prawdopodobnie błędny zapis słowa '%s'"
+    },
+    "message.markup.xrefTargets.undeclared": {
+      "en": "Cross-reference targets the anchor '%s', which the document declares nowhere",
+      "pl": "Odwołanie wskazuje kotwicę '%s', której dokument nigdzie nie deklaruje"
+    },
+    "message.markup.xrefTargets.profile": {
+      "en": "Under the conversion profile '%s', the cross-reference targets the anchor '%s', which the conditionals of the document remove under that profile",
+      "pl": "W profilu konwersji '%s' odwołanie wskazuje kotwicę '%s', którą warunki dokumentu w tym profilu usuwają"
+    },
+    "message.markup.selfReference.ownSection": {
+      "en": "Cross-reference to '%s' targets the heading of the section the reference stands in, so it navigates nowhere",
+      "pl": "Odwołanie do '%s' wskazuje nagłówek sekcji, w której samo stoi, więc nigdzie nie prowadzi"
+    },
+    "message.markup.sectionReferenceQualifier.qualifier": {
+      "en": "Section reference '%s' needs a qualifier on one side only, such as 'the section', or concise explicit link text",
+      "pl": "Odwołanie do sekcji '%s' wymaga słowa określającego tylko po jednej stronie, na przykład 'sekcja', albo krótkiego jawnego tekstu łącza"
+    },
+    "message.markup.referenceLocality.directional": {
+      "en": "Directional reference to '%s' must stay in the same paragraph or same-parent sibling list",
+      "pl": "Odwołanie kierunkowe do '%s' musi wskazywać cel w tym samym akapicie albo na tej samej liście"
+    },
+    "message.markup.internalReferences.angleBrackets": {
+      "en": "Reference to '%s' written in the angle-bracket form, where a reference inside the document is written with the xref macro",
+      "pl": "Odwołanie do '%s' zapisano w nawiasach ostrych; odwołanie wewnątrz dokumentu zapisz makrem xref"
+    },
+    "message.markup.explicitAnchors.generated": {
+      "en": "Reference to an identifier the renderer generated from a heading, which retitling that heading breaks without a word of warning",
+      "pl": "Odwołanie wskazuje identyfikator wygenerowany z nagłówka, więc zmiana tytułu nagłówka bez ostrzeżenia je zepsuje"
+    },
+    "message.markup.anchorReferenceText.blank": {
+      "en": "Cross-reference to '%s' has whitespace-only link text; supply text or use [] for a section title",
+      "pl": "Tekst łącza w odwołaniu do '%s' składa się z samych białych znaków; podaj tekst albo użyj [] dla tytułu sekcji"
+    },
+    "message.markup.anchorReferenceText.missing": {
+      "en": "Cross-reference to non-section anchor '%s' requires explicit link text inside the brackets",
+      "pl": "Odwołanie do kotwicy '%s', która nie należy do sekcji, wymaga jawnego tekstu łącza w nawiasach"
+    },
+    "message.markup.anchorFormat.label": {
+      "en": "Only bibliography entries may declare reference labels; use '[[%s]]' for this anchor",
+      "pl": "Etykiety odwołań deklarują tylko pozycje wykazu źródeł; dla tej kotwicy użyj '[[%s]]'"
+    },
+    "message.markup.anchorFormat.macro": {
+      "en": "Anchor macro '%s' uses noncanonical notation; use '[[%s]]' outside bibliography entries",
+      "pl": "Makro kotwicy '%s' ma niekanoniczny zapis; poza pozycjami wykazu źródeł użyj '[[%s]]'"
+    },
+    "message.markup.anchorFormat.blockIdentifier": {
+      "en": "Anchor '[#%s]' uses the block ID attribute form, where the canonical '[[%s]]' anchor form is required",
+      "pl": "Kotwica '[#%s]' ma postać atrybutu ID bloku; użyj kanonicznej postaci '[[%s]]'"
+    },
+    "message.markup.anchorFormat.identifier": {
+      "en": "Anchor identifier '%s' stands outside the lowercase kebab-case every identifier is written in",
+      "pl": "Zapisz identyfikator kotwicy '%s' małymi literami w formacie kebab-case"
+    },
+    "message.markup.anchorFormat.unclosed": {
+      "en": "Close the anchor declaration with ']]' on the same line",
+      "pl": "Zamknij deklarację kotwicy znakami ']]' w tym samym wierszu"
+    },
+    "message.markup.anchorFormat.placement": {
+      "en": "Place a section anchor alone directly above its heading, a table, figure, or titled literal/listing block anchor within its attached metadata, or an ordinary anchor directly on its text",
+      "pl": "Umieść kotwicę sekcji w osobnym wierszu bezpośrednio nad nagłówkiem, kotwicę tabeli, rysunku albo bloku dosłownego lub listingu z tytułem w jego metadanych, a zwykłą kotwicę bezpośrednio przy tekście"
+    },
+    "message.markup.anchorFormat.reftext": {
+      "en": "Reference labels belong only in bibliography entry anchors; remove the reftext attribute",
+      "pl": "Etykiety odwołań należą tylko do kotwic pozycji wykazu źródeł; usuń atrybut reftext"
+    },
+    "message.markup.anchorInCodeSpan.anchor": {
+      "en": "An anchor inside a monospaced span registers as a live anchor and renders nothing",
+      "pl": "Kotwica we fragmencie o stałej szerokości działa jako kotwica i nic nie wyświetla"
+    },
+    "message.markup.anchorInCodeSpan.footnote": {
+      "en": "A footnote macro inside a monospaced span registers as a live footnote instead of the literal text it was written as",
+      "pl": "Makro przypisu we fragmencie o stałej szerokości tworzy przypis zamiast pokazać zapisany tekst"
+    },
+    "message.markup.asteriskInCode.odd": {
+      "en": "Odd number of asterisks inside a monospaced span, where Asciidoctor reads the odd one as a bold delimiter and pairs it with an asterisk elsewhere in the paragraph",
+      "pl": "Nieparzysta liczba gwiazdek we fragmencie o stałej szerokości; Asciidoctor czyta nieparzystą gwiazdkę jako znacznik pogrubienia i łączy ją w parę z gwiazdką w innym miejscu akapitu"
+    },
+    "message.markup.hashInCode.odd": {
+      "en": "Odd number of hash characters inside a monospaced span, where Asciidoctor reads the odd one as a highlight delimiter and pairs it with a hash character elsewhere in the paragraph",
+      "pl": "Nieparzysta liczba krzyżyków we fragmencie o stałej szerokości; Asciidoctor czyta nieparzysty krzyżyk jako znacznik wyróżnienia i łączy go w parę z krzyżykiem w innym miejscu akapitu"
+    },
+    "message.markup.underscoreInCode.odd": {
+      "en": "Odd number of underscores inside a monospaced span, where Asciidoctor reads the odd one as an italic delimiter and pairs it with an underscore elsewhere in the paragraph; write the span as `+...+` to keep it literal",
+      "pl": "Nieparzysta liczba podkreślników we fragmencie o stałej szerokości; Asciidoctor czyta nieparzysty podkreślnik jako znacznik kursywy i łączy go w parę z podkreślnikiem w innym miejscu akapitu; zapisz fragment jako `+...+`, aby zachować go dosłownie"
+    },
+    "message.markup.plusDelimiterInCode.run": {
+      "en": "Run of plus signs written as the content of a monospaced span, which Asciidoctor reads as a passthrough delimiter and consumes instead of showing",
+      "pl": "Ciąg plusów jako cała treść fragmentu o stałej szerokości; Asciidoctor czyta go jako ogranicznik passthrough i pochłania zamiast pokazać"
+    },
+    "message.markup.autolinkBoundary.joined": {
+      "en": "Monospaced address joined to the text after it lets the automatic link run past the closing delimiter and swallow the following macro as its link text",
+      "pl": "Adres o stałej szerokości złączony z dalszym tekstem sprawia, że automatyczne łącze wychodzi poza ogranicznik zamykający i pochłania następne makro jako swój tekst"
+    },
+    "message.markup.footnoteBoundary.joined": {
+      "en": "Footnote macro written directly after a monospaced span held by one backtick, which makes Asciidoctor render the delimiters of the span as literal characters",
+      "pl": "Makro przypisu stoi bezpośrednio po fragmencie o stałej szerokości ujętym w pojedyncze grawisy, więc Asciidoctor wyświetla ograniczniki tego fragmentu jako zwykłe znaki"
+    },
+    "message.markup.splitCodeDlist.unclosed": {
+      "en": "Description list term opens a monospaced span it never closes, so the span is split at the colons and both halves render their delimiters as characters",
+      "pl": "Termin listy opisowej otwiera fragment o stałej szerokości i go nie zamyka, więc dwukropki dzielą fragment, a obie części wyświetlają swoje ograniczniki jako znaki"
+    },
+    "message.markup.codeInItalics.wrapped": {
+      "en": "Monospaced span wrapped in italics, which marks one fragment twice and slants the upright face the monospacing was chosen for",
+      "pl": "Fragment o stałej szerokości ujęty w kursywę oznacza ten sam fragment dwa razy i pochyla proste pismo, dla którego wybrano stałą szerokość"
+    },
+    "message.markup.italicsInsideWord.opening": {
+      "en": "Unconstrained italics opening directly after a letter, which slants the rest of the word and leaves its first letters upright; move the mark before the word or remove it",
+      "pl": "Kursywa nieograniczona otwiera się bezpośrednio po literze, więc pochyla resztę słowa, a jego pierwsze litery zostawia proste; przenieś znacznik przed słowo albo go usuń"
+    },
+    "message.markup.scriptBoundary.joined": {
+      "en": "Raised or lowered digits joined to the next word, which renders the number and the word as one; type a space after the closing mark, as in '21^00^ w'",
+      "pl": "Cyfry w indeksie górnym lub dolnym złączone z następnym słowem wyświetlają liczbę i słowo jako całość; wpisz spację po znaczniku zamykającym, jak w '21^00^ w'"
+    },
+    "message.markup.inlineFormatting.bold": {
+      "en": "Bold is reserved for a numbered-item header standing alone before attached body content",
+      "pl": "Pogrubienie służy tylko nagłówkowi numerowanego akapitu, który stoi w osobnym wierszu przed dołączoną treścią"
+    },
+    "message.markup.inlineFormatting.role": {
+      "en": "Formatting role '%s', which is none of the three inline roles of monospace, italics and bold; write plain text, or italics for a word that carries emphasis",
+      "pl": "Rola formatowania '%s' nie należy do trzech ról śródtekstowych: czcionki o stałej szerokości, kursywy i pogrubienia; napisz zwykły tekst albo użyj kursywy dla słowa, które niesie nacisk"
+    },
+    "message.markup.footnoteBareBracket.bracket": {
+      "en": "Bracket left unescaped inside a footnote body, so Asciidoctor ends the footnote at the closing bracket that follows and spills the rest onto the page",
+      "pl": "Nawias kwadratowy w treści przypisu nie ma znaku ucieczki, więc Asciidoctor kończy przypis na najbliższym nawiasie zamykającym, a resztę wyświetla na stronie"
+    },
+    "message.markup.footnotePunctuation.question": {
+      "en": "Ordinary footnote ends its final question with a period, where the question requires a question mark",
+      "pl": "Zakończ ostatnie pytanie zwykłego przypisu znakiem zapytania zamiast kropki"
+    },
+    "message.markup.footnotePunctuation.citation": {
+      "en": "Citation footnote text must end with a period after its last source item",
+      "pl": "Zakończ przypis źródłowy kropką po ostatniej pozycji źródła"
+    },
+    "message.markup.footnotePunctuation.ordinary": {
+      "en": "Ordinary footnote text must end with a period, question mark, or exclamation mark",
+      "pl": "Zakończ zwykły przypis kropką, znakiem zapytania albo wykrzyknikiem"
+    },
+    "message.markup.unrenderedFootnote.literal": {
+      "en": "The renderer left a footnote macro literal in the rendered prose, which an inline delimiter opened earlier in the paragraph and never closed accounts for",
+      "pl": "Renderer zostawił makro przypisu dosłownie w wyrenderowanym tekście; przyczyną jest ogranicznik śródtekstowy otwarty wcześniej w akapicie i niezamknięty"
+    },
+    "message.markup.linkText.hollow": {
+      "en": "Link text '%s' names no claim, where the link text is the phrase the source substantiates",
+      "pl": "Tekst łącza '%s' nie nazywa żadnego twierdzenia; tekstem łącza jest fraza, którą źródło uzasadnia"
+    },
+    "message.markup.linkText.empty": {
+      "en": "Link with empty text displays its bare address, which states nothing about what stands at the other end of it",
+      "pl": "Łącze z pustym tekstem wyświetla sam adres, który nic nie mówi o tym, co jest po drugiej stronie"
+    },
+    "message.markup.linkText.bare": {
+      "en": "Bare address in prose states nothing about what stands at the other end of it",
+      "pl": "Sam adres w tekście nic nie mówi o tym, co jest po drugiej stronie"
+    },
+    "message.markup.externalLinkTarget.caret": {
+      "en": "Link leading away from the document ends its text without the caret that requests a separate browsing context, so following it costs the reader their place in the document",
+      "pl": "Łącze prowadzące poza dokument nie kończy tekstu znakiem '^', który otwiera osobną kartę, więc czytelnik po kliknięciu traci miejsce w dokumencie"
+    },
+    "message.markup.altText.missing": {
+      "en": "Image carries no alt text stating what the figure shows",
+      "pl": "Obraz nie ma tekstu alternatywnego, który mówi, co przedstawia rysunek"
+    },
+    "message.markup.figureCaption.missing": {
+      "en": "Figure has no caption; add a title to the visual or its qualifying enclosing example",
+      "pl": "Rysunek nie ma podpisu; dodaj tytuł do obrazu albo do obejmującego go bloku przykładu"
+    },
+    "message.markup.paragraphHeaderCase.case": {
+      "en": "Paragraph header uses sentence case: capitalize its first word and preserve only established names or identifiers",
+      "pl": "Nagłówek akapitu stosuje pisownię zdaniową: wielką literą zapisz pierwsze słowo, a poza nim tylko ustalone nazwy i identyfikatory"
+    },
+    "message.markup.paragraphHeaderCase.punctuation": {
+      "en": "Paragraph header must not end with %s; if the bold line introduces what follows, write it as plain text",
+      "pl": "Nagłówek akapitu nie może kończyć się %s; jeśli pogrubiony wiersz wprowadza dalszą treść, zapisz go zwykłym tekstem"
+    },
+    "message.markup.paragraphLineBreak.hardBreak": {
+      "en": "Paragraph is split by a ` +` hard line break; join it into one line, or write lines that stand apart, such as an address, as a list, a table or a `[verse]` block",
+      "pl": "Twarde złamanie wiersza ` +` dzieli akapit; połącz go w jeden wiersz, a wiersze, które mają stać osobno, takie jak adres, zapisz jako listę, tabelę albo blok `[verse]`"
+    },
+    "message.markup.paragraphLineBreak.sentencePerLine": {
+      "en": "Paragraph writes exactly one sentence on each source line; write continuous prose without a line break for every sentence",
+      "pl": "Akapit ma po jednym zdaniu w każdym wierszu źródłowym; pisz tekst ciągły, bez złamania wiersza po każdym zdaniu"
+    },
+    "message.markup.paragraphLineBreak.lines": {
+      "en": "Paragraph spans %d source lines; write it on one line",
+      "pl": "Akapit zajmuje kilka wierszy źródłowych (%d); zapisz go w jednym wierszu"
+    },
+    "message.markup.noCurlyQuotes.curly": {
+      "en": "Curly quotation mark '%s' where the straight mark this document writes every quotation with is due",
+      "pl": "Zamiast cudzysłowu drukarskiego '%s' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat"
+    },
+    "message.markup.noCurlyQuotes.comma": {
+      "en": "Low single quotation mark '%s' after a word and before a space, where the comma it resembles is due",
+      "pl": "Zamiast dolnego pojedynczego cudzysłowu '%s' po słowie i przed spacją wpisz przecinek, który ten znak przypomina"
+    },
+    "message.markup.noCurlyQuotes.notationQuote": {
+      "en": "AsciiDoc curly quotation mark '%s' where the straight mark this document writes every quotation with is due",
+      "pl": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '%s' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat"
+    },
+    "message.markup.noCurlyQuotes.notationApostrophe": {
+      "en": "AsciiDoc curly apostrophe '`'' where the straight apostrophe this document writes every apostrophe with is due",
+      "pl": "Zamiast zapisu apostrofu drukarskiego AsciiDoc '`'' wpisz prosty apostrof, którym dokument zapisuje każdy apostrof"
+    },
+    "message.markup.noDashes.dash": {
+      "en": "Dash '%s' where the hyphen this document writes every dash with is due",
+      "pl": "Zamiast myślnika '%s' wpisz łącznik, którym dokument zapisuje każdy myślnik"
+    },
+    "message.markup.noDashes.doubleHyphen": {
+      "en": "Double hyphen '--' uses em-dash notation; write a plain hyphen",
+      "pl": "Podwójny łącznik '--' to zapis pauzy; wpisz zwykły łącznik"
+    },
+    "message.markup.noUnicodeEllipsis.character": {
+      "en": "Single-character ellipsis '%s' where the three periods this document writes every ellipsis with are due",
+      "pl": "Zamiast jednoznakowego wielokropka '%s' wpisz trzy kropki, którymi dokument zapisuje każdy wielokropek"
+    },
+    "message.markup.codedComma.reference": {
+      "en": "Comma written as the character reference '%s', which hides it from the checks; type the comma",
+      "pl": "Przecinek zapisany encją znakową '%s' jest niewidoczny dla kontroli; wpisz przecinek"
+    },
+    "message.markup.noBreakSpace.hidden": {
+      "en": "Raw %s, which the source doesn't show; %s",
+      "pl": "Niewidoczny w źródle znak: %s; %s"
+    },
+    "message.markup.noBreakSpace.typeSpace": {
+      "en": "type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'",
+      "pl": "wpisz zwykłą spację albo napisz '{nbsp}' tam, gdzie wiersz nie może się złamać, jak w '200{nbsp}nm'"
+    },
+    "message.markup.noBreakSpace.delete": {
+      "en": "delete it",
+      "pl": "usuń go"
+    },
+    "message.markup.languageSpanSpelling.polish": {
+      "en": "'%s' is misspelled in wording marked as Polish",
+      "pl": "'%s' to błąd pisowni we fragmencie oznaczonym jako polski"
+    },
+    "message.markup.languageSpanSpelling.english": {
+      "en": "'%s' is misspelled in wording marked as English",
+      "pl": "'%s' to błąd pisowni we fragmencie oznaczonym jako angielski"
+    },
+    "message.markup.noBreakSpace.noBreakSpace": {
+      "en": "no-break space",
+      "pl": "twarda spacja"
+    },
+    "message.markup.noBreakSpace.narrowNoBreakSpace": {
+      "en": "narrow no-break space",
+      "pl": "wąska twarda spacja"
+    },
+    "message.markup.noBreakSpace.thinSpace": {
+      "en": "thin space",
+      "pl": "wąska spacja"
+    },
+    "message.markup.noBreakSpace.figureSpace": {
+      "en": "figure space",
+      "pl": "spacja cyfrowa"
+    },
+    "message.markup.noBreakSpace.zeroWidthSpace": {
+      "en": "zero-width space",
+      "pl": "spacja o zerowej szerokości"
+    },
+    "message.markup.noBreakSpace.zeroWidthNonJoiner": {
+      "en": "zero-width non-joiner",
+      "pl": "rozdzielacz o zerowej szerokości"
+    },
+    "message.markup.noBreakSpace.zeroWidthJoiner": {
+      "en": "zero-width joiner",
+      "pl": "łącznik o zerowej szerokości"
+    },
+    "message.markup.noBreakSpace.wordJoiner": {
+      "en": "word joiner",
+      "pl": "łącznik wyrazów"
+    },
+    "message.markup.noBreakSpace.byteOrderMark": {
+      "en": "byte order mark",
+      "pl": "znacznik kolejności bajtów"
+    },
+    "message.markup.noBreakSpace.softHyphen": {
+      "en": "soft hyphen",
+      "pl": "miękki łącznik"
+    },
+    "message.markup.sourceSyntax.fault": {
+      "en": "Source block declared as %s %s",
+      "pl": "Blok kodu oznaczony jako %s %s"
+    },
+    "message.markup.languageTaggedListing.untagged": {
+      "en": "Source block declares no nonblank language tag",
+      "pl": "Podaj w bloku kodu niepusty znacznik języka"
+    },
+    "message.markup.languageTaggedListing.unsupported": {
+      "en": "Source language '%s' is unsupported by the selected %s highlighter",
+      "pl": "Wybrany mechanizm podświetlania %2$s nie obsługuje języka '%1$s'"
+    },
+    "message.markup.verbatimFlushLeft.indented": {
+      "en": "Verbatim block content has %d shared leading whitespace character(s), where the inset belongs to the stylesheet and the shallowest line starts at column 1",
+      "pl": "Treść bloku dosłownego ma wspólne wcięcie (białe znaki: %d); wcięcie należy do arkusza stylów, a najmniej wcięty wiersz zaczyna się w kolumnie 1"
+    },
+    "message.markup.renderDiagnostics.complaint": {
+      "en": "The renderer complained while reading the document: %s",
+      "pl": "Renderer zgłosił problem podczas czytania dokumentu: %s"
+    },
+    "message.markup.sourceSyntax.jsonInvalid": {
+      "en": "is not valid JSON",
+      "pl": "nie jest poprawnym JSON-em"
+    },
+    "message.markup.sourceSyntax.jsonEmpty": {
+      "en": "holds no JSON value",
+      "pl": "nie zawiera żadnej wartości JSON"
+    },
+    "message.markup.sourceSyntax.jsonSecond": {
+      "en": "holds a second JSON value after the first one",
+      "pl": "zawiera drugą wartość JSON po pierwszej"
+    },
+    "message.markup.sourceSyntax.jsonPosition": {
+      "en": "%s at content line %d, column %d",
+      "pl": "%s (wiersz treści %d, kolumna %d)"
+    },
+    "message.markup.sourceSyntax.httpUnframed": {
+      "en": "does not frame as %s messages under any LF or CRLF reading: %s",
+      "pl": "nie dzieli się na komunikaty %s przy żadnym odczycie końców wierszy LF ani CRLF: %s"
+    },
+    "message.markup.sourceSyntax.bothLengths": {
+      "en": "Transfer-Encoding and Content-Length are sent together",
+      "pl": "Transfer-Encoding i Content-Length wysłano razem"
+    },
+    "message.markup.sourceSyntax.codingInOldVersion": {
+      "en": "Transfer-Encoding is sent in an HTTP/1.0 message",
+      "pl": "Transfer-Encoding wysłano w komunikacie HTTP/1.0"
+    },
+    "message.markup.sourceSyntax.lengthValue": {
+      "en": "Content-Length is not one decimal length",
+      "pl": "Content-Length nie jest jedną długością dziesiętną"
+    },
+    "message.markup.sourceSyntax.unchunkedRequest": {
+      "en": "a request Transfer-Encoding does not end with chunked",
+      "pl": "Transfer-Encoding żądania nie kończy się wartością chunked"
+    },
+    "message.markup.sourceSyntax.shortBody": {
+      "en": "the body is shorter than its Content-Length",
+      "pl": "treść jest krótsza niż jej Content-Length"
+    },
+    "message.markup.sourceSyntax.chunkSize": {
+      "en": "a chunk-size line is malformed",
+      "pl": "wiersz rozmiaru fragmentu ma błędną postać"
+    },
+    "message.markup.sourceSyntax.chunkData": {
+      "en": "chunk data does not match its chunk size",
+      "pl": "dane fragmentu nie zgadzają się z jego rozmiarem"
+    },
+    "message.markup.sourceSyntax.afterUnframed": {
+      "en": "content after a request that declares neither Content-Length nor Transfer-Encoding is neither a request line nor a status line",
+      "pl": "treść po żądaniu bez Content-Length i bez Transfer-Encoding nie jest ani wierszem żądania, ani wierszem statusu"
+    },
+    "message.markup.sourceSyntax.afterMessage": {
+      "en": "content after a complete message is neither a request line nor a status line",
+      "pl": "treść po kompletnym komunikacie nie jest ani wierszem żądania, ani wierszem statusu"
+    },
+    "message.markup.sourceSyntax.unendedHeader": {
+      "en": "the header section is not ended by an empty line",
+      "pl": "sekcji nagłówków nie kończy pusty wiersz"
+    },
+    "message.markup.sourceSyntax.foldedField": {
+      "en": "a field line is continued by obsolete line folding",
+      "pl": "wiersz pola jest kontynuowany przestarzałym zawijaniem wierszy"
+    },
+    "message.markup.sourceSyntax.malformedField": {
+      "en": "a field line is malformed",
+      "pl": "wiersz pola ma błędną postać"
+    },
+    "message.common.ellipsisMark": {
+      "en": "an ellipsis",
+      "pl": "wielokropkiem"
+    },
+    "message.common.periodMark": {
+      "en": "a period",
+      "pl": "kropką"
+    },
+    "message.common.colonMark": {
+      "en": "a colon",
+      "pl": "dwukropkiem"
+    },
+    "message.common.semicolonMark": {
+      "en": "a semicolon",
+      "pl": "średnikiem"
+    },
+    "message.common.commaMark": {
+      "en": "a comma",
+      "pl": "przecinkiem"
+    },
+    "message.common.questionMark": {
+      "en": "a question mark",
+      "pl": "znakiem zapytania"
+    },
+    "message.common.exclamationMark": {
+      "en": "an exclamation mark",
+      "pl": "wykrzyknikiem"
     }
   }
 }

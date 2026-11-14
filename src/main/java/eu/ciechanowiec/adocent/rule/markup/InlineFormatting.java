@@ -2,10 +2,13 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupCodeMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.ParsedHeading;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -59,10 +62,12 @@ record InlineFormatting() implements BuiltInCheck {
         List<ParagraphHeader> headers = new ParagraphHeaders(parsed).all();
         Set<Integer> headings = parsed.facts().headings().stream()
             .map(ParsedHeading::position).collect(Collectors.toUnmodifiableSet());
+        Language language = parsed.document().language();
+        String bolded = WordingCatalog.carried().text(MarkupCodeMessage.BOLD, language);
         Stream<Finding> bold = IntStream.range(0, lines.size()).filter(
             index -> !excluded.contains(index + 1) && !headings.contains(index + 1)
         ).boxed().flatMap(
-            index -> on(lines.get(index))
+            index -> on(lines.get(index), bolded)
                 .filter(
                     finding -> headers.stream().filter(header -> header.position() == index + 1)
                         .noneMatch(header -> header.span().startColumn() == finding.span().startColumn())
@@ -71,34 +76,27 @@ record InlineFormatting() implements BuiltInCheck {
         Stream<Finding> lined = IntStream.range(0, lines.size())
             .filter(index -> !excluded.contains(index + 1))
             .boxed()
-            .flatMap(index -> lined(lines.get(index)));
+            .flatMap(index -> lined(lines.get(index), language));
         return Stream.concat(bold, lined).toList();
     }
 
-    private static Stream<Finding> lined(MarkupLine line) {
+    private static Stream<Finding> lined(MarkupLine line, Language language) {
         String read = MarkupLine.blanked(line.codeMasked(), PASSTHROUGH);
         return LINED.matcher(read).results().map(
             found -> new Finding(
                 line.at(found.start() + 1),
-                "Formatting role '" + found.group(ROLE) + "', which is none of the three inline roles of "
-                    + "monospace, italics and bold; write plain text, or italics for a word that carries emphasis",
+                WordingCatalog.carried().formatted(MarkupCodeMessage.FORMATTING_ROLE, language, found.group(ROLE)),
                 Optional.empty()
             )
         );
     }
 
-    private static Stream<Finding> on(MarkupLine line) {
+    private static Stream<Finding> on(MarkupLine line, String message) {
         String read = MarkupLine.blanked(MarkupLine.codeMasked(unmarked(line)), PASSTHROUGH);
         return Stream.concat(UNCONSTRAINED.matcher(read).results(), IN_BODY.matcher(read).results())
             .map(MatchResult::start)
             .distinct()
-            .map(
-                start -> new Finding(
-                    line.at(start + 1),
-                    "Bold is reserved for a numbered-item header standing alone before attached body content",
-                    Optional.empty()
-                )
-            );
+            .map(start -> new Finding(line.at(start + 1), message, Optional.empty()));
     }
 
     private static String unmarked(MarkupLine line) {

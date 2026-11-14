@@ -119,7 +119,12 @@ class SourceSyntaxTest {
         Finding finding = new SourceSyntax().findings(document).getFirst();
         assertEquals(document.document().body().blocks().getFirst().span().startLine() + 2, finding.span().startLine());
         assertEquals(1, finding.span().startColumn());
-        assertEquals("Source block declared as json is not valid JSON at content line 3, column 3", finding.message());
+        assertEquals(
+            this.language == Language.POLISH
+                ? "Blok kodu oznaczony jako json nie jest poprawnym JSON-em (wiersz treści 3, kolumna 3)"
+                : "Source block declared as json is not valid JSON at content line 3, column 3",
+            finding.message()
+        );
     }
 
     @Test
@@ -153,7 +158,11 @@ class SourceSyntaxTest {
             findings.stream().map(finding -> finding.span().startLine()).toList()
         );
         assertTrue(
-            findings.getFirst().message().startsWith("Source block declared as http does not frame as HTTP/1.1")
+            findings.getFirst().message().startsWith(
+                this.language == Language.POLISH
+                    ? "Blok kodu oznaczony jako http nie dzieli się na komunikaty HTTP/1.1"
+                    : "Source block declared as http does not frame as HTTP/1.1"
+            )
         );
     }
 

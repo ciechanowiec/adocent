@@ -1,9 +1,12 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,15 +35,13 @@ record SelfReference() implements BuiltInCheck {
                     .filter(ReferenceTarget::local)
                     .filter(target -> sections.naming(reference.position()).contains(target.identifier()))
                     .isPresent()
-            ).map(SelfReference::finding).toList();
+            ).map(reference -> finding(reference, parsed.document().language())).toList();
     }
 
-    private static Finding finding(ReferenceMark reference) {
+    private static Finding finding(ReferenceMark reference, Language language) {
         return new Finding(
             reference.span(),
-            "Cross-reference to '%s' targets the heading of the section the reference stands in, "
-                .formatted(reference.target())
-                + "so it navigates nowhere",
+            WordingCatalog.carried().formatted(MarkupMessage.OWN_SECTION, language, reference.target()),
             Optional.empty()
         );
     }

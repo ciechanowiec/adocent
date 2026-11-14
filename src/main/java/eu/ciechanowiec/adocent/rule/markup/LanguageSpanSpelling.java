@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.document.LanguageMarks;
 import eu.ciechanowiec.adocent.document.ParagraphLanguages;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupCharacterMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.host.FailedRunException;
@@ -12,6 +13,7 @@ import eu.ciechanowiec.adocent.languagetool.LanguageToolEngines;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.io.IOException;
 import java.util.List;
 import java.util.Set;
@@ -45,14 +47,16 @@ record LanguageSpanSpelling(Vocabulary vocabulary) implements BuiltInCheck {
         AuthorWording wording = new AuthorWording(parsed);
         LanguageMarks marks = new LanguageMarks(parsed.document().source());
         Set<Integer> routed = new ParagraphLanguages(parsed).routedLines();
+        Language written = parsed.document().language();
         return Stream.of(Language.values())
-            .flatMap(language -> this.checked(marks, wording, language, routed).stream())
+            .flatMap(language -> this.checked(marks, wording, new Marked(language, written), routed).stream())
             .toList();
     }
 
     private List<Finding> checked(
-        LanguageMarks marks, AuthorWording wording, Language language, Set<Integer> routed
+        LanguageMarks marks, AuthorWording wording, Marked marked, Set<Integer> routed
     ) {
+        Language language = marked.language();
         List<WordedLine> lines = marks.in(language.label(), wording::inline, routed).stream()
             .map(WordedLine::new)
             .filter(line -> !line.wording().isBlank())
@@ -60,15 +64,15 @@ record LanguageSpanSpelling(Vocabulary vocabulary) implements BuiltInCheck {
         if (lines.isEmpty()) {
             return List.of();
         }
-        return LanguageToolEngines.with(language, engine -> this.misspelled(lines, speller(engine), language));
+        return LanguageToolEngines.with(language, engine -> this.misspelled(lines, speller(engine), marked.said()));
     }
 
-    private List<Finding> misspelled(List<WordedLine> lines, SpellingCheckRule speller, Language language) {
+    private List<Finding> misspelled(List<WordedLine> lines, SpellingCheckRule speller, String message) {
         return lines.stream()
             .flatMap(
                 line -> WORD.matcher(line.wording()).results()
                     .filter(word -> !this.vocabulary().accepts(word.group()) && wrong(speller, word.group()))
-                    .map(word -> line.found(word, said(word.group(), language)))
+                    .map(word -> line.found(word, message.formatted(word.group())))
             ).toList();
     }
 
@@ -88,9 +92,21 @@ record LanguageSpanSpelling(Vocabulary vocabulary) implements BuiltInCheck {
         }
     }
 
-    private static String said(String word, Language language) {
-        return "'%s' is misspelled in wording marked as %s".formatted(
-            word, language == Language.POLISH ? "Polish" : "English"
-        );
+    /**
+     * A language wording is marked as, with the language of the document whose findings report it.
+     *
+     * @param language the language the wording is marked as
+     * @param written  the language of the document
+     */
+    private record Marked(Language language, Language written) {
+
+        String said() {
+            return WordingCatalog.carried().text(
+                this.language() == Language.POLISH
+                    ? MarkupCharacterMessage.MISSPELLED_POLISH
+                    : MarkupCharacterMessage.MISSPELLED_ENGLISH,
+                this.written()
+            );
+        }
     }
 }

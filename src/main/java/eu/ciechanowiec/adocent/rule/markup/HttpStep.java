@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
+import eu.ciechanowiec.adocent.facts.MarkupSyntaxMessage;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -31,7 +32,7 @@ record HttpStep<T>(Optional<T> value, Optional<HttpFault> fault) {
      * @param reason what the grammar or framing rule objects to
      * @return the failed step
      */
-    static <T> HttpStep<T> failed(int at, String reason) {
+    static <T> HttpStep<T> failed(int at, MarkupSyntaxMessage reason) {
         return new HttpStep<>(Optional.empty(), Optional.of(new HttpFault(at, reason)));
     }
 

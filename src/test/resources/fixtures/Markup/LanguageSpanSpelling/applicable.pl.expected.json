@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.LanguageSpanSpelling",
-    "message": "'Paymant' is misspelled in wording marked as English",
+    "message": "'Paymant' to błąd pisowni we fragmencie oznaczonym jako angielski",
     "line": 9,
     "column": 35,
     "severity": "error"

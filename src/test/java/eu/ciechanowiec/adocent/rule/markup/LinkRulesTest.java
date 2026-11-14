@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupTextMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -91,7 +93,7 @@ class LinkRulesTest {
             """
     )
     void readsTheCaretAfterARoleSpanInTheLinkText(Language language, String prose, String found, @TempDir Path root) {
-        assertEquals(found.replace("T", TARGET), messages(root, prose, language).toString());
+        assertEquals(found.replace("T", target(language)), messages(root, prose, language).toString());
     }
 
     @Test
@@ -150,8 +152,8 @@ class LinkRulesTest {
             Dostawca opisuje limit na https://example.com/limits[tej stronie^].""";
         assertEquals(
             List.of(
-                "Link text 'tutaj' names no claim, where the link text is the phrase the source substantiates",
-                "Link text 'tej stronie' names no claim, where the link text is the phrase the source substantiates"
+                WordingCatalog.carried().formatted(MarkupTextMessage.HOLLOW_LINK, language, "tutaj"),
+                WordingCatalog.carried().formatted(MarkupTextMessage.HOLLOW_LINK, language, "tej stronie")
             ),
             messages(root, prose, language)
         );
@@ -278,7 +280,11 @@ class LinkRulesTest {
         Language language, String prose, long expected, @TempDir Path root
     ) {
         List<String> found = messages(root, prose.replace("<n>", "\n"), language);
-        assertEquals(expected, found.stream().filter(TARGET::equals).count(), prose);
+        assertEquals(expected, found.stream().filter(target(language)::equals).count(), prose);
+    }
+
+    private static String target(Language language) {
+        return WordingCatalog.carried().text(MarkupTextMessage.SAME_TAB, language);
     }
 
     private static List<String> messages(Path root, String prose, Language language) {

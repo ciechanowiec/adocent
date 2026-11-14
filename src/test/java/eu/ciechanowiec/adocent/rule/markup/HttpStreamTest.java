@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.markup;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -51,7 +52,7 @@ class HttpStreamTest {
     void reportsOnlyStreamsThatNoReadingFrames(String verdict, String text) {
         HttpStream stream = new HttpStream(text);
         String first = Stream.of(text.split("\n", -1)).filter(line -> !line.isBlank()).findFirst().orElse("");
-        String observed = stream.fault().map(_ -> FAULT)
+        String observed = stream.fault(Language.ENGLISH).map(_ -> FAULT)
             .orElse(HttpHead.opening(first).isPresent() ? FRAMES : UNASSESSED);
         assertEquals(verdict, observed, text);
     }
@@ -67,7 +68,7 @@ class HttpStreamTest {
 
                 {"customer_id": "C-4711"}\
                 """
-        ).fault().orElseThrow();
+        ).fault(Language.ENGLISH).orElseThrow();
         assertEquals(5, fault.line());
         assertEquals(
             "does not frame as HTTP/1.1 messages under any LF or CRLF reading: content after a request that declares "
@@ -79,7 +80,7 @@ class HttpStreamTest {
     @Test
     void namesContentAfterAFramedMessageWithoutBlamingTheFramedMessage() {
         SyntaxFault fault = new HttpStream("GET /a HTTP/1.1\nHost: x\nContent-Length: 0\n\nGET /b HTTP1.1\nHost: x")
-            .fault().orElseThrow();
+            .fault(Language.ENGLISH).orElseThrow();
         assertEquals(4, fault.line());
         assertTrue(
             fault.reason().endsWith("content after a complete message is neither a request line nor a status line")
@@ -87,8 +88,20 @@ class HttpStreamTest {
     }
 
     @Test
+    void namesTheFramingFaultInTheLanguageOfTheCheckedText() {
+        SyntaxFault fault = new HttpStream("POST /a HTTP/1.0\nContent-Length: 9\n\nab").fault(Language.POLISH)
+            .orElseThrow();
+        assertEquals(
+            "nie dzieli się na komunikaty HTTP/1.0 przy żadnym odczycie końców wierszy LF ani CRLF: treść jest "
+                + "krótsza niż jej Content-Length",
+            fault.reason()
+        );
+    }
+
+    @Test
     void namesTheVersionTheBlockOpensWith() {
-        SyntaxFault fault = new HttpStream("POST /a HTTP/1.0\nContent-Length: 9\n\nab").fault().orElseThrow();
+        SyntaxFault fault = new HttpStream("POST /a HTTP/1.0\nContent-Length: 9\n\nab").fault(Language.ENGLISH)
+            .orElseThrow();
         assertEquals(
             "does not frame as HTTP/1.0 messages under any LF or CRLF reading: the body is shorter than its "
                 + "Content-Length",
@@ -98,9 +111,11 @@ class HttpStreamTest {
 
     @Test
     void placesAFieldFaultAtItsOwnLineAfterLeadingBlankLines() {
-        assertEquals(4, new HttpStream("\n\nGET /a HTTP/1.1\nHost: x\nHost : y").fault().orElseThrow().line());
         assertEquals(
-            2, new HttpStream("\n\nPOST /a HTTP/1.1\nHost: x\nContent-Length: 99\n\nab").fault()
+            4, new HttpStream("\n\nGET /a HTTP/1.1\nHost: x\nHost : y").fault(Language.ENGLISH).orElseThrow().line()
+        );
+        assertEquals(
+            2, new HttpStream("\n\nPOST /a HTTP/1.1\nHost: x\nContent-Length: 99\n\nab").fault(Language.ENGLISH)
                 .orElseThrow().line()
         );
     }
@@ -115,7 +130,7 @@ class HttpStreamTest {
         List<Optional<SyntaxFault>> faults = new CopyOnWriteArrayList<>();
         Thread reader = new Thread(
             null, () -> Stream.of(requests, fields, chunks, responses)
-                .forEach(text -> faults.add(new HttpStream(text).fault())), "bounded", SMALL_STACK
+                .forEach(text -> faults.add(new HttpStream(text).fault(Language.ENGLISH))), "bounded", SMALL_STACK
         );
         reader.start();
         reader.join();
@@ -132,17 +147,20 @@ class HttpStreamTest {
             text.append("HTTP/1.1 200 OK%nContent-Length: %010d%n%n".formatted(length));
         }
         text.repeat("x", LONG_LINE);
-        SyntaxFault fault = new HttpStream(text.toString()).fault().orElseThrow();
+        SyntaxFault fault = new HttpStream(text.toString()).fault(Language.ENGLISH).orElseThrow();
         assertEquals(RESPONSES * 3, fault.line());
     }
 
     @Test
     void readsLongWhitespaceRunsInOnePass() {
         String run = " \t".repeat(LONG_RUN);
-        SyntaxFault fault = new HttpStream("GET /a HTTP/1.1\nX: a" + run + CONTROL + run + "b").fault().orElseThrow();
+        SyntaxFault fault = new HttpStream("GET /a HTTP/1.1\nX: a" + run + CONTROL + run + "b").fault(Language.ENGLISH)
+            .orElseThrow();
         assertEquals(1, fault.line());
-        assertTrue(new HttpStream("GET /a HTTP/1.1\nX: a" + run + "b" + run).fault().isEmpty());
-        assertTrue(new HttpStream("HTTP/1.1 200" + run.replace("\t", " ") + "\n\nok").fault().isEmpty());
+        assertTrue(new HttpStream("GET /a HTTP/1.1\nX: a" + run + "b" + run).fault(Language.ENGLISH).isEmpty());
+        assertTrue(
+            new HttpStream("HTTP/1.1 200" + run.replace("\t", " ") + "\n\nok").fault(Language.ENGLISH).isEmpty()
+        );
     }
 
     private static Stream<Arguments> streams() {

@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.AsteriskInCode",
-    "message": "Odd number of asterisks inside a monospaced span, where Asciidoctor reads the odd one as a bold delimiter and pairs it with an asterisk elsewhere in the paragraph",
+    "message": "Nieparzysta liczba gwiazdek we fragmencie o stałej szerokości; Asciidoctor czyta nieparzystą gwiazdkę jako znacznik pogrubienia i łączy ją w parę z gwiazdką w innym miejscu akapitu",
     "line": 3,
     "column": 5,
     "severity": "error"

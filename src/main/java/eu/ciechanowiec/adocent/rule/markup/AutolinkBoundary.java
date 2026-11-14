@@ -1,9 +1,11 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupCodeMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -31,6 +33,9 @@ record AutolinkBoundary() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
+        String message = WordingCatalog.carried().text(
+            MarkupCodeMessage.JOINED_ADDRESS, parsed.document().language()
+        );
         return new MarkupReading(parsed).prose()
             .stream()
             .map(CodeSpan::in)
@@ -38,16 +43,7 @@ record AutolinkBoundary() implements BuiltInCheck {
             .filter(CodeSpan::interpreted)
             .filter(span -> ADDRESS.matcher(span.inner()).matches())
             .filter(span -> SWALLOWED.matcher(span.tail()).lookingAt())
-            .map(AutolinkBoundary::finding)
+            .map(span -> new Finding(span.line().at(span.following()), message, Optional.empty()))
             .toList();
-    }
-
-    private static Finding finding(CodeSpan span) {
-        return new Finding(
-            span.line().at(span.following()),
-            "Monospaced address joined to the text after it lets the automatic link run past the "
-                + "closing delimiter and swallow the following macro as its link text",
-            Optional.empty()
-        );
     }
 }

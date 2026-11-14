@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.ItalicsInsideWord",
-    "message": "Unconstrained italics opening directly after a letter, which slants the rest of the word and leaves its first letters upright; move the mark before the word or remove it",
+    "message": "Kursywa nieograniczona otwiera się bezpośrednio po literze, więc pochyla resztę słowa, a jego pierwsze litery zostawia proste; przenieś znacznik przed słowo albo go usuń",
     "line": 3,
     "column": 31,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.ItalicsInsideWord",
-    "message": "Unconstrained italics opening directly after a letter, which slants the rest of the word and leaves its first letters upright; move the mark before the word or remove it",
+    "message": "Kursywa nieograniczona otwiera się bezpośrednio po literze, więc pochyla resztę słowa, a jego pierwsze litery zostawia proste; przenieś znacznik przed słowo albo go usuń",
     "line": 5,
     "column": 17,
     "severity": "error"

@@ -1,9 +1,12 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupAnchorMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,13 +23,6 @@ record AnchorInCodeSpan() implements BuiltInCheck {
 
     private static final String ANCHOR = "[[";
 
-    private static final String ANCHORED
-        = "An anchor inside a monospaced span registers as a live anchor and renders nothing";
-
-    private static final String FOOTNOTED
-        = "A footnote macro inside a monospaced span registers as a live footnote instead of the "
-            + "literal text it was written as";
-
     @Override
     public RuleId id() {
         return MarkupReading.rule("AnchorInCodeSpan");
@@ -39,7 +35,7 @@ record AnchorInCodeSpan() implements BuiltInCheck {
             .map(CodeSpan::in)
             .flatMap(List::stream)
             .filter(CodeSpan::interpreted)
-            .map(AnchorInCodeSpan::finding)
+            .map(span -> finding(span, parsed.document().language()))
             .flatMap(Optional::stream)
             .toList();
     }
@@ -48,10 +44,15 @@ record AnchorInCodeSpan() implements BuiltInCheck {
      * A span holding both an anchor and a footnote macro is one span written the wrong way, and one
      * defect at one source location is reported once.
      */
-    private static Optional<Finding> finding(CodeSpan span) {
+    private static Optional<Finding> finding(CodeSpan span, Language language) {
         String inner = span.inner();
-        return raised(span, inner.contains(ANCHOR), ANCHORED)
-            .or(() -> raised(span, FootnoteMacro.holds(inner), FOOTNOTED));
+        WordingCatalog catalog = WordingCatalog.carried();
+        return raised(span, inner.contains(ANCHOR), catalog.text(MarkupAnchorMessage.ANCHOR_IN_CODE, language))
+            .or(
+                () -> raised(
+                    span, FootnoteMacro.holds(inner), catalog.text(MarkupAnchorMessage.FOOTNOTE_IN_CODE, language)
+                )
+            );
     }
 
     private static Optional<Finding> raised(CodeSpan span, boolean written, String message) {

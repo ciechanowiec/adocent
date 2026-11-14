@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
+import eu.ciechanowiec.adocent.facts.MarkupSyntaxMessage;
 import java.util.Optional;
 
 /**
@@ -43,7 +44,7 @@ record HttpLine(int start, String text, int next) {
      * @param reason what to report when the stream ends before a terminator
      * @return the line, or the fault naming the missing terminator
      */
-    static HttpStep<HttpLine> required(String wire, int at, String reason) {
+    static HttpStep<HttpLine> required(String wire, int at, MarkupSyntaxMessage reason) {
         return at(wire, at).map(HttpStep::done).orElseGet(() -> HttpStep.failed(at, reason));
     }
 

@@ -2,6 +2,9 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupTextMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -19,9 +22,6 @@ class NoteQuestionCommandTest {
     private static final String INCLUDED = "bibliography/entry.adoc";
 
     private static final String SEPARATOR = "|";
-
-    private static final String MESSAGE
-        = "Ordinary footnote ends its final question with a period, where the question requires a question mark";
 
     @ParameterizedTest
     @CsvSource(
@@ -50,7 +50,9 @@ class NoteQuestionCommandTest {
         long number = original.lines().takeWhile(text -> !text.contains(claim)).count() + 1;
         String expected = String.join(
             SEPARATOR, "Markup.FootnotePunctuation", INCLUDED, Long.toString(number),
-            Integer.toString(line.length() + sentence.indexOf("footnote:[") + 1), MESSAGE
+            Integer.toString(line.length() + sentence.indexOf("footnote:[") + 1), WordingCatalog.carried().text(
+                MarkupTextMessage.FOOTNOTE_QUESTION, "pl".equals(language) ? Language.POLISH : Language.ENGLISH
+            )
         );
         assertEquals(List.of(expected), reported);
         Files.writeString(input, original);

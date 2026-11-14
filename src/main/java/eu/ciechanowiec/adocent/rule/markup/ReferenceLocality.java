@@ -4,10 +4,13 @@ import eu.ciechanowiec.adocent.document.CrossReference;
 import eu.ciechanowiec.adocent.facts.Anchor;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ListGroup;
+import eu.ciechanowiec.adocent.facts.MarkupMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -39,7 +42,7 @@ record ReferenceLocality() implements BuiltInCheck {
                     reference -> targets.resolve(reference)
                         .filter(target -> directional(reference, target))
                         .filter(target -> !local(document, contexts, paragraph, target)).isPresent()
-                ).map(reference -> finding(paragraph, reference))
+                ).map(reference -> finding(paragraph, reference, document.language()))
         ).toList();
     }
 
@@ -66,11 +69,11 @@ record ReferenceLocality() implements BuiltInCheck {
             .anyMatch(context -> contexts.group(context).equals(origin));
     }
 
-    private static Finding finding(ReferenceParagraph paragraph, CrossReference reference) {
+    private static Finding finding(ReferenceParagraph paragraph, CrossReference reference, Language language) {
         return new Finding(
             paragraph.span(reference),
-            "Directional reference to '%s' must stay in the same paragraph or same-parent sibling list"
-                .formatted(reference.identifier()), Optional.empty()
+            WordingCatalog.carried().formatted(MarkupMessage.DIRECTIONAL, language, reference.identifier()),
+            Optional.empty()
         );
     }
 }

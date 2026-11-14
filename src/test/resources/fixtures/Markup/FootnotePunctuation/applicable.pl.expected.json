@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.FootnotePunctuation",
-    "message": "Ordinary footnote text must end with a period, question mark, or exclamation mark",
+    "message": "Zakończ zwykły przypis kropką, znakiem zapytania albo wykrzyknikiem",
     "line": 9,
     "column": 30,
     "severity": "error"

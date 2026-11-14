@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
+import eu.ciechanowiec.adocent.facts.MarkupSyntaxMessage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -45,8 +46,6 @@ record HttpHead(int start, int end, int version, boolean response, int status, L
     private static final int MAJOR = 10;
 
     private static final int CODE = 3;
-
-    private static final String UNENDED = "the header section is not ended by an empty line";
 
     /**
      * Copies the field lines so that the head stays the one that was read.
@@ -94,12 +93,12 @@ record HttpHead(int start, int end, int version, boolean response, int status, L
      */
     static HttpStep<HttpFields> fields(String wire, int at) {
         List<HttpField> read = new ArrayList<>();
-        HttpStep<HttpLine> line = HttpLine.required(wire, at, UNENDED);
+        HttpStep<HttpLine> line = HttpLine.required(wire, at, MarkupSyntaxMessage.UNENDED_HEADER);
         while (line.value().filter(HttpLine::filled).isPresent()) {
             HttpLine current = line.value().orElseThrow();
             HttpStep<HttpField> field = field(current);
             field.value().ifPresent(read::add);
-            line = field.then(_ -> HttpLine.required(wire, current.next(), UNENDED));
+            line = field.then(_ -> HttpLine.required(wire, current.next(), MarkupSyntaxMessage.UNENDED_HEADER));
         }
         return line.map(empty -> new HttpFields(empty.next(), read));
     }
@@ -123,13 +122,13 @@ record HttpHead(int start, int end, int version, boolean response, int status, L
     private static HttpStep<HttpField> field(HttpLine line) {
         String text = line.text();
         if (HttpText.folded(text)) {
-            return HttpStep.failed(line.start(), "a field line is continued by obsolete line folding");
+            return HttpStep.failed(line.start(), MarkupSyntaxMessage.FOLDED_FIELD);
         }
         int colon = text.indexOf(':');
         String name = text.substring(0, Math.max(0, colon));
         String value = HttpText.trimmed(text.substring(colon + 1));
         return Optional.of(value).filter(_ -> HttpText.token(name) && HttpText.value(value))
             .map(valid -> HttpStep.done(new HttpField(name.toLowerCase(Locale.ROOT), valid)))
-            .orElseGet(() -> HttpStep.failed(line.start(), "a field line is malformed"));
+            .orElseGet(() -> HttpStep.failed(line.start(), MarkupSyntaxMessage.MALFORMED_FIELD));
     }
 }

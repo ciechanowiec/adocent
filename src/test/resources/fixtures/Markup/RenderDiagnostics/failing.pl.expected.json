@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.RenderDiagnostics",
-    "message": "The renderer complained while reading the document: The included file missing-fragment.adoc names no readable file",
+    "message": "Renderer zgłosił problem podczas czytania dokumentu: The included file missing-fragment.adoc names no readable file",
     "line": 3,
     "column": 1,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.RenderDiagnostics",
-    "message": "The renderer complained while reading the document: The included file README-guideline-writing.adoc declares no tag 'absent'",
+    "message": "Renderer zgłosił problem podczas czytania dokumentu: The included file README-guideline-writing.adoc declares no tag 'absent'",
     "line": 7,
     "column": 1,
     "severity": "error"

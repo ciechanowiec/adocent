@@ -1,9 +1,12 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,7 +32,7 @@ record AnchorReferenceText() implements BuiltInCheck {
             .filter(
                 reference -> targets.resolve(reference.occurrence()).filter(target -> missingText(reference, target))
                     .isPresent()
-            ).map(AnchorReferenceText::finding).toList();
+            ).map(reference -> finding(reference, parsed.document().language())).toList();
     }
 
     private static boolean missingText(ReferenceMark reference, ReferenceTarget target) {
@@ -37,10 +40,11 @@ record AnchorReferenceText() implements BuiltInCheck {
         return reference.blank() || missing;
     }
 
-    private static Finding finding(ReferenceMark reference) {
-        String message = reference.blank()
-            ? "Cross-reference to '%s' has whitespace-only link text; supply text or use [] for a section title"
-            : "Cross-reference to non-section anchor '%s' requires explicit link text inside the brackets";
-        return new Finding(reference.span(), message.formatted(reference.target()), Optional.empty());
+    private static Finding finding(ReferenceMark reference, Language language) {
+        MarkupMessage message = reference.blank() ? MarkupMessage.BLANK_LINK_TEXT : MarkupMessage.MISSING_LINK_TEXT;
+        return new Finding(
+            reference.span(), WordingCatalog.carried().formatted(message, language, reference.target()),
+            Optional.empty()
+        );
     }
 }

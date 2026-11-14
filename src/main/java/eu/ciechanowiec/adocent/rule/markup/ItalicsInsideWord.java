@@ -3,11 +3,13 @@ package eu.ciechanowiec.adocent.rule.markup;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupCodeMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -38,18 +40,20 @@ record ItalicsInsideWord() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         DocumentSource masked = new AuthorWording(parsed).masked();
+        String message = WordingCatalog.carried().text(
+            MarkupCodeMessage.ITALICS_IN_WORD, parsed.document().language()
+        );
         return IntStream.rangeClosed(1, masked.count())
             .boxed()
-            .flatMap(number -> on(masked.at(number)))
+            .flatMap(number -> on(masked.at(number), message))
             .toList();
     }
 
-    private static Stream<Finding> on(SourceLine line) {
+    private static Stream<Finding> on(SourceLine line, String message) {
         return PAIR.matcher(line.text()).results().map(
             pair -> new Finding(
                 new SourceSpan(line.path(), line.number(), pair.start() + 1, line.number(), pair.start() + 2),
-                "Unconstrained italics opening directly after a letter, which slants the rest of the word "
-                    + "and leaves its first letters upright; move the mark before the word or remove it",
+                message,
                 Optional.empty()
             )
         );

@@ -6,8 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.LanguageSupport;
+import eu.ciechanowiec.adocent.facts.MarkupBlockMessage;
 import eu.ciechanowiec.adocent.facts.NativeBlock;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -66,7 +68,10 @@ class CodeLanguageCommandTest {
         assertEquals(1, findings.getFirst().get("column").asInt());
         assertEquals("error", findings.getFirst().get("severity").asString());
         assertEquals(
-            "Source language 'notalanguage' is unsupported by the selected coderay highlighter",
+            WordingCatalog.carried().formatted(
+                MarkupBlockMessage.UNSUPPORTED_LANGUAGE, "pl".equals(language) ? Language.POLISH : Language.ENGLISH,
+                "notalanguage", "coderay"
+            ),
             findings.getFirst().get("message").asString()
         );
         Files.writeString(file, control);

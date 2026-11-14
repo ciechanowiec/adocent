@@ -3,10 +3,12 @@ package eu.ciechanowiec.adocent.rule.markup;
 import eu.ciechanowiec.adocent.document.RenderedDocument;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupTextMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.DocumentCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -52,8 +54,7 @@ record UnrenderedFootnote() implements DocumentCheck {
             .orElseGet(() -> document.source().at(FIRST));
         return new Finding(
             new SourceSpan(literal.path(), literal.number(), FIRST, literal.number(), FIRST),
-            "The renderer left a footnote macro literal in the rendered prose, which an inline "
-                + "delimiter opened earlier in the paragraph and never closed accounts for",
+            WordingCatalog.carried().text(MarkupTextMessage.LITERAL_FOOTNOTE, document.language()),
             Optional.empty()
         );
     }

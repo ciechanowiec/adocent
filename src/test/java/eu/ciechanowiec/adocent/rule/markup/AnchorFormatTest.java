@@ -6,8 +6,11 @@ import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupAnchorMessage;
+import eu.ciechanowiec.adocent.facts.MarkupMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -86,7 +89,7 @@ class AnchorFormatTest {
         assertEquals(5, unresolved.getFirst().span().startLine());
         assertEquals(5, unresolved.getFirst().span().startColumn());
         assertEquals(
-            "Cross-reference targets the anchor 'absent-target', which the document declares nowhere",
+            WordingCatalog.carried().formatted(MarkupMessage.UNDECLARED_TARGET, this.language, "absent-target"),
             unresolved.getFirst().message()
         );
         assertEquals(List.of(), new XrefTargets().findings(parsed(root, prose)));
@@ -111,7 +114,7 @@ class AnchorFormatTest {
         assertEquals(5, findings.getFirst().span().startLine());
         assertEquals(1, findings.getFirst().span().startColumn());
         assertEquals(
-            "Cross-reference targets the anchor 'źródło-2026-more', which the document declares nowhere",
+            WordingCatalog.carried().formatted(MarkupMessage.UNDECLARED_TARGET, this.language, "źródło-2026-more"),
             findings.getFirst().message()
         );
     }
@@ -138,7 +141,7 @@ class AnchorFormatTest {
         List<Finding> findings = new XrefTargets().findings(document);
         assertEquals(1, findings.size());
         assertEquals(
-            "Cross-reference targets the anchor 'ghost', which the document declares nowhere",
+            WordingCatalog.carried().formatted(MarkupMessage.UNDECLARED_TARGET, this.language, "ghost"),
             findings.getFirst().message()
         );
         assertEquals(5, findings.getFirst().span().startLine());
@@ -197,10 +200,8 @@ class AnchorFormatTest {
     )
     void rejectsLabelsOutsideBibliographyEntries(String prose, @TempDir Path root) {
         List<Finding> findings = findings(root, prose);
-        assertEquals(
-            1, findings.stream().filter(finding -> !finding.message().startsWith("Place a section anchor"))
-                .count(), prose
-        );
+        String placement = WordingCatalog.carried().text(MarkupAnchorMessage.PLACEMENT, this.language);
+        assertEquals(1, findings.stream().filter(finding -> !finding.message().equals(placement)).count(), prose);
     }
 
     @Test

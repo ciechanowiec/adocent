@@ -1,9 +1,12 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,15 +31,14 @@ record XrefTargets() implements BuiltInCheck {
         return MarkupReferences.of(parsed).all()
             .stream()
             .filter(reference -> targets.resolve(reference.occurrence()).isEmpty())
-            .map(XrefTargets::finding)
+            .map(reference -> finding(reference, parsed.document().language()))
             .toList();
     }
 
-    private static Finding finding(ReferenceMark reference) {
+    private static Finding finding(ReferenceMark reference, Language language) {
         return new Finding(
             reference.span(),
-            "Cross-reference targets the anchor '%s', which the document declares nowhere"
-                .formatted(reference.target()),
+            WordingCatalog.carried().formatted(MarkupMessage.UNDECLARED_TARGET, language, reference.target()),
             Optional.empty()
         );
     }

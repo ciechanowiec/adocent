@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.FootnoteBoundary",
-    "message": "Footnote macro written directly after a monospaced span held by one backtick, which makes Asciidoctor render the delimiters of the span as literal characters",
+    "message": "Makro przypisu stoi bezpośrednio po fragmencie o stałej szerokości ujętym w pojedyncze grawisy, więc Asciidoctor wyświetla ograniczniki tego fragmentu jako zwykłe znaki",
     "line": 9,
     "column": 15,
     "severity": "error"

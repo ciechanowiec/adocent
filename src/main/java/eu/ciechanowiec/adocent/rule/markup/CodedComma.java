@@ -1,9 +1,11 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupCharacterMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -29,16 +31,16 @@ record CodedComma() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return new MarkupReading(parsed).prose().stream().flatMap(CodedComma::on).toList();
+        String message = WordingCatalog.carried().text(
+            MarkupCharacterMessage.CODED_COMMA, parsed.document().language()
+        );
+        return new MarkupReading(parsed).prose().stream().flatMap(line -> on(line, message)).toList();
     }
 
-    private static Stream<Finding> on(MarkupLine line) {
+    private static Stream<Finding> on(MarkupLine line, String message) {
         return CODED.matcher(line.markupMasked()).results().map(
             coded -> new Finding(
-                line.span(coded.start() + 1, coded.end()),
-                "Comma written as the character reference '" + coded.group()
-                    + "', which hides it from the checks; type the comma",
-                Optional.of(",")
+                line.span(coded.start() + 1, coded.end()), message.formatted(coded.group()), Optional.of(",")
             )
         );
     }

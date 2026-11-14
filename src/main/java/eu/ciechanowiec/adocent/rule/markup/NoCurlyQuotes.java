@@ -2,11 +2,14 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupCharacterMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -80,8 +83,7 @@ record NoCurlyQuotes(Vocabulary vocabulary) implements BuiltInCheck {
             Map.entry(Character.toString(GUILLEMET_SINGLE_LEFT), SINGLE),
             Map.entry(Character.toString(GUILLEMET_SINGLE_RIGHT), SINGLE)
         ),
-        "Curly quotation mark '%s' where the straight mark this document writes every quotation "
-            + "with is due"
+        MarkupCharacterMessage.CURLY_QUOTE
     );
 
     @Override
@@ -92,21 +94,23 @@ record NoCurlyQuotes(Vocabulary vocabulary) implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         DocumentSource source = parsed.document().source();
+        Language language = parsed.document().language();
         return Stream.concat(
-            QUOTES.found(parsed, this.vocabulary()).stream().map(finding -> comma(finding, source)),
+            QUOTES.found(parsed, this.vocabulary()).stream().map(finding -> comma(finding, source, language)),
             new CurlyNotation(this.vocabulary()).found(parsed).stream()
         ).toList();
     }
 
-    private static Finding comma(Finding finding, DocumentSource source) {
+    private static Finding comma(Finding finding, DocumentSource source, Language language) {
         SourceSpan span = finding.span();
         int index = span.startColumn() - 1;
         boolean mistyped = index > 0 && source.written(span).filter(text -> mistyped(text, index)).isPresent();
         return mistyped
             ? new Finding(
                 span,
-                ("Low single quotation mark '%s' after a word and before a space, where the comma it "
-                    + "resembles is due").formatted(Character.toString(SINGLE_LOW)),
+                WordingCatalog.carried().formatted(
+                    MarkupCharacterMessage.LOW_SINGLE_QUOTE, language, Character.toString(SINGLE_LOW)
+                ),
                 Optional.of(COMMA)
             )
             : finding;

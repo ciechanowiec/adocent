@@ -2,9 +2,12 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.document.ConditionalReach;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.ReferenceDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -60,7 +63,7 @@ public record ProfileXrefTargets(String profile, Map<String, String> attributes)
             .filter(reference -> reach.reaches(reference.position() + 1))
             .filter(reference -> whole.resolve(reference.occurrence()).isPresent())
             .filter(reference -> kept.resolve(reference.occurrence()).isEmpty())
-            .map(this::finding)
+            .map(reference -> this.finding(reference, parsed.document().language()))
             .toList();
     }
 
@@ -72,12 +75,12 @@ public record ProfileXrefTargets(String profile, Map<String, String> attributes)
         );
     }
 
-    private Finding finding(ReferenceMark reference) {
+    private Finding finding(ReferenceMark reference, Language language) {
         return new Finding(
             reference.span(),
-            ("Under the conversion profile '%s', the cross-reference targets the anchor '%s', "
-                + "which the conditionals of the document remove under that profile")
-                .formatted(this.profile(), reference.target()),
+            WordingCatalog.carried().formatted(
+                MarkupMessage.PROFILE_TARGET, language, this.profile(), reference.target()
+            ),
             Optional.empty()
         );
     }

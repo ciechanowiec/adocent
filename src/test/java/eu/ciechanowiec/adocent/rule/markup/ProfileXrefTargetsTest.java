@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -52,8 +54,7 @@ class ProfileXrefTargetsTest {
         );
         assertEquals(List.of("3:" + this.column()), places(found));
         assertEquals(
-            "Under the conversion profile 'external', the cross-reference targets the anchor 'terms', "
-                + "which the conditionals of the document remove under that profile",
+            WordingCatalog.carried().formatted(MarkupMessage.PROFILE_TARGET, this.language, "external", "terms"),
             found.getFirst().message()
         );
     }

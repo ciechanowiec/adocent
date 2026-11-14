@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.PlusDelimiterInCode",
-    "message": "Run of plus signs written as the content of a monospaced span, which Asciidoctor reads as a passthrough delimiter and consumes instead of showing",
+    "message": "Ciąg plusów jako cała treść fragmentu o stałej szerokości; Asciidoctor czyta go jako ogranicznik passthrough i pochłania zamiast pokazać",
     "line": 3,
     "column": 22,
     "severity": "error"

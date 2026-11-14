@@ -12,7 +12,14 @@ import eu.ciechanowiec.adocent.facts.LanguageToolMessage;
 import eu.ciechanowiec.adocent.facts.LegalProseWording;
 import eu.ciechanowiec.adocent.facts.LocatorWord;
 import eu.ciechanowiec.adocent.facts.MarkerWording;
+import eu.ciechanowiec.adocent.facts.MarkupAnchorMessage;
+import eu.ciechanowiec.adocent.facts.MarkupBlockMessage;
+import eu.ciechanowiec.adocent.facts.MarkupCharacterMessage;
+import eu.ciechanowiec.adocent.facts.MarkupCodeMessage;
 import eu.ciechanowiec.adocent.facts.MarkupMessage;
+import eu.ciechanowiec.adocent.facts.MarkupSpaceMessage;
+import eu.ciechanowiec.adocent.facts.MarkupSyntaxMessage;
+import eu.ciechanowiec.adocent.facts.MarkupTextMessage;
 import eu.ciechanowiec.adocent.facts.PolishActMessage;
 import eu.ciechanowiec.adocent.facts.PolishMessage;
 import eu.ciechanowiec.adocent.facts.PolishReferenceMessage;
@@ -34,9 +41,11 @@ final class FixedTerms {
             MarkerWording.values(), LocatorWord.values(), RenderLabel.values(), LegalProseWording.values(),
             CitationBibliographyMessage.values(), CitationEntryMessage.values(), CitationMessage.values(),
             CommonMessage.values(), ConventionDateMessage.values(), ConventionMessage.values(),
-            ConventionNumberMessage.values(), LanguageToolMessage.values(), MarkupMessage.values(),
-            PolishActMessage.values(), PolishMessage.values(), PolishReferenceMessage.values(),
-            TerminologyMessage.values()
+            ConventionNumberMessage.values(), LanguageToolMessage.values(), MarkupAnchorMessage.values(),
+            MarkupBlockMessage.values(), MarkupCharacterMessage.values(), MarkupCodeMessage.values(),
+            MarkupMessage.values(), MarkupSpaceMessage.values(), MarkupSyntaxMessage.values(),
+            MarkupTextMessage.values(), PolishActMessage.values(), PolishMessage.values(),
+            PolishReferenceMessage.values(), TerminologyMessage.values()
         ).flatMap(Arrays::stream).toList();
     }
 }

@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.NoDashes",
-    "message": "Dash '—' where the hyphen this document writes every dash with is due",
+    "message": "Zamiast myślnika '—' wpisz łącznik, którym dokument zapisuje każdy myślnik",
     "line": 7,
     "column": 32,
     "severity": "error"

@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.SourceSyntax",
-    "message": "Source block declared as http does not frame as HTTP/1.1 messages under any LF or CRLF reading: content after a request that declares neither Content-Length nor Transfer-Encoding is neither a request line nor a status line",
+    "message": "Blok kodu oznaczony jako http nie dzieli się na komunikaty HTTP/1.1 przy żadnym odczycie końców wierszy LF ani CRLF: treść po żądaniu bez Content-Length i bez Transfer-Encoding nie jest ani wierszem żądania, ani wierszem statusu",
     "line": 23,
     "column": 1,
     "severity": "error"

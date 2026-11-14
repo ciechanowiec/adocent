@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.CodedComma",
-    "message": "Comma written as the character reference '&#44;', which hides it from the checks; type the comma",
+    "message": "Przecinek zapisany encją znakową '&#44;' jest niewidoczny dla kontroli; wpisz przecinek",
     "line": 3,
     "column": 54,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.CodedComma",
-    "message": "Comma written as the character reference '&#x2C;', which hides it from the checks; type the comma",
+    "message": "Przecinek zapisany encją znakową '&#x2C;' jest niewidoczny dla kontroli; wpisz przecinek",
     "line": 5,
     "column": 60,
     "severity": "error"

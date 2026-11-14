@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.AutolinkBoundary",
-    "message": "Monospaced address joined to the text after it lets the automatic link run past the closing delimiter and swallow the following macro as its link text",
+    "message": "Adres o stałej szerokości złączony z dalszym tekstem sprawia, że automatyczne łącze wychodzi poza ogranicznik zamykający i pochłania następne makro jako swój tekst",
     "line": 3,
     "column": 33,
     "severity": "error"

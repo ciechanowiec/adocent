@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.ExternalLinkTarget",
-    "message": "Link leading away from the document ends its text without the caret that requests a separate browsing context, so following it costs the reader their place in the document",
+    "message": "Łącze prowadzące poza dokument nie kończy tekstu znakiem '^', który otwiera osobną kartę, więc czytelnik po kliknięciu traci miejsce w dokumencie",
     "line": 9,
     "column": 18,
     "severity": "error"

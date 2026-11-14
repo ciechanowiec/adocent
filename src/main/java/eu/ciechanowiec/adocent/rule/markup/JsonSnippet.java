@@ -1,5 +1,8 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupSyntaxMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
@@ -35,36 +38,44 @@ record JsonSnippet(String text) {
      * @return the fault that stops the content from being one JSON text, empty when it is one or when the
      *         parser's resource constraints leave it unassessed
      */
-    Optional<SyntaxFault> fault() {
+    Optional<SyntaxFault> fault(Language language) {
         try {
-            return this.limited();
+            return this.limited(language);
         } catch (JacksonException exception) {
-            return Optional.of(at(exception.getLocation(), "is not valid JSON"));
+            return Optional.of(at(exception.getLocation(), MarkupSyntaxMessage.JSON_INVALID, language));
         }
     }
 
-    private Optional<SyntaxFault> limited() {
+    private Optional<SyntaxFault> limited(Language language) {
         try (JsonParser parser = FACTORY.createParser(ObjectReadContext.empty(), this.text())) {
-            return roots(parser);
+            return roots(parser, language);
         } catch (StreamConstraintsException _) {
             return Optional.empty();
         }
     }
 
-    private static Optional<SyntaxFault> roots(JsonParser parser) {
+    private static Optional<SyntaxFault> roots(JsonParser parser, Language language) {
         if (Optional.ofNullable(parser.nextToken()).isEmpty()) {
-            return Optional.of(new SyntaxFault(0, "holds no JSON value"));
+            return Optional.of(
+                new SyntaxFault(0, WordingCatalog.carried().text(MarkupSyntaxMessage.JSON_EMPTY, language))
+            );
         }
         parser.skipChildren();
         return Optional.ofNullable(parser.nextToken())
-            .map(_ -> at(parser.currentTokenLocation(), "holds a second JSON value after the first one"));
+            .map(_ -> at(parser.currentTokenLocation(), MarkupSyntaxMessage.JSON_SECOND, language));
     }
 
-    private static SyntaxFault at(@Nullable TokenStreamLocation location, String reason) {
+    private static SyntaxFault at(
+        @Nullable TokenStreamLocation location, MarkupSyntaxMessage reason, Language language
+    ) {
         int line = Math.max(FIRST, Optional.ofNullable(location).map(TokenStreamLocation::getLineNr).orElse(FIRST));
         int column = Math.max(
             FIRST, Optional.ofNullable(location).map(TokenStreamLocation::getColumnNr).orElse(FIRST)
         );
-        return new SyntaxFault(line - FIRST, "%s at content line %d, column %d".formatted(reason, line, column));
+        WordingCatalog catalog = WordingCatalog.carried();
+        return new SyntaxFault(
+            line - FIRST,
+            catalog.formatted(MarkupSyntaxMessage.JSON_POSITION, language, catalog.text(reason, language), line, column)
+        );
     }
 }

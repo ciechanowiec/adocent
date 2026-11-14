@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.NoBreakSpace",
-    "message": "Raw no-break space, which the source doesn't show; type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'",
+    "message": "Niewidoczny w źródle znak: twarda spacja; wpisz zwykłą spację albo napisz '{nbsp}' tam, gdzie wiersz nie może się złamać, jak w '200{nbsp}nm'",
     "line": 3,
     "column": 27,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.NoBreakSpace",
-    "message": "Raw narrow no-break space, which the source doesn't show; type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'",
+    "message": "Niewidoczny w źródle znak: wąska twarda spacja; wpisz zwykłą spację albo napisz '{nbsp}' tam, gdzie wiersz nie może się złamać, jak w '200{nbsp}nm'",
     "line": 5,
     "column": 21,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.NoBreakSpace",
-    "message": "Raw no-break space, which the source doesn't show; type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'",
+    "message": "Niewidoczny w źródle znak: twarda spacja; wpisz zwykłą spację albo napisz '{nbsp}' tam, gdzie wiersz nie może się złamać, jak w '200{nbsp}nm'",
     "line": 7,
     "column": 9,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.NoBreakSpace",
-    "message": "Raw no-break space, which the source doesn't show; type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'",
+    "message": "Niewidoczny w źródle znak: twarda spacja; wpisz zwykłą spację albo napisz '{nbsp}' tam, gdzie wiersz nie może się złamać, jak w '200{nbsp}nm'",
     "line": 9,
     "column": 28,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.NoBreakSpace",
-    "message": "Raw zero-width space, which the source doesn't show; delete it",
+    "message": "Niewidoczny w źródle znak: spacja o zerowej szerokości; usuń go",
     "line": 11,
     "column": 21,
     "severity": "error"
@@ -42,7 +42,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.NoBreakSpace",
-    "message": "Raw soft hyphen, which the source doesn't show; delete it",
+    "message": "Niewidoczny w źródle znak: miękki łącznik; usuń go",
     "line": 13,
     "column": 17,
     "severity": "error"
@@ -50,7 +50,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.NoBreakSpace",
-    "message": "Raw thin space, which the source doesn't show; type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'",
+    "message": "Niewidoczny w źródle znak: wąska spacja; wpisz zwykłą spację albo napisz '{nbsp}' tam, gdzie wiersz nie może się złamać, jak w '200{nbsp}nm'",
     "line": 15,
     "column": 21,
     "severity": "error"
@@ -58,7 +58,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.NoBreakSpace",
-    "message": "Raw figure space, which the source doesn't show; type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'",
+    "message": "Niewidoczny w źródle znak: spacja cyfrowa; wpisz zwykłą spację albo napisz '{nbsp}' tam, gdzie wiersz nie może się złamać, jak w '200{nbsp}nm'",
     "line": 17,
     "column": 16,
     "severity": "error"
@@ -66,7 +66,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.NoBreakSpace",
-    "message": "Raw word joiner, which the source doesn't show; delete it",
+    "message": "Niewidoczny w źródle znak: łącznik wyrazów; usuń go",
     "line": 19,
     "column": 17,
     "severity": "error"
@@ -74,7 +74,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.NoBreakSpace",
-    "message": "Raw zero-width joiner, which the source doesn't show; delete it",
+    "message": "Niewidoczny w źródle znak: łącznik o zerowej szerokości; usuń go",
     "line": 21,
     "column": 6,
     "severity": "error"

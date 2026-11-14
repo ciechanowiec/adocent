@@ -1,6 +1,9 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupAnchorMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -39,7 +42,8 @@ record ReferenceAttributes(List<MarkupLine> lines) {
      *
      * @return findings at the attribute declarations
      */
-    List<Finding> findings() {
+    List<Finding> findings(Language language) {
+        String message = WordingCatalog.carried().text(MarkupAnchorMessage.REFTEXT, language);
         return this.lines().stream()
             .filter(MarkupLine::prose)
             .filter(line -> ATTRIBUTE.matcher(line.markupMasked()).matches())
@@ -52,7 +56,7 @@ record ReferenceAttributes(List<MarkupLine> lines) {
                     .map(
                         match -> new Finding(
                             line.at(match.start() + 1),
-                            "Reference labels belong only in bibliography entry anchors; remove the reftext attribute",
+                            message,
                             Optional.empty()
                         )
                     )

@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.SectionReferenceQualifier",
-    "message": "Section reference 'payment-dates' needs a qualifier on one side only, such as 'the section', or concise explicit link text",
+    "message": "Odwołanie do sekcji 'payment-dates' wymaga słowa określającego tylko po jednej stronie, na przykład 'sekcja', albo krótkiego jawnego tekstu łącza",
     "line": 3,
     "column": 8,
     "severity": "error"

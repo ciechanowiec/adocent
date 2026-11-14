@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -114,8 +116,7 @@ class AnchorReferenceTextTest {
         assertEquals(3, blank.getFirst().span().startLine());
         assertEquals(5, blank.getFirst().span().startColumn());
         assertEquals(
-            "Cross-reference to 'native-section' has whitespace-only link text; supply text or use [] "
-                + "for a section title",
+            WordingCatalog.carried().formatted(MarkupMessage.BLANK_LINK_TEXT, this.language, "native-section"),
             blank.getFirst().message()
         );
         assertEquals(List.of(), findings(root, prose));
@@ -132,7 +133,7 @@ class AnchorReferenceTextTest {
         assertEquals(3, missing.getFirst().span().startLine());
         assertEquals(5, missing.getFirst().span().startColumn());
         assertEquals(
-            "Cross-reference to non-section anchor 'inline-term' requires explicit link text inside the brackets",
+            WordingCatalog.carried().formatted(MarkupMessage.MISSING_LINK_TEXT, this.language, "inline-term"),
             missing.getFirst().message()
         );
         assertEquals(List.of(), findings(root, paragraph.replace("inline-term[]", "inline-term[the term]")));

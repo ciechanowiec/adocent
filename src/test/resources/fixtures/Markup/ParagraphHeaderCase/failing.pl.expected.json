@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.ParagraphHeaderCase",
-    "message": "Paragraph header uses sentence case: capitalize its first word and preserve only established names or identifiers",
+    "message": "Nagłówek akapitu stosuje pisownię zdaniową: wielką literą zapisz pierwsze słowo, a poza nim tylko ustalone nazwy i identyfikatory",
     "line": 3,
     "column": 4,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.ParagraphHeaderCase",
-    "message": "Paragraph header uses sentence case: capitalize its first word and preserve only established names or identifiers",
+    "message": "Nagłówek akapitu stosuje pisownię zdaniową: wielką literą zapisz pierwsze słowo, a poza nim tylko ustalone nazwy i identyfikatory",
     "line": 7,
     "column": 4,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.ParagraphHeaderCase",
-    "message": "Paragraph header must not end with a period; if the bold line introduces what follows, write it as plain text",
+    "message": "Nagłówek akapitu nie może kończyć się kropką; jeśli pogrubiony wiersz wprowadza dalszą treść, zapisz go zwykłym tekstem",
     "line": 11,
     "column": 32,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.ParagraphHeaderCase",
-    "message": "Paragraph header uses sentence case: capitalize its first word and preserve only established names or identifiers",
+    "message": "Nagłówek akapitu stosuje pisownię zdaniową: wielką literą zapisz pierwsze słowo, a poza nim tylko ustalone nazwy i identyfikatory",
     "line": 15,
     "column": 4,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.ParagraphHeaderCase",
-    "message": "Paragraph header uses sentence case: capitalize its first word and preserve only established names or identifiers",
+    "message": "Nagłówek akapitu stosuje pisownię zdaniową: wielką literą zapisz pierwsze słowo, a poza nim tylko ustalone nazwy i identyfikatory",
     "line": 19,
     "column": 4,
     "severity": "error"
@@ -42,7 +42,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.ParagraphHeaderCase",
-    "message": "Paragraph header must not end with a colon; if the bold line introduces what follows, write it as plain text",
+    "message": "Nagłówek akapitu nie może kończyć się dwukropkiem; jeśli pogrubiony wiersz wprowadza dalszą treść, zapisz go zwykłym tekstem",
     "line": 23,
     "column": 36,
     "severity": "error"

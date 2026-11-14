@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.XrefTargets",
-    "message": "Cross-reference targets the anchor 'connection-pool', which the document declares nowhere",
+    "message": "Odwołanie wskazuje kotwicę 'connection-pool', której dokument nigdzie nie deklaruje",
     "line": 9,
     "column": 19,
     "severity": "error"

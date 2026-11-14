@@ -2,9 +2,11 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.document.CrossReference;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,8 +31,9 @@ record SectionReferenceQualifier() implements BuiltInCheck {
                 .defects().stream().filter(reference -> !self(paragraph, reference, targets, sections)).map(
                     reference -> new Finding(
                         paragraph.span(reference),
-                        "Section reference '%s' needs a qualifier on one side only, such as 'the section', "
-                            .formatted(reference.identifier()) + "or concise explicit link text",
+                        WordingCatalog.carried().formatted(
+                            MarkupMessage.SECTION_QUALIFIER, parsed.document().language(), reference.identifier()
+                        ),
                         Optional.empty()
                     )
                 )

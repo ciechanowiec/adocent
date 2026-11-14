@@ -1,9 +1,11 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkupCodeMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -27,21 +29,13 @@ record PlusDelimiterInCode() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
+        String message = WordingCatalog.carried().text(MarkupCodeMessage.PLUS_RUN, parsed.document().language());
         return new MarkupReading(parsed).prose()
             .stream()
             .map(CodeSpan::in)
             .flatMap(List::stream)
             .filter(span -> RUN.matcher(span.inner()).matches())
-            .map(PlusDelimiterInCode::finding)
+            .map(span -> new Finding(span.line().at(span.column()), message, Optional.empty()))
             .toList();
-    }
-
-    private static Finding finding(CodeSpan span) {
-        return new Finding(
-            span.line().at(span.column()),
-            "Run of plus signs written as the content of a monospaced span, which Asciidoctor reads "
-                + "as a passthrough delimiter and consumes instead of showing",
-            Optional.empty()
-        );
     }
 }

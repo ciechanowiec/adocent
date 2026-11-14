@@ -1,11 +1,15 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupCharacterMessage;
+import eu.ciechanowiec.adocent.facts.MarkupSpaceMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,16 +38,16 @@ record NoBreakSpace() implements BuiltInCheck {
      * width of its own is deleted.
      */
     private static final Map<Integer, Hidden> HIDDEN = Map.of(
-        0xA0, new Hidden("no-break space", true),
-        0x202F, new Hidden("narrow no-break space", true),
-        0x2009, new Hidden("thin space", true),
-        0x2007, new Hidden("figure space", true),
-        0x200B, new Hidden("zero-width space", false),
-        0x200C, new Hidden("zero-width non-joiner", false),
-        0x200D, new Hidden("zero-width joiner", false),
-        0x2060, new Hidden("word joiner", false),
-        0xFEFF, new Hidden("byte order mark", false),
-        0xAD, new Hidden("soft hyphen", false)
+        0xA0, new Hidden(MarkupSpaceMessage.NO_BREAK_SPACE, true),
+        0x202F, new Hidden(MarkupSpaceMessage.NARROW_NO_BREAK_SPACE, true),
+        0x2009, new Hidden(MarkupSpaceMessage.THIN_SPACE, true),
+        0x2007, new Hidden(MarkupSpaceMessage.FIGURE_SPACE, true),
+        0x200B, new Hidden(MarkupSpaceMessage.ZERO_WIDTH_SPACE, false),
+        0x200C, new Hidden(MarkupSpaceMessage.ZERO_WIDTH_NON_JOINER, false),
+        0x200D, new Hidden(MarkupSpaceMessage.ZERO_WIDTH_JOINER, false),
+        0x2060, new Hidden(MarkupSpaceMessage.WORD_JOINER, false),
+        0xFEFF, new Hidden(MarkupSpaceMessage.BYTE_ORDER_MARK, false),
+        0xAD, new Hidden(MarkupSpaceMessage.SOFT_HYPHEN, false)
     );
 
     @Override
@@ -53,14 +57,15 @@ record NoBreakSpace() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return parsed.document().source().lines().stream().flatMap(NoBreakSpace::on).toList();
+        Language language = parsed.document().language();
+        return parsed.document().source().lines().stream().flatMap(line -> on(line, language)).toList();
     }
 
-    private static Stream<Finding> on(SourceLine line) {
+    private static Stream<Finding> on(SourceLine line, Language language) {
         String text = line.text();
         return IntStream.range(0, text.length())
             .boxed()
-            .flatMap(index -> hidden(text.charAt(index)).map(found -> found.found(line, index)).stream())
+            .flatMap(index -> hidden(text.charAt(index)).map(found -> found.found(line, index, language)).stream())
             .limit(1);
     }
 
@@ -74,15 +79,16 @@ record NoBreakSpace() implements BuiltInCheck {
      * @param name  what the character is called
      * @param space whether the character stands for a space rather than for nothing
      */
-    private record Hidden(String name, boolean space) {
+    private record Hidden(MarkupSpaceMessage name, boolean space) {
 
-        Finding found(SourceLine line, int index) {
-            String advice = this.space()
-                ? "type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'"
-                : "delete it";
+        Finding found(SourceLine line, int index, Language language) {
+            WordingCatalog catalog = WordingCatalog.carried();
+            String advice = catalog.text(
+                this.space() ? MarkupCharacterMessage.TYPE_SPACE : MarkupCharacterMessage.DELETE, language
+            );
             return new Finding(
                 new SourceSpan(line.path(), line.number(), index + 1, line.number(), index + 1),
-                "Raw %s, which the source doesn't show; %s".formatted(this.name(), advice),
+                catalog.formatted(MarkupCharacterMessage.HIDDEN, language, catalog.text(this.name(), language), advice),
                 Optional.of(this.space() ? " " : "")
             );
         }

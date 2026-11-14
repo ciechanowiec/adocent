@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupCharacterMessage;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
@@ -26,16 +28,11 @@ class CurlyNotationTest {
 
     private static final Pattern CURLY = Pattern.compile("&#82(?:16|17|20|21);");
 
-    private static final String NOTATION = "AsciiDoc curly quotation mark";
+    private static final String NOTATION = "AsciiDoc";
 
-    private static final String OPENING = "AsciiDoc curly quotation mark '\"`' where the straight mark this "
-        + "document writes every quotation with is due";
+    private static final String OPENING = "\"`";
 
-    private static final String CLOSING = "AsciiDoc curly quotation mark '`\"' where the straight mark this "
-        + "document writes every quotation with is due";
-
-    private static final String APOSTROPHE = "AsciiDoc curly apostrophe '`'' where the straight apostrophe "
-        + "this document writes every apostrophe with is due";
+    private static final String CLOSING = "`\"";
 
     private static final List<String> CONTEXTS = List.of(
         "%s", "== %s", ". %s", "* %s", "Term:: %s", ".%s\nParagraph.", "|===\n|%s\n|===",
@@ -95,9 +92,8 @@ class CurlyNotationTest {
         found.forEach(finding -> assertEquals(finding.span().startColumn() + 1, finding.span().endColumn()));
         assertEquals(
             List.of(
-                OPENING, CLOSING, "AsciiDoc curly quotation mark ''`' where the straight mark this "
-                    + "document writes every quotation with is due", "AsciiDoc curly quotation mark '`'' where the "
-                        + "straight mark this document writes every quotation with is due", APOSTROPHE
+                said(language, OPENING), said(language, CLOSING), said(language, "'`"), said(language, "`'"),
+                WordingCatalog.carried().text(MarkupCharacterMessage.NOTATION_APOSTROPHE, language)
             ),
             found.stream().sorted(Comparator.comparingInt(finding -> finding.span().startColumn()))
                 .map(Finding::message).toList()
@@ -116,7 +112,7 @@ class CurlyNotationTest {
         for (String context : CONTEXTS) {
             String body = context.formatted(quotation);
             List<Finding> found = checked(root, language, body, EMPTY);
-            assertEquals(List.of(OPENING, CLOSING), found.stream().map(Finding::message).toList(), body);
+            assertEquals(pair(language), found.stream().map(Finding::message).toList(), body);
             String before = body.substring(0, body.indexOf("\"`"));
             assertEquals(
                 before.chars().filter(character -> character == '\n').count() + 3, found.getFirst().span().startLine()
@@ -147,7 +143,7 @@ class CurlyNotationTest {
             ? "Zobacz https://example.com/a\"`b`\"[warunki \"`dzierżawy`\"^] tutaj."
             : "See https://example.com/a\"`b`\"[the \"`lease`\" terms^] here.";
         List<Finding> found = checked(root, language, body, EMPTY);
-        assertEquals(List.of(OPENING, CLOSING), found.stream().map(Finding::message).toList());
+        assertEquals(pair(language), found.stream().map(Finding::message).toList());
         assertEquals(
             body.indexOf('[') + body.substring(body.indexOf('[')).indexOf("\"`") + 1, found.getFirst().span()
                 .startColumn()
@@ -161,7 +157,7 @@ class CurlyNotationTest {
             ? "____\nZwiązek Kennedy`'ego ustala zasady.\n____\n\nPodręcznik nazywa to \"`Kennedy`'ego`\" wprost."
             : "____\nThe tenants`' union keeps the rules.\n____\n\nThe handbook says \"`tenants`' union`\" plainly.";
         assertEquals(
-            List.of(OPENING, CLOSING), checked(root, language, body, EMPTY).stream().map(Finding::message).toList()
+            pair(language), checked(root, language, body, EMPTY).stream().map(Finding::message).toList()
         );
     }
 
@@ -172,7 +168,7 @@ class CurlyNotationTest {
         String name = quotation(language);
         String other = language == Language.POLISH ? "a \"`pożyczka`\" nie" : "and the \"`loan`\" does not";
         List<Finding> found = checked(root, language, name + ", " + other + ".", new Vocabulary(Set.of(name)));
-        assertEquals(List.of(OPENING, CLOSING), found.stream().map(Finding::message).toList());
+        assertEquals(pair(language), found.stream().map(Finding::message).toList());
         assertEquals(name.length() + 2 + other.indexOf("\"`") + 1, found.getFirst().span().startColumn());
     }
 
@@ -203,6 +199,14 @@ class CurlyNotationTest {
             : "The [.abbr]#Acas#`'s service is free.";
         assertTrue(NotesDocument.rendered(body).contains("&#8217;"), body);
         assertEquals(List.of(), checked(root, language, body, EMPTY));
+    }
+
+    private static List<String> pair(Language language) {
+        return List.of(said(language, OPENING), said(language, CLOSING));
+    }
+
+    private static String said(Language language, String mark) {
+        return WordingCatalog.carried().formatted(MarkupCharacterMessage.NOTATION_QUOTE, language, mark);
     }
 
     private static String quotation(Language language) {

@@ -5,15 +5,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupMessage;
 import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.ShownPath;
 import eu.ciechanowiec.adocent.report.Decoration;
 import eu.ciechanowiec.adocent.report.Elapsed;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.stream.StreamSupport;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
@@ -33,6 +37,8 @@ import tools.jackson.databind.json.JsonMapper;
 class ProfileCommandTest {
 
     private static final String RULE = "Markup.XrefTargets";
+
+    private static final Pattern PROFILED = Pattern.compile("Under the conversion profile|W profilu konwersji");
 
     private static final String PROFILES = """
         convert:
@@ -57,8 +63,10 @@ class ProfileCommandTest {
         assertEquals(reference(language).indexOf("xref:") + 1, finding.get("column").asInt());
         assertEquals("error", finding.get("severity").asString());
         assertEquals(
-            "Under the conversion profile 'external', the cross-reference targets the anchor 'terms', "
-                + "which the conditionals of the document remove under that profile",
+            WordingCatalog.carried().formatted(
+                MarkupMessage.PROFILE_TARGET, "pl".equals(language) ? Language.POLISH : Language.ENGLISH, "external",
+                "terms"
+            ),
             finding.get("message").asString()
         );
     }
@@ -138,7 +146,7 @@ class ProfileCommandTest {
 
     private static List<JsonNode> profiled(Outcome outcome) {
         return StreamSupport.stream(LintCommandTest.findings(outcome.output()).spliterator(), false)
-            .filter(finding -> finding.get("message").asString().startsWith("Under the conversion profile"))
+            .filter(finding -> PROFILED.matcher(finding.get("message").asString()).lookingAt())
             .toList();
     }
 

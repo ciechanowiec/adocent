@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.InlineFormatting",
-    "message": "Bold is reserved for a numbered-item header standing alone before attached body content",
+    "message": "Pogrubienie służy tylko nagłówkowi numerowanego akapitu, który stoi w osobnym wierszu przed dołączoną treścią",
     "line": 3,
     "column": 14,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.InlineFormatting",
-    "message": "Formatting role 'underline', which is none of the three inline roles of monospace, italics and bold; write plain text, or italics for a word that carries emphasis",
+    "message": "Rola formatowania 'underline' nie należy do trzech ról śródtekstowych: czcionki o stałej szerokości, kursywy i pogrubienia; napisz zwykły tekst albo użyj kursywy dla słowa, które niesie nacisk",
     "line": 5,
     "column": 11,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.InlineFormatting",
-    "message": "Formatting role 'line-through', which is none of the three inline roles of monospace, italics and bold; write plain text, or italics for a word that carries emphasis",
+    "message": "Rola formatowania 'line-through' nie należy do trzech ról śródtekstowych: czcionki o stałej szerokości, kursywy i pogrubienia; napisz zwykły tekst albo użyj kursywy dla słowa, które niesie nacisk",
     "line": 7,
     "column": 13,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.InlineFormatting",
-    "message": "Formatting role 'overline', which is none of the three inline roles of monospace, italics and bold; write plain text, or italics for a word that carries emphasis",
+    "message": "Rola formatowania 'overline' nie należy do trzech ról śródtekstowych: czcionki o stałej szerokości, kursywy i pogrubienia; napisz zwykły tekst albo użyj kursywy dla słowa, które niesie nacisk",
     "line": 7,
     "column": 54,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.InlineFormatting",
-    "message": "Formatting role 'underline', which is none of the three inline roles of monospace, italics and bold; write plain text, or italics for a word that carries emphasis",
+    "message": "Rola formatowania 'underline' nie należy do trzech ról śródtekstowych: czcionki o stałej szerokości, kursywy i pogrubienia; napisz zwykły tekst albo użyj kursywy dla słowa, które niesie nacisk",
     "line": 9,
     "column": 1,
     "severity": "error"

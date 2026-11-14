@@ -4,9 +4,12 @@ import eu.ciechanowiec.adocent.document.AnchorIdentifier;
 import eu.ciechanowiec.adocent.document.BibliographyItem;
 import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupAnchorMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -32,22 +35,25 @@ record AnchorFormat() implements BuiltInCheck {
     public List<Finding> findings(ParsedDocument parsed) {
         List<MarkupLine> lines = new MarkupReading(parsed).lines();
         List<BibliographyItem> entries = new BibliographyItems(parsed).all();
+        Language language = parsed.document().language();
         return Stream.concat(
             IntStream.range(0, lines.size()).filter(position -> lines.get(position).prose()).boxed()
                 .flatMap(
                     position -> MarkupAnchors.on(lines.get(position))
-                        .flatMap(anchor -> checked(anchor, entries, position + 1).stream())
+                        .flatMap(anchor -> checked(anchor, entries, position + 1, language).stream())
                 ),
             Stream.concat(
-                new ReferenceAttributes(lines).findings().stream(),
+                new ReferenceAttributes(lines).findings(language).stream(),
                 new AnchorPlacement(parsed).findings().stream()
             )
         ).toList();
     }
 
-    private static Optional<Finding> checked(AnchorMark anchor, List<BibliographyItem> entries, int position) {
+    private static Optional<Finding> checked(
+        AnchorMark anchor, List<BibliographyItem> entries, int position, Language language
+    ) {
         if (malformed(anchor)) {
-            return Optional.of(finding(anchor));
+            return Optional.of(finding(anchor, language));
         }
         return Optional.of(anchor)
             .filter(AnchorMark::labeled)
@@ -55,8 +61,7 @@ record AnchorFormat() implements BuiltInCheck {
             .map(
                 mark -> new Finding(
                     mark.span(),
-                    "Only bibliography entries may declare reference labels; use '[[%s]]' for this anchor"
-                        .formatted(mark.id()),
+                    WordingCatalog.carried().formatted(MarkupAnchorMessage.LABEL_OUTSIDE_SOURCES, language, mark.id()),
                     Optional.empty()
                 )
             );
@@ -73,22 +78,21 @@ record AnchorFormat() implements BuiltInCheck {
         return anchor.noncanonicalForm() || !anchor.complete() || !new AnchorIdentifier(anchor.declared()).kebab();
     }
 
-    private static Finding finding(AnchorMark anchor) {
+    private static Finding finding(AnchorMark anchor, Language language) {
+        WordingCatalog catalog = WordingCatalog.carried();
         if (anchor.noncanonicalForm()) {
-            String message = anchor.line().text().startsWith("anchor:", anchor.column() - 1)
-                ? "Anchor macro '%s' uses noncanonical notation; use '[[%s]]' outside bibliography entries"
-                : "Anchor '[#%s]' uses the block ID attribute form, "
-                    + "where the canonical '[[%s]]' anchor form is required";
+            MarkupAnchorMessage message = anchor.line().text().startsWith("anchor:", anchor.column() - 1)
+                ? MarkupAnchorMessage.ANCHOR_MACRO
+                : MarkupAnchorMessage.BLOCK_IDENTIFIER;
             return new Finding(
-                anchor.span(), message.formatted(anchor.id(), anchor.id()), Optional.empty()
+                anchor.span(), catalog.formatted(message, language, anchor.id(), anchor.id()), Optional.empty()
             );
         }
         return new Finding(
             anchor.span(),
             anchor.complete()
-                ? "Anchor identifier '%s' stands outside the lowercase kebab-case every identifier is written in"
-                    .formatted(anchor.id())
-                : "Close the anchor declaration with ']]' on the same line",
+                ? catalog.formatted(MarkupAnchorMessage.IDENTIFIER_CASE, language, anchor.id())
+                : catalog.text(MarkupAnchorMessage.UNCLOSED, language),
             Optional.empty()
         );
     }

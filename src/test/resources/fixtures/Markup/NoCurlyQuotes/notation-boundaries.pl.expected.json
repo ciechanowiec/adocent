@@ -2,7 +2,7 @@
   {
     "path": "notation-boundaries.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "AsciiDoc curly quotation mark ''`' where the straight mark this document writes every quotation with is due",
+    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc ''`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 12,
     "column": 1,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "notation-boundaries.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "AsciiDoc curly quotation mark '`'' where the straight mark this document writes every quotation with is due",
+    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '`'' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 12,
     "column": 11,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "notation-boundaries.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "AsciiDoc curly apostrophe '`'' where the straight apostrophe this document writes every apostrophe with is due",
+    "message": "Zamiast zapisu apostrofu drukarskiego AsciiDoc '`'' wpisz prosty apostrof, którym dokument zapisuje każdy apostrof",
     "line": 12,
     "column": 29,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "notation-boundaries.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "AsciiDoc curly quotation mark '\"`' where the straight mark this document writes every quotation with is due",
+    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '\"`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 18,
     "column": 22,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "notation-boundaries.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "AsciiDoc curly quotation mark '`\"' where the straight mark this document writes every quotation with is due",
+    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '`\"' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 18,
     "column": 36,
     "severity": "error"

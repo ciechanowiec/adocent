@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
+import eu.ciechanowiec.adocent.facts.MarkupSyntaxMessage;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -27,7 +28,7 @@ record HttpChunks(String wire) {
 
     private static final String BREAK = "\r\n";
 
-    private static final String MALFORMED = "a chunk-size line is malformed";
+    private static final MarkupSyntaxMessage MALFORMED = MarkupSyntaxMessage.CHUNK_SIZE;
 
     /**
      * Finds where the chunked body starting at an offset ends.
@@ -54,7 +55,7 @@ record HttpChunks(String wire) {
     private HttpStep<HttpChunk> sized(HttpLine line, long size) {
         return size == 0 ? HttpStep.done(new HttpChunk(0, line.next(), line.next()))
             : this.after(line.next(), size).map(after -> HttpStep.done(new HttpChunk(size, line.next(), after)))
-                .orElseGet(() -> HttpStep.failed(line.start(), "chunk data does not match its chunk size"));
+                .orElseGet(() -> HttpStep.failed(line.start(), MarkupSyntaxMessage.CHUNK_DATA));
     }
 
     private Optional<Integer> after(int data, long length) {

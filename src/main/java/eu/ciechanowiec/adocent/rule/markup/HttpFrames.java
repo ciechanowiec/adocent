@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
+import eu.ciechanowiec.adocent.facts.MarkupSyntaxMessage;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
@@ -26,12 +27,6 @@ record HttpFrames(String wire, HttpIndex index) {
     private static final String BREAK = "\r\n";
 
     private static final String FEED = "\n";
-
-    private static final String AFTER_UNFRAMED = "content after a request that declares neither Content-Length nor "
-        + "Transfer-Encoding is neither a request line nor a status line";
-
-    private static final String AFTER_MESSAGE = "content after a complete message is neither a request line nor a "
-        + "status line";
 
     /**
      * Starts a reading of one byte stream.
@@ -70,7 +65,9 @@ record HttpFrames(String wire, HttpIndex index) {
 
     private HttpStep<HttpMessage> message(int at, boolean unframed) {
         if (!this.index().starts(at)) {
-            return HttpStep.failed(at, unframed ? AFTER_UNFRAMED : AFTER_MESSAGE);
+            return HttpStep.failed(
+                at, unframed ? MarkupSyntaxMessage.AFTER_UNFRAMED : MarkupSyntaxMessage.AFTER_MESSAGE
+            );
         }
         return HttpHead.read(this.wire(), at).then(head -> new HttpBody(this.wire(), head).framed());
     }

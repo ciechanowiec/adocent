@@ -151,16 +151,23 @@ class SourceSyntaxCommandTest {
                 Arguments.of(
                     language, json + "{\"a\": 1}" + end, json + "{\"a\": 1, ...}" + end,
                     new SyntaxExpectation(
-                        "Source block declared as json is not valid JSON at content line 1, column 10", 0
+                        POLISH.equals(language)
+                            ? "Blok kodu oznaczony jako json nie jest poprawnym JSON-em (wiersz treści 1, kolumna 10)"
+                            : "Source block declared as json is not valid JSON at content line 1, column 10",
+                        0
                     )
                 ),
                 Arguments.of(
                     language, http + REQUEST + "Content-Length: 25\n\n" + BODY + end, http + REQUEST + "\n" + BODY
                         + end,
                     new SyntaxExpectation(
-                        "Source block declared as http does not frame as HTTP/1.1 messages under any LF or CRLF "
-                            + "reading: content after a request that declares neither Content-Length nor "
-                            + "Transfer-Encoding is neither a request line nor a status line",
+                        POLISH.equals(language)
+                            ? "Blok kodu oznaczony jako http nie dzieli się na komunikaty HTTP/1.1 przy żadnym "
+                                + "odczycie końców wierszy LF ani CRLF: treść po żądaniu bez Content-Length i bez "
+                                + "Transfer-Encoding nie jest ani wierszem żądania, ani wierszem statusu"
+                            : "Source block declared as http does not frame as HTTP/1.1 messages under any LF or CRLF "
+                                + "reading: content after a request that declares neither Content-Length nor "
+                                + "Transfer-Encoding is neither a request line nor a status line",
                         5
                     )
                 )

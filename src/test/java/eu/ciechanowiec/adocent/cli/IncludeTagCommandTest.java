@@ -2,6 +2,9 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupBlockMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -64,8 +67,10 @@ class IncludeTagCommandTest {
         assertEquals(1, finding.get("column").asInt());
         assertEquals("error", finding.get("severity").asString());
         assertEquals(
-            "The renderer complained while reading the document: The included file sample.py declares no tag "
-                + "'StoreOrder'",
+            WordingCatalog.carried().formatted(
+                MarkupBlockMessage.RENDERER_DIAGNOSTIC, "pl".equals(language) ? Language.POLISH : Language.ENGLISH,
+                "The included file sample.py declares no tag 'StoreOrder'"
+            ),
             finding.get("message").asString()
         );
         Files.writeString(file, original);

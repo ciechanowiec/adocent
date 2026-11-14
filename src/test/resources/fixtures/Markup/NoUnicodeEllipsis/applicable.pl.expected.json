@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.NoUnicodeEllipsis",
-    "message": "Single-character ellipsis '…' where the three periods this document writes every ellipsis with are due",
+    "message": "Zamiast jednoznakowego wielokropka '…' wpisz trzy kropki, którymi dokument zapisuje każdy wielokropek",
     "line": 7,
     "column": 24,
     "severity": "error"

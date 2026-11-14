@@ -1,5 +1,8 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupSyntaxMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
@@ -36,14 +39,14 @@ record HttpStream(String text) {
      * @return the fault of the most complete CRLF reading when no reading frames, empty when one does
      *         or when the content does not open with a start line of HTTP major version one
      */
-    Optional<SyntaxFault> fault() {
+    Optional<SyntaxFault> fault(Language language) {
         List<String> all = Arrays.asList(this.text().split(FEED, -1));
         int leading = Math.toIntExact(all.stream().takeWhile(String::isBlank).count());
         List<String> lines = all.subList(Math.min(leading, all.size() - 1), all.size());
-        return HttpHead.opening(lines.getFirst()).flatMap(version -> framed(lines, leading, version));
+        return HttpHead.opening(lines.getFirst()).flatMap(version -> framed(lines, leading, version, language));
     }
 
-    private static Optional<SyntaxFault> framed(List<String> lines, int leading, String version) {
+    private static Optional<SyntaxFault> framed(List<String> lines, int leading, String version, Language language) {
         String message = String.join(FEED, lines);
         List<String> wires = IntStream.range(0, SUFFIXES).boxed()
             .flatMap(suffix -> Stream.of(FEED, BREAK).map(end -> wire(message, end, suffix))).toList();
@@ -51,7 +54,10 @@ record HttpStream(String text) {
         return faults.stream().anyMatch(Optional::isEmpty) ? Optional.empty() : faults.getLast().map(
             fault -> new SyntaxFault(
                 leading + Math.min(lines.size() - 1, line(wires.getLast(), fault.at())),
-                "does not frame as %s messages under any LF or CRLF reading: %s".formatted(version, fault.reason())
+                WordingCatalog.carried().formatted(
+                    MarkupSyntaxMessage.HTTP_UNFRAMED, language, version,
+                    WordingCatalog.carried().text(fault.reason(), language)
+                )
             )
         );
     }
