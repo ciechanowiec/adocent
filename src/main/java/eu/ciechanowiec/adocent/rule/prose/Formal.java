@@ -3,12 +3,14 @@ package eu.ciechanowiec.adocent.rule.prose;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
 import eu.ciechanowiec.adocent.lexicon.LexicalReplacement;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AuthoredSentence;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -27,7 +29,7 @@ record Formal() implements BuiltInCheck {
     private static final Bilingual<SwapSweep> SWEEP = Bilingual.of(
         language -> SwapSweep.of(
             ProseCorpus.of("formal", language),
-            "Legalism '%s' where the practitioner's word '%s' is due"
+            WordingCatalog.carried().text(ProseMessage.LEGALISM, language)
         )
     );
 

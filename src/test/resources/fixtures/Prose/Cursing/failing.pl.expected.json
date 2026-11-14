@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Prose.Cursing",
-    "message": "Profanity 'kurwa' where the technical word is due",
+    "message": "Zamiast wulgaryzmu 'kurwa' użyj właściwego słowa",
     "line": 3,
     "column": 5,
     "severity": "error"

@@ -2,9 +2,12 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseSentenceMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.notation.AnonymizedNames;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.Bilingual;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -27,10 +30,12 @@ record Repetition() implements BuiltInCheck {
      * blanked to spaces that read as the space between two words, so a line saying that a character
      * is `#` is a comment would otherwise be read as saying "is" twice in a row.
      */
-    private static final TokenSweep SWEEP = new TokenSweep(
-        Pattern.compile(TWICE),
-        "'%s' repeats the same word twice in a row",
-        (line, match) -> line.unbroken(match) && !initial(line.unmarked(), match.end())
+    private static final Bilingual<TokenSweep> SWEEP = Bilingual.of(
+        language -> new TokenSweep(
+            Pattern.compile(TWICE),
+            WordingCatalog.carried().text(ProseSentenceMessage.REPEATED_WORD, language),
+            (line, match) -> line.unbroken(match) && !initial(line.unmarked(), match.end())
+        )
     );
 
     /*
@@ -48,6 +53,6 @@ record Repetition() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.in(parsed).found(parsed);
     }
 }

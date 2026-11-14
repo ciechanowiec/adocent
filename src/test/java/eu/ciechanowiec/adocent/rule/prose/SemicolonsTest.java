@@ -34,6 +34,12 @@ class SemicolonsTest {
 
     private static final String LAST = "Semicolon at the end of a list item; end the final list item with a period";
 
+    private static final String POLISH_SENTENCE = "Średnik w tekście autora; napisz osobne zdania albo użyj spójnika";
+
+    private static final String POLISH_ITEM = "Średnik na końcu elementu listy; zakończ element listy przecinkiem";
+
+    private static final String POLISH_LAST = "Średnik na końcu elementu listy; zakończ ostatni element listy kropką";
+
     @TempDir
     private Path root;
 
@@ -64,16 +70,16 @@ class SemicolonsTest {
     @CsvSource(
         delimiter = '|',
         value = {
-            "== Zapisy\\n\\n* zadzwoń do biura w dni robocze;\\n* napisz do poradni.|3|" + ITEM,
-            "== Zapisy\\n\\n* zadzwoń do biura w dni robocze; lub\\n* napisz do poradni.|3|" + ITEM,
-            "== Zapisy\\n\\n* zadzwoń do biura w dni robocze; oraz\\n* napisz do poradni.|3|" + ITEM,
-            "== Zapisy\\n\\n. zadzwoń do biura w dni robocze\\n. napisz do poradni;|4|" + LAST,
-            "== Zapisy\\n\\n* zadzwoń do biura\\nw dni robocze;\\n* napisz do poradni.|4|" + ITEM,
-            "== Zapisy\\n\\n* zadzwoń do biura\\n* biuro odbiera; poradnia czeka.|4|" + SENTENCE,
-            "== Zapisy\\n\\n* zadzwoń do biura; lub napisz\\n* do poradni.|3|" + SENTENCE,
-            "== Zapisy\\n\\n* zadzwoń do biura;\\npotem napisz do poradni.\\n* odwiedź recepcję.|3|" + SENTENCE,
-            "Biuro odbiera;\\nporadnia czeka.|1|" + SENTENCE,
-            "== Zapisy\\n\\n* zadzwoń do biura w dni robocze; or\\n* napisz do poradni.|3|" + SENTENCE
+            "== Zapisy\\n\\n* zadzwoń do biura w dni robocze;\\n* napisz do poradni.|3|" + POLISH_ITEM,
+            "== Zapisy\\n\\n* zadzwoń do biura w dni robocze; lub\\n* napisz do poradni.|3|" + POLISH_ITEM,
+            "== Zapisy\\n\\n* zadzwoń do biura w dni robocze; oraz\\n* napisz do poradni.|3|" + POLISH_ITEM,
+            "== Zapisy\\n\\n. zadzwoń do biura w dni robocze\\n. napisz do poradni;|4|" + POLISH_LAST,
+            "== Zapisy\\n\\n* zadzwoń do biura\\nw dni robocze;\\n* napisz do poradni.|4|" + POLISH_ITEM,
+            "== Zapisy\\n\\n* zadzwoń do biura\\n* biuro odbiera; poradnia czeka.|4|" + POLISH_SENTENCE,
+            "== Zapisy\\n\\n* zadzwoń do biura; lub napisz\\n* do poradni.|3|" + POLISH_SENTENCE,
+            "== Zapisy\\n\\n* zadzwoń do biura;\\npotem napisz do poradni.\\n* odwiedź recepcję.|3|" + POLISH_SENTENCE,
+            "Biuro odbiera;\\nporadnia czeka.|1|" + POLISH_SENTENCE,
+            "== Zapisy\\n\\n* zadzwoń do biura w dni robocze; or\\n* napisz do poradni.|3|" + POLISH_SENTENCE
         }
     )
     void readsThePolishSemicolon(String body, int line, String message) {

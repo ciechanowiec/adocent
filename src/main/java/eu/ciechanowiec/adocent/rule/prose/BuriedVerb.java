@@ -3,13 +3,16 @@ package eu.ciechanowiec.adocent.rule.prose;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseSentenceMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AuthoredSentence;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -51,9 +54,9 @@ record BuriedVerb() implements BuiltInCheck {
     private static Finding found(AuthoredSentence sentence, MatchResult match) {
         return sentence.found(
             match.start("noun"), match.end("noun"),
-            "'%s' expresses an action; use '%s' directly while keeping the rest of the sentence".formatted(
-                GAPS.matcher(match.group("phrase")).replaceAll(" "),
-                DIRECT.get(match.group("noun").toLowerCase(Locale.ROOT))
+            WordingCatalog.carried().formatted(
+                ProseSentenceMessage.BURIED_VERB, Language.ENGLISH, GAPS.matcher(match.group("phrase")).replaceAll(" "),
+                Objects.requireNonNull(DIRECT.get(match.group("noun").toLowerCase(Locale.ROOT)))
             )
         );
     }

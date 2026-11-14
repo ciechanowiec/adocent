@@ -2,8 +2,11 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseSentenceMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.Bilingual;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -15,9 +18,11 @@ import java.util.List;
  */
 record Annotations() implements BuiltInCheck {
 
-    private static final TokenSweep SWEEP = new TokenSweep(
-        ProseCorpus.cased("annotations"),
-        "Editing marker '%s' left in the text"
+    private static final Bilingual<TokenSweep> SWEEP = Bilingual.of(
+        language -> new TokenSweep(
+            ProseCorpus.cased("annotations"),
+            WordingCatalog.carried().text(ProseSentenceMessage.EDITING_MARKER, language)
+        )
     );
 
     @Override
@@ -27,6 +32,6 @@ record Annotations() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.in(parsed).found(parsed);
     }
 }

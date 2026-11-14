@@ -10,6 +10,6 @@ public sealed interface FindingWording extends FixedWording permits CitationBibl
     CitationMessage, CommonMessage, ConventionDateMessage, ConventionMessage, ConventionNumberMessage,
     LanguageToolMessage, MarkupAnchorMessage, MarkupBlockMessage, MarkupCharacterMessage, MarkupCodeMessage,
     MarkupMessage, MarkupSpaceMessage, MarkupSyntaxMessage, MarkupTextMessage, PolishActMessage, PolishMessage,
-    PolishReferenceMessage, ReadabilityMessage, TerminologyMessage {
+    PolishReferenceMessage, ProseMessage, ProseSentenceMessage, ReadabilityMessage, TerminologyMessage {
 
 }

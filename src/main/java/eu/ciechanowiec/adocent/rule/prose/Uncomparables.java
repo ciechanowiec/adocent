@@ -3,9 +3,11 @@ package eu.ciechanowiec.adocent.rule.prose;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -45,14 +47,14 @@ record Uncomparables() implements BuiltInCheck {
             + "|trochę|wysoce|niezwykle|absolutnie)\\s+(?:%1$s)(?:y|a|e|ego|ej|emu|ym|ymi|ych|ą|i|ie)"
             + "|(?:naj)?(?:%1$s)iejsz\\p{L}*)(?![\\p{L}\\p{N}_])";
 
-    private static final String MESSAGE = "'%s' puts a degree modifier on an absolute adjective";
-
     private static final TokenSweep IN_ENGLISH = new TokenSweep(
-        ProseCorpus.shaped(ENGLISH, ProseCorpus.of("uncomparables", Language.ENGLISH)), MESSAGE
+        ProseCorpus.shaped(ENGLISH, ProseCorpus.of("uncomparables", Language.ENGLISH)),
+        WordingCatalog.carried().text(ProseMessage.UNCOMPARABLE, Language.ENGLISH)
     );
 
     private static final TokenSweep IN_POLISH = new TokenSweep(
-        ProseCorpus.shaped(POLISH, ProseCorpus.of("uncomparables", Language.POLISH)), MESSAGE
+        ProseCorpus.shaped(POLISH, ProseCorpus.of("uncomparables", Language.POLISH)),
+        WordingCatalog.carried().text(ProseMessage.UNCOMPARABLE, Language.POLISH)
     );
 
     @Override

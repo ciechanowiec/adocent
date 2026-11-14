@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Prose.EmptyLeadIn",
-    "message": "'Innymi słowy' announces the statement instead of making it; start with the statement",
+    "message": "'Innymi słowy' zapowiada stwierdzenie zamiast je wyrazić; zacznij od samego stwierdzenia",
     "line": 10,
     "column": 39,
     "severity": "error"

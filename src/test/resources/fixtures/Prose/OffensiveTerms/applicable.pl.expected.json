@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Prose.OffensiveTerms",
-    "message": "'czarnuch' demeans a group and belongs in no document",
+    "message": "'czarnuch' poniża grupę ludzi i nie należy do żadnego dokumentu",
     "line": 8,
     "column": 20,
     "severity": "error"

@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Prose.Uncomparables",
-    "message": "'bardzo optymalne' puts a degree modifier on an absolute adjective",
+    "message": "'bardzo optymalne' stopniuje przymiotnik, którego nie da się stopniować",
     "line": 10,
     "column": 4,
     "severity": "error"

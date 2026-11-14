@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Prose.Malapropisms",
-    "message": "'Adoptowano budynek na' does not carry the sense the sentence needs",
+    "message": "'Adoptowano budynek na' nie ma znaczenia, którego wymaga zdanie",
     "line": 8,
     "column": 1,
     "severity": "error"

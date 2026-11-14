@@ -2,7 +2,7 @@
   {
     "path": "notes.pl.adoc",
     "rule": "Prose.TooWordy",
-    "message": "Wordy phrase 'w dniu dzisiejszym', which a shorter equivalent states",
+    "message": "Rozwlekłe wyrażenie 'w dniu dzisiejszym'; to samo powie krótszy odpowiednik",
     "line": 3,
     "column": 38,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "notes.pl.adoc",
     "rule": "Prose.TooWordy",
-    "message": "Wordy phrase 'z powodu faktu, że', which a shorter equivalent states",
+    "message": "Rozwlekłe wyrażenie 'z powodu faktu, że'; to samo powie krótszy odpowiednik",
     "line": 6,
     "column": 14,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "notes.pl.adoc",
     "rule": "Prose.TooWordy",
-    "message": "Wordy phrase 'z powodu faktu, że', which a shorter equivalent states",
+    "message": "Rozwlekłe wyrażenie 'z powodu faktu, że'; to samo powie krótszy odpowiednik",
     "line": 17,
     "column": 61,
     "severity": "error"

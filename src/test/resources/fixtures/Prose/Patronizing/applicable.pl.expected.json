@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Prose.Patronizing",
-    "message": "'proste' tells the reader the task is undemanding instead of stating the steps",
+    "message": "'proste' mówi czytelnikowi, że zadanie jest łatwe, zamiast podać kroki",
     "line": 8,
     "column": 17,
     "severity": "error"

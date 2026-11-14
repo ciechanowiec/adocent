@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Prose.Nonwords",
-    "message": "'poszłem' isn't a standard form of the language, where 'poszedłem' is",
+    "message": "Napisz 'poszedłem' zamiast niestandardowej formy 'poszłem'",
     "line": 3,
     "column": 9,
     "severity": "error"

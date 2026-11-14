@@ -170,7 +170,8 @@ class RelativeTimeTest {
         assertEquals(
             List.of(true, word.length()),
             List.of(
-                finding.message().startsWith("'" + word + "' holds only on the day of writing"),
+                finding.message().startsWith("'" + word + "' holds only on the day of writing")
+                    || finding.message().startsWith("'" + word + "' ma sens tylko w dniu pisania"),
                 finding.span().endColumn() - finding.span().startColumn() + 1
             ),
             body

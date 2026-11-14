@@ -2,8 +2,11 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseSentenceMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.Bilingual;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -19,10 +22,10 @@ record Exclamation() implements BuiltInCheck {
     private static final String SHOUT
         = "[\\p{L}\\p{N}_]+!(?=\\s|$)";
 
-    private static final TokenSweep SWEEP = new TokenSweep(
-        Pattern.compile(SHOUT),
-        "Exclamation point in body text; end the sentence with a period, and set a warning in an "
-            + "admonition block such as WARNING: or NOTE:"
+    private static final Bilingual<TokenSweep> SWEEP = Bilingual.of(
+        language -> new TokenSweep(
+            Pattern.compile(SHOUT), WordingCatalog.carried().text(ProseSentenceMessage.EXCLAMATION, language)
+        )
     );
 
     @Override
@@ -32,6 +35,6 @@ record Exclamation() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.in(parsed).found(parsed);
     }
 }

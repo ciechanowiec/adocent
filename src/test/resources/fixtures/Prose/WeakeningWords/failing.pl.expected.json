@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Prose.WeakeningWords",
-    "message": "'bardzo' weakens the claim without stating its limits; state the claim directly or give its limits",
+    "message": "'bardzo' osłabia twierdzenie, nie podając jego granic; sformułuj twierdzenie wprost albo podaj jego granice",
     "line": 3,
     "column": 21,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Prose.WeakeningWords",
-    "message": "'dosyć' weakens the claim without stating its limits; state the claim directly or give its limits",
+    "message": "'dosyć' osłabia twierdzenie, nie podając jego granic; sformułuj twierdzenie wprost albo podaj jego granice",
     "line": 5,
     "column": 17,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Prose.WeakeningWords",
-    "message": "'naprawdę' weakens the claim without stating its limits; state the claim directly or give its limits",
+    "message": "'naprawdę' osłabia twierdzenie, nie podając jego granic; sformułuj twierdzenie wprost albo podaj jego granice",
     "line": 7,
     "column": 13,
     "severity": "error"

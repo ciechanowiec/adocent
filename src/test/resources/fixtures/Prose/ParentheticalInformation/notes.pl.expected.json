@@ -2,7 +2,7 @@
   {
     "path": "notes.pl.adoc",
     "rule": "Prose.ParentheticalInformation",
-    "message": "Write the ordinary parenthetical information as a separate sentence if it matters, or omit it if unnecessary",
+    "message": "Zwykłą informację w nawiasie zapisz jako osobne zdanie, jeśli jest ważna, albo ją pomiń",
     "line": 3,
     "column": 45,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "notes.pl.adoc",
     "rule": "Prose.ParentheticalInformation",
-    "message": "Write the ordinary parenthetical information as a separate sentence if it matters, or omit it if unnecessary",
+    "message": "Zwykłą informację w nawiasie zapisz jako osobne zdanie, jeśli jest ważna, albo ją pomiń",
     "line": 5,
     "column": 69,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "notes.pl.adoc",
     "rule": "Prose.ParentheticalInformation",
-    "message": "Write the ordinary parenthetical information as a separate sentence if it matters, or omit it if unnecessary",
+    "message": "Zwykłą informację w nawiasie zapisz jako osobne zdanie, jeśli jest ważna, albo ją pomiń",
     "line": 17,
     "column": 61,
     "severity": "error"

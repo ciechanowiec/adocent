@@ -2,11 +2,13 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseSentenceMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.CapitalizedWord;
 import eu.ciechanowiec.adocent.rule.wording.ChosenCapitals;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -69,19 +71,22 @@ record ColonCase(Vocabulary vocabulary) implements BuiltInCheck {
     public List<Finding> findings(ParsedDocument parsed) {
         CapitalizedWord capital = new CapitalizedWord(parsed.document().language(), this.vocabulary());
         ChosenCapitals chosen = ChosenCapitals.of(parsed);
+        String message = WordingCatalog.carried().text(
+            ProseSentenceMessage.COLON_CAPITAL, parsed.document().language()
+        );
         return new ProseReading(parsed).lines().stream()
-            .flatMap(line -> this.on(line, capital, chosen))
+            .flatMap(line -> this.on(line, capital, chosen, message))
             .toList();
     }
 
-    private Stream<Finding> on(ProseLine line, CapitalizedWord capital, ChosenCapitals chosen) {
+    private Stream<Finding> on(ProseLine line, CapitalizedWord capital, ChosenCapitals chosen, String message) {
         List<MatchResult> macros = MACRO_TEXT.matcher(line.written().text()).results().toList();
         return AFTER_COLON.matcher(line.wording())
             .results()
             .filter(match -> outside(match.start(WORD), macros))
             .filter(match -> this.common(line.matched(match, WORD), capital))
             .filter(match -> !established(line.matched(match, WORD), chosen))
-            .map(match -> line.found(match, WORD, said(line.matched(match, WORD))));
+            .map(match -> line.found(match, WORD, message.formatted(line.matched(match, WORD))));
     }
 
     private static boolean outside(int offset, List<MatchResult> macros) {
@@ -101,10 +106,6 @@ record ColonCase(Vocabulary vocabulary) implements BuiltInCheck {
         String spelling = TRAILING_PERIODS.matcher(word).replaceFirst("");
         return spelling.length() > 1 && chosen.words().stream()
             .anyMatch(name -> name.equals(spelling) || name.startsWith(spelling + SPACE));
-    }
-
-    private static String said(String word) {
-        return "'%s' is a common word capitalized directly after a colon".formatted(word);
     }
 
     private boolean common(String word, CapitalizedWord capital) {

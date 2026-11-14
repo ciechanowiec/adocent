@@ -1844,6 +1844,122 @@
     "message.readability.paragraphLength.words": {
       "en": "This paragraph runs %d words, above the cap of %d",
       "pl": "Ten akapit ma za dużo słów (%d, limit %d)"
+    },
+    "message.prose.apologizing.apology": {
+      "en": "Apology '%s' stands in for a stated gap",
+      "pl": "'%s' zastępuje wskazanie konkretnej luki"
+    },
+    "message.prose.archaisms.archaic": {
+      "en": "'%s' is archaic, and no practitioner says it aloud today",
+      "pl": "'%s' to archaizm, którego dziś nikt nie używa w mowie"
+    },
+    "message.prose.cliches.cliche": {
+      "en": "Cliche '%s' carries no information of its own",
+      "pl": "Frazes '%s' nie niesie własnej informacji"
+    },
+    "message.prose.cursing.profanity": {
+      "en": "Profanity '%s' where the technical word is due",
+      "pl": "Zamiast wulgaryzmu '%s' użyj właściwego słowa"
+    },
+    "message.prose.emptyLeadIn.announcement": {
+      "en": "'%s' announces the statement instead of making it; start with the statement",
+      "pl": "'%s' zapowiada stwierdzenie zamiast je wyrazić; zacznij od samego stwierdzenia"
+    },
+    "message.prose.formal.legalism": {
+      "en": "Legalism '%s' where the practitioner's word '%s' is due",
+      "pl": "Napisz '%2$s' zamiast urzędowego '%1$s'"
+    },
+    "message.prose.jargon.idiom": {
+      "en": "Office idiom '%s' where a plain statement is due",
+      "pl": "Zamiast biurowego zwrotu '%s' napisz rzecz wprost"
+    },
+    "message.prose.malapropisms.sense": {
+      "en": "'%s' does not carry the sense the sentence needs",
+      "pl": "'%s' nie ma znaczenia, którego wymaga zdanie"
+    },
+    "message.prose.needless.longer": {
+      "en": "'%s' is the longer variant of '%s'",
+      "pl": "Napisz '%2$s' zamiast dłuższego '%1$s'"
+    },
+    "message.prose.nonwords.nonword": {
+      "en": "'%s' isn't a standard form of the language, where '%s' is",
+      "pl": "Napisz '%2$s' zamiast niestandardowej formy '%1$s'"
+    },
+    "message.prose.offensiveTerms.offensive": {
+      "en": "'%s' demeans a group and belongs in no document",
+      "pl": "'%s' poniża grupę ludzi i nie należy do żadnego dokumentu"
+    },
+    "message.prose.oxymorons.contradiction": {
+      "en": "'%s' pairs two halves that contradict",
+      "pl": "'%s' łączy dwie sprzeczne części"
+    },
+    "message.prose.patronizing.undemanding": {
+      "en": "'%s' tells the reader the task is undemanding instead of stating the steps",
+      "pl": "'%s' mówi czytelnikowi, że zadanie jest łatwe, zamiast podać kroki"
+    },
+    "message.prose.slang.abbreviation": {
+      "en": "Internet abbreviation '%s' where the phrase is due",
+      "pl": "Zamiast internetowego skrótu '%s' napisz pełne wyrażenie"
+    },
+    "message.prose.tooWordy.wordy": {
+      "en": "Wordy phrase '%s', which a shorter equivalent states",
+      "pl": "Rozwlekłe wyrażenie '%s'; to samo powie krótszy odpowiednik"
+    },
+    "message.prose.uncomparables.degree": {
+      "en": "'%s' puts a degree modifier on an absolute adjective",
+      "pl": "'%s' stopniuje przymiotnik, którego nie da się stopniować"
+    },
+    "message.prose.weakeningWords.weakening": {
+      "en": "'%s' weakens the claim without stating its limits; state the claim directly or give its limits",
+      "pl": "'%s' osłabia twierdzenie, nie podając jego granic; sformułuj twierdzenie wprost albo podaj jego granice"
+    },
+    "message.prose.annotations.marker": {
+      "en": "Editing marker '%s' left in the text",
+      "pl": "Usuń z tekstu znacznik redakcyjny '%s'"
+    },
+    "message.prose.buriedVerb.action": {
+      "en": "'%s' expresses an action; use '%s' directly while keeping the rest of the sentence",
+      "pl": "'%s' wyraża czynność; użyj wprost '%s' i zachowaj resztę zdania"
+    },
+    "message.prose.colonCase.capital": {
+      "en": "'%s' is a common word capitalized directly after a colon",
+      "pl": "'%s' to zwykłe słowo zapisane wielką literą bezpośrednio po dwukropku"
+    },
+    "message.prose.exclamation.point": {
+      "en": "Exclamation point in body text; end the sentence with a period, and set a warning in an admonition block such as WARNING: or NOTE:",
+      "pl": "Wykrzyknik w tekście głównym; zakończ zdanie kropką, a ostrzeżenie umieść w bloku uwagi, takim jak WARNING: albo NOTE:"
+    },
+    "message.prose.hyperbole.punctuation": {
+      "en": "Repeated terminal punctuation used for emphasis",
+      "pl": "Powtórzony znak końca zdania użyty dla emfazy"
+    },
+    "message.prose.parentheticalInformation.aside": {
+      "en": "Write the ordinary parenthetical information as a separate sentence if it matters, or omit it if unnecessary",
+      "pl": "Zwykłą informację w nawiasie zapisz jako osobne zdanie, jeśli jest ważna, albo ją pomiń"
+    },
+    "message.prose.relativeTime.relative": {
+      "en": "'%s' holds only on the day of writing; give the date it refers to",
+      "pl": "'%s' ma sens tylko w dniu pisania; podaj datę, o którą chodzi"
+    },
+    "message.prose.repetition.twice": {
+      "en": "'%s' repeats the same word twice in a row",
+      "pl": "'%s' powtarza to samo słowo dwa razy z rzędu"
+    },
+    "message.prose.semicolons.prose": {
+      "en": "Semicolon in authored prose; use separate sentences or a joining word",
+      "pl": "Średnik w tekście autora; napisz osobne zdania albo użyj spójnika"
+    },
+    "message.prose.semicolons.item": {
+      "en": "Semicolon at the end of a list item; end the list item with a comma",
+      "pl": "Średnik na końcu elementu listy; zakończ element listy przecinkiem"
+    },
+    "message.prose.semicolons.lastItem": {
+      "en": "Semicolon at the end of a list item; end the final list item with a period",
+      "pl": "Średnik na końcu elementu listy; zakończ ostatni element listy kropką"
+    },
+    "message.prose.editingCommentary.commentary": {
+      "en": "Remove the commentary about editing this section to apply the writing guideline",
+      "pl": "Usuń komentarz o redagowaniu tej sekcji zgodnie z wytycznymi pisania"
     }
   }
 }

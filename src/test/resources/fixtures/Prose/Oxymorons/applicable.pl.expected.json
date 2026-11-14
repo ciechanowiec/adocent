@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Prose.Oxymorons",
-    "message": "'całkowicie częściowe' pairs two halves that contradict",
+    "message": "'całkowicie częściowe' łączy dwie sprzeczne części",
     "line": 8,
     "column": 10,
     "severity": "error"

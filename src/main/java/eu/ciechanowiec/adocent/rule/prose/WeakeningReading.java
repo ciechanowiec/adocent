@@ -92,10 +92,11 @@ record WeakeningReading(
     /**
      * Finds every weakening word the prose of one line carries.
      *
-     * @param line the line to read
+     * @param line    the line to read
+     * @param message the worded message, with the reported word to fill in
      * @return one finding at each reported word
      */
-    Stream<Finding> found(ProseLine line) {
+    Stream<Finding> found(ProseLine line, String message) {
         String text = line.unmarked();
         return this.word().matcher(text).results()
             .filter(line::unquoted)
@@ -103,11 +104,7 @@ record WeakeningReading(
             .filter(match -> !this.cancelled(text, match))
             .filter(match -> this.reported(line, text, match))
             .map(
-                match -> line.found(
-                    match,
-                    "'%s' weakens the claim without stating its limits; state the claim directly or give its limits"
-                        .formatted(line.matched(match))
-                )
+                match -> line.found(match, message.formatted(line.matched(match)))
             );
     }
 

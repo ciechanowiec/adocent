@@ -3,9 +3,11 @@ package eu.ciechanowiec.adocent.rule.prose;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseSentenceMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.MatchResult;
@@ -41,7 +43,7 @@ record RelativeTime() implements BuiltInCheck {
     private static final Bilingual<TokenSweep> SWEEP = Bilingual.of(
         language -> new TokenSweep(
             ProseCorpus.words(ProseCorpus.of("relative-time", language)),
-            "'%s' holds only on the day of writing; give the date it refers to",
+            WordingCatalog.carried().text(ProseSentenceMessage.RELATIVE_TIME, language),
             (line, match) -> line.unquoted(match) && !addressed(line, match, address(language))
         )
     );

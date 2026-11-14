@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Prose.Needless",
-    "message": "'cofa się do tyłu' is the longer variant of 'cofać się'",
+    "message": "Napisz 'cofać się' zamiast dłuższego 'cofa się do tyłu'",
     "line": 3,
     "column": 10,
     "severity": "error"

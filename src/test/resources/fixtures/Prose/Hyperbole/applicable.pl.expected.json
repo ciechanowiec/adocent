@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Prose.Hyperbole",
-    "message": "Repeated terminal punctuation used for emphasis",
+    "message": "Powtórzony znak końca zdania użyty dla emfazy",
     "line": 8,
     "column": 14,
     "severity": "error"

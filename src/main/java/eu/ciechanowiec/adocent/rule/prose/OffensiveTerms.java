@@ -2,9 +2,11 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -19,7 +21,7 @@ record OffensiveTerms() implements BuiltInCheck {
     private static final Bilingual<TokenSweep> SWEEP = Bilingual.of(
         language -> new TokenSweep(
             ProseCorpus.words(ProseCorpus.of("offensive-terms", language)),
-            "'%s' demeans a group and belongs in no document"
+            WordingCatalog.carried().text(ProseMessage.OFFENSIVE, language)
         )
     );
 

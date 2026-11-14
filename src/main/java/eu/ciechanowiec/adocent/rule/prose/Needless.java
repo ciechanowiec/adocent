@@ -2,9 +2,11 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -21,7 +23,7 @@ record Needless() implements BuiltInCheck {
     private static final Bilingual<SwapSweep> SWEEP = Bilingual.of(
         language -> SwapSweep.of(
             ProseCorpus.of("needless", language),
-            "'%s' is the longer variant of '%s'"
+            WordingCatalog.carried().text(ProseMessage.LONGER_VARIANT, language)
         )
     );
 

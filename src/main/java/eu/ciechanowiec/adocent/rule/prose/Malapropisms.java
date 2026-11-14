@@ -2,9 +2,11 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -19,7 +21,7 @@ record Malapropisms() implements BuiltInCheck {
     private static final Bilingual<TokenSweep> SWEEP = Bilingual.of(
         language -> new TokenSweep(
             ProseCorpus.words(ProseCorpus.of("malapropisms", language)),
-            "'%s' does not carry the sense the sentence needs"
+            WordingCatalog.carried().text(ProseMessage.MALAPROPISM, language)
         )
     );
 

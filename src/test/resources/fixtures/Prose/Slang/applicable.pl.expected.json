@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Prose.Slang",
-    "message": "Internet abbreviation 'Nwm' where the phrase is due",
+    "message": "Zamiast internetowego skrótu 'Nwm' napisz pełne wyrażenie",
     "line": 8,
     "column": 1,
     "severity": "error"

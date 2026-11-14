@@ -2,8 +2,11 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseSentenceMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.Bilingual;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -19,9 +22,10 @@ record Hyperbole() implements BuiltInCheck {
     private static final String SHOUTED
         = "\\p{L}+[!?]{2,}";
 
-    private static final TokenSweep SWEEP = new TokenSweep(
-        Pattern.compile(SHOUTED),
-        "Repeated terminal punctuation used for emphasis"
+    private static final Bilingual<TokenSweep> SWEEP = Bilingual.of(
+        language -> new TokenSweep(
+            Pattern.compile(SHOUTED), WordingCatalog.carried().text(ProseSentenceMessage.REPEATED_PUNCTUATION, language)
+        )
     );
 
     @Override
@@ -31,6 +35,6 @@ record Hyperbole() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.in(parsed).found(parsed);
     }
 }

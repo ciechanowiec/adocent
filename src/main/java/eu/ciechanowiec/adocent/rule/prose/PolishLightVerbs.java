@@ -2,11 +2,13 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.ProseSentenceMessage;
 import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
 import eu.ciechanowiec.adocent.lexicon.LightVerbWording;
 import eu.ciechanowiec.adocent.rule.wording.AuthoredSentence;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import eu.ciechanowiec.adocent.rule.wording.WordedSentence;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -83,8 +85,8 @@ record PolishLightVerbs(WordedSentence worded) {
         ).map(
             direct -> this.sentence().found(
                 noun.start(), noun.end(),
-                "'%s %s' expresses an action; use '%s' directly while keeping the rest of the sentence".formatted(
-                    verb.group(), noun.group(), direct
+                WordingCatalog.carried().formatted(
+                    ProseSentenceMessage.BURIED_VERB, Language.POLISH, verb.group() + " " + noun.group(), direct
                 )
             )
         );

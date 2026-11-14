@@ -1,10 +1,13 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -17,10 +20,8 @@ import java.util.regex.Pattern;
  */
 record Apologizing() implements BuiltInCheck {
 
-    private static final String MESSAGE = "Apology '%s' stands in for a stated gap";
-
     private static final TokenSweep ENGLISH = new TokenSweep(
-        Pattern.compile("More research is needed", Pattern.CASE_INSENSITIVE), MESSAGE
+        Pattern.compile("More research is needed", Pattern.CASE_INSENSITIVE), said(Language.ENGLISH)
     );
 
     private static final TokenSweep POLISH = new TokenSweep(
@@ -28,7 +29,7 @@ record Apologizing() implements BuiltInCheck {
             ProseCorpus.CASELESS + "(?:potrzebne|konieczne|niezbędne) są (?:dalsze|dodatkowe) badania"
                 + "|(?:wymaga|wymagają|potrzeba) (?:to )?(?:dalszych|dodatkowych) badań"
         ),
-        MESSAGE
+        said(Language.POLISH)
     );
 
     @Override
@@ -39,5 +40,9 @@ record Apologizing() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         return new Bilingual<>(ENGLISH, POLISH).in(parsed).found(parsed);
+    }
+
+    private static String said(Language language) {
+        return WordingCatalog.carried().text(ProseMessage.APOLOGY, language);
     }
 }

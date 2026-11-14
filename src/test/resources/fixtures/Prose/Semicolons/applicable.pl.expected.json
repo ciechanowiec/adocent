@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Prose.Semicolons",
-    "message": "Semicolon in authored prose; use separate sentences or a joining word",
+    "message": "Średnik w tekście autora; napisz osobne zdania albo użyj spójnika",
     "line": 8,
     "column": 12,
     "severity": "error"

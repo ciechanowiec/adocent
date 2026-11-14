@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Prose.ColonCase",
-    "message": "'Źródło' is a common word capitalized directly after a colon",
+    "message": "'Źródło' to zwykłe słowo zapisane wielką literą bezpośrednio po dwukropku",
     "line": 3,
     "column": 19,
     "severity": "error"

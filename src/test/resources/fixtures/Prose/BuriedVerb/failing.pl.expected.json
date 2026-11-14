@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Prose.BuriedVerb",
-    "message": "'dokonuje oceny' expresses an action; use 'ocenić' directly while keeping the rest of the sentence",
+    "message": "'dokonuje oceny' wyraża czynność; użyj wprost 'ocenić' i zachowaj resztę zdania",
     "line": 3,
     "column": 18,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Prose.BuriedVerb",
-    "message": "'podejmuje decyzję' expresses an action; use 'zdecydować' directly while keeping the rest of the sentence",
+    "message": "'podejmuje decyzję' wyraża czynność; użyj wprost 'zdecydować' i zachowaj resztę zdania",
     "line": 3,
     "column": 42,
     "severity": "error"

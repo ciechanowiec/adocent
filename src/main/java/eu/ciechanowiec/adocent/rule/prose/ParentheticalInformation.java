@@ -3,10 +3,12 @@ package eu.ciechanowiec.adocent.rule.prose;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseSentenceMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AuthoredSentence;
 import eu.ciechanowiec.adocent.rule.wording.WordedSentence;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Comparator;
 import java.util.List;
 import java.util.regex.MatchResult;
@@ -39,15 +41,12 @@ record ParentheticalInformation() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         Language language = parsed.document().language();
+        String message = WordingCatalog.carried().text(ProseSentenceMessage.PARENTHETICAL, language);
         return Stream.concat(
             AuthoredSentence.worded(parsed).stream(), new NoteProse(parsed).sentences().stream()
         ).flatMap(
             worded -> asides(worded, language).stream().map(
-                aside -> worded.sentence().found(
-                    aside.start(), aside.end(),
-                    "Write the ordinary parenthetical information as a separate sentence if it matters, "
-                        + "or omit it if unnecessary"
-                )
+                aside -> worded.sentence().found(aside.start(), aside.end(), message)
             )
         ).toList();
     }

@@ -2,10 +2,12 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -37,8 +39,9 @@ record WeakeningWords() implements BuiltInCheck {
     public List<Finding> findings(ParsedDocument parsed) {
         WeakeningReading reading = READINGS.in(parsed);
         List<SourceSpan> graded = GRADED.findings(parsed).stream().map(Finding::span).toList();
+        String message = WordingCatalog.carried().text(ProseMessage.WEAKENING, parsed.document().language());
         return new ProseReading(parsed).lines().stream()
-            .flatMap(reading::found)
+            .flatMap(line -> reading.found(line, message))
             .filter(finding -> graded.stream().noneMatch(span -> within(finding.span(), span)))
             .toList();
     }

@@ -23,6 +23,8 @@ import eu.ciechanowiec.adocent.facts.MarkupTextMessage;
 import eu.ciechanowiec.adocent.facts.PolishActMessage;
 import eu.ciechanowiec.adocent.facts.PolishMessage;
 import eu.ciechanowiec.adocent.facts.PolishReferenceMessage;
+import eu.ciechanowiec.adocent.facts.ProseMessage;
+import eu.ciechanowiec.adocent.facts.ProseSentenceMessage;
 import eu.ciechanowiec.adocent.facts.ReadabilityMessage;
 import eu.ciechanowiec.adocent.facts.RenderLabel;
 import eu.ciechanowiec.adocent.facts.TerminologyMessage;
@@ -46,7 +48,8 @@ final class FixedTerms {
             MarkupBlockMessage.values(), MarkupCharacterMessage.values(), MarkupCodeMessage.values(),
             MarkupMessage.values(), MarkupSpaceMessage.values(), MarkupSyntaxMessage.values(),
             MarkupTextMessage.values(), PolishActMessage.values(), PolishMessage.values(),
-            PolishReferenceMessage.values(), ReadabilityMessage.values(), TerminologyMessage.values()
+            PolishReferenceMessage.values(), ProseMessage.values(), ProseSentenceMessage.values(),
+            ReadabilityMessage.values(), TerminologyMessage.values()
         ).flatMap(Arrays::stream).toList();
     }
 }

@@ -7,6 +7,8 @@ import eu.ciechanowiec.adocent.document.SourceFragment;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseSentenceMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -34,23 +36,25 @@ public record EditingDeclarations(ParsedDocument parsed) {
         EditingTargets targets = new EditingTargets(this.parsed());
         DocumentSource masked = new AuthorWording(this.parsed()).masked();
         DeclarationForm form = DeclarationForm.of(this.parsed().document().language());
+        String message = WordingCatalog.carried().text(
+            ProseSentenceMessage.EDITING_COMMENTARY, this.parsed().document().language()
+        );
         return new ReferenceParagraphs(this.parsed()).all().stream()
             .filter(paragraph -> complete(paragraph, form))
             .filter(paragraph -> targets.current(paragraph.references().getFirst()))
             .filter(paragraph -> targets.guideline(paragraph.references().getLast()))
             .filter(paragraph -> intact(paragraph, masked))
-            .map(paragraph -> found(paragraph, form))
+            .map(paragraph -> found(paragraph, form, message))
             .toList();
     }
 
-    private static Finding found(ReferenceParagraph paragraph, DeclarationForm form) {
+    private static Finding found(ReferenceParagraph paragraph, DeclarationForm form, String message) {
         String text = paragraph.fragment().raw();
         Matcher opening = form.opening().matcher(text.substring(0, paragraph.references().getFirst().start()));
         int start = opening.matches() ? opening.start("verb") : 0;
         int end = opening.matches() ? opening.end("verb") : 0;
         return new Finding(
-            paragraph.fragment().spanOf(start, end),
-            "Remove the commentary about editing this section to apply the writing guideline", Optional.empty()
+            paragraph.fragment().spanOf(start, end), message, Optional.empty()
         );
     }
 

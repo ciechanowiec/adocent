@@ -6,8 +6,10 @@ import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseSentenceMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -107,7 +109,7 @@ class ColonCaseTest {
     )
     void objectsToACapitalBeforeAFullSentence(Language language, String prose, String word, @TempDir Path root) {
         assertEquals(
-            List.of("'%s' is a common word capitalized directly after a colon".formatted(word)),
+            List.of(WordingCatalog.carried().formatted(ProseSentenceMessage.COLON_CAPITAL, language, word)),
             messages(root, prose, new Vocabulary(Set.of()), language)
         );
     }
@@ -192,7 +194,7 @@ class ColonCaseTest {
     )
     void objectsToACapitalOutsideTheLinkBesideIt(Language language, String prose, String word, @TempDir Path root) {
         assertEquals(
-            List.of("'%s' is a common word capitalized directly after a colon".formatted(word)),
+            List.of(WordingCatalog.carried().formatted(ProseSentenceMessage.COLON_CAPITAL, language, word)),
             messages(root, prose, new Vocabulary(Set.of()), language)
         );
     }

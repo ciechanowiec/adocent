@@ -2,9 +2,11 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -39,7 +41,7 @@ record EmptyLeadIn() implements BuiltInCheck {
     private static final Bilingual<TokenSweep> SWEEP = Bilingual.of(
         language -> new TokenSweep(
             ProseCorpus.words(ProseCorpus.of("empty-lead-in", language)),
-            "'%s' announces the statement instead of making it; start with the statement",
+            WordingCatalog.carried().text(ProseMessage.EMPTY_LEAD_IN, language),
             (line, match) -> line.unquoted(match)
                 && (CLAUSE.matcher(match.group()).matches() || opening(line.unmarked(), match))
         )

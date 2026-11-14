@@ -2,7 +2,7 @@
   {
     "path": "emphasis.pl.adoc",
     "rule": "Prose.TooWordy",
-    "message": "Wordy phrase 'w późniejszym terminie', which a shorter equivalent states",
+    "message": "Rozwlekłe wyrażenie 'w późniejszym terminie'; to samo powie krótszy odpowiednik",
     "line": 3,
     "column": 18,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "emphasis.pl.adoc",
     "rule": "Prose.TooWordy",
-    "message": "Wordy phrase 'w późniejszym terminie', which a shorter equivalent states",
+    "message": "Rozwlekłe wyrażenie 'w późniejszym terminie'; to samo powie krótszy odpowiednik",
     "line": 5,
     "column": 19,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "emphasis.pl.adoc",
     "rule": "Prose.TooWordy",
-    "message": "Wordy phrase 'w późniejszym terminie', which a shorter equivalent states",
+    "message": "Rozwlekłe wyrażenie 'w późniejszym terminie'; to samo powie krótszy odpowiednik",
     "line": 7,
     "column": 19,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "emphasis.pl.adoc",
     "rule": "Prose.TooWordy",
-    "message": "Wordy phrase 'w późniejszym terminie', which a shorter equivalent states",
+    "message": "Rozwlekłe wyrażenie 'w późniejszym terminie'; to samo powie krótszy odpowiednik",
     "line": 9,
     "column": 19,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "emphasis.pl.adoc",
     "rule": "Prose.TooWordy",
-    "message": "Wordy phrase 'w późniejszym terminie', which a shorter equivalent states",
+    "message": "Rozwlekłe wyrażenie 'w późniejszym terminie'; to samo powie krótszy odpowiednik",
     "line": 11,
     "column": 31,
     "severity": "error"
@@ -42,7 +42,7 @@
   {
     "path": "emphasis.pl.adoc",
     "rule": "Prose.TooWordy",
-    "message": "Wordy phrase 'w późniejszym terminie', which a shorter equivalent states",
+    "message": "Rozwlekłe wyrażenie 'w późniejszym terminie'; to samo powie krótszy odpowiednik",
     "line": 13,
     "column": 31,
     "severity": "error"

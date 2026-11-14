@@ -7,7 +7,9 @@ import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseSentenceMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -46,9 +48,11 @@ class BuriedVerbTest {
         assertEquals(1, finding.span().startColumn());
         assertEquals(noun.length(), finding.span().endColumn());
         assertEquals(
-            "'%s' expresses an action; use '%s' directly while keeping the rest of the sentence".formatted(
-                this.nativeText("performs an analysis of", "dokonał analizy"),
-                this.nativeText("analyze", "przeanalizować")
+            WordingCatalog.carried().formatted(
+                ProseSentenceMessage.BURIED_VERB, this.language,
+                this.nativeText("performs an analysis of", "dokonał analizy"), this.nativeText(
+                    "analyze", "przeanalizować"
+                )
             ),
             finding.message()
         );

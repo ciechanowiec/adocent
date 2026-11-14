@@ -3,10 +3,12 @@ package eu.ciechanowiec.adocent.rule.prose;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AuthoredSentence;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -70,9 +72,10 @@ record Patronizing() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        boolean polish = parsed.document().language() == Language.POLISH;
+        Language language = parsed.document().language();
+        boolean polish = language == Language.POLISH;
         return AuthoredSentence.of(parsed).stream()
-            .flatMap(sentence -> labels(sentence, polish).map(match -> finding(sentence, match)))
+            .flatMap(sentence -> labels(sentence, polish).map(match -> finding(sentence, match, language)))
             .toList();
     }
 
@@ -102,12 +105,10 @@ record Patronizing() implements BuiltInCheck {
         return Optional.ofNullable(reading.getPOSTag()).filter(tag -> GENITIVE.matcher(tag).find()).isPresent();
     }
 
-    private static Finding finding(AuthoredSentence sentence, MatchResult match) {
+    private static Finding finding(AuthoredSentence sentence, MatchResult match, Language language) {
         return sentence.found(
             match.start("label"), match.end("label"),
-            "'%s' tells the reader the task is undemanding instead of stating the steps".formatted(
-                match.group("label")
-            )
+            WordingCatalog.carried().formatted(ProseMessage.PATRONIZING, language, match.group("label"))
         );
     }
 }

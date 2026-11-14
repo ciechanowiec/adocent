@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Prose.Archaisms",
-    "message": "'Azaliż' is archaic, and no practitioner says it aloud today",
+    "message": "'Azaliż' to archaizm, którego dziś nikt nie używa w mowie",
     "line": 8,
     "column": 1,
     "severity": "error"
