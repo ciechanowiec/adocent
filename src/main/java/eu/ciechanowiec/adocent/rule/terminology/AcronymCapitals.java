@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.rule.wording.AcronymOccurrences;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -26,6 +27,13 @@ import java.util.stream.Stream;
  * @param language    the language of the checked text
  */
 record AcronymCapitals(String wording, Collection<String> terms, AcronymOccurrences occurrences, Language language) {
+
+    /**
+     * Copies the acronyms so that the findings read the acronyms the rule was given.
+     */
+    AcronymCapitals {
+        terms = List.copyOf(terms);
+    }
 
     /**
      * Gives a finding for each other spelling of a listed acronym.

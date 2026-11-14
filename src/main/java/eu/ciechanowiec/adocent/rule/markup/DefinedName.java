@@ -5,7 +5,6 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.io.IOException;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -91,11 +90,5 @@ record DefinedName(Language language, Vocabulary vocabulary) {
 
     private static boolean upper(String lemma) {
         return Character.isUpperCase(lemma.codePointAt(0));
-    }
-
-    static String lowered(String written) {
-        int first = written.codePointAt(0);
-        return new String(Character.toChars(first)).toLowerCase(Locale.ROOT)
-            + written.substring(Character.charCount(first));
     }
 }

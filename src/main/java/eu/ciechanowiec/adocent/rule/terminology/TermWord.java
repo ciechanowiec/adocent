@@ -138,6 +138,17 @@ record TermWord(String written, int start, int end, String lemma, TermSense sens
     }
 
     /**
+     * Tells whether the word can open a name with the capital its position dictates: a capitalized
+     * word whose case is not the author's choice and that the dictionary reads only as a noun or an
+     * adjective.
+     *
+     * @return whether the word can be the first word of a name that opens a sentence
+     */
+    boolean opensName() {
+        return this.capitalized() && this.neutral() && this.nominal();
+    }
+
+    /**
      * Tells whether the word starts with a capital letter.
      *
      * @return whether its first letter is uppercase

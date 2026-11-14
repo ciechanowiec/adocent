@@ -120,8 +120,7 @@ record TermRun(SourceLine line, List<TermWord> words) {
      * and ends with a colon or a period is written in title case instead, so its words form no name.
      */
     private boolean openedName(int first, int last) {
-        TermWord opening = this.words().get(Math.max(0, first - 1));
-        boolean opened = first > 0 && opening.capitalized() && opening.neutral() && opening.nominal();
+        boolean opened = first > 0 && this.words().get(first - 1).opensName();
         boolean chosen = this.words().get(first).capitalized() && !this.words().get(first).neutral();
         String rest = this.line().text().substring(this.words().get(last).end());
         return opened && chosen && !LABEL_AFTER.matcher(rest).find();

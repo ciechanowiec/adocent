@@ -228,8 +228,16 @@ class EstablishedActNameTest {
     void acceptsAnXrefToTheDocumentsOwnProvision(@TempDir Path root) {
         assertEquals(
             List.of(), references(
-                root, "[[par-5]]\n== Współpraca\n\nStrony współpracują.\n\n"
-                    + "== Zakończenie\n\nZgodnie z xref:#par-5[§ 5] strony kończą współpracę."
+                root, """
+                    [[par-5]]
+                    == Współpraca
+
+                    Strony współpracują.
+
+                    == Zakończenie
+
+                    Zgodnie z xref:#par-5[§ 5] strony kończą współpracę.\
+                    """
             )
         );
     }

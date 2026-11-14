@@ -84,7 +84,7 @@ class QuoteOmissionTest {
     void namesTheOneMarkerWhereAnotherMarksTheOmission(String mark, String english, String polish) {
         String quote = this.text(english, polish);
         assertEquals(List.of(QuoteOutcome.MISMARKED), this.outcomes(LINE, quote));
-        assertEquals(List.of(this.message(mark)), this.found(LINE, quote));
+        assertEquals(List.of(this.message(mark)), this.found(quote));
     }
 
     @Test
@@ -93,7 +93,7 @@ class QuoteOmissionTest {
         String rest = this.text("and then destroyed", "a następnie niszczy");
         for (String mark : List.of(ELLIPSIS, "(" + ELLIPSIS + ")", "[" + ELLIPSIS + "\\]")) {
             String quote = passage + " " + mark + " " + rest;
-            assertEquals(List.of(this.message(mark.replace("\\", ""))), this.found(LINE, quote), quote);
+            assertEquals(List.of(this.message(mark.replace("\\", ""))), this.found(quote), quote);
         }
     }
 
@@ -113,7 +113,7 @@ class QuoteOmissionTest {
             List.of(
                 SourceSaid.said(this.language, SourceMessage.QUOTE_MISSING, PATH)
             ),
-            this.found(LINE, quote)
+            this.found(quote)
         );
     }
 
@@ -145,8 +145,8 @@ class QuoteOmissionTest {
         return new QuoteEvidence(this.reading(locator, quote)).checks().stream().map(QuoteCheck::outcome).toList();
     }
 
-    private List<String> found(String locator, String quote) {
-        SourceReading reading = this.reading(locator, quote);
+    private List<String> found(String quote) {
+        SourceReading reading = this.reading(LINE, quote);
         return new QuoteFound(new ProjectEvidence(reading.repository())).findings(reading.parsed()).stream()
             .map(Finding::message).toList();
     }

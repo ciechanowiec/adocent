@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * An explicit name introduced at an authored inline anchor, without an adequacy verdict.
@@ -23,10 +24,16 @@ record DefinitionTerm(String identifier, String name, DefinitionPassage passage,
      * @return the definition with its settled name
      */
     DefinitionTerm settled(List<String> uses) {
-        String lowered = DefinedName.lowered(this.name());
+        String lowered = lowered(this.name());
         long capitals = uses.stream().filter(this.name()::equals).count();
         long lowercase = uses.stream().filter(lowered::equals).count();
         String settled = this.sentenceInitial() && capitals <= lowercase ? lowered : this.name();
         return new DefinitionTerm(this.identifier(), settled, this.passage(), false);
+    }
+
+    private static String lowered(String written) {
+        int first = written.codePointAt(0);
+        return new String(Character.toChars(first)).toLowerCase(Locale.ROOT)
+            + written.substring(Character.charCount(first));
     }
 }

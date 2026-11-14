@@ -4,17 +4,14 @@ import eu.ciechanowiec.adocent.document.ClauseShape;
 import eu.ciechanowiec.adocent.document.FootnoteMarkup;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ListGroup;
 import eu.ciechanowiec.adocent.facts.ListMember;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
-import eu.ciechanowiec.adocent.facts.StructureProseMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.CapitalizedWord;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
-import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -63,12 +60,12 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
         Opening opening = new Opening(new CapitalizedWord(document.language(), this.vocabulary()), named(document));
         ClosingAbbreviation abbreviation = new ClosingAbbreviation(document.language());
         ContinuedIntroduction continued = new ContinuedIntroduction(document.language());
-        Language language = document.language();
+        GenuineListMessages messages = new GenuineListMessages(document.language());
         return new ListRuns(parsed).all().stream().filter(group -> candidate(group, wording, shape))
             .filter(group -> !prose(group, abbreviation))
             .flatMap(
-                group -> sentences(group, wording, abbreviation) ? introduction(group, wording, continued, language)
-                    : inGroup(group, wording, opening, language)
+                group -> sentences(group, wording, abbreviation) ? introduction(group, wording, continued, messages)
+                    : inGroup(group, wording, opening, messages)
             ).distinct().toList();
     }
 
@@ -105,17 +102,11 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
      * ending it, so only the rewriting of the items repairs them.
      */
     private static Stream<Finding> introduction(
-        ListGroup group, ListWording wording, ContinuedIntroduction continued, Language language
+        ListGroup group, ListWording wording, ContinuedIntroduction continued, GenuineListMessages messages
     ) {
         String item = headers(group).stream().findFirst().map(wording::of).orElse("");
         return group.introduction().stream().map(
-            paragraph -> Finding.at(
-                paragraph, WordingCatalog.carried().text(
-                    continued.continues(wording.of(paragraph), item) ? StructureProseMessage.COMPLETE_INTRODUCTION
-                        : StructureProseMessage.END_INTRODUCTION,
-                    language
-                )
-            )
+            paragraph -> Finding.at(paragraph, messages.introduction(continued.continues(wording.of(paragraph), item)))
         );
     }
 
@@ -147,8 +138,9 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
         return !items.isEmpty() && form;
     }
 
-    private static Stream<Finding> inGroup(ListGroup group, ListWording wording, Opening opening, Language language) {
-        WordingCatalog said = WordingCatalog.carried();
+    private static Stream<Finding> inGroup(
+        ListGroup group, ListWording wording, Opening opening, GenuineListMessages messages
+    ) {
         return IntStream.range(0, group.items().size()).mapToObj(
             index -> {
                 ListMember member = group.items().get(index);
@@ -156,45 +148,38 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
                     item -> combined(
                         item, Stream.of(
                             index == 0 && !introduced(group, wording) && !links(group, wording)
-                                ? Optional.of(said.text(StructureProseMessage.COLON_INTRODUCTION, language))
+                                ? Optional.of(messages.colonIntroduction())
                                 : Optional.<String>empty(),
-                            issue(member, index == group.items().size() - 1, wording)
-                                .map(problem -> said.text(problem, language)),
-                            opening.ordinary(item, wording).map(
-                                word -> said.formatted(StructureProseMessage.LOWERCASE_OPENING, language, word)
-                            )
+                            issue(member, index == group.items().size() - 1, wording, messages),
+                            opening.ordinary(item, wording).map(messages::lowercaseOpening)
                         ).flatMap(Optional::stream).toList(),
-                        language
+                        messages
                     )
                 );
             }
         ).flatMap(Optional::stream);
     }
 
-    private static Optional<Finding> combined(Paragraph item, List<String> issues, Language language) {
-        return issues.isEmpty() ? Optional.empty() : Optional.of(
-            Finding.at(
-                item,
-                WordingCatalog.carried()
-                    .formatted(StructureProseMessage.GENUINE_LIST, language, String.join("; ", issues))
-            )
-        );
+    private static Optional<Finding> combined(Paragraph item, List<String> issues, GenuineListMessages messages) {
+        return issues.isEmpty() ? Optional.empty() : Optional.of(Finding.at(item, messages.item(issues)));
     }
 
-    private static Optional<StructureProseMessage> issue(ListMember member, boolean last, ListWording wording) {
+    private static Optional<String> issue(
+        ListMember member, boolean last, ListWording wording, GenuineListMessages messages
+    ) {
         Paragraph item = member.item().header().orElseThrow();
         if (wording.sentences(item) > 1 || continued(item, wording)) {
-            return Optional.of(StructureProseMessage.EXPLANATION);
+            return Optional.of(messages.explanation());
         }
-        return punctuation(member, last, wording);
+        return punctuation(member, last, wording, messages);
     }
 
-    private static Optional<StructureProseMessage> punctuation(ListMember member, boolean last, ListWording wording) {
+    private static Optional<String> punctuation(
+        ListMember member, boolean last, ListWording wording, GenuineListMessages messages
+    ) {
         String ending = last ? "." : ",";
         String text = wording.of(member.item().header().orElseThrow()).strip();
-        StructureProseMessage repair = last ? StructureProseMessage.FINAL_FRAGMENT
-            : StructureProseMessage.NONFINAL_FRAGMENT;
-        return validEnding(text, ending, member, wording) ? Optional.empty() : Optional.of(repair);
+        return validEnding(text, ending, member, wording) ? Optional.empty() : Optional.of(messages.fragment(last));
     }
 
     private static boolean continued(Paragraph item, ListWording wording) {

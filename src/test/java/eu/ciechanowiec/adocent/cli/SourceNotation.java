@@ -50,8 +50,8 @@ record SourceNotation(String language) {
         return WordingCatalog.carried().formatted(message, this.selected(), arguments);
     }
 
-    String place(LocatorWord unit, String at) {
-        return WordingCatalog.carried().text(unit, this.selected()) + " " + at;
+    String section(String at) {
+        return WordingCatalog.carried().text(LocatorWord.SECTION, this.selected()) + " " + at;
     }
 
     String finalStatus() {

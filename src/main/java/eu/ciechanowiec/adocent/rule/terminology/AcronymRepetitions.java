@@ -52,6 +52,13 @@ record AcronymRepetitions(
     private static final Pattern PLAIN_NAME = Pattern.compile("\\p{L}+(?:[ -]\\p{L}+)*");
 
     /**
+     * Copies the expansions so that the findings read the expansions the rule was given.
+     */
+    AcronymRepetitions {
+        expansions = List.copyOf(expansions);
+    }
+
+    /**
      * Gives the findings on expansions that need none, repeat or vary the established form, and on
      * full names written again after their expansion.
      *
@@ -189,7 +196,18 @@ record AcronymRepetitions(
         return AcronymExpansions.matches(name, stem(expansion.term()).replace("-", ""));
     }
 
-    static String stem(String term) {
+    private static String stem(String term) {
         return term.replaceFirst("s$", "");
+    }
+
+    /**
+     * Tells whether an expansion expands the acronym of a use, a plural ending of either aside.
+     *
+     * @param expansion the expansion
+     * @param use       the acronym as written
+     * @return whether both write the same acronym
+     */
+    static boolean same(AcronymExpansion expansion, MatchResult use) {
+        return stem(expansion.term()).equals(stem(use.group()));
     }
 }

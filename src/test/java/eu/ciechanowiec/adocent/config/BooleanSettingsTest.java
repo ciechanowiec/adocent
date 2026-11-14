@@ -79,8 +79,13 @@ class BooleanSettingsTest {
         strings = {
             "rules:\n  Terminology.Acronyms:\n    expandInEachSection: false|rules.Terminology.Acronyms",
             "rules:\n  Polish.ActAbbreviation:\n    expandInEachSection: true|rules.Polish.ActAbbreviation",
-            "languages:\n  pl:\n    rules:\n      Polish.ActAbbreviation:\n        expandInEachSection: true"
-                + "|languages.pl.rules.Polish.ActAbbreviation"
+            """
+                languages:
+                  pl:
+                    rules:
+                      Polish.ActAbbreviation:
+                        expandInEachSection: true|languages.pl.rules.Polish.ActAbbreviation\
+                """
         }
     )
     void namesTheDocumentSettingForTheRetiredRuleSetting(String written) {

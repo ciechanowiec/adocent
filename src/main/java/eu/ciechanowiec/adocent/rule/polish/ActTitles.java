@@ -164,9 +164,10 @@ record ActTitles(String text) {
         boolean dated = space.lookingAt() && date.region(space.end(), end).lookingAt();
         return head.head().proper() || dashed || !dated ? Optional.empty() : this.heads().stream()
             .filter(other -> other.head().proper())
-            .filter(other -> other.first().start() > date.end() && other.first().start() < end)
-            .filter(other -> this.text().substring(date.end(), other.first().start()).matches("(?U)\\s+"))
-            .map(ActHeadSpan::first).findFirst();
+            .map(ActHeadSpan::first)
+            .filter(first -> first.start() > date.end() && first.start() < end)
+            .filter(first -> this.text().substring(date.end(), first.start()).matches("(?U)\\s+"))
+            .findFirst();
     }
 
     private static String unnumbered(String tail) {

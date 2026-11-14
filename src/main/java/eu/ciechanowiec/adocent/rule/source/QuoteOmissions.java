@@ -34,7 +34,7 @@ record QuoteOmissions(CharSequence quote) {
     private static final Pattern MARKED = Pattern.compile("\\s*" + Pattern.quote(MARKER) + "\\s*");
 
     private static final Pattern MARKS = Pattern.compile(
-        "\\s*(?:\\[" + ELLIPSIS + "\\]|\\(" + ELLIPSIS + "\\)|" + ELLIPSIS + ")\\s*"
+        "\\s*(?:\\[" + ELLIPSIS + "]|\\(" + ELLIPSIS + "\\)|" + ELLIPSIS + ")\\s*"
     );
 
     /**

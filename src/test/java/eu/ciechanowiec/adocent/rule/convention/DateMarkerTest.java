@@ -33,8 +33,8 @@ class DateMarkerTest {
         assertEquals(1, findings.size(), sentence);
         Finding finding = findings.getFirst();
         assertEquals(sentence.indexOf(found) + 1, finding.span().startColumn(), sentence);
-        String expected = "worded".equals(kind) ? "Napisz '%1$s r.' zamiast '%1$s roku'".formatted(found)
-            : "Napisz '%s r.': polska data kończy rok skrótem 'r.'".formatted(found);
+        String expected = ("worded".equals(kind) ? "Napisz '%1$s r.' zamiast '%1$s roku'"
+            : "Napisz '%s r.': polska data kończy rok skrótem 'r.'").formatted(found);
         assertEquals(expected, finding.message());
         assertTrue(finding.message().contains("'" + found + " r.'"), finding.message());
     }

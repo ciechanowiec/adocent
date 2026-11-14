@@ -2,7 +2,6 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.facts.LocatorWord;
 import eu.ciechanowiec.adocent.facts.SourceLocatorMessage;
 import eu.ciechanowiec.adocent.rule.source.HeadedDocument;
 import java.nio.file.Files;
@@ -50,7 +49,7 @@ class QuoteLocatedSectionCommandTest {
             locator -> assertEquals(
                 new SourceNotation(language).said(
                     SourceLocatorMessage.SECTION_ELSEWHERE, new SourceNotation(language).locator(locator), archive,
-                    new SourceNotation(language).place(LocatorWord.SECTION, "\"2.1 Retention\"")
+                    new SourceNotation(language).section("\"2.1 Retention\"")
                 ),
                 message(QuoteLocatedPdfCommandTest.located(run, language, reported, locator), original),
                 locator
@@ -100,7 +99,7 @@ class QuoteLocatedSectionCommandTest {
         assertEquals(
             new SourceNotation(language).said(
                 SourceLocatorMessage.SECTION_ELSEWHERE, new SourceNotation(language).locator("section 2.1"), archive,
-                new SourceNotation(language).place(LocatorWord.SECTION, "\"Terms\"")
+                new SourceNotation(language).section("\"Terms\"")
             ),
             message(QuoteLocatedCommandTest.lint(run, language), original)
         );

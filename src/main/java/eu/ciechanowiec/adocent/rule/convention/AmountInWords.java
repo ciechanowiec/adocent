@@ -86,8 +86,8 @@ record AmountInWords() implements BuiltInCheck {
 
     private static Optional<String> disagreement(MatchResult match, Language language) {
         Optional<Spelled> spelled = Optional.of(TAIL.matcher(match.group("words"))).filter(Matcher::find)
-            .flatMap(tail -> Spelled.read(match, tail));
-        Digits digits = Digits.read(match.group("number"));
+            .flatMap(tail -> spelled(match, tail));
+        Digits digits = digits(match.group("number"));
         return spelled.filter(words -> !words.agrees(digits)).map(
             _ -> WordingCatalog.carried().formatted(
                 ConventionNumberMessage.AMOUNT_WORDS, language, match.group("number"), match.group("words")
@@ -95,39 +95,37 @@ record AmountInWords() implements BuiltInCheck {
         );
     }
 
+    private static Digits digits(String number) {
+        Matcher fraction = FRACTION.matcher(number);
+        boolean fractional = fraction.find();
+        String whole = fractional ? number.substring(0, fraction.start()) : number;
+        return new Digits(
+            new BigInteger(NOT_DIGIT.matcher(whole).replaceAll("")), fractional ? hundredths(fraction.group(1)) : 0
+        );
+    }
+
     private static int hundredths(String written) {
         return Integer.parseInt(written.length() == 1 ? written + "0" : written);
+    }
+
+    private static Optional<Spelled> spelled(MatchResult match, Matcher tail) {
+        Language language = "słownie".equals(match.group("marker").toLowerCase(Locale.ROOT))
+            ? Language.POLISH : Language.ENGLISH;
+        Optional<Integer> hundredths = Optional.ofNullable(tail.group("hundredths")).map(Integer::parseInt);
+        return new SpelledCount(language).value(match.group("words").substring(0, tail.start()))
+            .map(whole -> new Spelled(whole, hundredths));
     }
 
     /*
      * A number written in digits: its whole part and its hundredths, zero when it has no fraction.
      */
     private record Digits(BigInteger whole, int hundredths) {
-
-        static Digits read(String number) {
-            Matcher fraction = FRACTION.matcher(number);
-            boolean fractional = fraction.find();
-            String whole = fractional ? number.substring(0, fraction.start()) : number;
-            return new Digits(
-                new BigInteger(NOT_DIGIT.matcher(whole).replaceAll("")), fractional ? AmountInWords.hundredths(
-                    fraction.group(1)
-                ) : 0
-            );
-        }
     }
 
     /*
      * The same number written in words: its whole part and the hundredths the words state, if any.
      */
     private record Spelled(BigInteger whole, Optional<Integer> hundredths) {
-
-        static Optional<Spelled> read(MatchResult match, Matcher tail) {
-            Language language = "słownie".equals(match.group("marker").toLowerCase(Locale.ROOT))
-                ? Language.POLISH : Language.ENGLISH;
-            Optional<Integer> hundredths = Optional.ofNullable(tail.group("hundredths")).map(Integer::parseInt);
-            return new SpelledCount(language).value(match.group("words").substring(0, tail.start()))
-                .map(whole -> new Spelled(whole, hundredths));
-        }
 
         boolean agrees(Digits digits) {
             return this.whole().equals(digits.whole())

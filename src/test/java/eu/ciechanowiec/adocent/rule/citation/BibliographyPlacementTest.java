@@ -9,6 +9,7 @@ import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -45,6 +46,13 @@ class BibliographyPlacementTest {
         Request of:: 20 September 2026
         By:: email
         """;
+
+    private static final Map<String, String> SECTIONS = Map.of(
+        "SOURCES", ENTRY,
+        "ABOUT", "== About the Document\n\n. The document is written in AsciiDoc.\n+\nIt is linted.\n",
+        "COLOPHON", "== Colophon\n\n. The document is written in AsciiDoc.\n",
+        "COMMANDS", "=== Commands\n\nRun the lint command.\n"
+    );
 
     private final Language language;
 
@@ -105,25 +113,19 @@ class BibliographyPlacementTest {
     }
 
     private List<String> messages(String expected, String heading) {
-        return Stream.of(expected).filter(name -> !name.isEmpty()).map(
-            name -> switch (name) {
-                case "DISPLACED" -> this.said(CitationBibliographyMessage.DISPLACED_BIBLIOGRAPHY, heading);
-                case "BETWEEN" -> this.said(CitationBibliographyMessage.SECTION_BETWEEN, heading);
-                case null, default -> this.said(CitationBibliographyMessage.TRAILING_SECTION);
-            }
-        ).toList();
+        Map<String, String> named = Map.of(
+            "DISPLACED", this.said(CitationBibliographyMessage.DISPLACED_BIBLIOGRAPHY, heading),
+            "BETWEEN", this.said(CitationBibliographyMessage.SECTION_BETWEEN, heading)
+        );
+        String trailing = this.said(CitationBibliographyMessage.TRAILING_SECTION);
+        return Stream.of(expected).filter(name -> !name.isEmpty()).map(name -> named.getOrDefault(name, trailing))
+            .toList();
     }
 
     private static String ordered(String order) {
-        String sections = Arrays.stream(order.split(" ")).map(
-            part -> switch (part) {
-                case "SOURCES" -> ENTRY;
-                case "ABOUT" -> "== About the Document\n\n. The document is written in AsciiDoc.\n+\nIt is linted.\n";
-                case "COLOPHON" -> "== Colophon\n\n. The document is written in AsciiDoc.\n";
-                case "COMMANDS" -> "=== Commands\n\nRun the lint command.\n";
-                case null, default -> "== Appendix\n\nThe appendix lists the tables.\n";
-            }
-        ).collect(Collectors.joining("\n"));
+        String sections = Arrays.stream(order.split(" "))
+            .map(part -> SECTIONS.getOrDefault(part, "== Appendix\n\nThe appendix lists the tables.\n"))
+            .collect(Collectors.joining("\n"));
         return "= Storage Notes\n\n== Retention\n\nThe retention period is 90 calendar days.\n\n" + sections;
     }
 
