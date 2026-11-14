@@ -8,7 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.CorrespondenceField;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.LegalProseWording;
 import eu.ciechanowiec.adocent.facts.MarkerWording;
+import eu.ciechanowiec.adocent.facts.MarkupMessage;
 import eu.ciechanowiec.adocent.facts.SourceType;
 import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.FailedRunException;
@@ -105,6 +107,43 @@ class WordingCatalogTest {
             Optional.of(MarkerWording.UNKNOWN), WordingCatalog.carried().find(
                 List.of(MarkerWording.UNKNOWN), "nie ustalono"
             )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Napisz to po polsku: '%s'.", "Napisz to po polsku: '%s' -> '%d'.",
+            "Napisz to po polsku: '%1$s' -> '%3$s'.",
+            "Napisz to po polsku: '%s' -> '%s' -> '%s'."
+        }
+    )
+    void rejectsAMessageWhosePolishWordingFillsOtherArgumentsThanItsEnglishWording(String polish) {
+        String changed = TEXT.replace("Napisz to po polsku: '%s' -> '%s'.", polish);
+        assertThrows(FailedRunException.class, () -> WordingCatalog.of(changed, SCHEMA));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Napisz to po polsku: '%2$s' <- '%1$s'.", "Napisz 100%% po polsku: '%s' -> '%s'.%n"})
+    void acceptsAMessageThatReordersOrRepeatsNoArgumentOfTheOtherLanguage(String polish) {
+        String changed = TEXT.replace("Napisz to po polsku: '%s' -> '%s'.", polish);
+        assertEquals(
+            polish.formatted("a", "b"), WordingCatalog.of(changed, SCHEMA).formatted(
+                LegalProseWording.REPLACEMENT, Language.POLISH, "a", "b"
+            )
+        );
+    }
+
+    @Test
+    void wordsAFindingInTheLanguageOfTheCheckedTextAndKeepsTheQuotedWording() {
+        WordingCatalog catalog = WordingCatalog.carried();
+        assertEquals(
+            "Zachowaj wielkość liter z definicji: 'Klient'",
+            catalog.formatted(MarkupMessage.DEFINITION_CASE, Language.POLISH, "Klient")
+        );
+        assertEquals(
+            "Use the defined capitalization 'Klient'",
+            catalog.formatted(MarkupMessage.DEFINITION_CASE, Language.ENGLISH, "Klient")
         );
     }
 

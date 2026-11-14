@@ -92,6 +92,34 @@ class DefinitionScopesTest {
     }
 
     @Test
+    void statesInTheLanguageOfTheTextThatAListItemNeedsItsOwnFirstLink(@TempDir Path root) {
+        ParsedDocument english = DefinitionUseTest.parsed(
+            root, DEFINITION + ". " + LINKED + "\n. The defined term Approved Budget occurs later.", Language.ENGLISH
+        );
+        assertEquals(
+            List.of(
+                "Write the first use of the defined term 'Approved Budget' in this paragraph as "
+                    + "xref:#budget[Approved Budget]; each list item, table cell and paragraph attached to a list "
+                    + "item counts as a paragraph"
+            ), new DefinitionUse(EMPTY).findings(english).stream().map(Finding::message).toList()
+        );
+        ParsedDocument polish = DefinitionUseTest.parsed(
+            root, """
+                [[budget]]_Zatwierdzony Budżet_ to limit wydatków.
+
+                . Zdefiniowany termin xref:#budget[Zatwierdzony Budżet] określa limit.
+                . Limit określa zdefiniowany termin Zatwierdzony Budżet.""", Language.POLISH
+        );
+        assertEquals(
+            List.of(
+                "Pierwsze użycie terminu zdefiniowanego 'Zatwierdzony Budżet' w tym akapicie zapisz jako "
+                    + "xref:#budget[Zatwierdzony Budżet]; każdy element listy, komórka tabeli i akapit dołączony do "
+                    + "elementu listy to osobny akapit"
+            ), new DefinitionUse(EMPTY).findings(polish).stream().map(Finding::message).toList()
+        );
+    }
+
+    @Test
     @SneakyThrows
     void keepsAParagraphComposedAcrossAnInclude(@TempDir Path root) {
         Files.writeString(root.resolve("use.adoc"), BARE + "\n");

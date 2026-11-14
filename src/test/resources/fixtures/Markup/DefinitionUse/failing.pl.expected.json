@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.DefinitionUse",
-    "message": "Use the defined capitalization 'Zatwierdzony Budżet'",
+    "message": "Zachowaj wielkość liter z definicji: 'Zatwierdzony Budżet'",
     "line": 5,
     "column": 17,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.DefinitionUse",
-    "message": "Use the defined capitalization 'Latarnia'",
+    "message": "Zachowaj wielkość liter z definicji: 'Latarnia'",
     "line": 9,
     "column": 14,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.DefinitionUse",
-    "message": "Use the defined capitalization 'Latarnia'",
+    "message": "Zachowaj wielkość liter z definicji: 'Latarnia'",
     "line": 11,
     "column": 23,
     "severity": "error"

@@ -73,6 +73,7 @@ public final class WordingCatalog {
         this.distinct(FIELDS);
         this.distinct(List.of(SourceType.values()));
         this.distinct(List.of(MarkerWording.STATUS_DRAFT, MarkerWording.STATUS_FINAL));
+        this.agreeing();
     }
 
     /**
@@ -104,6 +105,21 @@ public final class WordingCatalog {
      */
     public String text(DocumentTerm term, Language language) {
         return Optional.ofNullable(this.translations(term).get(language)).orElseThrow();
+    }
+
+    /**
+     * Gives a message in one language with its placeholders filled.
+     *
+     * <p>Quoted wording and expected forms are arguments, so they reach the message as the document
+     * writes them, whichever language the message is worded in.
+     *
+     * @param message   the message
+     * @param language  the language of the checked text
+     * @param arguments the values of the placeholders, in the order of the English wording
+     * @return the worded message
+     */
+    public String formatted(DocumentTerm message, Language language, Object... arguments) {
+        return this.text(message, language).formatted(arguments);
     }
 
     /**
@@ -190,6 +206,23 @@ public final class WordingCatalog {
         return Arrays.stream(Language.values()).collect(
             Collectors.toUnmodifiableMap(Function.identity(), language -> entry.get(language.label()).asString())
         );
+    }
+
+    /*
+     * Both languages fill the same arguments, so a message never drops the wording it quotes in one
+     * language or asks for an argument the rule does not supply.
+     */
+    private void agreeing() {
+        Optional<DocumentTerm> disagreeing = TERMS.stream().filter(
+            term -> Arrays.stream(Language.values()).map(language -> new Placeholders(this.text(term, language)))
+                .map(Placeholders::filled).distinct().count() > 1
+        ).findFirst();
+        if (disagreeing.isPresent()) {
+            throw new FailedRunException(
+                "The wording catalog gives '%s' different placeholders in each language"
+                    .formatted(disagreeing.get().id())
+            );
+        }
     }
 
     private void distinct(Collection<? extends DocumentTerm> terms) {

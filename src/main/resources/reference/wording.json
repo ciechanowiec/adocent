@@ -864,6 +864,18 @@
     "legal.prose.dateLeadInField": {
       "en": "Field '%s': %s",
       "pl": "Pole '%s': %s"
+    },
+    "message.markup.definitionUse.case": {
+      "en": "Use the defined capitalization '%s'",
+      "pl": "Zachowaj wielkość liter z definicji: '%s'"
+    },
+    "message.markup.definitionUse.target": {
+      "en": "Explicit name '%s' must target its definition xref:#%s",
+      "pl": "Odsyłacz z nazwą '%s' musi prowadzić do jej definicji: xref:#%s"
+    },
+    "message.markup.definitionUse.firstUse": {
+      "en": "Write the first use of the defined term '%1$s' in this paragraph as xref:#%2$s[%1$s]; each list item, table cell and paragraph attached to a list item counts as a paragraph",
+      "pl": "Pierwsze użycie terminu zdefiniowanego '%1$s' w tym akapicie zapisz jako xref:#%2$s[%1$s]; każdy element listy, komórka tabeli i akapit dołączony do elementu listy to osobny akapit"
     }
   }
 }

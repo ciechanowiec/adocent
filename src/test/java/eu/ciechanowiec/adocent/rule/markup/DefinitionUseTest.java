@@ -105,7 +105,7 @@ class DefinitionUseTest {
     void requiresTheFirstExplicitNameToLinkItsDefinition(String use, @TempDir Path root) {
         ParsedDocument document = parsed(root, DEFINITIONS + "\n" + use, Language.ENGLISH);
         assertEquals(1, new DefinitionUse(EMPTY).findings(document).size());
-        assertTrue(new DefinitionUse(EMPTY).findings(document).getFirst().message().contains("definition"));
+        assertTrue(new DefinitionUse(EMPTY).findings(document).getFirst().message().contains("xref:#budget"));
     }
 
     @Test

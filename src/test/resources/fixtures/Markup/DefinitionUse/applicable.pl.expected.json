@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.DefinitionUse",
-    "message": "Use the defined capitalization 'Latarnia'",
+    "message": "Zachowaj wielkość liter z definicji: 'Latarnia'",
     "line": 13,
     "column": 17,
     "severity": "error"

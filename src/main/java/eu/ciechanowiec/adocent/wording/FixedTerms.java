@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.facts.FixedWording;
 import eu.ciechanowiec.adocent.facts.LegalProseWording;
 import eu.ciechanowiec.adocent.facts.LocatorWord;
 import eu.ciechanowiec.adocent.facts.MarkerWording;
+import eu.ciechanowiec.adocent.facts.MarkupMessage;
 import eu.ciechanowiec.adocent.facts.RenderLabel;
 import java.util.Arrays;
 import java.util.List;
@@ -18,7 +19,8 @@ final class FixedTerms {
 
     static List<FixedWording> all() {
         return Stream.<FixedWording[]>of(
-            MarkerWording.values(), LocatorWord.values(), RenderLabel.values(), LegalProseWording.values()
+            MarkerWording.values(), LocatorWord.values(), RenderLabel.values(), LegalProseWording.values(),
+            MarkupMessage.values()
         ).flatMap(Arrays::stream).toList();
     }
 }

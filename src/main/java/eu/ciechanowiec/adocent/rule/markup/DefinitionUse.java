@@ -2,10 +2,13 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -34,42 +37,31 @@ record DefinitionUse(Vocabulary vocabulary) implements BuiltInCheck {
             ? settled(written, inventory.passages(), new DefinitionMentions(written, targets, document.language()))
             : written;
         DefinitionMentions mentions = new DefinitionMentions(terms, targets, document.language());
-        return inventory.passages().stream().flatMap(passage -> findings(passage, mentions, targets)).toList();
+        Linking linking = new Linking(targets, document.language());
+        return inventory.passages().stream().flatMap(passage -> findings(passage, mentions, linking)).toList();
     }
 
-    private static Stream<Finding> findings(
-        DefinitionPassage passage, DefinitionMentions mentions, ReferenceTargets targets
-    ) {
+    private static Stream<Finding> findings(DefinitionPassage passage, DefinitionMentions mentions, Linking linking) {
         Set<String> used = new HashSet<>();
         return mentions.in(passage).stream().flatMap(
             mention -> {
                 boolean first = used.add(mention.term().identifier()) && !mentions.linkedBefore(passage, mention);
-                return checked(passage, mention, targets, first);
+                return checked(passage, mention, linking, first);
             }
         );
     }
 
     private static Stream<Finding> checked(
-        DefinitionPassage passage, DefinitionMention mention, ReferenceTargets targets, boolean first
+        DefinitionPassage passage, DefinitionMention mention, Linking linking, boolean first
     ) {
         boolean requiredFirst = first && !passage.equals(mention.term().passage());
         boolean required = mention.reference().isPresent() || requiredFirst;
-        Optional<String> link = required ? link(mention, targets) : Optional.empty();
-        Optional<String> casing = mention.cased(passage) ? Optional.empty()
-            : Optional.of("Use the defined capitalization '%s'".formatted(mention.term().name()));
+        Optional<String> link = required ? linking.missing(mention) : Optional.empty();
+        Optional<String> casing = mention.cased(passage) ? Optional.empty() : Optional.of(
+            WordingCatalog.carried().formatted(MarkupMessage.DEFINITION_CASE, linking.language(), mention.term().name())
+        );
         return Stream.of(link, casing).flatMap(Optional::stream)
             .map(message -> new Finding(passage.span(mention.start()), message, Optional.empty()));
-    }
-
-    private static Optional<String> link(DefinitionMention mention, ReferenceTargets targets) {
-        boolean correct = mention.reference().flatMap(targets::resolve)
-            .filter(ReferenceTarget::local).filter(target -> target.identifier().equals(mention.term().identifier()))
-            .isPresent();
-        String message = mention.reference().isPresent()
-            ? "Explicit name '%s' must target its definition xref:#%s"
-            : "First explicit use of defined term '%s' in this paragraph needs xref:#%s with that definition's name";
-        return correct ? Optional.empty()
-            : Optional.of(message.formatted(mention.term().name(), mention.term().identifier()));
     }
 
     /*
@@ -87,5 +79,26 @@ record DefinitionUse(Vocabulary vocabulary) implements BuiltInCheck {
                 inside.stream().filter(mention -> mention.term().equals(term)).map(DefinitionMention::name).toList()
             )
         ).toList();
+    }
+
+    /**
+     * The links a defined name needs, and the language that names them.
+     *
+     * @param targets  the existing local target resolver
+     * @param language the language of the checked text
+     */
+    private record Linking(ReferenceTargets targets, Language language) {
+
+        private Optional<String> missing(DefinitionMention mention) {
+            String identifier = mention.term().identifier();
+            boolean correct = mention.reference().flatMap(this.targets()::resolve)
+                .filter(ReferenceTarget::local).filter(target -> target.identifier().equals(identifier))
+                .isPresent();
+            MarkupMessage message = mention.reference().isPresent() ? MarkupMessage.DEFINITION_TARGET
+                : MarkupMessage.DEFINITION_FIRST_USE;
+            return correct ? Optional.empty() : Optional.of(
+                WordingCatalog.carried().formatted(message, this.language(), mention.term().name(), identifier)
+            );
+        }
     }
 }
