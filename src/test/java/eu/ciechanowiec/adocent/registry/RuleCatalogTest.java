@@ -77,7 +77,7 @@ class RuleCatalogTest {
     @Test
     void declaresExactlyTenNumericSettings() {
         long declared = new RuleCatalog().rules().stream()
-            .filter(rule -> rule.setting().filter(setting -> "integer".equals(setting.type())).isPresent())
+            .filter(rule -> rule.setting().isPresent())
             .count();
         assertEquals(10, declared);
     }
@@ -86,8 +86,8 @@ class RuleCatalogTest {
     void givesTheReadabilityIndexADifferentCapPerLanguage() {
         RuleSetting setting = rule("Readability.Index").setting().orElseThrow();
         assertEquals("max", setting.name());
-        assertEquals(new SettingValue.Numeric(ENGLISH_INDEX), setting.builtInFor(Language.ENGLISH));
-        assertEquals(new SettingValue.Numeric(POLISH_INDEX), setting.builtInFor(Language.POLISH));
+        assertEquals(new SettingValue(ENGLISH_INDEX), setting.builtInFor(Language.ENGLISH));
+        assertEquals(new SettingValue(POLISH_INDEX), setting.builtInFor(Language.POLISH));
     }
 
     @ParameterizedTest
@@ -107,7 +107,7 @@ class RuleCatalogTest {
     void givesEachSettingTheDefaultTheSpecificationGives(String written, String name, int value) {
         RuleSetting setting = rule(written).setting().orElseThrow();
         assertEquals(name, setting.name());
-        assertEquals(new SettingValue.Numeric(value), setting.builtInFor(Language.ENGLISH));
+        assertEquals(new SettingValue(value), setting.builtInFor(Language.ENGLISH));
     }
 
     @Test

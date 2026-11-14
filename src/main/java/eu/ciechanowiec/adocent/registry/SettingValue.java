@@ -5,71 +5,33 @@ import tools.jackson.core.JsonGenerator;
 import tools.jackson.databind.JsonNode;
 
 /**
- * A declared setting value whose flag and numeric meanings cannot be interchanged.
+ * A declared setting value, which is a positive numeric limit.
+ *
+ * @param value the limit
  */
-public sealed interface SettingValue permits SettingValue.Numeric, SettingValue.Flag {
+public record SettingValue(int value) {
 
     /**
-     * Writes the setting as its native JSON type without coercing a flag to a number.
+     * Reads one setting without coercing a string, a fraction or a flag to a number.
      *
-     * @param generator the command answer being written
-     * @param name      the property naming the language or setting
-     */
-    void written(JsonGenerator generator, String name);
-
-    /**
-     * Reads one setting without coercing strings, numbers or flags.
-     *
-     * @param type  the catalog's declared JSON type
      * @param value the value to read
      * @return the typed value
-     * @throws FailedRunException when the supplied value does not have the declared type
+     * @throws FailedRunException when the supplied value is not a positive integer
      */
-    static SettingValue read(String type, JsonNode value) {
-        return switch (type) {
-            case "integer" -> numeric(value);
-            case "boolean" -> flag(value);
-            case null, default -> throw new FailedRunException("A rule setting requires a value of type " + type);
-        };
-    }
-
-    private static SettingValue numeric(JsonNode value) {
+    public static SettingValue read(JsonNode value) {
         if (value.isIntegralNumber() && value.canConvertToInt() && value.asInt() > 0) {
-            return new Numeric(value.asInt());
+            return new SettingValue(value.asInt());
         }
         throw new FailedRunException("A rule setting requires a value of type integer");
     }
 
-    private static SettingValue flag(JsonNode value) {
-        if (value.isBoolean()) {
-            return new Flag(value.asBoolean());
-        }
-        throw new FailedRunException("A rule setting requires a value of type boolean");
-    }
-
     /**
-     * A positive numeric limit.
+     * Writes the setting as a JSON number.
      *
-     * @param value the limit
+     * @param generator the command answer being written
+     * @param name      the property naming the language or setting
      */
-    record Numeric(int value) implements SettingValue {
-
-        @Override
-        public void written(JsonGenerator generator, String name) {
-            generator.writeNumberProperty(name, this.value());
-        }
-    }
-
-    /**
-     * A policy choice expressed as true or false.
-     *
-     * @param value the selected policy
-     */
-    record Flag(boolean value) implements SettingValue {
-
-        @Override
-        public void written(JsonGenerator generator, String name) {
-            generator.writeBooleanProperty(name, this.value());
-        }
+    public void written(JsonGenerator generator, String name) {
+        generator.writeNumberProperty(name, this.value());
     }
 }

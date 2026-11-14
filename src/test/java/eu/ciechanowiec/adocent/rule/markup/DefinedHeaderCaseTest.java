@@ -41,7 +41,8 @@ class DefinedHeaderCaseTest {
     /*
      * A link to a defined name in the middle of a sentence shows the case its author chose for the
      * name, in either language. A link opening its sentence shows the case of its position, and a link
-     * to a section shows the case of the section's title.
+     * to a section shows the case of the section's title. A link without its own label writes no name,
+     * and a name in a label ends where anything but one space separates two words.
      */
     @ParameterizedTest
     @CsvSource(
@@ -52,7 +53,13 @@ class DefinedHeaderCaseTest {
             "POLISH|Klient przestrzega xref:#zasady[Regulaminu].|1",
             "ENGLISH|The board sets the xref:#regulamin[Approved Budget].|0",
             "ENGLISH|xref:#regulamin[Approved Budget] limits spending.|1",
-            "ENGLISH|The board sets the xref:#zasady[Approved Budget].|1"
+            "ENGLISH|The board sets the xref:#zasady[Approved Budget].|1",
+            "POLISH|Klient przestrzega <<regulamin>>.|1",
+            "POLISH|Klient przestrzega xref:#regulamin[].|1",
+            "POLISH|Klient przestrzega xref:#regulamin[Regulaminu, Cennika].|0",
+            "ENGLISH|The board sets the <<regulamin>>.|1",
+            "ENGLISH|The board sets the xref:#regulamin[].|1",
+            "ENGLISH|The board sets the xref:#regulamin[Approved Budget, Rules].|0"
         }
     )
     void headersKeepTheCapitalsOfLinkedDefinedNames(Language language, String use, int expected, @TempDir Path root) {

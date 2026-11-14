@@ -110,8 +110,7 @@ public record EffectiveConfiguration(
      *         none
      */
     public Optional<Integer> setting(RuleId identifier) {
-        return this.value(identifier).filter(SettingValue.Numeric.class::isInstance)
-            .map(SettingValue.Numeric.class::cast).map(SettingValue.Numeric::value);
+        return this.value(identifier).map(SettingValue::value);
     }
 
     /**
@@ -141,7 +140,7 @@ public record EffectiveConfiguration(
         return this.atLanguage(RULES, identifier.toString())
             .map(entry -> entry.get(declared.name()))
             .or(() -> this.atTopLevel(RULES, identifier.toString()).map(entry -> entry.get(declared.name())))
-            .map(value -> SettingValue.read(declared.type(), value));
+            .map(SettingValue::read);
     }
 
     private Optional<JsonNode> atLanguage(String section, String key) {

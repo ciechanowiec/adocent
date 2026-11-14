@@ -22,15 +22,4 @@ public record AdministrativeReferences(CharSequence text) {
     public List<MatchResult> matches() {
         return LegalSourceCatalog.administrativeReference().matcher(this.text()).results().toList();
     }
-
-    /**
-     * Says whether one file mark holds the whole range.
-     *
-     * @param start the opening offset
-     * @param end   the exclusive closing offset
-     * @return whether a recognized mark contains the range
-     */
-    public boolean contains(int start, int end) {
-        return this.matches().stream().anyMatch(match -> match.start() <= start && end <= match.end());
-    }
 }

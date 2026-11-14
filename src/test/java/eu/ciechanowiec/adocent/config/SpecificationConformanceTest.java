@@ -56,7 +56,7 @@ class SpecificationConformanceTest {
                 JsonNode entry = definitions.get(reference.substring(reference.lastIndexOf('/') + 1));
                 JsonNode property = entry.get("anyOf").get(1).get("properties").get(setting.name());
                 JsonNode type = property.has("$ref") ? definitions.get("positiveInteger") : property;
-                assertEquals(setting.type(), type.get("type").asString(), rule.id().toString());
+                assertEquals("integer", type.get("type").asString(), rule.id().toString());
             }
         );
     }

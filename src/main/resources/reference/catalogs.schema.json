@@ -4331,57 +4331,28 @@
             ]
           },
           "setting": {
-            "oneOf": [
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "type": {
-                    "const": "integer"
-                  },
-                  "en": {
-                    "type": "integer"
-                  },
-                  "pl": {
-                    "type": "integer"
-                  }
-                },
-                "required": [
-                  "name",
-                  "type",
-                  "en",
-                  "pl"
-                ]
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
               },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "type": {
-                    "const": "boolean"
-                  },
-                  "en": {
-                    "type": "boolean"
-                  },
-                  "pl": {
-                    "type": "boolean"
-                  }
-                },
-                "required": [
-                  "name",
-                  "type",
-                  "en",
-                  "pl"
-                ]
+              "type": {
+                "const": "integer"
+              },
+              "en": {
+                "type": "integer"
+              },
+              "pl": {
+                "type": "integer"
               }
+            },
+            "required": [
+              "name",
+              "type",
+              "en",
+              "pl"
             ]
           },
           "datasets": {

@@ -32,7 +32,7 @@ class AdministrativeReferencesTest {
         List<MatchResult> found = new AdministrativeReferences(text).matches();
         assertEquals(List.of(mark), found.stream().map(MatchResult::group).toList(), text);
         int start = text.indexOf(mark);
-        assertTrue(new AdministrativeReferences(text).contains(start, start + mark.length()));
+        assertTrue(new LegalIdentifiers(text).holds(start, start + mark.length()), text);
     }
 
     @ParameterizedTest
@@ -52,6 +52,6 @@ class AdministrativeReferencesTest {
     @ValueSource(strings = {"Decyzja DKN.5131.17.2024 nakłada karę.", "The decision DKN.5131.17.2024 is final."})
     void holdsNoWordBesideTheMark(String text) {
         int after = text.indexOf("2024") + "2024".length() + 1;
-        assertFalse(new AdministrativeReferences(text).contains(after, after + 1), text);
+        assertFalse(new LegalIdentifiers(text).holds(after, after + 1), text);
     }
 }
