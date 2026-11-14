@@ -4,6 +4,8 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.facts.TerminologyMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -67,10 +69,11 @@ record WordForms(TermReading reading) {
      */
     List<Finding> findings(List<SourceLine> lines) {
         List<Written> written = lines.stream().flatMap(line -> this.written(line).stream()).toList();
+        Language language = this.reading().language();
         return this.grouped(written).stream()
             .map(group -> group.stream().filter(this::readable).toList())
             .filter(WordForms::varied)
-            .flatMap(group -> group.stream().flatMap(form -> departure(form, group).stream()))
+            .flatMap(group -> group.stream().flatMap(form -> departure(form, group, language).stream()))
             .toList();
     }
 
@@ -156,7 +159,7 @@ record WordForms(TermReading reading) {
      * Each occurrence is weighed against the forms it can be compared with: an open form never meets a
      * hyphenated modifier, and the reverse.
      */
-    private static Optional<Finding> departure(Written form, List<Written> group) {
+    private static Optional<Finding> departure(Written form, List<Written> group, Language language) {
         List<Written> comparable = group.stream().filter(other -> comparable(form, other)).toList();
         Map<String, Long> counts = comparable.stream()
             .collect(Collectors.groupingBy(Written::form, Collectors.counting()));
@@ -167,7 +170,7 @@ record WordForms(TermReading reading) {
         Written chosen = firsts.values().stream().reduce(commoner).orElse(form);
         return Optional.of(chosen)
             .filter(choice -> !choice.form().equals(form.form()))
-            .map(form::found);
+            .map(choice -> form.found(choice, language));
     }
 
     private static boolean comparable(Written form, Written other) {
@@ -226,11 +229,13 @@ record WordForms(TermReading reading) {
             return List.of(this.written().split("[ -]"));
         }
 
-        private Finding found(Written chosen) {
+        private Finding found(Written chosen, Language language) {
             SourceSpan span = new SourceSpan(
                 this.line().path(), this.line().number(), this.start() + 1, this.line().number(), this.end()
             );
-            String message = "'%s' conflicts with the document's form '%s'".formatted(this.written(), chosen.written());
+            String message = WordingCatalog.carried().formatted(
+                TerminologyMessage.TERM_VARIANT, language, this.written(), chosen.written()
+            );
             return new Finding(span, message, Optional.empty());
         }
     }

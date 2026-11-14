@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Convention.Duration",
-    "message": "'trwało 30' gives a duration without ISO 8601 notation or explicit time units",
+    "message": "'trwało 30' podaje czas trwania bez zapisu ISO 8601 i bez jawnych jednostek czasu",
     "line": 8,
     "column": 10,
     "severity": "error"

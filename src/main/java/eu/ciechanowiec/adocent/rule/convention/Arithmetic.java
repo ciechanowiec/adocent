@@ -54,7 +54,7 @@ record Arithmetic() implements BuiltInCheck {
 
     private static Stream<Finding> found(SourceLine line, CalculationReading reading) {
         return reading.calculations().stream().flatMap(
-            calculation -> calculation.failure(reading.notation().separator())
+            calculation -> calculation.failure(reading.notation())
                 .filter(_ -> !reading.holdsOtherwise(calculation))
                 .map(
                     message -> new Finding(

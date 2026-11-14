@@ -31,7 +31,7 @@ class ActTitleHeadTest {
     )
     void asksForTheHyphenBeforeAnUndashedTitleHead(String body, String head, @TempDir Path root) {
         List<Finding> found = findings(root, body);
-        assertEquals(List.of("Add ' - ' before the title head '%s'".formatted(head)), messages(found));
+        assertEquals(List.of("Dodaj ' - ' przed '%s' w tytule aktu".formatted(head)), messages(found));
         assertEquals(body.indexOf(head) + 1, found.getFirst().span().startColumn());
     }
 
@@ -51,7 +51,7 @@ class ActTitleHeadTest {
     @Test
     void stillComparesTheLettersOfAnUndashedTitleHead(@TempDir Path root) {
         assertEquals(
-            List.of("The letters of 'o.r.' do not match the supplied full title; correct the abbreviation or title"),
+            List.of("Litery skrótu 'o.r.' nie odpowiadają podanemu pełnemu tytułowi; popraw skrót albo tytuł"),
             messages(findings(root, "Ustawa z 29 sierpnia 1997 r. Ordynacja podatkowa (o.r.) określa procedurę."))
         );
     }

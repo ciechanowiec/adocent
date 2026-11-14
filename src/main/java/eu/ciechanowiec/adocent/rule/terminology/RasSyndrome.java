@@ -3,10 +3,12 @@ package eu.ciechanowiec.adocent.rule.terminology;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.TerminologyMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.BannedWording;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import eu.ciechanowiec.adocent.rule.wording.WordingCase;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -31,6 +33,11 @@ record RasSyndrome() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.in(parsed).found(parsed, "'%s' repeats a word already expressed by the acronym");
+        return SWEEP.in(parsed)
+            .found(
+                parsed, WordingCatalog.carried().text(
+                    TerminologyMessage.ACRONYM_REPETITION, parsed.document().language()
+                )
+            );
     }
 }

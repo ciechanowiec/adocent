@@ -1,5 +1,8 @@
 package eu.ciechanowiec.adocent.languagetool;
 
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.LanguageToolMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.text.Normalizer;
 import java.util.Locale;
 import java.util.Optional;
@@ -34,12 +37,13 @@ final class LiteralTypo {
     /**
      * Names the correction of a misspelled word inside a literal.
      *
-     * @param written the sentence as the sources hold it
-     * @param match   a spelling objection inside a literal, located on the sentence as written
+     * @param written  the sentence as the sources hold it
+     * @param match    a spelling objection inside a literal, located on the sentence as written
+     * @param language the language of the checked text, which words the correction
      * @return the words naming the misspelling and its correction, or nothing when the piece the
      *         match covers is no misspelling
      */
-    static Optional<String> of(String written, RuleMatch match) {
+    static Optional<String> of(String written, RuleMatch match, Language language) {
         String piece = written.substring(
             Math.min(match.getFromPos(), written.length()), Math.min(match.getToPos(), written.length())
         );
@@ -47,7 +51,11 @@ final class LiteralTypo {
             .filter(correction -> WORD.matcher(piece).matches() && LETTERS.matcher(correction).matches())
             .filter(correction -> !plain(correction).equals(plain(piece)) && oneEdit(lower(piece), lower(correction)))
             .filter(_ -> !UnmarkedLanguage.otherAccepts(piece, match))
-            .map(correction -> "'%s' may be a misspelling of '%s'".formatted(piece, correction));
+            .map(
+                correction -> WordingCatalog.carried().formatted(
+                    LanguageToolMessage.LITERAL_TYPO, language, piece, correction
+                )
+            );
     }
 
     private static String lower(String word) {

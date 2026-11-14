@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
+import eu.ciechanowiec.adocent.facts.ConventionNumberMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -30,39 +32,41 @@ record WrittenCalculation(String written, int start, int end, List<Operand> side
     /**
      * Gives what is wrong with the first pair of neighbouring sides that do not agree.
      *
-     * @param separator the decimal separator of the document's language
+     * @param notation the number notation of the document's language, which also words the message
      * @return the message for that pair, absent when every compared pair agrees
      */
-    Optional<String> failure(char separator) {
+    Optional<String> failure(NumberNotation notation) {
         return IntStream.range(1, this.sides().size())
-            .mapToObj(index -> this.pair(this.sides().get(index - 1), this.sides().get(index), separator))
+            .mapToObj(index -> this.pair(this.sides().get(index - 1), this.sides().get(index), notation))
             .flatMap(Optional::stream)
             .findFirst();
     }
 
-    private Optional<String> pair(Operand left, Operand right, char separator) {
+    private Optional<String> pair(Operand left, Operand right, NumberNotation notation) {
         if (left.stated().isPresent() && right.stated().isPresent()) {
             return Optional.empty();
         }
         return left.stated().or(right::stated)
-            .map(number -> this.stated(number, left.stated().isPresent() ? right : left, separator))
-            .orElseGet(() -> this.equated(left, right, separator));
+            .map(number -> this.stated(number, left.stated().isPresent() ? right : left, notation))
+            .orElseGet(() -> this.equated(left, right, notation));
     }
 
-    private Optional<String> stated(StatedNumber number, Operand calculated, char separator) {
+    private Optional<String> stated(StatedNumber number, Operand calculated, NumberNotation notation) {
         return number.states(calculated.value(), calculated.makeup().percent()) ? Optional.empty()
             : Optional.of(
-                "'%s' states %s, but the written calculation gives %s".formatted(
-                    this.written(), number.written(), calculated.value().written(separator)
+                WordingCatalog.carried().formatted(
+                    ConventionNumberMessage.CALCULATION_STATED, notation.language(), this.written(), number.written(),
+                    calculated.value().written(notation)
                 )
             );
     }
 
-    private Optional<String> equated(Operand left, Operand right, char separator) {
+    private Optional<String> equated(Operand left, Operand right, NumberNotation notation) {
         boolean integral = left.makeup().integral() && right.makeup().integral();
         return integral && !left.value().equals(right.value()) ? Optional.of(
-            "'%s' equates calculations that give %s and %s".formatted(
-                this.written(), left.value().written(separator), right.value().written(separator)
+            WordingCatalog.carried().formatted(
+                ConventionNumberMessage.CALCULATION_EQUATED, notation.language(), this.written(),
+                left.value().written(notation), right.value().written(notation)
             )
         ) : Optional.empty();
     }

@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Polish.CompanyFormAbbreviation",
-    "message": "Write 'S.K.A.' instead of 'SKA' for spółka komandytowo-akcyjna; art. 127 § 2 k.s.h. permits this abbreviation",
+    "message": "Napisz 'S.K.A.' zamiast 'SKA' (spółka komandytowo-akcyjna); ten skrót dopuszcza art. 127 § 2 k.s.h.",
     "line": 12,
     "column": 5,
     "severity": "error"

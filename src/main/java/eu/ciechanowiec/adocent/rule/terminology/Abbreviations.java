@@ -5,11 +5,13 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.facts.TerminologyMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import eu.ciechanowiec.adocent.rule.wording.SwappedWording;
 import eu.ciechanowiec.adocent.rule.wording.WordingCase;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -35,8 +37,6 @@ record Abbreviations(Vocabulary vocabulary) implements BuiltInCheck {
         )
     );
 
-    private static final String MESSAGE = "'%s' shortens a word that prose writes out as '%s'";
-
     @Override
     public RuleId id() {
         return TerminologyChecks.rule("Abbreviations");
@@ -48,7 +48,10 @@ record Abbreviations(Vocabulary vocabulary) implements BuiltInCheck {
         List<Pattern> terms = this.vocabulary().names().stream()
             .map(name -> Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(name) + "\\p{L}*"))
             .toList();
-        return SWEEP.in(parsed).found(parsed, MESSAGE).stream()
+        return SWEEP.in(parsed)
+            .found(
+                parsed, WordingCatalog.carried().text(TerminologyMessage.SHORTENED_WORD, parsed.document().language())
+            ).stream()
             .filter(finding -> !termed(finding.span(), source, terms)).toList();
     }
 

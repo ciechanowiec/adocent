@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Convention.SentenceSpacing",
-    "message": "'e.  K' separates two sentences by something other than one space",
+    "message": "'e.  K' oddziela dwa zdania czymś innym niż jedna spacja",
     "line": 7,
     "column": 11,
     "severity": "error"

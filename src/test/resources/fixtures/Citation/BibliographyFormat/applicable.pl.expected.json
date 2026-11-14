@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Citation.BibliographyFormat",
-    "message": "The bibliography uses the native AsciiDoc form; write it as a list under the \"[[sources]]\" anchor with entries anchored as \"[[id,Reference Label]]\"",
+    "message": "Wykaz źródeł ma natywną postać AsciiDoc; zapisz go jako listę pod kotwicą \"[[sources]]\", a pozycje z kotwicami \"[[id,Etykieta odwołania]]\"",
     "line": 11,
     "column": 1,
     "severity": "error"

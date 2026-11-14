@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Convention.QuotePunctuation",
-    "message": "'\"przyjętym.\"' places sentence punctuation inside the Polish quotation mark",
+    "message": "'\"przyjętym.\"' ma znak interpunkcyjny zdania wewnątrz cudzysłowu; postaw go po cudzysłowie",
     "line": 8,
     "column": 23,
     "severity": "error"

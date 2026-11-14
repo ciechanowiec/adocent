@@ -3,10 +3,12 @@ package eu.ciechanowiec.adocent.rule.polish;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.PolishMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AuthoredSentence;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -81,10 +83,11 @@ record OpeningPhraseComma() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return AuthoredSentence.of(parsed).stream().flatMap(OpeningPhraseComma::in).toList();
+        Language language = parsed.document().language();
+        return AuthoredSentence.of(parsed).stream().flatMap(sentence -> in(sentence, language)).toList();
     }
 
-    private static Stream<Finding> in(AuthoredSentence sentence) {
+    private static Stream<Finding> in(AuthoredSentence sentence, Language language) {
         Matcher match = OPENING.matcher(sentence.text());
         if (!match.find()) {
             return Stream.empty();
@@ -96,8 +99,7 @@ record OpeningPhraseComma() implements BuiltInCheck {
             .filter(phrase -> !unclosed(phrase)).filter(phrase -> !inserted(phrase, rest)).stream().map(
                 _ -> sentence.found(
                     comma, comma + 1,
-                    "Comma after the opening phrase '%s', which has no verb and takes no comma"
-                        .formatted(opening)
+                    WordingCatalog.carried().formatted(PolishMessage.OPENING_COMMA, language, opening)
                 )
             );
     }

@@ -1,11 +1,23 @@
 package eu.ciechanowiec.adocent.wording;
 
+import eu.ciechanowiec.adocent.facts.CitationBibliographyMessage;
+import eu.ciechanowiec.adocent.facts.CitationEntryMessage;
+import eu.ciechanowiec.adocent.facts.CitationMessage;
+import eu.ciechanowiec.adocent.facts.CommonMessage;
+import eu.ciechanowiec.adocent.facts.ConventionDateMessage;
+import eu.ciechanowiec.adocent.facts.ConventionMessage;
+import eu.ciechanowiec.adocent.facts.ConventionNumberMessage;
 import eu.ciechanowiec.adocent.facts.FixedWording;
+import eu.ciechanowiec.adocent.facts.LanguageToolMessage;
 import eu.ciechanowiec.adocent.facts.LegalProseWording;
 import eu.ciechanowiec.adocent.facts.LocatorWord;
 import eu.ciechanowiec.adocent.facts.MarkerWording;
 import eu.ciechanowiec.adocent.facts.MarkupMessage;
+import eu.ciechanowiec.adocent.facts.PolishActMessage;
+import eu.ciechanowiec.adocent.facts.PolishMessage;
+import eu.ciechanowiec.adocent.facts.PolishReferenceMessage;
 import eu.ciechanowiec.adocent.facts.RenderLabel;
+import eu.ciechanowiec.adocent.facts.TerminologyMessage;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
@@ -20,7 +32,11 @@ final class FixedTerms {
     static List<FixedWording> all() {
         return Stream.<FixedWording[]>of(
             MarkerWording.values(), LocatorWord.values(), RenderLabel.values(), LegalProseWording.values(),
-            MarkupMessage.values()
+            CitationBibliographyMessage.values(), CitationEntryMessage.values(), CitationMessage.values(),
+            CommonMessage.values(), ConventionDateMessage.values(), ConventionMessage.values(),
+            ConventionNumberMessage.values(), LanguageToolMessage.values(), MarkupMessage.values(),
+            PolishActMessage.values(), PolishMessage.values(), PolishReferenceMessage.values(),
+            TerminologyMessage.values()
         ).flatMap(Arrays::stream).toList();
     }
 }

@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.DateMidnight",
-    "message": "'12 a.m.' reads as midnight to one reader and as noon to another",
+    "message": "'12 a.m.' jeden czytelnik odczyta jako północ, a inny jako południe",
     "line": 3,
     "column": 25,
     "severity": "error"

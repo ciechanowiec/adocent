@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Write 'art. 300^15^' instead of 'art. 300(15)'",
+    "message": "Napisz 'art. 300^15^' zamiast 'art. 300(15)'",
     "line": 12,
     "column": 9,
     "severity": "error"

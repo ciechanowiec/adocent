@@ -120,7 +120,7 @@ class LegalUnitReferenceTest {
     void stillChecksAReferenceInsideAHeadingAndAnyLabelOutsideOne(String body, @TempDir Path root) {
         List<Finding> found = findings(root, body + "\n\nKonsument może odstąpić od umowy.");
         assertTrue(
-            found.stream().anyMatch(finding -> finding.message().startsWith("Add the cited act's abbreviation")),
+            found.stream().anyMatch(finding -> finding.message().startsWith("Dodaj skrót przywoływanego aktu")),
             found.toString()
         );
     }
@@ -129,7 +129,7 @@ class LegalUnitReferenceTest {
     void stillReportsAMalformedDesignationInsideAHeadingWithOtherWording(@TempDir Path root) {
         List<Finding> found = findings(root, "=== Zmiana ust. 2ab\n\nTekst.");
         assertEquals(2, found.size(), found.toString());
-        assertTrue(found.getFirst().message().contains("needs a designation"), found.toString());
+        assertTrue(found.getFirst().message().contains("z oznaczeniem w postaci"), found.toString());
     }
 
     @ParameterizedTest
@@ -147,8 +147,8 @@ class LegalUnitReferenceTest {
         List<Finding> found = findings(root, body);
         assertEquals(
             List.of(
-                ("Add the cited act's abbreviation immediately after '%s', "
-                    + "or link the document's own provision with an xref").formatted(reference)
+                ("Dodaj skrót przywoływanego aktu bezpośrednio po '%s' "
+                    + "albo połącz przepis tego dokumentu odsyłaczem xref").formatted(reference)
             ),
             found.stream().map(Finding::message).toList()
         );
@@ -160,9 +160,9 @@ class LegalUnitReferenceTest {
         List<Finding> found = findings(root, "Zgoda z art. 9 ust. 2 lit. a) lub na podstawie umowy wystarcza.");
         assertEquals(
             List.of(
-                "Write 'lit. a' instead of 'lit. a)'",
-                "Add the cited act's abbreviation immediately after 'art. 9 ust. 2 lit. a)', "
-                    + "or link the document's own provision with an xref"
+                "Napisz 'lit. a' zamiast 'lit. a)'",
+                "Dodaj skrót przywoływanego aktu bezpośrednio po 'art. 9 ust. 2 lit. a)' "
+                    + "albo połącz przepis tego dokumentu odsyłaczem xref"
             ), found.stream().map(Finding::message).toList()
         );
     }
@@ -182,9 +182,9 @@ class LegalUnitReferenceTest {
     @ParameterizedTest
     @CsvSource(
         delimiter = '|', quoteCharacter = '"', textBlock = """
-            Przepis ust. 1-2ab k.s.h. określa wyjątek.|'ust. 1-2ab' needs a designation in the form 'ust. N[a]'
-            Przepis lit. a-bc k.s.h. określa wyjątek.|'lit. a-bc' needs a designation in the form 'lit. x'
-            Przepis art. 5, 21¹ k.s.h. określa wyjątek.|Write 'art. 5, 21^1^' instead of 'art. 5, 21¹'
+            Przepis ust. 1-2ab k.s.h. określa wyjątek.|Zapisz 'ust. 1-2ab' z oznaczeniem w postaci 'ust. N[a]'
+            Przepis lit. a-bc k.s.h. określa wyjątek.|Zapisz 'lit. a-bc' z oznaczeniem w postaci 'lit. x'
+            Przepis art. 5, 21¹ k.s.h. określa wyjątek.|Napisz 'art. 5, 21^1^' zamiast 'art. 5, 21¹'
             """
     )
     void stillReportsAMalformedRangeEndpointOrListNotation(String body, String message, @TempDir Path root) {
@@ -236,7 +236,7 @@ class LegalUnitReferenceTest {
     void stillRequiresTheActAbbreviationAfterEveryParagraphReference(String reference, @TempDir Path root) {
         List<Finding> found = findings(root, "Przepis " + reference + " określa wyjątek.");
         assertEquals(1, found.size());
-        assertTrue(found.getFirst().message().contains("Add the cited act's abbreviation immediately after"));
+        assertTrue(found.getFirst().message().contains("Dodaj skrót przywoływanego aktu bezpośrednio po"));
         assertTrue(found.getFirst().replacement().isEmpty());
     }
 

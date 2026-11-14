@@ -1,7 +1,9 @@
 package eu.ciechanowiec.adocent.rule.polish;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.PolishMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.HeadingCase;
@@ -10,6 +12,7 @@ import eu.ciechanowiec.adocent.rule.wording.SentenceCase;
 import eu.ciechanowiec.adocent.rule.wording.WordedHeading;
 import eu.ciechanowiec.adocent.rule.wording.Wording;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -52,7 +55,7 @@ record HeadingSentenceCase(Vocabulary vocabulary) implements BuiltInCheck {
         DefinedTerms defined = DefinedTerms.of(parsed);
         return new Wording(parsed).headings().stream()
             .filter(heading -> !this.sentenced(heading, sentence, defined))
-            .map(HeadingSentenceCase::at)
+            .map(heading -> at(heading, parsed.document().language()))
             .toList();
     }
 
@@ -72,10 +75,9 @@ record HeadingSentenceCase(Vocabulary vocabulary) implements BuiltInCheck {
             && sentence.lowered(casing, later);
     }
 
-    private static Finding at(WordedHeading heading) {
+    private static Finding at(WordedHeading heading, Language language) {
         return heading.found(
-            ("'%s' is outside sentence case, where a Polish heading capitalizes its first word and "
-                + "its proper names alone").formatted(heading.wording().strip())
+            WordingCatalog.carried().formatted(PolishMessage.HEADING_CASE, language, heading.wording().strip())
         );
     }
 }

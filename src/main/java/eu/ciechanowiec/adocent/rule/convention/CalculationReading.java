@@ -71,10 +71,11 @@ record CalculationReading(CalculationEdges edges, NumberNotation notation) {
             return false;
         }
         CalculationReading separated = new CalculationReading(this.edges(), this.notation().separated());
-        char separator = this.notation().separator();
         return IntStream.range(calculation.start(), calculation.end())
             .filter(at -> at == calculation.start() || this.grouped(at))
-            .anyMatch(at -> separated.chain(at).filter(read -> read.failure(separator).isEmpty()).isPresent());
+            .anyMatch(
+                at -> separated.chain(at).filter(read -> read.failure(this.notation()).isEmpty()).isPresent()
+            );
     }
 
     private boolean grouped(int at) {

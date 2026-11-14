@@ -2,10 +2,12 @@ package eu.ciechanowiec.adocent.rule.polish;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.PolishMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.HeadingOpening;
 import eu.ciechanowiec.adocent.rule.wording.WordingCase;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -17,9 +19,6 @@ import java.util.List;
  * as not.
  */
 record InterrogativeHeadings() implements BuiltInCheck {
-
-    private static final String MESSAGE
-        = "'%s' opens a question-style heading, where a heading names its topic with a noun phrase";
 
     private static final HeadingOpening SWEEP = HeadingOpening.of(
         "polish/interrogative-openers",
@@ -33,6 +32,8 @@ record InterrogativeHeadings() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed, MESSAGE);
+        return SWEEP.found(
+            parsed, WordingCatalog.carried().text(PolishMessage.QUESTION_HEADING, parsed.document().language())
+        );
     }
 }

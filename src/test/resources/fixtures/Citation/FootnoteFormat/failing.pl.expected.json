@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Citation.FootnoteFormat",
-    "message": "The source item is not written as \"<<id>>, LOCATOR: quote\", with the items separated by \"; \" and a \"]\" inside a quote escaped as \"\\]\"",
+    "message": "Zapisz pozycję źródła jako \"<<id>>, LOKALIZATOR: cytat\", rozdzielaj pozycje znakami \"; \", a \"]\" w cytacie zapisz jako \"\\]\"",
     "line": 3,
     "column": 61,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Citation.FootnoteFormat",
-    "message": "The citation footnote \"retention\" is defined a second time, where a later citation of it is written \"footnote:retention[]\" with empty brackets",
+    "message": "Przypis źródłowy \"retention\" zdefiniowano drugi raz; późniejsze przywołanie zapisz jako \"footnote:retention[]\" z pustymi nawiasami",
     "line": 5,
     "column": 37,
     "severity": "error"

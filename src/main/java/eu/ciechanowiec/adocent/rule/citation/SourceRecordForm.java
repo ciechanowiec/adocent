@@ -4,10 +4,13 @@ import eu.ciechanowiec.adocent.document.BibliographyItem;
 import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.EntryBlock;
 import eu.ciechanowiec.adocent.document.SourcesSection;
+import eu.ciechanowiec.adocent.facts.CitationBibliographyMessage;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceRecord;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -34,7 +37,8 @@ record SourceRecordForm(ParsedDocument parsed) {
                 .filter(sourceRecord -> !items.contains(sourceRecord.position())).flatMap(this::orphan),
             new SourcesSection(this.parsed()).misplaced().stream().map(
                 position -> Finding.at(
-                    this.source().at(position), "The source record is outside the canonical Sources section"
+                    this.source().at(position),
+                    WordingCatalog.carried().text(CitationBibliographyMessage.RECORD_OUTSIDE, this.language())
                 )
             )
         ).toList();
@@ -46,11 +50,15 @@ record SourceRecordForm(ParsedDocument parsed) {
             Stream.of(
                 Finding.at(
                     this.source().at(sourceRecord.position()),
-                    "The explicit source record requires an outer ordered item opening with \"[[id,Reference Label]]\""
+                    WordingCatalog.carried().text(CitationBibliographyMessage.RECORD_ITEM, this.language())
                 )
             ),
-            new SourceFieldForm(block).findings().stream()
+            new SourceFieldForm(block, this.language()).findings().stream()
         );
+    }
+
+    private Language language() {
+        return this.parsed().document().language();
     }
 
     private DocumentSource source() {

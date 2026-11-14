@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.Arithmetic",
-    "message": "'12 + 8 = 21' states 21, but the written calculation gives 20",
+    "message": "'12 + 8 = 21' podaje 21, ale zapisane obliczenie daje 20",
     "line": 3,
     "column": 37,
     "severity": "error"

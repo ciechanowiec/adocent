@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.DateFormat",
-    "message": "'2026-05-19' uses a date form outside the Polish convention; use '31 sierpnia 2028 r.', 'sierpień 2028 r.', or a four-digit year as appropriate",
+    "message": "'2026-05-19' to zapis daty spoza polskiej konwencji; użyj postaci '31 sierpnia 2028 r.', 'sierpień 2028 r.' albo czterocyfrowego roku",
     "line": 3,
     "column": 21,
     "severity": "error"

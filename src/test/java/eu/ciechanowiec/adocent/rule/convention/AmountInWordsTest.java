@@ -33,7 +33,8 @@ class AmountInWordsTest {
         Finding finding = findings.getFirst();
         assertEquals(sentence.indexOf(number) + 1, finding.span().startColumn(), sentence);
         assertEquals(sentence.indexOf(')', sentence.indexOf(number)) + 1, finding.span().endColumn(), sentence);
-        assertTrue(finding.message().startsWith("'" + number + "' and its words '"), finding.message());
+        String words = language == Language.POLISH ? "' i zapis słowny '" : "' and its words '";
+        assertTrue(finding.message().startsWith("'" + number + words), finding.message());
     }
 
     @ParameterizedTest

@@ -1,10 +1,13 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
+import eu.ciechanowiec.adocent.facts.CitationMessage;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -30,19 +33,19 @@ record Overreach() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         Document document = parsed.document();
-        ClaimSignals signals = ClaimSignals.overreach(document.language());
+        Language language = document.language();
+        ClaimSignals signals = ClaimSignals.overreach(language);
         return new ClaimScope(new CitationReading(parsed), signals)
             .unsupported()
             .stream()
-            .flatMap(claim -> claim.missing().stream().map(signal -> finding(claim.segment(), signal)))
+            .flatMap(claim -> claim.missing().stream().map(signal -> finding(claim.segment(), signal, language)))
             .toList();
     }
 
-    private static Finding finding(ClaimSegment segment, SignalMatch signal) {
+    private static Finding finding(ClaimSegment segment, SignalMatch signal, Language language) {
         String written = segment.claim().substring(signal.offset(), signal.offset() + signal.length());
         return segment.lead().found(
-            "The claim states \"%s\", which none of the quotes it cites carries, so the claim may reach "
-                .formatted(written) + "past what its sources support",
+            WordingCatalog.carried().formatted(CitationMessage.OVERREACH, language, written),
             segment.claimStart() + signal.offset(),
             signal.length()
         );

@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.facts.ConventionMessage;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
@@ -10,6 +11,7 @@ import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.OptionalEnding;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.MatchResult;
@@ -67,12 +69,16 @@ record OptionalPlurals() implements BuiltInCheck {
             .filter(match -> !polish || plural(match))
             .map(
                 match -> line.found(
-                    match, "'%s' writes the plural ending in parentheses".formatted(line.matched(match))
+                    match, WordingCatalog.carried().formatted(
+                        ConventionMessage.PLURAL_ENDING, language, line.matched(match)
+                    )
                 )
             );
         Stream<Finding> endings = polish ? OptionalEnding.polish(line.wording()).stream().map(
             match -> line.found(
-                match, "'%s' writes an alternative ending in parentheses".formatted(line.matched(match))
+                match, WordingCatalog.carried().formatted(
+                    ConventionMessage.ALTERNATIVE_ENDING, language, line.matched(match)
+                )
             )
         ) : Stream.empty();
         return Stream.concat(plurals, endings)

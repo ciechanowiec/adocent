@@ -3,10 +3,13 @@ package eu.ciechanowiec.adocent.rule.polish;
 import eu.ciechanowiec.adocent.document.CrossReference;
 import eu.ciechanowiec.adocent.document.CrossReferences;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.PolishReferenceMessage;
 import eu.ciechanowiec.adocent.notation.ActAbbreviationCandidate;
 import eu.ciechanowiec.adocent.notation.EstablishedAct;
 import eu.ciechanowiec.adocent.notation.LegalUnitSpan;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -18,10 +21,13 @@ import java.util.stream.Stream;
 /**
  * The act abbreviation required at the end of every complete prose reference.
  *
- * @param wording one independent prose owner
- * @param units   the statutory units recognized within that owner
+ * @param wording  one independent prose owner
+ * @param units    the statutory units recognized within that owner
+ * @param language the language of the checked text
  */
-record ReferencedAct(LegalReferenceWording wording, List<LegalUnitSpan> units) {
+record ReferencedAct(LegalReferenceWording wording, List<LegalUnitSpan> units, Language language) {
+
+    private static final WordingCatalog WORDING = WordingCatalog.carried();
 
     private static final Pattern SPACE = Pattern.compile("(?U)\\s*");
 
@@ -79,24 +85,31 @@ record ReferencedAct(LegalReferenceWording wording, List<LegalUnitSpan> units) {
      * which an xref links.
      */
     private String message(String reference, int end) {
-        return this.definition(end).map(label -> named(reference, label, "a cross-reference to its definition"))
-            .or(() -> this.title(end).map(clause -> named(reference, clause, "its title"))).orElseGet(
-                () -> ("Add the cited act's abbreviation immediately after '%s', "
-                    + "or link the document's own provision with an xref").formatted(reference)
-            );
+        return this.definition(end).map(
+            label -> this.named(
+                reference, label, PolishReferenceMessage.ESTABLISHED_FOR_DEFINITION,
+                PolishReferenceMessage.ABBREVIATION_FOR_DEFINITION
+            )
+        ).or(
+            () -> this.title(end).map(
+                clause -> this.named(
+                    reference, clause, PolishReferenceMessage.ESTABLISHED_FOR_TITLE,
+                    PolishReferenceMessage.ABBREVIATION_FOR_TITLE
+                )
+            )
+        ).orElseGet(() -> WORDING.formatted(PolishReferenceMessage.BARE_REFERENCE, this.language(), reference));
     }
 
-    private static String named(String reference, String naming, String form) {
+    /*
+     * The two messages say what the reference names its act by: its title or a link to a definition.
+     */
+    private String named(
+        String reference, String naming, PolishReferenceMessage established, PolishReferenceMessage abbreviated
+    ) {
         return PolishLegalNotation.establishedActs().stream()
             .filter(act -> act.identifiedBy(naming) || spelled(act, naming))
-            .findFirst().map(
-                act -> "End '%s' with '%s', the established name of this act, instead of %s".formatted(
-                    reference, act.name(), form
-                )
-            ).orElseGet(
-                () -> ("End '%s' with the act's abbreviation instead of %s: use the abbreviation introduced "
-                    + "for this act, or introduce one in parentheses after its full title").formatted(reference, form)
-            );
+            .findFirst().map(act -> WORDING.formatted(established, this.language(), reference, act.name()))
+            .orElseGet(() -> WORDING.formatted(abbreviated, this.language(), reference));
     }
 
     private static boolean spelled(EstablishedAct act, String naming) {

@@ -2,9 +2,11 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.CitationMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.io.TempDir;
@@ -60,8 +62,7 @@ class CitationCourtTest {
     )
     void reportsWhatTheAbbreviationDoesNotSupport(Language language, String claim, String quote, String unsupported) {
         ParsedDocument parsed = this.cited(language, claim, quote);
-        String expected = "The claim states \"%s\", which none of the quotes it cites carries, so the claim may "
-            .formatted(unsupported) + "reach past what its sources support";
+        String expected = WordingCatalog.carried().formatted(CitationMessage.OVERREACH, language, unsupported);
         assertEquals(List.of(expected), new Overreach().findings(parsed).stream().map(Finding::message).toList());
         assertEquals(1, new InferencePrefix().findings(parsed).size());
     }

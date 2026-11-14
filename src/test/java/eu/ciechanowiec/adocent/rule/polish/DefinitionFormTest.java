@@ -79,8 +79,8 @@ class DefinitionFormTest {
         assertEquals(Optional.of("(k.c.)"), findings(root, body).getFirst().replacement());
         List<Finding> acts = new LanguageText(root, Language.POLISH).checked(new ActAbbreviation(false), body);
         assertEquals(2, acts.size());
-        assertTrue(acts.getLast().message().startsWith("Introduce 'k.c.'"));
-        assertTrue(acts.getLast().message().contains("full title"));
+        assertTrue(acts.getLast().message().startsWith("Przed użyciem wprowadź 'k.c.'"));
+        assertTrue(acts.getLast().message().contains("pełnym tytule"));
     }
 
     @Test
@@ -120,7 +120,7 @@ class DefinitionFormTest {
         List<Finding> found = findings(root, "Uczestnicy, zwani dalej " + name + ", działają.");
         assertEquals(1, found.size());
         assertEquals(Optional.empty(), found.getFirst().replacement());
-        assertTrue(found.getFirst().message().contains("nominative"));
+        assertTrue(found.getFirst().message().contains("mianowniku"));
     }
 
     private static List<Finding> findings(Path root, String body) {

@@ -27,7 +27,7 @@ class CurrencyCodeTest {
         List<Finding> found = findings(root, "Waluta: " + text + ".");
         assertEquals(1, found.size());
         assertEquals(Optional.of("zł"), found.getFirst().replacement());
-        assertEquals("Write 'zł' instead of 'PLN' outside a table cell", found.getFirst().message());
+        assertEquals("Poza komórką tabeli napisz 'zł' zamiast 'PLN'", found.getFirst().message());
     }
 
     @ParameterizedTest

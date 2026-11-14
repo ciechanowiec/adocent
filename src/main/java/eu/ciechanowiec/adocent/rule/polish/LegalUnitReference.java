@@ -2,16 +2,20 @@ package eu.ciechanowiec.adocent.rule.polish;
 
 import eu.ciechanowiec.adocent.document.CrossReference;
 import eu.ciechanowiec.adocent.document.CrossReferences;
+import eu.ciechanowiec.adocent.facts.CommonMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.PolishReferenceMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.notation.LegalReferenceGrammar;
 import eu.ciechanowiec.adocent.notation.LegalUnit;
 import eu.ciechanowiec.adocent.notation.LegalUnitSpan;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
-import eu.ciechanowiec.adocent.notation.RejectedUnitForm;
+import eu.ciechanowiec.adocent.notation.RejectedUnitPhrase;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
@@ -31,6 +35,8 @@ import java.util.stream.Stream;
  */
 record LegalUnitReference() implements BuiltInCheck {
 
+    private static final WordingCatalog WORDING = WordingCatalog.carried();
+
     private static final Pattern SPACES = Pattern.compile("(?U)\\s+");
 
     private static final Pattern LABEL_PREFIX = Pattern.compile("(?U)[=#.\\s\\x{0}]*");
@@ -49,8 +55,9 @@ record LegalUnitReference() implements BuiltInCheck {
         Set<HeadingLine> headings = parsed.document().sections().stream()
             .map(section -> new HeadingLine(section.span().path(), section.span().startLine()))
             .collect(Collectors.toUnmodifiableSet());
+        Language language = parsed.document().language();
         return LegalReferenceWording.in(parsed).stream().filter(wording -> !ownLabel(wording, headings))
-            .flatMap(LegalUnitReference::on).distinct().toList();
+            .flatMap(wording -> on(wording, language)).distinct().toList();
     }
 
     /*
@@ -77,16 +84,16 @@ record LegalUnitReference() implements BuiltInCheck {
         return new Finding(source.span(match.start(), match.end()), message, replacement);
     }
 
-    private static Stream<Finding> on(LegalReferenceWording line) {
+    private static Stream<Finding> on(LegalReferenceWording line, Language language) {
         List<LegalUnitSpan> units = new LegalReferenceGrammar(line.text()).units();
-        Stream<Finding> spelling = units.stream().flatMap(unit -> spelling(line, unit).stream());
-        Stream<Finding> phrases = units.stream().flatMap(unit -> phrases(line, unit));
+        Stream<Finding> spelling = units.stream().flatMap(unit -> spelling(line, unit, language).stream());
+        Stream<Finding> phrases = units.stream().flatMap(unit -> phrases(line, unit, language));
         Stream<Finding> order = IntStream.range(1, units.size())
-            .mapToObj(at -> order(line, units.subList(0, at), units.get(at))).flatMap(Optional::stream);
+            .mapToObj(at -> order(line, units.subList(0, at), units.get(at), language)).flatMap(Optional::stream);
         Stream<Finding> periods = IntStream.range(1, units.size())
-            .mapToObj(at -> period(line, units.get(at - 1), units.get(at))).flatMap(Optional::stream);
+            .mapToObj(at -> period(line, units.get(at - 1), units.get(at), language)).flatMap(Optional::stream);
         List<LegalUnitSpan> cited = units.stream().filter(unit -> !linked(line, unit)).toList();
-        return Stream.of(spelling, phrases, order, periods, new ReferencedAct(line, cited).missing())
+        return Stream.of(spelling, phrases, order, periods, new ReferencedAct(line, cited, language).missing())
             .flatMap(findings -> findings);
     }
 
@@ -100,15 +107,14 @@ record LegalUnitReference() implements BuiltInCheck {
             .anyMatch(reference -> reference.start() <= unit.match().start() && unit.match().end() <= reference.end());
     }
 
-    private static Optional<Finding> spelling(LegalReferenceWording line, LegalUnitSpan unit) {
+    private static Optional<Finding> spelling(LegalReferenceWording line, LegalUnitSpan unit, Language language) {
         MatchResult match = unit.match();
         if (!unit.validDesignations()) {
             return Optional.of(
                 found(
-                    line, match, "'%s' needs a designation in the form '%s %s'".formatted(
-                        match.group(), unit.unit().keyword(), PolishLegalNotation.designationExample(
-                            unit.unit().designation()
-                        )
+                    line, match, WORDING.formatted(
+                        PolishReferenceMessage.UNIT_DESIGNATION, language, match.group(), unit.unit().keyword(),
+                        PolishLegalNotation.designationExample(unit.unit().designation())
                     ), Optional.empty()
                 )
             );
@@ -117,9 +123,8 @@ record LegalUnitReference() implements BuiltInCheck {
         return canonical.equals(SPACES.matcher(match.group()).replaceAll(" ")) ? Optional.empty()
             : Optional.of(
                 found(
-                    line, match, "Write '%s' instead of '%s'".formatted(canonical, match.group()), Optional.of(
-                        canonical
-                    )
+                    line, match, WORDING.formatted(CommonMessage.WRITE_INSTEAD, language, canonical, match.group()),
+                    Optional.of(canonical)
                 )
             );
     }
@@ -137,33 +142,35 @@ record LegalUnitReference() implements BuiltInCheck {
         return ReferencedAct.enclosing(text, unit) ? labelled + ")" : labelled;
     }
 
-    private static Stream<Finding> phrases(LegalReferenceWording line, LegalUnitSpan unit) {
+    private static Stream<Finding> phrases(LegalReferenceWording line, LegalUnitSpan unit, Language language) {
         return PolishLegalNotation.rejectedPhrases().stream().flatMap(
             form -> Pattern.compile("(?U)\\G\\s+(?<phrase>" + form.pattern() + ")")
                 .matcher(line.text()).region(unit.match().end(), line.text().length()).results()
-                .map(match -> phrase(line, match, form))
+                .map(match -> phrase(line, match, form, language))
         );
     }
 
-    private static Finding phrase(LegalReferenceWording line, MatchResult match, RejectedUnitForm form) {
-        return found(line, match, "Replace '%s' with %s".formatted(form.form(), form.canonical()), Optional.empty());
+    private static Finding phrase(
+        LegalReferenceWording line, MatchResult match, RejectedUnitPhrase form, Language language
+    ) {
+        return found(line, match, WORDING.formatted(form.reason(), language, form.form()), Optional.empty());
     }
 
     private static Optional<Finding> order(
-        LegalReferenceWording line, List<LegalUnitSpan> preceding, LegalUnitSpan after
+        LegalReferenceWording line, List<LegalUnitSpan> preceding, LegalUnitSpan after, Language language
     ) {
         LegalUnitSpan before = preceding.getLast();
         if (!adjacent(line, before, after) || before.unit().order() < after.unit().order()) {
             return Optional.empty();
         }
-        return repeated(line, preceding, after).or(
+        return repeated(line, preceding, after, language).or(
             () -> {
                 String hierarchy = PolishLegalNotation.units().stream().map(LegalUnit::keyword).collect(
                     Collectors.joining(" ")
                 );
                 return Optional.of(
                     found(
-                        line, after.match(), "Write legal units once each in this order: '" + hierarchy + "'",
+                        line, after.match(), WORDING.formatted(PolishReferenceMessage.UNIT_ORDER, language, hierarchy),
                         Optional.empty()
                     )
                 );
@@ -177,7 +184,7 @@ record LegalUnitReference() implements BuiltInCheck {
      * author left out.
      */
     private static Optional<Finding> repeated(
-        LegalReferenceWording line, List<LegalUnitSpan> preceding, LegalUnitSpan after
+        LegalReferenceWording line, List<LegalUnitSpan> preceding, LegalUnitSpan after, Language language
     ) {
         LegalUnitSpan before = preceding.getLast();
         List<String> designations = before.designations();
@@ -195,7 +202,8 @@ record LegalUnitReference() implements BuiltInCheck {
                     int end = before.match().end("designation");
                     return new Finding(
                         line.span(end - item.length(), end),
-                        "Repeat '%s' before '%s'".formatted(parent.unit().keyword(), item), Optional.empty()
+                        WORDING.formatted(PolishReferenceMessage.UNIT_REPEAT, language, parent.unit().keyword(), item),
+                        Optional.empty()
                     );
                 }
             );
@@ -205,7 +213,9 @@ record LegalUnitReference() implements BuiltInCheck {
         return line.text().substring(before.match().end(), after.match().start()).matches("(?U)\\s*");
     }
 
-    private static Optional<Finding> period(LegalReferenceWording line, LegalUnitSpan before, LegalUnitSpan after) {
+    private static Optional<Finding> period(
+        LegalReferenceWording line, LegalUnitSpan before, LegalUnitSpan after, Language language
+    ) {
         if (!before.strayPeriodBefore(line.text(), after)) {
             return Optional.empty();
         }
@@ -213,7 +223,8 @@ record LegalUnitReference() implements BuiltInCheck {
         int end = before.match().end();
         return Optional.of(
             new Finding(
-                line.span(end, end + 1), "Remove the period after '%s'".formatted(designation), Optional.of("")
+                line.span(end, end + 1), WORDING.formatted(PolishReferenceMessage.UNIT_PERIOD, language, designation),
+                Optional.of("")
             )
         );
     }

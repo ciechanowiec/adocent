@@ -1,11 +1,14 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
+import eu.ciechanowiec.adocent.facts.ConventionMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.Wording;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -30,12 +33,15 @@ record AcronymPeriods() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
+        Language language = parsed.document().language();
         return new Wording(parsed).lines().stream().flatMap(
             line -> DOTTED.matcher(line.wording()).results()
                 .filter(match -> !companyForm(line.wording(), match))
                 .map(
                     match -> line.found(
-                        match, "'%s' writes a period between the letters of an acronym".formatted(match.group())
+                        match, WordingCatalog.carried().formatted(
+                            ConventionMessage.ACRONYM_PERIODS, language, match.group()
+                        )
                     )
                 )
         ).toList();

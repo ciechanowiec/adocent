@@ -50,6 +50,15 @@ public final class LegalJournal {
     }
 
     /**
+     * Says whether the journal numbered its issues in earlier years, which its historical form records.
+     *
+     * @return whether the journal declares a historical form with an issue number
+     */
+    public boolean numbered() {
+        return this.definition.has("legacyPattern");
+    }
+
+    /**
      * Gives the accepted address forms as author-facing symbolic examples.
      *
      * @return current, historical and additional publication forms, or one form per issuer of a journal

@@ -6,10 +6,12 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.facts.TerminologyMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.NamedWording;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -68,7 +70,7 @@ record TermForm(Vocabulary vocabulary) implements BuiltInCheck {
         List<List<TermSpan>> spans = based.stream().map(TermRun::spans).toList();
         TermChoices choices = TermChoices.of(spans.stream().flatMap(List::stream).toList(), language);
         List<Finding> terms = spans.stream()
-            .flatMap(run -> run.stream().flatMap(span -> departure(span, choices).stream()).limit(1))
+            .flatMap(run -> run.stream().flatMap(span -> departure(span, choices, language).stream()).limit(1))
             .toList();
         List<SourceLine> worded = lines.stream()
             .map(WordedLine::masked)
@@ -88,10 +90,12 @@ record TermForm(Vocabulary vocabulary) implements BuiltInCheck {
         return sameLine && first.startColumn() <= second.endColumn() && second.startColumn() <= first.endColumn();
     }
 
-    private static Optional<Finding> departure(TermSpan span, TermChoices choices) {
+    private static Optional<Finding> departure(TermSpan span, TermChoices choices, Language language) {
         return choices.departed(span).map(
             chosen -> span.found(
-                "'%s' conflicts with the document's form '%s'".formatted(span.written(), chosen.written())
+                WordingCatalog.carried().formatted(
+                    TerminologyMessage.TERM_VARIANT, language, span.written(), chosen.written()
+                )
             )
         );
     }

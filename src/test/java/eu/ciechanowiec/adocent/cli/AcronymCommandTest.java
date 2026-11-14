@@ -94,11 +94,12 @@ class AcronymCommandTest {
             original.replace(SOURCES, body).lines().takeWhile(line -> !line.contains(introduction)).count()
         );
         assertEquals(
-            "'%s' is spelled out at line %d, in another section; ".formatted(
-                wording(language, "GNI", "PKB"), expanded
-            ) + "write '%s' at its first use in this section".formatted(
-                wording(language, "gross national income (GNI)", "produkt krajowy brutto (PKB)")
-            ),
+            wording(
+                language, "'GNI' is spelled out at line %d, in another section; write 'gross national income (GNI)' "
+                    + "at its first use in this section",
+                "Skrótowiec 'PKB' rozwinięto w wierszu %d, w innej sekcji; przy pierwszym użyciu w tej sekcji "
+                    + "napisz 'produkt krajowy brutto (PKB)'"
+            ).formatted(expanded),
             findings.getFirst().get("message").asString()
         );
     }
@@ -132,8 +133,10 @@ class AcronymCommandTest {
             .filter(finding -> "Terminology.Acronyms".equals(finding.get("rule").asString())).toList();
         assertEquals(1, findings.size(), findings.toString());
         assertEquals(
-            "'UUID' is used before the document expands it; write its full name followed by '(UUID)'", findings
-                .getFirst().get("message").asString()
+            wording(
+                language, "'UUID' is used before the document expands it; write its full name followed by '(UUID)'",
+                "Skrótowiec 'UUID' występuje przed rozwinięciem; napisz pełną nazwę, a po niej '(UUID)'"
+            ), findings.getFirst().get("message").asString()
         );
     }
 

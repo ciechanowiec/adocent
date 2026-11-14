@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.SentenceSpacing",
-    "message": "'e.  K' separates two sentences by something other than one space",
+    "message": "'e.  K' oddziela dwa zdania czymś innym niż jedna spacja",
     "line": 3,
     "column": 11,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.SentenceSpacing",
-    "message": "'ę.  C' separates two sentences by something other than one space",
+    "message": "'ę.  C' oddziela dwa zdania czymś innym niż jedna spacja",
     "line": 5,
     "column": 25,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.SentenceSpacing",
-    "message": "'m.N' separates two sentences by something other than one space",
+    "message": "'m.N' oddziela dwa zdania czymś innym niż jedna spacja",
     "line": 12,
     "column": 28,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.SentenceSpacing",
-    "message": "'s.H' separates two sentences by something other than one space",
+    "message": "'s.H' oddziela dwa zdania czymś innym niż jedna spacja",
     "line": 14,
     "column": 24,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.SentenceSpacing",
-    "message": "'y.N' separates two sentences by something other than one space",
+    "message": "'y.N' oddziela dwa zdania czymś innym niż jedna spacja",
     "line": 16,
     "column": 15,
     "severity": "error"

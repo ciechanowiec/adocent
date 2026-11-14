@@ -1,7 +1,10 @@
 package eu.ciechanowiec.adocent.rule.terminology;
 
+import eu.ciechanowiec.adocent.facts.CommonMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.rule.wording.AcronymOccurrences;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Optional;
@@ -20,8 +23,9 @@ import java.util.stream.Stream;
  * @param wording     the author-written wording in the offset space of the occurrences
  * @param terms       the acronyms written only in capitals
  * @param occurrences the acronym occurrences that place an offset in its source
+ * @param language    the language of the checked text
  */
-record AcronymCapitals(String wording, Collection<String> terms, AcronymOccurrences occurrences) {
+record AcronymCapitals(String wording, Collection<String> terms, AcronymOccurrences occurrences, Language language) {
 
     /**
      * Gives a finding for each other spelling of a listed acronym.
@@ -51,7 +55,10 @@ record AcronymCapitals(String wording, Collection<String> terms, AcronymOccurren
 
     private Finding finding(MatchResult match, String term) {
         return new Finding(
-            this.occurrences().span(match), "Write '%s' instead of '%s'".formatted(term, undotted(match.group())),
+            this.occurrences().span(match),
+            WordingCatalog.carried().formatted(
+                CommonMessage.WRITE_INSTEAD, this.language(), term, undotted(match.group())
+            ),
             Optional.empty()
         );
     }

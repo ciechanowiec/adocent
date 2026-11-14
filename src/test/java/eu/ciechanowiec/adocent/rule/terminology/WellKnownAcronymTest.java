@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.TerminologyMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -27,9 +29,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 @ParameterizedClass
 @EnumSource(Language.class)
 class WellKnownAcronymTest {
-
-    private static final String OBJECTION
-        = "'%1$s' is used before the document expands it; write its full name followed by '(%1$s)'";
 
     private final Language language;
 
@@ -73,7 +72,9 @@ class WellKnownAcronymTest {
     @Test
     void stillRequiresAnExpansionBesideTheFamiliarPolishCurrencyCode() {
         assertEquals(
-            List.of(OBJECTION.formatted("QZR")),
+            List.of(
+                WordingCatalog.carried().formatted(TerminologyMessage.ACRONYM_UNEXPANDED, this.language, "QZR", "QZR")
+            ),
             this.raised(this.of("The QZR accepts PLN.", "Biuro QZR przyjmuje PLN."))
         );
     }
@@ -96,7 +97,9 @@ class WellKnownAcronymTest {
     @Test
     void reportsASpecialistAcronymBesideWellKnownOnes() {
         assertEquals(
-            List.of(OBJECTION.formatted("QZR")),
+            List.of(
+                WordingCatalog.carried().formatted(TerminologyMessage.ACRONYM_UNEXPANDED, this.language, "QZR", "QZR")
+            ),
             this.raised(this.of("The QZR office in the USA pays 40 USD.", "Biuro QZR w USA płaci 40 USD."))
         );
     }
@@ -105,7 +108,9 @@ class WellKnownAcronymTest {
     @ValueSource(strings = {"USDC", "UNHCR", "USAF", "GBPS", "EURX", "PLNX"})
     void reportsALongerTokenThatBeginsWithAWellKnownAcronym(String token) {
         assertEquals(
-            List.of(OBJECTION.formatted(token)),
+            List.of(
+                WordingCatalog.carried().formatted(TerminologyMessage.ACRONYM_UNEXPANDED, this.language, token, token)
+            ),
             this.raised(this.of("The office accepts %s.", "Biuro przyjmuje %s.").formatted(token))
         );
     }

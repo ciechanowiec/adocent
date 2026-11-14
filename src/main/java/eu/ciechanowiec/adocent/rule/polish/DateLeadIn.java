@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.polish;
 
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.AuthoredSourceFields;
+import eu.ciechanowiec.adocent.facts.CommonMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.LegalProseWording;
@@ -40,30 +41,31 @@ record DateLeadIn() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
+        Language language = parsed.document().language();
         Stream<Finding> located = Stream.concat(
             LegalReferenceWording.includingSourceFields(parsed).stream(),
             LegalReferenceWording.authoredLocators(parsed)
-        ).flatMap(DateLeadIn::findings);
-        return Stream.concat(located, unlocated(parsed)).distinct().toList();
+        ).flatMap(wording -> findings(wording, language));
+        return Stream.concat(located, unlocated(parsed, language)).distinct().toList();
     }
 
-    private static Stream<Finding> findings(LegalReferenceWording wording) {
+    private static Stream<Finding> findings(LegalReferenceWording wording, Language language) {
         return matches(wording.text()).map(
             match -> new Finding(
-                wording.span(match.start(), match.end()), message(match), replacement(wording, match)
+                wording.span(match.start(), match.end()), message(match, language), replacement(wording, match)
             )
         );
     }
 
-    private static Stream<Finding> unlocated(ParsedDocument parsed) {
+    private static Stream<Finding> unlocated(ParsedDocument parsed, Language language) {
         AuthoredSourceFields metadata = new AuthoredSourceFields(parsed);
         AuthorWording author = metadata.author();
         return metadata.unlocated().stream().flatMap(
             field -> matches(author.inlineAcrossLanguages(field.value())).map(
                 match -> new Finding(
-                    field.line().span(), WordingCatalog.carried()
-                        .text(LegalProseWording.DATE_LEAD_IN_FIELD, Language.POLISH)
-                        .formatted(field.key(), message(match)), Optional.empty()
+                    field.line().span(), WordingCatalog.carried().formatted(
+                        CommonMessage.FIELD, language, field.key(), message(match, language)
+                    ), Optional.empty()
                 )
             )
         );
@@ -81,10 +83,9 @@ record DateLeadIn() implements BuiltInCheck {
             ? Character.toUpperCase(shortForm.charAt(0)) + shortForm.substring(1) : shortForm;
     }
 
-    private static String message(MatchResult match) {
+    private static String message(MatchResult match, Language language) {
         String corrected = canonical(match) + match.group("gap") + match.group("date");
-        return WordingCatalog.carried().text(LegalProseWording.DATE_LEAD_IN, Language.POLISH)
-            .formatted(corrected, match.group());
+        return WordingCatalog.carried().formatted(LegalProseWording.DATE_LEAD_IN, language, corrected, match.group());
     }
 
     private static Optional<String> replacement(LegalReferenceWording wording, MatchResult match) {

@@ -1,7 +1,10 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.document.EntryBlock;
+import eu.ciechanowiec.adocent.facts.CitationEntryMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -12,7 +15,9 @@ import java.util.stream.Stream;
  *
  * @param block the actual field record
  */
-record SourceFieldForm(EntryBlock block) {
+record SourceFieldForm(EntryBlock block, Language language) {
+
+    private static final WordingCatalog WORDING = WordingCatalog.carried();
 
     /**
      * Reports repeated keys and proven physical layout violations.
@@ -25,14 +30,12 @@ record SourceFieldForm(EntryBlock block) {
             this.block().fields().stream().filter(field -> !seen.add(field.identity()))
                 .map(
                     field -> Finding.at(
-                        field.line(), "The field \"%s\" is written twice in one entry"
-                            .formatted(field.key())
+                        field.line(), WORDING.formatted(CitationEntryMessage.FIELD_TWICE, this.language(), field.key())
                     )
                 ),
             this.block().divided().stream().map(
                 line -> Finding.at(
-                    line, "Each source field and its value must occupy one physical source line "
-                        + "without shared or attached content"
+                    line, WORDING.text(CitationEntryMessage.FIELD_LINE, this.language())
                 )
             )
         ).toList();

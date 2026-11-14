@@ -6,8 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.LanguageToolMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -27,7 +29,7 @@ class TechnicalLiteralSpellingTest {
 
     private static final char SOFT_HYPHEN = 0x00AD;
 
-    private static final String MONOSPACE = "Set the technical literal '%s' in monospace";
+    private static final WordingCatalog WORDING = WordingCatalog.carried();
 
     @TempDir
     private Path root;
@@ -54,7 +56,7 @@ class TechnicalLiteralSpellingTest {
     )
     void reportsALiteralOnceAndAsksForMonospace(Language language, String body, String literal) {
         assertEquals(
-            List.of(literal + " " + "Set the technical literal '%s' in monospace".formatted(literal)),
+            List.of(literal + " " + WORDING.formatted(LanguageToolMessage.TECHNICAL_LITERAL, language, literal)),
             this.said(language, body).stream().filter(Said::spelling).map(Said::stated).toList()
         );
     }
@@ -88,7 +90,8 @@ class TechnicalLiteralSpellingTest {
     void keepsTheMisspellingOfAWordOutsideALiteral(Language language, String body, String word) {
         List<Said> said = this.said(language, body).stream().filter(Said::spelling).toList();
         assertEquals(List.of(word), said.stream().map(Said::word).toList());
-        assertTrue(said.stream().noneMatch(spelled -> spelled.message().startsWith("Set the technical literal")));
+        String monospace = WORDING.formatted(LanguageToolMessage.TECHNICAL_LITERAL, language, word);
+        assertTrue(said.stream().noneMatch(spelled -> spelled.message().equals(monospace)));
     }
 
     @ParameterizedTest
@@ -110,7 +113,11 @@ class TechnicalLiteralSpellingTest {
         }
     )
     void showsAPathWithANamedPartOrAPlaceholderWhole(Language language, String body, String literal) {
-        assertEquals(List.of(MONOSPACE.formatted(literal)), this.messages(language, body));
+        assertEquals(
+            List.of(WORDING.formatted(LanguageToolMessage.TECHNICAL_LITERAL, language, literal)), this.messages(
+                language, body
+            )
+        );
     }
 
     @ParameterizedTest
@@ -124,7 +131,12 @@ class TechnicalLiteralSpellingTest {
         }
     )
     void keepsTwoPathsApartAcrossProse(Language language, String body, String first, String second) {
-        assertEquals(List.of(MONOSPACE.formatted(first), MONOSPACE.formatted(second)), this.messages(language, body));
+        assertEquals(
+            List.of(
+                WORDING.formatted(LanguageToolMessage.TECHNICAL_LITERAL, language, first),
+                WORDING.formatted(LanguageToolMessage.TECHNICAL_LITERAL, language, second)
+            ), this.messages(language, body)
+        );
     }
 
     @ParameterizedTest
@@ -146,7 +158,10 @@ class TechnicalLiteralSpellingTest {
         String typo = correction.substring(0, equals);
         String fix = correction.substring(equals + 1);
         assertEquals(
-            List.of(MONOSPACE.formatted(literal) + "; '%s' may be a misspelling of '%s'".formatted(typo, fix)),
+            List.of(
+                WORDING.formatted(LanguageToolMessage.TECHNICAL_LITERAL, language, literal) + "; "
+                    + WORDING.formatted(LanguageToolMessage.LITERAL_TYPO, language, typo, fix)
+            ),
             this.messages(language, body)
         );
     }
@@ -168,7 +183,11 @@ class TechnicalLiteralSpellingTest {
         }
     )
     void namesNoMisspellingForAForeignShortOrRecasedPiece(Language language, String body, String literal) {
-        assertEquals(List.of(MONOSPACE.formatted(literal)), this.messages(language, body));
+        assertEquals(
+            List.of(WORDING.formatted(LanguageToolMessage.TECHNICAL_LITERAL, language, literal)), this.messages(
+                language, body
+            )
+        );
     }
 
     @ParameterizedTest
@@ -184,7 +203,9 @@ class TechnicalLiteralSpellingTest {
         List<Said> said = this.said(language, body).stream().filter(Said::spelling).toList();
         assertEquals(2, said.size(), said.toString());
         assertEquals(word, said.getLast().word());
-        assertTrue(said.getFirst().message().startsWith("Set the technical literal"));
+        assertTrue(
+            said.getFirst().message().startsWith(language == Language.POLISH ? "Zapisz literał" : "Set the technical")
+        );
     }
 
     @ParameterizedTest

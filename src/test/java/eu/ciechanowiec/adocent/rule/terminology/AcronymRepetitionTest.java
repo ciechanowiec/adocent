@@ -3,10 +3,13 @@ package eu.ciechanowiec.adocent.rule.terminology;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.CommonMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.TerminologyMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -46,8 +49,9 @@ class AcronymRepetitionTest {
         );
         assertEquals(
             List.of(
-                "'%s' was already shortened to '%s' at line 3; write '%s'".formatted(
-                    this.text("gross national income"), this.text(GNI), this.text(GNI)
+                WordingCatalog.carried().formatted(
+                    TerminologyMessage.ACRONYM_RENAMED, this.language, this.text("gross national income"),
+                    this.text(GNI), this.line(), this.text(GNI)
                 )
             ),
             found.stream().map(Finding::message).toList()
@@ -116,7 +120,9 @@ class AcronymRepetitionTest {
         assertEquals(1, found.size());
         assertEquals(5, found.getFirst().span().startLine());
         assertEquals(
-            "'%s' was already expanded at line 3; use the acronym alone".formatted(this.text(GNI)),
+            WordingCatalog.carried().formatted(
+                TerminologyMessage.ACRONYM_EXPANDED_AGAIN, this.language, this.text(GNI), this.line()
+            ),
             found.getFirst().message()
         );
     }
@@ -135,15 +141,17 @@ class AcronymRepetitionTest {
     void namesTheEstablishedFormWhenAnotherSectionHoldsTheExpansion(boolean each) {
         List<Finding> found = this.findings("Before GNI rises, gross national income (GNI) falls.", each);
         assertEquals(
-            "'%s' is used before the document expands it; write its full name followed by '(%s)'".formatted(
-                this.text(GNI), this.text(GNI)
+            WordingCatalog.carried().formatted(
+                TerminologyMessage.ACRONYM_UNEXPANDED, this.language, this.text(GNI), this.text(GNI)
             ), found.getFirst().message()
         );
         if (each) {
             List<Finding> later = this.findings("gross national income (GNI) falls.\n\n== Growth\n\nGNI rises.", true);
             assertEquals(
-                "'%s' is spelled out at line 3, in another section; write '%s' at its first use in this section"
-                    .formatted(this.text(GNI), this.text("gross national income (GNI)")), later.getFirst().message()
+                WordingCatalog.carried().formatted(
+                    TerminologyMessage.ACRONYM_OTHER_SECTION, this.language, this.text(GNI), this.line(),
+                    this.text("gross national income (GNI)")
+                ), later.getFirst().message()
             );
         }
     }
@@ -166,5 +174,9 @@ class AcronymRepetitionTest {
             .replace("Before DNB rises,", "Zanim DNB wzrośnie,").replace("Then", "Potem")
             .replace("The dochód", "Ten dochód").replace("rises", "rośnie").replace("falls", "spada")
             .replace("Growth", "Wzrost");
+    }
+
+    private String line() {
+        return WordingCatalog.carried().formatted(CommonMessage.AT_LINE, this.language, 3);
     }
 }

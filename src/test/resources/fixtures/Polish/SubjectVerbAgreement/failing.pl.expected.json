@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.SubjectVerbAgreement",
-    "message": "The copula 'jest' disagrees with the grammatical number of 'Raporty'",
+    "message": "Łącznik 'jest' nie zgadza się w liczbie z podmiotem 'Raporty'",
     "line": 3,
     "column": 9,
     "severity": "error"

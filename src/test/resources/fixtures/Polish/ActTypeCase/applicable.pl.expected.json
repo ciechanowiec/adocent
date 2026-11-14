@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Polish.ActTypeCase",
-    "message": "Write 'ustawa' instead of 'Ustawa' as the act title head",
+    "message": "Napisz 'ustawa' zamiast 'Ustawa' na początku tytułu aktu",
     "line": 12,
     "column": 19,
     "severity": "error"

@@ -21,6 +21,8 @@ import java.util.stream.Stream;
  */
 record PromulgationReference() implements BuiltInCheck {
 
+    private static final WordingCatalog WORDING = WordingCatalog.carried();
+
     @Override
     public RuleId id() {
         return PolishChecks.rule("PromulgationReference");
@@ -29,34 +31,48 @@ record PromulgationReference() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         return Stream.concat(LegalReferenceWording.in(parsed).stream(), LegalReferenceWording.locators(parsed))
-            .flatMap(PromulgationReference::findings).distinct().toList();
+            .flatMap(wording -> findings(wording, parsed.document().language())).distinct().toList();
     }
 
-    private static Stream<Finding> findings(LegalReferenceWording wording) {
+    private static Stream<Finding> findings(LegalReferenceWording wording, Language language) {
         String text = new LegalQuotedWording(wording.text()).masked();
         JournalReferences journals = new JournalReferences(text);
         Stream<Finding> addresses = journals.references().stream().filter(reference -> !reference.canonical())
-            .map(reference -> address(wording, reference));
+            .map(reference -> address(wording, reference, language));
         Stream<Finding> phrases = PolishLegalNotation.promulgationPhrases().stream().flatMap(
             phrase -> phrase.pattern().matcher(text).results()
                 .filter(match -> phrase.canonical().isEmpty() || !journals.contains(match.start(), match.end()))
-                .map(match -> phrase(wording, phrase, match))
+                .map(match -> phrase(wording, phrase, match, language))
         );
         return Stream.concat(addresses, phrases);
     }
 
-    private static Finding address(LegalReferenceWording wording, JournalReference reference) {
+    /*
+     * A repair names the one address it writes. Without one, the message names the forms that would
+     * satisfy the address, and an issue number written for a year without numbered issues is named too.
+     */
+    private static Finding address(LegalReferenceWording wording, JournalReference reference, Language language) {
         MatchResult match = reference.match();
         Optional<String> correction = reference.journal().corrected(match.group());
-        String forms = correction.orElseGet(() -> String.join("; ", reference.journal().forms(match.group())));
-        String message = WordingCatalog.carried().text(LegalProseWording.JOURNAL_FORM, Language.POLISH)
-            .formatted(forms);
+        List<String> forms = reference.journal().forms(match.group());
+        String form = correction.map(address -> WORDING.formatted(LegalProseWording.JOURNAL_ADDRESS, language, address))
+            .orElseGet(
+                () -> WORDING.formatted(
+                    forms.size() == 1 ? LegalProseWording.JOURNAL_FORM : LegalProseWording.JOURNAL_FORMS, language,
+                    String.join("', '", forms)
+                )
+            );
+        String message = reference.unnumberedIssue() ? form + " " + WORDING.text(
+            LegalProseWording.JOURNAL_ISSUE, language
+        )
+            : form;
         return new Finding(wording.span(match.start(), match.end()), message, correction);
     }
 
-    private static Finding phrase(LegalReferenceWording wording, PromulgationPhrase phrase, MatchResult match) {
-        String message = WordingCatalog.carried().text(phrase.reason(), Language.POLISH)
-            .formatted(phrase.canonical().orElse(match.group()));
+    private static Finding phrase(
+        LegalReferenceWording wording, PromulgationPhrase phrase, MatchResult match, Language language
+    ) {
+        String message = WORDING.formatted(phrase.reason(), language, phrase.canonical().orElse(match.group()));
         return new Finding(wording.span(match.start(), match.end()), message, phrase.canonical());
     }
 }

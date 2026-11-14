@@ -1,10 +1,12 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
+import eu.ciechanowiec.adocent.facts.ConventionDateMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.BannedWording;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -15,9 +17,6 @@ import java.util.regex.Pattern;
  * requirement to name a timezone.
  */
 record Clock() implements BuiltInCheck {
-
-    private static final String MESSAGE
-        = "'%s' writes a time of day outside the twenty-four hour form the product fixes";
 
     private static final BannedWording SWEEP = new BannedWording(
         Pattern.compile(MeridiemTime.START + MeridiemTime.HOUR + "\\h*" + MeridiemTime.MARKER + MeridiemTime.END)
@@ -30,6 +29,8 @@ record Clock() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed, MESSAGE);
+        return SWEEP.found(
+            parsed, WordingCatalog.carried().text(ConventionDateMessage.TWELVE_HOUR_CLOCK, parsed.document().language())
+        );
     }
 }

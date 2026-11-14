@@ -382,9 +382,6 @@ class TermFormTest {
     }
 
     private static List<String> reported(List<Finding> findings) {
-        return findings.stream()
-            .map(Finding::message)
-            .map(message -> message.substring(1, message.indexOf("' conflicts")))
-            .toList();
+        return ReportedForms.of(findings);
     }
 }

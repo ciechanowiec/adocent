@@ -5,9 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.LanguageToolMessage;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -44,7 +46,13 @@ class CaseSignatureLanguageTest {
         List<LanguageToolFinding> found = findings(root, language, text);
         assertTrue(found.stream().anyMatch(CaseSignatureLanguageTest::spelling), found.toString());
         assertTrue(
-            found.stream().anyMatch(finding -> finding.finding().message().contains("monospace")), found.toString()
+            found.stream().anyMatch(
+                finding -> finding.finding().message().equals(
+                    WordingCatalog.carried().formatted(
+                        LanguageToolMessage.TECHNICAL_LITERAL, language, "irc.server_default.nicks"
+                    )
+                )
+            ), found.toString()
         );
     }
 

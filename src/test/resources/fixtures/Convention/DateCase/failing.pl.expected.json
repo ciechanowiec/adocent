@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.DateCase",
-    "message": "'5pm' writes the meridiem marker in lowercase without the periods that form takes",
+    "message": "'5pm' zapisuje oznaczenie pory dnia małymi literami bez kropek, których ta forma wymaga",
     "line": 3,
     "column": 25,
     "severity": "error"

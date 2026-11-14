@@ -112,14 +112,12 @@ public final class PolishLegalNotation {
      *
      * @return the rejected phrases within a legal reference
      */
-    public static List<RejectedUnitForm> rejectedPhrases() {
-        return CATALOG.get("unitPhrases").get("rejected").valueStream()
-            .map(
-                form -> new RejectedUnitForm(
-                    form.get("form").asString(), form.get("canonical").asString(),
-                    "author-prose"
-                )
-            ).toList();
+    public static List<RejectedUnitPhrase> rejectedPhrases() {
+        return CATALOG.get("unitPhrases").get("rejected").valueStream().map(
+            phrase -> new RejectedUnitPhrase(
+                phrase.get("form").asString(), LegalProseWording.identified(phrase.get("reason").asString())
+            )
+        ).toList();
     }
 
     /**

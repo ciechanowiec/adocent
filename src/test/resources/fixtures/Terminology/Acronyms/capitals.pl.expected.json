@@ -2,7 +2,7 @@
   {
     "path": "capitals.pl.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'IRS' is used before the document expands it; write its full name followed by '(IRS)'",
+    "message": "Skrótowiec 'IRS' występuje przed rozwinięciem; napisz pełną nazwę, a po niej '(IRS)'",
     "line": 9,
     "column": 7,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "capitals.pl.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'CDI' is used before the document expands it; write its full name followed by '(CDI)'",
+    "message": "Skrótowiec 'CDI' występuje przed rozwinięciem; napisz pełną nazwę, a po niej '(CDI)'",
     "line": 11,
     "column": 18,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "capitals.pl.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'DVI' is used before the document expands it; write its full name followed by '(DVI)'",
+    "message": "Skrótowiec 'DVI' występuje przed rozwinięciem; napisz pełną nazwę, a po niej '(DVI)'",
     "line": 11,
     "column": 43,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "capitals.pl.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'IIII' is used before the document expands it; write its full name followed by '(IIII)'",
+    "message": "Skrótowiec 'IIII' występuje przed rozwinięciem; napisz pełną nazwę, a po niej '(IIII)'",
     "line": 13,
     "column": 21,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "capitals.pl.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'XVX' is used before the document expands it; write its full name followed by '(XVX)'",
+    "message": "Skrótowiec 'XVX' występuje przed rozwinięciem; napisz pełną nazwę, a po niej '(XVX)'",
     "line": 13,
     "column": 28,
     "severity": "error"

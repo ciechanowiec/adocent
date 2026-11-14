@@ -3,9 +3,12 @@ package eu.ciechanowiec.adocent.rule.citation;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.document.BibliographyItems;
+import eu.ciechanowiec.adocent.facts.CitationEntryMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.FindingWording;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -49,7 +52,7 @@ class EntryFormTest {
     @Test
     void objectsToAnAnchorThatIsNotWrittenInKebabCase(@TempDir Path root) {
         assertEquals(
-            List.of("The bibliography anchor \"Storage_Spec\" is not written in lowercase kebab case"),
+            List.of(this.said(CitationEntryMessage.ANCHOR_CASE, "Storage_Spec")),
             raised(root, ". [[Storage_Spec,Storage Specification]]_Storage Specification_\n" + FIELDS)
         );
     }
@@ -61,7 +64,7 @@ class EntryFormTest {
     )
     void objectsToAnEntryThatDeclaresNoReferenceLabel(String anchor, @TempDir Path root) {
         assertEquals(
-            List.of("The bibliography entry declares no reference label"),
+            List.of(this.said(CitationEntryMessage.NO_LABEL)),
             raised(root, ". " + anchor + "_Storage Specification_\n" + FIELDS)
         );
     }
@@ -69,7 +72,7 @@ class EntryFormTest {
     @Test
     void objectsToAReferenceLabelThatRepeatsTheAnchor(@TempDir Path root) {
         assertEquals(
-            List.of("The reference label repeats the anchor rather than naming the source"),
+            List.of(this.said(CitationEntryMessage.LABEL_REPEATS_ANCHOR)),
             raised(root, ". [[storage-spec,storage-spec]]_storage-spec_\n" + FIELDS)
         );
     }
@@ -78,8 +81,7 @@ class EntryFormTest {
     void objectsToAnItemThatDoesNotRepeatTheLabelInItalics(@TempDir Path root) {
         assertEquals(
             List.of(
-                "The entry item carries \"Storage Specification\" rather than the italicized "
-                    + "reference label \"_Storage Specification_\""
+                this.said(CitationEntryMessage.ITEM_LABEL, "Storage Specification", "_Storage Specification_")
             ),
             raised(root, ". [[storage-spec,Storage Specification]]Storage Specification\n" + FIELDS)
         );
@@ -89,8 +91,7 @@ class EntryFormTest {
     void objectsToFieldsThatDoNotOpenWithTheHorizontalAttribute(@TempDir Path root) {
         assertEquals(
             List.of(
-                "The fields of the entry do not open with \"[horizontal.source-fields]\" on the "
-                    + "line under the item"
+                this.said(CitationEntryMessage.FIELDS_OPENING, "[horizontal.source-fields]")
             ),
             raised(
                 root,
@@ -106,7 +107,7 @@ class EntryFormTest {
     void objectsOnlyToTheRepeatedFieldWhenTheTitleMatchesTheLabel(@TempDir Path root) {
         assertEquals(
             List.of(
-                "The field \"Type\" is written twice in one entry"
+                this.said(CitationEntryMessage.FIELD_TWICE, "Type")
             ),
             raised(
                 root,
@@ -140,7 +141,7 @@ class EntryFormTest {
             )
         );
         assertEquals(
-            List.of("The bibliography entry declares no reference label"),
+            List.of(this.said(CitationEntryMessage.NO_LABEL)),
             findings.stream().map(Finding::message).toList()
         );
         assertEquals(Path.of("entry.adoc"), findings.getFirst().span().path());
@@ -162,7 +163,7 @@ class EntryFormTest {
             )
         );
         assertEquals(
-            List.of("The field \"Type\" is written twice in one entry"),
+            List.of(this.said(CitationEntryMessage.FIELD_TWICE, "Type")),
             findings.stream().map(Finding::message).toList()
         );
         assertEquals(Path.of("fields.adoc"), findings.getFirst().span().path());
@@ -181,7 +182,7 @@ class EntryFormTest {
         List<Finding> findings = lastForm(root, item + "\n" + item.replace("horizontal", "vertical"));
         assertEquals(1, findings.size());
         assertEquals(
-            "The fields of the entry do not open with \"[horizontal.source-fields]\" on the line under the item",
+            this.said(CitationEntryMessage.FIELDS_OPENING, "[horizontal.source-fields]"),
             findings.getFirst().message()
         );
         assertEquals(Path.of("header.adoc"), findings.getFirst().span().path());
@@ -194,11 +195,16 @@ class EntryFormTest {
         ParsedDocument document = new CitationWorkspace(root, this.language).parsed(
             CitationWorkspace.around(OPENED + items)
         );
-        return new EntryForm(new BibliographyItems(document.document().source()).all().getLast()).findings();
+        return new EntryForm(new BibliographyItems(document.document().source()).all().getLast(), this.language)
+            .findings();
     }
 
     private List<String> raised(Path root, String entry) {
         return new CitationWorkspace(root, this.language)
             .raised(CitationWorkspace.around(OPENED + entry), CitationWorkspace.bibliography(this.language));
+    }
+
+    private String said(FindingWording message, Object... arguments) {
+        return WordingCatalog.carried().formatted(message, this.language, arguments);
     }
 }

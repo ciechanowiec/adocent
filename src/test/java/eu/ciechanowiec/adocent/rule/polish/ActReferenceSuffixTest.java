@@ -21,11 +21,11 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class ActReferenceSuffixTest {
 
-    private static final String MISSING = "Add the cited act's abbreviation immediately after '";
+    private static final String MISSING = "Dodaj skrót przywoływanego aktu bezpośrednio po '";
 
-    private static final String OWN = "', or link the document's own provision with an xref";
+    private static final String OWN = "' albo połącz przepis tego dokumentu odsyłaczem xref";
 
-    private static final String TITLED = "End '";
+    private static final String TITLED = "Zakończ '";
 
     @ParameterizedTest
     @ValueSource(

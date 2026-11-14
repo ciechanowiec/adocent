@@ -2,7 +2,7 @@
   {
     "path": "identifiers.pl.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'DKN' is used before the document expands it; write its full name followed by '(DKN)'",
+    "message": "Skrótowiec 'DKN' występuje przed rozwinięciem; napisz pełną nazwę, a po niej '(DKN)'",
     "line": 5,
     "column": 13,
     "severity": "error"

@@ -7,9 +7,11 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.NativeFacts;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.TerminologyMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.wording.ExpansionSections;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -32,8 +34,11 @@ class AcronymOrderTest {
 
     private final Language language;
 
+    private final String acronym;
+
     AcronymOrderTest(Language language) {
         this.language = language;
+        this.acronym = language == Language.ENGLISH ? "GNI" : "DNB";
     }
 
     @Test
@@ -62,11 +67,7 @@ class AcronymOrderTest {
     )
     void doesNotBorrowWordsFromAnotherNativeOwner(String prose, @TempDir Path root) {
         assertEquals(
-            List.of(
-                "'%s' is used before the document expands it; write its full name followed by '(%s)'".formatted(
-                    this.acronym(), this.acronym()
-                )
-            ),
+            List.of(this.unexpanded(this.acronym)),
             raised(root, prose).stream().map(Finding::message).toList()
         );
     }
@@ -212,11 +213,7 @@ class AcronymOrderTest {
     @Test
     void stillReportsUnintroducedPluralForms(@TempDir Path root) {
         assertEquals(
-            List.of(
-                this.nativeText(
-                    "'CSOs' is used before the document expands it; write its full name followed by '(CSOs)'"
-                )
-            ),
+            List.of(this.unexpanded(this.nativeText("CSOs"))),
             raised(root, "The CSOs met.").stream().map(Finding::message).toList()
         );
     }
@@ -224,7 +221,7 @@ class AcronymOrderTest {
     @Test
     void recognizesTheUnicodeUppercaseCandidate(@TempDir Path root) {
         assertEquals(
-            List.of("'ŻZW' is used before the document expands it; write its full name followed by '(ŻZW)'"),
+            List.of(this.unexpanded("ŻZW")),
             raised(root, "ŻZW działa.").stream().map(Finding::message).toList()
         );
     }
@@ -257,15 +254,17 @@ class AcronymOrderTest {
         return new DocumentParse(repository, repository.required(input), this.language).parsed();
     }
 
-    private String acronym() {
-        return this.language == Language.ENGLISH ? "GNI" : "DNB";
-    }
-
     private String nativeText(String text) {
         return this.language == Language.ENGLISH ? text : text
             .replace("gross national", "dochód narodowy").replace("Gross National", "Dochód Narodowy")
             .replace("income", "brutto").replace("Income", "Brutto").replace("GNI", "DNB")
             .replace("civil society organizations", "organizacje społeczeństwa obywatelskiego")
             .replace("CSOs", "OSO").replace("GNI Institute", "Instytut DNB");
+    }
+
+    private String unexpanded(String acronym) {
+        return WordingCatalog.carried().formatted(
+            TerminologyMessage.ACRONYM_UNEXPANDED, this.language, acronym, acronym
+        );
     }
 }

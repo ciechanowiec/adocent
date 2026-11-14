@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Convention.DateRedundancy",
-    "message": "'5 p.m. wieczorem' names the part of the day the meridiem marker already carries",
+    "message": "'5 p.m. wieczorem' nazywa porę dnia, którą wskazuje już oznaczenie am lub pm",
     "line": 8,
     "column": 25,
     "severity": "error"

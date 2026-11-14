@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.TerminologyMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -86,9 +88,7 @@ class AcronymFormsTest {
         assertEquals(uses, raised.size());
         assertEquals(
             List.of(
-                "'%s' is used before the document expands it; write its full name followed by '(%s)'".formatted(
-                    acronym, acronym
-                )
+                WordingCatalog.carried().formatted(TerminologyMessage.ACRONYM_UNEXPANDED, language, acronym, acronym)
             ),
             raised.stream().map(Finding::message).distinct().toList()
         );
@@ -104,9 +104,9 @@ class AcronymFormsTest {
                 + "|PIRA (Programme for International Reading Assessment) tests pupils. PIRA runs yearly.",
             "ENGLISH|Introduce 'CVD' as 'chemical vapor deposition (CVD)'"
                 + "|Labs grow films (CVD, chemical vapor deposition). The CVD runs hot.",
-            "POLISH|Introduce 'PKB' as 'produkt krajowy brutto (PKB)'"
+            "POLISH|Wprowadź 'PKB' w postaci 'produkt krajowy brutto (PKB)'"
                 + "|Porównaj produkt krajowy brutto, czyli PKB. To PKB rośnie.",
-            "POLISH|Introduce 'ZUS' as 'Zakład Ubezpieczeń Społecznych (ZUS)'"
+            "POLISH|Wprowadź 'ZUS' w postaci 'Zakład Ubezpieczeń Społecznych (ZUS)'"
                 + "|ZUS (Zakład Ubezpieczeń Społecznych) wypłaca świadczenia. ZUS działa."
         }
     )
@@ -131,9 +131,7 @@ class AcronymFormsTest {
         assertEquals(uses, raised.size());
         assertEquals(
             List.of(
-                "'%s' is used before the document expands it; write its full name followed by '(%s)'".formatted(
-                    acronym, acronym
-                )
+                WordingCatalog.carried().formatted(TerminologyMessage.ACRONYM_UNEXPANDED, language, acronym, acronym)
             ), raised.stream().map(Finding::message).distinct().toList()
         );
     }

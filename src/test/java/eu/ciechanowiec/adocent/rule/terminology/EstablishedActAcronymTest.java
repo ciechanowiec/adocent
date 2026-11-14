@@ -41,7 +41,7 @@ class EstablishedActAcronymTest {
     @Test
     void stillChecksAnotherAcronymInPolishText(@TempDir Path root) {
         assertEquals(
-            List.of("'UODO' is used before the document expands it; write its full name followed by '(UODO)'"),
+            List.of("Skrótowiec 'UODO' występuje przed rozwinięciem; napisz pełną nazwę, a po niej '(UODO)'"),
             new LanguageText(root, Language.POLISH).checked(RULE, "Spółka zawiadamia UODO.").stream()
                 .map(Finding::message).toList()
         );

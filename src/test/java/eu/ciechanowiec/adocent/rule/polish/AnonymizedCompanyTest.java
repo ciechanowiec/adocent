@@ -28,7 +28,7 @@ class AnonymizedCompanyTest {
     void stillReadsTheLettersAfterAnOrdinaryLowercaseWord(@TempDir Path root) {
         List<Finding> found = findings(root, "Umowę zawarto ze Sp. z o.o. na rok.");
         assertEquals(1, found.size(), found.toString());
-        assertTrue(found.getFirst().message().startsWith("Introduce 'o.o.'"), found.toString());
+        assertTrue(found.getFirst().message().startsWith("Przed użyciem wprowadź 'o.o.'"), found.toString());
     }
 
     private static List<Finding> findings(Path root, String body) {

@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.LanguageMarks;
 import eu.ciechanowiec.adocent.document.ParagraphLanguages;
 import eu.ciechanowiec.adocent.document.QuotationLines;
+import eu.ciechanowiec.adocent.facts.ConventionNumberMessage;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
@@ -14,6 +15,7 @@ import eu.ciechanowiec.adocent.notation.LegalUnitReferences;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -108,13 +110,17 @@ record NumberFormat(Vocabulary vocabulary) implements BuiltInCheck {
             return Optional.empty();
         }
         Written written = new Written(whole, fraction, separator, number.group("whole").split("\\D+").length);
-        Optional<String> reason = language == Language.POLISH
+        Optional<ConventionNumberMessage> reason = language == Language.POLISH
             ? written.polish(money, spaced)
             : written.english(money, MoneyContext.marked(text, number.start(), number.end()), spaced);
         return reason.map(
             why -> {
                 String repair = written.rendered(language);
-                return new Defect(number, "Write '%s': %s".formatted(repair, why), repair);
+                WordingCatalog wording = WordingCatalog.carried();
+                String message = wording.formatted(
+                    ConventionNumberMessage.NUMBER_WRITE, language, repair, wording.text(why, language)
+                );
+                return new Defect(number, message, repair);
             }
         );
     }
@@ -125,32 +131,28 @@ record NumberFormat(Vocabulary vocabulary) implements BuiltInCheck {
      */
     private record Written(String whole, String fraction, String separator, int groups) {
 
-        private static final String DASH = "a whole amount takes no ',-'";
-
-        Optional<String> polish(boolean money, boolean spaced) {
+        Optional<ConventionNumberMessage> polish(boolean money, boolean spaced) {
             return first(
                 new Reason(
                     this.dotted() && (money || this.loose()),
-                    this.whole().length() > FOUR ? "Polish groups digits with spaces, not periods"
-                        : "Polish writes a four-digit number without a separator"
+                    this.whole().length() > FOUR ? ConventionNumberMessage.POLISH_PERIODS
+                        : ConventionNumberMessage.POLISH_FOUR_DIGITS
                 ),
-                new Reason(this.dashed(), DASH),
-                new Reason(money && this.fraction().startsWith("."), "Polish writes a decimal comma"),
-                new Reason(
-                    spaced && this.whole().length() == FOUR, "Polish groups digits with spaces only from five digits"
-                ),
-                new Reason(this.ungrouped(FOUR) && money, "Polish groups five or more digits with spaces")
+                new Reason(this.dashed(), ConventionNumberMessage.WHOLE_AMOUNT),
+                new Reason(money && this.fraction().startsWith("."), ConventionNumberMessage.POLISH_DECIMAL_COMMA),
+                new Reason(spaced && this.whole().length() == FOUR, ConventionNumberMessage.POLISH_FIVE_DIGITS),
+                new Reason(this.ungrouped(FOUR) && money, ConventionNumberMessage.POLISH_GROUPING)
             );
         }
 
-        Optional<String> english(boolean money, boolean marked, boolean spaced) {
+        Optional<ConventionNumberMessage> english(boolean money, boolean marked, boolean spaced) {
             boolean amount = this.whole().length() > FOUR ? money : marked;
             return first(
-                new Reason(this.dotted() && this.loose(), "English groups digits with commas, not periods"),
-                new Reason(this.dashed(), DASH),
-                new Reason(money && this.decimal(), "English writes a decimal point"),
-                new Reason(spaced, "English groups digits with commas"),
-                new Reason(this.ungrouped(GROUPED) && amount, "English groups four or more digits with commas")
+                new Reason(this.dotted() && this.loose(), ConventionNumberMessage.ENGLISH_PERIODS),
+                new Reason(this.dashed(), ConventionNumberMessage.WHOLE_AMOUNT),
+                new Reason(money && this.decimal(), ConventionNumberMessage.ENGLISH_DECIMAL_POINT),
+                new Reason(spaced, ConventionNumberMessage.ENGLISH_SPACES),
+                new Reason(this.ungrouped(GROUPED) && amount, ConventionNumberMessage.ENGLISH_GROUPING)
             );
         }
 
@@ -188,7 +190,7 @@ record NumberFormat(Vocabulary vocabulary) implements BuiltInCheck {
             return this.separator().isEmpty() && this.whole().length() > longest;
         }
 
-        private static Optional<String> first(Reason... reasons) {
+        private static Optional<ConventionNumberMessage> first(Reason... reasons) {
             return Stream.of(reasons).filter(Reason::applies).map(Reason::why).findFirst();
         }
 
@@ -201,7 +203,7 @@ record NumberFormat(Vocabulary vocabulary) implements BuiltInCheck {
         }
     }
 
-    private record Reason(boolean applies, String why) {
+    private record Reason(boolean applies, ConventionNumberMessage why) {
     }
 
     private record Defect(MatchResult number, String message, String repair) {

@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
+import eu.ciechanowiec.adocent.facts.ConventionMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
@@ -8,8 +9,8 @@ import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.BannedWording;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.rule.wording.Wording;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
-import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -41,21 +42,21 @@ record QuotePunctuation() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return parsed.document().language() == Language.POLISH
-            ? new Wording(parsed).lines().stream().flatMap(QuotePunctuation::polish).toList()
-            : SWEEP.found(parsed, "'%s' leaves the comma or the period outside the quotation mark");
+        Language language = parsed.document().language();
+        return language == Language.POLISH
+            ? new Wording(parsed).lines().stream().flatMap(line -> polish(line, language)).toList()
+            : SWEEP.found(parsed, WordingCatalog.carried().text(ConventionMessage.PUNCTUATION_OUTSIDE, language));
     }
 
-    private static Stream<Finding> polish(WordedLine line) {
+    private static Stream<Finding> polish(WordedLine line, Language language) {
         return POLISH.matcher(line.wording()).results()
             .filter(match -> !ABBREVIATION.matcher(line.matched(match)).find())
-            .map(match -> polishFinding(line, match));
-    }
-
-    private static Finding polishFinding(WordedLine line, MatchResult match) {
-        return line.found(
-            match, "'%s' places sentence punctuation inside the Polish quotation mark"
-                .formatted(line.matched(match))
-        );
+            .map(
+                match -> line.found(
+                    match, WordingCatalog.carried().formatted(
+                        ConventionMessage.PUNCTUATION_INSIDE, language, line.matched(match)
+                    )
+                )
+            );
     }
 }

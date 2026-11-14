@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Terminology.GroupTerms",
-    "message": "'ławicę wilków' uses an incompatible collective term; inflect the dictionary form 'wataha' for this sentence",
+    "message": "'ławicę wilków' to niewłaściwy rzeczownik zbiorowy; użyj formy 'wataha' w przypadku, którego wymaga zdanie",
     "line": 8,
     "column": 23,
     "severity": "error"

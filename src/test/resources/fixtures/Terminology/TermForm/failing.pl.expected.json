@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Terminology.TermForm",
-    "message": "'Dziennik Błędów' conflicts with the document's form 'dziennik błędów'",
+    "message": "Napisz 'dziennik błędów' zamiast 'Dziennik Błędów', tak jak w reszcie dokumentu",
     "line": 3,
     "column": 17,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Terminology.TermForm",
-    "message": "'architekturę klient serwer' conflicts with the document's form 'architekturę klient-serwer'",
+    "message": "Napisz 'architekturę klient-serwer' zamiast 'architekturę klient serwer', tak jak w reszcie dokumentu",
     "line": 5,
     "column": 53,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Terminology.TermForm",
-    "message": "'Paricutín' conflicts with the document's form 'Paricutin'",
+    "message": "Napisz 'Paricutin' zamiast 'Paricutín', tak jak w reszcie dokumentu",
     "line": 7,
     "column": 49,
     "severity": "error"

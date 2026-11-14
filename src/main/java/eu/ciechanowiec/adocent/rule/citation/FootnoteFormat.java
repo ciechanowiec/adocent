@@ -1,12 +1,15 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.document.CitedItem;
+import eu.ciechanowiec.adocent.facts.CitationMessage;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.MediaType;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -23,9 +26,7 @@ import java.util.stream.Stream;
  */
 record FootnoteFormat() implements BuiltInCheck {
 
-    private static final String MESSAGE
-        = "The source item is not written as \"<<id>>, LOCATOR: quote\", with the items separated by "
-            + "\"; \" and a \"]\" inside a quote escaped as \"\\]\"";
+    private static final WordingCatalog WORDING = WordingCatalog.carried();
 
     @Override
     public RuleId id() {
@@ -41,42 +42,53 @@ record FootnoteFormat() implements BuiltInCheck {
             .filter(entry -> entry.type().filter(MediaType.IMAGE::equals).isPresent())
             .map(entry -> entry.anchor().id()).collect(Collectors.toUnmodifiableSet());
         List<CitedFootnote> footnotes = reading.footnotes();
+        Language language = document.language();
         Stream<Finding> forms = footnotes.stream().flatMap(
-            footnote -> Stream.concat(declared(footnote, definitions).stream(), malformed(footnote, images).stream())
+            footnote -> Stream.concat(
+                declared(footnote, definitions, language).stream(), malformed(footnote, images, language).stream()
+            )
         );
-        return Stream.concat(forms, adjacent(footnotes, definitions)).toList();
+        return Stream.concat(forms, adjacent(footnotes, definitions, language)).toList();
     }
 
-    private static Optional<Finding> declared(CitedFootnote footnote, Map<String, CitedFootnote> definitions) {
+    private static Optional<Finding> declared(
+        CitedFootnote footnote, Map<String, CitedFootnote> definitions, Language language
+    ) {
         Optional<CitedFootnote> first = Optional.ofNullable(definitions.get(footnote.identifier()));
         if (footnote.reuse()) {
-            return reused(footnote, first);
+            return reused(footnote, first, language);
         }
         return first.filter(_ -> !footnote.identifier().isBlank())
             .filter(definition -> definition.start() < footnote.start())
             .filter(definition -> definition.citation() || footnote.citation())
             .map(
                 _ -> footnote.found(
-                    ("The citation footnote \"%s\" is defined a second time, where a later citation of it "
-                        + "is written \"footnote:%s[]\" with empty brackets")
-                        .formatted(footnote.identifier(), footnote.identifier())
+                    WORDING.formatted(
+                        CitationMessage.DEFINED_TWICE, language, footnote.identifier(), footnote.identifier()
+                    )
                 )
             );
     }
 
-    private static Optional<Finding> reused(CitedFootnote footnote, Optional<CitedFootnote> first) {
+    private static Optional<Finding> reused(
+        CitedFootnote footnote, Optional<CitedFootnote> first, Language language
+    ) {
         boolean known = footnote.identifier().isBlank()
             || first.filter(definition -> definition.start() < footnote.start()).isPresent();
         return known ? Optional.empty() : Optional.of(
-            footnote.found("The footnote \"%s\" is reused before it is defined".formatted(footnote.identifier()))
+            footnote.found(WORDING.formatted(CitationMessage.REUSED_EARLY, language, footnote.identifier()))
         );
     }
 
-    private static Optional<Finding> malformed(CitedFootnote footnote, Set<String> images) {
+    private static Optional<Finding> malformed(CitedFootnote footnote, Set<String> images, Language language) {
         return Stream.of(footnote).filter(CitedFootnote::citation).flatMap(citation -> citation.items().stream())
             .filter(item -> !item.formed() || missingQuote(item, images))
             .findFirst()
-            .map(item -> footnote.found(MESSAGE, item.offset(), item.written().length()));
+            .map(
+                item -> footnote.found(
+                    WORDING.text(CitationMessage.ITEM_FORM, language), item.offset(), item.written().length()
+                )
+            );
     }
 
     private static boolean missingQuote(CitedItem item, Set<String> images) {
@@ -84,12 +96,12 @@ record FootnoteFormat() implements BuiltInCheck {
     }
 
     private static Stream<Finding> adjacent(
-        List<CitedFootnote> footnotes, Map<String, CitedFootnote> definitions
+        List<CitedFootnote> footnotes, Map<String, CitedFootnote> definitions, Language language
     ) {
         return ClaimSegment.in(footnotes).stream().flatMap(
             segment -> segment.footnotes().stream()
                 .filter(footnote -> footnote.resolved(definitions).isPresent()).skip(1)
-                .map(footnote -> footnote.found("Combine the sources supporting this claim in one citation footnote"))
+                .map(footnote -> footnote.found(WORDING.text(CitationMessage.SEPARATE_FOOTNOTES, language)))
         );
     }
 }

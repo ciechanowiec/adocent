@@ -2,7 +2,7 @@
   {
     "path": "emphasis.pl.adoc",
     "rule": "Terminology.WordList",
-    "message": "'WiFi' is outside the spelling the word list fixes, which is 'Wi-Fi'",
+    "message": "'WiFi' odbiega od pisowni ustalonej na liście słów; napisz 'Wi-Fi'",
     "line": 3,
     "column": 6,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "emphasis.pl.adoc",
     "rule": "Terminology.WordList",
-    "message": "'WiFi' is outside the spelling the word list fixes, which is 'Wi-Fi'",
+    "message": "'WiFi' odbiega od pisowni ustalonej na liście słów; napisz 'Wi-Fi'",
     "line": 5,
     "column": 7,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "emphasis.pl.adoc",
     "rule": "Terminology.WordList",
-    "message": "'WiFi' is outside the spelling the word list fixes, which is 'Wi-Fi'",
+    "message": "'WiFi' odbiega od pisowni ustalonej na liście słów; napisz 'Wi-Fi'",
     "line": 7,
     "column": 7,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "emphasis.pl.adoc",
     "rule": "Terminology.WordList",
-    "message": "'WiFi' is outside the spelling the word list fixes, which is 'Wi-Fi'",
+    "message": "'WiFi' odbiega od pisowni ustalonej na liście słów; napisz 'Wi-Fi'",
     "line": 9,
     "column": 7,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "emphasis.pl.adoc",
     "rule": "Terminology.WordList",
-    "message": "'WiFi' is outside the spelling the word list fixes, which is 'Wi-Fi'",
+    "message": "'WiFi' odbiega od pisowni ustalonej na liście słów; napisz 'Wi-Fi'",
     "line": 11,
     "column": 19,
     "severity": "error"

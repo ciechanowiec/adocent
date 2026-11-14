@@ -82,7 +82,7 @@ class CaseCitationTest {
             "Sąd orzekł z 7 marca 2019 r. (" + signature + ")."
         );
         assertEquals(1, found.size(), found.toString());
-        assertTrue(found.getFirst().message().contains("malformed Roman numeral"));
+        assertTrue(found.getFirst().message().contains("błędną liczbę rzymską"));
         assertTrue(found.getFirst().replacement().isEmpty());
     }
 
@@ -94,7 +94,7 @@ class CaseCitationTest {
         );
         assertEquals(1, found.size());
         assertTrue(found.getFirst().replacement().isEmpty());
-        assertTrue(found.getFirst().message().contains("issuing court"));
+        assertTrue(found.getFirst().message().contains("dokładną sygnaturę z orzeczenia"));
     }
 
     @Test
@@ -144,7 +144,7 @@ class CaseCitationTest {
         List<Finding> found = new LanguageText(root, Language.POLISH).checked(new CaseCitation(), body);
         assertEquals(1, found.size(), found.toString());
         assertEquals(body.indexOf("III") + 1, found.getFirst().span().startColumn());
-        assertTrue(found.getFirst().message().contains("parentheses"));
+        assertTrue(found.getFirst().message().contains("w nawiasie"));
         List<Finding> numeric = new LanguageText(root, Language.POLISH).checked(
             new CaseCitation(),
             body.replace("III CZP 74/18", "z 7.03.2019 r. (III CZP 74/18)")
@@ -166,7 +166,7 @@ class CaseCitationTest {
     )
     void reportsAMonospacedSignatureWithItsPlainForm(String body, String plain, int column, @TempDir Path root) {
         List<Finding> found = new LanguageText(root, Language.POLISH).checked(new CaseCitation(), body);
-        String message = "Write the case signature '%s' as plain text, without monospace".formatted(plain);
+        String message = "Zapisz sygnaturę '%s' zwykłym tekstem, bez czcionki o stałej szerokości".formatted(plain);
         assertEquals(List.of(message), found.stream().map(Finding::message).toList(), body);
         assertEquals(Optional.of(plain), found.getFirst().replacement());
         assertEquals(column, found.getFirst().span().startColumn());

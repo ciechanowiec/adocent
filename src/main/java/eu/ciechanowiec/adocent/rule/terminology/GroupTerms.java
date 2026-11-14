@@ -4,10 +4,12 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.TerminologyMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import eu.ciechanowiec.adocent.rule.wording.SwappedWording;
 import eu.ciechanowiec.adocent.rule.wording.WordingCase;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -32,10 +34,9 @@ record GroupTerms() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.in(parsed).found(
-            parsed, parsed.document().language() == Language.POLISH
-                ? "'%s' uses an incompatible collective term; inflect the dictionary form '%s' for this sentence"
-                : "'%s' is not the collective noun of the group, which is '%s'"
-        );
+        Language language = parsed.document().language();
+        TerminologyMessage message = language == Language.POLISH ? TerminologyMessage.COLLECTIVE_INFLECTED
+            : TerminologyMessage.COLLECTIVE_NOUN;
+        return SWEEP.in(parsed).found(parsed, WordingCatalog.carried().text(message, language));
     }
 }

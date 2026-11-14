@@ -1,11 +1,14 @@
 package eu.ciechanowiec.adocent.rule.polish;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.PolishMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.rule.wording.Wording;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -38,19 +41,20 @@ record OrdinalPeriod() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return new Wording(parsed).lines().stream().flatMap(OrdinalPeriod::on).toList();
+        Language language = parsed.document().language();
+        return new Wording(parsed).lines().stream().flatMap(line -> on(line, language)).toList();
     }
 
-    private static Stream<Finding> on(WordedLine line) {
-        return ORDINAL.matcher(line.wording()).results().map(match -> found(line, match));
+    private static Stream<Finding> on(WordedLine line, Language language) {
+        return ORDINAL.matcher(line.wording()).results().map(match -> found(line, match, language));
     }
 
-    private static Finding found(WordedLine line, MatchResult match) {
+    private static Finding found(WordedLine line, MatchResult match, Language language) {
         String number = match.group();
         String noun = SPACES.matcher(match.group("noun")).replaceAll(" ");
         Finding finding = line.found(
-            match, "'%s%s' writes an ordinal number without its period; write '%s.%s'".formatted(
-                number, noun, number, noun
+            match, WordingCatalog.carried().formatted(
+                PolishMessage.ORDINAL_PERIOD, language, number, noun, number, noun
             )
         );
         return new Finding(finding.span(), finding.message(), Optional.of(number + "."));

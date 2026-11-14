@@ -1,11 +1,13 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
+import eu.ciechanowiec.adocent.facts.ConventionNumberMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.BannedWording;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -16,8 +18,6 @@ import java.util.regex.Pattern;
  * reported on rather than rejected.
  */
 record DecimalPlaces() implements BuiltInCheck {
-
-    private static final String MESSAGE = "'%s' is rounded to fewer decimal places than the claim it supports needs";
 
     private static final Bilingual<BannedWording> SWEEP = new Bilingual<>(
         sweep("\\."), sweep("[.,]")
@@ -30,7 +30,9 @@ record DecimalPlaces() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.in(parsed).found(parsed, MESSAGE);
+        return SWEEP.in(parsed).found(
+            parsed, WordingCatalog.carried().text(ConventionNumberMessage.DECIMAL_PLACES, parsed.document().language())
+        );
     }
 
     private static BannedWording sweep(String separator) {

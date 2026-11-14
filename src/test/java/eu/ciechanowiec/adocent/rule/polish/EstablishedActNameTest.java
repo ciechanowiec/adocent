@@ -57,7 +57,7 @@ class EstablishedActNameTest {
     ) {
         List<Finding> found = abbreviations(root, body);
         assertEquals(
-            List.of("Write '%s' instead of '%s'".formatted(name, variant)),
+            List.of("Napisz '%s' zamiast '%s'".formatted(name, variant)),
             found.stream().map(Finding::message).toList()
         );
         assertEquals(Optional.of(name), found.getFirst().replacement());
@@ -75,7 +75,7 @@ class EstablishedActNameTest {
         List<Finding> found = abbreviations(root, body);
         assertEquals(1, found.size(), found.toString());
         assertEquals(
-            "Name the act 'Konstytucja', its established name, in its grammatical case, instead of '%s'"
+            "Zamiast '%s' napisz ustaloną nazwę aktu 'Konstytucja' w odpowiednim przypadku"
                 .formatted(body.replaceAll(".*?(K\\.R\\.P\\.|KRP|k\\.r\\.p\\.).*", "$1")),
             found.getFirst().message()
         );
@@ -115,7 +115,7 @@ class EstablishedActNameTest {
     )
     void namesTheRegulationInsteadOfAVariant(String use, String variant, @TempDir Path root) {
         assertEquals(
-            List.of("Write 'RODO' instead of '%s'".formatted(variant)),
+            List.of("Napisz 'RODO' zamiast '%s'".formatted(variant)),
             abbreviations(root, RODO_TITLE + " " + use).stream().map(Finding::message).toList()
         );
     }
@@ -127,8 +127,8 @@ class EstablishedActNameTest {
     void asksForTheRegulationsIntroductionBeforeItsName(String body, @TempDir Path root) {
         assertEquals(
             List.of(
-                "Introduce 'RODO' in parentheses directly after the full title of the act numbered '2016/679' "
-                    + "before using it"
+                "Przed użyciem wprowadź 'RODO' w nawiasie bezpośrednio po pełnym tytule aktu o numerze "
+                    + "'2016/679'"
             ), abbreviations(root, body).stream().map(Finding::message).toList()
         );
     }
@@ -136,7 +136,7 @@ class EstablishedActNameTest {
     @Test
     void refusesTheRegulationsNameAfterAnotherTitle(@TempDir Path root) {
         assertEquals(
-            List.of("'RODO' names the act numbered '2016/679'; write that act's full title before '(RODO)'"),
+            List.of("'RODO' oznacza akt o numerze '2016/679'; przed '(RODO)' napisz pełny tytuł tego aktu"),
             abbreviations(root, "Rozporządzenie Ministra Zdrowia w sprawie badań (RODO) określa zasady.").stream()
                 .map(Finding::message).toList()
         );
@@ -148,7 +148,7 @@ class EstablishedActNameTest {
             new ActAbbreviation(true), RODO_TITLE + "\n\n== Obowiązki\n\nZgodnie z art. 33 RODO administrator działa."
         );
         assertEquals(1, found.size(), found.toString());
-        assertTrue(found.getFirst().message().contains("another section"));
+        assertTrue(found.getFirst().message().contains("w innej sekcji"));
     }
 
     @ParameterizedTest
@@ -163,8 +163,8 @@ class EstablishedActNameTest {
     void asksForTheAbbreviationInsteadOfTheActsTitle(String body, String reference, @TempDir Path root) {
         assertEquals(
             List.of(
-                ("End '%s' with the act's abbreviation instead of its title: use the abbreviation introduced "
-                    + "for this act, or introduce one in parentheses after its full title").formatted(reference)
+                ("Zakończ '%s' skrótem aktu zamiast jego tytułu: użyj skrótu wprowadzonego dla tego aktu "
+                    + "albo wprowadź skrót w nawiasie po pełnym tytule aktu").formatted(reference)
             ), references(root, body).stream().map(Finding::message).toList()
         );
     }
@@ -179,7 +179,7 @@ class EstablishedActNameTest {
     )
     void asksForTheEstablishedNameInsteadOfTheRegulationsTitle(String body, @TempDir Path root) {
         assertEquals(
-            List.of("End 'art. 33 ust. 1' with 'RODO', the established name of this act, instead of its title"),
+            List.of("Zakończ 'art. 33 ust. 1' ustaloną nazwą tego aktu, 'RODO', zamiast jego tytułu"),
             references(root, body).stream().map(Finding::message).toList()
         );
     }
@@ -189,8 +189,8 @@ class EstablishedActNameTest {
         delimiter = '|',
         quoteCharacter = '"',
         textBlock = """
-            Zgodnie z art. 361 xref:#kc[Kodeksu cywilnego] dłużnik odpowiada.|the act's abbreviation
-            Zgodnie z art. 6 xref:#rodo[RODO] administrator przetwarza dane.|'RODO', the established name of this act,
+            Zgodnie z art. 361 xref:#kc[Kodeksu cywilnego] dłużnik odpowiada.|skrótem aktu
+            Zgodnie z art. 6 xref:#rodo[RODO] administrator przetwarza dane.|ustaloną nazwą tego aktu, 'RODO',
             """
     )
     void asksForTheReferenceNameInsteadOfACrossReferenceToTheDefinition(
@@ -200,9 +200,9 @@ class EstablishedActNameTest {
         List<String> found = references(root, body).stream().map(Finding::message).toList();
         assertEquals(1, found.size(), found.toString());
         assertEquals(
-            "End '%s' with %s instead of a cross-reference to its definition".formatted(
+            "Zakończ '%s' %s zamiast odsyłacza do jego definicji".formatted(
                 sentence.replaceAll(".*?(art\\. [0-9]+).*", "$1"), form
-            ), found.getFirst().replaceAll(": use the .*", "")
+            ), found.getFirst().replaceAll(": użyj .*", "")
         );
     }
 
@@ -218,8 +218,8 @@ class EstablishedActNameTest {
     void offersAnXrefForTheDocumentsOwnProvision(String body, String reference, @TempDir Path root) {
         assertEquals(
             List.of(
-                ("Add the cited act's abbreviation immediately after '%s', "
-                    + "or link the document's own provision with an xref").formatted(reference)
+                ("Dodaj skrót przywoływanego aktu bezpośrednio po '%s' "
+                    + "albo połącz przepis tego dokumentu odsyłaczem xref").formatted(reference)
             ), references(root, body).stream().map(Finding::message).toList()
         );
     }

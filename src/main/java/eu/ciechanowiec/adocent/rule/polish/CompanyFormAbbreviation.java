@@ -2,12 +2,14 @@ package eu.ciechanowiec.adocent.rule.polish;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.PolishMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.notation.CaseSignatures;
 import eu.ciechanowiec.adocent.notation.CompanyForm;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AcronymExpansions;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -49,13 +51,16 @@ record CompanyFormAbbreviation() implements BuiltInCheck {
             wordings.stream().flatMap(CompanyFormAbbreviation::shortExpansions)
         ).filter(term -> acts.stream().noneMatch(act -> act.token().written().equals(term)))
             .collect(Collectors.toUnmodifiableSet());
+        String message = WordingCatalog.carried().text(PolishMessage.COMPANY_FORM, parsed.document().language());
         return wordings.stream().flatMap(
             wording -> PolishLegalNotation.companyForms().stream()
-                .flatMap(form -> findings(wording, form, introduced))
+                .flatMap(form -> findings(wording, form, introduced, message))
         ).toList();
     }
 
-    private static Stream<Finding> findings(LegalReferenceWording wording, CompanyForm form, Set<String> introduced) {
+    private static Stream<Finding> findings(
+        LegalReferenceWording wording, CompanyForm form, Set<String> introduced, String message
+    ) {
         CaseSignatures signatures = new CaseSignatures(wording.text());
         return form.rejectedIn(wording.text()).stream()
             .filter(match -> signatures.outside(match.start(), match.end()))
@@ -64,7 +69,7 @@ record CompanyFormAbbreviation() implements BuiltInCheck {
             .map(
                 match -> new Finding(
                     wording.span(match.start(), match.end()),
-                    "Write '%s' instead of '%s' for %s; %s permits this abbreviation".formatted(
+                    message.formatted(
                         form.abbreviation(), match.group(), form.form(), form.basis()
                     ), Optional.of(form.abbreviation())
                 )

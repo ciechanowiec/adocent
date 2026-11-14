@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.ActTypeCase",
-    "message": "Write 'ustawa' instead of 'Ustawa' as the act title head",
+    "message": "Napisz 'ustawa' zamiast 'Ustawa' na początku tytułu aktu",
     "line": 3,
     "column": 19,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.ActTypeCase",
-    "message": "Write 'rozporządzenie' instead of 'Rozporządzenie' as the act title head",
+    "message": "Napisz 'rozporządzenie' zamiast 'Rozporządzenie' na początku tytułu aktu",
     "line": 5,
     "column": 15,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.ActTypeCase",
-    "message": "Write 'Kodeksu' instead of 'kodeksu' as the act title head",
+    "message": "Napisz 'Kodeksu' zamiast 'kodeksu' na początku tytułu aktu",
     "line": 7,
     "column": 16,
     "severity": "error"

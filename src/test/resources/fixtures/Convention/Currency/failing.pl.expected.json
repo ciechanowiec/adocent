@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.Currency",
-    "message": "'40 zł PLN' writes the currency symbol and the name of the currency in one amount",
+    "message": "'40 zł PLN' podaje w jednej kwocie zarówno symbol, jak i nazwę waluty",
     "line": 3,
     "column": 15,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.Currency",
-    "message": "'4 200 zł złotych' writes the currency symbol and the name of the currency in one amount",
+    "message": "'4 200 zł złotych' podaje w jednej kwocie zarówno symbol, jak i nazwę waluty",
     "line": 5,
     "column": 15,
     "severity": "error"

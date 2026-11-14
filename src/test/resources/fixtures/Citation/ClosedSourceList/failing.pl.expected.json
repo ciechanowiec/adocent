@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Citation.ClosedSourceList",
-    "message": "The citation points at \"missing-spec\", which is no entry of the bibliography",
+    "message": "Przypis wskazuje \"missing-spec\", czego nie ma w wykazie źródeł",
     "line": 3,
     "column": 100,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Citation.ClosedSourceList",
-    "message": "The listed source \"storage-spec\" is cited by no claim, so the document does not rest on it",
+    "message": "Żadne twierdzenie nie przywołuje źródła \"storage-spec\" z wykazu, więc dokument się na nim nie opiera",
     "line": 8,
     "column": 1,
     "severity": "error"

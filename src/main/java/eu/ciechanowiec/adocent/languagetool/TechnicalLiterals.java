@@ -1,6 +1,9 @@
 package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.document.TechnicalToken;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.LanguageToolMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -33,10 +36,11 @@ import org.languagetool.rules.RuleMatch;
  * twice, and the period of an abbreviation such as {@code Dz.U.}, as the end of a sentence. Neither
  * ends one, so the objection is dropped there.
  *
- * @param written the sentence as the sources hold it
- * @param tokens  the technical literals of the sentence
+ * @param written  the sentence as the sources hold it
+ * @param tokens   the technical literals of the sentence
+ * @param language the language of the checked text, which words the findings
  */
-record TechnicalLiterals(String written, List<TechnicalToken> tokens) {
+record TechnicalLiterals(String written, List<TechnicalToken> tokens, Language language) {
 
     private static final Set<String> SPELLING = Set.of(
         "MORFOLOGIK_RULE_EN_US", "MORFOLOGIK_RULE_PL_PL", "NIETYPOWA_KOMBINACJA_DUZYCH_I_MALYCH_LITER"
@@ -58,8 +62,11 @@ record TechnicalLiterals(String written, List<TechnicalToken> tokens) {
         tokens = List.copyOf(tokens);
     }
 
-    TechnicalLiterals(String written) {
-        this(written, joined(written, TechnicalToken.in(written).stream().filter(TechnicalToken::literal).toList()));
+    TechnicalLiterals(String written, Language language) {
+        this(
+            written, joined(written, TechnicalToken.in(written).stream().filter(TechnicalToken::literal).toList()),
+            language
+        );
     }
 
     /**
@@ -82,7 +89,7 @@ record TechnicalLiterals(String written, List<TechnicalToken> tokens) {
         Map<TechnicalToken, List<String>> typos = new HashMap<>();
         matches.forEach(
             match -> this.literal(match).ifPresent(
-                literal -> LiteralTypo.of(this.written(), match)
+                literal -> LiteralTypo.of(this.written(), match, this.language())
                     .ifPresent(typo -> typos.computeIfAbsent(literal, _ -> new ArrayList<>()).add(typo))
             )
         );
@@ -100,7 +107,7 @@ record TechnicalLiterals(String written, List<TechnicalToken> tokens) {
         if (literal.isEmpty()) {
             spelled.add(new SpelledMatch(match, Optional.empty()));
         } else if (reported.add(literal.get())) {
-            spelled.add(whole(match, literal.get(), typos.getOrDefault(literal.get(), List.of())));
+            spelled.add(this.whole(match, literal.get(), typos.getOrDefault(literal.get(), List.of())));
         }
     }
 
@@ -121,10 +128,12 @@ record TechnicalLiterals(String written, List<TechnicalToken> tokens) {
             .anyMatch(bracket -> bracket.start() <= match.getFromPos() && match.getToPos() <= bracket.end());
     }
 
-    private static SpelledMatch whole(RuleMatch match, TechnicalToken literal, List<String> typos) {
+    private SpelledMatch whole(RuleMatch match, TechnicalToken literal, List<String> typos) {
         match.setOffsetPosition(literal.start(), literal.end());
         match.setSuggestedReplacements(List.of());
-        String said = "Set the technical literal '%s' in monospace".formatted(literal.shown());
+        String said = WordingCatalog.carried().formatted(
+            LanguageToolMessage.TECHNICAL_LITERAL, this.language(), literal.shown()
+        );
         return new SpelledMatch(
             match, Optional.of(typos.isEmpty() ? said : said + "; " + String.join("; ", typos))
         );

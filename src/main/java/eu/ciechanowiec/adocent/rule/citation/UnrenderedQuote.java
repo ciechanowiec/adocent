@@ -2,11 +2,13 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.document.CitedItem;
 import eu.ciechanowiec.adocent.document.RenderedDocument;
+import eu.ciechanowiec.adocent.facts.CitationMessage;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -39,14 +41,15 @@ record UnrenderedQuote() implements BuiltInCheck {
     public List<Finding> findings(ParsedDocument parsed) {
         Document document = parsed.document();
         String shown = collapsed(new RenderedDocument(document.source()).visible());
+        String message = WordingCatalog.carried().text(CitationMessage.UNRENDERED_QUOTE, document.language());
         return new CitationReading(parsed)
             .citations()
             .stream()
-            .flatMap(footnote -> footnote.items().stream().flatMap(item -> finding(footnote, item, shown)))
+            .flatMap(footnote -> footnote.items().stream().flatMap(item -> finding(footnote, item, shown, message)))
             .toList();
     }
 
-    private static Stream<Finding> finding(CitedFootnote footnote, CitedItem item, String shown) {
+    private static Stream<Finding> finding(CitedFootnote footnote, CitedItem item, String shown, String message) {
         return item.writtenQuote()
             .map(UnrenderedQuote::undelimited)
             .filter(written -> written.indexOf(PLUS) >= 0)
@@ -54,8 +57,7 @@ record UnrenderedQuote() implements BuiltInCheck {
             .stream()
             .map(
                 _ -> footnote.found(
-                    "The plus signs of the quote reach the rendered page, so the quoted bytes were "
-                        + "rewritten by substitution before the reader saw them",
+                    message,
                     item.quoteOffset().orElse(footnote.start()),
                     item.writtenQuote().map(String::length).orElse(1)
                 )

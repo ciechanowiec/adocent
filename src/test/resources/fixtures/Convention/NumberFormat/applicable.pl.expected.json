@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Convention.NumberFormat",
-    "message": "Write '7000': Polish groups digits with spaces only from five digits",
+    "message": "Napisz '7000': w polszczyźnie cyfry grupuje się spacjami dopiero od pięciu cyfr",
     "line": 10,
     "column": 15,
     "severity": "error"

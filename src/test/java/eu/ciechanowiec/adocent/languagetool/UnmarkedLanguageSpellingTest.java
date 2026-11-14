@@ -18,7 +18,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class UnmarkedLanguageSpellingTest {
 
     private static final String FOREIGN_IN_POLISH
-        = "Mark this foreign word with its language, such as [.lang-en], or use a Polish term.";
+        = "Oznacz to obce słowo znacznikiem jego języka, na przykład [.lang-en], albo użyj polskiego terminu.";
 
     private static final String FOREIGN_IN_ENGLISH
         = "Mark this foreign word with its language, such as [.lang-pl], or use an English term.";
@@ -49,18 +49,20 @@ class UnmarkedLanguageSpellingTest {
     @CsvSource(
         delimiter = '|',
         value = {
-            "Proces działa w kontenerze (ang. container) na węźle.|container|English|en",
-            "Wścieklizna (łac. rabies) to choroba wirusowa.|rabies|Latin|la",
-            "Odra (łac. morbilli) to choroba zakaźna.|morbilli|Latin|la",
-            "Wodowstręt (łac. https://example.test/lacina[hydrophobia]) to objaw.|hydrophobia|Latin|la",
-            "Rodziny dostają świadczenie (niem. Kindergeld) co miesiąc.|Kindergeld|German|de"
+            "Proces działa w kontenerze (ang. container) na węźle.|container|angielskie|en",
+            "Wścieklizna (łac. rabies) to choroba wirusowa.|rabies|łacińskie|la",
+            "Odra (łac. morbilli) to choroba zakaźna.|morbilli|łacińskie|la",
+            "Wodowstręt (łac. https://example.test/lacina[hydrophobia]) to objaw.|hydrophobia|łacińskie|la",
+            "Rodziny dostają świadczenie (niem. Kindergeld) co miesiąc.|Kindergeld|niemieckie|de"
         }
     )
     void namesTheLanguageALabelGivesInPolishText(String body, String word, String language, String code) {
         assertEquals(
             List.of(
                 new Said(
-                    word, "Mark this %s word with [.lang-%s] or use a Polish term.".formatted(language, code),
+                    word, "Oznacz to słowo %s znacznikiem [.lang-%s] albo użyj polskiego terminu.".formatted(
+                        language, code
+                    ),
                     Optional.empty()
                 )
             ), this.said(Language.POLISH, body)

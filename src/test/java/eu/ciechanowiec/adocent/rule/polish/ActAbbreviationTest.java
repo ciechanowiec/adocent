@@ -23,7 +23,7 @@ class ActAbbreviationTest {
     void requiresEveryDottedActAbbreviationToBeIntroduced(String abbreviation, @TempDir Path root) {
         List<Finding> findings = findings(root, "Przepis art. 5 " + abbreviation + " reguluje umowę.");
         assertEquals(1, findings.size());
-        assertTrue(findings.getFirst().message().contains("directly after the act's full title"));
+        assertTrue(findings.getFirst().message().contains("bezpośrednio po pełnym tytule aktu"));
         assertTrue(findings.getFirst().replacement().isEmpty());
     }
 
@@ -68,7 +68,7 @@ class ActAbbreviationTest {
     void repairsCaseAndPeriodsWithoutGuessingTheFullTitle(String body, @TempDir Path root) {
         List<Finding> found = findings(root, body);
         assertEquals(1, found.size(), found.toString());
-        assertTrue(found.getFirst().message().contains("Write 'k.s.h.'"), found.toString());
+        assertTrue(found.getFirst().message().contains("Napisz 'k.s.h.'"), found.toString());
         assertFalse(found.getFirst().message().contains("Kodeks"));
     }
 
@@ -82,7 +82,7 @@ class ActAbbreviationTest {
     ) {
         List<Finding> found = findings(root, "Ustawa o fundacji rodzinnej " + introduction + " reguluje fundacje.");
         assertEquals(1, found.size(), found.toString());
-        assertTrue(found.getFirst().message().contains("Write '(u.f.r.)'"));
+        assertTrue(found.getFirst().message().contains("Napisz '(u.f.r.)'"));
     }
 
     @ParameterizedTest
@@ -96,7 +96,7 @@ class ActAbbreviationTest {
     void requiresTheLettersToMatchTheTitleTheAuthorActuallySupplied(String body, @TempDir Path root) {
         List<Finding> found = findings(root, body);
         assertEquals(1, found.size(), found.toString());
-        assertTrue(found.getFirst().message().contains("do not match the supplied full title"), found.toString());
+        assertTrue(found.getFirst().message().contains("nie odpowiadają podanemu pełnemu tytułowi"), found.toString());
     }
 
     @ParameterizedTest
@@ -139,7 +139,7 @@ class ActAbbreviationTest {
     void stillReadsTheSameLettersAfterAStatutoryUnitAsAnAct(String body, @TempDir Path root) {
         List<Finding> found = findings(root, body);
         assertEquals(1, found.size(), found.toString());
-        assertTrue(found.getFirst().message().startsWith("Introduce '"), found.toString());
+        assertTrue(found.getFirst().message().startsWith("Przed użyciem wprowadź '"), found.toString());
     }
 
     @ParameterizedTest
@@ -152,7 +152,7 @@ class ActAbbreviationTest {
     void requiresTheQuantityDirectlyBeforeTheOrdinaryAbbreviation(String body, @TempDir Path root) {
         List<Finding> found = findings(root, body);
         assertEquals(1, found.size(), found.toString());
-        assertTrue(found.getFirst().message().startsWith("Introduce '"), found.toString());
+        assertTrue(found.getFirst().message().startsWith("Przed użyciem wprowadź '"), found.toString());
     }
 
     @Test
@@ -173,7 +173,7 @@ class ActAbbreviationTest {
     void requiresAnIntroductionForAParagraphReferenceWithoutSuggestingAnActTitle(@TempDir Path root) {
         List<Finding> found = findings(root, "Przepis § 1 ust. 2 r.s.k. określa wyjątek.");
         assertEquals(1, found.size());
-        assertTrue(found.getFirst().message().contains("directly after the act's full title"));
+        assertTrue(found.getFirst().message().contains("bezpośrednio po pełnym tytule aktu"));
         assertTrue(found.getFirst().replacement().isEmpty());
         assertFalse(found.getFirst().message().contains("Rozporządzenie"));
     }
@@ -182,7 +182,7 @@ class ActAbbreviationTest {
     void rejectsRepeatedIntroductionsAndNamesTheirOriginalLine(@TempDir Path root) {
         List<Finding> found = findings(root, "Kodeks cywilny (k.c.).\n\n== Umowy\n\nKodeks cywilny (k.c.).");
         assertEquals(1, found.size());
-        assertTrue(found.getFirst().message().contains("already introduced at line 3"));
+        assertTrue(found.getFirst().message().contains("wprowadzono już w wierszu 3"));
     }
 
     @Test
@@ -190,7 +190,7 @@ class ActAbbreviationTest {
         String body = "Kodeks cywilny (k.c.).\n\n== Umowy\n\nPrzepis art. 5 k.c. określa wyjątek.";
         List<Finding> found = new LanguageText(root, Language.POLISH).checked(new ActAbbreviation(true), body);
         assertEquals(1, found.size());
-        assertTrue(found.getFirst().message().contains("another section"));
+        assertTrue(found.getFirst().message().contains("w innej sekcji"));
     }
 
     @Test
@@ -199,7 +199,7 @@ class ActAbbreviationTest {
             new ActAbbreviation(true), "Kodeks cywilny (k.c.) obowiązuje.\n\nPotem Kodeks cywilny (k.c.) zmieniono."
         );
         assertEquals(1, found.size());
-        assertEquals("'k.c.' was already introduced at line 3; use the abbreviation alone", found.getFirst().message());
+        assertEquals("Skrót 'k.c.' wprowadzono już w wierszu 3; używaj samego skrótu", found.getFirst().message());
     }
 
     @ParameterizedTest
@@ -211,8 +211,8 @@ class ActAbbreviationTest {
         );
         assertEquals(
             List.of(
-                "'ustawę z 23 kwietnia 1964 r. - Kodeks cywilny' was already introduced as 'k.c.' at line 3; "
-                    + "write 'k.c.'"
+                "Ten akt ma już skrót 'k.c.', wprowadzony w wierszu 3; "
+                    + "zamiast 'ustawę z 23 kwietnia 1964 r. - Kodeks cywilny' napisz 'k.c.'"
             ), found.stream().map(Finding::message).toList()
         );
     }
@@ -231,7 +231,7 @@ class ActAbbreviationTest {
             new ActAbbreviation(true), "Ustawa z 23 kwietnia 1964 r. - Kodeks cywilny (k.c.) reguluje umowy. "
                 + sentence
         );
-        assertTrue(found.stream().noneMatch(finding -> finding.message().contains("already introduced as")));
+        assertTrue(found.stream().noneMatch(finding -> finding.message().contains("Ten akt ma już skrót")));
     }
 
     @Test

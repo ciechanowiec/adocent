@@ -58,10 +58,9 @@ class ArithmeticCommandTest {
         );
         assertEquals(closing - lineStart + sentence.indexOf(':') + 4, finding.get("column").asInt());
         assertEquals("error", finding.get("severity").asString());
-        assertEquals(
-            "'%s' states %s, but the written calculation gives %s".formatted(written, WRONG, RIGHT),
-            finding.get("message").asString()
-        );
+        String expected = "pl".equals(language) ? "'%s' podaje %s, ale zapisane obliczenie daje %s"
+            : "'%s' states %s, but the written calculation gives %s";
+        assertEquals(expected.formatted(written, WRONG, RIGHT), finding.get("message").asString());
         Files.writeString(input, original);
         assertEquals(List.of(), CitationFormCommandTest.findings(run, language));
     }

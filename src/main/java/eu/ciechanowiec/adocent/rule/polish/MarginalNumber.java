@@ -32,14 +32,14 @@ record MarginalNumber() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         return Stream.concat(LegalReferenceWording.in(parsed).stream(), LegalReferenceWording.locators(parsed))
-            .flatMap(MarginalNumber::findings).distinct().toList();
+            .flatMap(wording -> findings(wording, parsed.document().language())).distinct().toList();
     }
 
-    private static Stream<Finding> findings(LegalReferenceWording wording) {
+    private static Stream<Finding> findings(LegalReferenceWording wording, Language language) {
         return LOCATOR.matcher(new LegalQuotedWording(wording.text()).masked()).results().map(
             match -> new Finding(
                 wording.span(match.start(), match.end()),
-                WordingCatalog.carried().text(LegalProseWording.MARGINAL_NUMBER, Language.POLISH),
+                WordingCatalog.carried().text(LegalProseWording.MARGINAL_NUMBER, language),
                 Optional.empty()
             )
         );

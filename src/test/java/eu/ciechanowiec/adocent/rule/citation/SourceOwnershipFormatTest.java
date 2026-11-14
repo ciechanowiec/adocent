@@ -2,9 +2,13 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.CitationBibliographyMessage;
+import eu.ciechanowiec.adocent.facts.CitationEntryMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.FindingWording;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.rule.NativeRecords;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -33,9 +37,6 @@ class SourceOwnershipFormatTest {
         Request of:: 21 September 2026
         By:: email
         """;
-
-    private static final String PHYSICAL = "Each source field and its value must occupy one physical source line "
-        + "without shared or attached content";
 
     private final Language language;
 
@@ -70,8 +71,7 @@ class SourceOwnershipFormatTest {
         );
         assertEquals(
             1, found.stream().filter(
-                finding -> "The source fields are not one description list attached directly to this outer ordered item"
-                    .equals(finding.message())
+                finding -> this.said(CitationEntryMessage.FIELDS_LIST).equals(finding.message())
             ).count()
         );
         assertEquals(List.of(), findings(root, CONTROL));
@@ -84,7 +84,9 @@ class SourceOwnershipFormatTest {
         List<Finding> found = findings(root, CONTROL.replace("Title:: Record", title));
         assertEquals(List.of(6, 7), found.stream().map(finding -> finding.span().startLine()).sorted().toList());
         assertEquals(
-            title.contains("----") ? 1 : 2, found.stream().filter(finding -> PHYSICAL.equals(finding.message())).count()
+            title.contains("----") ? 1 : 2, found.stream().filter(
+                finding -> this.said(CitationEntryMessage.FIELD_LINE).equals(finding.message())
+            ).count()
         );
         assertEquals(List.of(), findings(root, CONTROL));
     }
@@ -96,7 +98,7 @@ class SourceOwnershipFormatTest {
             root, CONTROL.replace("Title:: Record", "Title:: A long\n// Comment\nrecord title")
         );
         assertEquals(1, found.size());
-        assertEquals(PHYSICAL, found.getFirst().message());
+        assertEquals(this.said(CitationEntryMessage.FIELD_LINE), found.getFirst().message());
         assertEquals(6, found.getFirst().span().startLine());
         assertEquals(List.of(), findings(root, CONTROL));
     }
@@ -106,12 +108,12 @@ class SourceOwnershipFormatTest {
         String section = "[[sources]]\n== Sources\n\n";
         String ordered = CONTROL.replace(section, "") + "\n" + section;
         String unordered = ordered.replace(". [[", "* [[");
-        String placement = "The source record is outside the canonical Sources section";
+        String placement = this.said(CitationBibliographyMessage.RECORD_OUTSIDE);
         List<Finding> found = findings(root, unordered);
         assertEquals(List.of(1, 1), found.stream().map(finding -> finding.span().startLine()).toList());
         assertEquals(
             List.of(
-                "The explicit source record requires an outer ordered item opening with \"[[id,Reference Label]]\"",
+                this.said(CitationBibliographyMessage.RECORD_ITEM),
                 placement
             ), found.stream().map(Finding::message).toList()
         );
@@ -136,5 +138,9 @@ class SourceOwnershipFormatTest {
             ).toList()
         );
         return found;
+    }
+
+    private String said(FindingWording message, Object... arguments) {
+        return WordingCatalog.carried().formatted(message, this.language, arguments);
     }
 }

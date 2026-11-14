@@ -1,11 +1,13 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
+import eu.ciechanowiec.adocent.facts.ConventionMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.BannedWording;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -29,8 +31,6 @@ record Ranges() implements BuiltInCheck {
      */
     private static final String RANGE = "\\s(?!\\d{4}-\\d{2}-\\d{2}(?!\\d))\\d+\\s?-\\s?\\d+";
 
-    private static final String MESSAGE = "'%s' introduces a range with a word the dash already carries";
-
     private static final BannedWording ENGLISH = new BannedWording(
         Pattern.compile("(?:from|between)" + RANGE)
     );
@@ -46,6 +46,8 @@ record Ranges() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return (parsed.document().language() == Language.POLISH ? POLISH : ENGLISH).found(parsed, MESSAGE);
+        return (parsed.document().language() == Language.POLISH ? POLISH : ENGLISH).found(
+            parsed, WordingCatalog.carried().text(ConventionMessage.RANGE_WORD, parsed.document().language())
+        );
     }
 }

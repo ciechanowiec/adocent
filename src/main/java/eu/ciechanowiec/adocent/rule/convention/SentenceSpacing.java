@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.convention;
 import eu.ciechanowiec.adocent.document.AnchorText;
 import eu.ciechanowiec.adocent.document.ReferenceNaming;
 import eu.ciechanowiec.adocent.document.TechnicalToken;
+import eu.ciechanowiec.adocent.facts.ConventionMessage;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
@@ -12,6 +13,7 @@ import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.notation.JournalReferences;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -50,9 +52,10 @@ record SentenceSpacing(Vocabulary vocabulary) implements BuiltInCheck {
         List<SourceLine> written = document.source().lines();
         List<SourceLine> worded = new JournalSentenceWording(parsed).lines();
         AnchorText anchors = AnchorText.of(document);
+        String message = WordingCatalog.carried().text(ConventionMessage.SENTENCE_SPACING, document.language());
         return IntStream.range(0, written.size())
             .mapToObj(index -> new ReadLine(written.get(index), worded.get(index), anchors, this.vocabulary()))
-            .flatMap(ReadLine::findings)
+            .flatMap(line -> line.findings(message))
             .toList();
     }
 
@@ -70,7 +73,7 @@ record SentenceSpacing(Vocabulary vocabulary) implements BuiltInCheck {
      */
     private record ReadLine(SourceLine written, SourceLine worded, AnchorText anchors, Vocabulary vocabulary) {
 
-        private Stream<Finding> findings() {
+        private Stream<Finding> findings(String message) {
             ReferenceNaming naming = new ReferenceNaming(this.written().text(), this.anchors());
             String shown = naming.shown();
             JournalReferences journals = new JournalReferences(shown);
@@ -81,7 +84,7 @@ record SentenceSpacing(Vocabulary vocabulary) implements BuiltInCheck {
                 .filter(match -> this.undeclared(naming, match))
                 .filter(match -> !joining(shown, match))
                 .filter(match -> !journals.contains(match.start(), match.end()))
-                .map(match -> this.found(naming, shown, match));
+                .map(match -> this.found(naming, shown, match, message));
         }
 
         private boolean objecting(ReferenceNaming naming, MatchResult match) {
@@ -107,7 +110,7 @@ record SentenceSpacing(Vocabulary vocabulary) implements BuiltInCheck {
             return !match.group().contains(" ") && TechnicalToken.joining(shown, match.end() - 1);
         }
 
-        private Finding found(ReferenceNaming naming, String shown, MatchResult match) {
+        private Finding found(ReferenceNaming naming, String shown, MatchResult match, String message) {
             int start = naming.at(match.start()) + 1;
             SourceSpan span = new SourceSpan(
                 this.written().path(),
@@ -118,8 +121,7 @@ record SentenceSpacing(Vocabulary vocabulary) implements BuiltInCheck {
             );
             return new Finding(
                 span,
-                "'%s' separates two sentences by something other than one space"
-                    .formatted(shown.substring(match.start(), match.end())),
+                message.formatted(shown.substring(match.start(), match.end())),
                 Optional.empty()
             );
         }

@@ -1,7 +1,9 @@
 package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.LanguageToolMessage;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -51,11 +53,11 @@ final class UnmarkedLanguage {
     private static final Pattern WORD = Pattern.compile("\\p{L}\\p{Ll}+(?:['\\x{2019}-]\\p{L}?\\p{Ll}+)*");
 
     private static final List<Label> LABELS = List.of(
-        Label.of("Latin", "la", "łac.", "łacińskie", "lat.", "Latin"),
-        Label.of("German", "de", "niem.", "niemieckie", "German"),
-        Label.of("French", "fr", "fr.", "franc.", "francuskie", "French"),
-        Label.of("English", "en", "ang.", "angielskie", "English"),
-        Label.of("Polish", "pl", "pol.", "polskie", "Polish")
+        Label.of(LanguageToolMessage.LATIN, "la", "łac.", "łacińskie", "lat.", "Latin"),
+        Label.of(LanguageToolMessage.GERMAN, "de", "niem.", "niemieckie", "German"),
+        Label.of(LanguageToolMessage.FRENCH, "fr", "fr.", "franc.", "francuskie", "French"),
+        Label.of(LanguageToolMessage.ENGLISH, "en", "ang.", "angielskie", "English"),
+        Label.of(LanguageToolMessage.POLISH, "pl", "pol.", "polskie", "Polish")
     );
 
     private static final Pattern VOWEL = Pattern.compile(
@@ -86,11 +88,20 @@ final class UnmarkedLanguage {
             .flatMap(other -> labelled(before, other).or(() -> foreign(word, other)));
     }
 
+    /*
+     * The message is worded in the language of the checked text, which is the language whose
+     * dictionary the spelling rule asked, the other one of the two.
+     */
     private static Optional<String> labelled(String before, Language other) {
-        String term = other == Language.ENGLISH ? "a Polish term" : "an English term";
-        return LABELS.stream().filter(label -> !label.code().equals(own(other)))
+        Language own = own(other);
+        WordingCatalog wording = WordingCatalog.carried();
+        return LABELS.stream().filter(label -> !label.code().equals(own.label()))
             .filter(label -> label.written().matcher(before).find()).findFirst()
-            .map(label -> "Mark this %s word with [.lang-%s] or use %s.".formatted(label.name(), label.code(), term));
+            .map(
+                label -> wording.formatted(
+                    LanguageToolMessage.LABELLED_WORD, own, wording.text(label.name(), own), label.code()
+                )
+            );
     }
 
     private static Optional<String> foreign(String word, Language other) {
@@ -113,8 +124,8 @@ final class UnmarkedLanguage {
             .isPresent();
     }
 
-    private static String own(Language other) {
-        return other == Language.ENGLISH ? "pl" : "en";
+    private static Language own(Language other) {
+        return other == Language.ENGLISH ? Language.POLISH : Language.ENGLISH;
     }
 
     private static boolean accepted(JLanguageTool engine, String word) {
@@ -131,18 +142,16 @@ final class UnmarkedLanguage {
     }
 
     private static String said(Language other) {
-        return other == Language.ENGLISH
-            ? "Mark this foreign word with its language, such as [.lang-en], or use a Polish term."
-            : "Mark this foreign word with its language, such as [.lang-pl], or use an English term.";
+        return WordingCatalog.carried().formatted(LanguageToolMessage.FOREIGN_WORD, own(other), other.label());
     }
 
     /*
      * A label naming the language of the word right after it, as in łac. rabies or German Kindergeld.
      * Only marks and spaces may stand between the label and the word.
      */
-    private record Label(String name, String code, Pattern written) {
+    private record Label(LanguageToolMessage name, String code, Pattern written) {
 
-        private static Label of(String name, String code, String... labels) {
+        private static Label of(LanguageToolMessage name, String code, String... labels) {
             String alternatives = String.join("|", Stream.of(labels).map(Pattern::quote).toList());
             return new Label(
                 name, code, Pattern.compile(

@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Citation.InferencePrefix",
-    "message": "The claim states \"osiem\", which no quote the footnote cites states, so the claim is an inference and its footnote opens with \"Wniosek na podstawie:\"",
+    "message": "Twierdzenie mówi \"osiem\", czego nie podaje żaden cytat w przypisie; to wniosek, więc zacznij przypis od \"Wniosek na podstawie:\"",
     "line": 3,
     "column": 22,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Citation.InferencePrefix",
-    "message": "The claim states \"12\", which no quote the footnote cites states, so the claim is an inference and its footnote opens with \"Wniosek na podstawie:\"",
+    "message": "Twierdzenie mówi \"12\", czego nie podaje żaden cytat w przypisie; to wniosek, więc zacznij przypis od \"Wniosek na podstawie:\"",
     "line": 5,
     "column": 19,
     "severity": "error"

@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Citation.Wording",
-    "message": "Use \"Wniosek na podstawie:\" instead of \"Inferred from:\" in a Polish document",
+    "message": "W polskim dokumencie napisz \"Wniosek na podstawie:\" zamiast \"Inferred from:\"",
     "line": 3,
     "column": 7,
     "severity": "error"

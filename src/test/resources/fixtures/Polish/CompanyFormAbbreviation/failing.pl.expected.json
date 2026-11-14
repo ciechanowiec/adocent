@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.CompanyFormAbbreviation",
-    "message": "Write 'S.K.A.' instead of 'SKA' for spółka komandytowo-akcyjna; art. 127 § 2 k.s.h. permits this abbreviation",
+    "message": "Napisz 'S.K.A.' zamiast 'SKA' (spółka komandytowo-akcyjna); ten skrót dopuszcza art. 127 § 2 k.s.h.",
     "line": 3,
     "column": 5,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.CompanyFormAbbreviation",
-    "message": "Write 'sp. j.' instead of 'sp.j.' for spółka jawna; art. 24 § 2 k.s.h. permits this abbreviation",
+    "message": "Napisz 'sp. j.' zamiast 'sp.j.' (spółka jawna); ten skrót dopuszcza art. 24 § 2 k.s.h.",
     "line": 5,
     "column": 5,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.CompanyFormAbbreviation",
-    "message": "Write 'sp. z o.o.' instead of 'Sp. z o.o.' for spółka z ograniczoną odpowiedzialnością; art. 160 § 2 k.s.h. permits this abbreviation",
+    "message": "Napisz 'sp. z o.o.' zamiast 'Sp. z o.o.' (spółka z ograniczoną odpowiedzialnością); ten skrót dopuszcza art. 160 § 2 k.s.h.",
     "line": 7,
     "column": 5,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.CompanyFormAbbreviation",
-    "message": "Write 'P.S.A.' instead of 'PSA' for prosta spółka akcyjna; art. 300^8^ § 2 k.s.h. permits this abbreviation",
+    "message": "Napisz 'P.S.A.' zamiast 'PSA' (prosta spółka akcyjna); ten skrót dopuszcza art. 300^8^ § 2 k.s.h.",
     "line": 9,
     "column": 5,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.CompanyFormAbbreviation",
-    "message": "Write 'S.A.' instead of 'SA' for spółka akcyjna; art. 305 § 2 k.s.h. permits this abbreviation",
+    "message": "Napisz 'S.A.' zamiast 'SA' (spółka akcyjna); ten skrót dopuszcza art. 305 § 2 k.s.h.",
     "line": 11,
     "column": 5,
     "severity": "error"

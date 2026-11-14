@@ -28,7 +28,8 @@ class WordListBoundaryTest {
         assertEquals(List.of(), this.findings("OAuth 2.0", language));
         List<Finding> findings = this.findings("OAuth 2, OAuth2, OAuth2.0, Oauth, Oauth 2.0", language);
         assertEquals(5, findings.size());
-        assertTrue(findings.stream().allMatch(finding -> finding.message().endsWith("which is 'OAuth 2.0'")));
+        String expected = language == Language.POLISH ? "napisz 'OAuth 2.0'" : "which is 'OAuth 2.0'";
+        assertTrue(findings.stream().allMatch(finding -> finding.message().endsWith(expected)));
     }
 
     @SneakyThrows

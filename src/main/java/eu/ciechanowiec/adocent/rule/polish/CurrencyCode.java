@@ -6,8 +6,10 @@ import eu.ciechanowiec.adocent.document.SourceFragment;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.PolishMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -21,8 +23,6 @@ record CurrencyCode() implements BuiltInCheck {
 
     private static final Pattern CODE = Pattern.compile("(?<![\\p{L}\\p{M}\\p{N}_])PLN(?![\\p{L}\\p{M}\\p{N}_])");
 
-    private static final String MESSAGE = "Write 'zł' instead of 'PLN' outside a table cell";
-
     @Override
     public RuleId id() {
         return PolishChecks.rule("CurrencyCode");
@@ -30,10 +30,11 @@ record CurrencyCode() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return Stream.concat(located(parsed), unlocated(parsed)).distinct().toList();
+        String message = WordingCatalog.carried().text(PolishMessage.CURRENCY_CODE, parsed.document().language());
+        return Stream.concat(located(parsed, message), unlocated(parsed, message)).distinct().toList();
     }
 
-    private static Stream<Finding> located(ParsedDocument parsed) {
+    private static Stream<Finding> located(ParsedDocument parsed, String message) {
         List<SourceFragment> cells = cells(parsed);
         return LegalReferenceWording.includingSourceFields(parsed).stream().flatMap(
             wording -> CODE.matcher(new LegalQuotedWording(wording.text()).masked()).results()
@@ -41,20 +42,20 @@ record CurrencyCode() implements BuiltInCheck {
                 .map(
                     match -> new Finding(
                         wording.span(match.start(), match.end()),
-                        MESSAGE, Optional.of("zł")
+                        message, Optional.of("zł")
                     )
                 )
         );
     }
 
-    private static Stream<Finding> unlocated(ParsedDocument parsed) {
+    private static Stream<Finding> unlocated(ParsedDocument parsed, String message) {
         AuthoredSourceFields metadata = new AuthoredSourceFields(parsed);
         AuthorWording author = metadata.author();
         return metadata.unlocated().stream()
             .filter(
                 field -> CODE.matcher(new LegalQuotedWording(author.inlineAcrossLanguages(field.value())).masked())
                     .find()
-            ).map(field -> new Finding(field.line().span(), MESSAGE, Optional.empty()));
+            ).map(field -> new Finding(field.line().span(), message, Optional.empty()));
     }
 
     private static List<SourceFragment> cells(ParsedDocument parsed) {

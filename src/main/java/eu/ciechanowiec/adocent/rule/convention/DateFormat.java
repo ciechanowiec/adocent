@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.convention;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.LanguageMarks;
 import eu.ciechanowiec.adocent.document.ParagraphLanguages;
+import eu.ciechanowiec.adocent.facts.ConventionDateMessage;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
@@ -12,6 +13,7 @@ import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.DateNotation;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.MatchResult;
@@ -45,15 +47,18 @@ record DateFormat(Vocabulary vocabulary) implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         Document document = parsed.document();
+        Language language = document.language();
         DateWording wording = new DateWording(parsed);
         List<Finding> found = wording.findings(
-            this.vocabulary(), text -> DateNotation.defects(text, document.language()), said(document.language())
+            this.vocabulary(), text -> DateNotation.defects(text, language), date -> said(date, language, language)
         );
-        Stream<Finding> markers = document.language() == Language.POLISH ? Stream.of(
+        Stream<Finding> markers = language == Language.POLISH ? Stream.of(
             wording.findings(
-                this.vocabulary(), text -> unquoted(text, DateNotation.unmarked(text)), DateFormat::unmarked
+                this.vocabulary(), text -> unquoted(text, DateNotation.unmarked(text)), date -> unmarked(date, language)
             ),
-            wording.findings(this.vocabulary(), text -> unquoted(text, DateNotation.worded(text)), DateFormat::worded)
+            wording.findings(
+                this.vocabulary(), text -> unquoted(text, DateNotation.worded(text)), date -> worded(date, language)
+            )
         ).flatMap(List::stream) : Stream.empty();
         return Stream.of(found.stream(), markers, marked(parsed)).flatMap(findings -> findings).toList();
     }
@@ -61,21 +66,23 @@ record DateFormat(Vocabulary vocabulary) implements BuiltInCheck {
     /**
      * Names the form of a Polish date whose year no marker closes.
      *
-     * @param date the date as written
+     * @param date     the date as written
+     * @param language the language of the document the finding is worded for
      * @return the explanation naming the date with its marker
      */
-    static String unmarked(String date) {
-        return "Write '%s r.': a Polish date closes its year with 'r.'".formatted(date);
+    static String unmarked(String date, Language language) {
+        return WordingCatalog.carried().formatted(ConventionDateMessage.UNMARKED_YEAR, language, date);
     }
 
     /**
      * Names the form of a Polish date whose year the word roku closes.
      *
-     * @param date the date as written, without the word
+     * @param date     the date as written, without the word
+     * @param language the language of the document the finding is worded for
      * @return the explanation naming the date with its marker
      */
-    static String worded(String date) {
-        return "Write '%1$s r.' instead of '%1$s roku'".formatted(date);
+    static String worded(String date, Language language) {
+        return WordingCatalog.carried().formatted(ConventionDateMessage.WORDED_YEAR, language, date);
     }
 
     /*
@@ -83,21 +90,22 @@ record DateFormat(Vocabulary vocabulary) implements BuiltInCheck {
      * language, since the notation of the document doesn't read it.
      */
     private static Stream<Finding> marked(ParsedDocument parsed) {
-        AuthorWording wording = new AuthorWording(parsed);
+        Language wording = parsed.document().language();
+        AuthorWording author = new AuthorWording(parsed);
         LanguageMarks marks = new LanguageMarks(parsed.document().source());
         Set<Integer> routed = parsed.wording().isPresent() ? new ParagraphLanguages(parsed).routedLines() : Set.of();
         return Stream.of(Language.values()).flatMap(
-            language -> marks.in(language.label(), wording::inline, routed).stream()
+            language -> marks.in(language.label(), author::inline, routed).stream()
                 .map(WordedLine::new)
                 .flatMap(
                     line -> Stream.concat(
                         DateNotation.defects(line.wording(), language).stream()
-                            .map(match -> line.found(match, said(language).formatted(line.matched(match)))),
+                            .map(match -> line.found(match, said(line.matched(match), language, wording))),
                         language == Language.POLISH ? Stream.concat(
                             unquoted(line.wording(), DateNotation.unmarked(line.wording())).stream()
-                                .map(match -> line.found(match, unmarked(line.matched(match)))),
+                                .map(match -> line.found(match, unmarked(line.matched(match), wording))),
                             unquoted(line.wording(), DateNotation.worded(line.wording())).stream()
-                                .map(match -> line.found(match, worded(line.matched(match))))
+                                .map(match -> line.found(match, worded(line.matched(match), wording)))
                         ) : Stream.empty()
                     )
                 )
@@ -114,12 +122,15 @@ record DateFormat(Vocabulary vocabulary) implements BuiltInCheck {
         ).toList();
     }
 
-    private static String said(Language language) {
-        return ("'%%s' uses a date form outside the %s convention; "
-            + "use '%s', '%s', or a four-digit year as appropriate")
-            .formatted(
-                language == Language.POLISH ? "Polish" : "English",
-                DateNotation.fullExample(language), DateNotation.monthExample(language)
-            );
+    /*
+     * The convention is the one of the language the date is written in, and the wording is the one of
+     * the document, which differ where an author marks a passage as written in the other language.
+     */
+    private static String said(String date, Language convention, Language wording) {
+        return WordingCatalog.carried().formatted(
+            convention == Language.POLISH ? ConventionDateMessage.POLISH_DATE_FORM
+                : ConventionDateMessage.ENGLISH_DATE_FORM,
+            wording, date, DateNotation.fullExample(convention), DateNotation.monthExample(convention)
+        );
     }
 }

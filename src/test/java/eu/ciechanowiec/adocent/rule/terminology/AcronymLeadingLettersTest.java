@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.TerminologyMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -56,7 +58,9 @@ class AcronymLeadingLettersTest {
         List<Finding> raised = raised(root, prose, language);
         assertEquals(uses, raised.size());
         assertEquals(
-            List.of("'UUID' is used before the document expands it; write its full name followed by '(UUID)'"),
+            List.of(
+                WordingCatalog.carried().formatted(TerminologyMessage.ACRONYM_UNEXPANDED, language, "UUID", "UUID")
+            ),
             raised.stream().map(Finding::message).distinct().toList()
         );
     }

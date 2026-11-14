@@ -41,28 +41,32 @@ record LegalLatin(Vocabulary vocabulary) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return LegalReferenceWording.acrossLanguages(parsed).stream().flatMap(this::findings).toList();
+        Language language = parsed.document().language();
+        return LegalReferenceWording.acrossLanguages(parsed).stream()
+            .flatMap(wording -> this.findings(wording, language)).toList();
     }
 
-    private Stream<Finding> findings(LegalReferenceWording wording) {
+    private Stream<Finding> findings(LegalReferenceWording wording, Language language) {
         String text = new LegalQuotedWording(wording.text()).masked();
         return EXPRESSIONS.matcher(text).results()
             .filter(match -> this.vocabulary().outsideName(wording.text(), match.start(), match.end()))
-            .map(match -> finding(wording, match));
+            .map(match -> finding(wording, match, language));
     }
 
-    private static Finding finding(LegalReferenceWording wording, MatchResult match) {
+    private static Finding finding(LegalReferenceWording wording, MatchResult match, Language language) {
         String written = match.group().replaceAll("(?U)\\s+", " ");
         LegalReplacement entry = REPLACEMENTS.stream().filter(item -> item.source().equalsIgnoreCase(written))
             .findFirst().orElseThrow();
         return new Finding(
-            wording.span(match.start(), match.end()), message(entry, written), Optional.of(entry.replacement())
+            wording.span(match.start(), match.end()), message(entry, written, language), Optional.of(
+                entry.replacement()
+            )
         );
     }
 
-    private static String message(LegalReplacement entry, String written) {
+    private static String message(LegalReplacement entry, String written, Language language) {
         WordingCatalog wording = WordingCatalog.carried();
-        return wording.text(LegalProseWording.REPLACEMENT, Language.POLISH).formatted(written, entry.replacement())
-            + entry.note().map(note -> " " + wording.text(note, Language.POLISH)).orElse("");
+        return wording.formatted(LegalProseWording.REPLACEMENT, language, written, entry.replacement())
+            + entry.note().map(note -> " " + wording.text(note, language)).orElse("");
     }
 }

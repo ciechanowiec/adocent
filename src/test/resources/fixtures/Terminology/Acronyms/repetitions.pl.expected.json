@@ -2,7 +2,7 @@
   {
     "path": "repetitions.pl.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'dochód narodowy brutto' was already shortened to 'DNB' at line 3; write 'DNB'",
+    "message": "Nazwę 'dochód narodowy brutto' skrócono już do 'DNB' w wierszu 3; napisz 'DNB'",
     "line": 3,
     "column": 51,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "repetitions.pl.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'DNB' was already expanded at line 3; use the acronym alone",
+    "message": "Skrótowiec 'DNB' rozwinięto już w wierszu 3; używaj samego skrótowca",
     "line": 5,
     "column": 29,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "repetitions.pl.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'NIP' needs no expansion; write 'NIP' alone",
+    "message": "Skrótowiec 'NIP' nie wymaga rozwinięcia; napisz samo 'NIP'",
     "line": 7,
     "column": 33,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "repetitions.pl.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "Introduce 'PKB' as 'produkt krajowy brutto (PKB)'",
+    "message": "Wprowadź 'PKB' w postaci 'produkt krajowy brutto (PKB)'",
     "line": 9,
     "column": 40,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "repetitions.pl.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "Write 'NIP' instead of 'Nip'",
+    "message": "Napisz 'NIP' zamiast 'Nip'",
     "line": 17,
     "column": 14,
     "severity": "error"
@@ -42,7 +42,7 @@
   {
     "path": "repetitions.pl.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "Write 'VAT' instead of 'vat'",
+    "message": "Napisz 'VAT' zamiast 'vat'",
     "line": 17,
     "column": 38,
     "severity": "error"

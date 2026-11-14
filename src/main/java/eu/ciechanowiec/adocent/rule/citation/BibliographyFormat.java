@@ -4,8 +4,10 @@ import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.document.BibliographyItem;
 import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.SourcesSection;
+import eu.ciechanowiec.adocent.facts.CitationBibliographyMessage;
 import eu.ciechanowiec.adocent.facts.DocumentElement;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.MarkerWording;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
@@ -41,6 +43,8 @@ import java.util.stream.Stream;
  */
 record BibliographyFormat(EffectiveConfiguration configuration) implements BuiltInCheck {
 
+    private static final WordingCatalog WORDING = WordingCatalog.carried();
+
     private static final String ABOUT = "about";
 
     private static final Pattern LEVEL = Pattern.compile("^=+\\s+");
@@ -53,29 +57,29 @@ record BibliographyFormat(EffectiveConfiguration configuration) implements Built
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         BibliographySection section = new BibliographySection(parsed);
-        String title = WordingCatalog.carried().text(MarkerWording.SOURCES, parsed.document().language());
+        Language language = parsed.document().language();
+        String title = WORDING.text(MarkerWording.SOURCES, language);
         Optional<String> about = this.configuration().fragment(ABOUT)
             .filter(text -> !text.isBlank())
             .flatMap(text -> text.lines().findFirst())
             .map(String::stripTrailing);
         return Stream.of(
-            section.forbidden().stream().map(BibliographyFormat::refused),
-            section.unmarked().stream().map(line -> unmarked(line, title)),
-            marked(section, title),
-            placed(section, about),
-            section.foreign().stream().map(BibliographyFormat::foreign),
-            entries(parsed),
+            section.forbidden().stream().map(line -> refused(line, language)),
+            section.unmarked().stream().map(line -> unmarked(line, title, language)),
+            marked(section, title, language),
+            placed(section, about, language),
+            section.foreign().stream().map(
+                line -> Finding.at(line, WORDING.text(CitationBibliographyMessage.FOREIGN_LINE, language))
+            ),
+            entries(parsed, language),
             new SourceRecordForm(parsed).findings().stream()
         ).flatMap(found -> found)
             .toList();
     }
 
-    private static Finding refused(DocumentElement line) {
+    private static Finding refused(DocumentElement line, Language language) {
         return Finding.at(
-            line,
-            ("The bibliography uses the native AsciiDoc form; write it as a list under the \"%s\" anchor "
-                + "with entries anchored as \"[[id,Reference Label]]\"")
-                .formatted(SourcesSection.ANCHOR)
+            line, WORDING.formatted(CitationBibliographyMessage.NATIVE_BIBLIOGRAPHY, language, SourcesSection.ANCHOR)
         );
     }
 
@@ -83,39 +87,34 @@ record BibliographyFormat(EffectiveConfiguration configuration) implements Built
      * The anchor names the section under it, so an anchor with nothing under it names nothing, and
      * an anchor separated from its heading names whatever came between them instead.
      */
-    private static Stream<Finding> marked(BibliographySection section, String title) {
+    private static Stream<Finding> marked(BibliographySection section, String title, Language language) {
         return section.anchor()
             .stream()
             .flatMap(
-                anchor -> section.heading().isEmpty() ? Stream.of(headless(anchor)) : titled(section, anchor, title)
+                anchor -> section.heading().isEmpty()
+                    ? Stream.of(Finding.at(anchor, WORDING.text(CitationBibliographyMessage.HEADLESS_ANCHOR, language)))
+                    : titled(section, anchor, title, language)
             );
     }
 
-    private static Finding headless(DocumentElement anchor) {
-        return Finding.at(anchor, "The bibliography anchor has no section heading under it");
+    private static Finding unmarked(DocumentElement line, String title, Language language) {
+        return Finding.at(line, WORDING.formatted(CitationBibliographyMessage.UNMARKED_SECTION, language, title));
     }
 
-    private static Finding unmarked(DocumentElement line, String title) {
-        return Finding.at(
-            line, "The source records require a \"%s\" section with \"[[sources]]\" directly above its heading"
-                .formatted(title)
-        );
-    }
-
-    private static Stream<Finding> titled(BibliographySection section, SourceLine anchor, String title) {
+    private static Stream<Finding> titled(
+        BibliographySection section, SourceLine anchor, String title, Language language
+    ) {
         SourceLine heading = section.heading().orElse(anchor);
         String written = BibliographySection.title(heading).orElse("");
         return Stream.concat(
             section.detached().isEmpty()
                 ? Stream.empty()
-                : Stream.of(Finding.at(anchor, "The bibliography anchor is detached from its section heading")),
+                : Stream.of(Finding.at(anchor, WORDING.text(CitationBibliographyMessage.DETACHED_ANCHOR, language))),
             title.equals(written)
                 ? Stream.empty()
                 : Stream.of(
                     Finding.at(
-                        heading,
-                        "The bibliography section is titled \"%s\" rather than \"%s\""
-                            .formatted(written, title)
+                        heading, WORDING.formatted(CitationBibliographyMessage.SECTION_TITLE, language, written, title)
                     )
                 )
         );
@@ -127,59 +126,49 @@ record BibliographyFormat(EffectiveConfiguration configuration) implements Built
      * A bibliography written after that section is reported where it stands, and so is a section
      * written between the two.
      */
-    private static Stream<Finding> placed(BibliographySection section, Optional<String> about) {
+    private static Stream<Finding> placed(BibliographySection section, Optional<String> about, Language language) {
         List<SourceLine> following = section.trailing();
         Optional<String> closing = about.filter(heading -> following.stream().anyMatch(line -> heads(line, heading)));
         if (closing.isPresent()) {
             String heading = closing.orElseThrow();
             return following.stream()
                 .takeWhile(line -> !heads(line, heading))
-                .map(line -> between(line, heading));
+                .map(line -> moved(line, CitationBibliographyMessage.SECTION_BETWEEN, heading, language));
         }
         Stream<Finding> displaced = about
             .filter(heading -> section.earlier().stream().anyMatch(line -> heads(line, heading)))
-            .flatMap(heading -> section.heading().map(line -> displaced(line, heading)))
+            .flatMap(heading -> section.heading().map(line -> displaced(line, heading, language)))
             .stream();
-        return Stream.concat(displaced, following.stream().map(BibliographyFormat::trailing));
+        return Stream.concat(
+            displaced,
+            following.stream().map(
+                line -> Finding.at(line, WORDING.text(CitationBibliographyMessage.TRAILING_SECTION, language))
+            )
+        );
     }
 
     private static boolean heads(SourceLine line, String heading) {
         return heading.equals(line.text().stripTrailing());
     }
 
-    private static Finding between(DocumentElement heading, String about) {
-        return Finding.at(
-            heading, "A section is opened between the bibliography and \"%s\"; move it before the bibliography"
-                .formatted(LEVEL.matcher(about).replaceFirst(""))
-        );
+    private static Finding displaced(DocumentElement heading, String about, Language language) {
+        return moved(heading, CitationBibliographyMessage.DISPLACED_BIBLIOGRAPHY, about, language);
     }
 
-    private static Finding displaced(DocumentElement heading, String about) {
-        return Finding.at(
-            heading, "The bibliography follows \"%s\"; move it directly before that section, which closes the document"
-                .formatted(LEVEL.matcher(about).replaceFirst(""))
-        );
+    private static Finding moved(
+        DocumentElement heading, CitationBibliographyMessage message, String about, Language language
+    ) {
+        return Finding.at(heading, WORDING.formatted(message, language, LEVEL.matcher(about).replaceFirst("")));
     }
 
-    private static Finding trailing(DocumentElement heading) {
-        return Finding.at(heading, "A section is opened after the bibliography, which closes the document");
-    }
-
-    private static Finding foreign(DocumentElement line) {
-        return Finding.at(
-            line,
-            "The line inside the bibliography is neither an entry item nor a field of one"
-        );
-    }
-
-    private static Stream<Finding> entries(ParsedDocument parsed) {
+    private static Stream<Finding> entries(ParsedDocument parsed, Language language) {
         List<BibliographyItem> written = new BibliographyItems(parsed).all();
         Map<String, Integer> labels = first(written);
         return IntStream.range(0, written.size()).boxed()
             .flatMap(
                 index -> Stream.concat(
-                    new EntryForm(written.get(index)).findings().stream(),
-                    unique(written, index, labels).stream()
+                    new EntryForm(written.get(index), language).findings().stream(),
+                    unique(written, index, labels).stream().map(first -> repeated(written.get(index), first, language))
                 )
             );
     }
@@ -201,19 +190,21 @@ record BibliographyFormat(EffectiveConfiguration configuration) implements Built
         );
     }
 
-    private static List<Finding> unique(List<BibliographyItem> written, int index, Map<String, Integer> labels) {
+    private static List<SourceSpan> unique(List<BibliographyItem> written, int index, Map<String, Integer> labels) {
         BibliographyItem entry = written.get(index);
         return Optional.ofNullable(labels.get(entry.label()))
             .filter(first -> first < index)
-            .map(first -> repeated(entry, written.get(first).span()))
+            .map(first -> written.get(first).span())
             .stream()
             .toList();
     }
 
-    private static Finding repeated(BibliographyItem entry, SourceSpan first) {
+    private static Finding repeated(BibliographyItem entry, SourceSpan first, Language language) {
         return Finding.at(
-            entry.line(), "The reference label \"%s\" is already carried by the entry at %s:%d"
-                .formatted(entry.label(), first.path(), first.startLine())
+            entry.line(),
+            WORDING.formatted(
+                CitationBibliographyMessage.REPEATED_LABEL, language, entry.label(), first.path(), first.startLine()
+            )
         );
     }
 }

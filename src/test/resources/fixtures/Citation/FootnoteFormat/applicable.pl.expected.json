@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Citation.FootnoteFormat",
-    "message": "The source item is not written as \"<<id>>, LOCATOR: quote\", with the items separated by \"; \" and a \"]\" inside a quote escaped as \"\\]\"",
+    "message": "Zapisz pozycję źródła jako \"<<id>>, LOKALIZATOR: cytat\", rozdzielaj pozycje znakami \"; \", a \"]\" w cytacie zapisz jako \"\\]\"",
     "line": 13,
     "column": 61,
     "severity": "error"

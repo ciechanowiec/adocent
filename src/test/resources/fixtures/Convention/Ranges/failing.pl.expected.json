@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.Ranges",
-    "message": "'między 5-10' introduces a range with a word the dash already carries",
+    "message": "'między 5-10' wprowadza zakres słowem, którego znaczenie niesie już dywiz",
     "line": 3,
     "column": 17,
     "severity": "error"

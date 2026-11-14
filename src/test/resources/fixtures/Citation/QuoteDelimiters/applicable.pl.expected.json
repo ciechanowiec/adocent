@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Citation.QuoteDelimiters",
-    "message": "The quote is written as \"The retention period is 90 calendar days.\" rather than between the paired \"+ and +\" delimiters",
+    "message": "Zapisz cytat między ogranicznikami \"+ i +\" zamiast jako \"The retention period is 90 calendar days.\"",
     "line": 13,
     "column": 86,
     "severity": "error"

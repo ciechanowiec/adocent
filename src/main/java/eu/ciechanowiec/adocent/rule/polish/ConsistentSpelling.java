@@ -2,12 +2,14 @@ package eu.ciechanowiec.adocent.rule.polish;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.PolishMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.SpellingPair;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.rule.wording.Wording;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -22,9 +24,6 @@ record ConsistentSpelling(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static final String CORPUS = "polish/consistent-spelling";
 
-    private static final String MESSAGE
-        = "'%s' conflicts with the document's spelling '%s'";
-
     private static final List<SpellingPair> PAIRS = SpellingPair.all(CORPUS);
 
     @Override
@@ -35,7 +34,8 @@ record ConsistentSpelling(Vocabulary vocabulary) implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         List<WordedLine> lines = new Wording(parsed).lines();
-        return PAIRS.stream().map(pair -> pair.inconsistent(lines, MESSAGE, this.vocabulary())).flatMap(List::stream)
+        String message = WordingCatalog.carried().text(PolishMessage.SPELLING_VARIANT, parsed.document().language());
+        return PAIRS.stream().map(pair -> pair.inconsistent(lines, message, this.vocabulary())).flatMap(List::stream)
             .toList();
     }
 }

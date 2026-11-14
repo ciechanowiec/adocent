@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.AmountInWords",
-    "message": "'597' and its words 'pięćset dziewięćdziesiąt osiem złotych' state different numbers; make the digits and the words agree",
+    "message": "'597' i zapis słowny 'pięćset dziewięćdziesiąt osiem złotych' podają różne liczby; uzgodnij cyfry ze słowami",
     "line": 3,
     "column": 14,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.AmountInWords",
-    "message": "'14' and its words 'piętnastu' state different numbers; make the digits and the words agree",
+    "message": "'14' i zapis słowny 'piętnastu' podają różne liczby; uzgodnij cyfry ze słowami",
     "line": 5,
     "column": 15,
     "severity": "error"

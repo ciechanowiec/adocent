@@ -2,11 +2,14 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.document.CitedItem;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
+import eu.ciechanowiec.adocent.facts.CitationMessage;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -41,9 +44,10 @@ record ClosedSourceList() implements BuiltInCheck {
             .map(entry -> entry.anchor().id())
             .collect(Collectors.toUnmodifiableSet());
         Set<String> cited = cited(parsed);
+        Language language = document.language();
         return Stream.concat(
-            unresolved(parsed, anchors),
-            listed.stream().filter(entry -> !cited.contains(entry.anchor().id())).map(ClosedSourceList::unused)
+            unresolved(parsed, anchors, language),
+            listed.stream().filter(entry -> !cited.contains(entry.anchor().id())).map(entry -> unused(entry, language))
         ).toList();
     }
 
@@ -56,7 +60,7 @@ record ClosedSourceList() implements BuiltInCheck {
             .collect(Collectors.toUnmodifiableSet());
     }
 
-    private static Stream<Finding> unresolved(ParsedDocument parsed, Set<String> anchors) {
+    private static Stream<Finding> unresolved(ParsedDocument parsed, Set<String> anchors, Language language) {
         return new CitationReading(parsed)
             .citations()
             .stream()
@@ -64,23 +68,23 @@ record ClosedSourceList() implements BuiltInCheck {
                 footnote -> footnote.items()
                     .stream()
                     .filter(item -> item.reference().filter(anchors::contains).isEmpty())
-                    .flatMap(item -> item.reference().stream().map(reference -> missing(footnote, item, reference)))
+                    .flatMap(
+                        item -> item.reference().stream().map(reference -> missing(footnote, item, reference, language))
+                    )
             );
     }
 
-    private static Finding missing(CitedFootnote footnote, CitedItem item, String reference) {
+    private static Finding missing(CitedFootnote footnote, CitedItem item, String reference, Language language) {
         return footnote.found(
-            "The citation points at \"%s\", which is no entry of the bibliography".formatted(reference),
+            WordingCatalog.carried().formatted(CitationMessage.UNLISTED_SOURCE, language, reference),
             item.offset(),
             reference.length() + MARKS
         );
     }
 
-    private static Finding unused(BibliographyEntry entry) {
+    private static Finding unused(BibliographyEntry entry, Language language) {
         return Finding.at(
-            entry,
-            "The listed source \"%s\" is cited by no claim, so the document does not rest on it"
-                .formatted(entry.anchor().id())
+            entry, WordingCatalog.carried().formatted(CitationMessage.UNCITED_SOURCE, language, entry.anchor().id())
         );
     }
 }

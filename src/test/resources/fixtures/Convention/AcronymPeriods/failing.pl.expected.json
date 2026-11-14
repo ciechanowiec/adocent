@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.AcronymPeriods",
-    "message": "'X.M.L.' writes a period between the letters of an acronym",
+    "message": "'X.M.L.' ma kropki między literami skrótowca; zapisz go bez kropek",
     "line": 3,
     "column": 20,
     "severity": "error"

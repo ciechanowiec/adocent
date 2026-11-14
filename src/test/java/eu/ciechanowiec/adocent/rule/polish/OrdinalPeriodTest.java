@@ -73,7 +73,7 @@ class OrdinalPeriodTest {
         assertEquals(NUMBER_COLUMN + 1, finding.span().endColumn());
         assertEquals(Optional.of("14."), finding.replacement());
         assertEquals(
-            "'14 dniu' writes an ordinal number without its period; write '14. dniu'", finding.message()
+            "Liczebnik porządkowy wymaga kropki: napisz '14. dniu' zamiast '14 dniu'", finding.message()
         );
     }
 

@@ -2,10 +2,12 @@ package eu.ciechanowiec.adocent.rule.polish;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.PolishMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.SwappedWording;
 import eu.ciechanowiec.adocent.rule.wording.WordingCase;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -16,8 +18,6 @@ import java.util.List;
  * misspelling with one repair rather than a rewrite, which is why the message names the repair.
  */
 record Substitutions() implements BuiltInCheck {
-
-    private static final String MESSAGE = "'%s' misspells the fixed phrase, which Polish writes as '%s'";
 
     private static final SwappedWording SWEEP = SwappedWording.of(
         "polish/substitutions",
@@ -31,6 +31,8 @@ record Substitutions() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed, MESSAGE);
+        return SWEEP.found(
+            parsed, WordingCatalog.carried().text(PolishMessage.FIXED_PHRASE, parsed.document().language())
+        );
     }
 }

@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
+import eu.ciechanowiec.adocent.facts.ConventionNumberMessage;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
@@ -120,14 +122,17 @@ record ExactNumber(BigInteger numerator, BigInteger denominator) {
      * Writes the number for a reader, exactly where six decimal places hold it and approximately
      * otherwise.
      *
-     * @param separator the decimal separator of the document's language
+     * @param notation the number notation of the document's language, which also words an approximation
      * @return the number as a reader reads it
      */
-    String written(char separator) {
+    String written(NumberNotation notation) {
+        char separator = notation.separator();
         BigDecimal divisor = new BigDecimal(this.denominator());
         BigDecimal shown = new BigDecimal(this.numerator()).divide(divisor, SHOWN_PLACES, RoundingMode.HALF_UP);
         String digits = shown.stripTrailingZeros().toPlainString().replace('.', separator);
         boolean exact = shown.multiply(divisor).compareTo(new BigDecimal(this.numerator())) == 0;
-        return exact ? digits : "about " + digits;
+        return exact ? digits : WordingCatalog.carried().formatted(
+            ConventionNumberMessage.APPROXIMATE, notation.language(), digits
+        );
     }
 }

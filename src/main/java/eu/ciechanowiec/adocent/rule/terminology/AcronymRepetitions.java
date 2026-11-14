@@ -1,12 +1,15 @@
 package eu.ciechanowiec.adocent.rule.terminology;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.TerminologyMessage;
+import eu.ciechanowiec.adocent.rule.EarlierPlace;
 import eu.ciechanowiec.adocent.rule.wording.AcronymExpansion;
 import eu.ciechanowiec.adocent.rule.wording.AcronymExpansions;
 import eu.ciechanowiec.adocent.rule.wording.AcronymOccurrences;
 import eu.ciechanowiec.adocent.rule.wording.ExpansionScopes;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -41,6 +44,8 @@ record AcronymRepetitions(
     String wording, List<AcronymExpansion> expansions, ExpansionScopes scopes, AcronymOccurrences occurrences,
     WordReadings readings
 ) {
+
+    private static final WordingCatalog WORDING = WordingCatalog.carried();
 
     private static final Pattern SPACE = Pattern.compile(" ");
 
@@ -85,8 +90,8 @@ record AcronymRepetitions(
         return Optional.of(expansion).filter(candidate -> unexpanded.contains(stem(candidate.term())))
             .map(
                 candidate -> this.finding(
-                    candidate.offset(), "'%s' needs no expansion; write '%s' alone".formatted(
-                        candidate.term(), candidate.term()
+                    candidate.offset(), WORDING.formatted(
+                        TerminologyMessage.ACRONYM_NEEDLESS, this.language(), candidate.term(), candidate.term()
                     )
                 )
             );
@@ -97,8 +102,9 @@ record AcronymRepetitions(
             .filter(earlier -> stem(earlier.term()).equals(stem(expansion.term())))
             .filter(earlier -> this.scopes().same(earlier.offset(), expansion.offset())).findFirst().map(
                 earlier -> this.finding(
-                    expansion.offset(), "'%s' was already expanded %s; use the acronym alone".formatted(
-                        expansion.term(), this.place(earlier.first(), expansion.offset())
+                    expansion.offset(), WORDING.formatted(
+                        TerminologyMessage.ACRONYM_EXPANDED_AGAIN, this.language(), expansion.term(),
+                        this.place(earlier.first(), expansion.offset())
                     )
                 )
             );
@@ -107,7 +113,9 @@ record AcronymRepetitions(
     private Optional<Finding> varied(AcronymExpansion expansion) {
         return Optional.of(expansion).filter(candidate -> !candidate.direct()).filter(this::domestic).map(
             candidate -> this.finding(
-                candidate.offset(), "Introduce '%s' as '%s'".formatted(candidate.term(), candidate.established())
+                candidate.offset(), WORDING.formatted(
+                    TerminologyMessage.ACRONYM_VARIED, this.language(), candidate.term(), candidate.established()
+                )
             )
         );
     }
@@ -138,9 +146,9 @@ record AcronymRepetitions(
             .filter(match -> written.stream().noneMatch(other -> inside(match, other)))
             .map(
                 match -> new Finding(
-                    this.occurrences().span(match), "'%s' was already shortened to '%s' %s; write '%s'".formatted(
-                        match.group(), expansion.abbreviated(), this.place(expansion.first(), match.start()),
-                        expansion.abbreviated()
+                    this.occurrences().span(match), WORDING.formatted(
+                        TerminologyMessage.ACRONYM_RENAMED, this.language(), match.group(), expansion.abbreviated(),
+                        this.place(expansion.first(), match.start()), expansion.abbreviated()
                     ), Optional.empty()
                 )
             );
@@ -163,13 +171,11 @@ record AcronymRepetitions(
     }
 
     private String place(int there, int here) {
-        return place(this.occurrences().span(there), this.occurrences().span(here));
+        return new EarlierPlace(this.occurrences().span(there), this.occurrences().span(here)).said(this.language());
     }
 
-    static String place(SourceSpan there, SourceSpan here) {
-        return there.path().equals(here.path())
-            ? "at line %d".formatted(there.startLine())
-            : "at line %d of %s".formatted(there.startLine(), there.path());
+    private Language language() {
+        return this.readings().language();
     }
 
     /*

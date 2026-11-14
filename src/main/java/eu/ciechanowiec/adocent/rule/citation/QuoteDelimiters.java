@@ -1,10 +1,13 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.document.CitedItem;
+import eu.ciechanowiec.adocent.facts.CitationMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -26,21 +29,21 @@ record QuoteDelimiters() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
+        Language language = parsed.document().language();
         return new CitationReading(parsed)
             .citations()
             .stream()
-            .flatMap(footnote -> footnote.items().stream().flatMap(item -> finding(footnote, item)))
+            .flatMap(footnote -> footnote.items().stream().flatMap(item -> finding(footnote, item, language)))
             .toList();
     }
 
-    private static Stream<Finding> finding(CitedFootnote footnote, CitedItem item) {
+    private static Stream<Finding> finding(CitedFootnote footnote, CitedItem item, Language language) {
         return item.writtenQuote()
             .filter(_ -> item.quote().filter(quote -> !quote.isBlank()).isEmpty())
             .stream()
             .map(
                 written -> footnote.found(
-                    "The quote is written as %s rather than between the paired \"+ and +\" delimiters"
-                        .formatted(written),
+                    WordingCatalog.carried().formatted(CitationMessage.QUOTE_DELIMITERS, language, written),
                     item.quoteOffset().orElse(footnote.start()),
                     written.length()
                 )

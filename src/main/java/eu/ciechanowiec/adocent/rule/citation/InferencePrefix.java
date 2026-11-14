@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
+import eu.ciechanowiec.adocent.facts.CitationMessage;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
@@ -47,10 +48,11 @@ record InferencePrefix() implements BuiltInCheck {
         CitedFootnote footnote = segment.lead();
         String written = segment.claim().substring(signal.offset(), signal.offset() + signal.length());
         return footnote.found(
-            ("The claim states \"%s\", which no quote the footnote cites states, so the claim is an "
-                + "inference and its footnote opens with \"%s\"").formatted(
-                    written, WordingCatalog.carried().text(MarkerWording.INFERENCE, language)
-                ),
+            WordingCatalog.carried().formatted(
+                CitationMessage.INFERENCE, language, written, WordingCatalog.carried().text(
+                    MarkerWording.INFERENCE, language
+                )
+            ),
             segment.claimStart() + signal.offset(),
             signal.length()
         );

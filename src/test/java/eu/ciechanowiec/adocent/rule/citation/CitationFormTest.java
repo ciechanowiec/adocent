@@ -1,12 +1,13 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.document.CitedItem;
+import eu.ciechanowiec.adocent.facts.CitationMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -64,7 +65,9 @@ class CitationFormTest {
         List<Finding> findings = new FootnoteFormat().findings(document);
         assertEquals(1, findings.size());
         assertEquals(3, findings.getFirst().span().startLine());
-        assertTrue(findings.getFirst().message().contains("LOCATOR"));
+        assertEquals(
+            WordingCatalog.carried().text(CitationMessage.ITEM_FORM, this.language), findings.getFirst().message()
+        );
     }
 
     @ParameterizedTest
@@ -149,7 +152,10 @@ class CitationFormTest {
         assertEquals(1, findings.size());
         assertEquals(Path.of("early.adoc"), findings.getFirst().span().path());
         assertEquals(1, findings.getFirst().span().startLine());
-        assertTrue(findings.getFirst().message().contains("before it is defined"));
+        assertEquals(
+            WordingCatalog.carried().formatted(CitationMessage.REUSED_EARLY, this.language, "gate"),
+            findings.getFirst().message()
+        );
         Files.writeString(early, definition);
         Files.writeString(late, reuse);
         assertEquals(List.of(), new FootnoteFormat().findings(workspace.parsed(text)));

@@ -4,10 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.CommonMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -38,7 +40,11 @@ class AcronymSectionPolicyTest {
     void alwaysRequiresTheFirstDocumentExpansion(boolean repeat) {
         List<Finding> found = this.findings("GNI rises. gross national income (GNI).", repeat);
         assertEquals(1, found.size());
-        assertTrue(found.getFirst().message().contains("before the document expands"));
+        assertTrue(
+            found.getFirst().message().contains(
+                this.language == Language.POLISH ? "występuje przed rozwinięciem" : "before the document expands"
+            )
+        );
     }
 
     @Test
@@ -52,7 +58,11 @@ class AcronymSectionPolicyTest {
             "gross national income (GNI).\n\n== Growth\n\ngross national income (GNI).", false
         );
         assertEquals(1, found.size());
-        assertTrue(found.getFirst().message().contains("already expanded at line 3"));
+        assertTrue(
+            found.getFirst().message().contains(
+                WordingCatalog.carried().formatted(CommonMessage.AT_LINE, this.language, 3)
+            )
+        );
         assertEquals(7, found.getFirst().span().startLine());
     }
 
@@ -65,7 +75,11 @@ class AcronymSectionPolicyTest {
     void trueRequiresTheExpansionAgainAtTheHeadingBoundary() {
         List<Finding> found = this.findings("gross national income (GNI).\n\n== GNI Growth", true);
         assertEquals(1, found.size());
-        assertTrue(found.getFirst().message().contains("another section"));
+        assertTrue(
+            found.getFirst().message().contains(
+                this.language == Language.POLISH ? "w innej sekcji" : "in another section"
+            )
+        );
     }
 
     @Test
@@ -93,7 +107,11 @@ class AcronymSectionPolicyTest {
         Files.writeString(this.root.resolve("part.adoc"), this.nativeText("gross national income (GNI).\n"));
         List<Finding> found = this.findings("include::part.adoc[]\n\n== Growth\n\ngross national income (GNI).", false);
         assertEquals(1, found.size());
-        assertTrue(found.getFirst().message().contains("at line 1 of part.adoc"));
+        assertTrue(
+            found.getFirst().message().contains(
+                WordingCatalog.carried().formatted(CommonMessage.AT_FILE_LINE, this.language, 1, "part.adoc")
+            )
+        );
     }
 
     @ParameterizedTest

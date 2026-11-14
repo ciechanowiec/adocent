@@ -7,21 +7,12 @@ import java.util.regex.Pattern;
  * A catalog spelling that a legal reference replaces in a stated context.
  *
  * @param form      the spelling being replaced
- * @param canonical the preferred spelling or explicit repair instruction
+ * @param canonical the preferred spelling
  * @param context   the context in which the replacement applies
  */
 public record RejectedUnitForm(String form, String canonical, String context) {
 
     private static final String FULL_WORD = "full-word";
-
-    /**
-     * Keeps a multiword catalog form recognizable across Unicode spaces and wrapped source lines.
-     *
-     * @return the quoted form with whitespace boundaries
-     */
-    public String pattern() {
-        return Pattern.quote(this.form()).replace(" ", "\\E\\s+\\Q");
-    }
 
     /**
      * Recognizes the form as a unit label, a full word with either initial case and nothing glued to it.

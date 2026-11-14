@@ -33,7 +33,8 @@ class DateMarkerTest {
         assertEquals(1, findings.size(), sentence);
         Finding finding = findings.getFirst();
         assertEquals(sentence.indexOf(found) + 1, finding.span().startColumn(), sentence);
-        String expected = "worded".equals(kind) ? DateFormat.worded(found) : DateFormat.unmarked(found);
+        String expected = "worded".equals(kind) ? "Napisz '%1$s r.' zamiast '%1$s roku'".formatted(found)
+            : "Napisz '%s r.': polska data kończy rok skrótem 'r.'".formatted(found);
         assertEquals(expected, finding.message());
         assertTrue(finding.message().contains("'" + found + " r.'"), finding.message());
     }
@@ -55,7 +56,7 @@ class DateMarkerTest {
             Language.ENGLISH, "The Polish term is [.lang-pl]_3 marca 2028_, while [.lang-pl]_4 marca 2028 r._ passes."
         );
         assertEquals(1, found.size());
-        assertEquals(DateFormat.unmarked("3 marca 2028"), found.getFirst().message());
+        assertEquals("Write '3 marca 2028 r.': a Polish date closes its year with 'r.'", found.getFirst().message());
     }
 
     @Test

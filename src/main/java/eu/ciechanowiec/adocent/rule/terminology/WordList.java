@@ -4,12 +4,14 @@ import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.TerminologyMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import eu.ciechanowiec.adocent.rule.wording.NamedWording;
 import eu.ciechanowiec.adocent.rule.wording.SwappedWording;
 import eu.ciechanowiec.adocent.rule.wording.WordingCase;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -40,8 +42,10 @@ record WordList(Vocabulary vocabulary) implements BuiltInCheck {
     public List<Finding> findings(ParsedDocument parsed) {
         Document document = parsed.document();
         NamedWording names = new NamedWording(document, this.vocabulary());
+        WordingCatalog wording = WordingCatalog.carried();
         return SWEEP.in(parsed).found(
-            parsed, "'%s' is outside the spelling the word list fixes, which is '%s'", "write %2$s instead of '%1$s'"
+            parsed, wording.text(TerminologyMessage.WORD_LIST_SPELLING, document.language()),
+            wording.text(TerminologyMessage.WORD_LIST_CHOICES, document.language())
         ).stream().filter(finding -> names.outside(finding.span())).toList();
     }
 }

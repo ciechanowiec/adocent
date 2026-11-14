@@ -3,7 +3,10 @@ package eu.ciechanowiec.adocent.cli;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.config.BuiltInDefaults;
+import eu.ciechanowiec.adocent.facts.CitationBibliographyMessage;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.GitCommand;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -366,7 +369,7 @@ class BibliographyCommandTest {
         assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
         JsonNode findings = LintCommandTest.findings(rejected.output());
         assertEquals(1, findings.size(), rejected.output());
-        assertFinding(findings.get(0), mutation);
+        assertFinding(findings.get(0), mutation, language);
         Files.writeString(changed, original);
         Outcome restored = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.COMPLETED, restored.code(), restored.output() + restored.diagnostics());
@@ -382,16 +385,18 @@ class BibliographyCommandTest {
         };
     }
 
-    private static void assertFinding(JsonNode finding, String mutation) {
+    private static void assertFinding(JsonNode finding, String mutation, String language) {
         assertEquals("Citation.BibliographyFormat", finding.get("rule").asString());
         assertEquals("duplicate".equals(mutation) ? SECOND : SECTION, finding.get("path").asString());
         assertEquals(1, finding.get("line").asInt());
         assertEquals(1, finding.get("column").asInt());
         assertEquals("error", finding.get("severity").asString());
+        Language written = "pl".equals(language) ? Language.POLISH : Language.ENGLISH;
         assertEquals(
             "duplicate".equals(mutation)
-                ? "The reference label \"Record\" is already carried by the entry at bibliography/first.adoc:1"
-                : "The bibliography anchor is detached from its section heading",
+                ? WordingCatalog.carried().formatted(
+                    CitationBibliographyMessage.REPEATED_LABEL, written, "Record", "bibliography/first.adoc", 1
+                ) : WordingCatalog.carried().text(CitationBibliographyMessage.DETACHED_ANCHOR, written),
             finding.get("message").asString()
         );
     }

@@ -1,11 +1,13 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
+import eu.ciechanowiec.adocent.facts.ConventionDateMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.BannedWording;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -13,8 +15,6 @@ import java.util.regex.Pattern;
  * Objects to a meridiem marker followed by the part of the day the marker already names.
  */
 record DateRedundancy() implements BuiltInCheck {
-
-    private static final String MESSAGE = "'%s' names the part of the day the meridiem marker already carries";
 
     private static final Bilingual<BannedWording> SWEEP = new Bilingual<>(
         sweep("in the morning", "in the (?:evening|afternoon)|at night"),
@@ -28,7 +28,9 @@ record DateRedundancy() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.in(parsed).found(parsed, MESSAGE);
+        return SWEEP.in(parsed).found(
+            parsed, WordingCatalog.carried().text(ConventionDateMessage.PART_OF_DAY, parsed.document().language())
+        );
     }
 
     private static BannedWording sweep(String morning, String evening) {

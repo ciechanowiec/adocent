@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.Clock",
-    "message": "'5pm' writes a time of day outside the twenty-four hour form the product fixes",
+    "message": "'5pm' podaje godzinę poza zapisem 24-godzinnym, który ustala produkt",
     "line": 3,
     "column": 25,
     "severity": "error"

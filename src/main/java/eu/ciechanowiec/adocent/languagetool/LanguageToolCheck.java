@@ -204,7 +204,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(match -> UnitSymbol.keeps(naming.shown(), match))
             .filter(match -> SuspendedPrefix.keeps(naming.shown(), match))
             .filter(match -> AuthorApostrophes.keeps(worded, match));
-        TechnicalLiterals literals = new TechnicalLiterals(written);
+        TechnicalLiterals literals = new TechnicalLiterals(written, this.parsed().document().language());
         List<RuleMatch> kept = grammatical(authored, standing)
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
             .filter(match -> MarkedControlLabel.keeps(naming, match))

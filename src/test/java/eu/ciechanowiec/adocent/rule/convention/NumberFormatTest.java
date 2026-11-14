@@ -40,7 +40,8 @@ class NumberFormatTest {
         assertEquals(sentence.indexOf(found) + 1, finding.span().startColumn(), sentence);
         assertEquals(sentence.indexOf(found) + found.length(), finding.span().endColumn(), sentence);
         assertEquals(Optional.of(repair), finding.replacement(), sentence);
-        assertTrue(finding.message().startsWith("Write '" + repair + "': "), finding.message());
+        String write = language == Language.POLISH ? "Napisz '" : "Write '";
+        assertTrue(finding.message().startsWith(write + repair + "': "), finding.message());
     }
 
     @ParameterizedTest

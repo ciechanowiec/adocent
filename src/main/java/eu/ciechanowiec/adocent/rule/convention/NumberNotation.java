@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.math.BigInteger;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -22,8 +23,9 @@ import java.util.regex.Pattern;
  * @param pattern   the expression matching one number with an optional percent sign
  * @param separator the decimal separator of the language
  * @param separate  the expression matching one number that no ordinary space groups
+ * @param language  the language that writes numbers this way
  */
-record NumberNotation(Pattern pattern, char separator, Pattern separate) {
+record NumberNotation(Pattern pattern, char separator, Pattern separate, Language language) {
 
     /**
      * The notation of English: a decimal point, and thousands grouped with commas or no-break spaces.
@@ -44,7 +46,7 @@ record NumberNotation(Pattern pattern, char separator, Pattern separate) {
         ), ',',
         Pattern.compile(
             "(?<whole>\\d{1,3}(?:[\\u00A0\\u202F]\\d{3})+|\\d+)(?:,(?<fraction>\\d+))?(?<percent>[ \\u00A0\\u202F]?%)?"
-        )
+        ), Language.POLISH
     );
 
     /*
@@ -60,7 +62,7 @@ record NumberNotation(Pattern pattern, char separator, Pattern separate) {
      * @return the notation reading each space-separated group as a number of its own
      */
     NumberNotation separated() {
-        return new NumberNotation(this.separate(), this.separator(), this.separate());
+        return new NumberNotation(this.separate(), this.separator(), this.separate(), this.language());
     }
 
     /**
@@ -110,6 +112,6 @@ record NumberNotation(Pattern pattern, char separator, Pattern separate) {
     }
 
     private static NumberNotation english(Pattern pattern) {
-        return new NumberNotation(pattern, '.', pattern);
+        return new NumberNotation(pattern, '.', pattern, Language.ENGLISH);
     }
 }

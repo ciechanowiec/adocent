@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Polish.OrdinalPeriod",
-    "message": "'18 roku życia' writes an ordinal number without its period; write '18. roku życia'",
+    "message": "Liczebnik porządkowy wymaga kropki: napisz '18. roku życia' zamiast '18 roku życia'",
     "line": 9,
     "column": 39,
     "severity": "error"

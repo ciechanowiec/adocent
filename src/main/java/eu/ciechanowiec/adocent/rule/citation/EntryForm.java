@@ -4,7 +4,10 @@ import eu.ciechanowiec.adocent.document.AnchorDeclaration;
 import eu.ciechanowiec.adocent.document.AnchorIdentifier;
 import eu.ciechanowiec.adocent.document.BibliographyItem;
 import eu.ciechanowiec.adocent.document.EntryBlock;
+import eu.ciechanowiec.adocent.facts.CitationEntryMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -17,7 +20,9 @@ import java.util.stream.Stream;
  *
  * @param entry the specific expanded source-item occurrence to read
  */
-record EntryForm(BibliographyItem entry) {
+record EntryForm(BibliographyItem entry, Language language) {
+
+    private static final WordingCatalog WORDING = WordingCatalog.carried();
 
     /**
      * Gives everything the entry departs from the written form of an entry in.
@@ -26,7 +31,9 @@ record EntryForm(BibliographyItem entry) {
      */
     List<Finding> findings() {
         return Stream.of(
-            this.anchored(), this.labeled(), this.opened(), this.owned(), new SourceFieldForm(this.block()).findings()
+            this.anchored(), this.labeled(), this.opened(), this.owned(), new SourceFieldForm(
+                this.block(), this.language()
+            ).findings()
                 .stream()
         ).flatMap(found -> found)
             .toList();
@@ -36,7 +43,7 @@ record EntryForm(BibliographyItem entry) {
         AnchorDeclaration declaration = this.entry().declaration();
         if (!declaration.complete() || !new AnchorIdentifier(declaration.identifier()).declared()) {
             return Stream.of(
-                Finding.at(this.entry().line(), "The bibliography entry does not declare a valid one-line anchor")
+                Finding.at(this.entry().line(), WORDING.text(CitationEntryMessage.ENTRY_ANCHOR, this.language()))
             );
         }
         return Stream.of(declaration.identifier())
@@ -44,8 +51,7 @@ record EntryForm(BibliographyItem entry) {
             .map(
                 identifier -> Finding.at(
                     this.entry().line(),
-                    "The bibliography anchor \"%s\" is not written in lowercase kebab case"
-                        .formatted(identifier)
+                    WORDING.formatted(CitationEntryMessage.ANCHOR_CASE, this.language(), identifier)
                 )
             );
     }
@@ -60,7 +66,7 @@ record EntryForm(BibliographyItem entry) {
         }
         String label = this.entry().label();
         return label.isBlank()
-            ? Stream.of(Finding.at(this.entry().line(), "The bibliography entry declares no reference label"))
+            ? Stream.of(Finding.at(this.entry().line(), WORDING.text(CitationEntryMessage.NO_LABEL, this.language())))
             : this.distinct(label);
     }
 
@@ -71,7 +77,9 @@ record EntryForm(BibliographyItem entry) {
     private Stream<Finding> distinct(String label) {
         return label.equals(this.entry().declaration().identifier())
             ? Stream.of(
-                Finding.at(this.entry().line(), "The reference label repeats the anchor rather than naming the source")
+                Finding.at(
+                    this.entry().line(), WORDING.text(CitationEntryMessage.LABEL_REPEATS_ANCHOR, this.language())
+                )
             )
             : this.italicized(label);
     }
@@ -83,8 +91,7 @@ record EntryForm(BibliographyItem entry) {
             .map(
                 expected -> Finding.at(
                     this.entry().line(),
-                    "The entry item carries \"%s\" rather than the italicized reference label \"%s\""
-                        .formatted(written, expected)
+                    WORDING.formatted(CitationEntryMessage.ITEM_LABEL, this.language(), written, expected)
                 )
             );
     }
@@ -96,9 +103,7 @@ record EntryForm(BibliographyItem entry) {
             return Stream.of(
                 Finding.at(
                     this.entry().line(),
-                    "The fields of the entry do not open with \"%s\" on the line under the item".formatted(
-                        EntryBlock.STYLE
-                    )
+                    WORDING.formatted(CitationEntryMessage.FIELDS_OPENING, this.language(), EntryBlock.STYLE)
                 )
             );
         }
@@ -106,7 +111,7 @@ record EntryForm(BibliographyItem entry) {
             .map(
                 fields -> Finding.at(
                     fields.position().map(this.entry().source()::at).orElse(this.entry().line()),
-                    "The source-fields role does not belong to the entry's parsed description list"
+                    WORDING.text(CitationEntryMessage.FIELDS_ROLE, this.language())
                 )
             );
     }
@@ -116,7 +121,7 @@ record EntryForm(BibliographyItem entry) {
             .map(
                 _ -> Finding.at(
                     this.entry().line(),
-                    "The source fields are not one description list attached directly to this outer ordered item"
+                    WORDING.text(CitationEntryMessage.FIELDS_LIST, this.language())
                 )
             );
     }

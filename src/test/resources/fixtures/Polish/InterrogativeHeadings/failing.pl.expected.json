@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.InterrogativeHeadings",
-    "message": "'Jak' opens a question-style heading, where a heading names its topic with a noun phrase",
+    "message": "Nagłówek zaczyna się pytająco od 'Jak'; nazwij temat wyrażeniem rzeczownikowym",
     "line": 3,
     "column": 4,
     "severity": "error"

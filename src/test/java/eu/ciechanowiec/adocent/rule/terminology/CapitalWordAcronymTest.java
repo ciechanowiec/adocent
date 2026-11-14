@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.TerminologyMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -73,9 +75,7 @@ class CapitalWordAcronymTest {
     void keepsShortWordsAcronymNeighboursAndUnknownTokens(Language language, String acronym, String prose) {
         assertEquals(
             List.of(
-                "'%s' is used before the document expands it; write its full name followed by '(%s)'".formatted(
-                    acronym, acronym
-                )
+                WordingCatalog.carried().formatted(TerminologyMessage.ACRONYM_UNEXPANDED, language, acronym, acronym)
             ),
             this.raised(language, prose).stream().map(Finding::message).toList()
         );

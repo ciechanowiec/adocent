@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.convention;
 
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.QuotationLines;
+import eu.ciechanowiec.adocent.facts.ConventionNumberMessage;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
@@ -10,6 +11,7 @@ import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.citation.SpelledCount;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.math.BigInteger;
 import java.util.List;
 import java.util.Locale;
@@ -68,27 +70,28 @@ record AmountInWords() implements BuiltInCheck {
             .filter(index -> !quotes.contains(index))
             .mapToObj(index -> new WordedLine(masked.at(index)))
             .filter(line -> !line.wording().isBlank())
-            .flatMap(AmountInWords::on)
+            .flatMap(line -> on(line, parsed.document().language()))
             .toList();
     }
 
-    private static Stream<Finding> on(WordedLine line) {
+    private static Stream<Finding> on(WordedLine line, Language language) {
         String text = line.wording();
         List<MatchResult> quotations = QUOTED.matcher(text).results().toList();
         return SPELLED.matcher(text).results()
             .filter(
                 match -> quotations.stream()
                     .noneMatch(quote -> quote.start() < match.start() && match.end() < quote.end())
-            ).flatMap(match -> disagreement(match).stream().map(message -> line.found(match, message)));
+            ).flatMap(match -> disagreement(match, language).stream().map(message -> line.found(match, message)));
     }
 
-    private static Optional<String> disagreement(MatchResult match) {
+    private static Optional<String> disagreement(MatchResult match, Language language) {
         Optional<Spelled> spelled = Optional.of(TAIL.matcher(match.group("words"))).filter(Matcher::find)
             .flatMap(tail -> Spelled.read(match, tail));
         Digits digits = Digits.read(match.group("number"));
         return spelled.filter(words -> !words.agrees(digits)).map(
-            _ -> "'%s' and its words '%s' state different numbers; make the digits and the words agree"
-                .formatted(match.group("number"), match.group("words"))
+            _ -> WordingCatalog.carried().formatted(
+                ConventionNumberMessage.AMOUNT_WORDS, language, match.group("number"), match.group("words")
+            )
         );
     }
 

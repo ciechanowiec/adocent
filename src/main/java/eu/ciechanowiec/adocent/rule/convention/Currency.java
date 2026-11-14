@@ -1,11 +1,13 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
+import eu.ciechanowiec.adocent.facts.ConventionMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.BannedWording;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -20,9 +22,6 @@ import java.util.regex.Pattern;
  * amount, so it is left alone.
  */
 record Currency() implements BuiltInCheck {
-
-    private static final String MESSAGE
-        = "'%s' writes the currency symbol and the name of the currency in one amount";
 
     private static final BannedWording ENGLISH = new BannedWording(
         Pattern.compile("(?i)\\$(?:\\d{1,3}(?:,\\d{3})+|\\d*) ?(?:dollars|usd|us dollars)")
@@ -48,6 +47,10 @@ record Currency() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return (parsed.document().language() == Language.POLISH ? POLISH : ENGLISH).found(parsed, MESSAGE);
+        return (parsed.document().language() == Language.POLISH ? POLISH : ENGLISH).found(
+            parsed, WordingCatalog.carried().text(
+                ConventionMessage.CURRENCY_SYMBOL_AND_NAME, parsed.document().language()
+            )
+        );
     }
 }

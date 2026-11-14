@@ -3,11 +3,13 @@ package eu.ciechanowiec.adocent.rule.polish;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.PolishMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.BannedWording;
 import eu.ciechanowiec.adocent.rule.wording.WordingCase;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
@@ -29,8 +31,6 @@ record BadWords() implements BuiltInCheck {
 
     private static final Pattern AMOUNT = Pattern.compile("\\s+(?:\\S+\\s+)?\\d.*");
 
-    private static final String MESSAGE = "'%s' is a filler phrase, and the sentence says the same with it struck out";
-
     private static final BannedWording SWEEP = BannedWording.of(
         "polish/bad-words",
         WordingCase.ANY_SCRIPT
@@ -44,7 +44,8 @@ record BadWords() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         DocumentSource source = parsed.document().source();
-        return SWEEP.found(parsed, MESSAGE).stream().filter(finding -> !total(finding.span(), source)).toList();
+        return SWEEP.found(parsed, WordingCatalog.carried().text(PolishMessage.FILLER, parsed.document().language()))
+            .stream().filter(finding -> !total(finding.span(), source)).toList();
     }
 
     private static boolean total(SourceSpan span, DocumentSource source) {

@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.OptionalPlurals",
-    "message": "'plik(i)' writes the plural ending in parentheses",
+    "message": "'plik(i)' podaje końcówkę liczby mnogiej w nawiasie",
     "line": 3,
     "column": 9,
     "severity": "error"

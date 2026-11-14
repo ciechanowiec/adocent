@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.BadWords",
-    "message": "'Tak naprawdę' is a filler phrase, and the sentence says the same with it struck out",
+    "message": "Usuń wypełniacz 'Tak naprawdę'; zdanie bez niego znaczy to samo",
     "line": 3,
     "column": 1,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.BadWords",
-    "message": "'w zasadzie' is a filler phrase, and the sentence says the same with it struck out",
+    "message": "Usuń wypełniacz 'w zasadzie'; zdanie bez niego znaczy to samo",
     "line": 3,
     "column": 27,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.BadWords",
-    "message": "'W sumie' is a filler phrase, and the sentence says the same with it struck out",
+    "message": "Usuń wypełniacz 'W sumie'; zdanie bez niego znaczy to samo",
     "line": 5,
     "column": 1,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.BadWords",
-    "message": "'w sumie' is a filler phrase, and the sentence says the same with it struck out",
+    "message": "Usuń wypełniacz 'w sumie'; zdanie bez niego znaczy to samo",
     "line": 7,
     "column": 9,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.BadWords",
-    "message": "'w sumie' is a filler phrase, and the sentence says the same with it struck out",
+    "message": "Usuń wypełniacz 'w sumie'; zdanie bez niego znaczy to samo",
     "line": 9,
     "column": 14,
     "severity": "error"
@@ -42,7 +42,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.BadWords",
-    "message": "'w sumie' is a filler phrase, and the sentence says the same with it struck out",
+    "message": "Usuń wypełniacz 'w sumie'; zdanie bez niego znaczy to samo",
     "line": 11,
     "column": 9,
     "severity": "error"

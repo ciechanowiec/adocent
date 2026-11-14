@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Terminology.WordList",
-    "message": "'WiFi' is outside the spelling the word list fixes, which is 'Wi-Fi'",
+    "message": "'WiFi' odbiega od pisowni ustalonej na liście słów; napisz 'Wi-Fi'",
     "line": 3,
     "column": 6,
     "severity": "error"

@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.cli;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.config.BuiltInDefaults;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.GitCommand;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -82,15 +83,23 @@ class DeclarationCommandTest {
         JsonNode findings = LintCommandTest.findings(rejected.output());
         assertEquals(3, findings.size(), rejected.output());
         JsonNode finding = findings.get(0);
+        boolean polish = Language.POLISH.label().equals(language);
         assertEquals("Citation.BibliographyFormat", finding.get("rule").asString());
-        assertEquals("The bibliography entry declares no reference label", finding.get("message").asString());
+        assertEquals(
+            polish ? "Pozycja wykazu źródeł nie ma etykiety odwołania"
+                : "The bibliography entry declares no reference label",
+            finding.get("message").asString()
+        );
         assertLocation(finding, CANDIDATE, 1);
         for (int index = 1; index < findings.size(); index += 1) {
             JsonNode field = findings.get(index);
             assertEquals("Citation.BibliographyFormat", field.get("rule").asString());
             assertEquals(
-                "Each source field and its value must occupy one physical source line "
-                    + "without shared or attached content", field.get("message").asString()
+                polish
+                    ? "Zapisz każde pole źródła z wartością w osobnym wierszu źródłowym, bez wspólnej ani dołączonej "
+                        + "treści"
+                    : "Each source field and its value must occupy one physical source line "
+                        + "without shared or attached content", field.get("message").asString()
             );
             assertEquals(CANDIDATE, field.get("path").asString());
             assertEquals(index + 2, field.get("line").asInt());

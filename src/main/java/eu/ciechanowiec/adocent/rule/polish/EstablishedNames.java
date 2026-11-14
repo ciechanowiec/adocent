@@ -1,11 +1,13 @@
 package eu.ciechanowiec.adocent.rule.polish;
 
+import eu.ciechanowiec.adocent.facts.CommonMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.notation.EstablishedAct;
 import eu.ciechanowiec.adocent.notation.LegalReferenceGrammar;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -18,9 +20,10 @@ import java.util.stream.Stream;
  * <p>A name that inflects keeps its grammatical case and its capital. A rejected variant writes words
  * after the name, as "RP" in "Konstytucji RP", and receives the name alone.
  *
- * @param wording one independent prose owner
+ * @param wording  one independent prose owner
+ * @param language the language of the checked text
  */
-record EstablishedNames(LegalReferenceWording wording) {
+record EstablishedNames(LegalReferenceWording wording, Language language) {
 
     private static final String NAME = "name";
 
@@ -66,7 +69,9 @@ record EstablishedNames(LegalReferenceWording wording) {
         return phrase.equals(name) ? Optional.empty() : Optional.of(
             new Finding(
                 this.wording().span(word.start(NAME), end),
-                "Write '%s' instead of '%s'".formatted(name, phrase.replaceAll("(?U)\\s+", " ")), Optional.of(name)
+                WordingCatalog.carried().formatted(
+                    CommonMessage.WRITE_INSTEAD, this.language(), name, phrase.replaceAll("(?U)\\s+", " ")
+                ), Optional.of(name)
             )
         );
     }

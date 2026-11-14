@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.QuotationLines;
 import eu.ciechanowiec.adocent.document.SourceFragment;
 import eu.ciechanowiec.adocent.facts.CommonField;
+import eu.ciechanowiec.adocent.facts.CommonMessage;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
@@ -15,6 +16,7 @@ import eu.ciechanowiec.adocent.rule.source.SourceDateFields;
 import eu.ciechanowiec.adocent.rule.wording.DateNotation;
 import eu.ciechanowiec.adocent.rule.wording.DurationNotation;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -79,8 +81,10 @@ record DateWording(ParsedDocument parsed) {
                     .filter(match -> vocabulary.outsideName(field.value(), match.start(), match.end()))
                     .map(
                         match -> Finding.at(
-                            field.line(), "Field '" + field.key() + "': "
-                                + message.apply(match.group().replaceAll("\\s+", " "))
+                            field.line(), WordingCatalog.carried().formatted(
+                                CommonMessage.FIELD, this.document().language(), field.key(),
+                                message.apply(match.group().replaceAll("\\s+", " "))
+                            )
                         )
                     )
             );

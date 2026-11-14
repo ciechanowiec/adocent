@@ -270,13 +270,18 @@ class ArithmeticTest {
         strings = {
             "Średnia wynosi 4,5 mm: (3 + 4) / 2 = 4,5.|(3 + 4) / 2 = 4,5|4,5|3,5",
             "Magazyn ma 2 100 sztuk: 1 250 + 750 = 2 100.|1 250 + 750 = 2 100|2 100|2000",
-            "Dwie trzecie to 0,76: 2 / 3 = 0,76.|2 / 3 = 0,76|0,76|about 0,666667",
+            "Dwie trzecie to 0,76: 2 / 3 = 0,76.|2 / 3 = 0,76|0,76|około 0,666667",
             "Tabela 3 150 + 50 = 300.|3 150 + 50 = 300|300|3200"
         }
     )
     void reportsWrongPolishResults(String row, @TempDir Path workspace) {
         List<String> parts = BAR.splitAsStream(row).toList();
-        assertEquals(stated(parts), messages(workspace, Language.POLISH, parts.getFirst()));
+        assertEquals(
+            List.of(
+                "'%s' podaje %s, ale zapisane obliczenie daje %s".formatted(parts.get(1), parts.get(2), parts.get(3))
+            ),
+            messages(workspace, Language.POLISH, parts.getFirst())
+        );
     }
 
     @Test

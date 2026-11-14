@@ -38,9 +38,29 @@ public enum LegalProseWording implements FixedWording {
     JOURNAL_SPACING("legal.prose.journalSpacing"),
 
     /**
-     * Journal references retain the catalogued address and calendar form.
+     * A journal address repaired without inferring any of its components.
+     */
+    JOURNAL_ADDRESS("legal.prose.journalAddress"),
+
+    /**
+     * The one catalogued form of a journal address that cannot be repaired.
      */
     JOURNAL_FORM("legal.prose.journalForm"),
+
+    /**
+     * The catalogued forms of a journal address that cannot be repaired.
+     */
+    JOURNAL_FORMS("legal.prose.journalForms"),
+
+    /**
+     * An issue number written for a year without numbered issues.
+     */
+    JOURNAL_ISSUE("legal.prose.journalIssue"),
+
+    /**
+     * A shorthand for the following units, which a range replaces.
+     */
+    EXPLICIT_RANGE("legal.prose.explicitRange"),
 
     /**
      * A marginal number does not establish a page locator.
@@ -50,12 +70,7 @@ public enum LegalProseWording implements FixedWording {
     /**
      * A written date already identifies the day.
      */
-    DATE_LEAD_IN("legal.prose.dateLeadIn"),
-
-    /**
-     * An uncertain source location retains the authored field label.
-     */
-    DATE_LEAD_IN_FIELD("legal.prose.dateLeadInField");
+    DATE_LEAD_IN("legal.prose.dateLeadIn");
 
     private final String id;
 

@@ -30,7 +30,7 @@ class ActAbbreviationBoundaryTest {
     void doesNotJoinIndependentOrProtectedPartsIntoATitle(String body, @TempDir Path root) {
         List<Finding> found = findings(root, body);
         assertEquals(1, found.size(), found.toString());
-        assertTrue(found.getFirst().message().startsWith("Introduce 'k.s.h.'"));
+        assertTrue(found.getFirst().message().startsWith("Przed użyciem wprowadź 'k.s.h.'"));
     }
 
     @ParameterizedTest
@@ -41,7 +41,7 @@ class ActAbbreviationBoundaryTest {
     void doesNotBorrowAProtectedIntroduction(String introduction, @TempDir Path root) {
         List<Finding> found = findings(root, introduction + "\n\nPrzepis art. 5 k.c. określa wyjątek.");
         assertEquals(1, found.size(), found.toString());
-        assertTrue(found.getFirst().message().startsWith("Introduce 'k.c.'"));
+        assertTrue(found.getFirst().message().startsWith("Przed użyciem wprowadź 'k.c.'"));
     }
 
     @Test
@@ -94,7 +94,7 @@ class ActAbbreviationBoundaryTest {
         assertEquals(1, found.size(), found.toString());
         assertEquals(Path.of("part.adoc"), found.getFirst().span().path());
         assertEquals(5, found.getFirst().span().startLine());
-        assertTrue(found.getFirst().message().contains("line 3 of dokument.pl.adoc"));
+        assertTrue(found.getFirst().message().contains("w wierszu 3 pliku dokument.pl.adoc"));
     }
 
     @Test
@@ -126,7 +126,7 @@ class ActAbbreviationBoundaryTest {
     void repairsLaterCaseWithoutDemandingAForbiddenRepeatedIntroduction(@TempDir Path root) {
         List<Finding> found = findings(root, "Kodeks cywilny (k.c.). Przepis art. 5 KC określa wyjątek.");
         assertEquals(1, found.size());
-        assertEquals("Write 'k.c.' instead of 'KC'", found.getFirst().message());
+        assertEquals("Napisz 'k.c.' zamiast 'KC'", found.getFirst().message());
     }
 
     @Test
@@ -151,7 +151,7 @@ class ActAbbreviationBoundaryTest {
     void reportsAMismatchedIntroductionOnlyWhereItStands(String body, @TempDir Path root) {
         List<Finding> found = findings(root, body);
         assertEquals(1, found.size(), found.toString());
-        assertTrue(found.getFirst().message().contains("do not match the supplied full title"), found.toString());
+        assertTrue(found.getFirst().message().contains("nie odpowiadają podanemu pełnemu tytułowi"), found.toString());
     }
 
     @ParameterizedTest
@@ -164,7 +164,7 @@ class ActAbbreviationBoundaryTest {
     void stillChecksDottedAndReferencedUsesAfterAMismatchedIntroduction(String body, @TempDir Path root) {
         List<Finding> found = findings(root, body);
         assertEquals(2, found.size(), found.toString());
-        assertTrue(found.getLast().message().contains("directly after the act's full title"), found.toString());
+        assertTrue(found.getLast().message().contains("bezpośrednio po pełnym tytule aktu"), found.toString());
     }
 
     @Test
@@ -173,8 +173,8 @@ class ActAbbreviationBoundaryTest {
         assertEquals(2, found.size(), found.toString());
         assertEquals(
             List.of(
-                "Write 'k.c.' instead of 'KC'",
-                "Write 'k.c.' instead of 'KC'; introduce it directly after the act's full title"
+                "Napisz 'k.c.' zamiast 'KC'",
+                "Napisz 'k.c.' zamiast 'KC' i wprowadź ten skrót bezpośrednio po pełnym tytule aktu"
             ),
             found.stream().map(Finding::message).toList()
         );
@@ -184,7 +184,7 @@ class ActAbbreviationBoundaryTest {
     void aCompanySpellingInsideAnActIntroductionStillNeedsTheActNotation(@TempDir Path root) {
         List<Finding> found = findings(root, "Statut archiwum (S.A.) określa zasady.");
         assertEquals(1, found.size());
-        assertEquals("Write 's.a.' instead of 'S.A.'", found.getFirst().message());
+        assertEquals("Napisz 's.a.' zamiast 'S.A.'", found.getFirst().message());
     }
 
     @ParameterizedTest
@@ -195,7 +195,7 @@ class ActAbbreviationBoundaryTest {
         List<Finding> found = findings(root, title + " (" + abbreviation + ") określa zasady.");
         assertEquals(matching ? 0 : 1, found.size(), found.toString());
         assertTrue(
-            found.stream().allMatch(finding -> finding.message().contains("do not match the supplied full title"))
+            found.stream().allMatch(finding -> finding.message().contains("nie odpowiadają podanemu pełnemu tytułowi"))
         );
     }
 
@@ -211,7 +211,7 @@ class ActAbbreviationBoundaryTest {
     void stillReadsTheActAfterTheUnitLabel(@TempDir Path root) {
         List<Finding> found = findings(root, "Przepis art. 87 ust. 2 zd. 2 uptu określa wyjątek.");
         assertEquals(1, found.size(), found.toString());
-        assertTrue(found.getFirst().message().startsWith("Write 'u.p.t.u.' instead of 'uptu'"), found.toString());
+        assertTrue(found.getFirst().message().startsWith("Napisz 'u.p.t.u.' zamiast 'uptu'"), found.toString());
     }
 
     private static List<Finding> findings(Path root, String body) {

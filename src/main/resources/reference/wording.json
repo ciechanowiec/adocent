@@ -846,12 +846,12 @@
       "pl": "Zamiast '%s' w tekście wskaż tekst jednolity w rekordzie źródła."
     },
     "legal.prose.journalSpacing": {
-      "en": "Write the journal abbreviation with spaces: %s.",
-      "pl": "Zapisz skrót dziennika ze spacjami: %s."
+      "en": "Write the journal abbreviation with spaces: '%s'.",
+      "pl": "Zapisz skrót dziennika ze spacjami: '%s'."
     },
     "legal.prose.journalForm": {
-      "en": "Use a canonical journal address with a valid date; Nr belongs only to years before 2012: %s.",
-      "pl": "Użyj pełnego adresu dziennika z poprawną datą; Nr dotyczy tylko lat przed 2012: %s."
+      "en": "Write the journal address in the form '%s'.",
+      "pl": "Zapisz adres dziennika w postaci '%s'."
     },
     "legal.prose.marginalNumber": {
       "en": "Cite the consulted page as 'strona N' instead of a marginal number; establish the page from the source.",
@@ -860,10 +860,6 @@
     "legal.prose.dateLeadIn": {
       "en": "Write '%s' instead of '%s'.",
       "pl": "Napisz '%s' zamiast '%s'."
-    },
-    "legal.prose.dateLeadInField": {
-      "en": "Field '%s': %s",
-      "pl": "Pole '%s': %s"
     },
     "message.markup.definitionUse.case": {
       "en": "Use the defined capitalization '%s'",
@@ -876,6 +872,558 @@
     "message.markup.definitionUse.firstUse": {
       "en": "Write the first use of the defined term '%1$s' in this paragraph as xref:#%2$s[%1$s]; each list item, table cell and paragraph attached to a list item counts as a paragraph",
       "pl": "Pierwsze użycie terminu zdefiniowanego '%1$s' w tym akapicie zapisz jako xref:#%2$s[%1$s]; każdy element listy, komórka tabeli i akapit dołączony do elementu listy to osobny akapit"
+    },
+    "message.common.writeInstead": {
+      "en": "Write '%s' instead of '%s'",
+      "pl": "Napisz '%s' zamiast '%s'"
+    },
+    "message.common.atLine": {
+      "en": "at line %d",
+      "pl": "w wierszu %d"
+    },
+    "message.common.atFileLine": {
+      "en": "at line %d of %s",
+      "pl": "w wierszu %d pliku %s"
+    },
+    "message.polish.actAbbreviation.retitled": {
+      "en": "'%s' was already introduced as '%s' %s; write '%s'",
+      "pl": "Ten akt ma już skrót '%2$s', wprowadzony %3$s; zamiast '%1$s' napisz '%4$s'"
+    },
+    "message.polish.actAbbreviation.establishedName": {
+      "en": "Name the act '%s', its established name, in its grammatical case, instead of '%s'",
+      "pl": "Zamiast '%2$s' napisz ustaloną nazwę aktu '%1$s' w odpowiednim przypadku"
+    },
+    "message.polish.actAbbreviation.introducedAgain": {
+      "en": "'%s' was already introduced %s; use the abbreviation alone",
+      "pl": "Skrót '%s' wprowadzono już %s; używaj samego skrótu"
+    },
+    "message.polish.actAbbreviation.otherSection": {
+      "en": "'%s' was introduced %s, in another section; introduce it directly after the full title in this section",
+      "pl": "Skrót '%s' wprowadzono %s, w innej sekcji; w tej sekcji wprowadź go bezpośrednio po pełnym tytule aktu"
+    },
+    "message.polish.actAbbreviation.introduceNumbered": {
+      "en": "Introduce '%s' in parentheses directly after the full title of the act numbered '%s' before using it",
+      "pl": "Przed użyciem wprowadź '%s' w nawiasie bezpośrednio po pełnym tytule aktu o numerze '%s'"
+    },
+    "message.polish.actAbbreviation.introduce": {
+      "en": "Introduce '%s' in parentheses directly after the act's full title before using it",
+      "pl": "Przed użyciem wprowadź '%s' w nawiasie bezpośrednio po pełnym tytule aktu"
+    },
+    "message.polish.actAbbreviation.titleDash": {
+      "en": "Add ' - ' before the title head '%s'",
+      "pl": "Dodaj ' - ' przed '%s' w tytule aktu"
+    },
+    "message.polish.actAbbreviation.numberedTitle": {
+      "en": "'%s' names the act numbered '%s'; write that act's full title before '(%s)'",
+      "pl": "'%s' oznacza akt o numerze '%s'; przed '(%s)' napisz pełny tytuł tego aktu"
+    },
+    "message.polish.actAbbreviation.letters": {
+      "en": "The letters of '%s' do not match the supplied full title; correct the abbreviation or title",
+      "pl": "Litery skrótu '%s' nie odpowiadają podanemu pełnemu tytułowi; popraw skrót albo tytuł"
+    },
+    "message.polish.actAbbreviation.withoutDalej": {
+      "en": "Write '(%s)' directly after the full title, without 'dalej'",
+      "pl": "Napisz '(%s)' bezpośrednio po pełnym tytule, bez 'dalej'"
+    },
+    "message.polish.actAbbreviation.writeAndIntroduce": {
+      "en": "Write '%s' instead of '%s'; introduce it directly after the act's full title",
+      "pl": "Napisz '%s' zamiast '%s' i wprowadź ten skrót bezpośrednio po pełnym tytule aktu"
+    },
+    "message.polish.actTypeCase.head": {
+      "en": "Write '%s' instead of '%s' as the act title head",
+      "pl": "Napisz '%s' zamiast '%s' na początku tytułu aktu"
+    },
+    "message.polish.badWords.filler": {
+      "en": "'%s' is a filler phrase, and the sentence says the same with it struck out",
+      "pl": "Usuń wypełniacz '%s'; zdanie bez niego znaczy to samo"
+    },
+    "message.polish.caseCitation.monospace": {
+      "en": "Write the case signature '%s' as plain text, without monospace",
+      "pl": "Zapisz sygnaturę '%s' zwykłym tekstem, bez czcionki o stałej szerokości"
+    },
+    "message.polish.caseCitation.official": {
+      "en": "Write the case signature in its official form: '%s'",
+      "pl": "Zapisz sygnaturę w urzędowej postaci: '%s'"
+    },
+    "message.polish.caseCitation.placement": {
+      "en": "Put the case signature alone in parentheses immediately after 'z D MMMM YYYY r.'",
+      "pl": "Umieść samą sygnaturę w nawiasie bezpośrednio po 'z D MMMM YYYY r.'"
+    },
+    "message.polish.caseCitation.romanNumeral": {
+      "en": "The case signature contains a malformed Roman numeral; copy the issuing court's exact division or sequence",
+      "pl": "Sygnatura zawiera błędną liczbę rzymską; przepisz dokładne oznaczenie wydziału lub kolejności z orzeczenia"
+    },
+    "message.polish.caseCitation.year": {
+      "en": "The case signature '%s' needs its two-digit year after '/'",
+      "pl": "Dopisz w sygnaturze '%s' dwucyfrowy rok po '/'"
+    },
+    "message.polish.caseCitation.ambiguous": {
+      "en": "This signature matches different official repertory spellings; copy the issuing court's exact case number",
+      "pl": "Ta sygnatura pasuje do kilku urzędowych zapisów repertorium; przepisz dokładną sygnaturę z orzeczenia"
+    },
+    "message.polish.caseCitation.euCaseName": {
+      "en": "Write the recorded EU case name '%s' in italics",
+      "pl": "Zapisz kursywą nazwę sprawy UE '%s'"
+    },
+    "message.polish.companyFormAbbreviation.form": {
+      "en": "Write '%s' instead of '%s' for %s; %s permits this abbreviation",
+      "pl": "Napisz '%s' zamiast '%s' (%s); ten skrót dopuszcza %s"
+    },
+    "message.polish.consistentSpelling.variant": {
+      "en": "'%s' conflicts with the document's spelling '%s'",
+      "pl": "Napisz '%2$s' zamiast '%1$s', tak jak w reszcie dokumentu"
+    },
+    "message.polish.currencyCode.code": {
+      "en": "Write 'zł' instead of 'PLN' outside a table cell",
+      "pl": "Poza komórką tabeli napisz 'zł' zamiast 'PLN'"
+    },
+    "message.polish.definitionForm.direct": {
+      "en": "Write '%s' directly after the full name, without introductory wording",
+      "pl": "Napisz '%s' bezpośrednio po pełnej nazwie, bez słów wprowadzających"
+    },
+    "message.polish.definitionForm.nominative": {
+      "en": "Put the short name in its nominative form in parentheses directly after the full name",
+      "pl": "Podaj nazwę skróconą w mianowniku, w nawiasie bezpośrednio po pełnej nazwie"
+    },
+    "message.polish.headingSentenceCase.case": {
+      "en": "'%s' is outside sentence case, where a Polish heading capitalizes its first word and its proper names alone",
+      "pl": "W nagłówku '%s' wielką literą zapisz tylko pierwsze słowo i nazwy własne"
+    },
+    "message.polish.interrogativeHeadings.opening": {
+      "en": "'%s' opens a question-style heading, where a heading names its topic with a noun phrase",
+      "pl": "Nagłówek zaczyna się pytająco od '%s'; nazwij temat wyrażeniem rzeczownikowym"
+    },
+    "message.polish.legalUnitReference.designation": {
+      "en": "'%s' needs a designation in the form '%s %s'",
+      "pl": "Zapisz '%s' z oznaczeniem w postaci '%s %s'"
+    },
+    "message.polish.legalUnitReference.order": {
+      "en": "Write legal units once each in this order: '%s'",
+      "pl": "Podaj każdą jednostkę redakcyjną raz, w tej kolejności: '%s'"
+    },
+    "message.polish.legalUnitReference.repeatUnit": {
+      "en": "Repeat '%s' before '%s'",
+      "pl": "Powtórz '%s' przed '%s'"
+    },
+    "message.polish.legalUnitReference.period": {
+      "en": "Remove the period after '%s'",
+      "pl": "Usuń kropkę po '%s'"
+    },
+    "message.polish.legalUnitReference.bareReference": {
+      "en": "Add the cited act's abbreviation immediately after '%s', or link the document's own provision with an xref",
+      "pl": "Dodaj skrót przywoływanego aktu bezpośrednio po '%s' albo połącz przepis tego dokumentu odsyłaczem xref"
+    },
+    "message.polish.legalUnitReference.establishedForTitle": {
+      "en": "End '%s' with '%s', the established name of this act, instead of its title",
+      "pl": "Zakończ '%s' ustaloną nazwą tego aktu, '%s', zamiast jego tytułu"
+    },
+    "message.polish.legalUnitReference.establishedForDefinition": {
+      "en": "End '%s' with '%s', the established name of this act, instead of a cross-reference to its definition",
+      "pl": "Zakończ '%s' ustaloną nazwą tego aktu, '%s', zamiast odsyłacza do jego definicji"
+    },
+    "message.polish.legalUnitReference.abbreviationForTitle": {
+      "en": "End '%s' with the act's abbreviation instead of its title: use the abbreviation introduced for this act, or introduce one in parentheses after its full title",
+      "pl": "Zakończ '%s' skrótem aktu zamiast jego tytułu: użyj skrótu wprowadzonego dla tego aktu albo wprowadź skrót w nawiasie po pełnym tytule aktu"
+    },
+    "message.polish.legalUnitReference.abbreviationForDefinition": {
+      "en": "End '%s' with the act's abbreviation instead of a cross-reference to its definition: use the abbreviation introduced for this act, or introduce one in parentheses after its full title",
+      "pl": "Zakończ '%s' skrótem aktu zamiast odsyłacza do jego definicji: użyj skrótu wprowadzonego dla tego aktu albo wprowadź skrót w nawiasie po pełnym tytule aktu"
+    },
+    "message.polish.openingPhraseComma.comma": {
+      "en": "Comma after the opening phrase '%s', which has no verb and takes no comma",
+      "pl": "Usuń przecinek po początkowym wyrażeniu '%s'; wyrażenie bez czasownika nie wymaga przecinka"
+    },
+    "message.polish.ordinalPeriod.period": {
+      "en": "'%s%s' writes an ordinal number without its period; write '%s.%s'",
+      "pl": "Liczebnik porządkowy wymaga kropki: napisz '%3$s.%4$s' zamiast '%1$s%2$s'"
+    },
+    "message.polish.subjectVerbAgreement.copula": {
+      "en": "The copula '%s' disagrees with the grammatical number of '%s'",
+      "pl": "Łącznik '%s' nie zgadza się w liczbie z podmiotem '%s'"
+    },
+    "message.polish.substitutions.phrase": {
+      "en": "'%s' misspells the fixed phrase, which Polish writes as '%s'",
+      "pl": "'%s' to błędny zapis utartego wyrażenia; napisz '%s'"
+    },
+    "legal.prose.explicitRange": {
+      "en": "Replace '%s' with an explicit range that names the final designation, such as 'art. 151-300'.",
+      "pl": "Zamiast '%s' podaj zakres z ostatnim oznaczeniem, na przykład 'art. 151-300'."
+    },
+    "legal.prose.journalAddress": {
+      "en": "Write the journal address as '%s'.",
+      "pl": "Zapisz adres dziennika jako '%s'."
+    },
+    "legal.prose.journalForms": {
+      "en": "Write the journal address in one of the forms '%s'.",
+      "pl": "Zapisz adres dziennika w jednej z postaci: '%s'."
+    },
+    "legal.prose.journalIssue": {
+      "en": "Write 'Nr' only for years before 2012.",
+      "pl": "Oznaczenie 'Nr' podawaj tylko dla lat przed 2012."
+    },
+    "message.common.documentWording": {
+      "en": "Use \"%s\" instead of \"%s\" in an English document",
+      "pl": "W polskim dokumencie napisz \"%s\" zamiast \"%s\""
+    },
+    "message.citation.bibliographyFormat.native": {
+      "en": "The bibliography uses the native AsciiDoc form; write it as a list under the \"%s\" anchor with entries anchored as \"[[id,Reference Label]]\"",
+      "pl": "Wykaz źródeł ma natywną postać AsciiDoc; zapisz go jako listę pod kotwicą \"%s\", a pozycje z kotwicami \"[[id,Etykieta odwołania]]\""
+    },
+    "message.citation.bibliographyFormat.headless": {
+      "en": "The bibliography anchor has no section heading under it",
+      "pl": "Pod kotwicą wykazu źródeł brakuje nagłówka sekcji"
+    },
+    "message.citation.bibliographyFormat.unmarked": {
+      "en": "The source records require a \"%s\" section with \"[[sources]]\" directly above its heading",
+      "pl": "Rekordy źródeł wymagają sekcji \"%s\" z \"[[sources]]\" bezpośrednio nad nagłówkiem"
+    },
+    "message.citation.bibliographyFormat.detached": {
+      "en": "The bibliography anchor is detached from its section heading",
+      "pl": "Umieść kotwicę wykazu źródeł bezpośrednio nad nagłówkiem sekcji"
+    },
+    "message.citation.bibliographyFormat.title": {
+      "en": "The bibliography section is titled \"%s\" rather than \"%s\"",
+      "pl": "Zatytułuj wykaz źródeł \"%2$s\" zamiast \"%1$s\""
+    },
+    "message.citation.bibliographyFormat.between": {
+      "en": "A section is opened between the bibliography and \"%s\"; move it before the bibliography",
+      "pl": "Między wykazem źródeł a sekcją \"%s\" zaczyna się inna sekcja; przenieś ją przed wykaz źródeł"
+    },
+    "message.citation.bibliographyFormat.displaced": {
+      "en": "The bibliography follows \"%s\"; move it directly before that section, which closes the document",
+      "pl": "Wykaz źródeł stoi po sekcji \"%s\"; przenieś go bezpośrednio przed tę sekcję, która zamyka dokument"
+    },
+    "message.citation.bibliographyFormat.trailing": {
+      "en": "A section is opened after the bibliography, which closes the document",
+      "pl": "Po wykazie źródeł, który zamyka dokument, zaczyna się kolejna sekcja"
+    },
+    "message.citation.bibliographyFormat.foreign": {
+      "en": "The line inside the bibliography is neither an entry item nor a field of one",
+      "pl": "Ten wiersz wykazu źródeł nie jest ani pozycją, ani polem pozycji"
+    },
+    "message.citation.bibliographyFormat.repeatedLabel": {
+      "en": "The reference label \"%s\" is already carried by the entry at %s:%d",
+      "pl": "Etykietę odwołania \"%s\" ma już pozycja w %s:%d"
+    },
+    "message.citation.bibliographyFormat.anchor": {
+      "en": "The bibliography entry does not declare a valid one-line anchor",
+      "pl": "Pozycja wykazu źródeł nie ma poprawnej kotwicy w jednym wierszu"
+    },
+    "message.citation.bibliographyFormat.anchorCase": {
+      "en": "The bibliography anchor \"%s\" is not written in lowercase kebab case",
+      "pl": "Zapisz kotwicę pozycji \"%s\" małymi literami w formacie kebab-case"
+    },
+    "message.citation.bibliographyFormat.noLabel": {
+      "en": "The bibliography entry declares no reference label",
+      "pl": "Pozycja wykazu źródeł nie ma etykiety odwołania"
+    },
+    "message.citation.bibliographyFormat.labelRepeatsAnchor": {
+      "en": "The reference label repeats the anchor rather than naming the source",
+      "pl": "Etykieta odwołania powtarza kotwicę zamiast nazywać źródło"
+    },
+    "message.citation.bibliographyFormat.itemLabel": {
+      "en": "The entry item carries \"%s\" rather than the italicized reference label \"%s\"",
+      "pl": "Zapisz w pozycji etykietę odwołania kursywą, \"%2$s\", zamiast \"%1$s\""
+    },
+    "message.citation.bibliographyFormat.fieldsOpening": {
+      "en": "The fields of the entry do not open with \"%s\" on the line under the item",
+      "pl": "Rozpocznij pola pozycji wierszem \"%s\" bezpośrednio pod pozycją"
+    },
+    "message.citation.bibliographyFormat.fieldsRole": {
+      "en": "The source-fields role does not belong to the entry's parsed description list",
+      "pl": "Rola source-fields nie należy do listy opisowej tej pozycji"
+    },
+    "message.citation.bibliographyFormat.fieldsList": {
+      "en": "The source fields are not one description list attached directly to this outer ordered item",
+      "pl": "Pola źródła nie tworzą jednej listy opisowej dołączonej bezpośrednio do tej pozycji listy numerowanej"
+    },
+    "message.citation.bibliographyFormat.fieldTwice": {
+      "en": "The field \"%s\" is written twice in one entry",
+      "pl": "Pole \"%s\" występuje w pozycji dwa razy"
+    },
+    "message.citation.bibliographyFormat.fieldLine": {
+      "en": "Each source field and its value must occupy one physical source line without shared or attached content",
+      "pl": "Zapisz każde pole źródła z wartością w osobnym wierszu źródłowym, bez wspólnej ani dołączonej treści"
+    },
+    "message.citation.bibliographyFormat.recordOutside": {
+      "en": "The source record is outside the canonical Sources section",
+      "pl": "Rekord źródła stoi poza wykazem źródeł"
+    },
+    "message.citation.bibliographyFormat.recordItem": {
+      "en": "The explicit source record requires an outer ordered item opening with \"[[id,Reference Label]]\"",
+      "pl": "Rekord źródła wymaga pozycji listy numerowanej zaczynającej się od \"[[id,Etykieta odwołania]]\""
+    },
+    "message.citation.closedSourceList.unlisted": {
+      "en": "The citation points at \"%s\", which is no entry of the bibliography",
+      "pl": "Przypis wskazuje \"%s\", czego nie ma w wykazie źródeł"
+    },
+    "message.citation.closedSourceList.uncited": {
+      "en": "The listed source \"%s\" is cited by no claim, so the document does not rest on it",
+      "pl": "Żadne twierdzenie nie przywołuje źródła \"%s\" z wykazu, więc dokument się na nim nie opiera"
+    },
+    "message.citation.footnoteFormat.item": {
+      "en": "The source item is not written as \"<<id>>, LOCATOR: quote\", with the items separated by \"; \" and a \"]\" inside a quote escaped as \"\\]\"",
+      "pl": "Zapisz pozycję źródła jako \"<<id>>, LOKALIZATOR: cytat\", rozdzielaj pozycje znakami \"; \", a \"]\" w cytacie zapisz jako \"\\]\""
+    },
+    "message.citation.footnoteFormat.definedTwice": {
+      "en": "The citation footnote \"%s\" is defined a second time, where a later citation of it is written \"footnote:%s[]\" with empty brackets",
+      "pl": "Przypis źródłowy \"%s\" zdefiniowano drugi raz; późniejsze przywołanie zapisz jako \"footnote:%s[]\" z pustymi nawiasami"
+    },
+    "message.citation.footnoteFormat.reusedEarly": {
+      "en": "The footnote \"%s\" is reused before it is defined",
+      "pl": "Przypis \"%s\" przywołano ponownie przed jego definicją"
+    },
+    "message.citation.footnoteFormat.combine": {
+      "en": "Combine the sources supporting this claim in one citation footnote",
+      "pl": "Połącz źródła tego twierdzenia w jednym przypisie źródłowym"
+    },
+    "message.citation.inferencePrefix.inference": {
+      "en": "The claim states \"%s\", which no quote the footnote cites states, so the claim is an inference and its footnote opens with \"%s\"",
+      "pl": "Twierdzenie mówi \"%s\", czego nie podaje żaden cytat w przypisie; to wniosek, więc zacznij przypis od \"%s\""
+    },
+    "message.citation.overreach.claim": {
+      "en": "The claim states \"%s\", which none of the quotes it cites carries, so the claim may reach past what its sources support",
+      "pl": "Twierdzenie mówi \"%s\", czego nie zawiera żaden przywołany cytat, więc może wykraczać poza to, co potwierdzają źródła"
+    },
+    "message.citation.quoteDelimiters.delimiters": {
+      "en": "The quote is written as %s rather than between the paired \"+ and +\" delimiters",
+      "pl": "Zapisz cytat między ogranicznikami \"+ i +\" zamiast jako %s"
+    },
+    "message.citation.unrenderedQuote.substituted": {
+      "en": "The plus signs of the quote reach the rendered page, so the quoted bytes were rewritten by substitution before the reader saw them",
+      "pl": "Plusy cytatu trafiają na wyrenderowaną stronę, więc podstawienia zmieniły cytowany tekst, zanim zobaczył go czytelnik"
+    },
+    "message.common.field": {
+      "en": "Field '%s': %s",
+      "pl": "Pole '%s': %s"
+    },
+    "message.convention.acronymPeriods.period": {
+      "en": "'%s' writes a period between the letters of an acronym",
+      "pl": "'%s' ma kropki między literami skrótowca; zapisz go bez kropek"
+    },
+    "message.convention.amountInWords.disagreement": {
+      "en": "'%s' and its words '%s' state different numbers; make the digits and the words agree",
+      "pl": "'%s' i zapis słowny '%s' podają różne liczby; uzgodnij cyfry ze słowami"
+    },
+    "message.convention.clock.twelveHour": {
+      "en": "'%s' writes a time of day outside the twenty-four hour form the product fixes",
+      "pl": "'%s' podaje godzinę poza zapisem 24-godzinnym, który ustala produkt"
+    },
+    "message.convention.currency.symbolAndName": {
+      "en": "'%s' writes the currency symbol and the name of the currency in one amount",
+      "pl": "'%s' podaje w jednej kwocie zarówno symbol, jak i nazwę waluty"
+    },
+    "message.convention.dateCase.lowercase": {
+      "en": "'%s' writes the meridiem marker in lowercase without the periods that form takes",
+      "pl": "'%s' zapisuje oznaczenie pory dnia małymi literami bez kropek, których ta forma wymaga"
+    },
+    "message.convention.dateFormat.polishForm": {
+      "en": "'%s' uses a date form outside the Polish convention; use '%s', '%s', or a four-digit year as appropriate",
+      "pl": "'%s' to zapis daty spoza polskiej konwencji; użyj postaci '%s', '%s' albo czterocyfrowego roku"
+    },
+    "message.convention.dateFormat.englishForm": {
+      "en": "'%s' uses a date form outside the English convention; use '%s', '%s', or a four-digit year as appropriate",
+      "pl": "'%s' to zapis daty spoza angielskiej konwencji; użyj postaci '%s', '%s' albo czterocyfrowego roku"
+    },
+    "message.convention.dateFormat.unmarkedYear": {
+      "en": "Write '%s r.': a Polish date closes its year with 'r.'",
+      "pl": "Napisz '%s r.': polska data kończy rok skrótem 'r.'"
+    },
+    "message.convention.dateFormat.wordedYear": {
+      "en": "Write '%1$s r.' instead of '%1$s roku'",
+      "pl": "Napisz '%1$s r.' zamiast '%1$s roku'"
+    },
+    "message.convention.dateMidnight.ambiguous": {
+      "en": "'%s' reads as midnight to one reader and as noon to another",
+      "pl": "'%s' jeden czytelnik odczyta jako północ, a inny jako południe"
+    },
+    "message.convention.dateRedundancy.partOfDay": {
+      "en": "'%s' names the part of the day the meridiem marker already carries",
+      "pl": "'%s' nazywa porę dnia, którą wskazuje już oznaczenie am lub pm"
+    },
+    "message.convention.dateSpacing.marker": {
+      "en": "'%s' writes the meridiem marker with no space in front of it",
+      "pl": "'%s' nie ma spacji przed oznaczeniem pory dnia"
+    },
+    "message.convention.decimalPlaces.rounded": {
+      "en": "'%s' is rounded to fewer decimal places than the claim it supports needs",
+      "pl": "'%s' zaokrąglono do mniejszej liczby miejsc po przecinku, niż wymaga popierane twierdzenie"
+    },
+    "message.convention.duration.notation": {
+      "en": "'%s' gives a duration without ISO 8601 notation or explicit time units",
+      "pl": "'%s' podaje czas trwania bez zapisu ISO 8601 i bez jawnych jednostek czasu"
+    },
+    "message.convention.numberFormat.write": {
+      "en": "Write '%s': %s",
+      "pl": "Napisz '%s': %s"
+    },
+    "message.convention.numberFormat.wholeAmount": {
+      "en": "a whole amount takes no ',-'",
+      "pl": "kwota bez części ułamkowej nie ma ',-'"
+    },
+    "message.convention.numberFormat.polishPeriods": {
+      "en": "Polish groups digits with spaces, not periods",
+      "pl": "w polszczyźnie cyfry grupuje się spacjami, nie kropkami"
+    },
+    "message.convention.numberFormat.polishFourDigits": {
+      "en": "Polish writes a four-digit number without a separator",
+      "pl": "w polszczyźnie liczbę czterocyfrową pisze się bez separatora"
+    },
+    "message.convention.numberFormat.polishDecimalComma": {
+      "en": "Polish writes a decimal comma",
+      "pl": "w polszczyźnie część dziesiętną oddziela się przecinkiem"
+    },
+    "message.convention.numberFormat.polishFiveDigits": {
+      "en": "Polish groups digits with spaces only from five digits",
+      "pl": "w polszczyźnie cyfry grupuje się spacjami dopiero od pięciu cyfr"
+    },
+    "message.convention.numberFormat.polishGrouping": {
+      "en": "Polish groups five or more digits with spaces",
+      "pl": "w polszczyźnie liczby od pięciu cyfr grupuje się spacjami"
+    },
+    "message.convention.numberFormat.englishPeriods": {
+      "en": "English groups digits with commas, not periods",
+      "pl": "w angielszczyźnie cyfry grupuje się przecinkami, nie kropkami"
+    },
+    "message.convention.numberFormat.englishDecimalPoint": {
+      "en": "English writes a decimal point",
+      "pl": "w angielszczyźnie część dziesiętną oddziela się kropką"
+    },
+    "message.convention.numberFormat.englishSpaces": {
+      "en": "English groups digits with commas",
+      "pl": "w angielszczyźnie cyfry grupuje się przecinkami"
+    },
+    "message.convention.numberFormat.englishGrouping": {
+      "en": "English groups four or more digits with commas",
+      "pl": "w angielszczyźnie liczby od czterech cyfr grupuje się przecinkami"
+    },
+    "message.convention.optionalPlurals.plural": {
+      "en": "'%s' writes the plural ending in parentheses",
+      "pl": "'%s' podaje końcówkę liczby mnogiej w nawiasie"
+    },
+    "message.convention.optionalPlurals.ending": {
+      "en": "'%s' writes an alternative ending in parentheses",
+      "pl": "'%s' podaje alternatywną końcówkę w nawiasie"
+    },
+    "message.convention.quotePunctuation.outside": {
+      "en": "'%s' leaves the comma or the period outside the quotation mark",
+      "pl": "'%s' zostawia przecinek lub kropkę poza cudzysłowem"
+    },
+    "message.convention.quotePunctuation.inside": {
+      "en": "'%s' places sentence punctuation inside the Polish quotation mark",
+      "pl": "'%s' ma znak interpunkcyjny zdania wewnątrz cudzysłowu; postaw go po cudzysłowie"
+    },
+    "message.convention.ranges.word": {
+      "en": "'%s' introduces a range with a word the dash already carries",
+      "pl": "'%s' wprowadza zakres słowem, którego znaczenie niesie już dywiz"
+    },
+    "message.convention.sentenceSpacing.separator": {
+      "en": "'%s' separates two sentences by something other than one space",
+      "pl": "'%s' oddziela dwa zdania czymś innym niż jedna spacja"
+    },
+    "message.convention.units.space": {
+      "en": "'%s' writes no non-breaking space between the number and the unit",
+      "pl": "'%s' nie ma twardej spacji między liczbą a jednostką"
+    },
+    "message.convention.arithmetic.stated": {
+      "en": "'%s' states %s, but the written calculation gives %s",
+      "pl": "'%s' podaje %s, ale zapisane obliczenie daje %s"
+    },
+    "message.convention.arithmetic.equated": {
+      "en": "'%s' equates calculations that give %s and %s",
+      "pl": "'%s' zrównuje obliczenia, które dają %s i %s"
+    },
+    "message.convention.arithmetic.approximate": {
+      "en": "about %s",
+      "pl": "około %s"
+    },
+    "message.terminology.abbreviations.shortened": {
+      "en": "'%s' shortens a word that prose writes out as '%s'",
+      "pl": "'%s' to skrót słowa, które w tekście pisze się w pełni: '%s'"
+    },
+    "message.terminology.acronyms.otherSection": {
+      "en": "'%s' is spelled out %s, in another section; write '%s' at its first use in this section",
+      "pl": "Skrótowiec '%s' rozwinięto %s, w innej sekcji; przy pierwszym użyciu w tej sekcji napisz '%s'"
+    },
+    "message.terminology.acronyms.unexpanded": {
+      "en": "'%s' is used before the document expands it; write its full name followed by '(%s)'",
+      "pl": "Skrótowiec '%s' występuje przed rozwinięciem; napisz pełną nazwę, a po niej '(%s)'"
+    },
+    "message.terminology.acronyms.needless": {
+      "en": "'%s' needs no expansion; write '%s' alone",
+      "pl": "Skrótowiec '%s' nie wymaga rozwinięcia; napisz samo '%s'"
+    },
+    "message.terminology.acronyms.expandedAgain": {
+      "en": "'%s' was already expanded %s; use the acronym alone",
+      "pl": "Skrótowiec '%s' rozwinięto już %s; używaj samego skrótowca"
+    },
+    "message.terminology.acronyms.varied": {
+      "en": "Introduce '%s' as '%s'",
+      "pl": "Wprowadź '%s' w postaci '%s'"
+    },
+    "message.terminology.acronyms.renamed": {
+      "en": "'%s' was already shortened to '%s' %s; write '%s'",
+      "pl": "Nazwę '%1$s' skrócono już do '%2$s' %3$s; napisz '%4$s'"
+    },
+    "message.terminology.groupTerms.collective": {
+      "en": "'%s' is not the collective noun of the group, which is '%s'",
+      "pl": "'%s' to nie rzeczownik zbiorowy tej grupy; właściwy to '%s'"
+    },
+    "message.terminology.groupTerms.inflected": {
+      "en": "'%s' uses an incompatible collective term; inflect the dictionary form '%s' for this sentence",
+      "pl": "'%s' to niewłaściwy rzeczownik zbiorowy; użyj formy '%s' w przypadku, którego wymaga zdanie"
+    },
+    "message.terminology.rasSyndrome.repetition": {
+      "en": "'%s' repeats a word already expressed by the acronym",
+      "pl": "'%s' powtarza słowo, które zawiera już skrótowiec"
+    },
+    "message.terminology.termForm.variant": {
+      "en": "'%s' conflicts with the document's form '%s'",
+      "pl": "Napisz '%2$s' zamiast '%1$s', tak jak w reszcie dokumentu"
+    },
+    "message.terminology.wordList.spelling": {
+      "en": "'%s' is outside the spelling the word list fixes, which is '%s'",
+      "pl": "'%s' odbiega od pisowni ustalonej na liście słów; napisz '%s'"
+    },
+    "message.terminology.wordList.choices": {
+      "en": "write %2$s instead of '%1$s'",
+      "pl": "napisz %2$s zamiast '%1$s'"
+    },
+    "message.languageTool.foreignWord": {
+      "en": "Mark this foreign word with its language, such as [.lang-%s], or use an English term.",
+      "pl": "Oznacz to obce słowo znacznikiem jego języka, na przykład [.lang-%s], albo użyj polskiego terminu."
+    },
+    "message.languageTool.labelledWord": {
+      "en": "Mark this %s word with [.lang-%s] or use an English term.",
+      "pl": "Oznacz to słowo %s znacznikiem [.lang-%s] albo użyj polskiego terminu."
+    },
+    "message.languageTool.latin": {
+      "en": "Latin",
+      "pl": "łacińskie"
+    },
+    "message.languageTool.german": {
+      "en": "German",
+      "pl": "niemieckie"
+    },
+    "message.languageTool.french": {
+      "en": "French",
+      "pl": "francuskie"
+    },
+    "message.languageTool.english": {
+      "en": "English",
+      "pl": "angielskie"
+    },
+    "message.languageTool.polish": {
+      "en": "Polish",
+      "pl": "polskie"
+    },
+    "message.languageTool.technicalLiteral": {
+      "en": "Set the technical literal '%s' in monospace",
+      "pl": "Zapisz literał techniczny '%s' czcionką o stałej szerokości"
+    },
+    "message.languageTool.literalTypo": {
+      "en": "'%s' may be a misspelling of '%s'",
+      "pl": "'%s' to prawdopodobnie błędny zapis słowa '%s'"
     }
   }
 }

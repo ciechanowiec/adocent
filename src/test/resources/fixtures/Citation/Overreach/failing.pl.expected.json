@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Citation.Overreach",
-    "message": "The claim states \"Wszyscy\", which none of the quotes it cites carries, so the claim may reach past what its sources support",
+    "message": "Twierdzenie mówi \"Wszyscy\", czego nie zawiera żaden przywołany cytat, więc może wykraczać poza to, co potwierdzają źródła",
     "line": 3,
     "column": 1,
     "severity": "warning"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Citation.Overreach",
-    "message": "The claim states \"każdy\", which none of the quotes it cites carries, so the claim may reach past what its sources support",
+    "message": "Twierdzenie mówi \"każdy\", czego nie zawiera żaden przywołany cytat, więc może wykraczać poza to, co potwierdzają źródła",
     "line": 3,
     "column": 27,
     "severity": "warning"

@@ -6,8 +6,10 @@ import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.TerminologyMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -32,9 +34,6 @@ class VocabularyAcronymTest {
 
     private static final String UNDECLARED = "WVT";
 
-    private static final String OBJECTION
-        = "'%1$s' is used before the document expands it; write its full name followed by '(%1$s)'";
-
     private static final String FILE = "notes.adoc";
 
     private static final Vocabulary NOTHING = new Vocabulary(Set.of());
@@ -53,14 +52,22 @@ class VocabularyAcronymTest {
     @Test
     void reportsThatSameAcronymWhereTheVocabularyDeclaresNothing(@TempDir Path workspace) {
         assertEquals(
-            List.of(OBJECTION.formatted(DECLARED)), raised(workspace, DECLARED, NOTHING)
+            List.of(
+                WordingCatalog.carried().formatted(
+                    TerminologyMessage.ACRONYM_UNEXPANDED, this.language, DECLARED, DECLARED
+                )
+            ), raised(workspace, DECLARED, NOTHING)
         );
     }
 
     @Test
     void reportsAnAcronymTheVocabularyLeavesUndeclared(@TempDir Path workspace) {
         assertEquals(
-            List.of(OBJECTION.formatted(UNDECLARED)),
+            List.of(
+                WordingCatalog.carried().formatted(
+                    TerminologyMessage.ACRONYM_UNEXPANDED, this.language, UNDECLARED, UNDECLARED
+                )
+            ),
             raised(workspace, UNDECLARED, new Vocabulary(Set.of(DECLARED)))
         );
     }
@@ -87,7 +94,11 @@ class VocabularyAcronymTest {
 
     @Test
     void requiresAnExpansionForAnAcronymRemovedFromTheFamiliarCorpus(@TempDir Path workspace) {
-        assertEquals(List.of(OBJECTION.formatted("WAF")), raised(workspace, "WAF", NOTHING));
+        assertEquals(
+            List.of(
+                WordingCatalog.carried().formatted(TerminologyMessage.ACRONYM_UNEXPANDED, this.language, "WAF", "WAF")
+            ), raised(workspace, "WAF", NOTHING)
+        );
         assertEquals(
             List.of(), new Acronyms(NOTHING).findings(
                 document(workspace, "The web application firewall (WAF) checks requests. WAF logs are retained.")
@@ -108,7 +119,9 @@ class VocabularyAcronymTest {
     @Test
     void reportsParenthesesThatDoNotExpandTheAcronym(@TempDir Path workspace) {
         assertEquals(
-            List.of(OBJECTION.formatted("GNI")),
+            List.of(
+                WordingCatalog.carried().formatted(TerminologyMessage.ACRONYM_UNEXPANDED, this.language, "GNI", "GNI")
+            ),
             new Acronyms(NOTHING).findings(document(workspace, "The value is (GNI)."))
                 .stream().map(Finding::message).toList()
         );

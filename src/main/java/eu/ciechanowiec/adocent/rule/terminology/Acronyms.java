@@ -7,9 +7,11 @@ import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.facts.TerminologyMessage;
 import eu.ciechanowiec.adocent.notation.EstablishedAct;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.EarlierPlace;
 import eu.ciechanowiec.adocent.rule.wording.AcronymExpansion;
 import eu.ciechanowiec.adocent.rule.wording.AcronymOccurrences;
 import eu.ciechanowiec.adocent.rule.wording.ExpansionScopes;
@@ -17,6 +19,7 @@ import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
 import eu.ciechanowiec.adocent.vocabulary.TermText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -123,10 +126,14 @@ record Acronyms(Vocabulary vocabulary, boolean expandInEachSection) implements B
             .filter(use -> unfamiliar(use, familiar))
             .filter(use -> named.outside(names, use.start(), use.end()))
             .filter(use -> !introduced(use, expansions, scopes))
-            .map(use -> new Finding(occurrences.span(use), message(use, written, occurrences), Optional.empty()));
+            .map(
+                use -> new Finding(
+                    occurrences.span(use), message(use, written, occurrences, readings.language()), Optional.empty()
+                )
+            );
         return Stream.of(
             missing, repetitions.findings(this.undeclared(unexpanded)),
-            new AcronymCapitals(wording, capitals, occurrences).findings()
+            new AcronymCapitals(wording, capitals, occurrences, readings.language()).findings()
         ).flatMap(Function.identity()).toList();
     }
 
@@ -143,17 +150,21 @@ record Acronyms(Vocabulary vocabulary, boolean expandInEachSection) implements B
      * An expansion written before the use but outside its top-level section is named in the form the
      * writer repeats, so the writer doesn't search for an expansion that is missing.
      */
-    private static String message(MatchResult use, List<AcronymExpansion> written, AcronymOccurrences occurrences) {
+    private static String message(
+        MatchResult use, List<AcronymExpansion> written, AcronymOccurrences occurrences, Language language
+    ) {
         SourceSpan here = occurrences.span(use);
         return written.stream().filter(expansion -> same(expansion, use) && expansion.offset() <= use.start())
             .max(Comparator.comparingInt(AcronymExpansion::first))
             .map(
-                expansion -> "'%s' is spelled out %s, in another section; ".formatted(
-                    use.group(), AcronymRepetitions.place(occurrences.span(expansion.first()), here)
-                ) + "write '%s' at its first use in this section".formatted(expansion.established())
+                expansion -> WordingCatalog.carried().formatted(
+                    TerminologyMessage.ACRONYM_OTHER_SECTION, language, use.group(),
+                    new EarlierPlace(occurrences.span(expansion.first()), here).said(language), expansion.established()
+                )
             ).orElseGet(
-                () -> "'%s' is used before the document expands it; write its full name followed by '(%s)'"
-                    .formatted(use.group(), use.group())
+                () -> WordingCatalog.carried().formatted(
+                    TerminologyMessage.ACRONYM_UNEXPANDED, language, use.group(), use.group()
+                )
             );
     }
 

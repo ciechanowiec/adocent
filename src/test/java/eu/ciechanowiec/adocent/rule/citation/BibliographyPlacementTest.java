@@ -2,7 +2,10 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.CitationBibliographyMessage;
+import eu.ciechanowiec.adocent.facts.FindingWording;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
@@ -27,8 +30,6 @@ import org.junit.jupiter.params.provider.EnumSource;
 @ParameterizedClass
 @EnumSource(Language.class)
 class BibliographyPlacementTest {
-
-    private static final String TRAILING = "A section is opened after the bibliography, which closes the document";
 
     private static final String ABOUT = "About the Document";
 
@@ -96,17 +97,19 @@ class BibliographyPlacementTest {
         BibliographyFormat blanked = CitationWorkspace.bibliography(this.language, "document:\n  about: \"\"\n");
         CitationWorkspace workspace = new CitationWorkspace(root, this.language);
         assertEquals(List.of(), workspace.raised(ordered("ABOUT SOURCES"), blanked));
-        assertEquals(List.of(TRAILING), workspace.raised(ordered("SOURCES ABOUT"), blanked));
+        assertEquals(
+            List.of(this.said(CitationBibliographyMessage.TRAILING_SECTION)), workspace.raised(
+                ordered("SOURCES ABOUT"), blanked
+            )
+        );
     }
 
-    private static List<String> messages(String expected, String heading) {
+    private List<String> messages(String expected, String heading) {
         return Stream.of(expected).filter(name -> !name.isEmpty()).map(
             name -> switch (name) {
-                case "DISPLACED" -> "The bibliography follows \"%s\"; move it directly before that section, "
-                    .formatted(heading) + "which closes the document";
-                case "BETWEEN" -> "A section is opened between the bibliography and \"%s\"; move it before the "
-                    .formatted(heading) + "bibliography";
-                case null, default -> TRAILING;
+                case "DISPLACED" -> this.said(CitationBibliographyMessage.DISPLACED_BIBLIOGRAPHY, heading);
+                case "BETWEEN" -> this.said(CitationBibliographyMessage.SECTION_BETWEEN, heading);
+                case null, default -> this.said(CitationBibliographyMessage.TRAILING_SECTION);
             }
         ).toList();
     }
@@ -122,5 +125,9 @@ class BibliographyPlacementTest {
             }
         ).collect(Collectors.joining("\n"));
         return "= Storage Notes\n\n== Retention\n\nThe retention period is 90 calendar days.\n\n" + sections;
+    }
+
+    private String said(FindingWording message, Object... arguments) {
+        return WordingCatalog.carried().formatted(message, this.language, arguments);
     }
 }

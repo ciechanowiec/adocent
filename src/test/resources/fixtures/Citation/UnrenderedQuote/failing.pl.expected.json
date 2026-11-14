@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Citation.UnrenderedQuote",
-    "message": "The plus signs of the quote reach the rendered page, so the quoted bytes were rewritten by substitution before the reader saw them",
+    "message": "Plusy cytatu trafiają na wyrenderowaną stronę, więc podstawienia zmieniły cytowany tekst, zanim zobaczył go czytelnik",
     "line": 3,
     "column": 86,
     "severity": "error"

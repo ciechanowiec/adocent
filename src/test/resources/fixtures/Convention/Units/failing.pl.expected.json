@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.Units",
-    "message": "'512MB' writes no non-breaking space between the number and the unit",
+    "message": "'512MB' nie ma twardej spacji między liczbą a jednostką",
     "line": 3,
     "column": 21,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.Units",
-    "message": "'5s' writes no non-breaking space between the number and the unit",
+    "message": "'5s' nie ma twardej spacji między liczbą a jednostką",
     "line": 5,
     "column": 19,
     "severity": "error"

@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.ActAbbreviation",
-    "message": "Introduce 'k.c.' in parentheses directly after the act's full title before using it",
+    "message": "Przed użyciem wprowadź 'k.c.' w nawiasie bezpośrednio po pełnym tytule aktu",
     "line": 3,
     "column": 17,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.ActAbbreviation",
-    "message": "Write 'k.s.h.' instead of 'KSH'",
+    "message": "Napisz 'k.s.h.' zamiast 'KSH'",
     "line": 5,
     "column": 27,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.ActAbbreviation",
-    "message": "The letters of 'u.p.r.' do not match the supplied full title; correct the abbreviation or title",
+    "message": "Litery skrótu 'u.p.r.' nie odpowiadają podanemu pełnemu tytułowi; popraw skrót albo tytuł",
     "line": 7,
     "column": 30,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.ActAbbreviation",
-    "message": "Write '(u.f.r.)' directly after the full title, without 'dalej'",
+    "message": "Napisz '(u.f.r.)' bezpośrednio po pełnym tytule, bez 'dalej'",
     "line": 9,
     "column": 37,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.ActAbbreviation",
-    "message": "Write 'k.s.h.' instead of 'ksh'; introduce it directly after the act's full title",
+    "message": "Napisz 'k.s.h.' zamiast 'ksh' i wprowadź ten skrót bezpośrednio po pełnym tytule aktu",
     "line": 11,
     "column": 16,
     "severity": "error"
@@ -42,7 +42,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.ActAbbreviation",
-    "message": "Introduce 'r.ż.' in parentheses directly after the act's full title before using it",
+    "message": "Przed użyciem wprowadź 'r.ż.' w nawiasie bezpośrednio po pełnym tytule aktu",
     "line": 13,
     "column": 17,
     "severity": "error"
@@ -50,7 +50,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.ActAbbreviation",
-    "message": "Add ' - ' before the title head 'Ordynacja'",
+    "message": "Dodaj ' - ' przed 'Ordynacja' w tytule aktu",
     "line": 15,
     "column": 30,
     "severity": "error"
@@ -58,7 +58,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.ActAbbreviation",
-    "message": "Write 'Konstytucji' instead of 'Konstytucji RP'",
+    "message": "Napisz 'Konstytucji' zamiast 'Konstytucji RP'",
     "line": 17,
     "column": 18,
     "severity": "error"
@@ -66,7 +66,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.ActAbbreviation",
-    "message": "Name the act 'Konstytucja', its established name, in its grammatical case, instead of 'K.R.P.'",
+    "message": "Zamiast 'K.R.P.' napisz ustaloną nazwę aktu 'Konstytucja' w odpowiednim przypadku",
     "line": 19,
     "column": 8,
     "severity": "error"
@@ -74,7 +74,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.ActAbbreviation",
-    "message": "'RODO' names the act numbered '2016/679'; write that act's full title before '(RODO)'",
+    "message": "'RODO' oznacza akt o numerze '2016/679'; przed '(RODO)' napisz pełny tytuł tego aktu",
     "line": 21,
     "column": 50,
     "severity": "error"
@@ -82,7 +82,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.ActAbbreviation",
-    "message": "Write 'RODO' instead of 'Rodo'; introduce it directly after the act's full title",
+    "message": "Napisz 'RODO' zamiast 'Rodo' i wprowadź ten skrót bezpośrednio po pełnym tytule aktu",
     "line": 23,
     "column": 18,
     "severity": "error"

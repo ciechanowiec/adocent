@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.TerminologyMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -48,13 +50,13 @@ class AcronymCapitalsTest {
     @CsvSource(
         delimiter = '|',
         value = {
-            "Firma podaje Nip.|Write 'NIP' instead of 'Nip'",
-            "Firma podaje nip-u.|Write 'NIP' instead of 'nip'",
-            "Faktura wykazuje vat.|Write 'VAT' instead of 'vat'",
-            "Vat rośnie.|Write 'VAT' instead of 'Vat'",
-            "Firma podaje N.I.P. w umowie.|Write 'NIP' instead of 'N.I.P.'",
-            "Podaj Pesel i Regon.|Write 'PESEL' instead of 'Pesel'",
-            "Rejestr krs jest jawny.|Write 'KRS' instead of 'krs'"
+            "Firma podaje Nip.|Napisz 'NIP' zamiast 'Nip'",
+            "Firma podaje nip-u.|Napisz 'NIP' zamiast 'nip'",
+            "Faktura wykazuje vat.|Napisz 'VAT' zamiast 'vat'",
+            "Vat rośnie.|Napisz 'VAT' zamiast 'Vat'",
+            "Firma podaje N.I.P. w umowie.|Napisz 'NIP' zamiast 'N.I.P.'",
+            "Podaj Pesel i Regon.|Napisz 'PESEL' zamiast 'Pesel'",
+            "Rejestr krs jest jawny.|Napisz 'KRS' zamiast 'krs'"
         }
     )
     void namesTheCapitalsForAnotherSpellingInPolish(String prose, String message) {
@@ -78,7 +80,9 @@ class AcronymCapitalsTest {
     )
     void reportsTheExpansionOfAnAcronymThatNeedsNone(Language language, String prose, String acronym) {
         assertEquals(
-            List.of("'%s' needs no expansion; write '%s' alone".formatted(acronym, acronym)),
+            List.of(
+                WordingCatalog.carried().formatted(TerminologyMessage.ACRONYM_NEEDLESS, language, acronym, acronym)
+            ),
             this.raised(language, prose).stream().map(Finding::message).toList()
         );
     }

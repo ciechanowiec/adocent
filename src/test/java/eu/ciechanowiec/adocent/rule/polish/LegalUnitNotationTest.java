@@ -43,7 +43,7 @@ class LegalUnitNotationTest {
     void attachesSuffixLettersInLowercase(String body, String written, String expected, @TempDir Path root) {
         List<Finding> found = findings(root, body);
         assertEquals(
-            List.of("Write '%s' instead of '%s'".formatted(expected, written)),
+            List.of("Napisz '%s' zamiast '%s'".formatted(expected, written)),
             found.stream().map(Finding::message).toList()
         );
         assertEquals(Optional.of(expected), found.getFirst().replacement());
@@ -57,7 +57,7 @@ class LegalUnitNotationTest {
     )
     void joinsNoSpacedWordThatIsNotFollowedByTheActOrARange(String body, @TempDir Path root) {
         List<Finding> found = findings(root, body);
-        assertTrue(found.stream().noneMatch(finding -> finding.message().startsWith("Write")), found.toString());
+        assertTrue(found.stream().noneMatch(finding -> finding.message().startsWith("Napisz")), found.toString());
     }
 
     @ParameterizedTest
@@ -78,7 +78,7 @@ class LegalUnitNotationTest {
     void abbreviatesAnArticleWrittenAsAFullWord(String body, String written, String expected, @TempDir Path root) {
         List<Finding> found = findings(root, body);
         assertEquals(
-            List.of("Write '%s' instead of '%s'".formatted(expected, written)),
+            List.of("Napisz '%s' zamiast '%s'".formatted(expected, written)),
             found.stream().map(Finding::message).toList()
         );
     }
@@ -106,7 +106,7 @@ class LegalUnitNotationTest {
     ) {
         List<Finding> found = findings(root, body);
         assertEquals(
-            List.of("Repeat '%s' before '%s'".formatted(label, item)), found.stream().map(Finding::message).toList()
+            List.of("Powtórz '%s' przed '%s'".formatted(label, item)), found.stream().map(Finding::message).toList()
         );
         assertEquals(body.indexOf(" " + item + " ") + 2, found.getFirst().span().startColumn());
     }
@@ -114,7 +114,7 @@ class LegalUnitNotationTest {
     @Test
     void keepsTheOrderMessageWhenNoListSwallowsAnItem(@TempDir Path root) {
         assertEquals(
-            List.of("Write legal units once each in this order: 'art. § ust. pkt ppkt lit. tiret zd.'"),
+            List.of("Podaj każdą jednostkę redakcyjną raz, w tej kolejności: 'art. § ust. pkt ppkt lit. tiret zd.'"),
             findings(root, "Przepis art. 5 ust. 1 ust. 2 k.s.h. obowiązuje.").stream().map(Finding::message).toList()
         );
     }
@@ -130,7 +130,7 @@ class LegalUnitNotationTest {
     void namesAStrayPeriodInsideOneReference(String body, String designation, @TempDir Path root) {
         List<Finding> found = findings(root, body);
         assertEquals(
-            List.of("Remove the period after '%s'".formatted(designation)),
+            List.of("Usuń kropkę po '%s'".formatted(designation)),
             found.stream().map(Finding::message).toList()
         );
         assertEquals(Optional.of(""), found.getFirst().replacement());
@@ -140,7 +140,7 @@ class LegalUnitNotationTest {
     @Test
     void keepsAPeriodBeforeAParagraphSignAsASentenceEnd(@TempDir Path root) {
         List<Finding> found = findings(root, "Strony stosują art. 5. § 1 umowy określa termin.");
-        assertTrue(found.stream().noneMatch(finding -> finding.message().startsWith("Remove")), found.toString());
+        assertTrue(found.stream().noneMatch(finding -> finding.message().startsWith("Usuń")), found.toString());
     }
 
     @Test
@@ -149,8 +149,8 @@ class LegalUnitNotationTest {
         List<Finding> found = findings(root, body);
         assertEquals(
             List.of(
-                "Add the cited act's abbreviation immediately after 'pkt 2', "
-                    + "or link the document's own provision with an xref"
+                "Dodaj skrót przywoływanego aktu bezpośrednio po 'pkt 2' "
+                    + "albo połącz przepis tego dokumentu odsyłaczem xref"
             ),
             found.stream().map(Finding::message).toList()
         );
@@ -167,8 +167,8 @@ class LegalUnitNotationTest {
     void stillChecksAReferenceInsideABlockTitleWithOtherWording(@TempDir Path root) {
         assertEquals(
             List.of(
-                "Add the cited act's abbreviation immediately after 'art. 5', "
-                    + "or link the document's own provision with an xref"
+                "Dodaj skrót przywoływanego aktu bezpośrednio po 'art. 5' "
+                    + "albo połącz przepis tego dokumentu odsyłaczem xref"
             ),
             findings(root, ".Stosowanie art. 5\nKonsument może odstąpić od umowy.").stream().map(Finding::message)
                 .toList()

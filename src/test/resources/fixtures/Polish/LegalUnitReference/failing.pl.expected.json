@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Write 'lit. a' instead of 'lit. a)'",
+    "message": "Napisz 'lit. a' zamiast 'lit. a)'",
     "line": 3,
     "column": 26,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Replace 'i nast.' with an explicit range, such as art. 151-300",
+    "message": "Zamiast 'i nast.' podaj zakres z ostatnim oznaczeniem, na przykład 'art. 151-300'.",
     "line": 5,
     "column": 17,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Write '§ 1' instead of '§1'",
+    "message": "Napisz '§ 1' zamiast '§1'",
     "line": 7,
     "column": 18,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Write '§ 1' instead of 'par. 1'",
+    "message": "Napisz '§ 1' zamiast 'par. 1'",
     "line": 9,
     "column": 18,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Write 'art. 210' instead of 'Art. 210'",
+    "message": "Napisz 'art. 210' zamiast 'Art. 210'",
     "line": 11,
     "column": 9,
     "severity": "error"
@@ -42,7 +42,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Write 'art. 21^1^' instead of 'art. 21¹'",
+    "message": "Napisz 'art. 21^1^' zamiast 'art. 21¹'",
     "line": 13,
     "column": 9,
     "severity": "error"
@@ -50,7 +50,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Write 'art. 300^15^' instead of 'art. 300(15)'",
+    "message": "Napisz 'art. 300^15^' zamiast 'art. 300(15)'",
     "line": 15,
     "column": 9,
     "severity": "error"
@@ -58,7 +58,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Write 'art. 300^15^' instead of 'art. 300.15'",
+    "message": "Napisz 'art. 300^15^' zamiast 'art. 300.15'",
     "line": 17,
     "column": 9,
     "severity": "error"
@@ -66,7 +66,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Add the cited act's abbreviation immediately after 'art. 210 § 1', or link the document's own provision with an xref",
+    "message": "Dodaj skrót przywoływanego aktu bezpośrednio po 'art. 210 § 1' albo połącz przepis tego dokumentu odsyłaczem xref",
     "line": 19,
     "column": 9,
     "severity": "error"
@@ -74,7 +74,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Add the cited act's abbreviation immediately after 'art. 17 § 1', or link the document's own provision with an xref",
+    "message": "Dodaj skrót przywoływanego aktu bezpośrednio po 'art. 17 § 1' albo połącz przepis tego dokumentu odsyłaczem xref",
     "line": 21,
     "column": 26,
     "severity": "error"
@@ -82,7 +82,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Write 'Art. 9' instead of 'Artykuł 9'",
+    "message": "Napisz 'Art. 9' zamiast 'Artykuł 9'",
     "line": 23,
     "column": 1,
     "severity": "error"
@@ -90,7 +90,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Write 'art. 14na' instead of 'art. 14 na'",
+    "message": "Napisz 'art. 14na' zamiast 'art. 14 na'",
     "line": 25,
     "column": 9,
     "severity": "error"
@@ -98,7 +98,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Repeat 'art.' before '34'",
+    "message": "Powtórz 'art.' przed '34'",
     "line": 27,
     "column": 30,
     "severity": "error"
@@ -106,7 +106,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Remove the period after '50a'",
+    "message": "Usuń kropkę po '50a'",
     "line": 29,
     "column": 17,
     "severity": "error"
@@ -114,7 +114,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Add the cited act's abbreviation immediately after 'pkt 2', or link the document's own provision with an xref",
+    "message": "Dodaj skrót przywoływanego aktu bezpośrednio po 'pkt 2' albo połącz przepis tego dokumentu odsyłaczem xref",
     "line": 31,
     "column": 23,
     "severity": "error"
@@ -122,7 +122,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "End 'art. 361' with the act's abbreviation instead of its title: use the abbreviation introduced for this act, or introduce one in parentheses after its full title",
+    "message": "Zakończ 'art. 361' skrótem aktu zamiast jego tytułu: użyj skrótu wprowadzonego dla tego aktu albo wprowadź skrót w nawiasie po pełnym tytule aktu",
     "line": 33,
     "column": 11,
     "severity": "error"
@@ -130,7 +130,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "End 'art. 33' with 'RODO', the established name of this act, instead of its title",
+    "message": "Zakończ 'art. 33' ustaloną nazwą tego aktu, 'RODO', zamiast jego tytułu",
     "line": 35,
     "column": 11,
     "severity": "error"
@@ -138,7 +138,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "Add the cited act's abbreviation immediately after '§ 5 ust. 2', or link the document's own provision with an xref",
+    "message": "Dodaj skrót przywoływanego aktu bezpośrednio po '§ 5 ust. 2' albo połącz przepis tego dokumentu odsyłaczem xref",
     "line": 37,
     "column": 11,
     "severity": "error"
@@ -146,7 +146,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.LegalUnitReference",
-    "message": "End 'art. 415' with the act's abbreviation instead of a cross-reference to its definition: use the abbreviation introduced for this act, or introduce one in parentheses after its full title",
+    "message": "Zakończ 'art. 415' skrótem aktu zamiast odsyłacza do jego definicji: użyj skrótu wprowadzonego dla tego aktu albo wprowadź skrót w nawiasie po pełnym tytule aktu",
     "line": 41,
     "column": 11,
     "severity": "error"

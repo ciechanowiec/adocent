@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Terminology.Abbreviations",
-    "message": "'repo' shortens a word that prose writes out as 'repozytorium'",
+    "message": "'repo' to skrót słowa, które w tekście pisze się w pełni: 'repozytorium'",
     "line": 8,
     "column": 9,
     "severity": "error"

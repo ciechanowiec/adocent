@@ -170,7 +170,7 @@ class PromulgationReferenceTest {
         List<Finding> found = findings(root, written);
         assertEquals(1, found.size(), found.toString());
         assertEquals(Optional.of(expected), found.getFirst().replacement());
-        assertTrue(found.getFirst().message().endsWith(expected + "."), found.getFirst().message());
+        assertEquals("Zapisz adres dziennika jako '" + expected + "'.", found.getFirst().message());
     }
 
     @Test
@@ -178,7 +178,41 @@ class PromulgationReferenceTest {
         List<Finding> found = findings(root, "Zmianę ogłoszono (Dz. Urz. Woj. Pomorskiego poz. 2547).");
         assertEquals(1, found.size(), found.toString());
         assertEquals(Optional.empty(), found.getFirst().replacement());
-        assertTrue(found.getFirst().message().endsWith(": Dz. Urz. Woj. Pom. z YYYY r. poz. N."), found.toString());
+        assertEquals(
+            "Zapisz adres dziennika w postaci 'Dz. Urz. Woj. Pom. z YYYY r. poz. N'.", found.getFirst().message()
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        textBlock = """
+            Dz. U. z 2012 r. Nr 1, poz. 1|Zapisz adres dziennika w jednej z postaci: 'Dz. U. z YYYY r. poz. N', \
+            'Dz. U. z YYYY r. Nr N, poz. N'. Oznaczenie 'Nr' podawaj tylko dla lat przed 2012.
+            M. P. z 2015 r. Nr 1, poz. 1|Zapisz adres dziennika w jednej z postaci: 'M. P. z YYYY r. poz. N', \
+            'M. P. z YYYY r. Nr N, poz. N'. Oznaczenie 'Nr' podawaj tylko dla lat przed 2012.
+            Dz.U. 2024 poz. 18|Zapisz adres dziennika jako 'Dz. U. z 2024 r. poz. 18'.
+            Dz.Urz. Woj. Mazowieckiego z 2026 r. poz. 1|Zapisz adres dziennika jako \
+            'Dz. Urz. Woj. Maz. z 2026 r. poz. 1'.
+            """
+    )
+    void namesTheIssueNumberRuleOnlyForAnIssueWrittenFrom2012(String written, String message, @TempDir Path root) {
+        assertEquals(
+            List.of(message), findings(root, "Publikacja: " + written + ".").stream().map(Finding::message).toList()
+        );
+    }
+
+    @Test
+    void wordsTheJournalFindingInTheLanguageOfTheCheckedText(@TempDir Path root) {
+        List<Finding> found = new LanguageText(root, Language.ENGLISH).checked(
+            new PromulgationReference(), "Publication: Dz. U. z 2012 r. Nr 1, poz. 1."
+        );
+        assertEquals(
+            List.of(
+                "Write the journal address in one of the forms 'Dz. U. z YYYY r. poz. N', "
+                    + "'Dz. U. z YYYY r. Nr N, poz. N'. Write 'Nr' only for years before 2012."
+            ), found.stream().map(Finding::message).toList()
+        );
     }
 
     @ParameterizedTest

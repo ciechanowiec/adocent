@@ -67,7 +67,7 @@ class SourceWordingTest {
                 new EffectiveConfiguration(new YamlText("{}").parsed(), new RuleCatalog(), Language.POLISH)
             ).stream().filter(check -> "BibliographyFormat".equals(check.id().name()))
                 .flatMap(check -> check.findings(parsed).stream()).anyMatch(
-                    finding -> finding.message().contains("written twice")
+                    finding -> finding.message().contains("występuje w pozycji dwa razy")
                 )
         );
         assertEquals(

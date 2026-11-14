@@ -106,7 +106,7 @@ class PolishConventionTest {
         assertEquals(1, found.size(), text);
         String word = text.substring(0, text.indexOf(')') + 1);
         assertEquals(
-            "'%s' writes an alternative ending in parentheses".formatted(word.substring(word.lastIndexOf(' ') + 1)),
+            "'%s' podaje alternatywną końcówkę w nawiasie".formatted(word.substring(word.lastIndexOf(' ') + 1)),
             found.getFirst().message()
         );
     }
