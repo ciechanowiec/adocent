@@ -21,6 +21,6 @@ The copy is named as `Archived as:: .adocent/resources/sources/absent-spec.pdf` 
 Tytuł:: Storage of customer records
 Typ:: Specyfikacja
 System:: Records platform
-Status:: ostateczny
+Status:: końcowy
 Zarchiwizowano jako:: `.adocent/resources/sources/absent-spec.pdf`
 SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

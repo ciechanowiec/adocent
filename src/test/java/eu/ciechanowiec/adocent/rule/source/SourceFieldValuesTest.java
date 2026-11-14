@@ -38,7 +38,7 @@ class SourceFieldValuesTest {
     @ParameterizedTest
     @CsvSource(
         delimiter = '|', value = {
-            "Contract|Parties|Museum and archive",
+            "Filing|Kind|Complaint", "Filing|Author|Museum", "Filing|Addressee|Regional court",
             "Legal source|Issuing body|Council", "Legal source|Identifier|Rule 1",
             "Official record|Register|Land register", "Financial record|Issuer|Museum",
             "Correspondence|Participants|Museum and archive", "Email|Sender|sender@example.invalid",
@@ -143,6 +143,8 @@ class SourceFieldValuesTest {
             case "Legal source" -> "Issuing body:: Council\nIdentifier:: Rule 1\n";
             case "Email" -> "Sender:: sender@example.invalid\nSent on:: 20 September 2026 17:00 Europe/Warsaw\n";
             case "Ticket" -> "Tracker:: Issue tracker\nTicket number:: 1\n";
+            case "Filing" ->
+                "Kind:: Complaint\nAuthor:: Museum\nAddressee:: Regional court\nDate:: 20 September 2026\n";
             default -> key + SEPARATOR + value + LINE_END;
         };
         return "Title:: Record\nType:: " + type + LINE_END + pair + "Status:: unknown\n" + PAPER;

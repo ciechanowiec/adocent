@@ -17,12 +17,12 @@ import java.util.stream.Stream;
  * Rejects a document that does not close with the required section about the document.
  *
  * <p>The section tells a reader what the document is written in and how to build it, so it closes
- * the document and there is one of it. What may still follow it is the bibliography, which the
- * writing guideline puts last of all the sections, so the section this rule looks for is the last
- * one a document writes other than the sources it rests on. It is found by its heading rather than
- * by its position, so a section carrying that heading anywhere but at the end is reported where it
- * stands, while a document carrying the heading nowhere is reported at its end, where the section
- * was due.
+ * the document and there is one of it. The bibliography stands directly before it, and
+ * {@code Citation.BibliographyFormat} reports a bibliography written anywhere else, so the section
+ * this rule looks for is the last one a document writes other than the sources it rests on. It is
+ * found by its heading rather than by its position, so a section carrying that heading anywhere but
+ * at the end is reported where it stands, while a document carrying the heading nowhere is reported
+ * at its end, where the section was due.
  *
  * @param configuration the effective configuration of the run, which carries the fragment
  */
@@ -56,10 +56,9 @@ record AboutSection(EffectiveConfiguration configuration) implements BuiltInChec
     }
 
     /*
-     * The bibliography stands below this section and above the HTML footer, so the section that
-     * closes a document listing its sources is the bibliography rather than this one. Leaving the
-     * bibliography heading out of the reading is what lets both sections be last, each of what it
-     * is last of, without either rule reporting the other's section.
+     * Where the bibliography stands is the bibliography rule's question, so its heading is left out
+     * of the reading. A bibliography written after this section is then reported once, by that rule,
+     * rather than once by each of the two.
      */
     private static List<Finding> raised(
         StructureReading reading, FragmentBlock block, SourcesSection bibliography

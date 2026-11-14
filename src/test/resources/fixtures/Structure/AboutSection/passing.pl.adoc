@@ -43,4 +43,4 @@ adocent watch "{docname}{docfilesuffix}"
 . [[storage-spec,Storage Specification]]_Storage Specification_
 [horizontal.source-fields]
 Typ:: Specyfikacja
-Status:: ostateczny
+Status:: końcowy

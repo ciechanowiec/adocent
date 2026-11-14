@@ -18,8 +18,9 @@ import java.util.stream.Stream;
 /**
  * The bibliography section, identified by its canonical marker or explicit source records.
  *
- * <p>The writing guideline gives the bibliography one place in a document: the last section, titled
- * {@code Sources}, with the bibliography anchor written on the line above its heading. Reading the
+ * <p>The writing guideline gives the bibliography one place in a document: the last section before
+ * the section about the document, titled {@code Sources}, with the bibliography anchor written on the
+ * line above its heading. Reading the
  * entries from that place rather than from the shape of an entry line is what keeps an ordinary
  * numbered item apart from a bibliography entry, because an item that opens with an anchor and
  * repeats the anchor's reference text as its own opening words is a shape body prose writes too.
@@ -30,8 +31,8 @@ import java.util.stream.Stream;
  * <p>The reading skips what the document does not write as its own markup: a verbatim block, which
  * is where the guideline shows the very markup a bibliography rule objects to, a comment, and a
  * preprocessor directive. The last of those is what keeps the bibliography apart from the HTML
- * footer written under it, which is the one thing the guideline lets follow the sources and which
- * a reading that stopped only at the end of the file would take for entries of them.
+ * footer written at the end of the document, which a reading that stopped only at the end of the
+ * file would take for entries of the sources.
  *
  * @param source    the expanded sources to read the bibliography section of
  * @param ownership native records, absent for a source-only reading
@@ -138,6 +139,20 @@ public record SourcesSection(DocumentSource source, Optional<List<SourceRecord>>
      */
     public List<SourceLine> following() {
         return this.followingPositions().stream().map(this.source()::at).toList();
+    }
+
+    /**
+     * Gives written lines preceding the established bibliography start in expanded-document order.
+     *
+     * @return earlier markup, retaining each line's original location
+     */
+    public List<SourceLine> preceding() {
+        List<Integer> written = this.writtenPositions();
+        return this.anchorIn(written)
+            .or(() -> this.headingIn(written))
+            .or(() -> this.recordsIn(written).stream().findFirst())
+            .map(start -> written.stream().filter(number -> number < start).map(this.source()::at).toList())
+            .orElseGet(List::of);
     }
 
     /**

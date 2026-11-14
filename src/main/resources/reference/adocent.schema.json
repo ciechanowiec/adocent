@@ -196,7 +196,7 @@
         },
         "about": {
           "$ref": "#/$defs/documentFragment",
-          "description": "The `about` fragment starts with one level-one heading. It is the final level-one section other than the source list. When a source list is present, place it after the About section and before the HTML footer."
+          "description": "The `about` fragment starts with one level-one heading. It is the final level-one section. When a source list is present, place it directly before the About section."
         },
         "htmlFooter": {
           "$ref": "#/$defs/documentFragment",
@@ -572,6 +572,7 @@
         "Source.GitPinnedDraft",
         "Source.LineEndings",
         "English.AmericanSpelling",
+        "English.CaseNumber",
         "English.ConsistentSpelling",
         "English.Contractions",
         "English.HeadingTitleCase",

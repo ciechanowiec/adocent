@@ -376,7 +376,7 @@ In the proposal, "We propose opening the library on Sundays" introduces a propos
 [[closed-source-list]]
 ==== Source Lists with All and Only Cited Sources
 
-. A document that cites sources ends with a [[source-list]]_source list_. The list is closed in both directions. Every citation in the text resolves to a listed source. Every listed source is cited at least once, so a source that no statement rests on is removed from the list. The xref:#request-source[writing request] is a citable source like any other.
+. A document that cites sources carries a [[source-list]]_source list_. The list is closed in both directions. Every citation in the text resolves to a listed source. Every listed source is cited at least once, so a source that no statement rests on is removed from the list. The xref:#request-source[writing request] is a citable source like any other.
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -454,8 +454,9 @@ A source takes one of these types unless it's a Polish act, ruling, position, or
 [cols="1,2,2",options="header"]
 |===
 |Type |Required fields |Optional fields
-|[[contract-source-type]]`Contract` |`Parties` |`Concluded on`, `Governing law`
+|[[contract-source-type]]`Contract` | |`Parties`, `Concluded on`, `Governing law`
 |[[general-legal-source-type]]`Legal source` |`Issuing body`, `Identifier` |`Date`
+|`Filing` |`Kind`, `Author`, `Addressee`, `Date` |`Case number`, `Parties`
 |`Official record` |`Register` |`Entry number`
 |`Financial record` |`Issuer` |`Kind`, `Number`, `Date`, `Amount`
 |`Correspondence` |`Participants` |`Platform`, `Sender`, `Addressee`, `Sent on`, `Time range`, `Subject`
@@ -2523,7 +2524,7 @@ The application must arrive by xref:#submission-date[the submission date].
 [[bibliography-markup]]
 === Source List Entries with Anchors and Fields
 
-. The xref:#source-list[source list] is the document's final section, titled _Sources_ in English and [.lang-pl]_Źródła_ in Polish, with the block anchor `+[[sources]]+` directly above its heading. Each source is one ordered-list item whose anchor contains both its ID and a xref:#reference-label[reference label], in the form `+[[id,Reference Label]]+`. The xref:#anchor-reference-text[non-section-reference rule] still requires explicit link text for any `xref` that targets the entry. The anchor ID is lowercase kebab-case, under the xref:#anchor-id-format[anchor-naming rules]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
+. The xref:#source-list[source list], titled _Sources_ in English and [.lang-pl]_Źródła_ in Polish, is the last section before _About the Document_, with the block anchor `+[[sources]]+` directly above its heading. Each source is one ordered-list item whose anchor contains both its ID and a xref:#reference-label[reference label], in the form `+[[id,Reference Label]]+`. The xref:#anchor-reference-text[non-section-reference rule] still requires explicit link text for any `xref` that targets the entry. The anchor ID is lowercase kebab-case, under the xref:#anchor-id-format[anchor-naming rules]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
 
 . The xref:#reference-label[reference label] gives enough context to recognize the source and stays readable when repeated in citations. It includes identifying details, such as the source's subject, author or organization, and year, without reproducing the full entry. The reference label is unique among the entries and different from the anchor ID. The item line carries the reference label alone, in italics.
 +

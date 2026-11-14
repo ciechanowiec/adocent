@@ -2036,7 +2036,7 @@
     "name": "BibliographyFormat",
     "languages": "any",
     "severity": "error",
-    "summary": "Bibliography entry outside the anchor, label, and field form",
+    "summary": "Bibliography entry outside the anchor, label, and field form, or a bibliography not directly before the About section",
     "rationale": "A bibliography entry is the identity of a source, and an entry written outside the anchor, label and field form renders as a bracketed identifier whose fields no reader and no check can resolve.",
     "reference": "README-guideline-writing.adoc#bibliography-markup",
     "failingExample": "* [[[storage-spec]]] The specification the customer sent at some point."
@@ -2299,6 +2299,17 @@
     ]
   },
   {
+    "id": "English.CaseNumber",
+    "group": "English",
+    "name": "CaseNumber",
+    "languages": "en",
+    "severity": "error",
+    "summary": "European Union court case number written in monospace",
+    "rationale": "A case number names a ruling rather than a piece of code, so it is written as plain text like the rest of its citation.",
+    "reference": "README.adoc#built-in-rules",
+    "failingExample": "The Court of Justice answered the question in `C-106/16`."
+  },
+  {
     "id": "English.ConsistentSpelling",
     "group": "English",
     "name": "ConsistentSpelling",
@@ -2521,8 +2532,8 @@
     "name": "CaseCitation",
     "languages": "pl",
     "severity": "error",
-    "summary": "Court citation without the required date, native signature or italic case name",
-    "rationale": "Write a named-month date followed immediately by the native case signature alone in parentheses. Preserve the official repertory, seat and suffix capitalization and include the year. Recognized signatures are identifiers, not acronyms, misspellings, technical literals or counts. Recorded EU case names are italicized. Quotations and exact source titles remain unchanged.",
+    "summary": "Court citation without the required date, native signature or italic case name, or a signature in monospace",
+    "rationale": "Write a named-month date followed immediately by the native case signature alone in parentheses. Preserve the official repertory, seat and suffix capitalization and include the year. Recognized signatures are identifiers, not acronyms, misspellings, technical literals or counts, and are written as plain text rather than in monospace. Recorded EU case names are italicized. Quotations and exact source titles remain unchanged.",
     "reference": "README.adoc#polish-legal-writing",
     "failingExample": "Sąd przyjął wykładnię w uchwale (sygn. akt III CZP 74/18)."
   },

@@ -87,11 +87,11 @@ class DraftEvidenceCommandTest {
     void preservesSupportedAssumedFutureStandingWithoutInferringCurrentFinality(String language, @TempDir Path root) {
         boolean english = ENGLISH.equals(language);
         String quote = english ? "After approval, the proposal will have final status."
-            : "Po zatwierdzeniu propozycja będzie mieć status ostateczny.";
+            : "Po zatwierdzeniu propozycja będzie mieć status końcowy.";
         String premise = english ? "The next statement assumes that the agreement has been approved."
             : "Następne zdanie zakłada, że umowa została zatwierdzona.";
         String claim = english ? "The source xref:#record[Draft Proposal] has final status."
-            : "Źródło xref:#record[Szkic propozycji] ma status ostateczny.";
+            : "Źródło xref:#record[Szkic propozycji] ma status końcowy.";
         String body = ". " + premise + "\n\n. " + claim + citation(language, quote);
         assertEquals(List.of(), findings(prepared(root, language, body, quote), language));
     }

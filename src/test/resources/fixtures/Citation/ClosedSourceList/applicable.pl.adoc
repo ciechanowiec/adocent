@@ -20,6 +20,6 @@ The chart is described in the appendix.footnote:absent[<<storage-spec>>, s. 1: "
 Tytuł:: Storage of customer records
 Typ:: Specyfikacja
 System:: Records platform
-Status:: ostateczny
+Status:: końcowy
 Zarchiwizowano jako:: `.adocent/resources/sources/storage-spec.pdf`
 SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

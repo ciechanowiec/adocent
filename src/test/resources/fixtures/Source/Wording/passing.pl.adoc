@@ -7,5 +7,5 @@
 [horizontal.source-fields]
 Tytuł:: Annual report
 Typ:: Raport
-Status:: ostateczny
+Status:: końcowy
 Nie zarchiwizowano:: paper copy

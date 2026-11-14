@@ -21,6 +21,6 @@ The date of the reading is written as `Accessed:: 2024-03-12` under the entry of
 [horizontal.source-fields]
 Tytuł:: Retention of customer records
 Typ:: Strona internetowa
-Status:: ostateczny
+Status:: końcowy
 URL:: https://example.invalid/retention
 Data dostępu:: 2024-03-12

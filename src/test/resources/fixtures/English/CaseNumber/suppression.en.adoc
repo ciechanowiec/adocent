@@ -1,0 +1,4 @@
+= Freedom of Establishment
+
+// adocent-disable-next-line English.CaseNumber
+The Court of Justice answered the question in `C-106/16`.

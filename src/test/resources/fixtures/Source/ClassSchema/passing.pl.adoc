@@ -10,7 +10,7 @@ Every listed source states one route the reader reaches it by.
 Tytuł:: Storage of customer records
 Typ:: Specyfikacja
 System:: Records platform
-Status:: ostateczny
+Status:: końcowy
 Zarchiwizowano jako:: `.adocent/resources/sources/storage-spec.pdf`
 SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
 
@@ -18,7 +18,7 @@ SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
 [horizontal.source-fields]
 Tytuł:: Retention of customer records
 Typ:: Strona internetowa
-Status:: ostateczny
+Status:: końcowy
 URL:: https://example.invalid/retention
 Data dostępu:: 2026-03-12
 
@@ -33,5 +33,5 @@ Kanał:: Herman Ciechanowiec
 Tytuł:: Backup tape of the records vault
 Typ:: Nagranie
 Nośnik:: Magnetic tape
-Status:: ostateczny
+Status:: końcowy
 Nie zarchiwizowano:: The tape is held in the vault of the operator

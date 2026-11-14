@@ -14,6 +14,6 @@ The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, s.
 Tytuł:: Storage of customer records
 Typ:: Specyfikacja
 System:: Records platform
-Status:: ostateczny
+Status:: końcowy
 Zarchiwizowano jako:: `.adocent/resources/sources/storage-spec.pdf`
 SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

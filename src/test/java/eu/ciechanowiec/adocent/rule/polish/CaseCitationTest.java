@@ -9,10 +9,12 @@ import eu.ciechanowiec.adocent.host.CodePointText;
 import eu.ciechanowiec.adocent.rule.LanguageText;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.converter.ConvertWith;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -148,5 +150,41 @@ class CaseCitationTest {
             body.replace("III CZP 74/18", "z 7.03.2019 r. (III CZP 74/18)")
         );
         assertEquals(1, numeric.size());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            Sąd w uchwale z 7 marca 2019 r. (`III CZP 74/18`) przyjął wykładnię.|III CZP 74/18|34
+            Sąd orzekł w sprawie `+II SA/Wa 123/19+`.|II SA/Wa 123/19|22
+            Sygnatura ``I ACa 456/20`` wskazuje sprawę.|I ACa 456/20|11
+            Sprawa `III czp 74/18` dotyczy najmu.|III CZP 74/18|8
+            Sąd tak orzekł.footnote:[Zob. `C-106/16`.]|C-106/16|31
+            Trybunał orzekł w sprawie `P 14/10`.|P 14/10|27
+            == Uchwała `III CZP 74/18`|III CZP 74/18|12
+            """
+    )
+    void reportsAMonospacedSignatureWithItsPlainForm(String body, String plain, int column, @TempDir Path root) {
+        List<Finding> found = new LanguageText(root, Language.POLISH).checked(new CaseCitation(), body);
+        String message = "Write the case signature '%s' as plain text, without monospace".formatted(plain);
+        assertEquals(List.of(message), found.stream().map(Finding::message).toList(), body);
+        assertEquals(Optional.of(plain), found.getFirst().replacement());
+        assertEquals(column, found.getFirst().span().startColumn());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Instrukcja pokazuje zapis `z 7 marca 2019 r. (III CZP 74/18)` jako przykład.",
+            "Kod `III CZP 74/18x` nie jest sygnaturą.",
+            "Pole `CZP` nie zawiera numeru sprawy.",
+            "Wersja `v74/18` jest stabilna.",
+            "[source,text]\n----\nSąd w uchwale z 7 marca 2019 r. (`III CZP 74/18`) przyjął wykładnię.\n----",
+            "[quote]\n____\nSąd w uchwale z 7 marca 2019 r. (`III CZP 74/18`) przyjął wykładnię.\n____",
+            "// Sąd w uchwale z 7 marca 2019 r. (`III CZP 74/18`) przyjął wykładnię."
+        }
+    )
+    void leavesExamplesOtherCodeAndProtectedBlocksAlone(String body, @TempDir Path root) {
+        assertEquals(List.of(), new LanguageText(root, Language.POLISH).checked(new CaseCitation(), body), body);
     }
 }

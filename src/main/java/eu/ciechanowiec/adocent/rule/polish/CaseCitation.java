@@ -10,6 +10,7 @@ import eu.ciechanowiec.adocent.notation.CaseSignature;
 import eu.ciechanowiec.adocent.notation.CaseSignatures;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.DateNotation;
+import eu.ciechanowiec.adocent.rule.wording.MonospacedSignatures;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -18,6 +19,9 @@ import java.util.stream.Stream;
 
 /**
  * Polish case citations retain a native signature alone in parentheses immediately after the date.
+ *
+ * <p>A signature is written as plain text, so a monospaced span holding a recognized signature and
+ * nothing else is reported with the plain form.
  */
 record CaseCitation() implements BuiltInCheck {
 
@@ -40,8 +44,14 @@ record CaseCitation() implements BuiltInCheck {
             .filter(entry -> entry.type().filter(type -> type == LegalType.EU_RULING).isPresent())
             .map(entry -> entry.fields().getOrDefault(LegalField.CASE_NAME, ""))
             .filter(name -> !name.isBlank()).distinct().toList();
-        return Stream.concat(LegalReferenceWording.in(parsed).stream(), LegalReferenceWording.locators(parsed))
-            .flatMap(wording -> Stream.concat(signatures(wording), names(wording, names))).distinct().toList();
+        Stream<Finding> monospaced = new MonospacedSignatures(parsed).findings(
+            _ -> true, "Write the case signature '%s' as plain text, without monospace"
+        ).stream();
+        return Stream.concat(
+            Stream.concat(LegalReferenceWording.in(parsed).stream(), LegalReferenceWording.locators(parsed))
+                .flatMap(wording -> Stream.concat(signatures(wording), names(wording, names))),
+            monospaced
+        ).distinct().toList();
     }
 
     private static Stream<Finding> signatures(LegalReferenceWording wording) {

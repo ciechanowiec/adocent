@@ -11,7 +11,7 @@ Tytuł:: Storage of customer records
 Typ:: Specyfikacja
 System:: unknown
 Data:: 15 stycznia 2026 r.
-Status:: ostateczny
+Status:: końcowy
 Zarchiwizowano jako:: `./.adocent/./resources/sources/nested/../storage-spec.pdf`
 SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
 
@@ -20,6 +20,6 @@ SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
 Tytuł:: Retention of customer records
 Typ:: Strona internetowa
 Witryna:: Records platform handbook
-Status:: ostateczny
+Status:: końcowy
 URL:: https://example.invalid/retention
 Data dostępu:: 12 marca 2026 r.

@@ -16,6 +16,11 @@ public enum InstrumentType implements SourceType {
     LEGAL_SOURCE("source.type.legalSource"),
 
     /**
+     * {@code Filing}.
+     */
+    FILING("source.type.filing"),
+
+    /**
      * {@code Official record}.
      */
     OFFICIAL_RECORD("source.type.officialRecord"),

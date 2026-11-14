@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
+import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.document.BibliographyItem;
 import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.SourcesSection;
@@ -15,6 +16,7 @@ import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -30,8 +32,18 @@ import java.util.stream.Stream;
  * <p>The rule reads the markup rather than the parsed tree, because most of what it objects to does
  * not survive parsing: an anchor with no heading under it is nothing, and a stray line inside the
  * section becomes a paragraph like any other.
+ *
+ * <p>The bibliography stands directly before the section about the document, which closes the
+ * document. That section is found by the heading its configured fragment opens with, so a
+ * configuration that blanks the fragment out leaves the bibliography to close the document itself.
+ *
+ * @param configuration the effective configuration of the run, which carries the fragments
  */
-record BibliographyFormat() implements BuiltInCheck {
+record BibliographyFormat(EffectiveConfiguration configuration) implements BuiltInCheck {
+
+    private static final String ABOUT = "about";
+
+    private static final Pattern LEVEL = Pattern.compile("^=+\\s+");
 
     @Override
     public RuleId id() {
@@ -42,11 +54,15 @@ record BibliographyFormat() implements BuiltInCheck {
     public List<Finding> findings(ParsedDocument parsed) {
         BibliographySection section = new BibliographySection(parsed);
         String title = WordingCatalog.carried().text(MarkerWording.SOURCES, parsed.document().language());
+        Optional<String> about = this.configuration().fragment(ABOUT)
+            .filter(text -> !text.isBlank())
+            .flatMap(text -> text.lines().findFirst())
+            .map(String::stripTrailing);
         return Stream.of(
             section.forbidden().stream().map(BibliographyFormat::refused),
             section.unmarked().stream().map(line -> unmarked(line, title)),
             marked(section, title),
-            section.trailing().stream().map(BibliographyFormat::trailing),
+            placed(section, about),
             section.foreign().stream().map(BibliographyFormat::foreign),
             entries(parsed),
             new SourceRecordForm(parsed).findings().stream()
@@ -102,6 +118,46 @@ record BibliographyFormat() implements BuiltInCheck {
                             .formatted(written, title)
                     )
                 )
+        );
+    }
+
+    /*
+     * The section about the document is the one heading allowed after the bibliography, and every
+     * heading after it belongs to that section, whose own rule says whether it closes the document.
+     * A bibliography written after that section is reported where it stands, and so is a section
+     * written between the two.
+     */
+    private static Stream<Finding> placed(BibliographySection section, Optional<String> about) {
+        List<SourceLine> following = section.trailing();
+        Optional<String> closing = about.filter(heading -> following.stream().anyMatch(line -> heads(line, heading)));
+        if (closing.isPresent()) {
+            String heading = closing.orElseThrow();
+            return following.stream()
+                .takeWhile(line -> !heads(line, heading))
+                .map(line -> between(line, heading));
+        }
+        Stream<Finding> displaced = about
+            .filter(heading -> section.earlier().stream().anyMatch(line -> heads(line, heading)))
+            .flatMap(heading -> section.heading().map(line -> displaced(line, heading)))
+            .stream();
+        return Stream.concat(displaced, following.stream().map(BibliographyFormat::trailing));
+    }
+
+    private static boolean heads(SourceLine line, String heading) {
+        return heading.equals(line.text().stripTrailing());
+    }
+
+    private static Finding between(DocumentElement heading, String about) {
+        return Finding.at(
+            heading, "A section is opened between the bibliography and \"%s\"; move it before the bibliography"
+                .formatted(LEVEL.matcher(about).replaceFirst(""))
+        );
+    }
+
+    private static Finding displaced(DocumentElement heading, String about) {
+        return Finding.at(
+            heading, "The bibliography follows \"%s\"; move it directly before that section, which closes the document"
+                .formatted(LEVEL.matcher(about).replaceFirst(""))
         );
     }
 

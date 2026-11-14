@@ -10,7 +10,7 @@ The contract states the standing its claims can rest on.
 Tytuł:: Contract with the storage vendor
 Typ:: Umowa
 Strony:: Records platform and the storage vendor
-Status:: ostateczny
+Status:: końcowy
 Zarchiwizowano jako:: `.adocent/resources/sources/vendor-contract.pdf`
 SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
 

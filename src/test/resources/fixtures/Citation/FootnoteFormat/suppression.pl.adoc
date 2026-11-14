@@ -15,6 +15,6 @@ The chart numbers the storage tiers.footnote:retention[<<storage-spec>>, figure 
 Tytuł:: Storage of customer records
 Typ:: Specyfikacja
 System:: Records platform
-Status:: ostateczny
+Status:: końcowy
 Zarchiwizowano jako:: `.adocent/resources/sources/storage-spec.pdf`
 SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

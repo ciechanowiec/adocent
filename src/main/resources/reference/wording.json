@@ -265,6 +265,10 @@
       "en": "Legal source",
       "pl": "Źródło prawa"
     },
+    "source.type.filing": {
+      "en": "Filing",
+      "pl": "Pismo procesowe"
+    },
     "source.type.officialRecord": {
       "en": "Official record",
       "pl": "Wpis urzędowy"
@@ -343,7 +347,7 @@
     },
     "source.status.final": {
       "en": "final",
-      "pl": "ostateczny"
+      "pl": "końcowy"
     },
     "source.value.unknown": {
       "en": "unknown",

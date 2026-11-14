@@ -71,7 +71,7 @@ class BibliographyFormatTest {
     )
     @SneakyThrows
     void refusesOnlyATripleAnchorThatPassthroughDoesNotProtect(String written, long expected, @TempDir Path root) {
-        List<Finding> findings = new BibliographyFormat().findings(
+        List<Finding> findings = CitationWorkspace.bibliography(this.language).findings(
             new CitationWorkspace(root, this.language).parsed(CitationWorkspace.around(written))
         );
         assertEquals(
@@ -87,16 +87,19 @@ class BibliographyFormatTest {
         String original = SECTION + ENTRY;
         CitationWorkspace workspace = CitationWorkspace.including(root, this.language, INCLUDED, original);
         String text = CitationWorkspace.around("== Topic\n\nOrdinary prose.\n\ninclude::included.adoc[]");
-        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(text)));
+        assertEquals(List.of(), CitationWorkspace.bibliography(this.language).findings(workspace.parsed(text)));
         Files.writeString(included, new NativeRecords(this.language).text(original.replace("[[sources]]", marker)));
         ParsedDocument changed = workspace.parsed(text);
-        assertFinding(new BibliographyFormat().findings(changed), INCLUDED, marker.isEmpty() ? 2 : 1, UNMARKED);
+        assertFinding(
+            CitationWorkspace.bibliography(this.language).findings(changed), INCLUDED, marker.isEmpty() ? 2 : 1,
+            UNMARKED
+        );
         assertEquals(
             List.of("record"), changed.document().markup().bibliography().stream().map(entry -> entry.anchor().id())
                 .toList()
         );
         Files.writeString(included, new NativeRecords(this.language).text(original));
-        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(text)));
+        assertEquals(List.of(), CitationWorkspace.bibliography(this.language).findings(workspace.parsed(text)));
     }
 
     @ParameterizedTest
@@ -107,16 +110,16 @@ class BibliographyFormatTest {
         String original = SECTION + ENTRY;
         CitationWorkspace workspace = CitationWorkspace.including(root, this.language, INCLUDED, original);
         String text = CitationWorkspace.around("== Topic\n\nOrdinary prose.\n\ninclude::included.adoc[]");
-        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(text)));
+        assertEquals(List.of(), CitationWorkspace.bibliography(this.language).findings(workspace.parsed(text)));
         Files.writeString(included, new NativeRecords(this.language).text(marker + "\n\n\n" + ENTRY));
         ParsedDocument changed = workspace.parsed(text);
         assertFinding(
-            new BibliographyFormat().findings(changed), INCLUDED, marker.isEmpty() ? 4 : 1,
+            CitationWorkspace.bibliography(this.language).findings(changed), INCLUDED, marker.isEmpty() ? 4 : 1,
             marker.isEmpty() ? UNMARKED : "The bibliography anchor has no section heading under it"
         );
         assertEquals(1, changed.document().markup().bibliography().size());
         Files.writeString(included, new NativeRecords(this.language).text(original));
-        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(text)));
+        assertEquals(List.of(), CitationWorkspace.bibliography(this.language).findings(workspace.parsed(text)));
     }
 
     @Test
@@ -140,7 +143,7 @@ class BibliographyFormatTest {
             ? "The explicit source record requires an outer ordered item opening with \"[[id,Reference Label]]\""
             : "The bibliography entry does not declare a valid one-line anchor";
         ParsedDocument document = new CitationWorkspace(root, this.language).parsed(CitationWorkspace.around(changed));
-        List<Finding> findings = new BibliographyFormat().findings(document);
+        List<Finding> findings = CitationWorkspace.bibliography(this.language).findings(document);
         assertEquals(
             List.of(8),
             findings.stream().map(finding -> finding.span().startLine()).toList()
@@ -163,7 +166,7 @@ class BibliographyFormatTest {
         String text = (SECTION + ENTRY).replace(". [[record,Record]]_Record_", ". [[[record")
             .replace("[horizontal.source-fields]", "[horizontal]");
         ParsedDocument document = new CitationWorkspace(root, this.language).parsed(CitationWorkspace.around(text));
-        List<Finding> findings = new BibliographyFormat().findings(document);
+        List<Finding> findings = CitationWorkspace.bibliography(this.language).findings(document);
         assertEquals(
             List.of(8, 10, UNOWNED_REQUEST, UNOWNED_BY),
             findings.stream().map(finding -> finding.span().startLine()).toList()
@@ -195,14 +198,14 @@ class BibliographyFormatTest {
     void rejectsEveryRawLineBetweenAnInlineAnchorAndHeading(String gap, @TempDir Path root) {
         CitationWorkspace workspace = new CitationWorkspace(root, this.language);
         String valid = CitationWorkspace.around(SECTION + ENTRY);
-        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(valid)));
+        assertEquals(List.of(), CitationWorkspace.bibliography(this.language).findings(workspace.parsed(valid)));
         ParsedDocument changed = workspace.parsed(valid.replace("[[sources]]\n", "[[sources]]\n" + gap));
-        assertFinding(new BibliographyFormat().findings(changed), "sources.adoc", 5, DETACHED);
+        assertFinding(CitationWorkspace.bibliography(this.language).findings(changed), "sources.adoc", 5, DETACHED);
         assertEquals(
             List.of("record"), changed.document().markup().bibliography().stream().map(item -> item.anchor().id())
                 .toList()
         );
-        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(valid)));
+        assertEquals(List.of(), CitationWorkspace.bibliography(this.language).findings(workspace.parsed(valid)));
     }
 
     @ParameterizedTest
@@ -213,19 +216,19 @@ class BibliographyFormatTest {
         Files.writeString(included, new NativeRecords(this.language).text(SECTION + ENTRY));
         CitationWorkspace workspace = new CitationWorkspace(root, this.language);
         String document = CitationWorkspace.around("== Body\n\nRoot prose.\n\ninclude::included.adoc[]");
-        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(document)));
+        assertEquals(List.of(), CitationWorkspace.bibliography(this.language).findings(workspace.parsed(document)));
         Files.writeString(
             included, new NativeRecords(this.language).text(
                 (SECTION + ENTRY).replace("[[sources]]\n", "[[sources]]\n" + gap)
             )
         );
         ParsedDocument changed = workspace.parsed(document);
-        assertFinding(new BibliographyFormat().findings(changed), INCLUDED, 1, DETACHED);
+        assertFinding(CitationWorkspace.bibliography(this.language).findings(changed), INCLUDED, 1, DETACHED);
         assertEquals(
             "Record", changed.document().markup().bibliography().getFirst().fields().get(CommonField.TITLE)
         );
         Files.writeString(included, new NativeRecords(this.language).text(SECTION + ENTRY));
-        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(document)));
+        assertEquals(List.of(), CitationWorkspace.bibliography(this.language).findings(workspace.parsed(document)));
     }
 
     @Test
@@ -243,15 +246,15 @@ class BibliographyFormatTest {
         Files.writeString(root.resolve("tail.adoc"), new NativeRecords(this.language).text(tail + "\n"));
         CitationWorkspace workspace = new CitationWorkspace(root, this.language);
         String valid = CitationWorkspace.around("== Body\n\nRoot prose.\n\ninclude::included.adoc[]\n");
-        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(valid)));
+        assertEquals(List.of(), CitationWorkspace.bibliography(this.language).findings(workspace.parsed(valid)));
         String expected = tail.startsWith("==")
             ? "A section is opened after the bibliography, which closes the document"
             : "The line inside the bibliography is neither an entry item nor a field of one";
         assertFinding(
-            new BibliographyFormat().findings(workspace.parsed(valid + "include::tail.adoc[]\n")),
+            CitationWorkspace.bibliography(this.language).findings(workspace.parsed(valid + "include::tail.adoc[]\n")),
             "tail.adoc", 1, expected
         );
-        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(valid)));
+        assertEquals(List.of(), CitationWorkspace.bibliography(this.language).findings(workspace.parsed(valid)));
     }
 
     @ParameterizedTest
@@ -290,15 +293,15 @@ class BibliographyFormatTest {
         Files.writeString(second, new NativeRecords(this.language).text(distinct));
         CitationWorkspace workspace = new CitationWorkspace(root, this.language);
         String document = CitationWorkspace.around(SECTION + "include::first.adoc[]\n\ninclude::second.adoc[]");
-        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(document)));
+        assertEquals(List.of(), CitationWorkspace.bibliography(this.language).findings(workspace.parsed(document)));
         Files.writeString(second, new NativeRecords(this.language).text(distinct.replace("Copy", "Record")));
         assertFinding(
-            new BibliographyFormat().findings(workspace.parsed(document)), "second.adoc", 1,
+            CitationWorkspace.bibliography(this.language).findings(workspace.parsed(document)), "second.adoc", 1,
             "The reference label \"Record\" is already carried by the entry at first.adoc:%d"
                 .formatted(padding.lines().count() + 1)
         );
         Files.writeString(second, new NativeRecords(this.language).text(distinct));
-        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(document)));
+        assertEquals(List.of(), CitationWorkspace.bibliography(this.language).findings(workspace.parsed(document)));
     }
 
     @ParameterizedTest
@@ -310,7 +313,7 @@ class BibliographyFormatTest {
             CitationWorkspace.around(section + "include::entry.adoc[]\n\ninclude::entry.adoc[]")
         );
         assertEquals(2, document.document().markup().bibliography().size());
-        List<Finding> findings = new BibliographyFormat().findings(document);
+        List<Finding> findings = CitationWorkspace.bibliography(this.language).findings(document);
         assertEquals(section.startsWith("[[sources]]") ? 1 : 2, findings.size());
         assertFinding(
             findings.stream().filter(finding -> !this.nativeMessage(UNMARKED).equals(finding.message()))
@@ -380,7 +383,7 @@ class BibliographyFormatTest {
 
     private List<String> raised(Path root, String bibliography) {
         return new CitationWorkspace(root, this.language)
-            .raised(CitationWorkspace.around(bibliography), new BibliographyFormat());
+            .raised(CitationWorkspace.around(bibliography), CitationWorkspace.bibliography(this.language));
     }
 
     private String nativeMessage(String message) {

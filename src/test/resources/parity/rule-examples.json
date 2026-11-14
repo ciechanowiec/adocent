@@ -3601,6 +3601,27 @@
     "pl": "Powstał pospieszny raport. Token to pośpieszny_."
   },
   {
+    "enRule": "English.CaseNumber",
+    "plRule": "Polish.CaseCitation",
+    "scenario": "monospaced-case-number",
+    "en": "The Court of Justice answered the question in the judgment of 25 October 2017 in <error>`C-106/16`</error>.",
+    "pl": "Trybunał Sprawiedliwości odpowiedział na pytanie w wyroku z 25 października 2017 r. (<error>`C-106/16`</error>)."
+  },
+  {
+    "enRule": "English.CaseNumber",
+    "plRule": "Polish.CaseCitation",
+    "scenario": "plain-case-number",
+    "en": "The Court of Justice answered the question in the judgment of 25 October 2017 in C-106/16.",
+    "pl": "Trybunał Sprawiedliwości odpowiedział na pytanie w wyroku z 25 października 2017 r. (C-106/16)."
+  },
+  {
+    "enRule": "English.CaseNumber",
+    "plRule": "Polish.CaseCitation",
+    "scenario": "monospaced-citation-example",
+    "en": "The manual shows the notation `judgment of 25 October 2017 in C-106/16` as an example.",
+    "pl": "Instrukcja pokazuje zapis `z 25 października 2017 r. (C-106/16)` jako przykład."
+  },
+  {
     "rule": "Convention.Ranges",
     "scenario": "worded-interval-1",
     "en": "The interval runs from 2026-04-01 to 2026-04-30.",

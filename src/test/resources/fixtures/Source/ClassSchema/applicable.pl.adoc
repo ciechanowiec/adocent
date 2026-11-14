@@ -20,4 +20,4 @@ The entry opens as `. [[storage-spec,Storage Specification]]_Storage Specificati
 Tytuł:: Storage of customer records
 Typ:: Specyfikacja
 System:: Records platform
-Status:: ostateczny
+Status:: końcowy

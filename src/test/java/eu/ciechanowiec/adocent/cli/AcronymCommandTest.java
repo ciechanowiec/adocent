@@ -15,6 +15,8 @@ class AcronymCommandTest {
 
     private static final String INCLUDED = "bibliography/entry.adoc";
 
+    private static final String SOURCES = "[[sources]]";
+
     @ParameterizedTest
     @ValueSource(strings = {"en", "pl"})
     @SneakyThrows
@@ -67,7 +69,6 @@ class AcronymCommandTest {
         CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
         Path input = root.resolve(INCLUDED);
         String original = Files.readString(input);
-        String about = wording(language, "== About the Document", "== Opis dokumentu");
         String introduction = wording(
             language, "The report describes gross national income (GNI).",
             "Raport opisuje produkt krajowy brutto (PKB)."
@@ -79,9 +80,9 @@ class AcronymCommandTest {
         String use = wording(language, "GNI rose.", "PKB wzrósł.");
         String body = "[[measure]]\n== " + wording(language, "Measure", "Miara") + "\n\n" + introduction
             + "\n\n[[growth]]\n== " + wording(language, "Growth", "Wzrost") + "\n\n" + repeated + "\n\n";
-        Files.writeString(input, original.replace(about, body + about));
+        Files.writeString(input, original.replace(SOURCES, body + SOURCES));
         assertEquals(List.of(), CitationFormCommandTest.findings(run, language));
-        Files.writeString(input, original.replace(about, body.replace(repeated, use) + about));
+        Files.writeString(input, original.replace(SOURCES, body.replace(repeated, use) + SOURCES));
         List<JsonNode> findings = CitationFormCommandTest.findings(run, language);
         assertEquals(
             List.of("Terminology.Acronyms"),
@@ -90,7 +91,7 @@ class AcronymCommandTest {
         assertEquals(INCLUDED, findings.getFirst().get("path").asString());
         assertEquals(1, findings.getFirst().get("column").asInt());
         int expanded = 1 + Math.toIntExact(
-            original.replace(about, body).lines().takeWhile(line -> !line.contains(introduction)).count()
+            original.replace(SOURCES, body).lines().takeWhile(line -> !line.contains(introduction)).count()
         );
         assertEquals(
             "'%s' is spelled out at line %d, in another section; ".formatted(

@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "English.CaseNumber",
+    "message": "Write the case number 'C-106/16' as plain text, without monospace",
+    "line": 3,
+    "column": 47,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "English.CaseNumber",
+    "message": "Write the case number 'T-646/16 P-RENV-RX' as plain text, without monospace",
+    "line": 5,
+    "column": 42,
+    "severity": "error"
+  }
+]

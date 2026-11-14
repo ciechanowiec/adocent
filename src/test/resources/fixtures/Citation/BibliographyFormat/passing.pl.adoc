@@ -14,9 +14,13 @@ The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, s.
 Tytuł:: Storage Specification
 Typ:: Specyfikacja
 System:: Records platform
-Status:: ostateczny
+Status:: końcowy
 Zarchiwizowano jako:: `.adocent/resources/sources/storage-spec.pdf`
 SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
+
+== About the Document
+
+. Tekst źródłowy tego dokumentu jest napisany w AsciiDoc.
 
 ifdef::backend-html5[]
 ++++

@@ -131,9 +131,9 @@ class RestatementRetirementCommandTest {
 
     private static String developed(String original) {
         String developed = original.replace(CLAIM, OPENING + CLAIM)
-            .replace("== About the Document", SECTIONS + "== About the Document");
+            .replace("[[sources]]", SECTIONS + "[[sources]]");
         assertTrue(developed.contains(OPENING + CLAIM), developed);
-        assertTrue(developed.contains(SECTIONS + "== About the Document"), developed);
+        assertTrue(developed.contains(SECTIONS + "[[sources]]"), developed);
         return developed;
     }
 }

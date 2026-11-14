@@ -21,6 +21,6 @@ The type of the plan is written as `Type:: Blueprint` under its entry in the sou
 [horizontal.source-fields]
 Tytuł:: Plan of the records vault
 Typ:: Blueprint
-Status:: ostateczny
+Status:: końcowy
 Zarchiwizowano jako:: `.adocent/resources/sources/vault-plan.pdf`
 SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

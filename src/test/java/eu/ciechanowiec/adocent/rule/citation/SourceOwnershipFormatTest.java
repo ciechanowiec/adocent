@@ -125,7 +125,7 @@ class SourceOwnershipFormatTest {
     @SneakyThrows
     private List<Finding> findings(Path root, String text) {
         Files.writeString(root.resolve("records.adoc"), new NativeRecords(this.language).text(text));
-        List<Finding> found = new BibliographyFormat().findings(
+        List<Finding> found = CitationWorkspace.bibliography(this.language).findings(
             new CitationWorkspace(root, this.language)
                 .parsed(CitationWorkspace.around("include::records.adoc[]"))
         );

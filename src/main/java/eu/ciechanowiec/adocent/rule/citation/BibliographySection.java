@@ -20,8 +20,8 @@ import java.util.stream.Stream;
  *
  * <p>The bibliography is found from its anchor or explicit source records rather than the parsed tree,
  * because most of what this reading is asked about is what the markup fails to be: an anchor with no
- * heading under it, a heading that is not the last one, a line inside the section that is neither an
- * entry nor a field. None of that survives parsing.
+ * heading under it, a heading standing anywhere but directly before the section about the document, a
+ * line inside the section that is neither an entry nor a field. None of that survives parsing.
  *
  * <p>Where the bibliography is written is read once, by the section reading the whole document model
  * rests on, so a rule and the entries it judges never disagree about which lines the bibliography
@@ -91,7 +91,20 @@ record BibliographySection(ParsedDocument parsed) {
     }
 
     /**
-     * Gives the headings written after the bibliography, which the guideline leaves no room for.
+     * Gives the headings written before the bibliography.
+     *
+     * @return those headings, in the order they are written
+     */
+    List<SourceLine> earlier() {
+        return new SourcesSection(this.parsed()).preceding()
+            .stream()
+            .filter(BibliographySection::titled)
+            .toList();
+    }
+
+    /**
+     * Gives the headings written after the bibliography, where the guideline leaves room only for the
+     * section about the document.
      *
      * @return those headings, in the order they are written
      */
@@ -104,6 +117,9 @@ record BibliographySection(ParsedDocument parsed) {
 
     /**
      * Gives the lines inside the bibliography that are neither an entry nor a field of one.
+     *
+     * <p>The bibliography ends at the next heading, so the lines of a section written after it, such
+     * as the section about the document, are that section's own.
      *
      * @return those lines, in the order they are written
      */
@@ -120,9 +136,10 @@ record BibliographySection(ParsedDocument parsed) {
             ).collect(Collectors.toUnmodifiableSet());
         return new SourcesSection(this.parsed()).followingPositions()
             .stream()
-            .filter(position -> !owned.contains(position) && !metadata.contains(position))
+            .takeWhile(position -> title(this.source().at(position)).isEmpty())
+            .filter(position -> Stream.of(owned, metadata).noneMatch(known -> known.contains(position)))
             .map(this.source()::at)
-            .filter(line -> !(TRIPLE.matcher(line.text()).find() || decoration(line) || titled(line)))
+            .filter(line -> !(TRIPLE.matcher(line.text()).find() || decoration(line)))
             .toList();
     }
 

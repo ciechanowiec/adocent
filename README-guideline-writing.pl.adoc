@@ -382,7 +382,7 @@ W propozycji zdanie "Proponujemy otwarcie biblioteki w niedziele" wprowadza prop
 [[zamkniety-wykaz-zrodel]]
 ==== Wykaz wszystkich i tylko przywołanych źródeł
 
-. Dokument, który wskazuje źródła, kończy się [[wykaz-zrodel]]_wykazem źródeł_. Wykaz jest zamknięty w obu kierunkach. Każdy odsyłacz źródłowy w tekście prowadzi do źródła w wykazie. Każde źródło w wykazie jest przywołane co najmniej raz, więc usuwa się źródło, na którym nie opiera się żadne stwierdzenie. xref:#zlecenie[Zlecenie] jest źródłem, które można przywołać tak jak każde inne.
+. Dokument, który wskazuje źródła, zawiera [[wykaz-zrodel]]_wykaz źródeł_. Wykaz jest zamknięty w obu kierunkach. Każdy odsyłacz źródłowy w tekście prowadzi do źródła w wykazie. Każde źródło w wykazie jest przywołane co najmniej raz, więc usuwa się źródło, na którym nie opiera się żadne stwierdzenie. xref:#zlecenie[Zlecenie] jest źródłem, które można przywołać tak jak każde inne.
 +
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -460,8 +460,9 @@ Pola pozycji mają wartości: `Tytuł` - Cennik na 2026. `Typ` - `Skoroszyt`. `W
 [cols="1,2,2",options="header"]
 |===
 |Typ |Pola wymagane |Pola opcjonalne
-|[[typ-zrodla-umowa]]`Umowa` |`Strony` |`Zawarto`, `Prawo właściwe`
+|[[typ-zrodla-umowa]]`Umowa` | |`Strony`, `Zawarto`, `Prawo właściwe`
 |[[ogolny-typ-zrodla-prawa]]`Źródło prawa` |`Organ wydający`, `Identyfikator` |`Data`
+|`Pismo procesowe` |`Rodzaj`, `Autor`, `Adresat`, `Data` |`Sygnatura`, `Strony`
 |`Wpis urzędowy` |`Rejestr` |`Numer wpisu`
 |`Dokument finansowy` |`Wystawca` |`Rodzaj`, `Numer`, `Data`, `Kwota`
 |`Korespondencja` |`Uczestnicy` |`Platforma`, `Nadawca`, `Adresat`, `Wysłano`, `Zakres czasu`, `Temat`
@@ -500,10 +501,10 @@ Pola pozycji mają wartości: `Tytuł` - Cennik na 2026. `Typ` - `Skoroszyt`. `W
 . Źródło z innego porządku prawnego otrzymuje ogólny typ xref:#ogolny-typ-zrodla-prawa[`Źródło prawa`].
 
 [[status-zrodla]]
-===== Odróżnienie źródeł roboczych od ostatecznych
+===== Odróżnienie źródeł roboczych od końcowych
 
-. [[definicja-statusu-zrodla]]_Status_ określa stan materiału w polu `Status`: `roboczy` dla wersji roboczej lub `ostateczny` dla postaci ostatecznej, na przykład podpisanej, opublikowanej, wysłanej lub obowiązującej. Po tym słowie następuje dowolne rozwinięcie, na przykład _roboczy v3 z 15 lipca 2026 r._ lub _ostateczny, zawarto 30 lipca 2026 r._ Pozycja xref:#typ-zrodla-umowa[typu `Umowa`] zawsze podaje status. Pozostałe pozycje podają go wtedy, gdy stan materiału może budzić wątpliwości.
-. Wersja robocza pokazuje, co proponowano. Nie ustala, co uzgodniono, wydano lub uchwalono. Takie stwierdzenia wymagają źródła ostatecznego.
+. [[definicja-statusu-zrodla]]_Status_ określa stan materiału w polu `Status`: `roboczy` dla wersji roboczej lub `końcowy` dla postaci końcowej, na przykład podpisanej, opublikowanej, wysłanej lub obowiązującej. Po tym słowie następuje dowolne rozwinięcie, na przykład _roboczy v3 z 15 lipca 2026 r._ lub _końcowy, zawarto 30 lipca 2026 r._ Pozycja xref:#typ-zrodla-umowa[typu `Umowa`] zawsze podaje status. Pozostałe pozycje podają go wtedy, gdy stan materiału może budzić wątpliwości.
+. Wersja robocza pokazuje, co proponowano. Nie ustala, co uzgodniono, wydano lub uchwalono. Takie stwierdzenia wymagają źródła końcowego.
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -516,7 +517,7 @@ Notatka wskazuje roboczą wersję umowy o świadczenie usług w pliku `docx` jak
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Pozycja dotycząca podpisanego pliku PDF ma pole `Status` - _ostateczny, zawarto 30 lipca 2026 r._ Notatka wskazuje ją jako źródło uzgodnionego terminu, a pozycję wersji roboczej przywołuje tylko w odniesieniu do historii prac nad umową.
+Pozycja dotycząca podpisanego pliku PDF ma pole `Status` - _końcowy, zawarto 30 lipca 2026 r._ Notatka wskazuje ją jako źródło uzgodnionego terminu, a pozycję wersji roboczej przywołuje tylko w odniesieniu do historii prac nad umową.
 ====
 
 [[zakres-odsylacza-zrodlowego]]
@@ -2553,7 +2554,7 @@ Wniosek musi dotrzeć do xref:#termin-zlozenia[terminu złożenia].
 [[zapis-wykazu-zrodel]]
 === Pozycje wykazu źródeł z kotwicami i polami
 
-. xref:#wykaz-zrodel[Wykaz źródeł] jest ostatnią sekcją dokumentu, zatytułowaną [.lang-en]_Sources_ po angielsku i _Źródła_ po polsku, z kotwicą blokową `+[[sources]]+` bezpośrednio nad nagłówkiem. Każde źródło jest jedną pozycją listy uporządkowanej, której kotwica zawiera identyfikator i xref:#etykieta-odwolania[etykietę odwołania], w postaci `+[[id,Etykieta odwołania]]+`. xref:#tekst-odwolania-do-kotwicy[Reguła odwołań do kotwic innych niż sekcje] nadal wymaga jawnego tekstu łącza dla każdego `xref` prowadzącego do pozycji. Identyfikator kotwicy ma format [.lang-en]_kebab-case_ z małymi literami, zgodnie z xref:#format-identyfikatora-kotwicy[regułami nazywania kotwic]. Natywnego https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[atrybutu bibliografii AsciiDoc^], `[bibliography]`, nie używa się, ponieważ jego renderowanie pomija etykiety odwołań.
+. xref:#wykaz-zrodel[Wykaz źródeł], zatytułowany [.lang-en]_Sources_ po angielsku i _Źródła_ po polsku, jest ostatnią sekcją przed sekcją _O dokumencie_ i ma kotwicę blokową `+[[sources]]+` bezpośrednio nad nagłówkiem. Każde źródło jest jedną pozycją listy uporządkowanej, której kotwica zawiera identyfikator i xref:#etykieta-odwolania[etykietę odwołania], w postaci `+[[id,Etykieta odwołania]]+`. xref:#tekst-odwolania-do-kotwicy[Reguła odwołań do kotwic innych niż sekcje] nadal wymaga jawnego tekstu łącza dla każdego `xref` prowadzącego do pozycji. Identyfikator kotwicy ma format [.lang-en]_kebab-case_ z małymi literami, zgodnie z xref:#format-identyfikatora-kotwicy[regułami nazywania kotwic]. Natywnego https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[atrybutu bibliografii AsciiDoc^], `[bibliography]`, nie używa się, ponieważ jego renderowanie pomija etykiety odwołań.
 
 . xref:#etykieta-odwolania[Etykieta odwołania] daje dość kontekstu, by rozpoznać źródło, i pozostaje czytelna przy powtarzaniu w odsyłaczach źródłowych. Zawiera dane identyfikujące, takie jak przedmiot źródła, autor lub organizacja i rok, bez odtwarzania całej pozycji. Etykieta odwołania jest unikalna wśród pozycji i różna od identyfikatora kotwicy. Wiersz pozycji zawiera wyłącznie etykietę odwołania, zapisaną kursywą.
 +
@@ -2604,7 +2605,7 @@ Tytuł:: Umowa druku katalogów
 Typ:: Umowa
 Strony:: Drukarnia Portowa i Muzeum Nadbrzeżne
 Zawarto:: 15 czerwca 2026 r.
-Status:: ostateczny, podpisano 15 czerwca 2026 r.
+Status:: końcowy, podpisano 15 czerwca 2026 r.
 Zarchiwizowano jako:: `.adocent/resources/sources/delivery-agreement.pdf`
 SHA-256:: `+9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08+`
 

@@ -158,10 +158,10 @@ class DeclarationCommandTest {
             .formatted(
                 title, fragment(defaults, "header"), fragment(defaults, "htmlPreamble"), claim, identifier, QUOTE, QUOTE
             )
-            + about(language) + "\n\n[[sources]]\n== " + ("pl".equals(language) ? "Źródła" : "Sources")
+            + "[[sources]]\n== " + ("pl".equals(language) ? "Źródła" : "Sources")
             + "\n\ninclude::bibliography/first.adoc[]\n\n"
             + "include::bibliography/second.adoc[]\n\ninclude::bibliography/candidate.adoc[]\n\n"
-            + fragment(defaults, "htmlFooter") + "\n";
+            + about(language) + "\n\n" + fragment(defaults, "htmlFooter") + "\n";
         return new SourceNotation(language).citation(written);
     }
 

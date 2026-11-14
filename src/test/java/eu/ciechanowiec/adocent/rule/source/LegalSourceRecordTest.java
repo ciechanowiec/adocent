@@ -99,7 +99,7 @@ class LegalSourceRecordTest {
     @ParameterizedTest
     @EnumSource(Language.class)
     void keepsActStandingSeparateFromGenericDraftStanding(Language language, @TempDir Path root) {
-        String generic = language == Language.ENGLISH ? "final" : "ostateczny";
+        String generic = language == Language.ENGLISH ? "final" : "końcowy";
         assertEquals(1, findings(root, language, ACT.replace("@source.actStanding.inForce", generic)).size());
         assertEquals(1, findings(root, language, ACT.replace("Status:: @source.actStanding.inForce\n", "")).size());
         String foreign = "Type:: Legal source\nIssuing body:: Foreign legislature\nIdentifier:: Act 1\nStatus:: "

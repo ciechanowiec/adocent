@@ -50,6 +50,13 @@
     "reason": "American spelling is the selected English dialect. Polish follows its bundled Polish dictionary rather than an English dialect conversion."
   },
   {
+    "rule": "English.CaseNumber",
+    "counterparts": [
+      "Polish.CaseCitation"
+    ],
+    "reason": "Both languages report a recognized case signature written in monospace and name its plain form. English text cites European Union rulings by case number; the Polish rule also reads native Polish signatures."
+  },
+  {
     "rule": "English.ConsistentSpelling",
     "counterparts": [
       "Polish.ConsistentSpelling"
@@ -145,8 +152,10 @@
   },
   {
     "rule": "Polish.CaseCitation",
-    "counterparts": [],
-    "reason": "Polish court citations use a named-month date followed by a parenthesized native signature. English legal systems use different citation styles. Recognition, count exclusions, source-record validation and report-series rejection apply in both languages."
+    "counterparts": [
+      "English.CaseNumber"
+    ],
+    "reason": "Polish court citations use a named-month date followed by a parenthesized native signature. English legal systems use different citation styles, so the date and placement checks have no English counterpart. A signature written in monospace is reported in both languages: in English by English.CaseNumber for European Union case numbers. Recognition, count exclusions, source-record validation and report-series rejection apply in both languages."
   },
   {
     "rule": "Polish.CompanyFormAbbreviation",

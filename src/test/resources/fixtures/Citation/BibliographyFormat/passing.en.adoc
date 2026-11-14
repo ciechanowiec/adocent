@@ -18,6 +18,10 @@ Status:: final
 Archived as:: `.adocent/resources/sources/storage-spec.pdf`
 SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
 
+== About the Document
+
+. The source text of this document is written in AsciiDoc.
+
 ifdef::backend-html5[]
 ++++
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.32.2/tocbot.min.js"></script>

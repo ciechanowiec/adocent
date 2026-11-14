@@ -13,7 +13,7 @@ System:: Records platform
 Autor:: Herman Ciechanowiec
 Data:: 2026-01-15
 Wersja:: 3.1
-Status:: ostateczny
+Status:: końcowy
 Zarchiwizowano jako:: `.adocent/resources/sources/storage-spec.pdf`
 SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
 

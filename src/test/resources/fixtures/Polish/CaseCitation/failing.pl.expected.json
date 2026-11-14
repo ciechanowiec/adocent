@@ -30,5 +30,21 @@
     "line": 9,
     "column": 34,
     "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.CaseCitation",
+    "message": "Write the case signature 'III CZP 74/18' as plain text, without monospace",
+    "line": 11,
+    "column": 34,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.CaseCitation",
+    "message": "Write the case signature 'C-106/16' as plain text, without monospace",
+    "line": 13,
+    "column": 41,
+    "severity": "error"
   }
 ]

@@ -82,7 +82,7 @@
         ],
         "pl": [
           "roboczy",
-          "ostateczny"
+          "końcowy"
         ]
       }
     },
@@ -374,13 +374,12 @@
   "types": [
     {
       "id": "source.type.contract",
-      "required": [
+      "required": [],
+      "optional": [
         {
           "key": "source.field.parties",
           "shape": "text"
-        }
-      ],
-      "optional": [
+        },
         {
           "key": "source.field.concludedOn",
           "shape": "partial-date"
@@ -408,6 +407,38 @@
         {
           "key": "source.field.date",
           "shape": "partial-date"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.filing",
+      "required": [
+        {
+          "key": "source.field.kind",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.author",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.addressee",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.date",
+          "shape": "partial-date"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.signature",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.parties",
+          "shape": "text"
         }
       ],
       "statusRequired": false

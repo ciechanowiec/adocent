@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Source.TypeSchema",
-    "message": "The entry states the type \"Blueprint\", which the closed type catalog does not carry: Umowa, Źródło prawa, Wpis urzędowy, Dokument finansowy, Norma, Korespondencja, Wiadomość e-mail, Protokół, Zgłoszenie, Repozytorium, Raport, Specyfikacja, Publikacja, Strona internetowa, Inny, Prezentacja, Skoroszyt, Dane z systemu, Obraz, Nagranie, Akt prawa polskiego, Orzeczenie lub rozstrzygnięcie polskiego organu, Stanowisko polskiego organu, Polski materiał legislacyjny, Akt prawa Unii Europejskiej, Orzeczenie sądu Unii Europejskiej",
+    "message": "The entry states the type \"Blueprint\", which the closed type catalog does not carry: Umowa, Źródło prawa, Pismo procesowe, Wpis urzędowy, Dokument finansowy, Norma, Korespondencja, Wiadomość e-mail, Protokół, Zgłoszenie, Repozytorium, Raport, Specyfikacja, Publikacja, Strona internetowa, Inny, Prezentacja, Skoroszyt, Dane z systemu, Obraz, Nagranie, Akt prawa polskiego, Orzeczenie lub rozstrzygnięcie polskiego organu, Stanowisko polskiego organu, Polski materiał legislacyjny, Akt prawa Unii Europejskiej, Orzeczenie sądu Unii Europejskiej",
     "line": 23,
     "column": 1,
     "severity": "error"

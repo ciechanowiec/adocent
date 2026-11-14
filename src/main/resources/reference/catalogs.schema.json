@@ -1424,6 +1424,7 @@
                   "source.type.contract",
                   "source.type.correspondence",
                   "source.type.email",
+                  "source.type.filing",
                   "source.type.financialRecord",
                   "source.type.image",
                   "source.type.legalSource",

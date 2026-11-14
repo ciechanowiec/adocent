@@ -10,7 +10,7 @@ Two listed sources leave the reader without one route to them.
 [horizontal.source-fields]
 Tytuł:: Retention of customer records
 Typ:: Strona internetowa
-Status:: ostateczny
+Status:: końcowy
 URL:: https://example.invalid/retention
 Data dostępu:: 2026-03-12
 Nie zarchiwizowano:: The page was never captured
@@ -21,4 +21,4 @@ Nie zarchiwizowano:: The page was never captured
 Tytuł:: Storage of customer records
 Typ:: Specyfikacja
 System:: Records platform
-Status:: ostateczny
+Status:: końcowy
