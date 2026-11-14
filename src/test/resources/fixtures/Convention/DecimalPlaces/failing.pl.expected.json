@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Convention.DecimalPlaces",
-    "message": "'p = 0,000' zaokrąglono do mniejszej liczby miejsc po przecinku, niż wymaga popierane twierdzenie",
+    "message": "'p = 0,000' zaokrąglono do mniejszej liczby miejsc po przecinku, niż wymaga twierdzenie, które ta liczba uzasadnia",
     "line": 3,
     "column": 28,
     "severity": "warning"

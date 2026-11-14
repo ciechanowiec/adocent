@@ -23,7 +23,7 @@ class ActReferenceSuffixTest {
 
     private static final String MISSING = "Dodaj skrót przywoływanego aktu bezpośrednio po '";
 
-    private static final String OWN = "' albo połącz przepis tego dokumentu odsyłaczem xref";
+    private static final String OWN = "' albo odwołanie xref do przepisu tego dokumentu";
 
     private static final String TITLED = "Zakończ '";
 

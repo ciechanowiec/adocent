@@ -36,9 +36,9 @@ class SemicolonsTest {
 
     private static final String POLISH_SENTENCE = "Średnik w tekście autora; napisz osobne zdania albo użyj spójnika";
 
-    private static final String POLISH_ITEM = "Średnik na końcu elementu listy; zakończ element listy przecinkiem";
+    private static final String POLISH_ITEM = "Średnik na końcu pozycji listy; zakończ pozycję listy przecinkiem";
 
-    private static final String POLISH_LAST = "Średnik na końcu elementu listy; zakończ ostatni element listy kropką";
+    private static final String POLISH_LAST = "Średnik na końcu pozycji listy; zakończ ostatnią pozycję listy kropką";
 
     @TempDir
     private Path root;

@@ -62,7 +62,7 @@ class HeadingPunctuationTest {
         assertEquals(
             Language.ENGLISH == language
                 ? "Heading ends in " + mark + ", where a heading names a topic instead of stating a sentence"
-                : "Nagłówek kończy się " + mark + "; nagłówek nazywa temat, a nie wypowiada zdanie",
+                : "Nagłówek kończy się " + mark + "; nagłówek nazywa temat, a nie jest zdaniem",
             found.getFirst().message()
         );
     }

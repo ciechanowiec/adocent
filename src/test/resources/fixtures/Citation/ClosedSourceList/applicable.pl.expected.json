@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Citation.ClosedSourceList",
-    "message": "Przypis wskazuje \"missing-spec\", czego nie ma w wykazie źródeł",
+    "message": "Przypis wskazuje źródło \"missing-spec\", którego nie ma w wykazie źródeł",
     "line": 13,
     "column": 97,
     "severity": "error"

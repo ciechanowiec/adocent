@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.HeadingPunctuation",
-    "message": "Nagłówek kończy się kropką; nagłówek nazywa temat, a nie wypowiada zdanie",
+    "message": "Nagłówek kończy się kropką; nagłówek nazywa temat, a nie jest zdaniem",
     "line": 9,
     "column": 17,
     "severity": "error"

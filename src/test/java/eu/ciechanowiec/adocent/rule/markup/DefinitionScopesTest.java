@@ -113,8 +113,8 @@ class DefinitionScopesTest {
         assertEquals(
             List.of(
                 "Pierwsze użycie terminu zdefiniowanego 'Zatwierdzony Budżet' w tym akapicie zapisz jako "
-                    + "xref:#budget[Zatwierdzony Budżet]; każdy element listy, komórka tabeli i akapit dołączony do "
-                    + "elementu listy to osobny akapit"
+                    + "xref:#budget[Zatwierdzony Budżet]; każda pozycja listy, komórka tabeli i akapit dołączony do "
+                    + "pozycji listy to osobny akapit"
             ), new DefinitionUse(EMPTY).findings(polish).stream().map(Finding::message).toList()
         );
     }

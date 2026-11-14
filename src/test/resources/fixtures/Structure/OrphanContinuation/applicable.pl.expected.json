@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.OrphanContinuation",
-    "message": "Znak kontynuacji listy `+` nie ma nad sobą otwartego elementu listy, więc wyświetla się jako zwykły `+` i nie dołącza bloku",
+    "message": "Znak kontynuacji listy `+` nie ma nad sobą otwartej pozycji listy, więc wyświetla się jako zwykły `+` i nie dołącza bloku",
     "line": 16,
     "column": 1,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.OrphanContinuation",
-    "message": "Znak kontynuacji listy `+` nie ma nad sobą otwartego elementu listy, więc wyświetla się jako zwykły `+` i nie dołącza bloku",
+    "message": "Znak kontynuacji listy `+` nie ma nad sobą otwartej pozycji listy, więc wyświetla się jako zwykły `+` i nie dołącza bloku",
     "line": 25,
     "column": 1,
     "severity": "error"

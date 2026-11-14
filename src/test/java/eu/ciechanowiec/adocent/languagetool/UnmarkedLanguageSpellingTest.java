@@ -18,7 +18,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class UnmarkedLanguageSpellingTest {
 
     private static final String FOREIGN_IN_POLISH
-        = "Oznacz to obce słowo znacznikiem jego języka, na przykład [.lang-en], albo użyj polskiego terminu.";
+        = "Oznacz to obce słowo rolą jego języka, na przykład [.lang-en], albo użyj polskiego terminu.";
 
     private static final String FOREIGN_IN_ENGLISH
         = "Mark this foreign word with its language, such as [.lang-pl], or use an English term.";
@@ -60,7 +60,7 @@ class UnmarkedLanguageSpellingTest {
         assertEquals(
             List.of(
                 new Said(
-                    word, "Oznacz to słowo %s znacznikiem [.lang-%s] albo użyj polskiego terminu.".formatted(
+                    word, "Oznacz to słowo %s rolą [.lang-%s] albo użyj polskiego terminu.".formatted(
                         language, code
                     ),
                     Optional.empty()

@@ -150,7 +150,7 @@ class LegalUnitNotationTest {
         assertEquals(
             List.of(
                 "Dodaj skrót przywoływanego aktu bezpośrednio po 'pkt 2' "
-                    + "albo połącz przepis tego dokumentu odsyłaczem xref"
+                    + "albo odwołanie xref do przepisu tego dokumentu"
             ),
             found.stream().map(Finding::message).toList()
         );
@@ -168,7 +168,7 @@ class LegalUnitNotationTest {
         assertEquals(
             List.of(
                 "Dodaj skrót przywoływanego aktu bezpośrednio po 'art. 5' "
-                    + "albo połącz przepis tego dokumentu odsyłaczem xref"
+                    + "albo odwołanie xref do przepisu tego dokumentu"
             ),
             findings(root, ".Stosowanie art. 5\nKonsument może odstąpić od umowy.").stream().map(Finding::message)
                 .toList()

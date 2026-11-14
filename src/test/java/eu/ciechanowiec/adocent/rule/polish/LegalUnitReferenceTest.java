@@ -148,7 +148,7 @@ class LegalUnitReferenceTest {
         assertEquals(
             List.of(
                 ("Dodaj skrót przywoływanego aktu bezpośrednio po '%s' "
-                    + "albo połącz przepis tego dokumentu odsyłaczem xref").formatted(reference)
+                    + "albo odwołanie xref do przepisu tego dokumentu").formatted(reference)
             ),
             found.stream().map(Finding::message).toList()
         );
@@ -162,7 +162,7 @@ class LegalUnitReferenceTest {
             List.of(
                 "Napisz 'lit. a' zamiast 'lit. a)'",
                 "Dodaj skrót przywoływanego aktu bezpośrednio po 'art. 9 ust. 2 lit. a)' "
-                    + "albo połącz przepis tego dokumentu odsyłaczem xref"
+                    + "albo odwołanie xref do przepisu tego dokumentu"
             ), found.stream().map(Finding::message).toList()
         );
     }

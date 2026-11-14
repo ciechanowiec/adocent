@@ -867,11 +867,11 @@
     },
     "message.markup.definitionUse.target": {
       "en": "Explicit name '%s' must target its definition xref:#%s",
-      "pl": "Odsyłacz z nazwą '%s' musi prowadzić do jej definicji: xref:#%s"
+      "pl": "Odwołanie z nazwą '%s' musi prowadzić do jej definicji: xref:#%s"
     },
     "message.markup.definitionUse.firstUse": {
       "en": "Write the first use of the defined term '%1$s' in this paragraph as xref:#%2$s[%1$s]; each list item, table cell and paragraph attached to a list item counts as a paragraph",
-      "pl": "Pierwsze użycie terminu zdefiniowanego '%1$s' w tym akapicie zapisz jako xref:#%2$s[%1$s]; każdy element listy, komórka tabeli i akapit dołączony do elementu listy to osobny akapit"
+      "pl": "Pierwsze użycie terminu zdefiniowanego '%1$s' w tym akapicie zapisz jako xref:#%2$s[%1$s]; każda pozycja listy, komórka tabeli i akapit dołączony do pozycji listy to osobny akapit"
     },
     "message.common.writeInstead": {
       "en": "Write '%s' instead of '%s'",
@@ -991,7 +991,7 @@
     },
     "message.polish.interrogativeHeadings.opening": {
       "en": "'%s' opens a question-style heading, where a heading names its topic with a noun phrase",
-      "pl": "Nagłówek zaczyna się pytająco od '%s'; nazwij temat wyrażeniem rzeczownikowym"
+      "pl": "Nagłówek zaczyna się od słowa pytającego '%s'; nazwij temat wyrażeniem rzeczownikowym"
     },
     "message.polish.legalUnitReference.designation": {
       "en": "'%s' needs a designation in the form '%s %s'",
@@ -1011,7 +1011,7 @@
     },
     "message.polish.legalUnitReference.bareReference": {
       "en": "Add the cited act's abbreviation immediately after '%s', or link the document's own provision with an xref",
-      "pl": "Dodaj skrót przywoływanego aktu bezpośrednio po '%s' albo połącz przepis tego dokumentu odsyłaczem xref"
+      "pl": "Dodaj skrót przywoływanego aktu bezpośrednio po '%s' albo odwołanie xref do przepisu tego dokumentu"
     },
     "message.polish.legalUnitReference.establishedForTitle": {
       "en": "End '%s' with '%s', the established name of this act, instead of its title",
@@ -1019,7 +1019,7 @@
     },
     "message.polish.legalUnitReference.establishedForDefinition": {
       "en": "End '%s' with '%s', the established name of this act, instead of a cross-reference to its definition",
-      "pl": "Zakończ '%s' ustaloną nazwą tego aktu, '%s', zamiast odsyłacza do jego definicji"
+      "pl": "Zakończ '%s' ustaloną nazwą tego aktu, '%s', zamiast odwołania do jego definicji"
     },
     "message.polish.legalUnitReference.abbreviationForTitle": {
       "en": "End '%s' with the act's abbreviation instead of its title: use the abbreviation introduced for this act, or introduce one in parentheses after its full title",
@@ -1027,7 +1027,7 @@
     },
     "message.polish.legalUnitReference.abbreviationForDefinition": {
       "en": "End '%s' with the act's abbreviation instead of a cross-reference to its definition: use the abbreviation introduced for this act, or introduce one in parentheses after its full title",
-      "pl": "Zakończ '%s' skrótem aktu zamiast odsyłacza do jego definicji: użyj skrótu wprowadzonego dla tego aktu albo wprowadź skrót w nawiasie po pełnym tytule aktu"
+      "pl": "Zakończ '%s' skrótem aktu zamiast odwołania do jego definicji: użyj skrótu wprowadzonego dla tego aktu albo wprowadź skrót w nawiasie po pełnym tytule aktu"
     },
     "message.polish.openingPhraseComma.comma": {
       "en": "Comma after the opening phrase '%s', which has no verb and takes no comma",
@@ -1135,7 +1135,7 @@
     },
     "message.citation.bibliographyFormat.fieldsList": {
       "en": "The source fields are not one description list attached directly to this outer ordered item",
-      "pl": "Pola źródła nie tworzą jednej listy opisowej dołączonej bezpośrednio do tej pozycji listy numerowanej"
+      "pl": "Pola źródła nie tworzą jednej listy opisowej dołączonej bezpośrednio do tej pozycji listy uporządkowanej"
     },
     "message.citation.bibliographyFormat.fieldTwice": {
       "en": "The field \"%s\" is written twice in one entry",
@@ -1151,11 +1151,11 @@
     },
     "message.citation.bibliographyFormat.recordItem": {
       "en": "The explicit source record requires an outer ordered item opening with \"[[id,Reference Label]]\"",
-      "pl": "Rekord źródła wymaga pozycji listy numerowanej zaczynającej się od \"[[id,Etykieta odwołania]]\""
+      "pl": "Rekord źródła wymaga pozycji listy uporządkowanej zaczynającej się od \"[[id,Etykieta odwołania]]\""
     },
     "message.citation.closedSourceList.unlisted": {
       "en": "The citation points at \"%s\", which is no entry of the bibliography",
-      "pl": "Przypis wskazuje \"%s\", czego nie ma w wykazie źródeł"
+      "pl": "Przypis wskazuje źródło \"%s\", którego nie ma w wykazie źródeł"
     },
     "message.citation.closedSourceList.uncited": {
       "en": "The listed source \"%s\" is cited by no claim, so the document does not rest on it",
@@ -1183,7 +1183,7 @@
     },
     "message.citation.overreach.claim": {
       "en": "The claim states \"%s\", which none of the quotes it cites carries, so the claim may reach past what its sources support",
-      "pl": "Twierdzenie mówi \"%s\", czego nie zawiera żaden przywołany cytat, więc może wykraczać poza to, co potwierdzają źródła"
+      "pl": "Twierdzenie mówi \"%s\", czego nie zawiera żaden przywołany cytat, więc może wykraczać poza to, co uzasadniają źródła"
     },
     "message.citation.quoteDelimiters.delimiters": {
       "en": "The quote is written as %s rather than between the paired \"+ and +\" delimiters",
@@ -1247,7 +1247,7 @@
     },
     "message.convention.decimalPlaces.rounded": {
       "en": "'%s' is rounded to fewer decimal places than the claim it supports needs",
-      "pl": "'%s' zaokrąglono do mniejszej liczby miejsc po przecinku, niż wymaga popierane twierdzenie"
+      "pl": "'%s' zaokrąglono do mniejszej liczby miejsc po przecinku, niż wymaga twierdzenie, które ta liczba uzasadnia"
     },
     "message.convention.duration.notation": {
       "en": "'%s' gives a duration without ISO 8601 notation or explicit time units",
@@ -1315,7 +1315,7 @@
     },
     "message.convention.ranges.word": {
       "en": "'%s' introduces a range with a word the dash already carries",
-      "pl": "'%s' wprowadza zakres słowem, którego znaczenie niesie już dywiz"
+      "pl": "'%s' wprowadza zakres słowem, którego znaczenie niesie już łącznik"
     },
     "message.convention.sentenceSpacing.separator": {
       "en": "'%s' separates two sentences by something other than one space",
@@ -1391,11 +1391,11 @@
     },
     "message.languageTool.foreignWord": {
       "en": "Mark this foreign word with its language, such as [.lang-%s], or use an English term.",
-      "pl": "Oznacz to obce słowo znacznikiem jego języka, na przykład [.lang-%s], albo użyj polskiego terminu."
+      "pl": "Oznacz to obce słowo rolą jego języka, na przykład [.lang-%s], albo użyj polskiego terminu."
     },
     "message.languageTool.labelledWord": {
       "en": "Mark this %s word with [.lang-%s] or use an English term.",
-      "pl": "Oznacz to słowo %s znacznikiem [.lang-%s] albo użyj polskiego terminu."
+      "pl": "Oznacz to słowo %s rolą [.lang-%s] albo użyj polskiego terminu."
     },
     "message.languageTool.latin": {
       "en": "Latin",
@@ -1611,7 +1611,7 @@
     },
     "message.markup.noCurlyQuotes.curly": {
       "en": "Curly quotation mark '%s' where the straight mark this document writes every quotation with is due",
-      "pl": "Zamiast cudzysłowu drukarskiego '%s' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat"
+      "pl": "Zamiast cudzysłowu typograficznego '%s' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat"
     },
     "message.markup.noCurlyQuotes.comma": {
       "en": "Low single quotation mark '%s' after a word and before a space, where the comma it resembles is due",
@@ -1619,11 +1619,11 @@
     },
     "message.markup.noCurlyQuotes.notationQuote": {
       "en": "AsciiDoc curly quotation mark '%s' where the straight mark this document writes every quotation with is due",
-      "pl": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '%s' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat"
+      "pl": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc '%s' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat"
     },
     "message.markup.noCurlyQuotes.notationApostrophe": {
       "en": "AsciiDoc curly apostrophe '`'' where the straight apostrophe this document writes every apostrophe with is due",
-      "pl": "Zamiast zapisu apostrofu drukarskiego AsciiDoc '`'' wpisz prosty apostrof, którym dokument zapisuje każdy apostrof"
+      "pl": "Zamiast zapisu apostrofu typograficznego AsciiDoc '`'' wpisz prosty apostrof, którym dokument zapisuje każdy apostrof"
     },
     "message.markup.noDashes.dash": {
       "en": "Dash '%s' where the hyphen this document writes every dash with is due",
@@ -1831,7 +1831,7 @@
     },
     "message.readability.openerRuns.run": {
       "en": "%d sentences in a row open with the word '%s', exceeding the cap of %d; vary the sentence openers",
-      "pl": "Za dużo kolejnych zdań zaczyna się od słowa '%2$s' (%1$d, limit %3$d); urozmaicaj początki zdań"
+      "pl": "Za dużo kolejnych zdań zaczyna się od słowa '%2$s' (%1$d, limit %3$d); urozmaić początki zdań"
     },
     "message.readability.nominalizationDensity.nouns": {
       "en": "Sentence stacks %d nouns built from verbs, exceeding the cap of %d; prefer direct verbs and concrete nouns",
@@ -1955,11 +1955,11 @@
     },
     "message.prose.semicolons.item": {
       "en": "Semicolon at the end of a list item; end the list item with a comma",
-      "pl": "Średnik na końcu elementu listy; zakończ element listy przecinkiem"
+      "pl": "Średnik na końcu pozycji listy; zakończ pozycję listy przecinkiem"
     },
     "message.prose.semicolons.lastItem": {
       "en": "Semicolon at the end of a list item; end the final list item with a period",
-      "pl": "Średnik na końcu elementu listy; zakończ ostatni element listy kropką"
+      "pl": "Średnik na końcu pozycji listy; zakończ ostatnią pozycję listy kropką"
     },
     "message.prose.editingCommentary.commentary": {
       "en": "Remove the commentary about editing this section to apply the writing guideline",
@@ -2095,7 +2095,7 @@
     },
     "message.structure.headingPunctuation.mark": {
       "en": "Heading ends in %s, where a heading names a topic instead of stating a sentence",
-      "pl": "Nagłówek kończy się %s; nagłówek nazywa temat, a nie wypowiada zdanie"
+      "pl": "Nagłówek kończy się %s; nagłówek nazywa temat, a nie jest zdaniem"
     },
     "message.structure.headingLength.words": {
       "en": "Heading holds %d words, exceeding the cap of %d",
@@ -2139,23 +2139,23 @@
     },
     "message.structure.gluedListItem.glued": {
       "en": "List item is glued to the paragraph above it with no blank line between them, so the list opens no continuations and any `+` under it renders as literal text",
-      "pl": "Element listy przylega do akapitu powyżej bez pustego wiersza, więc lista nie przyjmuje dołączonych bloków, a każdy `+` pod nią wyświetla się jako zwykły tekst"
+      "pl": "Pozycja listy przylega do akapitu powyżej bez pustego wiersza, więc lista nie przyjmuje dołączonych bloków, a każdy `+` pod nią wyświetla się jako zwykły tekst"
     },
     "message.structure.loneListItem.lone": {
       "en": "Single-item list: the `%s` list has one item where a list needs two or more, so write the item as prose",
-      "pl": "Lista z jednym elementem: lista `%s` ma jeden element, a lista wymaga co najmniej dwóch, więc zapisz ten element jako zwykły tekst"
+      "pl": "Lista z jedną pozycją: lista `%s` ma jedną pozycję, a lista wymaga co najmniej dwóch, więc zapisz tę pozycję jako zwykły tekst"
     },
     "message.structure.inlineLabel.note": {
       "en": "List item opens with the inline label '%s'; write the note as an AsciiDoc NOTE: block instead",
-      "pl": "Element listy zaczyna się etykietą '%s'; zapisz uwagę jako blok AsciiDoc NOTE:"
+      "pl": "Pozycja listy zaczyna się etykietą '%s'; zapisz uwagę jako blok AsciiDoc NOTE:"
     },
     "message.structure.inlineLabel.label": {
       "en": "List item opens with the inline label '%s'; write it as a bold paragraph header in sentence case on its own line, with the text of the item below it",
-      "pl": "Element listy zaczyna się etykietą '%s'; zapisz ją w osobnym wierszu jako pogrubiony nagłówek akapitu w pisowni zdaniowej, a tekst elementu umieść pod nią"
+      "pl": "Pozycja listy zaczyna się etykietą '%s'; zapisz tę etykietę w osobnym wierszu jako pogrubiony nagłówek akapitu w pisowni zdaniowej, a tekst pozycji umieść pod nią"
     },
     "message.structure.orphanContinuation.plus": {
       "en": "List continuation `+` with no list item open above it, so it renders as a literal `+` instead of attaching a block",
-      "pl": "Znak kontynuacji listy `+` nie ma nad sobą otwartego elementu listy, więc wyświetla się jako zwykły `+` i nie dołącza bloku"
+      "pl": "Znak kontynuacji listy `+` nie ma nad sobą otwartej pozycji listy, więc wyświetla się jako zwykły `+` i nie dołącza bloku"
     },
     "message.structure.numberingDepth.depth": {
       "en": "Ordered list exceeds the maximum of seven levels",
@@ -2531,15 +2531,15 @@
     },
     "message.source.quoteLocated.message": {
       "en": "The quote is not in the message the locator \"%s\" names in \"%s\", but in the message %s",
-      "pl": "Cytatu nie ma w wiadomości wskazanej przez lokalizator \"%s\" w pliku \"%s\"; cytat zawiera wiadomość %s"
+      "pl": "Cytatu nie ma w wiadomości wskazanej przez lokalizator \"%s\" w pliku \"%s\"; cytat jest w wiadomości %s"
     },
     "message.source.quoteLocated.messages": {
       "en": "The quote is not in the message the locator \"%s\" names in \"%s\", but in the messages %s",
-      "pl": "Cytatu nie ma w wiadomości wskazanej przez lokalizator \"%s\" w pliku \"%s\"; cytat zawierają wiadomości: %s"
+      "pl": "Cytatu nie ma w wiadomości wskazanej przez lokalizator \"%s\" w pliku \"%s\"; cytat jest w wiadomościach: %s"
     },
     "message.source.mail.described": {
       "en": "from %s sent %s",
-      "pl": "od %s, wysłana %s"
+      "pl": "od %s z %s"
     },
     "message.source.mail.unreadableSender": {
       "en": "an unreadable sender",
@@ -2547,7 +2547,7 @@
     },
     "message.source.mail.unreadableTime": {
       "en": "at an unreadable time",
-      "pl": "w nieczytelnym czasie"
+      "pl": "nieczytelną datą"
     },
     "message.source.mail.more": {
       "en": "%s and %d more",

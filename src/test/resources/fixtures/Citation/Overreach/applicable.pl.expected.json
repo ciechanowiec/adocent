@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Citation.Overreach",
-    "message": "Twierdzenie mówi \"Wszyscy\", czego nie zawiera żaden przywołany cytat, więc może wykraczać poza to, co potwierdzają źródła",
+    "message": "Twierdzenie mówi \"Wszyscy\", czego nie zawiera żaden przywołany cytat, więc może wykraczać poza to, co uzasadniają źródła",
     "line": 13,
     "column": 1,
     "severity": "warning"

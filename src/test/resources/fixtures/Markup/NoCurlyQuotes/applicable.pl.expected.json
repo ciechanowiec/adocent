@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast cudzysłowu drukarskiego '“' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast cudzysłowu typograficznego '“' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 7,
     "column": 20,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast cudzysłowu drukarskiego '”' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast cudzysłowu typograficznego '”' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 7,
     "column": 30,
     "severity": "error"

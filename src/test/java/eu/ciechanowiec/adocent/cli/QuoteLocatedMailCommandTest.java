@@ -40,17 +40,17 @@ class QuoteLocatedMailCommandTest {
 
     private static final Map<String, String> OFFICE = Map.of(
         ENGLISH, "from Office <office@example.com> sent 25 September 2026 07:00:00 +00:00",
-        POLISH, "od Office <office@example.com>, wysłana 25 września 2026 r. 07:00:00 +00:00"
+        POLISH, "od Office <office@example.com> z 25 września 2026 r. 07:00:00 +00:00"
     );
 
     private static final Map<String, String> PIOTR = Map.of(
         ENGLISH, "from Piotr Zielinski <piotr@example.com> sent 23 September 2026 09:10:00 +02:00",
-        POLISH, "od Piotr Zielinski <piotr@example.com>, wysłana 23 września 2026 r. 09:10:00 +02:00"
+        POLISH, "od Piotr Zielinski <piotr@example.com> z 23 września 2026 r. 09:10:00 +02:00"
     );
 
     private static final Map<String, String> ANNA = Map.of(
         ENGLISH, "from Anna Nowak <anna.nowak@example.com> sent 24 September 2026 16:45:00 +02:00",
-        POLISH, "od Anna Nowak <anna.nowak@example.com>, wysłana 24 września 2026 r. 16:45:00 +02:00"
+        POLISH, "od Anna Nowak <anna.nowak@example.com> z 24 września 2026 r. 16:45:00 +02:00"
     );
 
     private static final Map<String, Map<String, String>> WRONG = Map.of(

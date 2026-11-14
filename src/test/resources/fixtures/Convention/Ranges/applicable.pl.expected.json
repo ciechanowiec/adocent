@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Convention.Ranges",
-    "message": "'między 5-10' wprowadza zakres słowem, którego znaczenie niesie już dywiz",
+    "message": "'między 5-10' wprowadza zakres słowem, którego znaczenie niesie już łącznik",
     "line": 8,
     "column": 17,
     "severity": "error"

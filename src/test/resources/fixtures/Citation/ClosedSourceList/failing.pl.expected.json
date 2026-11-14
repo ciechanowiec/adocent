@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Citation.ClosedSourceList",
-    "message": "Przypis wskazuje \"missing-spec\", czego nie ma w wykazie źródeł",
+    "message": "Przypis wskazuje źródło \"missing-spec\", którego nie ma w wykazie źródeł",
     "line": 3,
     "column": 100,
     "severity": "error"

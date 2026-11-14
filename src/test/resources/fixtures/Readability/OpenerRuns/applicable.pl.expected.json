@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Readability.OpenerRuns",
-    "message": "Za dużo kolejnych zdań zaczyna się od słowa 'pula' (5, limit 4); urozmaicaj początki zdań",
+    "message": "Za dużo kolejnych zdań zaczyna się od słowa 'pula' (5, limit 4); urozmaić początki zdań",
     "line": 8,
     "column": 1,
     "severity": "error"

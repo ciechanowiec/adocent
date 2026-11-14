@@ -2,7 +2,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '\"`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc '\"`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 3,
     "column": 20,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '`\"' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc '`\"' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 3,
     "column": 31,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc ''`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc ''`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 5,
     "column": 20,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '`'' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc '`'' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 5,
     "column": 30,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu apostrofu drukarskiego AsciiDoc '`'' wpisz prosty apostrof, którym dokument zapisuje każdy apostrof",
+    "message": "Zamiast zapisu apostrofu typograficznego AsciiDoc '`'' wpisz prosty apostrof, którym dokument zapisuje każdy apostrof",
     "line": 7,
     "column": 16,
     "severity": "error"
@@ -42,7 +42,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '\"`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc '\"`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 9,
     "column": 12,
     "severity": "error"
@@ -50,7 +50,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '`\"' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc '`\"' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 9,
     "column": 23,
     "severity": "error"
@@ -58,7 +58,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '\"`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc '\"`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 11,
     "column": 9,
     "severity": "error"
@@ -66,7 +66,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '`\"' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc '`\"' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 11,
     "column": 19,
     "severity": "error"
@@ -74,7 +74,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '\"`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc '\"`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 16,
     "column": 21,
     "severity": "error"
@@ -82,7 +82,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '`\"' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc '`\"' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 16,
     "column": 32,
     "severity": "error"
@@ -90,7 +90,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '\"`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc '\"`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 19,
     "column": 44,
     "severity": "error"
@@ -98,7 +98,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '`\"' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc '`\"' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 19,
     "column": 55,
     "severity": "error"
@@ -106,7 +106,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '\"`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc '\"`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 21,
     "column": 29,
     "severity": "error"
@@ -114,7 +114,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '`\"' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc '`\"' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 21,
     "column": 38,
     "severity": "error"
@@ -122,7 +122,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '\"`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc '\"`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 27,
     "column": 36,
     "severity": "error"
@@ -130,7 +130,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '`\"' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc '`\"' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 27,
     "column": 53,
     "severity": "error"
@@ -138,7 +138,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '\"`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc '\"`' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 29,
     "column": 58,
     "severity": "error"
@@ -146,7 +146,7 @@
   {
     "path": "notation.pl.adoc",
     "rule": "Markup.NoCurlyQuotes",
-    "message": "Zamiast zapisu cudzysłowu drukarskiego AsciiDoc '`\"' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
+    "message": "Zamiast zapisu cudzysłowu typograficznego AsciiDoc '`\"' wpisz prosty cudzysłów, którym dokument zapisuje każdy cytat",
     "line": 29,
     "column": 69,
     "severity": "error"

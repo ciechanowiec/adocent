@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.InlineLabel",
-    "message": "Element listy zaczyna się etykietą 'Wypłata Dywidendy.'; zapisz ją w osobnym wierszu jako pogrubiony nagłówek akapitu w pisowni zdaniowej, a tekst elementu umieść pod nią",
+    "message": "Pozycja listy zaczyna się etykietą 'Wypłata Dywidendy.'; zapisz tę etykietę w osobnym wierszu jako pogrubiony nagłówek akapitu w pisowni zdaniowej, a tekst pozycji umieść pod nią",
     "line": 5,
     "column": 3,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.InlineLabel",
-    "message": "Element listy zaczyna się etykietą '_Zmiana rozmiaru:_'; zapisz ją w osobnym wierszu jako pogrubiony nagłówek akapitu w pisowni zdaniowej, a tekst elementu umieść pod nią",
+    "message": "Pozycja listy zaczyna się etykietą '_Zmiana rozmiaru:_'; zapisz tę etykietę w osobnym wierszu jako pogrubiony nagłówek akapitu w pisowni zdaniowej, a tekst pozycji umieść pod nią",
     "line": 6,
     "column": 3,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Structure.InlineLabel",
-    "message": "Element listy zaczyna się etykietą 'Uwaga:'; zapisz uwagę jako blok AsciiDoc NOTE:",
+    "message": "Pozycja listy zaczyna się etykietą 'Uwaga:'; zapisz uwagę jako blok AsciiDoc NOTE:",
     "line": 7,
     "column": 3,
     "severity": "error"

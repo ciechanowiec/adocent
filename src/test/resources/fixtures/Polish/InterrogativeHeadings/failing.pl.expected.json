@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Polish.InterrogativeHeadings",
-    "message": "Nagłówek zaczyna się pytająco od 'Jak'; nazwij temat wyrażeniem rzeczownikowym",
+    "message": "Nagłówek zaczyna się od słowa pytającego 'Jak'; nazwij temat wyrażeniem rzeczownikowym",
     "line": 3,
     "column": 4,
     "severity": "error"

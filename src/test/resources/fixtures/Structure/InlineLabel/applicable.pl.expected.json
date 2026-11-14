@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.InlineLabel",
-    "message": "Element listy zaczyna się etykietą 'Płynność:'; zapisz ją w osobnym wierszu jako pogrubiony nagłówek akapitu w pisowni zdaniowej, a tekst elementu umieść pod nią",
+    "message": "Pozycja listy zaczyna się etykietą 'Płynność:'; zapisz tę etykietę w osobnym wierszu jako pogrubiony nagłówek akapitu w pisowni zdaniowej, a tekst pozycji umieść pod nią",
     "line": 11,
     "column": 3,
     "severity": "error"

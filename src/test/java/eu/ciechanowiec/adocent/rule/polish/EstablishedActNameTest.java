@@ -200,7 +200,7 @@ class EstablishedActNameTest {
         List<String> found = references(root, body).stream().map(Finding::message).toList();
         assertEquals(1, found.size(), found.toString());
         assertEquals(
-            "Zakończ '%s' %s zamiast odsyłacza do jego definicji".formatted(
+            "Zakończ '%s' %s zamiast odwołania do jego definicji".formatted(
                 sentence.replaceAll(".*?(art\\. [0-9]+).*", "$1"), form
             ), found.getFirst().replaceAll(": użyj .*", "")
         );
@@ -219,7 +219,7 @@ class EstablishedActNameTest {
         assertEquals(
             List.of(
                 ("Dodaj skrót przywoływanego aktu bezpośrednio po '%s' "
-                    + "albo połącz przepis tego dokumentu odsyłaczem xref").formatted(reference)
+                    + "albo odwołanie xref do przepisu tego dokumentu").formatted(reference)
             ), references(root, body).stream().map(Finding::message).toList()
         );
     }

@@ -76,7 +76,7 @@ class MailMessagesTest {
         assertEquals(Optional.empty(), last.sender());
         assertEquals(Optional.empty(), last.sent());
         assertEquals("from an unreadable sender sent at an unreadable time", last.described().in(Language.ENGLISH));
-        assertEquals("od nieczytelnego nadawcy, wysłana w nieczytelnym czasie", last.described().in(Language.POLISH));
+        assertEquals("od nieczytelnego nadawcy z nieczytelną datą", last.described().in(Language.POLISH));
         assertEquals(List.of(true, true), read.messages().stream().map(MailMessage::spoken).toList());
         assertEquals("Team: anna.nowak@example.com; 31 Feb 2026 10:00 +0000", own(read).getLast());
     }

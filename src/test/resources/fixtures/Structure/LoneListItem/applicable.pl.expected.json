@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.LoneListItem",
-    "message": "Lista z jednym elementem: lista `*` ma jeden element, a lista wymaga co najmniej dwóch, więc zapisz ten element jako zwykły tekst",
+    "message": "Lista z jedną pozycją: lista `*` ma jedną pozycję, a lista wymaga co najmniej dwóch, więc zapisz tę pozycję jako zwykły tekst",
     "line": 11,
     "column": 1,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.LoneListItem",
-    "message": "Lista z jednym elementem: lista `*` ma jeden element, a lista wymaga co najmniej dwóch, więc zapisz ten element jako zwykły tekst",
+    "message": "Lista z jedną pozycją: lista `*` ma jedną pozycję, a lista wymaga co najmniej dwóch, więc zapisz tę pozycję jako zwykły tekst",
     "line": 16,
     "column": 1,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.LoneListItem",
-    "message": "Lista z jednym elementem: lista `*` ma jeden element, a lista wymaga co najmniej dwóch, więc zapisz ten element jako zwykły tekst",
+    "message": "Lista z jedną pozycją: lista `*` ma jedną pozycję, a lista wymaga co najmniej dwóch, więc zapisz tę pozycję jako zwykły tekst",
     "line": 23,
     "column": 1,
     "severity": "error"
