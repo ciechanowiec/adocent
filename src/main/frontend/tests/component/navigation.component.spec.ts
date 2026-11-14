@@ -1,6 +1,6 @@
 // @vitest-environment-options {"settings": {"enableIframePageLoading": true}}
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { followedFragment, followingFragments, linked } from '@/navigation.js'
+import { followingFragments, linked } from '@/navigation.js'
 import { bodyOf } from './support.js'
 
 const RENDERING: string =
@@ -105,9 +105,12 @@ describe('navigation', () => {
     })
   })
 
-  it('moves nothing while no rendering is shown', () => {
-    bodyOf('')
-    expect(followedFragment).not.toThrow()
+  it('moves nothing while no rendering is shown', async () => {
+    const frame: HTMLIFrameElement = await loadedFrame()
+    followingFragments()
+    globalThis.history.replaceState(null, '', '#later')
+    globalThis.dispatchEvent(new Event('hashchange'))
+    expect(frame.contentWindow?.location.hash).toBe('')
   })
 
   it('hands nothing over from a frame without a document', () => {

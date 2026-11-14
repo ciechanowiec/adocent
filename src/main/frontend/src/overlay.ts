@@ -9,8 +9,8 @@ import type { Page } from './page.js'
 /** Reads the text served at an address of the preview. */
 export type Fetcher = (url: string) => Promise<string>
 
-/** The address of the stylesheet of the page and of its overlay. */
-export const PAGE_RULES: string = '/_adocent/preview.css'
+// The address of the stylesheet of the page and of its overlay.
+const PAGE_RULES: string = '/_adocent/preview.css'
 
 /** The address of the stylesheet each rendering is given for the marks drawn on it. */
 export const FRAME_RULES: string = '/_adocent/frame.css'

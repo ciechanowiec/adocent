@@ -1,17 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { type Extent, gapAt, isVisible, lineMiddle, spanOver, topmost } from '@/geometry.js'
+import { type Extent, gapAt, lineMiddle, spanOver, topmost } from '@/geometry.js'
 
 const box = (top: number, bottom: number): Extent => ({ top, bottom, height: bottom - top })
 
 const NONE: Extent = { top: 40, bottom: 40, height: 0 }
-
-describe('isVisible', () => {
-  it('tells a box with a height from one without', () => {
-    expect(isVisible(box(0, 1))).toBe(true)
-    expect(isVisible(NONE)).toBe(false)
-    expect(isVisible(undefined)).toBe(false)
-  })
-})
 
 describe('spanOver', () => {
   it('covers every visible box', () => {

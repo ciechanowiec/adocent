@@ -70,9 +70,7 @@ class CapitalWordAcronymTest {
             "POLISH|QZX|. *QZX*"
         }
     )
-    void keepsShortWordsAcronymNeighboursAndUnknownTokens(
-        Language language, String acronym, String prose, @TempDir Path root
-    ) {
+    void keepsShortWordsAcronymNeighboursAndUnknownTokens(Language language, String acronym, String prose) {
         assertEquals(
             List.of("'%s' is used before the document expands it".formatted(acronym)),
             this.raised(language, prose).stream().map(Finding::message).toList()

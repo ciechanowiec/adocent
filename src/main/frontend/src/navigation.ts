@@ -21,8 +21,8 @@ const shownWindow = (): Window | null => {
   return frame instanceof HTMLIFrameElement ? frame.contentWindow : null
 }
 
-/** Moves the shown rendering to the fragment the address of this page names. */
-export const followedFragment = (): void => {
+// Moves the shown rendering to the fragment the address of this page names.
+const followedFragment = (): void => {
   const view: Window | null = shownWindow()
   if (view !== null) {
     view.location.replace(new URL(fragmentOf(globalThis.location.hash), view.location.href).href)

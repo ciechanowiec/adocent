@@ -3,7 +3,7 @@
 
 import { readFileSync } from 'node:fs'
 import { URL as FileAddress, fileURLToPath } from 'node:url'
-import type { EventStream } from '@/connection.js'
+import type { StreamOpener } from '@/connection.js'
 
 // Resolved by Node's own URL, since the document's one leaves the file scheme to the browser.
 const PAGE: string = fileURLToPath(new FileAddress('../../src/preview.html', import.meta.url))
@@ -66,7 +66,7 @@ export const logged = (): Log => {
  * and the class closed once the subscription closed it.
  */
 export interface Streams {
-  readonly opened: (url: string) => EventStream
+  readonly opened: StreamOpener
   readonly all: () => readonly HTMLElement[]
   readonly latest: () => HTMLElement
 }
@@ -80,7 +80,7 @@ export const streams = (): Streams => {
   const all = (): readonly HTMLElement[] =>
     [...holder.children].filter((element: Element): element is HTMLElement => element instanceof HTMLElement)
   return {
-    opened: (url: string): EventStream => {
+    opened: (url: string): ReturnType<StreamOpener> => {
       const element: HTMLDivElement = document.createElement('div')
       element.append(url)
       holder.append(element)

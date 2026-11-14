@@ -148,6 +148,11 @@ Airness governs all of the following domains in a Java module:
   standard `IT*`, `*IT` and `*ITCase` names, shares Surefire's timeout and ordering, and fails when the
   opted-in module has no integration tests. Run through `verify`: coverage combines both test phases,
   Spring runtime evidence reads both, and the final tree check includes integration-test writes.
+  A test reaches no network beyond the machine it runs on. The parent supplies `airness-network-guard` at test
+  scope, a host name resolver the runtime loads in place of its own: it answers `localhost` and the names below
+  it, the machine's own name and the Docker host, and refuses every other name with an `UnknownHostException`
+  that names this rule. Run a remote service's protocol on the machine instead, for example in a container the
+  test starts. The guard cannot see an address literal, so never dial a remote address directly either.
 - **Spring Boot, for a project inheriting `airness-parent-spring-boot` alone:** the constructs the container
   accepts and then does not honour, covering proxy semantics, bean wiring, transactions, persistence mapping, the
   web layer, security configuration, asynchrony and scheduling, and test context handling; the runtime settings an
@@ -239,6 +244,18 @@ Airness governs all of the following domains in a Java module:
     three is correct everywhere a tool looks and wrong the first time the query runs. The count is read against the
     records the module itself declares, so a type declared beside it in another module is passed over rather than
     reported.
+  - **Bounded results:** `AirnessSpringDataQueryIsBounded` bounds every query that returns rows by a page, a
+    limit, or the size of its input, and judges it at the declaration and at the call. A query method declared in
+    any interface that descends from Spring Data's `Repository` or carries `@RepositoryDefinition`, whatever its
+    name, takes a `Pageable` or a `Limit` when it returns an `Iterable`, a collection or a `Stream`. A bound
+    written into a derived name, such as `findTop10By`, is refused, because the call site can neither see nor
+    vary it. A production call to a method Spring Data itself declares, such as `findAll(Specification)` inherited
+    from `JpaSpecificationExecutor`, is read where it is written, since the application declares nothing there to
+    read. It passes when it hands over a `Pageable`, a `Limit` or a `ScrollPosition`, when it returns a `Page`, a
+    `Slice` or a `Window`, or when it takes an `Iterable` and returns no more rows than it is given, as
+    `findAllById` and `saveAll` do. A fluent query ends in `all()` or `stream()` only after `limit(...)`, and
+    `Pageable.unpaged()` and `Limit.unlimited()` are refused in production code as the bound taken away. Where
+    only a number is wanted, count with an aggregate query in place of reading the rows.
   - **Streaming timeouts:** registered production handlers returning `StreamingResponseBody`
     directly or inside `ResponseEntity` require a production timeout declaration and an effective MVC
     timeout choice in the existing ready-context tests. Declare `spring.mvc.async.request-timeout` in
@@ -263,7 +280,9 @@ Airness governs all of the following domains in a Java module:
     those suppliers no longer bind, a key they still bind and have deprecated, and a key that no declared group accounts
     for are each refused, because none of them fails at startup and none appears in a log. Write the key the metadata
     names: a replacement is reported with the offence. A key under a namespace no dependency declares is your own and is
-    left alone, so a project binds its own settings freely. Declaring one key twice in one document is refused as well,
+    left alone, so a project binds its own settings freely. An indexed item of a list, set or array the metadata
+    declares is accounted for by it, so write a list of objects item by item, as `routes[0].id`: a YAML block sequence
+    is reported as a line the reader cannot account for. Declaring one key twice in one document is refused as well,
     since only the last of them is bound. A placeholder production code reads without a default is read against the base
     configuration file, because the test profile satisfies it in every test while an environment starting
     from the base file refuses to start. Published metadata recognizes names but supplies no environment
@@ -276,6 +295,24 @@ Airness governs all of the following domains in a Java module:
     returning its values in full, including whatever a placeholder resolved a credential to; and a session
     cookie the page can read, which turns anything injected into one page from something acting inside the
     session into something holding it.
+  - **Server errors:** a Spring test fails when the application logs at ERROR, or an exception ends a thread with
+    nothing catching it, while the test runs, because a page that renders while the server reports a failure behind
+    it is a defect the response alone does not show. The parent supplies the listener at test scope, and Spring Test
+    loads it into every test context. Errors are recorded only while a Spring test class runs. Each one is charged
+    to the test method that was running, including the start of an application that method was the first to need.
+    An error logged outside every test method of a class, such as in its class-level setup, fails the class. An error
+    is recorded before any level is checked, so switching a logger off in test configuration hides nothing. Repair
+    what reported the error. Where a test provokes it on purpose, declare it on the test method with
+    `@ExpectedServerError(logger = FailurePages.class, reason = "...")` from `eu.ciechanowiec.airness.spring`. The
+    declaration allows the errors of that class's logger and of the loggers named beneath it, during that method
+    alone. A declaration that matches no error fails, and so does one with a blank reason. An uncaught exception
+    cannot be declared: assert it where it is thrown. The record of a test class is the JVM's default handler of
+    uncaught exceptions while the class runs, handing each exception on to the handler it replaced, so a test that
+    sets another default handler fails. Errors are read from Logback, which Spring Boot logs through by default, so
+    a test JVM logging through anything else fails. The tests of a Spring project run one at a time, as
+    JUnit runs them by default, because an error is charged to the test running when it was logged. A
+    `@TestExecutionListeners` declaration merges with the defaults, because replacing them removes this listener.
+    An error logged after the last test, while contexts close at shutdown, is not read.
 
 ## Java Exceptions and Repairs
 
@@ -283,13 +320,16 @@ Airness governs all of the following domains in a Java module:
 - Connect a Java web interface to the browser sweep without rewriting it, keeping its Java runtime: list a frontend
   tooling directory in `airness.node.projects` (the module itself works, with `sourceRoots` naming
   `src/main/resources/static`), then meet the Web interface domain above and the generic guide's Frontend
-  resources, Node Application Preparation and Security Corrections, and Browser Verification. Keep the existing
-  Selenium tests; they remain project tests beside the automatic sweep.
+  resources, Node Application Preparation and Security Corrections, and Browser Verification. A web interface with
+  a sign-in adds the sign-in setup Browser Verification names, so the sweep reaches its protected pages. Keep the
+  existing Selenium tests; they remain project tests beside the automatic sweep.
 - A test helper that asserts carries a name starting with `assert` or `verify`, such as `check.assertSingleAt(...)`.
   An assertion is recognized by that prefix wherever the helper is declared. A helper named otherwise is followed at
   most within its own file, so a test that reaches its assertion only through such a helper in another type reports
   as unproven. Rename the helper or move the assertion into the test's own source rather than suppressing the
-  finding.
+  finding. The `assert` statement is an assertion too, and so, in a source that names its library, is a BDD
+  `then(...)` of AssertJ, a Mockito `then(mock).should()`, an Awaitility `until` and a RestAssured `then()` that
+  validates the response, such as `.then().statusCode(200)`.
 - Read a resource the JAR carries by resolving `Class.getResource` through `Optional.ofNullable(...)` and
   `orElseThrow(...)` to a `URL`, and only then opening the stream in a plain try-with-resources. A stream opened
   before the missing-resource check, or checked inside the resource specifier, is unclosed on the throwing edge,

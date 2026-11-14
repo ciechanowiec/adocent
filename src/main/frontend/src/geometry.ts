@@ -24,12 +24,8 @@ const HALF: number = 2
 // The line a box has to cross to count as standing at the top of the screen.
 const SCREEN_TOP_PX: number = 1
 
-/**
- * Tells whether a box shows anything.
- * @param box the box, if one was measured.
- * @returns whether it has a height.
- */
-export const isVisible = (box: Extent | undefined): box is Extent => box !== undefined && box.height > 0
+// Whether a box was measured and shows anything.
+const isVisible = (box: Extent | undefined): box is Extent => box !== undefined && box.height > 0
 
 /**
  * Gives the stretch of the screen the visible boxes cover together.

@@ -15,7 +15,8 @@
       "Edit(.airness/agent-guide-java.md)",
       "Edit(src/main/frontend/eslint.config.mjs)",
       "Edit(src/main/frontend/vitest.config.mts)",
-      "Edit(src/main/frontend/.airness/npm-registry.py)"
+      "Edit(src/main/frontend/.airness/npm-registry.py)",
+      "Edit(.airness/test.gitconfig)"
     ]
   }
 }

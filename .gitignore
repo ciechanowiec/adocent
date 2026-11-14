@@ -2,7 +2,8 @@
 # IDE & editors
 *.iml
 .idea/*
-.vscode/
+# The contents of each .vscode directory rather than the directory, so a negation below can share a file.
+**/.vscode/*
 .fleet/
 
 # OS
@@ -117,3 +118,6 @@ playwright-report/
 blob-report/
 playwright/.cache/
 # END AIRNESS MANAGED: node
+
+# The loopback registry endpoint the build writes while the harness is a SNAPSHOT.
+/src/main/frontend/.npmrc

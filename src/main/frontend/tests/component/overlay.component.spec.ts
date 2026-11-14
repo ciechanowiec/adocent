@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { canvasOf, FRAME_RULES, homed, overlaid, PAGE_RULES, styled } from '@/overlay.js'
+import { canvasOf, FRAME_RULES, homed, overlaid, styled } from '@/overlay.js'
 import { type Page, pageOf } from '@/page.js'
 import { laidOutPage } from './support.js'
 
@@ -24,7 +24,7 @@ describe('overlaid', () => {
     expect(page.card.parentNode).toBe(host.shadowRoot)
     expect(host.shadowRoot?.querySelector('style')?.textContent).toBe('* { visibility: hidden; }')
     await vi.waitFor(() => {
-      expect(host.shadowRoot?.querySelector('style')?.textContent).toBe(`/* rules of ${PAGE_RULES} */`)
+      expect(host.shadowRoot?.querySelector('style')?.textContent).toBe('/* rules of /_adocent/preview.css */')
     })
   })
 })

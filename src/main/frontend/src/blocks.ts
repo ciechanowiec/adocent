@@ -3,6 +3,7 @@
 // text, and the new rendering is scrolled so that block keeps its place on the screen. A block whose
 // text the last rendering lacked is tinted for a moment.
 
+import { type Anchor, anchorOf } from './anchor.js'
 import { topmost } from './geometry.js'
 import { classOf, isElement } from './nodes.js'
 import { comparedText, occurrences, ranked } from './order.js'
@@ -29,12 +30,8 @@ const LEADING_NUMBER: RegExp = /^\s*(?:\d+\.)+\s*/u
 
 const SPACES: RegExp = /\s+/gu
 
-/**
- * Reads the mark of a block.
- * @param element the block.
- * @returns the number of its mark, or -1 when it carries none.
- */
-export const markOf = (element: Element): number => {
+// The number of the mark a block carries, or -1 when it carries none.
+const markOf = (element: Element): number => {
   const mark: string | undefined = MARK_PATTERN.exec(classOf(element))?.[1]
   return mark === undefined ? -1 : Number(mark)
 }
@@ -95,44 +92,9 @@ const keptTableOfContents = (before: Document, after: Document): void => {
   }
 }
 
-/** A block of the rendering shown so far and the block of the new rendering standing in its place. */
-export interface Anchor {
-  readonly entry: Signed
-  readonly match: Signed
-}
-
-/**
- * Finds the block the new rendering keeps in place: the block at the top of the screen, or the nearest
- * block above it whose text the new rendering still holds, matched to the same occurrence of that text.
- * @param previous the blocks of the rendering shown so far.
- * @param next the blocks of the new rendering.
- * @param start the position of the block at the top of the screen, -1 for none.
- * @returns the block and its counterpart, or nothing when no block from the top up has one.
- */
-export const anchorOf = (previous: readonly Signed[], next: readonly Signed[], start: number): Anchor | undefined => {
-  const entry: Signed | undefined = previous
-    .slice(0, start + 1)
-    .findLast((candidate: Signed): boolean =>
-      next.some((found: Signed): boolean => found.signature === candidate.signature),
-    )
-  if (entry === undefined) {
-    return undefined
-  }
-  const isSame = (found: Signed): boolean => found.signature === entry.signature
-  const matches: readonly Signed[] = next.filter((found: Signed): boolean => isSame(found))
-  const occurrence: number = Math.max(
-    previous
-      .filter((found: Signed): boolean => isSame(found))
-      .findIndex((found: Signed): boolean => found.element === entry.element),
-    0,
-  )
-  const match: Signed | undefined = matches[Math.min(occurrence, matches.length - 1)]
-  return match === undefined ? undefined : { entry, match }
-}
-
 const scrolledTo = (after: Window, previous: readonly Signed[], next: readonly Signed[]): number | undefined => {
   const start: number = topmost(previous.map((entry: Signed): DOMRect => entry.element.getBoundingClientRect()))
-  const anchor: Anchor | undefined = anchorOf(previous, next, start)
+  const anchor: Anchor<Signed> | undefined = anchorOf(previous, next, start)
   return anchor === undefined
     ? undefined
     : anchor.match.element.getBoundingClientRect().top +

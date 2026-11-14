@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bridged, type Part, type Worded, worded } from '@/words.js'
+import { type Worded, worded } from '@/words.js'
 
 describe('worded', () => {
   it('marks the word that differs between two lines and keeps the rest', () => {
@@ -69,47 +69,36 @@ describe('worded', () => {
   })
 })
 
-describe('bridged', () => {
-  it('joins two differing parts across the spacing between them', () => {
-    const parts: readonly Part[] = [
-      { text: 'a', changed: true },
-      { text: ' ', changed: false },
-      { text: 'b', changed: true },
-      { text: ' rest', changed: false },
-    ]
-    expect(bridged(parts)).toStrictEqual([
-      { text: 'a b', changed: true },
-      { text: ' rest', changed: false },
+describe('worded, across the spacing between differing words', () => {
+  it('joins two differing words across the spacing between them into one mark', () => {
+    const result: Worded | undefined = worded('Keep the quick brown fox here', 'Keep the slow red fox here')
+    expect(result?.was).toStrictEqual([
+      { text: 'Keep the ', changed: false },
+      { text: 'quick brown', changed: true },
+      { text: ' fox here', changed: false },
+    ])
+    expect(result?.now).toStrictEqual([
+      { text: 'Keep the ', changed: false },
+      { text: 'slow red', changed: true },
+      { text: ' fox here', changed: false },
     ])
   })
 
-  it('keeps spacing that a kept part follows', () => {
-    const parts: readonly Part[] = [
-      { text: 'a', changed: true },
+  it('keeps the spacing at the end of a line apart from the differing word before it', () => {
+    expect(worded('Keep this line old ', 'Keep this line new ')?.now).toStrictEqual([
+      { text: 'Keep this line ', changed: false },
+      { text: 'new', changed: true },
       { text: ' ', changed: false },
-      { text: 'b', changed: false },
-    ]
-    expect(bridged(parts)).toStrictEqual(parts)
+    ])
   })
 
-  it('keeps spacing at the end of a line', () => {
-    const parts: readonly Part[] = [
-      { text: 'a', changed: true },
-      { text: ' ', changed: false },
-    ]
-    expect(bridged(parts)).toStrictEqual(parts)
-  })
-
-  it('keeps a kept word between two differing parts', () => {
-    const parts: readonly Part[] = [
-      { text: 'a', changed: true },
-      { text: 'kept', changed: false },
-      { text: 'b', changed: true },
-    ]
-    expect(bridged(parts)).toStrictEqual(parts)
-  })
-
-  it('gives nothing for no parts', () => {
-    expect(bridged([])).toStrictEqual([])
+  it('keeps a kept word between two differing words apart from both', () => {
+    expect(worded('Set alpha to beta now', 'Set gamma to delta now')?.now).toStrictEqual([
+      { text: 'Set ', changed: false },
+      { text: 'gamma', changed: true },
+      { text: ' to ', changed: false },
+      { text: 'delta', changed: true },
+      { text: ' now', changed: false },
+    ])
   })
 })

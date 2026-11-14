@@ -119,8 +119,14 @@ class SplitCodeDlistTest {
             "[quote]\n____\nSet `namespace:: value` in the configuration file.\n____",
             "Outer:: Description.\n+\nSet `namespace::: value` in the configuration file.",
             "Outer:: Description.\n+\n[cols=\"a\"]\n|===\na|Set `namespace:: value`\n|===",
-            ". Write the controller.\n+\n----\nreturn view;\n----\n+\nFor a partial update, `view` returns "
-                + "`tasks/list :: results`, the fragment of `tasks/list.html`."
+            """
+                . Write the controller.
+                +
+                ----
+                return view;
+                ----
+                +
+                For a partial update, `view` returns `tasks/list :: results`, the fragment of `tasks/list.html`."""
         }
     )
     void reportsBrokenTermsInNestedNativeContexts(String body) {

@@ -33,13 +33,19 @@ Airness governs all of the following domains:
   properties, valid Airness parameters, and current build practices: no Java version below 25 stated in the project
   file, no superseded coordinate, a version on every managed dependency, a groupId on every plugin, `project.`-prefixed
   expressions, the documented order of pom elements, and Java 21 or later in every workflow's `setup-java`.
+  Every hosted Ubuntu runner a workflow, a composite action or an Azure Pipelines definition names runs the
+  current Ubuntu long-term-support release, named rather than aliased: `ubuntu-26.04`, or `ubuntu-26.04-arm` for
+  Arm. `ubuntu-latest` and every earlier release are refused wherever the label is written, a matrix value
+  included, and a larger runner whose label carries a release is held to it too. The required release moves to the
+  next long-term-support one only once GitHub-hosted runners for it are generally available.
   Every module ends with `airness:module-complete`, the last execution of `verify`: a project binds nothing in
   `verify` and names no goal after it, and either is refused at `validate`. Bind a project step to an earlier
   phase, such as `post-integration-test`, and name a command-line goal before the lifecycle
   (`mvn sonar:sonar verify`) or run it in an invocation of its own. Once every module of the build has
   completed, one closing step compares the committable tree with the one the build started from, holds the
-  Java sources and the node projects' own code to their suppression ceilings, and under Extended verification
-  writes the compliance report and looks every npm package up in the OSV database. Build Helper and Assembly
+  Java sources and the node projects' own code to their suppression ceilings, refuses every module of the build
+  that holds code (Java under its source roots, or a `package.json`) without inheriting an Airness parent, and
+  under Extended verification writes the compliance report and looks every npm package up in the OSV database. Build Helper and Assembly
   are optional managed plugins: declare one without a version in the module that uses it. Build Helper's source
   and resource roots and Assembly's distribution descriptors belong to the project.
 - **Repository files and instructions:** managed, seeded, and forbidden files; the root license file; agent
@@ -47,7 +53,15 @@ Airness governs all of the following domains:
   files follow what the repository contains rather than which parent a module names: the root carries the files
   of every stack present in any module, `AGENTS.md`, `.gitignore` and `.dockerignore` lead with one marked block
   per stack, the lines below the blocks belong to the project, and each declared node project carries the node
-  files in its own directory. The editor
+  files in its own directory. No ignore file repeats a pattern an earlier declaration already applies: a line
+  equal to an earlier line of its own file, or an un-anchored `.gitignore` line (no slash but a trailing one) equal
+  to a line of a `.gitignore` in a directory above, with no line of the other polarity between them that could
+  reverse it. In a `.gitignore` only a line that may match a path the pattern matches can, so a
+  `!.vscode/settings.json` between two `*.iml` lines keeps neither; in a Docker ignore file any line of the other
+  polarity does. A managed line counts as declared, so remove the project's copy; a Docker ignore file is compared
+  with itself alone. No `.gitignore` negation sits beneath a directory an exclusion hides, because git never looks
+  inside an excluded directory: exclude the directory's contents (`.vscode/*`) rather than the directory when a
+  file in it is to be kept. The editor
   configuration is held against the files a commit would carry, so what git is configured to ignore is passed over
   rather than reported: build output and a tool's scratch are not content this style governs. Neither is a
   generated file, which is a file a stack layer, `airness.generated.files` or a node project's
@@ -72,7 +86,9 @@ Airness governs all of the following domains:
   frontmatter whose kebab-case `name` equals its directory, whose `description` says when to use it, and whose
   keys are all ones the agent runtime knows; every
   variable a compose file interpolates without a default is documented in `.env.example` (or `.env.sample`,
-  `.env.template`) and supplied by every workflow that runs Maven through `verify`; and `.claude/settings.json`
+  `.env.template`) and supplied by every workflow that runs Maven through `verify`; every such example file,
+  wherever it lies, leaves each variable whose name holds `PASSWORD`, `PASSWD`, `SECRET` or `TOKEN`, or ends in
+  `KEY`, empty (`NAME=`), so no copy of it supplies a default credential; and `.claude/settings.json`
   denies `Edit(...)` of every generated file and of every pinned managed file, with no local settings allowing
   one back. `mvn airness:assets-sync` writes those rules beside the project's own.
 - **Frontend resources:** at `validate`, every module inventories the scripts (`.js`, `.mjs`, `.cjs`, `.jsx`,
@@ -109,7 +125,11 @@ Airness governs all of the following domains:
   the credential is unset), `config-refs` (every carve-out and declared exclusion reaches a file) and
   `javascript-allowlist` (no hand-written JavaScript outside the allowlist), `arch` (no cycle, unresolvable
   import, or production import of a spec, test code or development-only dependency), `type-coverage` (no `any`
-  and no type assertion in hand-written logic, and no `typeCoverage` key), `knip` (no unused file, export or dependency),
+  and no type assertion in hand-written logic, and no `typeCoverage` key), `knip` (no unused file, export or dependency,
+  each judged with every test and tool as an entry point, and also no export, outside the declared public
+  interface, and no file under a production source root that only tests and tooling reach; test such a helper
+  through the production code that uses it, or remove it; a release tag knip honours, `@public`, `@beta`, `@alias`
+  or `@internal`, counts as a suppression),
   `tests` (the member's own Vitest under the shipped configuration, with 80% per-file coverage), `install-scripts`
   (`allowBuilds` in `pnpm-workspace.yaml` decides every dependency that runs an install script, and only those;
   `node-dependencies` installs with every script off and then runs only the approved ones) and `release-age`
@@ -127,8 +147,10 @@ Airness governs all of the following domains:
   project without that evidence fails. The pinned Node answers to the bound in long-term-support lines, and
   pnpm to the ordinary bound. Extended verification adds `npm-sbom` (a CycloneDX
   document beside `dependencies.json`), and for a member that declares `next` `build` and `bundle` (gzipped
-  client JavaScript within 1100 KiB), and for a browser application `e2e`: the harness's accessibility, layout and
-  security-header specs and the member's own end-to-end specs under the shipped Playwright configuration. A
+  client JavaScript within 1100 KiB), for a browser application `e2e`: the harness's accessibility, layout and
+  security-header specs and the member's own end-to-end specs under the shipped Playwright configuration, and for a
+  member holding a Dockerfile `image`, which builds every Dockerfile of the member, as Node Application Preparation
+  and Security Corrections describes, and boots the image of a browser application against empty services. A
   browser application that is not a Next.js application declares the script that serves it as `serve`. A
   Next.js application gets the React and Next.js lint rules and Biome domains, `arch` keeps `src/app` on top and
   refuses a routes directory (`app` or `pages`) at the member root rather than under `src`, the pages the crawl
@@ -202,7 +224,8 @@ Airness governs all of the following domains:
   `~/.cache/airness/scan/<tool>-<number>`, beneath the home directory because Docker mounts a folder it does not
   share as an empty one, and Colima shares only the home directory by default. A scan that passes deletes its
   copy. A finding or a failure keeps it, with the scanner output beside it, and prints
-  `Scanner evidence: <path>`. `mvn clean` does not remove a kept copy, so delete it by hand once it has been read.
+  `Scanner evidence: <path>`. `mvn clean` does not remove a kept copy; every scan first removes each copy older
+  than a day, whichever tool and repository kept it, so read the evidence within a day.
   Missing tools, unreadable inputs, incomplete reports and parsing failures fail verification.
 
 Do not treat a domain omitted from one command's output as ungoverned. The parent POM, bundled configurations, and
@@ -251,9 +274,11 @@ repair one: once it is published, only a fresh history satisfies the rule.
 ### Assertions
 
 The harness checks that every test reaches an assertion and that no assertion compares one written-out value with
-another. Neither check decides the question those two stand in for, which is whether the assertion would notice if
-the behaviour went missing. That half binds in prose: a test fails when the behaviour its name states is removed
-from the code under test. Write each test so that it would, and read it back that way before finishing.
+another. In a node project's Vitest and Playwright specs it also fails a test whose every assertion asks only
+whether a value exists or is truthy, such as `toBeDefined()`, `toBeTruthy()`, `not.toBeNull()` or
+`expect(Boolean(value)).toBe(true)`; such checks stay allowed beside one that judges the value. None of these checks
+decides the question they stand in for, which is whether the assertion would notice if the behaviour went missing.
+That half binds in prose: a test fails when the behaviour its name states is removed from the code under test. Write each test so that it would, and read it back that way before finishing.
 
 ### Node Application Preparation and Security Corrections
 
@@ -293,6 +318,24 @@ on which `prepare` can run a one-off container with `services.once`; `prepare` a
 migrations against the services before the command. Never start fixed-name containers on fixed ports, or reuse a
 developer's database, for verification.
 
+The Extended `image` gate holds every Dockerfile of a node project to the image a deployment runs. It builds
+each one with the node project's directory as the build left it as its context, which holds the lockfile and
+workspace file a member of a pnpm workspace installs by, so a member's Dockerfile names its files from there, as in
+`COPY web/src web/src`. It passes no build argument and starts no service, so the image cannot depend on a secret
+or a database at build time, and may copy what `package` made, such as a Spring Boot archive. For a browser application it then publishes the one TCP port the image exposes on a loopback port of
+the run, starts the image under the wrapper with `AIRNESS_IMAGE_VERIFICATION=1`, and asks the path of
+`serverUrl` and each path a stack layer names until every one answers below 500, for at most two minutes; a
+container that stops, or a path still answering 500 or nothing, fails with the container's log. In that mode
+`withServices` runs no `prepare`, so the services start as a fresh deployment's do and the image has to bring an
+empty database to its schema itself, as its migrations at startup; anything a deployment provisions before the
+application first starts, such as a bucket, belongs in a container's `ready` command. It also puts the containers
+on a network of the run's own and hands the command their description, from which the gate passes the image the
+variables the plan names, each loopback address of a published port rewritten to the service container behind
+it, and sets each `serverUrlVariables` variable to the origin it serves the image on. A wrapper that does not
+describe its services fails the gate; a member without a wrapper boots its image with no services. Every
+container and image the gate starts is removed afterwards, also when the build is stopped. There is no setting
+that exempts a Dockerfile: one that cannot produce a working image is removed or repaired.
+
 Vitest collects TypeScript and TSX specifications. Server integration specs run in Node, component specs in
 Happy DOM with native dialog and fetch support, and browser-application unit specs retain their jsdom environment. Application suites and wrapped suites
 run files serially. The harness network guard loads before an optional project `vitest.setup.ts`, whose imports
@@ -308,16 +351,23 @@ patched version, the advisory identifiers, its reason and date. The workspace de
 agree, every selected dependency edge must resolve to that version, and an unused override fails. Arbitrary
 replacements, aliases, patches, package extensions and pnpmfile hooks remain forbidden.
 
-Until the harness npm packages are published, the managed `.airness/npm-registry.py` helper can serve their
-installed Maven tarballs from a temporary loopback registry. Bind its startup and readiness checks at validate,
+A released harness installs its npm packages from the public registry. A SNAPSHOT harness's packages are never
+published, so the managed `.airness/npm-registry.py` helper can serve their installed Maven tarballs from a
+temporary loopback registry. Bind its startup and readiness checks at validate,
 write its endpoint only to an ignored `.npmrc`, and keep its lifetime inside the Maven process. Given the
 project's lockfile with `--lockfile`, it refuses to start when a served tarball's integrity differs from the
-one the lockfile records, and names the lockfile-only `pnpm install` that refreshes the lock against it. With
+one the lockfile records, or when a `package.json` asks for a served version the lockfile records no specifier
+of, as after a harness version bump, and names the lockfile-only `pnpm install` that refreshes the lock. With
 `--refresh-with <pnpm>` and the lockfile, bound with the pinned pnpm at initialize before the frozen install, it
 serves nothing and runs that refresh itself on a stale lock or one with merge conflict markers, then fails the
 build, which has rewritten a tracked file, so the next build runs on the refreshed lock. With the `CI` variable
 set it refreshes nothing and fails. Other packages retain their public registry metadata and release-age
-checks. Only the unpublished harness packages may be excluded from the age floor.
+checks. Only the unpublished harness packages may be excluded from the age floor. A Docker build reaches no
+loopback registry of the host, so an image that installs the development dependencies, as a Next.js build does,
+builds only against a released harness. While a member declares a harness package at a SNAPSHOT version, the `image`
+gate therefore leaves out each Dockerfile whose `RUN` installs packages with npm, pnpm, yarn or bun, and judges it once
+the member depends on a released harness. A Dockerfile that installs nothing, such as one that copies the JAR or the
+sources it runs, is built and booted all the same.
 
 ## Command Workflow
 
@@ -356,14 +406,24 @@ fail. No pass or scope is cached.
 
 The sweep applies to every module that serves user-facing HTML, whatever its backend language. The Java layer's
 guide states when a Java module is such a web interface, how it is served and where its route inventory comes
-from. An inventory route the crawl does not reach needs a completed `expectSweptPage(page)` scan from
-`@airness/node/a11y` in a project specification of the current run, which is how authenticated roles and prepared
-states are covered, or an `accessibilitySkipRoutes` entry with its reason. The helper records evidence only after
+from. A module with pages behind a sign-in adds `tests/e2e/sign-in.setup.ts`: a Playwright test that signs in, by
+the project's own means, as the account that reaches the most pages, and then calls `saveSweepSession(page)` from
+`@airness/node/a11y`. The sweep then visits the application a second time in that session, with the same passes in
+the same engines. It hands those passes only the pages new to the signed-in visitor: pages only it reaches, and
+pages whose element structure signing in changed. Each sampling pass still takes one page per template, and the
+route ceiling counts both visitors' routes together. Signed-in findings and problems say `signed in`. The crawl
+proves its session on the first route that opens only with it, rechecks that route after every visit and again
+after the last pass, and fails at the address whose visit ended the session; an address a link reaches must not
+change state. A sign-in that changes nothing the crawl can see also fails. An inventory route neither visitor
+reaches needs a completed `expectSweptPage(page)` scan from `@airness/node/a11y` in a project specification of the
+current run, which is how other roles, data a specification creates and prepared states are covered, or an
+`accessibilitySkipRoutes` entry with its reason. The helper records evidence only after
 every required viewport passes and the URL remains unchanged. Discovery clears earlier evidence before dependent
 specifications start; teardown checks it after they finish. A source-level call that never executes fails as
 `route-unexecuted`. Project and layer specifications depend on discovery. Playwright's `--no-deps` is available
 for a focused diagnostic, which establishes no complete sweep verdict. A temporary redirect (302, 303, 307)
-credits only the page it lands on, so a protected page answered by the sign-in page stays uncovered; a permanent
+credits only the page it lands on, so a protected page answered by the sign-in page stays uncovered for the
+anonymous visitor; a permanent
 redirect still credits its source. Same-origin `hx-get`
 fragments found on swept and scanned pages are requested with the page's session, must answer HTML, and are
 reported as fragment coverage apart from swept pages.
@@ -381,17 +441,85 @@ or a list of accepted origins from its own variable names it in `serverUrlVariab
 served origin, and reads it at runtime. The node harness owns the general browser rules; an installed
 stack layer supplies the content selectors of its framework's views through `airness.layer.browser`.
 
-Resting and reflow measurements keep motion reduced and animations still. Keyboard and disclosure checks
+The accessibility scan runs axe's default rules and adds, by rule id, the rules axe ships switched off or marks
+experimental: link purpose (2.4.9), no timed refresh at any delay (2.2.4, 3.2.5), target size (2.5.8), orientation
+(1.3.4), and the paragraph-as-heading, data-cell-header and faked-caption rules of 1.3.1. A target within a line of
+text stays exempt, and so does one the visually-hidden pattern clips to a pixel, such as a skip link before it takes
+focus, because no pointer reaches it. Two links sharing one name that lead to different addresses fail; name each
+by its destination. Two rules are held to AA unless the project raises them: a pointer target is at least 24 by 24
+CSS pixels, or smaller with the room of a 24 pixel circle around it, and `accessibilityTargetSize: "AAA"` raises it
+to 44 by 44 with no allowance for that room; text stands at 4.5:1, or 3:1 where it is large, and
+`accessibilityContrast: "AAA"` raises it to 7:1, or 4.5:1. The hover and focus contrast probes measure at the
+project's contrast level. `scopedAxe` from `@airness/node/a11y` asks the same rule set at the project's levels, read
+from one file, `configs/axe-options.json` of `@airness/node`; a Java test asks it through `AxeAudit.SCRIPT` from
+`airness-web-evidence` at AA, or through `AxeAudit.script(targetSize, contrast)` at the levels the project raised.
+
+Resting and reflow measurements keep motion reduced and animations still; only the reduced-motion check below
+lets reduced motion run unfrozen. Keyboard and disclosure checks
 also run with normal motion, preserving transitions and animations. They verify that activation opens the
 disclosure and that focus becomes perceivable, including ancestor opacity, clipping and inert state. Pointer
 geometry and pixel-contrast comparisons remain in the still passes. Text clipped by a non-scrollable ancestor
 is a finding; inactive subtrees and text deliberately outside a scrollable region are distinguished from it.
+An image whose source carries more than three pixels per CSS pixel of its box, decoding at least a mebipixel
+no screen shows, is `image-oversized`; serve a smaller source, or a `srcset` whose `sizes` match the box.
+
+Focus and text presentation are held to WCAG 2.2 AAA. No part of a keyboard-focused control may lie under fixed
+or sticky content (`focus-obscured`). A focus indicator the page draws must change pixels by at least 3:1 over the
+area of a 2 CSS px thick perimeter of the control, following its border radius, as a 2px solid outline or ring does
+(`focus-contrast`); a 1px outline, an underline or a tint does not. The browser's own `outline-style: auto` ring,
+which WCAG exempts, needs only a contrasting line along half the control. No block of text may be justified
+(`text-justified`), and no rendered line may run past 80 characters, or 40 in Chinese, Japanese or Korean, at any
+viewport including the desktop one (`line-length`): give prose a measure, such as a `max-width` of about `60ch`.
+Preformatted text, code and form controls keep their own lines. Each of these is exemptible per element.
+
+The disclosure pass also holds each role to its WAI-ARIA keyboard pattern. A dialog a control opens takes focus,
+closes on Escape and returns focus to its opener, or to a visible element when the opener went with it; a modal
+one keeps Tab and Shift+Tab inside (`dialog-keyboard`). Declare every dialog opener with `aria-haspopup="dialog"`,
+`aria-expanded` or an invoker `command="show-modal"`; an undeclared opener is never activated. A tab list, menu,
+menu bar, list box, radio group, grid, tree or tree grid, native radio groups included, is one Tab stop, by a
+roving tabindex or `aria-activedescendant`, and its arrow keys move among its items along its orientation,
+reversed horizontally in right-to-left text (`composite-keyboard`). At rest and with each disclosure open,
+`aria-expanded="true"` must leave every `aria-controls` element rendered, a single-select tab list must have one
+selected tab whose panel alone is rendered (`aria-state`), and a navigation link to the current page carries
+`aria-current="page"` while no link elsewhere does (`aria-current`). Each of these rules is exemptible per
+element like the other element rules, on the opener, the widget or the link.
+
+The scrolling pass crosses one route per template and one story per component on an emulated touch phone with
+normal motion, by wheel gestures down to the end and back. The document must come to rest where each gesture
+left it (`scroll-hijack`): a page that snaps to sections or runs on past a gesture fails, while sticky pinning
+and scroll-driven animation, which leave the scroll position alone, pass. A heading, paragraph, quotation or
+caption not yet seen visible must not stay fully transparent 1.5 seconds after the document rests with it in
+the upper half of the view (`unrevealed-content`). It reports wheel gestures, not swipes; a project's own specifications cover its touch
+gestures and any reveal timing tighter than that bound. On the same sample it loads each page again with reduced
+motion emulated and nothing frozen, scrolls twice and opens the first safe disclosure, and fails content that moves
+(`reduced-motion`): an animation the step started, of a transform, inset, motion path or margin, lasting at least
+100 ms on an element of at least 48 by 48 px, other than on the activated control; a scroll-driven one; an element
+a script moves on every scroll; and `scroll-behavior: smooth` on a page with in-page links. Fades pass.
+
+After its reduced-motion keyboard walk, the interaction pass fails an element that presents as operable - a pointer
+cursor it sets itself, an interactive role or an inline `onclick` - when a pointer reaches it, the walk crossed the
+page without focusing it, and no reached control stands in: an operable ancestor or descendant, an entered
+composite widget or radio group, a reached link to the same address, or a label's focusable control
+(`pointer-only`). It dispatches a paste on every password field and every field whose `autocomplete` names a
+username, password or one-time code, and fails one that cancels it or a password field with `autocomplete="off"`
+(`paste-blocked`). Discovery and the resting pass fail a page that moves to another path or opens a window while
+it loads and settles without input (`unrequested-change`); HTTP redirects and same-path hash, query or history
+changes pass, and an immediate redirect belongs on the server.
 
 Authored Next.js `not-found` boundaries are scanned through their real application layouts, with concrete
 locale and dynamic prefixes taken from discovered routes. The expected top-level document 404 is allowed;
 failed subresources remain findings. A boundary with no resolvable public prefix fails discovery.
 An application with several root layouts answers an address none of them claims with `global-not-found`,
 which is scanned at the root; without it Next.js serves its bare built-in page, and that page is judged.
+
+The security-header specification and discovery hold every HTML response to a baseline: `nosniff`, a declared
+referrer policy, a framing decision and a content security policy that constrains script without
+`'unsafe-inline'`. The production server a verification run starts also declares Strict-Transport-Security with a
+`max-age` of at least 31536000 seconds, one year, and marks every cookie it sets `Secure`. A development server owes
+neither, so send HSTS from production alone: a browser that receives it over HTTPS keeps it for every port of the
+host, `localhost` included.
+`expectSecurityHeaders` from `@airness/node/security` applies the same baseline to a response a project's own
+specification receives.
 
 `expectPerceivable(control)` from `@airness/node/a11y` checks painted visibility within 1.5 seconds, without
 moving focus or scrolling on the test's behalf. Use it for time-sensitive keyboard regressions.
@@ -445,6 +573,12 @@ Earlier report pairs are removed only after a complete replacement has been rend
   obtain a pass.
 - The test order seed and the suppression ceiling are the harness's own and take no project setting. Answer a
   suppression-ceiling finding by removing a suppression, and never by trying to raise the ceiling.
+- So is the Git configuration a test reads. Every Surefire, Failsafe and Vitest run reads the managed
+  `.airness/test.gitconfig` as its global Git configuration and no system one, through `GIT_CONFIG_GLOBAL` and
+  `GIT_CONFIG_NOSYSTEM`, which a project file may not set. It turns hooks, commit and tag signing and the
+  machine's ignore and attribute files off, starts a repository on `main` and commits under a fixture identity,
+  so a developer's or a CI image's Git configuration never decides a verdict. A test that needs another Git
+  setting writes it into its own fixture repository.
 - There is no setting that turns a check off. If a check is wrong for the project, that is an Airness bug to be
   fixed in Airness, not a local override.
 - ShellCheck, Checkov, hadolint and actionlint accept no project-owned suppression or replacement configuration. Their image pins
@@ -462,7 +596,8 @@ Earlier report pairs are removed only after a complete replacement has been rend
 ### Vulnerability Exceptions
 
 Reach for the OWASP suppression file, which `airness.dependency-check.suppression.file` locates, only when no
-upgrade answers an advisory. Keep it at
+upgrade answers an advisory. Every entry of that setting names an existing file inside the repository: a URL, a
+`file:` URI, a missing path or a path outside the repository is refused. Keep it at
 `.airness/dependency-check-suppressions.xml` in the directory of the module whose dependency it excuses, which is the
 path the scan of that module reads: the document's presence there is what puts it in front of the scan, so one kept
 elsewhere is never read and the setting itself needs no declaring. In a multi-module build a document at the
@@ -537,7 +672,7 @@ spends a ceiling the next repair will need.
 | `airness.node.projects` | the module's node project directories, comma-separated, and none unless set |
 | `airness.generated.files` | further generated files, comma-separated |
 | `airness.typography.excludes` | repository path prefixes the typography scan skips, never all of them; generated files are skipped without it |
-| `airness.coverage.excluded.classes` | qualified class patterns the coverage floors skip, never all of them |
+| `airness.coverage.excluded.classes` | `pattern -- reason` entries, separated by semicolons, for the classes the coverage floors skip, never all of them; each counts against the suppression ceiling |
 | `airness.test.timeout` | the ceiling on one test, and `30 s` unless set |
 | `airness.dependency-check.suppression.file` | a local OWASP suppression file, and the path Vulnerability Exceptions names unless set |
 
@@ -546,7 +681,9 @@ so is every property a goal the parents bind reads in place of a parameter that 
 `maven.test.failure.ignore`, `checkstyle.maxAllowedViolations` or `license.excludedGroups`, because Maven fills an
 unset parameter from that property without the plugin being declared. A property that only tunes how a plugin the
 project may configure runs, such as `argLine`, stays the project's. The refusal
-reads the file as written, so a name inside a profile that is never activated is refused too. Both
+reads the file as written, so a name inside a profile that is never activated is refused too. So is a profile whose
+id an Airness parent owns, `delta`, `extended`, `format`, `release` or any `airness-` id, because Maven activates a
+profile of that id beside the harness's own; only the invocation's `-Pformat` selects formatting. Both
 `-Dairness.enforce=false` and `-DskipTests` are command-line flags and are never written into a project file.
 Raw-model integrity checks read the current POM and every consumer parent up to the trusted Airness chain,
 even with `-DskipTests`; skipping execution cannot hide a forbidden committed property or inherited override.
@@ -567,8 +704,10 @@ A node project declares what the harness cannot know through these keys under `a
 | `generatedArtefacts` | files a generator writes, which no gate judges |
 | `frameworkGlue` | files a framework writes to a fixed shape, which the lint relaxes |
 | `javascriptAllowlist` | JavaScript files a tool forces on the project, each with the `runtime` of `node` or `cloudfront-js-2.0` that runs it |
-| `coverageExclude` | source files the coverage floor doesn't measure |
+| `coverageExclude` | source files the coverage floor doesn't measure; each entry counts against the node suppression ceiling |
 | `pureLogicRoots` | directories of pure logic, which `arch` forbids to import anything else under a source root |
+| `productionEntries` | files that run in production though no entry point knip reads reaches them, such as a script `start` runs or a site build that renders a story; never a test, and no suppression |
+| `accessibilityTargetSize`, `accessibilityContrast` | `"AAA"` raises the size of a pointer target to 44 CSS pixels and the contrast of text to 7:1; `"AA"`, the default, keeps 24 pixels or the room around a smaller target, and 4.5:1 |
 | `accessibilitySkipRoutes` | route prefixes the sweep doesn't follow |
 | `serve`, `serverUrl`, `serverUrlVariables`, `auxiliaryServers`, `clock` | how a browser application is served and the clock it starts at, as Browser Verification describes |
 | `bundleBudgetBytes`, `accessibilityRouteBudget` | lower ceilings for the client bundle and for the routes the sweep discovers |
@@ -576,5 +715,5 @@ A node project declares what the harness cannot know through these keys under `a
 | `pretest`, `testWrapper` | the preparation and the wrapper that Node Application Preparation and Security Corrections describes |
 | `vulnerabilityAllowlist` | npm advisories that can't be exploited here, in the root node project only |
 
-Each `generatedArtefacts`, `frameworkGlue`, `javascriptAllowlist`, `coverageExclude`, `pureLogicRoots` and
-`accessibilitySkipRoutes` entry names a `pattern` and a `reason`.
+Each `generatedArtefacts`, `frameworkGlue`, `javascriptAllowlist`, `coverageExclude`, `pureLogicRoots`,
+`productionEntries` and `accessibilitySkipRoutes` entry names a `pattern` and a `reason`.

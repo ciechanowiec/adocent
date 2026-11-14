@@ -41,9 +41,9 @@ class TwoLineTitlesTest {
     }
 
     @ParameterizedTest
-    @MethodSource("readings")
+    @MethodSource("titledLines")
     void readsTheLineUnderEachTitleAsItsUnderline(
-        String body, Map<Integer, Integer> levels, Set<Integer> sections, @TempDir Path root
+        String body, Map<Integer, Integer> levels, @TempDir Path root
     ) {
         Set<Integer> underlines = levels.keySet().stream().map(line -> line + 1)
             .collect(Collectors.toUnmodifiableSet());
@@ -75,6 +75,14 @@ class TwoLineTitlesTest {
             Arguments.of("[discrete]\nIntro\n-----\n\nNAME\n----\n\nText.\n", levels(4, 2, 7, 2), Set.of(7)),
             Arguments.of("== Name\n-------\ncode\n-------\n", Map.of(), Set.of(3))
         );
+    }
+
+    /*
+     * The same readings without the sections the parser builds, which the underline of a title does
+     * not depend on.
+     */
+    private static Stream<Arguments> titledLines() {
+        return readings().map(Arguments::get).map(reading -> Arguments.of(reading[0], reading[1]));
     }
 
     private static Arguments titled(String body, int... pairs) {

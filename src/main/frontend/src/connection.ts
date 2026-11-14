@@ -13,7 +13,7 @@ const RETRY_MS: number = 1000
 const GAVE_UP: number = 2
 
 /** What a subscription needs of a stream of server-sent events, which an EventSource provides. */
-export interface EventStream {
+interface EventStream {
   readonly readyState: number
   readonly close: () => void
   readonly addEventListener: (type: string, listener: (event: Event) => void, options: AddEventListenerOptions) => void

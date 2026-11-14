@@ -13,7 +13,7 @@ permissions:
 jobs:
   verify:
     name: 'Extended verification'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     steps:
       - name: 'Checkout complete history'

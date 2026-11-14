@@ -7,7 +7,7 @@
     <parent>
         <groupId>eu.ciechanowiec</groupId>
         <artifactId>airness-parent-java</artifactId>
-        <version>1.0.10</version>
+        <version>1.0.12-SNAPSHOT</version>
         <relativePath/>
     </parent>
 
@@ -426,6 +426,94 @@
                         <configuration>
                             <project>src/main/frontend</project>
                             <script>build</script>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!--
+                    A SNAPSHOT harness never publishes @airness/node, so the frontend installs it from a
+                    loopback registry that serves the tarball the local Maven repository holds. The registry
+                    lives as long as this Maven process and writes its address only to the ignored .npmrc.
+                    The readiness check waits for its port file before initialize installs dependencies.
+                    At initialize the lock refresh, run with the pnpm the harness pins, rewrites a lockfile
+                    whose recorded integrity no longer matches the served tarball and then stops the build,
+                    which has changed a tracked file. In CI it refreshes nothing and fails instead.
+                    Remove these executions once the parent is a released harness.
+                -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>adocent-harness-registry-reset</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>sh</executable>
+                            <arguments>
+                                <argument>-c</argument>
+                                <argument>mkdir -p "$0" &amp;&amp; rm -f "$0/registry.port"</argument>
+                                <argument>${project.build.directory}</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>adocent-harness-registry</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>python3</executable>
+                            <async>true</async>
+                            <asyncDestroyOnShutdown>true</asyncDestroyOnShutdown>
+                            <arguments>
+                                <argument>${project.basedir}/src/main/frontend/.airness/npm-registry.py</argument>
+                                <argument>--port-file</argument>
+                                <argument>${project.build.directory}/registry.port</argument>
+                                <argument>--npmrc</argument>
+                                <argument>${project.basedir}/src/main/frontend/.npmrc</argument>
+                                <argument>--scope</argument>
+                                <argument>@airness</argument>
+                                <argument>--fresh</argument>
+                                <argument>${settings.localRepository}/eu/ciechanowiec/airness-node/${project.parent.version}/airness-node-${project.parent.version}.tgz</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>adocent-harness-registry-ready</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>sh</executable>
+                            <arguments>
+                                <argument>-c</argument>
+                                <argument>waited=0; until [ -s "$0" ]; do [ "$waited" -ge 300 ] &amp;&amp; { echo "the local registry did not start" &gt;&amp;2; exit 1; }; sleep 0.1; waited=$((waited + 1)); done</argument>
+                                <argument>${project.build.directory}/registry.port</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>adocent-harness-lock-refresh</id>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>sh</executable>
+                            <arguments>
+                                <argument>-c</argument>
+                                <argument>version="$(unzip -p "$0" eu/ciechanowiec/airness/node/toolchain.properties | sed -n 's/^pnpm[.]version=//p')"; case "$(uname -s)" in Darwin) system=darwin ;; *) system=linux ;; esac; case "$(uname -m)" in arm64 | aarch64) architecture=arm64 ;; *) architecture=x64 ;; esac; exec python3 "$1" --refresh-with "$2/pnpm-$version-$system-$architecture/pnpm" --lockfile "$3" --fresh "$4"</argument>
+                                <argument>${settings.localRepository}/eu/ciechanowiec/airness-maven-plugin/${project.parent.version}/airness-maven-plugin-${project.parent.version}.jar</argument>
+                                <argument>${project.basedir}/src/main/frontend/.airness/npm-registry.py</argument>
+                                <argument>${settings.localRepository}/.airness/toolchain</argument>
+                                <argument>${project.basedir}/src/main/frontend/pnpm-lock.yaml</argument>
+                                <argument>${settings.localRepository}/eu/ciechanowiec/airness-node/${project.parent.version}/airness-node-${project.parent.version}.tgz</argument>
+                            </arguments>
                         </configuration>
                     </execution>
                 </executions>

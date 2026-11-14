@@ -27,7 +27,7 @@ final class ErrorStreamVoice {
 
     private static final String LINE_BREAK = "\n";
 
-    static void main(String[] arguments) {
+    static void main() {
         MutedErrorStream.muted(() -> said(MUTED));
         said(HEARD);
     }

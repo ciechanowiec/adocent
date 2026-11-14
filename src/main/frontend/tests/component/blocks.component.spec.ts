@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { type Anchor, anchored, anchorOf, flashed, markOf, type Signed, signed, tinted } from '@/blocks.js'
+import { anchored, flashed, type Signed, signed, tinted } from '@/blocks.js'
 import { bodyOf } from './support.js'
 
 const rendering = (body: string): Document =>
@@ -17,22 +17,14 @@ const shownWindow = (): Window => {
 
 const entry = (signature: string): Signed => ({ element: document.createElement('p'), signature })
 
-describe('markOf', () => {
-  it('reads the number of the mark a block carries', () => {
-    const element: HTMLDivElement = document.createElement('div')
-    element.setAttribute('class', 'paragraph adocent-mark-12 other')
-    expect(markOf(element)).toBe(12)
-  })
-
-  it('reads -1 for a block without a mark', () => {
-    const element: HTMLDivElement = document.createElement('div')
-    element.setAttribute('class', 'adocent-marker adocent-mark-x')
-    expect(markOf(element)).toBe(-1)
-    expect(markOf(document.createElement('div'))).toBe(-1)
-  })
-})
-
 describe('signed', () => {
+  it('reads the mark a block carries among its other classes', () => {
+    const doc: Document = rendering(
+      '<div class="paragraph adocent-mark-12 other">Marked</div><div class="adocent-marker adocent-mark-x">Not</div>',
+    )
+    expect(signatures(doc)).toStrictEqual(['DIV|Marked'])
+  })
+
   it('tells blocks apart by their tag and their own text', () => {
     const doc: Document = rendering(
       '<div class="paragraph adocent-mark-0"><p>One  <em>two</em>\n three</p></div>' +
@@ -61,35 +53,6 @@ describe('signed', () => {
   it('leaves out blocks without text and elements whose mark is not a number', () => {
     const doc: Document = rendering('<div class="adocent-mark-0"> </div><div class="adocent-mark-x">Text</div>')
     expect(signatures(doc)).toStrictEqual([])
-  })
-})
-
-describe('anchorOf', () => {
-  it('keeps the block at the top of the screen in place', () => {
-    const previous: readonly Signed[] = [entry('a'), entry('b'), entry('c')]
-    const next: readonly Signed[] = [entry('a'), entry('c'), entry('b')]
-    const anchor: Anchor | undefined = anchorOf(previous, next, 1)
-    expect(anchor?.entry).toBe(previous[1])
-    expect(anchor?.match).toBe(next[2])
-  })
-
-  it('falls back to the nearest block above whose text the new rendering still holds', () => {
-    const previous: readonly Signed[] = [entry('a'), entry('b'), entry('gone')]
-    const next: readonly Signed[] = [entry('a'), entry('b')]
-    expect(anchorOf(previous, next, 2)?.match).toBe(next[1])
-  })
-
-  it('matches the same occurrence of a repeated text, or the last one there is', () => {
-    const previous: readonly Signed[] = [entry('x'), entry('y'), entry('x'), entry('x')]
-    const next: readonly Signed[] = [entry('x'), entry('x')]
-    expect(anchorOf(previous, next, 2)?.match).toBe(next[1])
-    expect(anchorOf(previous, next, 3)?.match).toBe(next[1])
-    expect(anchorOf(previous, next, 0)?.match).toBe(next[0])
-  })
-
-  it('keeps nothing in place without a block at the top or a counterpart above it', () => {
-    expect(anchorOf([entry('a')], [entry('a')], -1)).toBeUndefined()
-    expect(anchorOf([entry('a')], [entry('b')], 0)).toBeUndefined()
   })
 })
 

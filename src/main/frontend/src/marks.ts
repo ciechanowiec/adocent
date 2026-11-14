@@ -55,22 +55,13 @@ export const indexed = (marks: readonly Mark[]): Located => {
   )
 }
 
-/**
- * Finds the last block of a file that starts at or before a line.
- * @param entries the marked blocks of the file, sorted by line.
- * @param line the line.
- * @returns the position of the block among the entries, or -1 when every block starts after the line.
- */
-export const lastAtOrBefore = (entries: readonly Entry[], line: number): number =>
+// The position among the marked blocks of a file of the last one starting at or before a line, or -1
+// when every block starts after it.
+const lastAtOrBefore = (entries: readonly Entry[], line: number): number =>
   lastPassing(entries, (entry: Entry): boolean => entry.line <= line)
 
-/**
- * Gives the marked blocks of one file.
- * @param located the index of a rendering.
- * @param path the file.
- * @returns the blocks, sorted by line, and none for a file the rendering holds nothing of.
- */
-export const entriesOf = (located: Located, path: string): readonly Entry[] => located.get(path) ?? []
+// The marked blocks of one file, sorted by line, and none for a file the rendering holds nothing of.
+const entriesOf = (located: Located, path: string): readonly Entry[] => located.get(path) ?? []
 
 /**
  * Gives the mark of the block holding a line, which is the last block of its file starting at or before it.
@@ -96,17 +87,12 @@ export const followingAfter = (located: Located, path: string, line: number): En
   return entries[lastAtOrBefore(entries, line) + 1]
 }
 
-/**
- * Gives the mark of the block holding a run of changed lines. Blank lines, anchors, attribute lists,
- * block titles, and comments open the block after them, so a run starting with them leaves the block
- * before it untouched and is held by the block of its first line of content. A run of nothing else is
- * held by the next block when it names an anchor, attributes, or a title, since those belong to that
- * block even across lines left as they were, and otherwise by the block its first line falls in.
- * @param located the index of a rendering.
- * @param change the run.
- * @returns the mark of the holding block, or -1 when no block holds the run.
- */
-export const holderOf = (located: Located, change: Change): number => {
+// The mark of the block holding a run of changed lines, or -1 when no block holds it. Blank lines, anchors,
+// attribute lists, block titles, and comments open the block after them, so a run starting with them leaves
+// the block before it untouched and is held by the block of its first line of content. A run of nothing
+// else is held by the next block when it names an anchor, attributes, or a title, since those belong to
+// that block even across lines left as they were, and otherwise by the block its first line falls in.
+const holderOf = (located: Located, change: Change): number => {
   const content: number = change.now.findIndex((line: string): boolean => !LEADING.test(line))
   const lead: number = content === -1 ? change.now.length : content
   if (lead < change.count) {

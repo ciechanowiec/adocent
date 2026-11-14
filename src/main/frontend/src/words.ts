@@ -119,12 +119,8 @@ const walked = (was: readonly string[], now: readonly string[]): Walked => {
 const isJoining = (part: Part, next: Part | undefined): boolean =>
   part.changed || (next?.changed === true && SPACING.test(part.text))
 
-/**
- * Joins two differing parts across the spacing kept between them, so one edit reads as one mark.
- * @param parts the parts of one line.
- * @returns the parts, with each differing run and the spacing inside it joined into one.
- */
-export const bridged = (parts: readonly Part[]): readonly Part[] =>
+// Joins two differing parts across the spacing kept between them, so one edit reads as one mark.
+const bridged = (parts: readonly Part[]): readonly Part[] =>
   parts.reduce<readonly Part[]>((joined: readonly Part[], part: Part, index: number): readonly Part[] => {
     const last: Part | undefined = joined.at(-1)
     return last?.changed === true && isJoining(part, parts[index + 1])
