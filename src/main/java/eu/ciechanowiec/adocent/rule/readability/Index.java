@@ -3,11 +3,14 @@ package eu.ciechanowiec.adocent.rule.readability;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.document.WordedSpan;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ReadabilityMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.ConfiguredSetting;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -49,9 +52,10 @@ record Index(EffectiveConfiguration configuration) implements BuiltInCheck {
         List<ProseTally> tallies = paragraphs.stream()
             .map(paragraph -> ProseTally.of(paragraph, wording.within(paragraph.location())))
             .toList();
-        String message = ("The readability index of the document is %s, exceeding the cap of %d; this "
-            + "paragraph is among those that raise it most, so shorten its sentences or choose shorter "
-            + "words").formatted(measure.written(), cap);
+        Language language = parsed.document().language();
+        String message = WordingCatalog.carried().formatted(
+            ReadabilityMessage.INDEX, language, measure.written(language), cap
+        );
         return new HeaviestParagraphs<>(paragraphs, tallies).above(ProseTally.sum(tallies), cap).stream()
             .map(paragraph -> Finding.at(paragraph, message))
             .toList();

@@ -4,12 +4,15 @@ import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.document.WordedSpan;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ReadabilityMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.Sentence;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.ConfiguredSetting;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -38,19 +41,20 @@ record OpenerRuns(EffectiveConfiguration configuration) implements BuiltInCheck 
         return document.body()
             .paragraphs()
             .stream()
-            .map(paragraph -> finding(paragraph, wording.within(paragraph.location()), cap))
+            .map(paragraph -> finding(paragraph, wording.within(paragraph.location()), cap, document.language()))
             .flatMap(Optional::stream)
             .toList();
     }
 
-    private static Optional<Finding> finding(Paragraph paragraph, WordedSpan wording, int cap) {
+    private static Optional<Finding> finding(Paragraph paragraph, WordedSpan wording, int cap, Language language) {
         return Optional.of(OpenerRun.longest(openers(paragraph, wording)))
             .filter(run -> run.length() > cap)
             .map(
                 run -> Finding.at(
                     paragraph,
-                    ("%d sentences in a row open with the word '%s', exceeding the cap of %d; vary "
-                        + "the sentence openers").formatted(run.length(), run.word(), cap)
+                    WordingCatalog.carried().formatted(
+                        ReadabilityMessage.OPENER_RUN, language, run.length(), run.word(), cap
+                    )
                 )
             );
     }

@@ -2,7 +2,7 @@
   {
     "path": "selected.pl.adoc",
     "rule": "Readability.Index",
-    "message": "The readability index of the document is 74.8, exceeding the cap of 65; this paragraph is among those that raise it most, so shorten its sentences or choose shorter words",
+    "message": "Wskaźnik czytelności dokumentu wynosi 74,8 i przekracza limit 65; ten akapit należy do tych, które najbardziej go podnoszą, więc skróć jego zdania albo wybierz krótsze słowa",
     "line": 5,
     "column": 1,
     "severity": "error"

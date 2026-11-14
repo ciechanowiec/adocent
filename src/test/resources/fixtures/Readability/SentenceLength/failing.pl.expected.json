@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Readability.SentenceLength",
-    "message": "Sentence runs 52 words, exceeding the cap of 45; split it so that one sentence carries one thought",
+    "message": "Zdanie ma za dużo słów (52, limit 45); podziel je tak, aby jedno zdanie niosło jedną myśl",
     "line": 3,
     "column": 1,
     "severity": "error"

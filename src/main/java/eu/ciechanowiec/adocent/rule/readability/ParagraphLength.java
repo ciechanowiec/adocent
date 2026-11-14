@@ -3,11 +3,14 @@ package eu.ciechanowiec.adocent.rule.readability;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.document.WordedSpan;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ReadabilityMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.ConfiguredSetting;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -48,14 +51,16 @@ record ParagraphLength(EffectiveConfiguration configuration) implements BuiltInC
             .filter(mean -> mean.above(cap))
             .map(_ -> longest.above(whole, cap))
             .orElse(List.of());
+        Language language = parsed.document().language();
         return heaviest.stream()
-            .map(paragraph -> said(paragraph, tallies.get(paragraphs.indexOf(paragraph)), cap))
+            .map(paragraph -> said(paragraph, tallies.get(paragraphs.indexOf(paragraph)), cap, language))
             .toList();
     }
 
-    private static Finding said(Paragraph paragraph, WordTally words, int cap) {
+    private static Finding said(Paragraph paragraph, WordTally words, int cap, Language language) {
         return Finding.at(
-            paragraph, "This paragraph runs %d words, above the cap of %d".formatted(words.words(), cap)
+            paragraph,
+            WordingCatalog.carried().formatted(ReadabilityMessage.LONG_PARAGRAPH, language, words.words(), cap)
         );
     }
 }

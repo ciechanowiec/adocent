@@ -3,10 +3,13 @@ package eu.ciechanowiec.adocent.rule.readability;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.Paragraph;
+import eu.ciechanowiec.adocent.facts.ReadabilityMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.ConfiguredSetting;
 import eu.ciechanowiec.adocent.rule.DocumentCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,19 +35,18 @@ record ParagraphSentences(EffectiveConfiguration configuration) implements Docum
         return document.body()
             .paragraphs()
             .stream()
-            .map(paragraph -> finding(paragraph, cap))
+            .map(paragraph -> finding(paragraph, cap, document.language()))
             .flatMap(Optional::stream)
             .toList();
     }
 
-    private static Optional<Finding> finding(Paragraph paragraph, int cap) {
+    private static Optional<Finding> finding(Paragraph paragraph, int cap, Language language) {
         return Optional.of(paragraph.sentences().size())
             .filter(counted -> counted > cap)
             .map(
                 counted -> Finding.at(
                     paragraph,
-                    ("Paragraph holds %d sentences, exceeding the cap of %d; split it so that one "
-                        + "paragraph carries one topic").formatted(counted, cap)
+                    WordingCatalog.carried().formatted(ReadabilityMessage.MANY_SENTENCES, language, counted, cap)
                 )
             );
     }

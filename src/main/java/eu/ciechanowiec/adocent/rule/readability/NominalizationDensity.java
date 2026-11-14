@@ -5,9 +5,11 @@ import eu.ciechanowiec.adocent.facts.DocumentElement;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ReadabilityMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -48,9 +50,10 @@ record NominalizationDensity(EffectiveConfiguration configuration) implements Bu
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        boolean polish = parsed.document().language() == Language.POLISH;
+        Language language = parsed.document().language();
+        boolean polish = language == Language.POLISH;
         return new EachSentence(this.configuration(), this.id())
-            .measured(parsed, (sentence, wording, cap) -> finding(sentence, counted(wording, polish), cap));
+            .measured(parsed, (sentence, wording, cap) -> finding(sentence, counted(wording, polish), cap, language));
     }
 
     private static long counted(CharSequence wording, boolean polish) {
@@ -79,14 +82,13 @@ record NominalizationDensity(EffectiveConfiguration configuration) implements Bu
         return WordReadings.tagged(reading, "ger");
     }
 
-    private static Optional<Finding> finding(DocumentElement sentence, long stacked, int cap) {
+    private static Optional<Finding> finding(DocumentElement sentence, long stacked, int cap, Language language) {
         return Optional.of(stacked)
             .filter(counted -> counted > cap)
             .map(
                 counted -> Finding.at(
                     sentence,
-                    ("Sentence stacks %d nouns built from verbs, exceeding the cap of %d; prefer "
-                        + "direct verbs and concrete nouns").formatted(counted, cap)
+                    WordingCatalog.carried().formatted(ReadabilityMessage.NOMINALIZATIONS, language, counted, cap)
                 )
             );
     }

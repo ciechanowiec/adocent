@@ -3,9 +3,12 @@ package eu.ciechanowiec.adocent.rule.readability;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.facts.DocumentElement;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ReadabilityMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,19 +31,19 @@ record SentenceLength(EffectiveConfiguration configuration) implements BuiltInCh
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
+        Language language = parsed.document().language();
         return new EachSentence(this.configuration(), this.id())
-            .measured(parsed, SentenceLength::finding);
+            .measured(parsed, (sentence, wording, cap) -> finding(sentence, wording, cap, language));
     }
 
-    private static Optional<Finding> finding(DocumentElement sentence, String wording, int cap) {
+    private static Optional<Finding> finding(DocumentElement sentence, String wording, int cap, Language language) {
         long words = new ProseWords(wording).count();
         return Optional.of(words)
             .filter(counted -> counted > cap)
             .map(
                 counted -> Finding.at(
                     sentence,
-                    ("Sentence runs %d words, exceeding the cap of %d; split it so that one "
-                        + "sentence carries one thought").formatted(counted, cap)
+                    WordingCatalog.carried().formatted(ReadabilityMessage.LONG_SENTENCE, language, counted, cap)
                 )
             );
     }

@@ -1816,6 +1816,34 @@
     "message.common.exclamationMark": {
       "en": "an exclamation mark",
       "pl": "wykrzyknikiem"
+    },
+    "message.readability.sentenceLength.words": {
+      "en": "Sentence runs %d words, exceeding the cap of %d; split it so that one sentence carries one thought",
+      "pl": "Zdanie ma za dużo słów (%d, limit %d); podziel je tak, aby jedno zdanie niosło jedną myśl"
+    },
+    "message.readability.paragraphSentences.sentences": {
+      "en": "Paragraph holds %d sentences, exceeding the cap of %d; split it so that one paragraph carries one topic",
+      "pl": "Akapit ma za dużo zdań (%d, limit %d); podziel go tak, aby jeden akapit niósł jeden temat"
+    },
+    "message.readability.openerRuns.run": {
+      "en": "%d sentences in a row open with the word '%s', exceeding the cap of %d; vary the sentence openers",
+      "pl": "Za dużo kolejnych zdań zaczyna się od słowa '%2$s' (%1$d, limit %3$d); urozmaicaj początki zdań"
+    },
+    "message.readability.nominalizationDensity.nouns": {
+      "en": "Sentence stacks %d nouns built from verbs, exceeding the cap of %d; prefer direct verbs and concrete nouns",
+      "pl": "Zdanie ma za dużo rzeczowników utworzonych od czasowników (%d, limit %d); używaj raczej czasowników i rzeczowników konkretnych"
+    },
+    "message.readability.index.paragraph": {
+      "en": "The readability index of the document is %s, exceeding the cap of %d; this paragraph is among those that raise it most, so shorten its sentences or choose shorter words",
+      "pl": "Wskaźnik czytelności dokumentu wynosi %s i przekracza limit %d; ten akapit należy do tych, które najbardziej go podnoszą, więc skróć jego zdania albo wybierz krótsze słowa"
+    },
+    "message.readability.concreteVocabulary.abstractness": {
+      "en": "Sentence averages %s of 100 in abstractness over %d graded words, exceeding the cap of %d; anchor it in terms a reader can picture",
+      "pl": "Średnia abstrakcyjność zdania wynosi %s na 100 (ocenione słowa: %d) i przekracza limit %d; oprzyj je na pojęciach, które czytelnik może sobie wyobrazić"
+    },
+    "message.readability.paragraphLength.words": {
+      "en": "This paragraph runs %d words, above the cap of %d",
+      "pl": "Ten akapit ma za dużo słów (%d, limit %d)"
     }
   }
 }

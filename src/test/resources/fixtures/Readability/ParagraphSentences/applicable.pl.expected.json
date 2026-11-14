@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Readability.ParagraphSentences",
-    "message": "Paragraph holds 9 sentences, exceeding the cap of 8; split it so that one paragraph carries one topic",
+    "message": "Akapit ma za dużo zdań (9, limit 8); podziel go tak, aby jeden akapit niósł jeden temat",
     "line": 8,
     "column": 1,
     "severity": "error"

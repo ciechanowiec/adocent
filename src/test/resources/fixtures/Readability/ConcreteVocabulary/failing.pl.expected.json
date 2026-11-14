@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Readability.ConcreteVocabulary",
-    "message": "Sentence averages 66.0 of 100 in abstractness over 7 graded words, exceeding the cap of 58; anchor it in terms a reader can picture",
+    "message": "Średnia abstrakcyjność zdania wynosi 66,0 na 100 (ocenione słowa: 7) i przekracza limit 58; oprzyj je na pojęciach, które czytelnik może sobie wyobrazić",
     "line": 3,
     "column": 1,
     "severity": "error"

@@ -5,8 +5,10 @@ import eu.ciechanowiec.adocent.facts.DocumentElement;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ReadabilityMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -37,15 +39,21 @@ record ConcreteVocabulary(EffectiveConfiguration configuration) implements Built
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         return new EachSentence(this.configuration(), this.id())
-            .measured(parsed, (sentence, wording, cap) -> finding(sentence, graded(wording, parsed), cap));
+            .measured(
+                parsed, (sentence, wording, cap) -> finding(
+                    sentence, graded(wording, parsed), cap, parsed.document().language()
+                )
+            );
     }
 
-    private static Optional<Finding> finding(DocumentElement sentence, List<Integer> grades, int cap) {
+    private static Optional<Finding> finding(
+        DocumentElement sentence, List<Integer> grades, int cap, Language language
+    ) {
         return Optional.of(grades)
             .filter(scored -> scored.size() >= GRADED_FLOOR)
             .map(scored -> new RoundedMean(mean(scored)))
             .filter(mean -> mean.above(cap))
-            .map(mean -> said(sentence, mean, grades.size(), cap));
+            .map(mean -> said(sentence, mean, grades.size(), new Cap(cap, language)));
     }
 
     private static List<Integer> graded(String wording, ParsedDocument parsed) {
@@ -59,12 +67,21 @@ record ConcreteVocabulary(EffectiveConfiguration configuration) implements Built
         return grades.stream().mapToInt(Integer::intValue).average().orElse(0);
     }
 
-    private static Finding said(DocumentElement sentence, RoundedMean mean, int scored, int cap) {
+    private static Finding said(DocumentElement sentence, RoundedMean mean, int scored, Cap cap) {
         return Finding.at(
             sentence,
-            ("Sentence averages %s of 100 in abstractness over %d graded words, exceeding the cap "
-                + "of %d; anchor it in terms a reader can picture")
-                .formatted(mean.written(), scored, cap)
+            WordingCatalog.carried().formatted(
+                ReadabilityMessage.ABSTRACTNESS, cap.language(), mean.written(cap.language()), scored, cap.value()
+            )
         );
+    }
+
+    /**
+     * The cap a sentence is measured against, with the language its finding is worded in.
+     *
+     * @param value    the highest mean the rule allows
+     * @param language the language of the checked text
+     */
+    private record Cap(int value, Language language) {
     }
 }

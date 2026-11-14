@@ -5,9 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.ReadabilityMessage;
 import eu.ciechanowiec.adocent.host.YamlText;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import eu.ciechanowiec.adocent.rule.LanguageText;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Path;
 import java.text.Normalizer;
 import java.util.List;
@@ -48,9 +50,7 @@ class AccentedOpenerTest {
         }
     )
     void reportsARunOfOneAccentedOpenerInEitherEncoding(Language language, String word, String text) {
-        String message
-            = "5 sentences in a row open with the word '%s', exceeding the cap of 4; vary the sentence openers"
-                .formatted(word);
+        String message = WordingCatalog.carried().formatted(ReadabilityMessage.OPENER_RUN, language, 5, word, 4);
         assertEquals(List.of(message), this.messages(language, text));
         assertEquals(List.of(message), this.messages(language, Normalizer.normalize(text, Normalizer.Form.NFD)));
     }

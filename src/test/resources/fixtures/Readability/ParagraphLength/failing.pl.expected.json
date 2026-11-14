@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Readability.ParagraphLength",
-    "message": "This paragraph runs 52 words, above the cap of 40",
+    "message": "Ten akapit ma za dużo słów (52, limit 40)",
     "line": 3,
     "column": 1,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Readability.ParagraphLength",
-    "message": "This paragraph runs 52 words, above the cap of 40",
+    "message": "Ten akapit ma za dużo słów (52, limit 40)",
     "line": 5,
     "column": 1,
     "severity": "error"

@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.rule.readability;
 
+import eu.ciechanowiec.adocent.facts.Language;
+
 /**
  * A measurement of a document stated to one decimal place.
  *
@@ -25,13 +27,15 @@ record RoundedMean(double value) {
     }
 
     /**
-     * Writes the measurement as a reader reads it.
+     * Writes the measurement as a reader of the language reads it, with a decimal point in English
+     * and a decimal comma in Polish.
      *
+     * @param language the language of the message the measurement stands in
      * @return the rounded measurement, with its one decimal place
      */
-    String written() {
+    String written(Language language) {
         long counted = this.tenths();
-        return "%d.%d".formatted(counted / TENTHS, counted % TENTHS);
+        return "%d%s%d".formatted(counted / TENTHS, language == Language.POLISH ? "," : ".", counted % TENTHS);
     }
 
     private long tenths() {

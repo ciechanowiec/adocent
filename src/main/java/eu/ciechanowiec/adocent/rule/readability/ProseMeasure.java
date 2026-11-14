@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.readability;
 
 import eu.ciechanowiec.adocent.document.WordedSpan;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.Sentence;
 import java.util.Collection;
@@ -63,8 +64,8 @@ public record ProseMeasure(int words, int sentences, double index) {
      *
      * @return the index, with its one decimal place
      */
-    String written() {
-        return new RoundedMean(this.index()).written();
+    String written(Language language) {
+        return new RoundedMean(this.index()).written(language);
     }
 
     boolean above(int cap) {
