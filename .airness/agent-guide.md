@@ -88,7 +88,9 @@ Airness governs all of the following domains:
   variable a compose file interpolates without a default is documented in `.env.example` (or `.env.sample`,
   `.env.template`) and supplied by every workflow that runs Maven through `verify`; every such example file,
   wherever it lies, leaves each variable whose name holds `PASSWORD`, `PASSWD`, `SECRET` or `TOKEN`, or ends in
-  `KEY`, empty (`NAME=`), so no copy of it supplies a default credential; and `.claude/settings.json`
+  `KEY`, empty (`NAME=`), so no copy of it supplies a default credential; no compose service publishes on a
+  host port the file fixes, a literal or a variable's default, or names its container, so two checkouts or two
+  projects start side by side; and `.claude/settings.json`
   denies `Edit(...)` of every generated file and of every pinned managed file, with no local settings allowing
   one back. `mvn airness:assets-sync` writes those rules beside the project's own.
 - **Frontend resources:** at `validate`, every module inventories the scripts (`.js`, `.mjs`, `.cjs`, `.jsx`,
@@ -318,6 +320,11 @@ on which `prepare` can run a one-off container with `services.once`; `prepare` a
 migrations against the services before the command. Never start fixed-name containers on fixed ports, or reuse a
 developer's database, for verification.
 
+A compose file a developer or an agent starts by hand holds to the same: a host port is a variable without a
+default, such as `${APP_PORT}`, which the script that starts the project sets to a free loopback port and prints, or
+it is left to Docker, as in `127.0.0.1::8080`, and no service sets `container_name`. A project whose own URL must
+be known when it starts, as an origin it accepts requests from, chooses the port in that script.
+
 The Extended `image` gate holds every Dockerfile of a node project to the image a deployment runs. It builds
 each one with the node project's directory as the build left it as its context, which holds the lockfile and
 workspace file a member of a pnpm workspace installs by, so a member's Dockerfile names its files from there, as in
@@ -382,10 +389,16 @@ sources it runs, is built and booted all the same.
    gates. The Java layer's guide names the format command of a Java module.
 4. Run `mvn clean verify` for Default verification. Verify rather than package, because a project that repackages
    its archive produces the archive that ships during package, and the artifact-content check reads it afterwards.
-5. Run `mvn clean verify -Pextended` before finishing. Extended verification is the verification command of the
-   governing standard; Default and delta verification run declared subsets of its checks. It includes Default
-   verification and adds the known-vulnerability scan, the HTML/PDF compliance report, and the history, secret, and Qodana checks. Default verification alone never reads the
-   vulnerability database.
+5. Run `mvn clean verify -Pextended` for Extended verification before finishing, unless a required pull-request
+   gate runs Extended or delta verification on the change. With such a gate, Default verification is enough, and
+   the gate runs the rest. A repository without CI always runs Extended verification locally.
+6. To reproduce a failure the gate reported, run the gate's command locally. In a node project,
+   `pnpm exec airness-node gate <id> --verbose` runs one gate, `e2e` or `image` included, and gives no verdict.
+
+Extended verification is the verification command of the governing standard; Default and delta verification run
+declared subsets of its checks. It includes Default verification and adds the known-vulnerability scan, the
+HTML/PDF compliance report, and the history, secret, and Qodana checks. Default verification alone never reads
+the vulnerability database.
 
 ### Browser Verification
 
