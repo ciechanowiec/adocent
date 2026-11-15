@@ -134,13 +134,25 @@
       "keyword": "pkt",
       "order": 4,
       "designation": "number-letter",
-      "rejected": []
+      "rejected": [
+        {
+          "form": "pkt.",
+          "context": "author-prose",
+          "canonical": "pkt"
+        }
+      ]
     },
     {
       "keyword": "ppkt",
       "order": 5,
       "designation": "letter",
-      "rejected": []
+      "rejected": [
+        {
+          "form": "ppkt.",
+          "context": "author-prose",
+          "canonical": "ppkt"
+        }
+      ]
     },
     {
       "keyword": "lit.",

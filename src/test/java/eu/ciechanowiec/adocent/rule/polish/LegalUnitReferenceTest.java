@@ -40,6 +40,9 @@ class LegalUnitReferenceTest {
             pkt 3) k.s.h.|pkt 3
             ppkt b) k.s.h.|ppkt b
             art.210 k.s.h.|art. 210
+            art. 7 ust. 2 pkt. 6 k.s.h.|pkt 6
+            § 7 pkt. 12a k.s.h.|pkt 12a
+            art. 4 pkt 2 ppkt. b k.s.h.|ppkt b
             """
     )
     void repairsOnlyNotationWithoutChangingTheIdentifier(String written, String canonical, @TempDir Path root) {
@@ -71,6 +74,8 @@ class LegalUnitReferenceTest {
             "Przepis art. 4 § 1 pkt 2 k.s.h.\n\nust. 1 k.s.h. określa wyjątek.",
             ". Przepis art. 4 pkt 2 k.s.h.\n. Przepis ust. 1 k.s.h.",
             "Przepis art. 211 k.s.h. określa wyjątek.",
+            "Zobacz ostatni pkt. Dalej opisano wyjątek.",
+            "Przepis art. 7 ust. 2 pkt 6 k.s.h. określa wyjątek.",
             "Przepis (art. 4 § 1 lit. a k.s.h.) określa wyjątek.",
             "Przykład `art. 300(15)` zachowuje zapis.",
             "Wzór x¹ opisuje model, a 300.15 jest jego numerem.",
