@@ -86,7 +86,8 @@ public record AcronymExpansions(Set<String> terms) {
     );
 
     private static final Set<String> LINKING = Set.of(
-        "and", "of", "for", "the", "in", "on", "to", "de", "i", "w", "z", "na", "do", "dla", "o", "ze"
+        "and", "of", "for", "the", "in", "on", "to", "de", "i", "w", "we", "z", "ze", "na", "do", "dla", "o",
+        "od", "po", "pod", "nad", "przed", "przez", "przy", "za", "u", "bez"
     );
 
     private static final Pattern ROLE = Pattern.compile(

@@ -43,6 +43,10 @@ class ActAbbreviationTest {
             "Ordynacja podatkowa (o.p.) określa procedurę.",
             "Traktat o funkcjonowaniu Unii Europejskiej (t.f.u.e.) określa zasady.",
             "Karta praw podstawowych (k.p.p.) określa zasady.",
+            "Ustawa z 30 sierpnia 2002 r. - Prawo o postępowaniu przed sądami administracyjnymi (p.p.s.a.) "
+                + "obowiązuje.",
+            "Ustawa z 10 maja 2018 r. o ochronie danych osobowych (u.o.d.o.) obowiązuje.",
+            "Ustawa o przeciwdziałaniu praniu pieniędzy (u.p.p.p.) obowiązuje.",
             "Rozporządzenie Ministra Finansów z 2 maja 2020 r. w sprawie kontroli (r.s.k.) określa procedurę.",
             "Rozporządzenie w sprawie kontroli (r.s.k.) określa procedurę. Przepis § 1 ust. 2 r.s.k. określa wyjątek.",
             "Uchwała Rady Ministrów nr 12 z 2 maja 2020 r. w sprawie kontroli (u.s.k.) określa procedurę.",
@@ -90,7 +94,8 @@ class ActAbbreviationTest {
         strings = {
             "Ustawa o fundacji rodzinnej (u.p.r.).", "Kodeks spółek handlowych (k.c.).",
             "Ustawa z 26 stycznia 2023 r. o fundacji rodzinnej (u.z.f.r.).",
-            "Rozporządzenie Ministra Finansów w sprawie kontroli (r.m.f.s.k.)."
+            "Rozporządzenie Ministra Finansów w sprawie kontroli (r.m.f.s.k.).",
+            "Ustawa - Prawo o postępowaniu przed sądami administracyjnymi (p.s.a.)."
         }
     )
     void requiresTheLettersToMatchTheTitleTheAuthorActuallySupplied(String body, @TempDir Path root) {
