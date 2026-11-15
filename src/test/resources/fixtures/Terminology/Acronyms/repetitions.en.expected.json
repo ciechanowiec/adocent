@@ -22,5 +22,13 @@
     "line": 9,
     "column": 46,
     "severity": "error"
+  },
+  {
+    "path": "repetitions.en.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'gross national incomes' was already shortened to 'GNI' at line 13; write 'GNI'",
+    "line": 13,
+    "column": 45,
+    "severity": "error"
   }
 ]

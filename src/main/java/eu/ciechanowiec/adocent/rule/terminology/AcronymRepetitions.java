@@ -12,13 +12,17 @@ import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -30,9 +34,10 @@ import java.util.stream.Stream;
  * expansion are each reported with the form the writer uses instead. An acronym that needs no
  * expansion is reported wherever it is expanded.
  *
- * <p>The full name is found again only where it is written exactly as in the expansion, apart from
- * letter case and line breaks. An inflected full name, as in a Polish document, is a different form
- * that no reliable reading identifies with the expansion.
+ * <p>The full name is found again where each of its words, in the same order, has a dictionary base
+ * form of the expansion's word at that place, apart from letter case and line breaks. So
+ * {@code Rzecznika Praw Obywatelskich} repeats {@code Rzecznik Praw Obywatelskich (RPO)}. A word the
+ * dictionary doesn't know is its own base form, so it repeats only its own spelling.
  *
  * @param wording     the author-written wording in the offset space of the expansions
  * @param expansions  the expansions of acronyms the rule checks
@@ -50,6 +55,14 @@ record AcronymRepetitions(
     private static final Pattern SPACE = Pattern.compile(" ");
 
     private static final Pattern PLAIN_NAME = Pattern.compile("\\p{L}+(?:[ -]\\p{L}+)*");
+
+    private static final Pattern NAME_WORD = Pattern.compile(
+        "(?<![\\p{L}\\p{N}_-])\\p{L}+(?:-\\p{L}+)*(?![\\p{L}\\p{N}_-])"
+    );
+
+    private static final Pattern BREAKS = Pattern.compile("\\s+");
+
+    private static final Pattern ANY = Pattern.compile("(?s).+");
 
     /**
      * Copies the expansions so that the findings read the expansions the rule was given.
@@ -134,23 +147,76 @@ record AcronymRepetitions(
         if (!PLAIN_NAME.matcher(expansion.name()).matches()) {
             return Stream.empty();
         }
-        String words = SPACE.splitAsStream(expansion.name()).map(Pattern::quote)
-            .collect(Collectors.joining("\\s+"));
-        Pattern name = Pattern.compile(
-            "(?<![\\p{L}\\p{N}_-])" + words + "(?![\\p{L}\\p{N}_-])", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
-        );
-        return name.matcher(this.wording()).results()
-            .filter(match -> match.start() > expansion.offset())
+        List<String> parts = SPACE.splitAsStream(expansion.name()).toList();
+        List<MatchResult> words = NAME_WORD.matcher(this.wording()).results().toList();
+        Map<String, Set<String>> forms = new HashMap<>();
+        return IntStream.rangeClosed(0, words.size() - parts.size())
+            .filter(first -> words.get(first).start() > expansion.offset())
+            .filter(first -> this.repeats(words.subList(first, first + parts.size()), parts, forms))
+            .filter(first -> fullWords(words.subList(first, first + parts.size()), expansion))
+            .mapToObj(first -> this.stretch(words.get(first).start(), words.get(first + parts.size() - 1).end()))
             .filter(match -> this.scopes().same(expansion.offset(), match.start()))
             .filter(match -> written.stream().noneMatch(other -> inside(match, other)))
+            .filter(match -> this.latest(expansion, written, match))
             .map(
                 match -> new Finding(
                     this.occurrences().span(match), WORDING.formatted(
-                        TerminologyMessage.ACRONYM_RENAMED, this.language(), match.group(), expansion.abbreviated(),
+                        TerminologyMessage.ACRONYM_RENAMED, this.language(),
+                        BREAKS.matcher(match.group()).replaceAll(" "), expansion.abbreviated(),
                         this.place(expansion.first(), match.start()), expansion.abbreviated()
                     ), Optional.empty()
                 )
             );
+    }
+
+    /*
+     * The dictionary may give an acronym the base form of the word it stands for, as it gives "EKG" that
+     * of "elektrokardiogram", so a word that writes the acronym is never a word of its full name.
+     */
+    private static boolean fullWords(List<MatchResult> words, AcronymExpansion expansion) {
+        String acronym = stem(expansion.term());
+        return words.stream().noneMatch(word -> stem(word.group()).equalsIgnoreCase(acronym));
+    }
+
+    private boolean repeats(List<MatchResult> words, List<String> parts, Map<String, Set<String>> forms) {
+        boolean joined = IntStream.range(1, words.size()).allMatch(
+            at -> BREAKS.matcher(this.wording().substring(words.get(at - 1).end(), words.get(at).start())).matches()
+        );
+        return joined && IntStream.range(0, parts.size()).allMatch(
+            at -> {
+                Set<String> written = forms.computeIfAbsent(words.get(at).group(), this::baseForms);
+                return forms.computeIfAbsent(parts.get(at), this::baseForms).stream().anyMatch(written::contains);
+            }
+        );
+    }
+
+    /*
+     * A word is its own base form too, so a word the dictionary doesn't know repeats only its spelling.
+     */
+    private Set<String> baseForms(String word) {
+        Stream<String> lemmas = this.readings().of(word).stream().map(WordReadings::lemma)
+            .filter(lemma -> !lemma.isEmpty());
+        return Stream.concat(Stream.of(word), lemmas).map(form -> form.toLowerCase(Locale.ROOT))
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
+    private MatchResult stretch(int start, int end) {
+        return ANY.matcher(this.wording()).region(start, end).results().findFirst().orElseThrow();
+    }
+
+    /*
+     * A full name written again answers the latest expansion of its acronym before it in the
+     * established form and in its scope, so an earlier expansion leaves it to that one.
+     */
+    private boolean latest(AcronymExpansion expansion, List<AcronymExpansion> written, MatchResult match) {
+        return written.stream().filter(AcronymExpansion::direct)
+            .filter(other -> this.scopes().same(other.offset(), match.start()))
+            .noneMatch(other -> between(other, expansion, match));
+    }
+
+    private static boolean between(AcronymExpansion other, AcronymExpansion expansion, MatchResult match) {
+        return stem(other.term()).equals(stem(expansion.term())) && expansion.offset() < other.offset()
+            && other.offset() < match.start();
     }
 
     /*

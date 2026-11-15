@@ -26,6 +26,14 @@
   {
     "path": "repetitions.pl.adoc",
     "rule": "Terminology.Acronyms",
+    "message": "Nazwę 'dochodu narodowego brutto' skrócono już do 'DNB' w wierszu 15; napisz 'DNB'",
+    "line": 15,
+    "column": 49,
+    "severity": "error"
+  },
+  {
+    "path": "repetitions.pl.adoc",
+    "rule": "Terminology.Acronyms",
     "message": "Napisz 'NIP' zamiast 'Nip'",
     "line": 17,
     "column": 14,

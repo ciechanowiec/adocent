@@ -79,10 +79,19 @@ class AcronymRepetitionTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
-    void acceptsAnotherFormOfTheFullName(boolean each) {
+    void reportsAnotherFormOfTheFullName(boolean each) {
         String body = this.language == Language.ENGLISH
             ? "gross national income (GNI) rises. Both gross national incomes fall."
             : "dochód narodowy brutto (DNB) rośnie. Wzrost dochodu narodowego brutto trwa.";
+        assertEquals(1, this.findings(body, each).size());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void acceptsAnotherNameOrAPartOfTheFullName(boolean each) {
+        String body = this.language == Language.ENGLISH
+            ? "gross national income (GNI) rises. Net national income and national income fall."
+            : "dochód narodowy brutto (DNB) rośnie. Dochód narodowy netto i dochodu narodowego spadają.";
         assertEquals(List.of(), this.findings(body, each));
     }
 
