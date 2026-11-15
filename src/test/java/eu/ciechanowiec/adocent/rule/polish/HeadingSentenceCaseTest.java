@@ -117,6 +117,29 @@ class HeadingSentenceCaseTest {
         assertEquals(expected, raised(root, body).size(), use);
     }
 
+    /*
+     * The legal reference rule requires the capital of an established act name after a statutory
+     * unit, so this rule leaves that word alone. The same name outside a reference is still judged.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Art. 30 Konstytucji a wolność słowa|0",
+            "Wolność słowa w art. 54 Konstytucji|0",
+            "Art. 32 ust. 1 i 2 Konstytucji w orzecznictwie|0",
+            "Art. 6 RODO w praktyce|0",
+            "Wykładnia Konstytucji|1",
+            "Art. 30 Konstytucji a Wolność słowa|1",
+            "Art. 30 ustawy a Wolność słowa|1"
+        }
+    )
+    void leavesAnEstablishedActNameAfterAReferenceToTheReferenceRule(
+        String heading, int expected, @TempDir Path root
+    ) {
+        assertEquals(expected, raised(root, "Klient opłaca fakturę.\n\n== " + heading + BODY).size(), heading);
+    }
+
     @ParameterizedTest
     @CsvSource(
         delimiter = '|',

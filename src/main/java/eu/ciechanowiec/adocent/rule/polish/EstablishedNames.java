@@ -42,6 +42,22 @@ record EstablishedNames(LegalReferenceWording wording, Language language) {
     }
 
     /**
+     * Blanks each established name directly after a reference, whose case and capital this rule settles,
+     * so a heading case check leaves the capital of {@code Konstytucji} in {@code Art. 30 Konstytucji}.
+     *
+     * @param text the wording to read
+     * @return the same wording with those names replaced by spaces of equal length
+     */
+    static String masked(String text) {
+        StringBuilder result = new StringBuilder(text);
+        new LegalReferenceGrammar(text).units().stream().map(unit -> after(text, unit.match().end()))
+            .flatMap(Optional::stream).forEach(
+                word -> result.replace(word.start(NAME), word.end(NAME), " ".repeat(word.group(NAME).length()))
+            );
+        return result.toString();
+    }
+
+    /**
      * Reports a lowercase name and the words a rejected variant writes after the name.
      *
      * @return findings that give the name in the author's grammatical case

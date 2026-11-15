@@ -40,6 +40,10 @@ import java.util.stream.Stream;
  * <p>A number typed before the title, as in {@code 2.1. Uwierzytelnianie tokenem}, is not its first
  * word, so the word after it is.
  *
+ * <p>An established act name after a statutory unit, as {@code Konstytucji} in
+ * {@code Art. 30 Konstytucji a wolność słowa}, keeps the capital that the legal reference rule requires
+ * of it.
+ *
  * @param vocabulary the vocabulary the document declares its own terms in
  */
 record HeadingSentenceCase(Vocabulary vocabulary) implements BuiltInCheck {
@@ -65,7 +69,9 @@ record HeadingSentenceCase(Vocabulary vocabulary) implements BuiltInCheck {
      */
     private boolean sentenced(WordedHeading heading, SentenceCase sentence, DefinedTerms defined) {
         HeadingTitle title = HeadingTitle.of(heading);
-        HeadingCase casing = new HeadingCase(defined.masked(title.wording()), List.of(), this.vocabulary());
+        HeadingCase casing = new HeadingCase(
+            EstablishedNames.masked(defined.masked(title.wording())), List.of(), this.vocabulary()
+        );
         List<Integer> reopened = Stream.concat(casing.reopenedIndices().stream(), casing.quotedIndices().stream())
             .toList();
         List<Integer> later = casing.laterIndices(title.written()).stream()
