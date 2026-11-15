@@ -68,11 +68,11 @@ public record SentenceCase(CapitalizedWord capital, ChosenCapitals chosen, boole
      * @param parsed     the document whose headings are judged
      * @param vocabulary the vocabulary the document declares its own terms in
      * @return the judgement, which also accepts another form of a name the prose or the vocabulary
-     *         capitalizes
+     *         capitalizes, a capital after the preposition or determiner that opens a sentence included
      */
     public static SentenceCase declined(ParsedDocument parsed, Vocabulary vocabulary) {
         return new SentenceCase(
-            new CapitalizedWord(parsed.document().language(), vocabulary), ChosenCapitals.of(parsed), true
+            new CapitalizedWord(parsed.document().language(), vocabulary), ChosenCapitals.opened(parsed), true
         );
     }
 

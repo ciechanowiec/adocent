@@ -87,7 +87,16 @@ class HeadingSentenceCaseTest {
             "Ocena Sądu Rejonowego|Apelację rozpoznał Sąd Okręgowy.|1",
             "Ocena Sądu Okręgowego|Apelację rozpoznał sąd okręgowy.|1",
             "Ocena Okręgowego Sądu|Apelację rozpoznał Sąd Okręgowy.|1",
-            "Ocena Sądu Okręgowego|Sąd Okręgowy zmienił wyrok.|1"
+            "Ocena Sądu Okręgowego|Sąd Okręgowy zmienił wyrok.|1",
+            "Ocena Sądu Okręgowego|Według Sądu Okręgowego wyrok jest błędny.|0",
+            "Ocena Sądu Okręgowego|Dlatego Sąd Okręgowy zmienił wyrok.|1",
+            "Orzecznictwo Trybunału Konstytucyjnego|Wyrok wydał. Trybunał Konstytucyjny (TK) orzekł.|0",
+            "Orzecznictwo Trybunału Konstytucyjnego|Wyrok wydał. Trybunał Konstytucyjny orzekł.|1",
+            "Orzecznictwo Trybunału Konstytucyjnego|Wyrok wydał. Trybunał Konstytucyjny (TS) orzekł.|1",
+            "Opinia Zarządu Transportu Miejskiego|Pismo dotarło do Dyrektora Zarządu Transportu Miejskiego (ZTM).|0",
+            "Opinia Zarządu Transportu Miejskiego|Dyrektor Zarządu Transportu Miejskiego w Gdańsku (ZTM) pisze.|0",
+            "Opinia Zarządu Transportu Miejskiego|Pismo trafiło do Dyrektora Zarządu Transportu Miejskiego.|1",
+            "Opinia Transportu Miejskiego|Pismo trafiło do Dyrektora Zarządu Transportu Miejskiego (ZTM).|1"
         }
     )
     void keepsAnotherFormOfANameOfSeveralWords(String heading, String prose, int expected, @TempDir Path root) {

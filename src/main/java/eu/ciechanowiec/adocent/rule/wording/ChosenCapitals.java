@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.vocabulary.TermText;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -31,6 +32,11 @@ import java.util.stream.Stream;
  * <p>A consecutive run of capitalized words establishes a complete name, not separate permissions for
  * each component. Only an exact occurrence of that complete name preserves all its capitals in a
  * heading. Partial names and extra adjacent words remain subject to ordinary case checks.
+ *
+ * <p>An abbreviation introduced in parentheses vouches for the capitalized words its letters spell, in
+ * whatever position they stand, as {@code Trybunał Konstytucyjny (TK)} does at the opening of a
+ * sentence. The letters select the words, so {@code Dyrektora Zarządu Transportu Miejskiego w Gdańsku
+ * (ZTM)} establishes {@code Zarządu Transportu Miejskiego} and no other part of the run.
  *
  * <p>A reading for paragraph headers also takes a capital directly after the word that opens a sentence
  * when that word is an article, a determiner or a preposition, as {@code Defense} in {@code The Defense
@@ -62,12 +68,16 @@ public record ChosenCapitals(Set<String> words) {
         ),
         Language.POLISH,
         Set.of(
-            "w", "we", "na", "do", "z", "ze", "od", "o", "po", "przy", "dla", "przez", "pod", "nad", "ten",
+            "w", "we", "na", "do", "z", "ze", "od", "o", "po", "przy", "dla", "przez", "pod", "nad", "według", "ten",
             "ta", "to", "te", "ci", "każdy", "każda", "każde"
         )
     );
 
     private static final String SPACE = " ";
+
+    private static final Pattern ABBREVIATION = Pattern.compile("\\((?<letters>\\p{Lu}{2,6})\\)");
+
+    private static final Pattern SENTENCE = Pattern.compile("[.!?;:](?=\\s)");
 
     /**
      * Copies the words so that the reading stays the reading of the document.
@@ -98,14 +108,27 @@ public record ChosenCapitals(Set<String> words) {
     }
 
     private static ChosenCapitals read(ParsedDocument parsed, Set<String> openers) {
-        List<WordedLine> lines = new Wording(parsed).lines().stream()
+        Wording document = new Wording(parsed);
+        Set<SourceLine> headings = document.headings().stream().map(WordedHeading::written)
+            .map(ChosenCapitals::located).collect(Collectors.toUnmodifiableSet());
+        List<WordedLine> lines = document.lines().stream()
             .filter(line -> !DICTATED.matcher(line.wording()).matches())
+            .filter(line -> !headings.contains(located(line.masked())))
             .map(ChosenCapitals::withoutSetApart)
             .toList();
-        Stream<String> prose = lines.stream().map(WordedLine::wording).flatMap(wording -> chosen(wording, openers));
+        Stream<String> prose = lines.stream().map(WordedLine::wording)
+            .flatMap(wording -> Stream.concat(chosen(wording, openers), abbreviated(wording)));
         return new ChosenCapitals(
             Stream.concat(prose, new DefinitionLabels(parsed).names(lines)).collect(Collectors.toUnmodifiableSet())
         );
+    }
+
+    /*
+     * A heading underlined in the source is a heading line as well, which the heading list names by its
+     * place rather than by a marker on the line.
+     */
+    private static SourceLine located(SourceLine line) {
+        return new SourceLine(line.path(), line.number(), "");
     }
 
     private static WordedLine withoutSetApart(WordedLine line) {
@@ -146,6 +169,35 @@ public record ChosenCapitals(Set<String> words) {
         return IntStream.range(1, found.size())
             .filter(index -> chosenAt(wording, found.get(index - 1), found.get(index), openers))
             .mapToObj(index -> complete(wording, found, index));
+    }
+
+    /*
+     * The words before an introduced abbreviation, up to the sentence punctuation before them, are
+     * searched from the nearest for a run of capitalized words whose initials spell its letters.
+     */
+    private static Stream<String> abbreviated(String wording) {
+        return ABBREVIATION.matcher(wording).results().flatMap(abbreviation -> named(wording, abbreviation).stream());
+    }
+
+    private static Optional<String> named(String wording, MatchResult abbreviation) {
+        String before = wording.substring(0, abbreviation.start());
+        int from = SENTENCE.matcher(before).results().reduce((_, later) -> later).map(MatchResult::end)
+            .orElse(0);
+        List<MatchResult> words = WORD.matcher(before).region(from, before.length()).results().toList();
+        String letters = abbreviation.group("letters");
+        int last = words.size() - letters.length();
+        return IntStream.rangeClosed(0, last).map(at -> last - at)
+            .filter(first -> spells(before, words.subList(first, first + letters.length()), letters)).boxed()
+            .findFirst().map(
+                first -> before.substring(words.get(first).start(), words.get(first + letters.length() - 1).end())
+            );
+    }
+
+    private static boolean spells(String wording, List<MatchResult> words, String letters) {
+        return IntStream.range(0, words.size()).allMatch(
+            at -> capital(words.get(at).group()) && words.get(at).group().charAt(0) == letters.charAt(at)
+                && (at == 0 || SPACE.equals(wording.substring(words.get(at - 1).end(), words.get(at).start())))
+        );
     }
 
     private static boolean chosenAt(String wording, MatchResult before, MatchResult word, Set<String> openers) {

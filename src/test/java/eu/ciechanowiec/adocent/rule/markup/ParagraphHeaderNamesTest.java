@@ -45,6 +45,12 @@ class ParagraphHeaderNamesTest {
             "ENGLISH|1|The system stores records.|JCR = Unified Resource Tree",
             "POLISH|0|System tworzy Centralny Rejestr Zasobów.|JCR = Centralny Rejestr Zasobów",
             "POLISH|1|System tworzy Centralny Rejestr Zasobów.|JCR = Rejestr Zasobów",
+            "ENGLISH|0|Unified Resource Tree (URT) stores records.|JCR = Unified Resource Tree",
+            "ENGLISH|1|Unified Resource Tree (URL) stores records.|JCR = Unified Resource Tree",
+            "ENGLISH|1|Unified Resource Tree (URT) stores records.|JCR = Resource Tree",
+            "POLISH|0|Centralny Rejestr Zasobów (CRZ) przechowuje dane.|JCR = Centralny Rejestr Zasobów",
+            "POLISH|1|Centralny Rejestr Zasobów (CRS) przechowuje dane.|JCR = Centralny Rejestr Zasobów",
+            "POLISH|1|Centralny Rejestr Zasobów (CRZ) przechowuje dane.|JCR = Rejestr Zasobów",
             "POLISH|1|System tworzy Centralny Rejestr Zasobów."
                 + "|JCR = Centralny Rejestr Zasobów Systemu"
         }
