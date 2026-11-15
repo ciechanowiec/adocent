@@ -118,6 +118,31 @@ class LegalUnitReferenceTest {
     }
 
     /*
+     * Earlier members of a list name their act through the last member, so their findings ask for the
+     * same form as its finding does. The counts give the findings asking for that form out of all
+     * findings.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        textBlock = """
+            Przepisy art. 7, art. 60 i art. 102 ustawy o fundacji rodzinnej obowiązują.|3/3|zamiast jego tytułu
+            Przepisy art. 7 oraz art. 60 ustawy o fundacji rodzinnej obowiązują.|2/2|zamiast jego tytułu
+            Przepisy art. 7, art. 60 i art. 102 k.c. obowiązują.|2/2|Dodaj skrót przywoływanego aktu
+            Przepis art. 7 i przepis art. 60 ustawy o fundacji rodzinnej obowiązują.|1/2|zamiast jego tytułu
+            """
+    )
+    void asksEveryMemberOfAListForTheFormItsLastMemberNeeds(
+        String prose, String counts, String message, @TempDir Path root
+    ) {
+        List<Finding> found = findings(root, prose);
+        assertEquals(
+            counts, found.stream().filter(finding -> finding.message().contains(message)).count() + "/" + found.size(),
+            found.toString()
+        );
+    }
+
+    /*
      * A recital is named by a full word in the case of its sentence and ends with its act like any
      * other reference.
      */

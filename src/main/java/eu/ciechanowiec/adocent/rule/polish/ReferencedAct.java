@@ -35,6 +35,11 @@ record ReferencedAct(LegalReferenceWording wording, List<LegalUnitSpan> units, L
 
     private static final Pattern SPACE_ONLY = Pattern.compile("(?U)[\\s\\x{0}]+");
 
+    private static final Pattern LIST = Pattern.compile(
+        "(?U)\\s*,?\\s*(?:(?:" + PolishLegalNotation.listJoins().stream().map(Pattern::quote)
+            .collect(Collectors.joining("|")) + ")\\s+)?"
+    );
+
     private static final Pattern CLAUSE = Pattern.compile("(?U)^(?:\\br\\.|[^.;!?])*");
 
     ReferencedAct {
@@ -48,16 +53,35 @@ record ReferencedAct(LegalReferenceWording wording, List<LegalUnitSpan> units, L
      */
     Stream<Finding> missing() {
         List<Integer> starts = IntStream.range(0, this.units().size()).filter(this::starts).boxed().toList();
+        List<LegalUnitSpan> lasts = IntStream.range(0, starts.size()).mapToObj(
+            index -> this.units().get((index + 1 < starts.size() ? starts.get(index + 1) : this.units().size()) - 1)
+        ).toList();
         return IntStream.range(0, starts.size()).mapToObj(
-            index -> {
-                int from = starts.get(index);
-                int until = index + 1 < starts.size() ? starts.get(index + 1) : this.units().size();
-                return this.missing(this.units().get(from), this.units().get(until - 1));
-            }
+            index -> this.unnamed(
+                this.units().get(starts.get(index)), lasts.get(index), this.listed(starts, lasts, index)
+            )
         ).flatMap(Optional::stream);
     }
 
-    private Optional<Finding> missing(LegalUnitSpan first, LegalUnitSpan last) {
+    /*
+     * In "art. 7, art. 60 i art. 102 ustawy o X" only the last reference of the list names its act, and
+     * the earlier ones name it through that last one. Each still needs its own abbreviation, and the
+     * words after the list choose the form the finding names for all of them.
+     */
+    private int listed(List<Integer> starts, List<LegalUnitSpan> lasts, int index) {
+        String text = this.wording().text();
+        int at = index;
+        while (
+            at + 1 < starts.size() && LIST.matcher(
+                text.substring(lasts.get(at).match().end(), this.units().get(starts.get(at + 1)).match().start())
+            ).matches()
+        ) {
+            at += 1;
+        }
+        return this.afterRejectedPhrase(lasts.get(at).match().end());
+    }
+
+    private Optional<Finding> unnamed(LegalUnitSpan first, LegalUnitSpan last, int naming) {
         int end = this.afterRejectedPhrase(last.match().end());
         String text = this.wording().text();
         boolean named = new ActAbbreviationCandidate(text).after(end).isPresent()
@@ -73,7 +97,7 @@ record ReferencedAct(LegalReferenceWording wording, List<LegalUnitSpan> units, L
         return Optional.of(
             new Finding(
                 this.wording().span(first.match().start(), until),
-                this.message(SPACES.matcher(reference).replaceAll(" "), end), Optional.empty()
+                this.message(SPACES.matcher(reference).replaceAll(" "), naming), Optional.empty()
             )
         );
     }
