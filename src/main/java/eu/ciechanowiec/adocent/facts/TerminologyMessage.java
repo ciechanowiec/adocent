@@ -21,11 +21,6 @@ public enum TerminologyMessage implements FindingWording {
     ACRONYM_UNEXPANDED("message.terminology.acronyms.unexpanded"),
 
     /**
-     * An expansion of an acronym that needs none.
-     */
-    ACRONYM_NEEDLESS("message.terminology.acronyms.needless"),
-
-    /**
      * An acronym expanded a second time in its scope.
      */
     ACRONYM_EXPANDED_AGAIN("message.terminology.acronyms.expandedAgain"),

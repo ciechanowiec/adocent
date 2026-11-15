@@ -95,7 +95,7 @@ record Acronyms(Vocabulary vocabulary, boolean expandInEachSection) implements B
 
     /*
      * The project vocabulary declares a term the document uses in its own meaning, so its expansion
-     * isn't a needless expansion of a familiar acronym.
+     * isn't the expansion of a familiar acronym and its full name may not be written again.
      */
     private List<String> undeclared(Collection<String> unexpanded) {
         Set<String> declared = this.vocabulary().accepted();

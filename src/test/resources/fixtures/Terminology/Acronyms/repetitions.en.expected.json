@@ -18,14 +18,6 @@
   {
     "path": "repetitions.en.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "'PDF' needs no expansion; write 'PDF' alone",
-    "line": 7,
-    "column": 31,
-    "severity": "error"
-  },
-  {
-    "path": "repetitions.en.adoc",
-    "rule": "Terminology.Acronyms",
     "message": "Introduce 'CFS' as 'chronic fatigue syndrome (CFS)'",
     "line": 9,
     "column": 46,

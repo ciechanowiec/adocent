@@ -5,10 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.TerminologyMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
-import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -22,7 +20,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * A Polish document writes the acronyms of the tax and register identifiers without an expansion,
- * in capitals only, and an acronym better known than its expansion is never expanded.
+ * in capitals only. An acronym better known than its expansion needs none, but where the writer
+ * expands it, the expansion takes the established form once in its scope, as any other does.
  *
  * <p>The Polish identifiers are no familiar acronyms of an English document, which expands them like
  * any other acronym, and an English word such as {@code vat} stays ordinary wording there.
@@ -72,19 +71,36 @@ class AcronymCapitalsTest {
     @CsvSource(
         delimiter = '|',
         value = {
-            "POLISH|Numer Identyfikacji Podatkowej (NIP) jest stały.|NIP",
-            "POLISH|Krajowy Rejestr Sądowy (KRS) jest jawny.|KRS",
-            "ENGLISH|The Portable Document Format (PDF) is stable.|PDF",
-            "ENGLISH|Each Uniform Resource Locator (URL) is stable.|URL"
+            "POLISH|Numer Identyfikacji Podatkowej (NIP) jest stały.",
+            "POLISH|Krajowy Rejestr Sądowy (KRS) jest jawny.",
+            "POLISH|Uwierzytelnianie wieloskładnikowe (MFA) wymaga drugiego składnika.",
+            "ENGLISH|The Portable Document Format (PDF) is stable.",
+            "ENGLISH|Each Uniform Resource Locator (URL) is stable.",
+            "ENGLISH|Multi-factor authentication (MFA) requires a second factor."
         }
     )
-    void reportsTheExpansionOfAnAcronymThatNeedsNone(Language language, String prose, String acronym) {
-        assertEquals(
-            List.of(
-                WordingCatalog.carried().formatted(TerminologyMessage.ACRONYM_NEEDLESS, language, acronym, acronym)
-            ),
-            this.raised(language, prose).stream().map(Finding::message).toList()
-        );
+    void acceptsTheExpansionOfAnAcronymThatNeedsNone(Language language, String prose) {
+        assertEquals(List.of(), this.raised(language, prose));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', quoteCharacter = '"',
+        value = {
+            "POLISH|NIP (Numer Identyfikacji Podatkowej) jest stały.|Wprowadź 'NIP' w postaci "
+                + "'Numer Identyfikacji Podatkowej (NIP)'",
+            "POLISH|Numer Identyfikacji Podatkowej (NIP) jest stały. Numer Identyfikacji Podatkowej (NIP) "
+                + "obowiązuje.|Skrótowiec 'NIP' rozwinięto już w wierszu 3; używaj samego skrótowca",
+            "ENGLISH|The PDF (Portable Document Format) is stable.|Introduce 'PDF' as "
+                + "'Portable Document Format (PDF)'",
+            "ENGLISH|The Portable Document Format (PDF) is stable. The Portable Document Format (PDF) "
+                + "renders.|'PDF' was already expanded at line 3; use the acronym alone"
+        }
+    )
+    void holdsTheExpansionOfAnAcronymThatNeedsNoneToTheEstablishedForm(
+        Language language, String prose, String message
+    ) {
+        assertEquals(List.of(message), this.raised(language, prose).stream().map(Finding::message).toList());
     }
 
     @Test

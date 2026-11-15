@@ -1341,10 +1341,6 @@
       "en": "'%s' is used before the document expands it; write its full name followed by '(%s)'",
       "pl": "Skrótowiec '%s' występuje przed rozwinięciem; napisz pełną nazwę, a po niej '(%s)'"
     },
-    "message.terminology.acronyms.needless": {
-      "en": "'%s' needs no expansion; write '%s' alone",
-      "pl": "Skrótowiec '%s' nie wymaga rozwinięcia; napisz samo '%s'"
-    },
     "message.terminology.acronyms.expandedAgain": {
       "en": "'%s' was already expanded %s; use the acronym alone",
       "pl": "Skrótowiec '%s' rozwinięto już %s; używaj samego skrótowca"

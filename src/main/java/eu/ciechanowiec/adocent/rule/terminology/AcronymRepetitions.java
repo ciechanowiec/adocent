@@ -59,17 +59,20 @@ record AcronymRepetitions(
     }
 
     /**
-     * Gives the findings on expansions that need none, repeat or vary the established form, and on
-     * full names written again after their expansion.
+     * Gives the findings on expansions that repeat or vary the established form, and on full names
+     * written again after their expansion.
      *
-     * @param unexpanded the acronyms that are never expanded
+     * <p>An acronym better known than its expansion needs none, but the writing guideline leaves the
+     * writer free to expand it where the expansion helps the reader, so such an expansion is held to
+     * the same form as any other. Its full name may still be written again after it.
+     *
+     * @param unexpanded the acronyms that need no expansion
      * @return the findings, one for each reported expansion or full name
      */
     Stream<Finding> findings(Collection<String> unexpanded) {
         List<AcronymExpansion> written = this.written().stream().filter(AcronymRepetitions::spelled).toList();
         Stream<Finding> expanded = written.stream().map(
-            expansion -> this.needless(expansion, unexpanded).or(() -> this.repeated(expansion, written))
-                .or(() -> this.varied(expansion))
+            expansion -> this.repeated(expansion, written).or(() -> this.varied(expansion))
         ).flatMap(Optional::stream);
         Stream<Finding> named = written.stream().filter(AcronymExpansion::direct)
             .filter(expansion -> !unexpanded.contains(stem(expansion.term())))
@@ -91,17 +94,6 @@ record AcronymRepetitions(
             )
         );
         return kept.values().stream().sorted(Comparator.comparingInt(AcronymExpansion::offset)).toList();
-    }
-
-    private Optional<Finding> needless(AcronymExpansion expansion, Collection<String> unexpanded) {
-        return Optional.of(expansion).filter(candidate -> unexpanded.contains(stem(candidate.term())))
-            .map(
-                candidate -> this.finding(
-                    candidate.offset(), WORDING.formatted(
-                        TerminologyMessage.ACRONYM_NEEDLESS, this.language(), candidate.term(), candidate.term()
-                    )
-                )
-            );
     }
 
     private Optional<Finding> repeated(AcronymExpansion expansion, List<AcronymExpansion> written) {

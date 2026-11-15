@@ -18,14 +18,6 @@
   {
     "path": "repetitions.pl.adoc",
     "rule": "Terminology.Acronyms",
-    "message": "Skrótowiec 'NIP' nie wymaga rozwinięcia; napisz samo 'NIP'",
-    "line": 7,
-    "column": 33,
-    "severity": "error"
-  },
-  {
-    "path": "repetitions.pl.adoc",
-    "rule": "Terminology.Acronyms",
     "message": "Wprowadź 'PKB' w postaci 'produkt krajowy brutto (PKB)'",
     "line": 9,
     "column": 40,

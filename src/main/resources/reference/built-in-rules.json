@@ -1272,7 +1272,7 @@
     "languages": "any",
     "severity": "error",
     "summary": "Acronym introduction missing, varied or repeated, or an acronym expanded or spelled against its one form",
-    "rationale": "Expand an unfamiliar acronym at first use as its full name followed by the acronym in parentheses, and use the acronym alone afterwards. By default, expand it again in each top-level section. A document whose document.expandInEachSection is false expands it once. Never expand an acronym better known than its expansion. In Polish, write the listed identifiers such as NIP only in capitals.",
+    "rationale": "Expand an unfamiliar acronym at first use as its full name followed by the acronym in parentheses, and use the acronym alone afterwards. By default, expand it again in each top-level section. A document whose document.expandInEachSection is false expands it once. An acronym better known than its expansion needs none, and an expansion of it takes the same form. In Polish, write the listed identifiers such as NIP only in capitals.",
     "reference": "README-guideline-writing.adoc#acronyms-and-abbreviations",
     "failingExample": "The gateway rejects every XYZ request.",
     "datasets": [
