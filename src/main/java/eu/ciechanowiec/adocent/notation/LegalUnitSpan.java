@@ -28,12 +28,14 @@ public record LegalUnitSpan(LegalUnit unit, MatchResult match) {
     }
 
     /**
-     * Gives the preferred spelling without choosing a different identifier.
+     * Gives the preferred spelling without choosing a different identifier. A label written as a full
+     * word keeps the form the author gave it.
      *
      * @return the canonical label and designation list
      */
     public String canonical() {
-        return this.unit().keyword() + " " + LegalDesignation.canonical(this.match().group("designation"));
+        String label = this.unit().inflected() ? this.match().group("label") : this.unit().keyword();
+        return label + " " + LegalDesignation.canonical(this.match().group("designation"));
     }
 
     /**

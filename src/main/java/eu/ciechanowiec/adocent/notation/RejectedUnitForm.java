@@ -16,6 +16,7 @@ public record RejectedUnitForm(String form, String canonical, String context) {
 
     /**
      * Recognizes the form as a unit label, a full word with either initial case and nothing glued to it.
+     * A full word labels a unit only before a number, so {@code motyw z bootstrapa} stays wording.
      *
      * @return the label pattern of this form
      */
@@ -25,7 +26,7 @@ public record RejectedUnitForm(String form, String canonical, String context) {
         }
         String initial = this.form().substring(0, 1);
         return "(?:[" + initial.toUpperCase(Locale.ROOT) + initial.toLowerCase(Locale.ROOT) + "]"
-            + Pattern.quote(this.form().substring(1)) + "(?!\\p{L}))";
+            + Pattern.quote(this.form().substring(1)) + "(?!\\p{L})(?=\\s*\\p{Nd}))";
     }
 
     /**

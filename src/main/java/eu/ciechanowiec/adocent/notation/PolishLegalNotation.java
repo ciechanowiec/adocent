@@ -31,16 +31,20 @@ public final class PolishLegalNotation {
     /**
      * Gives the labels that introduce a legal unit identifier, together with their rejected spellings.
      *
-     * @return the unit labels and the rejected forms that still identify a unit, such as a full word
+     * @return the unit labels and the rejected forms that still identify a unit, such as a full word,
+     *         with every form of the recital
      */
     public static List<String> unitLabels() {
-        return CATALOG.get("units").valueStream().flatMap(
+        Stream<String> statutory = CATALOG.get("units").valueStream().flatMap(
             unit -> Stream.concat(
                 Stream.of(unit.get("keyword").asString()),
                 Optional.ofNullable(unit.get("rejected")).stream().flatMap(JsonNode::valueStream)
                     .map(form -> form.get("form").asString())
             )
-        ).toList();
+        );
+        LegalUnit recital = LegalRecital.unit();
+        return Stream.of(statutory, Stream.of(recital.keyword()), recital.forms().stream()).flatMap(labels -> labels)
+            .toList();
     }
 
     /**

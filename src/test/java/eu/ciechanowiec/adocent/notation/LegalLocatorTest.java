@@ -34,7 +34,8 @@ class LegalLocatorTest {
             "art. 1 § 2 § 3", "art. 1 lit. a pkt 2", "art. 1 k.s.h.", "prefix art. 1",
             "art. 1 suffix", "art. 1 w zw. z art. 2", "art. 1 nonsense § 2", "art. 1, § 2",
             "Art. 1", "art. 21²", "art. 21(2)", "art. 21.2", "art. 1 lit. aa", "art. 1 pkt 2)",
-            "§1", "§ 1 r.p.", "§ 1 pkt 2 ust. 1", "§ 1 § 2", "§ 1 suffix", "§ 1^1", "ust. 1 § 2"
+            "§1", "§ 1 r.p.", "motyw 75", "motywy 75 i 76", "§ 1 pkt 2 ust. 1", "§ 1 § 2", "§ 1 suffix", "§ 1^1",
+            "ust. 1 § 2"
         }
     )
     void rejectsPartialReversedAndMalformedLocators(String locator) {

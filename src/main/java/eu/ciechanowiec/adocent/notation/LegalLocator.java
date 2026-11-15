@@ -46,8 +46,17 @@ public record LegalLocator(List<LegalUnitSpan> units) {
             && blank(written.substring(before.match().end(), after.match().start()));
     }
 
+    /*
+     * A recital stands outside the statutory hierarchy that a source act's text is read into, so a
+     * locator names only statutory units.
+     */
     private static boolean canonical(LegalUnitSpan span) {
-        return span.validDesignations() && span.match().group("label").equals(span.unit().keyword())
+        return span.unit().order() > 0 && written(span);
+    }
+
+    private static boolean written(LegalUnitSpan span) {
+        return span.validDesignations()
+            && span.match().group("label").equals(span.unit().keyword())
             && span.match().end("label") < span.match().start("designation")
             && span.match().group("designation").equals(LegalDesignation.canonical(span.match().group("designation")));
     }

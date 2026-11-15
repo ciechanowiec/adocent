@@ -34,7 +34,7 @@ public record LegalReferenceGrammar(String text) {
      * @return the unit spans in source order
      */
     public List<LegalUnitSpan> units() {
-        return PolishLegalNotation.units().stream().flatMap(
+        return LegalRecital.references().stream().flatMap(
             unit -> pattern(unit).matcher(this.text()).results().map(match -> this.bounded(unit, match))
         ).sorted(Comparator.comparingInt(span -> span.match().start())).toList();
     }

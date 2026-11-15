@@ -117,6 +117,31 @@ class LegalUnitReferenceTest {
         assertEquals(List.of(), findings(root, heading + "\n\nKonsument może odstąpić od umowy."), heading);
     }
 
+    /*
+     * A recital is named by a full word in the case of its sentence and ends with its act like any
+     * other reference.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        textBlock = """
+            Według motywów 75 i 76 k.s.h. ryzyko rośnie.|0
+            Motyw 4 k.s.h. wyjaśnia cel.|0
+            Zgodnie z motywem 12a k.s.h. przepis obowiązuje.|0
+            Ten motyw powraca w powieści.|0
+            Wybierz motyw z biblioteki i zapisz go.|0
+            Ten artykuł z gazety opisuje spór.|0
+            Każdy paragraf a nawet zdanie ma znaczenie.|0
+            Według motywów 75 i 76 ryzyko rośnie.|1
+            Według motywów 75 i 76 rozporządzenia 2016/679 ryzyko rośnie.|1
+            """
+    )
+    void readsARecitalInTheCaseOfItsSentence(String prose, int expected, @TempDir Path root) {
+        List<Finding> found = findings(root, prose);
+        assertEquals(expected, found.size(), found.toString());
+        assertTrue(found.stream().allMatch(finding -> finding.message().contains("motywów 75 i 76")), found.toString());
+    }
+
     @ParameterizedTest
     @ValueSource(
         strings = {"== § 1 Informacje poufne", "== § 2. Postanowienia ogólne", "== § 2a Zmiana umowy",

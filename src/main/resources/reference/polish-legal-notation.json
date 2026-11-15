@@ -188,6 +188,21 @@
       "keyword": "s."
     }
   ],
+  "recital": {
+    "keyword": "motyw",
+    "designation": "number-letter",
+    "forms": [
+      "motywu",
+      "motywowi",
+      "motywem",
+      "motywie",
+      "motywy",
+      "motywów",
+      "motywom",
+      "motywami",
+      "motywach"
+    ]
+  },
   "unitPhrases": {
     "proseSuffix": "act-abbreviation",
     "listJoins": [

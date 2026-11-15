@@ -630,6 +630,39 @@
             }
           }
         },
+        "recital": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "keyword",
+            "designation",
+            "forms"
+          ],
+          "properties": {
+            "keyword": {
+              "type": "string",
+              "pattern": "^[a-ząćęłńóśźż]+$"
+            },
+            "designation": {
+              "enum": [
+                "number-superscript-letter",
+                "number-letter",
+                "letter",
+                "ordinal-word",
+                "number-or-ordinal-word"
+              ]
+            },
+            "forms": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-ząćęłńóśźż]+$"
+              }
+            }
+          }
+        },
         "unitPhrases": {
           "type": "object",
           "additionalProperties": false,
@@ -1133,6 +1166,7 @@
       },
       "required": [
         "units",
+        "recital",
         "unitPhrases",
         "designations",
         "ordinals",

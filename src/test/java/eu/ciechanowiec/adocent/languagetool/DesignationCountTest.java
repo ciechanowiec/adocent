@@ -41,8 +41,10 @@ class DesignationCountTest {
             POLISH|Naruszono art. 32 ust. 1 i 2 Konstytucji.
             POLISH|Stosuje się art. 5 ust. 5 ustawy o podatku.
             POLISH|Przyznanie w § 7 ust. 2 pkt 6 uchwały budzi wątpliwości.
+            POLISH|Według motywów 75 i 76 rozporządzenia ryzyko rośnie.
             ENGLISH|The ruling breaches Article 32(1) and (2) of the Constitution.
             ENGLISH|Article 5(5) of the act applies.
+            ENGLISH|Recitals 75 and 76 of the regulation apply.
             """
     )
     void readsTheLastDesignationOfAReferenceAsNoCount(Language language, String prose) {
@@ -52,7 +54,7 @@ class DesignationCountTest {
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"Sejm przyjął 5 ustawy w tym roku.", "Według motywów 75 i 76 rozporządzenia ryzyko rośnie."}
+        strings = {"Sejm przyjął 5 ustawy w tym roku.", "W powieści autor zestawił 5 motywy i 3 wątki."}
     )
     void keepsTheNumeralRulesAfterAnOrdinaryNumber(String prose) {
         List<String> rules = this.rulesOf(prose, Language.POLISH);
