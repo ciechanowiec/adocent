@@ -46,15 +46,17 @@ class EditingCommentaryCommandTest {
 
     private static final String APPLICATION = "include::editing.adoc[]";
 
-    private static final int SOURCE_ANCHOR = 42;
+    private static final int ABOUT_HEADING = 42;
 
-    private static final int COLLIDING_ANCHOR = 44;
+    private static final int SOURCE_ANCHOR = 46;
 
-    private static final int EXTRA_TEXT = 45;
+    private static final int COLLIDING_ANCHOR = 48;
 
-    private static final int DUPLICATE_HEADING = 48;
+    private static final int EXTRA_TEXT = 49;
 
-    private static final int MISPLACED_RECORD = 50;
+    private static final int DUPLICATE_HEADING = 52;
+
+    private static final int MISPLACED_RECORD = 54;
 
     private static final String BIBLIOGRAPHY = "Citation.BibliographyFormat";
 
@@ -248,13 +250,16 @@ class EditingCommentaryCommandTest {
         assertExpected(
             findings, List.of(
                 new Expected(
+                    "Structure.AboutSection", ABOUT_HEADING, 1,
+                    "The document.about required document fragment is written where it does not belong"
+                ),
+                new Expected(
                     BIBLIOGRAPHY, EXTRA_TEXT, 1,
                     "The line inside the bibliography is neither an entry item nor a field of one"
                 ),
                 new Expected(
                     BIBLIOGRAPHY, DUPLICATE_HEADING, 1,
-                    "A section is opened between the bibliography and \"About the Document\"; "
-                        + "move it before the bibliography"
+                    "A section is opened after the bibliography, which closes the document"
                 ),
                 new Expected(
                     "Markup.RenderDiagnostics", DUPLICATE_HEADING, 1,
@@ -333,8 +338,8 @@ class EditingCommentaryCommandTest {
         Path input = this.root.resolve(INCLUDED);
         Files.writeString(
             input, Files.readString(input).replace(
-                "[[sources]]",
-                ". The rule in " + GUIDELINE + " requires direct verbs.\n\n[[sources]]"
+                "== About the Document",
+                ". The rule in " + GUIDELINE + " requires direct verbs.\n\n== About the Document"
             ).replace("The gate is open.footnote:", ". The gate is open.footnote:")
         );
         List<JsonNode> original = findings(run);
@@ -373,8 +378,8 @@ class EditingCommentaryCommandTest {
         Path input = this.root.resolve(INCLUDED);
         Files.writeString(
             input, Files.readString(input).replace(
-                "[[sources]]",
-                "[[source-records]]\n== Source Records\n\nThe record lists the sources.\n\n[[sources]]"
+                "== About the Document",
+                "[[source-records]]\n== Source Records\n\nThe record lists the sources.\n\n== About the Document"
             )
         );
         return run;

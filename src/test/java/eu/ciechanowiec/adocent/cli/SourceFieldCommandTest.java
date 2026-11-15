@@ -108,20 +108,14 @@ class SourceFieldCommandTest {
         assertEquals(BYTES, Files.readString(root.resolve(ARCHIVE)));
     }
 
-    /*
-     * A blank last field of the record leaves its description list item open, so AsciiDoc reads the
-     * anchor of the section about the document, written after the source list, as its description.
-     */
     private static void assertFindings(JsonNode findings, int line, SourceClass kind) {
         boolean shared = kind == SourceClass.ARCHIVED_FILE;
-        assertEquals(shared ? 3 : 2, findings.size(), findings.toString());
+        assertEquals(shared ? 3 : 1, findings.size(), findings.toString());
         JsonNode finding = findings.get(shared ? 1 : 0);
         assertFinding(finding, line, "Source.FieldSchema");
         if (shared) {
             assertFinding(findings.get(0), line, "Citation.BibliographyFormat");
             assertFinding(findings.get(2), line + 1, "Citation.BibliographyFormat");
-        } else {
-            assertFinding(findings.get(1), line + 2, "Markup.AnchorFormat");
         }
     }
 
@@ -153,11 +147,10 @@ class SourceFieldCommandTest {
         String claim = "pl".equals(language) ? "Brama jest otwarta." : BYTES;
         return "= %s%n%s%n%n%s%n%n%sfootnote:gate[<<record>>, line 1: \"+%s+\".]%n%n"
             .formatted(title, fragment(defaults, "header"), fragment(defaults, "htmlPreamble"), claim, BYTES)
-            + "[[sources]]\n== " + ("pl".equals(language) ? "Źródła" : "Sources") + "\n\n"
+            + about(language) + "\n\n[[sources]]\n== " + ("pl".equals(language) ? "Źródła" : "Sources") + "\n\n"
             + ". [[record,Record]]_Record_\n[horizontal.source-fields]\nTitle:: Record\n"
             + (kind == SourceClass.REQUEST ? "" : "Type:: Other\nDescription:: Paper index of records\n")
-            + "Status:: unknown\n" + fields(language, kind) + "\n[[about-the-document]]\n" + about(language) + "\n\n"
-            + fragment(defaults, "htmlFooter") + "\n";
+            + "Status:: unknown\n" + fields(language, kind) + "\n" + fragment(defaults, "htmlFooter") + "\n";
     }
 
     private static String fields(String language, SourceClass kind) {

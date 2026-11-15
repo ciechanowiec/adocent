@@ -19,7 +19,7 @@ class MechanismCommandTest {
 
     private static final String INCLUDED = "bibliography/entry.adoc";
 
-    private static final String SOURCES = "[[sources]]";
+    private static final String ABOUT = "== About the Document";
 
     private static final String SECTION = "[[mechanisms]]\n== Mechanisms\n\n";
 
@@ -46,12 +46,12 @@ class MechanismCommandTest {
         Path included = this.root.resolve(INCLUDED);
         String original = Files.readString(included);
         Files.writeString(this.root.resolve(".adocent/vocabulary.txt"), "Sources\n" + change.vocabulary() + "\n");
-        String control = original.replace(SOURCES, SECTION + change.control() + "\n\n" + SOURCES);
+        String control = original.replace(ABOUT, SECTION + change.control() + "\n\n" + ABOUT);
         Files.writeString(included, control);
         Outcome accepted = linted(run);
         assertEquals(ExitCode.COMPLETED, accepted.code(), accepted.output() + accepted.diagnostics());
         assertEquals(0, LintCommandTest.parsed(accepted).size(), accepted.output());
-        Files.writeString(included, original.replace(SOURCES, SECTION + change.mutation() + "\n\n" + SOURCES));
+        Files.writeString(included, original.replace(ABOUT, SECTION + change.mutation() + "\n\n" + ABOUT));
         Outcome rejected = linted(run);
         assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
         JsonNode findings = LintCommandTest.parsed(rejected);

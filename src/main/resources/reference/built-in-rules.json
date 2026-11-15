@@ -2036,7 +2036,7 @@
     "name": "BibliographyFormat",
     "languages": "any",
     "severity": "error",
-    "summary": "Bibliography entry outside the anchor, label, and field form, or a bibliography not directly before the About section",
+    "summary": "Bibliography entry outside the anchor, label, and field form",
     "rationale": "A bibliography entry is the identity of a source, and an entry written outside the anchor, label and field form renders as a bracketed identifier whose fields no reader and no check can resolve.",
     "reference": "README-guideline-writing.adoc#bibliography-markup",
     "failingExample": "* [[[storage-spec]]] The specification the customer sent at some point."

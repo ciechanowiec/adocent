@@ -31,16 +31,6 @@ public enum CitationBibliographyMessage implements FindingWording {
     SECTION_TITLE("message.citation.bibliographyFormat.title"),
 
     /**
-     * A section between the bibliography and the closing section.
-     */
-    SECTION_BETWEEN("message.citation.bibliographyFormat.between"),
-
-    /**
-     * A bibliography after the closing section.
-     */
-    DISPLACED_BIBLIOGRAPHY("message.citation.bibliographyFormat.displaced"),
-
-    /**
      * A section after a bibliography that closes the document.
      */
     TRAILING_SECTION("message.citation.bibliographyFormat.trailing"),

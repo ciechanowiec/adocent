@@ -127,9 +127,9 @@ class ArchiveIdentityCommandTest {
         String claim = "pl".equals(language) ? "Brama jest otwarta." : BYTES;
         return "= %s%n%s%n%n%s%n%n%sfootnote:gate[<<record>>, line 1: \"+%s+\".]%n%n"
             .formatted(title, fragment(defaults, "header"), fragment(defaults, "htmlPreamble"), claim, BYTES)
-            + "[[sources]]\n== " + ("pl".equals(language) ? "Źródła" : "Sources") + "\n\n"
+            + about(language) + "\n\n[[sources]]\n== " + ("pl".equals(language) ? "Źródła" : "Sources") + "\n\n"
             + entry()
-            + "\n" + about(language) + "\n\n" + fragment(defaults, "htmlFooter") + "\n";
+            + "\n" + fragment(defaults, "htmlFooter") + "\n";
     }
 
     private static String entry() {

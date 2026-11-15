@@ -61,7 +61,7 @@ class StructureLayoutCommandTest {
                 language, "Kurier dostarcza formularze.", "The courier delivers the forms."
             )
             + "\n\n";
-        original = original.replace("[[sources]]", sections + "[[sources]]");
+        original = original.replace(about, sections + about);
         String english = "The note describes the gate. The guard locks the door. "
             + "The clerk collects the forms. The courier brings the parcel.";
         String prose = wording(

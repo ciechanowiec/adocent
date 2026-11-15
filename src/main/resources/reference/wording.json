@@ -1085,14 +1085,6 @@
       "en": "The bibliography section is titled \"%s\" rather than \"%s\"",
       "pl": "Zatytułuj wykaz źródeł \"%2$s\" zamiast \"%1$s\""
     },
-    "message.citation.bibliographyFormat.between": {
-      "en": "A section is opened between the bibliography and \"%s\"; move it before the bibliography",
-      "pl": "Między wykazem źródeł a sekcją \"%s\" zaczyna się inna sekcja; przenieś ją przed wykaz źródeł"
-    },
-    "message.citation.bibliographyFormat.displaced": {
-      "en": "The bibliography follows \"%s\"; move it directly before that section, which closes the document",
-      "pl": "Wykaz źródeł stoi po sekcji \"%s\"; przenieś go bezpośrednio przed tę sekcję, która zamyka dokument"
-    },
     "message.citation.bibliographyFormat.trailing": {
       "en": "A section is opened after the bibliography, which closes the document",
       "pl": "Po wykazie źródeł, który zamyka dokument, zaczyna się kolejna sekcja"

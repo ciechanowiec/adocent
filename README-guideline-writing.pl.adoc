@@ -382,7 +382,7 @@ W propozycji zdanie "Proponujemy otwarcie biblioteki w niedziele" wprowadza prop
 [[zamkniety-wykaz-zrodel]]
 ==== Wykaz wszystkich i tylko przywołanych źródeł
 
-. Dokument, który wskazuje źródła, zawiera [[wykaz-zrodel]]_wykaz źródeł_. Wykaz jest zamknięty w obu kierunkach. Każdy odsyłacz źródłowy w tekście prowadzi do źródła w wykazie. Każde źródło w wykazie jest przywołane co najmniej raz, więc usuwa się źródło, na którym nie opiera się żadne stwierdzenie. xref:#zlecenie[Zlecenie] jest źródłem, które można przywołać tak jak każde inne.
+. Dokument, który wskazuje źródła, kończy się [[wykaz-zrodel]]_wykazem źródeł_. Wykaz jest zamknięty w obu kierunkach. Każdy odsyłacz źródłowy w tekście prowadzi do źródła w wykazie. Każde źródło w wykazie jest przywołane co najmniej raz, więc usuwa się źródło, na którym nie opiera się żadne stwierdzenie. xref:#zlecenie[Zlecenie] jest źródłem, które można przywołać tak jak każde inne.
 +
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -2554,7 +2554,7 @@ Wniosek musi dotrzeć do xref:#termin-zlozenia[terminu złożenia].
 [[zapis-wykazu-zrodel]]
 === Pozycje wykazu źródeł z kotwicami i polami
 
-. xref:#wykaz-zrodel[Wykaz źródeł], zatytułowany [.lang-en]_Sources_ po angielsku i _Źródła_ po polsku, jest ostatnią sekcją przed sekcją _O dokumencie_ i ma kotwicę blokową `+[[sources]]+` bezpośrednio nad nagłówkiem. Każde źródło jest jedną pozycją listy uporządkowanej, której kotwica zawiera identyfikator i xref:#etykieta-odwolania[etykietę odwołania], w postaci `+[[id,Etykieta odwołania]]+`. xref:#tekst-odwolania-do-kotwicy[Reguła odwołań do kotwic innych niż sekcje] nadal wymaga jawnego tekstu łącza dla każdego `xref` prowadzącego do pozycji. Identyfikator kotwicy ma format [.lang-en]_kebab-case_ z małymi literami, zgodnie z xref:#format-identyfikatora-kotwicy[regułami nazywania kotwic]. Natywnego https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[atrybutu bibliografii AsciiDoc^], `[bibliography]`, nie używa się, ponieważ jego renderowanie pomija etykiety odwołań.
+. xref:#wykaz-zrodel[Wykaz źródeł] jest ostatnią sekcją dokumentu, zatytułowaną [.lang-en]_Sources_ po angielsku i _Źródła_ po polsku, z kotwicą blokową `+[[sources]]+` bezpośrednio nad nagłówkiem. Każde źródło jest jedną pozycją listy uporządkowanej, której kotwica zawiera identyfikator i xref:#etykieta-odwolania[etykietę odwołania], w postaci `+[[id,Etykieta odwołania]]+`. xref:#tekst-odwolania-do-kotwicy[Reguła odwołań do kotwic innych niż sekcje] nadal wymaga jawnego tekstu łącza dla każdego `xref` prowadzącego do pozycji. Identyfikator kotwicy ma format [.lang-en]_kebab-case_ z małymi literami, zgodnie z xref:#format-identyfikatora-kotwicy[regułami nazywania kotwic]. Natywnego https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[atrybutu bibliografii AsciiDoc^], `[bibliography]`, nie używa się, ponieważ jego renderowanie pomija etykiety odwołań.
 
 . xref:#etykieta-odwolania[Etykieta odwołania] daje dość kontekstu, by rozpoznać źródło, i pozostaje czytelna przy powtarzaniu w odsyłaczach źródłowych. Zawiera dane identyfikujące, takie jak przedmiot źródła, autor lub organizacja i rok, bez odtwarzania całej pozycji. Etykieta odwołania jest unikalna wśród pozycji i różna od identyfikatora kotwicy. Wiersz pozycji zawiera wyłącznie etykietę odwołania, zapisaną kursywą.
 +

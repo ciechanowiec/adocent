@@ -135,7 +135,7 @@ class EntryFormTest {
     @SneakyThrows
     void reportsAMissingIncludedLabelAtItsOriginalLine(@TempDir Path root) {
         Files.writeString(root.resolve("entry.adoc"), ". [[storage-spec]]_Storage Specification_\n" + FIELDS);
-        List<Finding> findings = CitationWorkspace.bibliography(this.language).findings(
+        List<Finding> findings = new BibliographyFormat().findings(
             new CitationWorkspace(root, this.language).parsed(
                 CitationWorkspace.around(OPENED + "include::entry.adoc[]")
             )
@@ -157,7 +157,7 @@ class EntryFormTest {
         Files.writeString(fields, valid);
         assertEquals(List.of(), raised(root, "include::entry.adoc[]"));
         Files.writeString(fields, valid + "Type:: Report\n");
-        List<Finding> findings = CitationWorkspace.bibliography(this.language).findings(
+        List<Finding> findings = new BibliographyFormat().findings(
             new CitationWorkspace(root, this.language).parsed(
                 CitationWorkspace.around(OPENED + "include::entry.adoc[]")
             )
@@ -201,7 +201,7 @@ class EntryFormTest {
 
     private List<String> raised(Path root, String entry) {
         return new CitationWorkspace(root, this.language)
-            .raised(CitationWorkspace.around(OPENED + entry), CitationWorkspace.bibliography(this.language));
+            .raised(CitationWorkspace.around(OPENED + entry), new BibliographyFormat());
     }
 
     private String said(FindingWording message, Object... arguments) {

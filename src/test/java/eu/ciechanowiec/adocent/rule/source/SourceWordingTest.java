@@ -3,7 +3,6 @@ package eu.ciechanowiec.adocent.rule.source;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Language;
@@ -11,8 +10,6 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RecordType;
 import eu.ciechanowiec.adocent.facts.SourceClass;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
-import eu.ciechanowiec.adocent.host.YamlText;
-import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import eu.ciechanowiec.adocent.rule.citation.CitationChecks;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -63,9 +60,7 @@ class SourceWordingTest {
             )
         );
         assertTrue(
-            CitationChecks.all(
-                new EffectiveConfiguration(new YamlText("{}").parsed(), new RuleCatalog(), Language.POLISH)
-            ).stream().filter(check -> "BibliographyFormat".equals(check.id().name()))
+            CitationChecks.all().stream().filter(check -> "BibliographyFormat".equals(check.id().name()))
                 .flatMap(check -> check.findings(parsed).stream()).anyMatch(
                     finding -> finding.message().contains("występuje w pozycji dwa razy")
                 )

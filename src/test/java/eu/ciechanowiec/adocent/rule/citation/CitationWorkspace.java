@@ -1,13 +1,10 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
-import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
-import eu.ciechanowiec.adocent.host.YamlText;
-import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.NativeRecords;
 import java.nio.file.Files;
@@ -88,29 +85,5 @@ record CitationWorkspace(Path root, Language language) {
         Files.writeString(file, new NativeRecords(this.language()).text(text));
         ProjectRepository repository = new ProjectRepository(this.root());
         return new DocumentParse(repository, repository.required(file), this.language()).parsed();
-    }
-
-    /**
-     * Builds the bibliography rule under the neutral configuration, whose section about the document
-     * opens with the built-in heading.
-     *
-     * @param language the language of the documents the rule reads
-     * @return the rule, ready to read a document
-     */
-    static BibliographyFormat bibliography(Language language) {
-        return bibliography(language, "{}");
-    }
-
-    /**
-     * Builds the bibliography rule under a configuration of its own.
-     *
-     * @param language the language of the documents the rule reads
-     * @param yaml     the configuration file the run reads
-     * @return the rule, ready to read a document
-     */
-    static BibliographyFormat bibliography(Language language, String yaml) {
-        return new BibliographyFormat(
-            new EffectiveConfiguration(new YamlText(yaml).parsed(), new RuleCatalog(), language)
-        );
     }
 }
