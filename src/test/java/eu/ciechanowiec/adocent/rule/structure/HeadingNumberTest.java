@@ -62,6 +62,12 @@ class HeadingNumberTest {
             "POLISH|== § 12 Postanowienia końcowe|§ 12|4-8",
             "POLISH|== § 2a Zmiana umowy|§ 2a|4-8",
             "POLISH|== §3 Zakres|§3|4-6",
+            "ENGLISH|== Art. 27. Withdrawal|Art. 27.|4-12",
+            "ENGLISH|== Art. 3 Definitions|Art. 3|4-10",
+            "POLISH|== Art. 27. Odstąpienie od umowy|Art. 27.|4-12",
+            "POLISH|== Art. 3 Definicje|Art. 3|4-10",
+            "POLISH|== Art. 12a Zmiana regulaminu|Art. 12a|4-12",
+            "POLISH|== Art.5 Zakres|Art.5|4-9",
             "ENGLISH|== *1. Overview*|1.|5-7",
             "POLISH|== *1. Przegląd*|1.|5-7"
         }
@@ -115,9 +121,18 @@ class HeadingNumberTest {
             "ENGLISH|== `1.` Literal",
             "ENGLISH|=== 1.",
             "ENGLISH|== § 5 of the Lease",
+            "ENGLISH|== Art. 5 of the Lease",
+            "ENGLISH|== Art. 6 GDPR in Practice",
             "POLISH|== 2024 w liczbach",
             "POLISH|== § 5 umowy a prawo konsumenckie",
             "POLISH|== § 5 ust. 2 umowy",
+            "POLISH|== Art. 5 ust. 2 umowy",
+            "POLISH|== Art. 6 RODO w praktyce",
+            "POLISH|== Art. 415 KC w orzecznictwie",
+            "POLISH|== Art. 30 Konstytucji a wolność słowa",
+            "POLISH|== Art. 2 Konstytucja w sądzie",
+            "POLISH|== § 4 KC",
+            "POLISH|== Art. 23 k.c.",
             "POLISH|== 5G w Polsce",
             "POLISH|== 800+ dla rodzin",
             "POLISH|== II wojna światowa",
@@ -154,7 +169,7 @@ class HeadingNumberTest {
     @ParameterizedTest
     @CsvSource(
         delimiter = '|',
-        value = {"ENGLISH|=== 1.", "POLISH|=== § 1.", "POLISH|=== 2.1."}
+        value = {"ENGLISH|=== 1.", "POLISH|=== § 1.", "POLISH|=== Art. 27.", "POLISH|=== 2.1."}
     )
     void leavesALabelWithoutWordingToTheHeadingPunctuationRule(Language language, String heading) {
         String document = "= Notes\n\n== Part\n\n" + heading + "\n\nText.\n";

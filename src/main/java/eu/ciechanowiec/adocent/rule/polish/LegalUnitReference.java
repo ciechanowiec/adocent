@@ -62,9 +62,10 @@ record LegalUnitReference() implements BuiltInCheck {
     }
 
     /*
-     * A heading that opens with a typed paragraph number, as in "== § 1 Informacje poufne", numbers its
-     * section rather than citing a provision. Structure.HeadingNumber reports that label, so the unit
-     * is left out here, while the rest of the heading remains checked.
+     * A heading that opens with a typed paragraph or article number, as in "== § 1 Informacje poufne" or
+     * "== Art. 27. Odstąpienie od umowy", numbers its section rather than citing a provision.
+     * Structure.HeadingNumber reports that label, so the unit is left out here, while the rest of the
+     * heading remains checked.
      */
     private static List<LegalUnitSpan> cited(LegalReferenceWording wording, Set<HeadingLine> headings) {
         List<LegalUnitSpan> units = new LegalReferenceGrammar(wording.text()).units();
@@ -78,7 +79,7 @@ record LegalUnitReference() implements BuiltInCheck {
         int start = unit.match().start();
         return LABEL_PREFIX.matcher(text.substring(0, start)).matches()
             && HeadingLabel.of(text.substring(start)).filter(label -> label.offset() == 0)
-                .filter(label -> label.label().startsWith("§")).isPresent();
+                .filter(HeadingLabel::provision).isPresent();
     }
 
     /*

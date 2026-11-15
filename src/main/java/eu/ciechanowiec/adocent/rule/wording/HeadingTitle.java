@@ -10,8 +10,9 @@ import java.util.regex.Pattern;
  * does a typed {@link HeadingLabel}, such as {@code 2.1.} in {@code 2.1. Uwierzytelnianie tokenem},
  * {@code a)} or {@code IV.}, whose first word is the word after the label. A single number without
  * label punctuation, as in {@code 5 kroków}, and an ordinal before a lowercase word, as in
- * {@code 18. urodziny}, remain part of the title. The same holds for a paragraph-sign label, as in
- * {@code § 1. Postanowienia ogólne}.
+ * {@code 18. urodziny}, remain part of the title. A provision label, as {@code § 1.} in
+ * {@code § 1. Postanowienia ogólne} or {@code Art. 27.} in {@code Art. 27. Odstąpienie od umowy}, is
+ * skipped like {@code 2.1.}.
  * Both readings lose the same prefix, so code and names retain their positions within the title.
  * Findings still belong to the original heading, which keeps their source columns unchanged.
  * Paragraph headers keep their own sentence boundary.

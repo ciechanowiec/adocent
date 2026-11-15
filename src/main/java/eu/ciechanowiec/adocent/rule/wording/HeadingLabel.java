@@ -1,5 +1,8 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.notation.ActAbbreviationCandidate;
+import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -10,10 +13,12 @@ import java.util.regex.Pattern;
  *
  * <p>A label is an arabic number of one to three digits per level, such as {@code 1.}, {@code 2.1.},
  * {@code 2.1} or {@code 1)}, a single Latin letter, such as {@code a)} or {@code A.}, or a Roman
- * numeral, such as {@code IV.}, each also enclosed in brackets, as in {@code (a)}. A paragraph sign with
- * a number, as in {@code § 1. Postanowienia ogólne} or {@code § 2 Zakres umowy}, numbers a section of a
- * contract or terms of service. Without a period it is a label only before a capitalized word, because
- * {@code § 5 umowy} cites a provision. More wording follows the label after whitespace, and bold or
+ * numeral, such as {@code IV.}, each also enclosed in brackets, as in {@code (a)}. A paragraph sign or
+ * an article abbreviation with a number, as in {@code § 1. Postanowienia ogólne} or
+ * {@code Art. 27 Odstąpienie od umowy}, numbers a provision of a contract, terms of service or an act.
+ * Without a period after the number it is a label only before a capitalized word that names no act,
+ * because {@code § 5 umowy}, {@code Art. 6 RODO} and {@code Art. 30 Konstytucji} cite a provision.
+ * More wording follows the label after whitespace, and bold or
  * italic marks may enclose it. A number or a word that carries no label punctuation
  * stays wording, so
  * {@code 2024 w liczbach}, {@code 5G}, {@code II wojna} and {@code A Guide} open with no label. A
@@ -34,7 +39,11 @@ public record HeadingLabel(String label, int offset, int end) {
 
     private static final String CORE = "(?:%s(?:\\.%s)*|[A-Za-z]|%s)".formatted(NUMBER, NUMBER, ROMAN);
 
-    private static final String SECTION = "§\\h*" + NUMBER + "[a-z]{0,3}\\.?";
+    private static final String PROVISION = "(?:§|[Aa]rt\\.)";
+
+    private static final String SECTION = PROVISION + "\\h*" + NUMBER + "[a-z]{0,3}\\.?";
+
+    private static final Pattern PROVISION_LABEL = Pattern.compile(PROVISION + ".*");
 
     private static final Pattern LABEL = Pattern.compile(
         "^\\h*[*_]{0,2}(?<label>\\(%s\\)|%s[.)]|%s(?:\\.%s)+|%s)[*_]{0,2}\\h+(?=(?<next>\\S+))"
@@ -70,11 +79,43 @@ public record HeadingLabel(String label, int offset, int end) {
         String next = found.group("next");
         boolean ordinal = ORDINAL.matcher(label).matches() && Character.isLowerCase(next.codePointAt(0));
         boolean quantity = DECIMAL.matcher(label).matches() && UNITS.contains(next.replaceFirst("[,.;:]$", ""));
-        boolean citation = label.startsWith("§") && !label.endsWith(".") && opensLowercase(next);
+        boolean citation = numbersProvision(label) && !label.endsWith(".") && cites(next);
         return !(ordinal || quantity || citation);
+    }
+
+    private static boolean numbersProvision(String label) {
+        return PROVISION_LABEL.matcher(label).matches();
+    }
+
+    /*
+     * The word after an unpunctuated provision number names what the provision belongs to: a lowercase
+     * word, as in "§ 5 umowy", an act abbreviation, as in "Art. 6 RODO", or an established act name in
+     * any grammatical case, as in "Art. 30 Konstytucji".
+     */
+    private static boolean cites(String word) {
+        return opensLowercase(word) || new ActAbbreviationCandidate(" " + word).after(0).isPresent()
+            || namesAct(word.replaceFirst("(?U)\\P{L}+$", ""));
     }
 
     private static boolean opensLowercase(String word) {
         return word.codePoints().filter(Character::isLetter).findFirst().stream().noneMatch(Character::isUpperCase);
+    }
+
+    private static boolean namesAct(String word) {
+        WordReadings readings = new WordReadings(Language.POLISH);
+        return PolishLegalNotation.establishedActs().stream().anyMatch(
+            act -> act.spelledBy(word) || readings.of(word).stream()
+                .anyMatch(reading -> WordReadings.lemma(reading).equalsIgnoreCase(act.name()))
+        );
+    }
+
+    /**
+     * Tells whether the label numbers a provision with a paragraph sign or an article abbreviation, as
+     * {@code § 1.} or {@code Art. 27.} do.
+     *
+     * @return whether the label opens with {@code §} or {@code Art.}
+     */
+    public boolean provision() {
+        return numbersProvision(this.label());
     }
 }
