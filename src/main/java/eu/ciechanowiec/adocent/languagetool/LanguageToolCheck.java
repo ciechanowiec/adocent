@@ -287,6 +287,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(InsertedDesignation::keeps)
             .filter(InstrumentalPhrase::keeps)
             .filter(IntroducedConjunction::keeps)
+            .filter(IntroducingVerb::keeps)
             .filter(LaterNounPhrase::keeps)
             .filter(MainClause::keeps);
     }
