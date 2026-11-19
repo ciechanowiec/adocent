@@ -1,0 +1,6 @@
+= Dokument
+
+Sala kosztuje 500 zł za dzień.
+
+// adocent-disable-next-line Prose.ConjunctionOpening
+Ale sprzątanie kosztuje dodatkowo.

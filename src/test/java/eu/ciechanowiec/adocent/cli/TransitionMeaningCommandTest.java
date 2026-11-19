@@ -48,7 +48,7 @@ class TransitionMeaningCommandTest {
         strings = {
             "The bridge is closed. So we must use the tunnel.",
             "The bridge is closed. We must use the tunnel.",
-            ". The office opens on weekdays.\n\n. But it closes on holidays.",
+            ". The office opens on weekdays. But it closes on holidays.\n\n. The desk opens at 09:00.",
             ". The office opens on weekdays.\n\n. It closes on holidays.",
             "The cashier counts the cash at the end of the day.",
             "The cashier counts the cash at closing time.",

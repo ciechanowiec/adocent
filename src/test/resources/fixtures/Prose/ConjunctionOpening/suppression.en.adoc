@@ -1,0 +1,6 @@
+= Title
+
+The venue costs EUR 500 per day.
+
+// adocent-disable-next-line Prose.ConjunctionOpening
+But cleaning costs extra.

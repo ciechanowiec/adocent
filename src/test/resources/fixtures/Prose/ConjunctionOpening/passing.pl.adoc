@@ -1,0 +1,5 @@
+= Dokument
+
+Sala kosztuje 500 zł za dzień.
+
+Sprzątanie kosztuje dodatkowo, ale krzesła są wliczone.

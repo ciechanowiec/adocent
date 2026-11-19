@@ -1,0 +1,22 @@
+= Title
+
+The example below is text on display rather than prose:
+
+----
+But cleaning costs extra.
+----
+
+The hall is free. But the kitchen is booked.
+
+|===
+|Option |Note
+
+|Card
+|But only above EUR 10
+|===
+
+The kit holds a torch and a lamp.
+
+So far, the hall has 80 seats.
+
+So the meeting moves to Room 4.

@@ -1,0 +1,5 @@
+= Title
+
+The venue costs EUR 500 per day.
+
+Cleaning costs extra, but the chairs are included.

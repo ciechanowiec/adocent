@@ -1206,6 +1206,27 @@
     "failingExample": "sockets, buffers and timers"
   },
   {
+    "id": "Prose.ConjunctionOpening",
+    "group": "Prose",
+    "name": "ConjunctionOpening",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Paragraph that opens with a conjunction joining it to the paragraph before it",
+    "rationale": "A paragraph that opens with and, but or so continues the paragraph before it. A qualification or a consequence belongs in the paragraph it qualifies, and a new paragraph reads without the one before it.",
+    "reference": "README-guideline-writing.adoc#single-topic-rule",
+    "failingExample": "But cleaning costs extra.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/conjunction-opening-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/conjunction-opening-pl"
+      }
+    ]
+  },
+  {
     "id": "Prose.Repetition",
     "group": "Prose",
     "name": "Repetition",

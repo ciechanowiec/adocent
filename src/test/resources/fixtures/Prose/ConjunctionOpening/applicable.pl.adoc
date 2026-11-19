@@ -1,0 +1,22 @@
+= Dokument
+
+Poniższy przykład to tekst do pokazania, a nie proza:
+
+----
+Ale sprzątanie kosztuje dodatkowo.
+----
+
+Sala jest wolna. Ale kuchnia jest zajęta.
+
+|===
+|Opcja |Uwaga
+
+|Karta
+|Ale tylko powyżej 10 zł
+|===
+
+Zestaw zawiera latarkę i lampę.
+
+A. Nowak podpisał umowę.
+
+Więc spotkanie odbędzie się w sali 4.

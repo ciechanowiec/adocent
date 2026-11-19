@@ -1269,6 +1269,30 @@
         "fundament\\p{L}* nasz\\p{L}* (?:przewagi|sukcesu|działalności|strategii|marki)"
       ]
     },
+    "prose/conjunction-opening-en": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "and",
+        "but",
+        "or",
+        "so(?! (?:far|much|many|long as)(?![\\p{L}\\p{N}_]))",
+        "yet",
+        "nor"
+      ]
+    },
+    "prose/conjunction-opening-pl": {
+      "kind": "patterns",
+      "language": "pl",
+      "entries": [
+        "a",
+        "i",
+        "ale",
+        "lecz",
+        "więc",
+        "bo"
+      ]
+    },
     "prose/cursing-en": {
       "kind": "patterns",
       "language": "en",

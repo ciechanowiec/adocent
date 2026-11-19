@@ -21,6 +21,11 @@ public enum ProseSentenceMessage implements FindingWording {
     COLON_CAPITAL("message.prose.colonCase.capital"),
 
     /**
+     * A paragraph that opens with a conjunction tying it to the paragraph before it.
+     */
+    CONJUNCTION_OPENING("message.prose.conjunctionOpening.paragraph"),
+
+    /**
      * An exclamation point in body text.
      */
     EXCLAMATION("message.prose.exclamation.point"),

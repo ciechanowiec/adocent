@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Prose.ConjunctionOpening",
+    "message": "'Więc' otwiera akapit i wiąże go z poprzednim; połącz oba akapity albo zacznij akapit od jego własnego podmiotu",
+    "line": 22,
+    "column": 1,
+    "severity": "error"
+  }
+]

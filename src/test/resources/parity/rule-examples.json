@@ -1866,6 +1866,90 @@
     "pl": "<error>Warto zauważyć, że</error> muzeum jest zamknięte w poniedziałki.\n\n<error>Innymi słowy</error> otwiera się we wtorki."
   },
   {
+    "rule": "Prose.ConjunctionOpening",
+    "scenario": "defect-1",
+    "en": "The venue costs EUR 500 per day.\n\n<error>But</error> cleaning costs extra.",
+    "pl": "Sala kosztuje 500 zł za dzień.\n\n<error>Ale</error> sprzątanie kosztuje dodatkowo."
+  },
+  {
+    "rule": "Prose.ConjunctionOpening",
+    "scenario": "defect-2",
+    "en": "The hall is booked on Friday.\n\n<error>So</error> the meeting moves to Room 4.",
+    "pl": "Sala jest zajęta w piątek.\n\n<error>Więc</error> spotkanie odbędzie się w sali 4."
+  },
+  {
+    "rule": "Prose.ConjunctionOpening",
+    "scenario": "defect-3",
+    "en": "The hall seats 80 people.\n\n<error>And</error> the stage seats 12.",
+    "pl": "Sala mieści 80 osób.\n\n<error>A</error> scena mieści 12 osób."
+  },
+  {
+    "rule": "Prose.ConjunctionOpening",
+    "scenario": "accepted-1",
+    "en": "The hall is free. But the kitchen is booked.",
+    "pl": "Sala jest wolna. Ale kuchnia jest zajęta."
+  },
+  {
+    "rule": "Prose.ConjunctionOpening",
+    "scenario": "accepted-2",
+    "en": "Cleaning costs extra, but the chairs are included.",
+    "pl": "Sprzątanie kosztuje dodatkowo, ale krzesła są wliczone."
+  },
+  {
+    "rule": "Prose.ConjunctionOpening",
+    "scenario": "accepted-3",
+    "en": "So far, the hall has 80 seats.",
+    "pl": "A. Nowak podpisał umowę."
+  },
+  {
+    "rule": "Prose.ConjunctionOpening",
+    "scenario": "inline-quotation",
+    "en": "The guard says:\n\n\"`But the museum is closed.`\"",
+    "pl": "Strażnik mówi:\n\n\"`Ale muzeum jest zamknięte.`\""
+  },
+  {
+    "rule": "Prose.ConjunctionOpening",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nBut cleaning costs extra.\n----",
+    "pl": "[source,text]\n----\nAle sprzątanie kosztuje dodatkowo.\n----"
+  },
+  {
+    "rule": "Prose.ConjunctionOpening",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nBut the museum is closed.\n____",
+    "pl": "[quote]\n____\nAle muzeum jest zamknięte.\n____"
+  },
+  {
+    "rule": "Prose.ConjunctionOpening",
+    "scenario": "heading-outside-body-scope",
+    "en": "== But the Kitchen Costs Extra",
+    "pl": "== Ale kuchnia kosztuje dodatkowo"
+  },
+  {
+    "rule": "Prose.ConjunctionOpening",
+    "scenario": "list",
+    "en": ". The hall seats 80 people.\n. <error>But</error> the stage seats 12.",
+    "pl": ". Sala mieści 80 osób.\n. <error>Ale</error> scena mieści 12 osób."
+  },
+  {
+    "rule": "Prose.ConjunctionOpening",
+    "scenario": "table",
+    "en": "|===\n|But only above EUR 10\n|===",
+    "pl": "|===\n|Ale tylko powyżej 10 zł\n|==="
+  },
+  {
+    "rule": "Prose.ConjunctionOpening",
+    "scenario": "suppression",
+    "en": "The venue costs EUR 500 per day.\n\n// adocent-disable-next-line Prose.ConjunctionOpening\nBut cleaning costs extra.",
+    "pl": "Sala kosztuje 500 zł za dzień.\n\n// adocent-disable-next-line Prose.ConjunctionOpening\nAle sprzątanie kosztuje dodatkowo."
+  },
+  {
+    "rule": "Prose.ConjunctionOpening",
+    "scenario": "multiple",
+    "en": "<error>But</error> cleaning costs extra.\n\n<error>So</error> the meeting moves to Room 4.",
+    "pl": "<error>Ale</error> sprzątanie kosztuje dodatkowo.\n\n<error>Więc</error> spotkanie odbędzie się w sali 4."
+  },
+  {
     "rule": "Prose.OffensiveTerms",
     "scenario": "defect-1",
     "en": "The draft carries the phrase <error>gay agenda</error>.",

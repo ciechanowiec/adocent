@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.ConjunctionOpening",
+    "message": "'But' opens the paragraph and ties it to the previous one; merge the two paragraphs or open with this paragraph's own subject",
+    "line": 5,
+    "column": 1,
+    "severity": "error"
+  }
+]

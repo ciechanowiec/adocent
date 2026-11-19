@@ -24,6 +24,7 @@ record MechanicsChecks(Vocabulary vocabulary) {
             new ParentheticalInformation(),
             new ColonCase(this.vocabulary()),
             new OxfordComma(),
+            new ConjunctionOpening(),
             new Repetition(),
             new Annotations(),
             new LyHyphens()

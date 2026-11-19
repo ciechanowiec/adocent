@@ -1917,6 +1917,10 @@
       "en": "'%s' is a common word capitalized directly after a colon",
       "pl": "'%s' to zwykłe słowo zapisane wielką literą bezpośrednio po dwukropku"
     },
+    "message.prose.conjunctionOpening.paragraph": {
+      "en": "'%s' opens the paragraph and ties it to the previous one; merge the two paragraphs or open with this paragraph's own subject",
+      "pl": "'%s' otwiera akapit i wiąże go z poprzednim; połącz oba akapity albo zacznij akapit od jego własnego podmiotu"
+    },
     "message.prose.exclamation.point": {
       "en": "Exclamation point in body text; end the sentence with a period, and set a warning in an admonition block such as WARNING: or NOTE:",
       "pl": "Wykrzyknik w tekście głównym; zakończ zdanie kropką, a ostrzeżenie umieść w bloku uwagi, takim jak WARNING: albo NOTE:"
