@@ -51,7 +51,7 @@ record ParagraphLineBreak() implements BuiltInCheck {
             .map(MarkupCell::cell).collect(Collectors.toUnmodifiableSet());
         List<SourceLine> source = parsed.document().source().lines();
         return parsed.document().body().paragraphs().stream()
-            .filter(paragraph -> !paragraph.blockTitle() && !paragraph.verse())
+            .filter(Paragraph::prose)
             .filter(paragraph -> paragraph.cell().map(markupCells::contains).orElse(true))
             .filter(paragraph -> paragraph.location().lineCount() > 1)
             .map(paragraph -> found(paragraph, source, parsed.document().language()))

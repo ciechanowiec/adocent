@@ -47,12 +47,13 @@ public record Paragraph(
     }
 
     /**
-     * Tells whether the wording is a verse, whose source lines are the lines it renders as.
+     * Tells whether the wording is ordinary prose, neither a block title nor a verse whose source lines
+     * are the lines it renders as.
      *
-     * @return whether the paragraph is a verse
+     * @return whether the paragraph is ordinary prose
      */
-    public boolean verse() {
-        return this.form() == ParagraphForm.VERSE;
+    public boolean prose() {
+        return this.form() == ParagraphForm.PROSE;
     }
 
     @Override

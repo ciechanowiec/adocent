@@ -195,9 +195,20 @@ public record ChosenCapitals(Set<String> words) {
 
     private static boolean spells(String wording, List<MatchResult> words, String letters) {
         return IntStream.range(0, words.size()).allMatch(
-            at -> capital(words.get(at).group()) && words.get(at).group().charAt(0) == letters.charAt(at)
-                && (at == 0 || SPACE.equals(wording.substring(words.get(at - 1).end(), words.get(at).start())))
+            at -> initial(words.get(at).group(), letters.charAt(at)) && joined(wording, words, at)
         );
+    }
+
+    private static boolean initial(String word, char letter) {
+        return capital(word) && word.charAt(0) == letter;
+    }
+
+    /*
+     * The first word of a run stands on its own, and every later word follows the one before it after
+     * a single space.
+     */
+    private static boolean joined(String wording, List<MatchResult> words, int at) {
+        return at == 0 || SPACE.equals(wording.substring(words.get(at - 1).end(), words.get(at).start()));
     }
 
     private static boolean chosenAt(String wording, MatchResult before, MatchResult word, Set<String> openers) {
