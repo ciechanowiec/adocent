@@ -25,8 +25,10 @@ import java.util.stream.IntStream;
  *
  * <p>The check reads the native content of a native source block, never the displayed source text
  * re-parsed, and only while the parser substitutes nothing but special characters, so that the text
- * read is the text shown. A block substituting callouts, attributes or quotes shows something else
- * and is not assessed. JSON is read as one RFC 8259 JSON text. HTTP is read as RFC 9112 messages
+ * read is the text shown. A syntax highlighter that escapes the text itself, such as Rouge, takes the
+ * place of that substitution under the name {@code highlight} and shows the same text, so it is read
+ * the same way. A block substituting callouts, attributes or quotes shows something else and is not
+ * assessed. JSON is read as one RFC 8259 JSON text. HTTP is read as RFC 9112 messages
  * under every line-ending reading the display leaves open. Parsing proves syntax and framing, not a
  * schema, a credential, an endpoint or a result.
  *
@@ -37,7 +39,7 @@ import java.util.stream.IntStream;
  */
 record SourceSyntax() implements BuiltInCheck {
 
-    private static final Set<String> SHOWN = Set.of("specialcharacters");
+    private static final Set<String> SHOWN = Set.of("specialcharacters", "highlight");
 
     private static final String SOURCE = "source";
 

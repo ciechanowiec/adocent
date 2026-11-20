@@ -38,6 +38,8 @@ class SourceSyntaxTest {
 
     private static final String DELIMITER = "\n----\n";
 
+    private static final String JSON = "[source,json]";
+
     @TempDir
     private Path root;
 
@@ -80,8 +82,8 @@ class SourceSyntaxTest {
     @Test
     void leavesABlockWithANativeCalloutAloneAndChecksTheSameCommentWithoutTheMarker() {
         String content = "{\"a\": 1} // <1>";
-        assertEquals(List.of(), this.findings("[source,json]" + DELIMITER + content + DELIMITER + "<1> The value."));
-        assertEquals(1, this.findings("[source,json]" + DELIMITER + "{\"a\": 1} // one" + DELIMITER).size());
+        assertEquals(List.of(), this.findings(JSON + DELIMITER + content + DELIMITER + "<1> The value."));
+        assertEquals(1, this.findings(JSON + DELIMITER + "{\"a\": 1} // one" + DELIMITER).size());
     }
 
     @Test
@@ -202,7 +204,7 @@ class SourceSyntaxTest {
 
     @Test
     void leavesABlockWithoutNativeContentUnassessed() {
-        ParsedDocument document = this.parsed("[source,json]" + DELIMITER + INVALID + DELIMITER);
+        ParsedDocument document = this.parsed(JSON + DELIMITER + INVALID + DELIMITER);
         NativeFacts facts = document.facts();
         NativeBlock read = facts.blocks().getFirst();
         BlockOrigin origin = read.origin();
@@ -228,14 +230,42 @@ class SourceSyntaxTest {
         assertEquals(List.of("specialcharacters"), content.substitutions());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"rouge", "coderay", "highlight.js"})
+    void readsTheShownContentUnderEverySelectedHighlighter(String highlighter) {
+        String header = ":source-highlighter: " + highlighter + "\n:rouge-css: style\n";
+        assertEquals(1, this.findings(header, JSON + DELIMITER + INVALID + DELIMITER).size());
+        assertEquals(List.of(), this.findings(header, JSON + DELIMITER + VALID + DELIMITER));
+        String request = "[source,http]" + DELIMITER + "POST /orders HTTP/1.1\nHost: shop.example.com\n\n{}"
+            + DELIMITER;
+        assertEquals(1, this.findings(header, request).size());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"[source,json,subs=\"attributes+\"]", "[source,jsonc]"})
+    void leavesAHighlightedBlockWhoseShownContentOrLanguageIsNotAssessedAlone(String declaration) {
+        String header = ":source-highlighter: rouge\n:rouge-css: style\n";
+        assertEquals(List.of(), this.findings(header, declaration + DELIMITER + INVALID + DELIMITER));
+        String callout = JSON + DELIMITER + "{\"a\": 1,} // <1>" + DELIMITER + "<1> The value.";
+        assertEquals(List.of(), this.findings(header, callout));
+    }
+
     private List<Finding> findings(String body) {
-        return new SourceSyntax().findings(this.parsed(body));
+        return this.findings("", body);
+    }
+
+    private List<Finding> findings(String header, String body) {
+        return new SourceSyntax().findings(this.parsed(header, body));
+    }
+
+    private ParsedDocument parsed(String body) {
+        return this.parsed("", body);
     }
 
     @SneakyThrows
-    private ParsedDocument parsed(String body) {
+    private ParsedDocument parsed(String header, String body) {
         Path file = this.root.resolve("document.adoc");
-        Files.writeString(file, "= Title\n\n" + body + "\n");
+        Files.writeString(file, "= Title\n" + header + "\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(this.root);
         return new DocumentParse(repository, repository.required(file), this.language).parsed();
     }
