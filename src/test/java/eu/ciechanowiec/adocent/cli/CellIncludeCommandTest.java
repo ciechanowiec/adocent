@@ -31,7 +31,7 @@ class CellIncludeCommandTest {
         List<JsonNode> findings = LintCommandTest.findings(outcome.output()).valueStream()
             .toList();
         assertEquals(
-            List.of("Structure.HTMLFooter|bibliography/entry.adoc|56|1", "Markup.RenderDiagnostics|" + name + "|6|1"),
+            List.of("Structure.HTMLFooter|bibliography/entry.adoc|58|1", "Markup.RenderDiagnostics|" + name + "|6|1"),
             findings.stream()
                 .map(
                     row -> String.join(
