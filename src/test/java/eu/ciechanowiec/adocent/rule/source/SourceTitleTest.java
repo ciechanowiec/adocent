@@ -25,6 +25,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 @EnumSource(Language.class)
 class SourceTitleTest {
 
+    private static final char NARROW_NO_BREAK = 0x202F;
+    private static final char NO_BREAK = 0xA0;
+
     private static final String OPENED = """
         = Source Titles
 
@@ -86,7 +89,9 @@ class SourceTitleTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "Title::\n", "Title::   \n", "Title::  \n", "Title::  \n"})
+    @ValueSource(
+        strings = {"", "Title::\n", "Title::   \n", "Title:: " + NO_BREAK + "\n", "Title:: " + NARROW_NO_BREAK + "\n"}
+    )
     void rejectsAMissingOrBlankTitle(String title, @TempDir Path root) {
         assertEquals(
             List.of(title.isEmpty() ? this.missing() : this.blank()),

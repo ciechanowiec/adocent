@@ -24,6 +24,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class PatronizingTest {
 
+    private static final char NO_BREAK = 0xA0;
+
     private static final Path INPUT = Path.of("README.adoc");
 
     private static final int ACTIVITY_LABEL_START = 25;
@@ -42,7 +44,7 @@ class PatronizingTest {
         assertEquals(1, original.size());
         assertEquals(new SourceSpan(INPUT, 3, 6, 3, 5 + label.length()), original.getFirst().span());
         assertTrue(original.getFirst().message().startsWith("'" + label + "'"));
-        assertEquals(original, found(root, wording.replace(' ', ' ')));
+        assertEquals(original, found(root, wording.replace(' ', NO_BREAK)));
         assertEquals(List.of(), found(root, wording.replace("It's", "It's not")));
         assertEquals(List.of(), found(root, wording.replace("It's", "Is it").replace('.', '?')));
         assertEquals(List.of(), found(root, wording.replace(" for you", " in structure for you")));
@@ -86,7 +88,7 @@ class PatronizingTest {
     void requiresAnAffirmativeActivityAndACompleteInstruction(String wording, @TempDir Path root) {
         List<Finding> findings = found(root, wording);
         assertEquals(1, findings.size());
-        assertEquals(findings, found(root, wording.replace(' ', ' ')));
+        assertEquals(findings, found(root, wording.replace(' ', NO_BREAK)));
         assertEquals(List.of(), found(root, wording.replace(" is ", " is not ")));
         assertEquals(List.of(), found(root, wording.replace('.', '?')));
         assertEquals(List.of(), found(root, wording.replace(" - ", " in structure - ")));

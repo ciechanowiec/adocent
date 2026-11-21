@@ -7,7 +7,7 @@
     <parent>
         <groupId>eu.ciechanowiec</groupId>
         <artifactId>airness-parent-java</artifactId>
-        <version>1.0.12</version>
+        <version>1.0.13</version>
         <relativePath/>
     </parent>
 
@@ -55,9 +55,12 @@
         -->
         <airness.test.timeout>60 s</airness.test.timeout>
         <!--
-            These six directories hold the fixtures of the rules that ban a typographic code point
-            or a piece of whitespace: a fixture proving such a rule has to be written with the very
-            thing the rule bans, which is why the scan exempts its own fixtures for those rules.
+            These paths hold the fixtures of the rules that ban a typographic code point or a piece
+            of whitespace, and the data files proving how other rules read a no-break, narrow
+            no-break or zero-width space: a fixture proving such a rule has to be written with the
+            very thing the rule bans, and a CSV or AsciiDoc file has no escape that keeps the
+            character, which is why the scan exempts them. Java tests and JSON write the same
+            characters as code points and escapes instead.
         -->
         <airness.typography.excludes>
             src/test/resources/fixtures/Markup/NoCurlyQuotes/,
@@ -65,7 +68,14 @@
             src/test/resources/fixtures/Markup/NoUnicodeEllipsis/,
             src/test/resources/fixtures/Diagram/Tabs/,
             src/test/resources/fixtures/Diagram/TrailingSpace/,
-            src/test/resources/fixtures/Diagram/Charset/
+            src/test/resources/fixtures/Diagram/Charset/,
+            src/test/resources/fixtures/Markup/NoBreakSpace/,
+            src/test/resources/fixtures/Convention/Units/passing.pl.adoc,
+            src/test/resources/citation-counts/cardinals.csv,
+            src/test/resources/citation/decimal/,
+            src/test/resources/languagetool/code-boundary/passing.csv,
+            src/test/resources/languagetool/coordinated-genitive/passing.csv,
+            src/test/resources/languagetool/grouped-genitive/passing.csv
         </airness.typography.excludes>
         <!--
             The two libraries LanguageTool brings along whose versions this build raises, declared

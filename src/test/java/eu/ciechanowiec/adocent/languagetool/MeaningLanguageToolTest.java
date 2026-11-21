@@ -20,6 +20,8 @@ import org.languagetool.rules.Rule;
 
 class MeaningLanguageToolTest {
 
+    private static final char NO_BREAK = 0xA0;
+
     private static final String REDUNDANCY = "EN_REDUNDANCY_REPLACE";
 
     @ParameterizedTest
@@ -30,7 +32,7 @@ class MeaningLanguageToolTest {
             "Final outcomes differ from interim outcomes.",
             "The final\noutcomes differ from the interim outcomes.",
             "The final   outcome differs from the interim outcome.",
-            "The final outcome differs from the interim outcome.",
+            "The final" + NO_BREAK + "outcome differs from the interim outcome.",
             "The sensor has a dynamic range of ten volts.",
             "The archive holds past plans and future plans.",
             "The town in which we live in fear needs help.",

@@ -16,6 +16,9 @@ import org.junit.jupiter.params.provider.CsvSource;
  */
 class AnchorIdentifierTest {
 
+    private static final char NARROW_NO_BREAK = 0x202F;
+    private static final char NO_BREAK = 0xA0;
+
     @ParameterizedTest
     @CsvSource(
         textBlock = """
@@ -42,10 +45,17 @@ class AnchorIdentifierTest {
     @Test
     void retainsAbsentEmptyAndWhitespaceOnlyLabelStates() {
         List<AnchorDeclaration> declarations = new AnchorDeclarations(
-            new SourceLine(Path.of("chapter.adoc"), 1, "[[absent]] [[empty,]] [[blank, ]] [[nbsp, ]] [[narrow, ]]")
+            new SourceLine(
+                Path.of("chapter.adoc"), 1, "[[absent]] [[empty,]] [[blank, ]] [[nbsp," + NO_BREAK + "]] [[narrow,"
+                    + NARROW_NO_BREAK + "]]"
+            )
         ).all();
         assertEquals(
-            List.of(Optional.empty(), Optional.of(""), Optional.of(" "), Optional.of(" "), Optional.of(" ")),
+            List.of(
+                Optional.empty(), Optional.of(""), Optional.of(" "), Optional.of(String.valueOf(NO_BREAK)), Optional.of(
+                    String.valueOf(NARROW_NO_BREAK)
+                )
+            ),
             declarations.stream().map(AnchorDeclaration::label).toList()
         );
         assertEquals(
@@ -61,9 +71,11 @@ class AnchorIdentifierTest {
     @Test
     void preservesMeaningfulLabelsWithNonbreakingSpaceEdges() {
         AnchorDeclaration declaration = new AnchorDeclarations(
-            new SourceLine(Path.of("chapter.adoc"), 1, "[[record, Record ]]")
+            new SourceLine(Path.of("chapter.adoc"), 1, "[[record," + NO_BREAK + "Record" + NARROW_NO_BREAK + "]]")
         ).all().getFirst();
-        assertEquals(" Record ", declaration.labelText());
-        assertEquals(Optional.of(" Record "), declaration.anchor().orElseThrow().referenceText());
+        assertEquals(NO_BREAK + "Record" + NARROW_NO_BREAK, declaration.labelText());
+        assertEquals(
+            Optional.of(NO_BREAK + "Record" + NARROW_NO_BREAK), declaration.anchor().orElseThrow().referenceText()
+        );
     }
 }

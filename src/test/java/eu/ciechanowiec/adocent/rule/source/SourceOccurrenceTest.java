@@ -26,6 +26,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 @EnumSource(Language.class)
 class SourceOccurrenceTest {
 
+    private static final char NARROW_NO_BREAK = 0x202F;
+    private static final char NO_BREAK = 0xA0;
+
     private static final int SECOND_BY_LINE = 16;
 
     private static final String SOURCE = """
@@ -80,9 +83,9 @@ class SourceOccurrenceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {" ", " "})
+    @ValueSource(chars = {NO_BREAK, NARROW_NO_BREAK})
     @SneakyThrows
-    void keepsSourceSchemasActiveForNativeWhitespaceLabels(String label, @TempDir Path root) {
+    void keepsSourceSchemasActiveForNativeWhitespaceLabels(char label, @TempDir Path root) {
         Files.writeString(
             root.resolve("header.adoc"), new NativeRecords(this.language).text(". [[record," + label + "]]_Record_\n")
         );

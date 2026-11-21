@@ -92,8 +92,8 @@
   {
     "rule": "Convention.DateCase",
     "scenario": "defect-3",
-    "en": "The clock shows <error>7 pm</error>.",
-    "pl": "Zegar wskazuje <error>7 pm</error>."
+    "en": "The clock shows <error>7\u00A0pm</error>.",
+    "pl": "Zegar wskazuje <error>7\u00A0pm</error>."
   },
   {
     "rule": "Convention.DateCase",
@@ -182,8 +182,8 @@
   {
     "rule": "Convention.DateSpacing",
     "scenario": "accepted-2",
-    "en": "Leave at 11:30 AM.",
-    "pl": "Wyjdź o 11:30 AM."
+    "en": "Leave at 11:30\u00A0AM.",
+    "pl": "Wyjdź o 11:30\u00A0AM."
   },
   {
     "rule": "Convention.DateSpacing",
@@ -404,8 +404,8 @@
   {
     "rule": "Convention.DecimalPlaces",
     "scenario": "defect-3",
-    "en": "The record states <error>p = 0.0000</error>.",
-    "pl": "Rekord podaje <error>p = 0.0000</error>."
+    "en": "The record states <error>p\u00A0=\u00A00.0000</error>.",
+    "pl": "Rekord podaje <error>p\u00A0=\u00A00.0000</error>."
   },
   {
     "rule": "Convention.DecimalPlaces",
@@ -3453,8 +3453,8 @@
   {
     "rule": "Prose.Patronizing",
     "scenario": "nbsp",
-    "en": "It is <error>simple</error> for you to complete the task.",
-    "pl": "To zadanie jest <error>proste</error> do wykonania."
+    "en": "It\u00A0is\u00A0<error>simple</error>\u00A0for\u00A0you\u00A0to\u00A0complete\u00A0the\u00A0task.",
+    "pl": "To\u00A0zadanie\u00A0jest\u00A0<error>proste</error>\u00A0do\u00A0wykonania."
   },
   {
     "rule": "Prose.Patronizing",

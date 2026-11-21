@@ -26,6 +26,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 @EnumSource(Language.class)
 class QuoteLocatedTest {
 
+    private static final char BYTE_ORDER_MARK = 0xFEFF;
+
     private static final String CODE = "import json\nfrom shop import Client\n\ndef store(order):\n    return order\n";
 
     private static final String DEFINITION = "def store(order):";
@@ -132,7 +134,7 @@ class QuoteLocatedTest {
     @ParameterizedTest
     @ValueSource(strings = {"\r\n", "\n"})
     void countsLinesOfAFileWithAByteOrderMarkAndNoFinalEnding(String ending, @TempDir Path root) {
-        String text = "﻿" + CODE.strip().replace("\n", ending);
+        String text = BYTE_ORDER_MARK + CODE.strip().replace("\n", ending);
         assertEquals(List.of(), findings(root, text, "line 5", "return order"));
         assertEquals(List.of(), findings(root, text, "line 1", "import json"));
         assertEquals(1, findings(root, text, "line 4", "return order").size());

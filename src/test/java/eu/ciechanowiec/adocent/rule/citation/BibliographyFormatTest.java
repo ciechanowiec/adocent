@@ -37,6 +37,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 @EnumSource(Language.class)
 class BibliographyFormatTest {
 
+    private static final char NARROW_NO_BREAK = 0x202F;
+    private static final char NO_BREAK = 0xA0;
+
     private static final int UNOWNED_REQUEST = 11;
 
     private static final int UNOWNED_BY = 12;
@@ -190,8 +193,8 @@ class BibliographyFormatTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {" ", " "})
-    void reportsEachBlankLabelWithoutClaimingItDuplicatesAnother(String label, @TempDir Path root) {
+    @ValueSource(chars = {NO_BREAK, NARROW_NO_BREAK})
+    void reportsEachBlankLabelWithoutClaimingItDuplicatesAnother(char label, @TempDir Path root) {
         String first = ENTRY.replace("record,Record", "record," + label);
         String second = ENTRY.replace("record,Record", "copy," + label);
         assertEquals(

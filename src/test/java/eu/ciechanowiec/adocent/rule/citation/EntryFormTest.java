@@ -32,6 +32,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 @EnumSource(Language.class)
 class EntryFormTest {
 
+    private static final char NARROW_NO_BREAK = 0x202F;
+    private static final char NO_BREAK = 0xA0;
+
     private static final String OPENED = """
         [[sources]]
         == Sources
@@ -59,8 +62,8 @@ class EntryFormTest {
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"[[storage-spec]]", "[[storage-spec,]]", "[[storage-spec, ]]", "[[storage-spec, ]]",
-            "[[storage-spec, ]]"}
+        strings = {"[[storage-spec]]", "[[storage-spec,]]", "[[storage-spec, ]]", "[[storage-spec," + NO_BREAK + "]]",
+            "[[storage-spec," + NARROW_NO_BREAK + "]]"}
     )
     void objectsToAnEntryThatDeclaresNoReferenceLabel(String anchor, @TempDir Path root) {
         assertEquals(

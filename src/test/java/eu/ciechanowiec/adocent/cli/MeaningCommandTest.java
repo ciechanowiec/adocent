@@ -25,7 +25,7 @@ class MeaningCommandTest {
     /*
      * A raw no-break space is reported by its own markup rule and by no rule that reads the meaning.
      */
-    private static final int NO_BREAK = 0xA0;
+    private static final char NO_BREAK = 0xA0;
 
     @ParameterizedTest
     @MethodSource("permitted")
@@ -45,7 +45,7 @@ class MeaningCommandTest {
             Arguments.of(ENGLISH, "A seamless tube has no welded seam."),
             Arguments.of(ENGLISH, "The tube is formed seamlessly, without a welded joint."),
             Arguments.of(ENGLISH, "The final outcome differs from the interim outcome."),
-            Arguments.of(ENGLISH, "The final outcome differs from the interim outcome."),
+            Arguments.of(ENGLISH, "The final" + NO_BREAK + "outcome differs from the interim outcome."),
             Arguments.of(ENGLISH, "The mediator will facilitate the discussion without representing either party."),
             Arguments.of(ENGLISH, "The account name labels an account. The username labels a person."),
             Arguments.of(ENGLISH, "The airman repairs aircraft and doesn't fly them."),

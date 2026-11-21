@@ -25,60 +25,36 @@ Each directory a module lists in `airness.node.projects` is a node project. In i
 
 # adocent
 
-`README.adoc`, together with the source resources it includes, is the authoritative usage
-specification. Do not add behavior that it does not define. The writing guideline governs the
-manual as well as documents produced with adocent.
+`README.adoc`, together with the source resources it includes, is the authoritative usage specification. Do not add behavior that it does not define. The writing guideline governs the manual as well as documents produced with adocent.
 
 ## Usage contracts
 
 - Keep writer-facing instructions and reference material in the manual. Keep maintainer guidance here.
-- The files under `src/main/resources/reference/` are shared contracts, not copies of README tables.
-  Change a contract at its source and update its consumers and conformance checks together.
-- The JSON catalogs describe what adocent accepts and checks. Java implements their behavior. Do not
-  introduce reflective command dispatch or project-configurable catalog replacement.
-- `src/main/resources/reference/adocent.schema.json` is the canonical schema shared by the manual
-  and runtime validation. Initialization does not copy the schema into a writing project's `.adocent/`.
+- The files under `src/main/resources/reference/` are shared contracts, not copies of README tables. Change a contract at its source and update its consumers and conformance checks together.
+- The JSON catalogs describe what adocent accepts and checks. Java implements their behavior. Do not introduce reflective command dispatch or project-configurable catalog replacement.
+- `src/main/resources/reference/adocent.schema.json` is the canonical schema shared by the manual and runtime validation. Initialization does not copy the schema into a writing project's `.adocent/`.
 - The project-file catalog declares the layout that lint requires. Change the layout there.
-- Initialization templates remain under `src/main/resources/initialization/`. The starter README is
-  a writer's document template, distinct from this repository's product manual.
-- A catalog entry that references localized wording uses the stable identifiers from `wording.json`.
-  Preserve their identity across languages. Keep source titles and quoted evidence untranslated.
+- Initialization templates remain under `src/main/resources/initialization/`. The starter README is a writer's document template, distinct from this repository's product manual.
+- A catalog entry that references localized wording uses the stable identifiers from `wording.json`. Preserve their identity across languages. Keep source titles and quoted evidence untranslated.
 
 ## Runtime boundaries
 
-- The installed host launcher runs the executable JAR. Lint, conversion, and rule listing execute in
-  the matching container. Preview owns a host server and a persistent container process.
-- The source installer builds a local image and pins the installed JAR to that image. Release
-  publication supplies the immutable registry reference. Configuration cannot override this pairing.
-- Git initialization, identity, hooks, signing, and opening the browser belong to the host account.
-  Container work must preserve repository path checks, reject symbolic links, and remain offline.
-- The preview's page, scripts, and stylesheets belong to the node project in `src/main/frontend/`. The
-  build places them together in the archive's `watch/` directory, and the preview server answers for
-  every module and stylesheet there.
-- Keep source extraction and rendering algorithms beside their implementation. Public coverage,
-  accepted formats, author actions, and observable limitations belong in the manual and catalogs.
+- The installed host launcher runs the executable JAR. Lint, conversion, and rule listing execute in the matching container. Preview owns a host server and a persistent container process.
+- The source installer builds a local image and pins the installed JAR to that image. Release publication supplies the immutable registry reference. Configuration cannot override this pairing.
+- Git initialization, identity, hooks, signing, and opening the browser belong to the host account. Container work must preserve repository path checks, reject symbolic links, and remain offline.
+- The preview's page, scripts, and stylesheets belong to the node project in `src/main/frontend/`. The build places them together in the archive's `watch/` directory, and the preview server answers for every module and stylesheet there.
+- Keep source extraction and rendering algorithms beside their implementation. Public coverage, accepted formats, author actions, and observable limitations belong in the manual and catalogs.
 
 ## Verification evidence
 
-- The conformance tests run the newly compiled application over isolated Git repositories. An
-  installed launcher is not evidence that the current sources work.
-- Documentation workspaces must carry every local include and preserve its relative path. An absent
-  reference must fail verification rather than cause a test to omit the listing.
-- The README and both writing guidelines must lint without findings, including warnings. Repair the
-  writing instead of disabling checks to obtain a pass. Deliberate examples retain literal markup.
-- Validate configuration examples and real JSON command answers against the included schemas. Keep
-  the schema and catalog agreement checks for IDs, settings, categories, and supported formats.
-- Existing fixture coverage proves every built-in rule and every declared archive suffix. Maintain
-  those behavioral fixtures when reorganizing reference data.
-- Every new or extended check has diverse failing, passing, and boundary examples in each supported
-  language. Bilingual checks retain matching behavioral scenarios and equally deep English and Polish
-  tests, including existing checks. Native grammatical cases supplement shared scenarios.
-- Review counterpart coverage across built-in rules and LanguageTool. A language-specific rule needs
-  a tested counterpart or a concrete linguistic or reliability limitation in the parity catalog.
-- Render the manual to HTML, PDF, and DOCX for review. Use Chrome for interactive browser inspection.
-  Keep generated review artifacts under `target/` rather than committing them.
-- Run the writing guideline's evidence, paragraph, and terminology reviews, with an independent
-  reviewer when available. A successful lint result does not replace editorial or visual review.
+- The conformance tests run the newly compiled application over isolated Git repositories. An installed launcher is not evidence that the current sources work.
+- Documentation workspaces must carry every local include and preserve its relative path. An absent reference must fail verification rather than cause a test to omit the listing.
+- The README and both writing guidelines must lint without findings, including warnings. Repair the writing instead of disabling checks to obtain a pass. Deliberate examples retain literal markup.
+- Validate configuration examples and real JSON command answers against the included schemas. Keep the schema and catalog agreement checks for IDs, settings, categories, and supported formats.
+- Existing fixture coverage proves every built-in rule and every declared archive suffix. Maintain those behavioral fixtures when reorganizing reference data.
+- Every new or extended check has diverse failing, passing, and boundary examples in each supported language. Bilingual checks retain matching behavioral scenarios and equally deep English and Polish tests, including existing checks. Native grammatical cases supplement shared scenarios.
+- Review counterpart coverage across built-in rules and LanguageTool. A language-specific rule needs a tested counterpart or a concrete linguistic or reliability limitation in the parity catalog.
+- Render the manual to HTML, PDF, and DOCX for review. Use Chrome for interactive browser inspection. Keep generated review artifacts under `target/` rather than committing them.
+- Run the writing guideline's evidence, paragraph, and terminology reviews, with an independent reviewer when available. A successful lint result does not replace editorial or visual review.
 
-The Airness guides define the formatting and full verification commands. Preserve their ownership and
-requirements when changing the POM, toolchain, source packages, or distribution.
+The Airness guides define the formatting and full verification commands. Preserve their ownership and requirements when changing the POM, toolchain, source packages, or distribution.

@@ -21,6 +21,9 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class SourceFieldValuesTest {
 
+    private static final String NARROW_NO_BREAK = String.valueOf((char) 0x202F);
+    private static final String NO_BREAK = String.valueOf((char) 0xA0);
+
     private static final String OPENING = "= Notes\n\n[[sources]]\n== Sources\n\n";
 
     private static final String ENTRY = ". [[record,Record]]_Record_\n[horizontal.source-fields]\n";
@@ -55,7 +58,7 @@ class SourceFieldValuesTest {
         String fields = typed(type, key, value);
         assertEquals(List.of(), findings(root, fields));
         assertEquals(List.of(), findings(root, fields.replace(key + SEPARATOR + value, key + ":: unknown")));
-        for (String blank : List.of("", "   ", "\t", " ", " ", " ")) {
+        for (String blank : List.of("", "   ", "\t", " ", NO_BREAK, NARROW_NO_BREAK)) {
             List<Finding> found = findings(root, fields.replace(key + SEPARATOR + value, key + SEPARATOR + blank));
             assertEquals(1, found.size());
             assertEquals("The \"%s\" field must not be blank".formatted(key), found.getFirst().message());
@@ -83,7 +86,7 @@ class SourceFieldValuesTest {
             + "Status:: unknown\n" + classified(kind);
         assertEquals(List.of(), findings(root, fields));
         int line = fields.lines().takeWhile(text -> !text.startsWith(key + "::")).toList().size() + 1;
-        for (String invalid : List.of("", " \t ", " ", " ", "unknown")) {
+        for (String invalid : List.of("", " \t ", NO_BREAK, NARROW_NO_BREAK, "unknown")) {
             String changed = fields.replaceFirst("(?m)^" + key + "::.*$", key + SEPARATOR + invalid);
             List<Finding> found = findings(root, changed);
             assertEquals(1, found.size());

@@ -15,6 +15,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class UnitSymbolTest {
 
+    private static final char NO_BREAK = 0xA0;
+
     private static final String MIXED_CASE = "NIETYPOWA_KOMBINACJA_DUZYCH_I_MALYCH_LITER";
 
     @TempDir
@@ -28,7 +30,7 @@ class UnitSymbolTest {
             "The buffer holds 64 kB of data.",
             "The lamp emits light at 254{nbsp}nm inside the chamber.",
             // A no-break space stands before the unit.
-            "The lamp emits light at 254 nm inside the chamber.",
+            "The lamp emits light at 254" + NO_BREAK + "nm inside the chamber.",
             "The filter passes light (about 310 nm) to the sensor.",
             "The lamp emits light at 254 https://example.test/nanometre[nm] inside the chamber.",
             "The air holds 25 µg of dust in each cubic meter.",
@@ -51,7 +53,7 @@ class UnitSymbolTest {
             "Zmiana trwa 8 h bez przerwy.",
             "Filtr zatrzymuje cząstki o średnicy 5{nbsp}µm i większe.",
             // A no-break space stands before the unit.
-            "Filtr zatrzymuje cząstki o średnicy 5 µm i większe.",
+            "Filtr zatrzymuje cząstki o średnicy 5" + NO_BREAK + "µm i większe.",
             "Filtr zatrzymuje pył (około 10 µm) przed czujnikiem.",
             "Filtr zatrzymuje cząstki o średnicy 5 https://example.test/mikrometr[µm] i większe.",
             "Powietrze zawiera 25 µg pyłu w metrze sześciennym.",

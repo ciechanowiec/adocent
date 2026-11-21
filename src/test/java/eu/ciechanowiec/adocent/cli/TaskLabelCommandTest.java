@@ -22,7 +22,7 @@ class TaskLabelCommandTest {
     /*
      * A raw no-break space draws its own markup finding beside the one about the wording.
      */
-    private static final int NO_BREAK = 0xA0;
+    private static final char NO_BREAK = 0xA0;
 
     @ParameterizedTest
     @ValueSource(
@@ -45,7 +45,7 @@ class TaskLabelCommandTest {
         delimiter = '|',
         value = {
             "It's simple for you to complete the task.|simple",
-            "It's simple for you to complete the task.|simple",
+            "It's" + NO_BREAK + "simple" + NO_BREAK + "for you to complete the task.|simple",
             "The task is trivial for you to perform.|trivial",
             "It's _easy_ for you to finish this task.|easy",
             "Returning the parcel is straightforward - just follow the simple process.|straightforward",

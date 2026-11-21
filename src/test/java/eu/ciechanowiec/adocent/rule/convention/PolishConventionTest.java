@@ -23,6 +23,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class PolishConventionTest {
 
+    private static final char NO_BREAK = 0xA0;
+
     @TempDir
     private Path root;
 
@@ -32,7 +34,7 @@ class PolishConventionTest {
             "Opłata wynosi 40 zł PLN.", "Opłata wynosi 40 zł złotych.", "Opłata wynosi PLN 40 zł.",
             "Opłata wynosi 1 250 zł PLN.", "Opłata wynosi 40,50 zł PLN.", "Opłata wynosi $40 dolarów.",
             "Opłata wynosi 40 $ USD.", "Opłata wynosi $5 dolara.", "Czynsz wynosi 4 200 zł złotych.",
-            "Dotacja wynosi 1 250 000 zł PLN.", "Czynsz wynosi 4 200 zł złotych."
+            "Dotacja wynosi 1 250 000 zł PLN.", "Czynsz wynosi 4" + NO_BREAK + "200 zł złotych."
         }
     )
     void objectsToASymbolAndANameInOneAmount(String text) {

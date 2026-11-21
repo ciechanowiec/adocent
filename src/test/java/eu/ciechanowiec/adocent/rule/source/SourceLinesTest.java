@@ -16,6 +16,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class SourceLinesTest {
 
+    private static final char BYTE_ORDER_MARK = 0xFEFF;
+
     private static final String CODE = "import json\nfrom shop import Client\n\ndef store(order):\n    return order\n";
 
     private static final String DEFINITION = "def store(order):";
@@ -58,7 +60,12 @@ class SourceLinesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"﻿first line~nlast line", "first line~nlast line", "﻿first line~r~nlast line"})
+    @ValueSource(
+        strings = {
+            BYTE_ORDER_MARK + "first line~nlast line", "first line~nlast line",
+            BYTE_ORDER_MARK + "first line~r~nlast line"
+        }
+    )
     void readsAByteOrderMarkAndAMissingFinalEndingAsNoLineOfTheirOwn(String text) {
         SourceLines lines = SourceLines.of(unescaped(text));
         assertEquals(2, lines.count());

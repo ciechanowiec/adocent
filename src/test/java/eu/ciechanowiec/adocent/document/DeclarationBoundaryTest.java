@@ -21,6 +21,9 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class DeclarationBoundaryTest {
 
+    private static final char NARROW_NO_BREAK = 0x202F;
+    private static final char NO_BREAK = 0xA0;
+
     private static final String SECTION = "[[sources]]\n== Sources\n\n";
 
     private static final String FIELDS = """
@@ -73,7 +76,9 @@ class DeclarationBoundaryTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"[[record]]", "[[record, ]]", "[[record, ]]", "[[record, ]]"})
+    @ValueSource(
+        strings = {"[[record]]", "[[record, ]]", "[[record," + NO_BREAK + "]]", "[[record," + NARROW_NO_BREAK + "]]"}
+    )
     void keepsRealDeclarationsWithMissingOrBlankLabelsInTheSchemaPath(String declaration, @TempDir Path root) {
         ParsedDocument document = read(root, SECTION + ". " + declaration + "_Record_\n" + FIELDS);
         assertEquals(
