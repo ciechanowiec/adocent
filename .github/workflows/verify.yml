@@ -68,7 +68,7 @@ jobs:
           # The copy of adocent the image carries is started the way a container command starts it,
           # under the identity a container command runs under. A library the image failed to copy
           # stops the run here rather than in front of an author.
-          docker run --rm adocent:verify version
+          docker run --rm adocent:verify --version
 
       - name: 'Run container commands over unusual repository layouts'
         # The Maven tests stand a scripted program in for docker, so whether the real Docker and the Git
