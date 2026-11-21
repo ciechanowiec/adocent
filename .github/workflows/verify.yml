@@ -35,6 +35,9 @@ jobs:
       - name: 'Install the tools the runtime image carries'
         uses: ./.github/actions/install-runtime-tools
 
+      - name: 'Install the pinned report browser'
+        uses: ./.github/actions/install-report-browser
+
       - name: 'Run Extended verification'
         # GitHub-hosted Ubuntu runners supply Docker for the Airness Gitleaks and Qodana checks.
         run: mvn --batch-mode --no-transfer-progress clean verify -Pextended
