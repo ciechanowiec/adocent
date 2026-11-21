@@ -26,13 +26,14 @@ class SpecificationConversionTest {
     private static final String FORMAT = "--to";
 
     /*
-     * The complete manual includes the shipped catalogs and spans hundreds of pages. This test
-     * establishes successful export rather than rendering speed, so it shares the bounded allowance
-     * of the whole-document lint checks.
+     * The complete manual includes the shipped catalogs and spans hundreds of pages. Its PDF export
+     * takes about one minute on a developer machine and three on a hosted CI runner, which leaves
+     * the three minutes of the whole-document lint checks no headroom. This test establishes
+     * successful export rather than rendering speed, so each format gets six minutes.
      */
     @ParameterizedTest
     @ValueSource(strings = {"html", "pdf"})
-    @Timeout(value = 3, unit = TimeUnit.MINUTES)
+    @Timeout(value = 6, unit = TimeUnit.MINUTES)
     @SneakyThrows
     void producesTheRequestedOutputBesideTheSpecification(String format, @TempDir Path workspace) {
         SpecificationRun run = SpecificationRun.over(workspace);
