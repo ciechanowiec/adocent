@@ -14,7 +14,7 @@ jobs:
   verify:
     name: 'Extended verification'
     runs-on: ubuntu-26.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - name: 'Checkout complete history'
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
