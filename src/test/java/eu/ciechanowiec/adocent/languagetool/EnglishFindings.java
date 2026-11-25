@@ -14,8 +14,8 @@ import lombok.SneakyThrows;
 /**
  * The findings one LanguageTool rule raises over English prose written into a workspace.
  *
- * <p>The tests about one grammar boundary each write a passage under a title, parse it as an
- * English document with no project vocabulary, and count what a single rule raises over it. The
+ * <p>The tests about one grammar boundary each write a passage under a title, or a whole document,
+ * parse it as an English document with no project vocabulary, and count what a single rule raises over it. The
  * writing and the parsing are the same in every one of them, so they are done here once.
  *
  * @param workspace the directory the document is written into
@@ -34,7 +34,17 @@ record EnglishFindings(Path workspace, RuleId rule) {
      * @return how many findings the rule raised
      */
     long count(String prose) {
-        return new LanguageToolCheck(this.parsed(prose), NOTHING)
+        return this.countWhole("= Title%n%n%s".formatted(prose));
+    }
+
+    /**
+     * Counts the findings the rule raises over a whole document, which writes its own title.
+     *
+     * @param document the document
+     * @return how many findings the rule raised
+     */
+    long countWhole(String document) {
+        return new LanguageToolCheck(this.parsed(document), NOTHING)
             .raised()
             .stream()
             .filter(finding -> this.rule().equals(finding.rule()))
@@ -42,9 +52,9 @@ record EnglishFindings(Path workspace, RuleId rule) {
     }
 
     @SneakyThrows
-    private ParsedDocument parsed(String prose) {
+    private ParsedDocument parsed(String document) {
         Path input = this.workspace().resolve(FILE);
-        Files.writeString(input, "= Title%n%n%s".formatted(prose));
+        Files.writeString(input, document);
         ProjectRepository repository = new ProjectRepository(this.workspace());
         return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
     }

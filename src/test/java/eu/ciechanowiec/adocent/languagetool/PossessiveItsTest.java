@@ -3,7 +3,9 @@ package eu.ciechanowiec.adocent.languagetool;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.RuleId;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,6 +17,15 @@ import org.junit.jupiter.params.provider.ValueSource;
 class PossessiveItsTest {
 
     private static final RuleId RULE = RuleId.of("LanguageTool", "ITS_TO_IT_S");
+
+    private static final RuleId CONTRACTION = RuleId.of("LanguageTool", "IT_IS");
+
+    /*
+     * The reading room's header from the report. The chunker the upstream rule follows reads a whole
+     * sentence, so whether it fires depends on words far from its, and the report's lines are kept
+     * whole.
+     */
+    private static final Path ROOM = Path.of("src/test/resources/reading-room/header.en.adoc");
 
     @Test
     void acceptsThePossessiveBeforeALongList(@TempDir Path workspace) {
@@ -100,6 +111,72 @@ class PossessiveItsTest {
                     """
             )
         );
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            ". The back button then leads to `/en/atlas`. Its recorded shelf matches the reader.",
+            ". The back button then leads to `/en/atlas`. Its recorded shelf, `none`, and its branch segment, `en`,"
+                + " both differ from `tr`.",
+            ". The back button then leads to `/en/atlas`. Its xref:#shelf-mark[recorded shelf], `none`, and its"
+                + " branch segment, `en`, both differ from `tr`.",
+            ". To correct the entry, the Catalog uses `location.replace()` to load the address with the content"
+                + " language of the language cookie as its content-language segment, so the corrected page takes the"
+                + " place of the entry.",
+            ". To correct the entry, the Website uses `location.replace()` to load the address with the content"
+                + " language of the reader card as its content-language segment, so the corrected page takes the place"
+                + " of the entry.",
+            ". To correct the record, the Website uses `location.replace()` to load the address with the content"
+                + " language of the language cookie as its content-language segment, so the corrected page takes the"
+                + " place of the record.",
+            ". To correct the entry, the Website uses `swap()` to load the address with the content language of the"
+                + " language cookie as its content-language segment, so the corrected page takes the place of the"
+                + " entry.",
+            ". To correct the entry, the Website loads the address with the content language of the language cookie"
+                + " as its content-language segment."
+        }
+    )
+    void acceptsThePossessiveBeforeANounPhraseInTheReadingRoom(String line, @TempDir Path workspace) {
+        assertEquals(0, room(workspace, RULE, line));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {". Its a quiet room.", ". Its been a week."})
+    void retainsAContractionInTheReadingRoom(String line, @TempDir Path workspace) {
+        assertEquals(1, room(workspace, CONTRACTION, line));
+    }
+
+    /*
+     * A noun phrase followed directly by its finite verb: a plural head, a compound head before a
+     * modal verb, and a hyphenated modifier.
+     */
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Its recorded shelves match the reader.",
+            "Its stored shelf mark can match the reader.",
+            "Its recorded content-language segment matches the reader.",
+            "Its branch-code segment differs from the shelf."
+        }
+    )
+    void acceptsAPossessivePhraseItsFiniteVerbFollows(String prose, @TempDir Path workspace) {
+        assertEquals(0, findings(workspace, prose));
+    }
+
+    /*
+     * A proper noun after a participle names what the participle reports, and a participle no noun
+     * follows leaves the contraction possible.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"Its called Atlas by the readers.", "Its finished now."})
+    void retainsAContractionBeforeAParticipleNoCommonNounFollows(String prose, @TempDir Path workspace) {
+        assertEquals(1, findings(workspace, prose));
+    }
+
+    @SneakyThrows
+    private static long room(Path workspace, RuleId rule, String line) {
+        return new EnglishFindings(workspace, rule).countWhole(Files.readString(ROOM) + line + "\n");
     }
 
     private static long findings(Path workspace, String prose) {
