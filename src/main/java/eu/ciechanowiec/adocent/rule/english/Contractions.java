@@ -50,6 +50,13 @@ import java.util.stream.Stream;
  * <p>An expanded form stays unreported where the full form is meant: under emphasis of its own, in
  * a prohibition or a requirement, in a heading, and in that relative clause. {@link WrittenOut}
  * reads those places. A positive contraction before punctuation is reported in all of them.
+ *
+ * <p>A positive expanded form at the end of its clause stays unreported too, because it has no
+ * spoken contraction there. {@link ClauseEnd} reads that boundary past the inline markup closing on
+ * the form, so {@code xref:#id[keeps it as it is].} reads as the sentence it shows. A positive
+ * contraction keeps its own, narrower test, and is reported only right before a comma, period,
+ * question mark or exclamation mark: a parenthesis may interrupt it before its complement, as in
+ * {@code it's (mostly) ready}.
  */
 record Contractions() implements BuiltInCheck {
 
@@ -91,7 +98,8 @@ record Contractions() implements BuiltInCheck {
         DocumentSource masked = new AuthorWording(parsed).masked();
         String written = parsed.document().source().text();
         Reading reading = new Reading(
-            ObjectIt.of(written, masked.text()), WrittenOut.of(parsed, masked), PerfectTense.of(written, masked.text())
+            ObjectIt.of(written, masked.text()), WrittenOut.of(parsed, masked),
+            PerfectTense.of(written, masked.text()), ClauseEnd.of(written, masked.text())
         );
         List<Finding> found = new ArrayList<>();
         int offset = 0;
@@ -132,7 +140,7 @@ record Contractions() implements BuiltInCheck {
 
     private static boolean reported(Place place, MatchResult match, Reading reading) {
         WordedLine line = place.line();
-        return objected(line, match)
+        return objected(place, match, reading)
             && !reading.kept().kept(place.position(), line.masked(), place.offset(), match);
     }
 
@@ -158,9 +166,9 @@ record Contractions() implements BuiltInCheck {
         );
     }
 
-    private static boolean objected(WordedLine line, MatchResult match) {
-        Form form = formOf(line.matched(match));
-        return !form.positive() || !boundary(line.wording(), match.end());
+    private static boolean objected(Place place, MatchResult match, Reading reading) {
+        Form form = formOf(place.line().matched(match));
+        return !form.positive() || !reading.ends().after(place.offset() + match.end());
     }
 
     private static Stream<Finding> contracted(WordedLine line) {
@@ -202,14 +210,10 @@ record Contractions() implements BuiltInCheck {
             );
     }
 
-    private static boolean boundary(String wording, int after) {
-        return after < wording.length() && BOUNDARIES.indexOf(wording.charAt(after)) >= 0;
-    }
-
     private record Place(WordedLine line, int position, int offset) {
     }
 
-    private record Reading(ObjectIt objects, WrittenOut kept, PerfectTense perfect) {
+    private record Reading(ObjectIt objects, WrittenOut kept, PerfectTense perfect, ClauseEnd ends) {
     }
 
     private record Form(String expanded, Pattern expandedPattern, String contracted) {
