@@ -67,6 +67,16 @@ record TermLine(String wording, String written, boolean dictated) {
      * @return the runs of at least two term words, in the order the line writes them
      */
     List<List<TermWord>> runs(TermReading reading) {
+        return this.cut(reading).runs();
+    }
+
+    /**
+     * Prepares the cutting of the line, which also knows where the line dictates the case of a word.
+     *
+     * @param reading the reading of words in the document's language
+     * @return the cutting of the line
+     */
+    TermCut cut(TermReading reading) {
         String text = this.singleUnquoted(unquoted(this.wording()));
         Stream<MatchResult> links = Stream.concat(
             LINK_TEXT.matcher(this.written()).results(),
@@ -75,7 +85,7 @@ record TermLine(String wording, String written, boolean dictated) {
         Stream<MatchResult> marked = Stream.concat(links, PARAGRAPH_HEADER.matcher(text).results());
         List<MatchResult> labels = Stream.concat(marked, SEGMENT.matcher(text).results().filter(TermLine::titled))
             .toList();
-        return new TermCut(this, text, reading, labels).runs();
+        return new TermCut(this, text, reading, labels);
     }
 
     /**

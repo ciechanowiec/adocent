@@ -90,13 +90,21 @@ record TermWord(String written, int start, int end, String lemma, TermSense sens
      *         {@code C} for a capitalized word and {@code l} otherwise
      */
     String shape() {
-        String letters = PLURAL.matcher(this.written()).replaceFirst("");
-        boolean capitals = letters.length() > 1 && letters.equals(letters.toUpperCase(Locale.ROOT));
-        return capitals ? "A" : this.initial();
+        return shape(this.written());
     }
 
-    private String initial() {
-        return this.capitalized() ? "C" : "l";
+    /**
+     * Gives the case a word is written in.
+     *
+     * @param written the letters of the word
+     * @return {@code A} for a word in capitals, a plural ending such as that of {@code IDs} aside,
+     *         {@code C} for a capitalized word and {@code l} otherwise
+     */
+    static String shape(String written) {
+        String letters = PLURAL.matcher(written).replaceFirst("");
+        boolean capitals = letters.length() > 1 && letters.equals(letters.toUpperCase(Locale.ROOT));
+        String initial = Character.isUpperCase(written.codePointAt(0)) ? "C" : "l";
+        return capitals ? "A" : initial;
     }
 
     /**

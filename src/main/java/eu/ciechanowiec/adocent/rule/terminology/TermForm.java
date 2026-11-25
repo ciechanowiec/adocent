@@ -8,6 +8,7 @@ import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.facts.TerminologyMessage;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.markup.AnchoredName;
 import eu.ciechanowiec.adocent.rule.wording.NamedWording;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
@@ -39,6 +40,11 @@ import java.util.stream.Stream;
  * occurrence, that finding stands alone. Complete names declared in the project vocabulary retain
  * their exact spelling.
  *
+ * <p>A name the document defines at an anchor takes its form from its definition rather than from
+ * how often each form occurs, as {@link DefinedNames} reads it. Its uses are compared with that
+ * definition alone, so their words take part in no other term, and a word inside one defined name is
+ * never a form of another.
+ *
  * @param vocabulary the project's exact declared names
  */
 record TermForm(Vocabulary vocabulary) implements BuiltInCheck {
@@ -65,22 +71,37 @@ record TermForm(Vocabulary vocabulary) implements BuiltInCheck {
         Language language = parsed.document().language();
         TermReading reading = new TermReading(language);
         List<WordedLine> lines = new TermLines(parsed).all();
-        List<TermRun> runs = runs(parsed, lines, reading);
+        Map<String, String> written = parsed.document().source().lines().stream()
+            .collect(Collectors.toMap(TermLines::place, SourceLine::text, (first, _) -> first));
+        DefinedNames defined = DefinedNames.of(AnchoredName.of(parsed, this.vocabulary()), reading);
+        List<DefinedUse> uses = uses(lines, written, defined, reading);
+        Map<AnchoredName, String> forms = defined.forms(uses);
+        List<Finding> definitions = uses.stream()
+            .flatMap(use -> departure(use, forms, language).stream())
+            .toList();
+        List<String> owned = owned(lines, uses);
+        List<TermRun> runs = IntStream.range(0, lines.size()).boxed().flatMap(
+            index -> {
+                SourceLine line = withText(lines.get(index).masked(), owned.get(index));
+                return line(lines, index, written, owned.get(index)).runs(reading).stream()
+                    .map(words -> new TermRun(line, words));
+            }
+        ).toList();
         List<TermRun> based = language == Language.POLISH ? based(runs) : runs;
         List<List<TermSpan>> spans = based.stream().map(TermRun::spans).toList();
         TermChoices choices = TermChoices.of(spans.stream().flatMap(List::stream).toList(), language);
         List<Finding> terms = spans.stream()
             .flatMap(run -> run.stream().flatMap(span -> departure(span, choices, language).stream()).limit(1))
             .toList();
-        List<SourceLine> worded = lines.stream()
-            .map(WordedLine::masked)
-            .filter(line -> !DICTATED.matcher(line.text().strip()).matches())
+        List<SourceLine> worded = IntStream.range(0, lines.size())
+            .filter(index -> !DICTATED.matcher(lines.get(index).wording().strip()).matches())
+            .mapToObj(index -> withText(lines.get(index).masked(), owned.get(index)))
             .toList();
         List<Finding> words = new WordForms(reading).findings(worded).stream()
             .filter(word -> terms.stream().noneMatch(term -> overlap(term.span(), word.span())))
             .toList();
         NamedWording names = new NamedWording(parsed.document(), this.vocabulary());
-        return Stream.concat(terms.stream(), words.stream())
+        return Stream.of(definitions, terms, words).flatMap(List::stream)
             .filter(finding -> names.outside(finding.span()))
             .toList();
     }
@@ -91,32 +112,54 @@ record TermForm(Vocabulary vocabulary) implements BuiltInCheck {
     }
 
     private static Optional<Finding> departure(TermSpan span, TermChoices choices, Language language) {
-        return choices.departed(span).map(
-            chosen -> span.found(
-                WordingCatalog.carried().formatted(
-                    TerminologyMessage.TERM_VARIANT, language, span.written(), chosen.written()
-                )
-            )
-        );
+        return choices.departed(span).map(chosen -> span.found(variant(language, span.written(), chosen.written())));
     }
 
-    private static List<TermRun> runs(ParsedDocument parsed, List<WordedLine> lines, TermReading reading) {
-        Map<String, String> written = parsed.document().source().lines().stream()
-            .collect(Collectors.toMap(TermLines::place, SourceLine::text, (first, _) -> first));
-        return IntStream.range(0, lines.size())
-            .boxed()
-            .flatMap(index -> runs(lines, index, written, reading).stream())
-            .toList();
+    private static Optional<Finding> departure(DefinedUse use, Map<AnchoredName, String> forms, Language language) {
+        String form = forms.getOrDefault(use.name(), use.name().name());
+        return Optional.of(use).filter(departing -> departing.departs(form))
+            .map(departing -> departing.found(variant(language, departing.written(), form)));
     }
 
-    private static List<TermRun> runs(
-        List<WordedLine> lines, int index, Map<String, String> written, TermReading reading
+    private static String variant(Language language, String written, String chosen) {
+        return WordingCatalog.carried().formatted(TerminologyMessage.TERM_VARIANT, language, written, chosen);
+    }
+
+    private static List<DefinedUse> uses(
+        List<WordedLine> lines, Map<String, String> written, DefinedNames defined, TermReading reading
     ) {
-        SourceLine line = lines.get(index).masked();
-        TermLine terms = new TermLine(
-            line.text(), written.getOrDefault(TermLines.place(line), ""), dictated(lines, index)
-        );
-        return terms.runs(reading).stream().map(words -> new TermRun(line, words)).toList();
+        return IntStream.range(0, lines.size()).boxed().flatMap(
+            index -> {
+                WordedLine line = lines.get(index);
+                return defined.uses(line.masked(), line(lines, index, written, line.wording()).cut(reading)).stream();
+            }
+        ).toList();
+    }
+
+    /*
+     * A defined name is compared with its definition alone, so its uses are blanked out of the wording
+     * that other terms and single words are compared in, the way a capitalized Polish short name is.
+     */
+    private static List<String> owned(List<WordedLine> lines, List<DefinedUse> uses) {
+        Map<String, List<DefinedUse>> placed = uses.stream()
+            .collect(Collectors.groupingBy(use -> TermLines.place(use.line())));
+        return lines.stream().map(
+            line -> placed.getOrDefault(TermLines.place(line.masked()), List.of()).stream()
+                .reduce(line.wording(), (text, use) -> use.blanked(text), (first, _) -> first)
+        ).toList();
+    }
+
+    private static SourceLine withText(SourceLine line, String text) {
+        return new SourceLine(line.path(), line.number(), text);
+    }
+
+    /*
+     * Whether the markup of a line dictates the case of its words is read from the line as its author
+     * wrote it, before the uses of defined names are blanked out of it.
+     */
+    private static TermLine line(List<WordedLine> lines, int index, Map<String, String> written, String wording) {
+        String place = TermLines.place(lines.get(index).masked());
+        return new TermLine(wording, written.getOrDefault(place, ""), dictated(lines, index));
     }
 
     /*

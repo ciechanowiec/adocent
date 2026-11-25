@@ -32,7 +32,11 @@ import java.util.regex.Pattern;
  */
 record TermCut(TermLine line, String text, TermReading reading, List<MatchResult> labels) {
 
-    private static final Pattern WRITTEN_WORD = Pattern.compile("(\\p{L}[\\p{L}\\p{N}]*)(?:(['\\u2019])(\\p{L}*))?");
+    /*
+     * A word as a line writes it, with an apostrophe and the ending after it. The letters of the word
+     * are the first group.
+     */
+    static final Pattern WRITTEN_WORD = Pattern.compile("(\\p{L}[\\p{L}\\p{N}]*)(?:(['\\u2019])(\\p{L}*))?");
 
     private static final String OWN = "own";
 
@@ -148,7 +152,13 @@ record TermCut(TermLine line, String text, TermReading reading, List<MatchResult
         return Optional.ofNullable(found.group(3)).orElse("");
     }
 
-    private boolean neutral(int start) {
+    /**
+     * Tells whether the position of the word starting at the given column dictates its case.
+     *
+     * @param start the zero-based column the word starts at
+     * @return whether the case of a word there is not the author's choice
+     */
+    boolean neutral(int start) {
         boolean labeled = this.labels().stream().anyMatch(label -> label.start(1) <= start && start < label.end(1));
         return this.line().dictated() || this.opening(start) || labeled;
     }

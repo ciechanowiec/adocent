@@ -3270,6 +3270,18 @@
   },
   {
     "rule": "Terminology.TermForm",
+    "scenario": "defined-name-case",
+    "en": "The [[catalog]]_Catalog_ is the search service of the library. When a record is open, the <error>catalog</error> keeps the bookmark.",
+    "pl": "W tej bibliotece [[katalog]]_Katalog_ to usługa wyszukiwania. Gdy rekord jest otwarty, <error>katalog</error> zbiorów zachowuje zakładkę."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "defined-name-owns-its-words",
+    "en": "The [[catalog]]_Catalog_ is the search service of the library. The [[old-catalog]]_old catalog_ is the card index used before the Catalog. The old catalog keeps no history. When a record is open, the Catalog keeps the bookmark.",
+    "pl": "W tej bibliotece [[katalog]]_Katalog_ to usługa wyszukiwania. W tej bibliotece [[stary-katalog]]_stary katalog_ to kartoteka używana przed Katalogiem. Stary katalog zbiorów nie przechowuje historii. Gdy rekord jest otwarty, Katalog zbiorów zachowuje zakładkę."
+  },
+  {
+    "rule": "Terminology.TermForm",
     "scenario": "same-form",
     "en": "The error log is stored. Operators read the error log.",
     "pl": "Zespół sprawdza dziennik błędów. Operator otwiera dziennik błędów."

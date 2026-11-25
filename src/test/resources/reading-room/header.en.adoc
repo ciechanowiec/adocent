@@ -1,0 +1,13 @@
+= Reading Room
+:toc:
+
+[abstract]
+== Abstract
+
+This document describes the reading room of the library and how the catalog serves readers.
+
+== Catalog
+
+. The [[catalog]]_Catalog_ is the search service of the library.
+. The [[old-catalog]]_old catalog_ is the card index that the library used before the Catalog. The old catalog keeps no history of searches.
+. [[shelf-mark]]A _shelf mark_ is the code that names the shelf of a book.

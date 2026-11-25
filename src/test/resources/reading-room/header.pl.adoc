@@ -1,0 +1,13 @@
+= Czytelnia
+:toc:
+
+[abstract]
+== Streszczenie
+
+Dokument opisuje czytelnię biblioteki i sposób, w jaki katalog obsługuje czytelników.
+
+== Katalog
+
+. W tej bibliotece [[katalog]]_Katalog_ to usługa wyszukiwania.
+. W tej bibliotece [[stary-katalog]]_stary katalog_ to kartoteka używana przed Katalogiem. Stary katalog zbiorów nie przechowuje historii wyszukiwań.
+. [[sygnatura]]Każda _sygnatura_ to kod, który wskazuje półkę książki.

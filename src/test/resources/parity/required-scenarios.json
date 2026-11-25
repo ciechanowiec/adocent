@@ -648,6 +648,8 @@
   "Terminology.RASSyndrome/uppercase-surrounding-word",
   "Terminology.TermForm/case-mismatch",
   "Terminology.TermForm/code-cannot-choose",
+  "Terminology.TermForm/defined-name-case",
+  "Terminology.TermForm/defined-name-owns-its-words",
   "Terminology.TermForm/distant-occurrence",
   "Terminology.TermForm/domain-name-cannot-choose",
   "Terminology.TermForm/exact-name-cannot-choose",
