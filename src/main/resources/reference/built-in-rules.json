@@ -1271,6 +1271,14 @@
       },
       {
         "catalog": "rule-wording",
+        "entry": "prose/reference-opening-part-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/reference-opening-part-pl"
+      },
+      {
+        "catalog": "rule-wording",
         "entry": "prose/reference-opening-pronoun-en"
       },
       {

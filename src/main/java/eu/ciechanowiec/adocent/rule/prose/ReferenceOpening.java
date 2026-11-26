@@ -39,7 +39,9 @@ import java.util.stream.IntStream;
  * word followed by what it is compared with, as in other than, similarly to, inny niż or podobnie jak,
  * is not reported, and neither is on the other hand. Polish pozostała, pozostało, pozostali and
  * pozostały are also forms of a verb, as in pozostało pięć dni, so only the forms that are adjectives
- * alone are read. A demonstrative or a comparative word followed by a noun naming
+ * alone are read. A comparative word may reach a noun naming the document through the words naming a
+ * part of it, as in the rest of this manual or w pozostałej części tego dokumentu. A demonstrative or a
+ * comparative word followed by a noun naming
  * the document or a period of time, as in this section, this year, ta sekcja or w tym roku, points at
  * the document or at the time rather than at an earlier paragraph and is not reported. Nor is a
  * demonstrative in a paragraph that ends with a colon, since it points forward at what the colon
@@ -63,14 +65,15 @@ record ReferenceOpening() implements BuiltInCheck {
     /*
      * An optional lead-in, then a shorthand, a pronoun, a comparative word or a demonstrative. A
      * comparative word or a demonstrative followed by a noun naming the document or a period of time is
-     * not a reference to an earlier paragraph. The reference ends at a word boundary, and an
+     * not a reference to an earlier paragraph, and a comparative word may reach that noun through the
+     * words naming a part of it, as in the rest of this manual. The reference ends at a word boundary, and an
      * apostrophe after it opens a contraction, as in it's.
      */
     private static final String SHAPE = String.join(
         "",
         "(?:(?:%1$s) )?",
         "(?:(?<shorthand>%2$s)|(?<pronoun>%3$s)",
-        "|(?<comparative>(?:%6$s)(?! (?:%5$s)(?![\\p{L}\\p{N}_])))",
+        "|(?<comparative>(?:%6$s)(?! (?:(?:%7$s) )?(?:%5$s)(?![\\p{L}\\p{N}_])))",
         "|(?<demonstrative>(?:%4$s)(?! (?:%5$s)(?![\\p{L}\\p{N}_]))))",
         "(?![\\p{L}\\p{N}-])"
     );
@@ -141,7 +144,8 @@ record ReferenceOpening() implements BuiltInCheck {
                 joined("pronoun", language),
                 joined(DEMONSTRATIVE, language),
                 joined("document", language),
-                joined("comparative", language)
+                joined("comparative", language),
+                joined("part", language)
             )
         );
     }

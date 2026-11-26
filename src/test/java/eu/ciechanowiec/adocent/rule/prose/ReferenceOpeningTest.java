@@ -40,7 +40,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  * a plural, after a lead-in, at the start of the document, and where a demonstrative would be accepted:
  * directly under a heading, in a paragraph ending with a colon and before a word repeated from the
  * paragraph before. A comparative word is accepted followed by what it is compared with, before a noun
- * naming the document, as the contrastive connective on the other hand or z drugiej strony, inside the
+ * naming the document, directly or through the words naming a part of it, as the contrastive connective on the other
+ * hand or z drugiej strony, inside the
  * paragraph, and as the start of a longer word. The English in other words and the Polish innymi słowy
  * are left to the empty lead-in check. The Polish verb forms pozostało, pozostała and pozostali, which
  * the check does not tell from adjectives, are the native boundary of Polish.
@@ -156,6 +157,8 @@ class ReferenceOpeningTest {
             "The tenant pays rent.\n\nOther than the deposit, the tenant pays nothing in advance.",
             "The landlord keeps the deposit.\n\nOn the other hand, the tenant keeps the keys.",
             "The fees follow.\n\nOther sections describe the taxes.",
+            "The fees follow.\n\nIn the rest of this manual, a fee is a monthly amount.",
+            "The fees follow.\n\nThe remainder of the guide lists the taxes.",
             "The deposit is refundable.\n\nIn other words, the tenant gets the deposit back.",
             "The landlord signs the lease.\n\nSimilarly to the landlord, the tenant signs the receipt.",
             "The tenant and the landlord meet.\n\nThe tenant signs first. The other party signs later.",
@@ -175,6 +178,8 @@ class ReferenceOpeningTest {
             "Najemca płaci czynsz.\n\nInne niż gotówka formy płatności wymagają zgody.",
             "Wynajmujący zatrzymuje kaucję.\n\nZ drugiej strony najemca zatrzymuje klucze.",
             "Opłaty są poniżej.\n\nPozostałe rozdziały opisują podatki.",
+            "Opłaty są poniżej.\n\nW pozostałej części tego podręcznika opłata oznacza kwotę miesięczną.",
+            "Opłaty są poniżej.\n\nReszta tego rozdziału wymienia podatki.",
             "Kaucja jest zwrotna.\n\nInnymi słowy, najemca odzyskuje kaucję.",
             "Wynajmujący podpisuje umowę.\n\nPodobnie jak wynajmujący, najemca podpisuje pokwitowanie.",
             "Wynajmujący podpisuje umowę.\n\nTak samo jak wynajmujący, najemca podpisuje pokwitowanie.",
@@ -236,6 +241,7 @@ class ReferenceOpeningTest {
             Arguments.of("The tenant pays by transfer.\n\nAnother option is a card.", 5, 1, "Another"),
             Arguments.of("Two tenants pay on Monday.\n\nThe others pay on Friday.", 5, 1, "The others"),
             Arguments.of("The bank keeps EUR 10 of the deposit.\n\nThe rest is refunded in May.", 5, 1, "The rest"),
+            Arguments.of("The bank keeps a fee.\n\nThe rest of the deposit is refunded.", 5, 1, "The rest"),
             Arguments.of("The bank keeps a fee.\n\nThe remainder is refunded in May.", 5, 1, "The remainder"),
             Arguments.of("The tool converts the first file.\n\nRemaining files are skipped.", 5, 1, "Remaining"),
             Arguments.of("The card must be valid.\n\nOtherwise, the bank declines the payment.", 5, 1, "Otherwise"),
@@ -305,6 +311,7 @@ class ReferenceOpeningTest {
             Arguments.of("Najemca płaci przelewem.\n\nInna możliwość to karta.", 5, 1, "Inna"),
             Arguments.of("Dwóch najemców płaci w poniedziałek.\n\nInni najemcy płacą w piątek.", 5, 1, "Inni"),
             Arguments.of("Bank zatrzymuje 10 zł kaucji.\n\nReszta jest zwracana w maju.", 5, 1, "Reszta"),
+            Arguments.of("Bank zatrzymuje opłatę.\n\nReszta tej kaucji jest zwracana.", 5, 1, "Reszta"),
             Arguments.of("Bank zatrzymuje opłatę.\n\nPozostałą kwotę bank zwraca w maju.", 5, 1, "Pozostałą"),
             Arguments.of("Narzędzie konwertuje pierwszy plik.\n\nPozostałe pliki są pomijane.", 5, 1, "Pozostałe"),
             Arguments.of(
