@@ -16,6 +16,7 @@ import eu.ciechanowiec.adocent.rule.source.Gathered;
 import eu.ciechanowiec.adocent.vocabulary.ProjectVocabulary;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
@@ -58,13 +59,32 @@ public record LintRun(ProjectRuleSet rules, SafePath input) {
      * @throws FailedRunException when the vocabulary, a rule or a suppression directive stops the run
      */
     public LintResult result() {
+        return this.result(this::parsed);
+    }
+
+    /**
+     * Checks a document already parsed from the files as they stand now.
+     *
+     * <p>A preview renders a state of the files from a parse of them and then lints the same state, so
+     * the lint reads the parse the rendering made rather than repeating it. Everything else the run
+     * reads, from the rules to the vocabulary, is read as {@link #result()} reads it.
+     *
+     * @param parsed the document parsed from the files as they stand now
+     * @return what {@link #result()} returns for the document
+     * @throws FailedRunException when the vocabulary, a rule or a suppression directive stops the run
+     */
+    public LintResult result(ParsedDocument parsed) {
+        return this.result(() -> parsed);
+    }
+
+    private LintResult result(Supplier<ParsedDocument> parsing) {
         Language language = this.language();
         Vocabulary vocabulary = new ProjectVocabulary(this.rules().repository(), language).assembled();
         LanguageToolEngines.warmingAhead(language);
         Gathered<RuleSelection> selecting = Gathered.started(
             () -> RuleSelection.of(this.effective(language)), "The rules could not be selected"
         );
-        ParsedDocument parsed = this.parsed();
+        ParsedDocument parsed = parsing.get();
         RuleSelection selection = selecting.joined();
         LintResult result = new RuleExecution(
             parsed,

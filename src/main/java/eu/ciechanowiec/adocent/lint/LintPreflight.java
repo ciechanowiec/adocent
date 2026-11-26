@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.lint;
 
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ControlledFiles;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.GitProgram;
@@ -29,8 +30,24 @@ public record LintPreflight(Path root, GitProgram git) {
      * @throws FailedRunException when the project fails a verification, or when the lint run stops
      */
     public LintResult checked(SafePath document) {
+        return this.verified(document).result();
+    }
+
+    /**
+     * Verifies the project, then checks a document already parsed from the files as they stand now.
+     *
+     * @param document the document to check
+     * @param parsed   the document parsed from the files as they stand now
+     * @return what {@link LintRun#result(ParsedDocument)} returns for the document
+     * @throws FailedRunException when the project fails a verification, or when the lint run stops
+     */
+    public LintResult checked(SafePath document, ParsedDocument parsed) {
+        return this.verified(document).result(parsed);
+    }
+
+    private LintRun verified(SafePath document) {
         new ControlledFiles(this.root()).verified();
         new IgnoredPaths(ProjectRepository.requiredAt(this.root()), this.git()).verified();
-        return new LintRun(ProjectRuleSet.of(this.root()), document).result();
+        return new LintRun(ProjectRuleSet.of(this.root()), document);
     }
 }

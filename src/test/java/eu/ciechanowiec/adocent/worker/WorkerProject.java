@@ -1,9 +1,12 @@
 package eu.ciechanowiec.adocent.worker;
 
+import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.Initialization;
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
+import eu.ciechanowiec.adocent.preview.UpdateRequest;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import lombok.SneakyThrows;
@@ -43,6 +46,17 @@ public record WorkerProject(Path root) {
      */
     public SafePath document() {
         return new ProjectRepository(this.root()).required(this.root().resolve(DOCUMENT));
+    }
+
+    /**
+     * Puts a state of the files up for linting the way its rendering does, with a parse of the document.
+     *
+     * @param request the request naming the state
+     * @return the state, with the document parsed as the files stand now
+     */
+    RenderedState rendered(UpdateRequest request) {
+        ProjectRepository repository = new ProjectRepository(this.root());
+        return new RenderedState(request, new DocumentParse(repository, this.document(), Language.ENGLISH).parsed());
     }
 
     /**

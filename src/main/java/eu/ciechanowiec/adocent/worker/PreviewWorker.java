@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.worker;
 import eu.ciechanowiec.adocent.convert.ConversionRun;
 import eu.ciechanowiec.adocent.convert.PreviewMark;
 import eu.ciechanowiec.adocent.convert.PreviewRendering;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.HostAccount;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
@@ -16,6 +17,7 @@ import java.io.BufferedReader;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -55,28 +57,28 @@ public record PreviewWorker(SafePath document, HostAccount account, Duration pat
             ProjectRepository.requiredAt(this.document().value()), this.document(), this.account(), replies::written
         );
         // Resources close in reverse order: finish admitted writes before interruption can reach them.
-        try (LintTurns lints = new LintTurns(lint::linted); replies) {
+        try (LintTurns<RenderedState> lints = new LintTurns<>(lint::linted); replies) {
             requests.lines().map(UpdateRequest::of).forEach(request -> this.answered(request, lints, replies));
         }
     }
 
-    private void answered(UpdateRequest request, LintTurns lints, WorkerAnswers replies) {
-        WorkerAnswer answer = new ArrivingFiles(this.root(), this.patience()).arrived(request.files())
-            ? new Attempt<>(() -> this.rendered(request)).answered(reason -> new RenderFailed(request.update(), reason))
-            : new StateUnseen(request.update());
-        replies.written(answer.line());
-        if (answer instanceof Rendered) {
-            lints.offer(request);
-        }
+    private void answered(UpdateRequest request, LintTurns<RenderedState> lints, WorkerAnswers replies) {
+        Shown shown = new ArrivingFiles(this.root(), this.patience()).arrived(request.files())
+            ? new Attempt<>(() -> this.rendered(request))
+                .answered(reason -> Shown.unrendered(new RenderFailed(request.update(), reason)))
+            : Shown.unrendered(new StateUnseen(request.update()));
+        replies.written(shown.answer().line());
+        shown.parsed().ifPresent(parsed -> lints.offer(new RenderedState(request, parsed)));
     }
 
-    private WorkerAnswer rendered(UpdateRequest request) {
+    private Shown rendered(UpdateRequest request) {
         PreviewRendering rendering = new ConversionRun(this.rules(), this.document()).previewed();
         List<String> sources = rendering.marks().stream().map(PreviewMark::path).distinct().toList();
-        return new Rendered(
+        Rendered answer = new Rendered(
             request.update(), rendering.html(), marked(rendering.marks()), rendering.files(),
             changed(new CommittedChanges(this.root(), this.account().git()).of(sources))
         );
+        return new Shown(answer, Optional.of(rendering.parsed()));
     }
 
     private ProjectRuleSet rules() {
@@ -97,5 +99,16 @@ public record PreviewWorker(SafePath document, HostAccount account, Duration pat
         ArrayNode written = JsonMapper.shared().createArrayNode();
         changes.forEach(change -> change.written(written));
         return written;
+    }
+
+    /*
+     * What an update answered, and the parse it rendered from when it rendered. Only a state that
+     * rendered is put up for linting, and it is linted from that parse.
+     */
+    private record Shown(WorkerAnswer answer, Optional<ParsedDocument> parsed) {
+
+        private static Shown unrendered(WorkerAnswer answer) {
+            return new Shown(answer, Optional.empty());
+        }
     }
 }

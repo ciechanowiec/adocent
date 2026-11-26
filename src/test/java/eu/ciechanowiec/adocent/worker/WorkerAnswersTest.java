@@ -86,8 +86,12 @@ class WorkerAnswersTest {
             new ProjectRepository(project.root()), project.document(), IsolatedAccount.configured(),
             line -> delivery.written(answers, line)
         );
-        try (LintTurns turns = new LintTurns(lint::linted); answers) {
-            turns.offer(new UpdateRequest(1, FileDigests.read(project.root(), List.of(WorkerProject.DOCUMENT))));
+        try (LintTurns<RenderedState> turns = new LintTurns<>(lint::linted); answers) {
+            turns.offer(
+                project.rendered(
+                    new UpdateRequest(1, FileDigests.read(project.root(), List.of(WorkerProject.DOCUMENT)))
+                )
+            );
             Thread linting = delivery.started().poll(PATIENCE.toSeconds(), TimeUnit.SECONDS);
             assertNotNull(linting, "The lint did not reach its reply");
             return linting;

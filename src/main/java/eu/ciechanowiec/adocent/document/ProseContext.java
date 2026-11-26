@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.facts.ListItem;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParagraphForm;
 import eu.ciechanowiec.adocent.facts.ParagraphLocation;
+import eu.ciechanowiec.adocent.facts.Sentence;
 import eu.ciechanowiec.adocent.facts.TableCell;
 import java.util.List;
 import java.util.Optional;
@@ -14,13 +15,36 @@ import java.util.Optional;
  *
  * <p>Prose is built the same way wherever it is written, so the three things that building it needs
  * travel together: where the sources are, what the attributes stand for, and which language the
- * sentences are to be split by.
+ * sentences are to be split by. The sentences the reading has already split travel with them, so a
+ * stretch of prose built more than once is split once.
  *
  * @param spans      the finder of the sources a node was written in
  * @param attributes the attributes to fill into the wording
  * @param language   the language the document is written in
+ * @param split      the sentences the reading has already split its prose into
  */
-record ProseContext(NodeSpan spans, AttributeText attributes, Language language) {
+record ProseContext(NodeSpan spans, AttributeText attributes, Language language, SplitSentences split) {
+
+    /**
+     * Starts the context of a reading that has split no prose yet.
+     *
+     * @param spans      the finder of the sources a node was written in
+     * @param attributes the attributes to fill into the wording
+     * @param language   the language the document is written in
+     */
+    ProseContext(NodeSpan spans, AttributeText attributes, Language language) {
+        this(spans, attributes, language, new SplitSentences());
+    }
+
+    /**
+     * Gives the context of a stretch of the same reading whose nodes are found by other spans.
+     *
+     * @param narrowed the finder of the sources the nodes of the stretch were written in
+     * @return the context, sharing the sentences this one has already split
+     */
+    ProseContext within(NodeSpan narrowed) {
+        return new ProseContext(narrowed, this.attributes(), this.language(), this.split());
+    }
 
     /**
      * Builds one paragraph out of the sources it was written in.
@@ -38,7 +62,7 @@ record ProseContext(NodeSpan spans, AttributeText attributes, Language language)
         List<Paragraph> continuations
     ) {
         return new Paragraph(
-            this.attributes().filled(fragment.raw()), new Sentences(fragment, this).all(),
+            this.attributes().filled(fragment.raw()), this.sentences(fragment),
             listItem, cell, continuations, located(fragment), ParagraphForm.PROSE
         );
     }
@@ -62,7 +86,7 @@ record ProseContext(NodeSpan spans, AttributeText attributes, Language language)
      */
     Paragraph verse(SourceFragment fragment, Optional<ListItem> listItem) {
         return new Paragraph(
-            this.attributes().filled(fragment.raw()), new Sentences(fragment, this).all(),
+            this.attributes().filled(fragment.raw()), this.sentences(fragment),
             listItem, Optional.empty(), List.of(), located(fragment), ParagraphForm.VERSE
         );
     }
@@ -75,10 +99,14 @@ record ProseContext(NodeSpan spans, AttributeText attributes, Language language)
      */
     Paragraph title(SourceFragment fragment) {
         return new Paragraph(
-            this.attributes().filled(fragment.raw()), new Sentences(fragment, this).all(),
+            this.attributes().filled(fragment.raw()), this.sentences(fragment),
             Optional.empty(), Optional.empty(), List.of(),
             located(fragment), ParagraphForm.BLOCK_TITLE
         );
+    }
+
+    private List<Sentence> sentences(SourceFragment fragment) {
+        return this.split().of(new Sentences(fragment, this));
     }
 
     private static ParagraphLocation located(SourceFragment fragment) {

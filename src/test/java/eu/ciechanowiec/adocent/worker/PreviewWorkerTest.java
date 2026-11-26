@@ -136,8 +136,33 @@ class PreviewWorkerTest {
         List<String> answered = new ArrayList<>();
         new PreviewLint(
             new ProjectRepository(workspace), project.document(), IsolatedAccount.configured(), answered::add
-        ).linted(new UpdateRequest(1, FileDigests.of(Map.of(WorkerProject.DOCUMENT, "0123"))));
+        ).linted(project.rendered(new UpdateRequest(1, FileDigests.of(Map.of(WorkerProject.DOCUMENT, "0123")))));
         assertEquals(List.of(), answered);
+    }
+
+    /*
+     * The parse handed over is of the document with two spaces between its sentences, while the files
+     * stand in the state the request names, which holds one space. Only a lint reading the parse it was
+     * handed reports the spacing, because a lint parsing the files again reads the single space.
+     */
+    @Test
+    void lintsTheParseItsRenderingMadeRatherThanParsingTheFilesAgain(@TempDir Path workspace) {
+        WorkerProject project = WorkerProject.initialized(workspace, TEXT);
+        UpdateRequest request = new UpdateRequest(1, FileDigests.read(workspace, List.of(WorkerProject.DOCUMENT)));
+        project.written(WorkerProject.DOCUMENT, TEXT.replace("first section.", "first section.  It ends."));
+        RenderedState spaced = project.rendered(request);
+        project.written(WorkerProject.DOCUMENT, TEXT);
+        List<String> answered = new ArrayList<>();
+        new PreviewLint(
+            new ProjectRepository(workspace), project.document(), IsolatedAccount.configured(), answered::add
+        ).linted(spaced);
+        Linted linted = assertInstanceOf(Linted.class, WorkerAnswer.of(answered.getFirst()));
+        assertTrue(
+            linted.findings().valueStream().anyMatch(
+                finding -> "Convention.SentenceSpacing".equals(finding.path("rule").asString())
+            ),
+            linted.findings().toString()
+        );
     }
 
     @Test

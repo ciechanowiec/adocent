@@ -20,7 +20,8 @@ import tools.jackson.databind.json.JsonMapper;
  * <p>The lint verifies what the lint command verifies before it reads a document, so a preview shows
  * the same findings, or the same reason there are none, as the command would. A state the files have
  * left is not linted at all, because the host has asked for the update of the state they are in now,
- * or is about to, and only the findings of that one are shown.
+ * or is about to, and only the findings of that one are shown. A state that is still current is
+ * linted from the parse its rendering made, which is a parse of the files as they stand.
  *
  * @param repository the project repository the document belongs to
  * @param document   the document to lint
@@ -32,19 +33,21 @@ record PreviewLint(ProjectRepository repository, SafePath document, HostAccount 
     /**
      * Lints the state a request rendered, unless the files have left it.
      *
-     * @param request the request whose state rendered
+     * @param rendered the state that rendered, with the parse it rendered from
      */
-    void linted(UpdateRequest request) {
+    void linted(RenderedState rendered) {
+        UpdateRequest request = rendered.request();
         if (request.files().seenUnder(this.repository().root())) {
-            WorkerAnswer answer = new Attempt<>(() -> this.findings(request))
+            WorkerAnswer answer = new Attempt<>(() -> this.findings(rendered))
                 .answered(reason -> new LintFailed(request.update(), reason));
             this.answers().accept(answer.line());
         }
     }
 
-    private WorkerAnswer findings(UpdateRequest request) {
-        LintResult result = new LintPreflight(this.repository().root(), this.account().git()).checked(this.document());
+    private WorkerAnswer findings(RenderedState rendered) {
+        LintResult result = new LintPreflight(this.repository().root(), this.account().git())
+            .checked(this.document(), rendered.parsed());
         JsonNode findings = JsonMapper.shared().readTree(new FindingsJson(result.findings()).text());
-        return new Linted(request.update(), findings);
+        return new Linted(rendered.request().update(), findings);
     }
 }

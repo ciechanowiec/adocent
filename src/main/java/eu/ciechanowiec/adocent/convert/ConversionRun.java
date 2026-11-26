@@ -80,7 +80,8 @@ public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand 
      * back, because the converter writes a page where it is told to and the repository is the one
      * place a preview may not write.
      *
-     * @return the page, the marks its blocks carry, and the files the document pulls in
+     * @return the page, the marks its blocks carry, the files the document pulls in, and the parsed
+     *         document the page was rendered from
      * @throws FailedRunException when the document pulls in something outside the project repository,
      *                            when a configured resource cannot be used, or when the converter
      *                            cannot finish

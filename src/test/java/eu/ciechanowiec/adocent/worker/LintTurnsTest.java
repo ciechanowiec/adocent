@@ -26,7 +26,7 @@ class LintTurnsTest {
     @SneakyThrows
     void lintsTheNewestStateWaitingOnceTheRunningLintEnds() {
         HeldLint held = new HeldLint();
-        try (LintTurns turns = new LintTurns(held::linted)) {
+        try (LintTurns<UpdateRequest> turns = new LintTurns<>(held::linted)) {
             turns.offer(request(1));
             assertTrue(held.running().await(WAIT_SECONDS, TimeUnit.SECONDS));
             turns.offer(request(2));

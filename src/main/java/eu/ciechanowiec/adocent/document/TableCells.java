@@ -150,10 +150,7 @@ record TableCells(ProseContext context) {
      * @return the scoped prose context
      */
     ProseContext inside(LocatedCell cell) {
-        return new ProseContext(
-            this.context().spans().within(cell.fragment()), this.context().attributes(),
-            this.context().language()
-        );
+        return this.context().within(this.context().spans().within(cell.fragment()));
     }
 
     /*

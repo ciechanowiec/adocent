@@ -1,6 +1,5 @@
 package eu.ciechanowiec.adocent.worker;
 
-import eu.ciechanowiec.adocent.preview.UpdateRequest;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -18,14 +17,16 @@ import java.util.function.Consumer;
  *
  * <p>The lints run on a thread of their own, so the next update renders while the last one is
  * linted.
+ *
+ * @param <T> what a rendered state is put up for linting as
  */
-final class LintTurns implements AutoCloseable {
+final class LintTurns<T> implements AutoCloseable {
 
     private static final String NAME = "adocent-lint";
 
-    private final Consumer<UpdateRequest> lint;
+    private final Consumer<T> lint;
 
-    private final AtomicReference<Optional<UpdateRequest>> waiting;
+    private final AtomicReference<Optional<T>> waiting;
 
     private final ExecutorService turns;
 
@@ -34,7 +35,7 @@ final class LintTurns implements AutoCloseable {
      *
      * @param lint what lints one rendered state
      */
-    LintTurns(Consumer<UpdateRequest> lint) {
+    LintTurns(Consumer<T> lint) {
         this.lint = lint;
         this.waiting = new AtomicReference<>(Optional.empty());
         this.turns = Executors.newSingleThreadExecutor(Thread.ofVirtual().name(NAME).factory());
@@ -43,9 +44,9 @@ final class LintTurns implements AutoCloseable {
     /**
      * Puts a rendered state up for linting, in place of any state still waiting.
      *
-     * @param rendered the request whose state rendered
+     * @param rendered the state that rendered
      */
-    void offer(UpdateRequest rendered) {
+    void offer(T rendered) {
         this.waiting.set(Optional.of(rendered));
         this.turns.execute(this::taken);
     }

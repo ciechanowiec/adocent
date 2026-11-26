@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import java.nio.file.Files;
@@ -127,6 +128,13 @@ class PreviewRenderingTest {
             List.of(DOCUMENT_PATH, "parts/included.adoc", "picture.png"),
             this.run(root, input).previewed().files()
         );
+    }
+
+    @Test
+    void handsOverTheParseOfTheDocumentItRendered(@TempDir Path root) {
+        SafePath input = written(root);
+        ParsedDocument parsed = this.run(root, input).previewed().parsed();
+        assertEquals(Path.of(DOCUMENT_PATH), parsed.document().input());
     }
 
     @Test

@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.convert;
 
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.List;
 
 /**
@@ -9,12 +10,16 @@ import java.util.List;
  * with the position of its entry among the marks. The files are everything the rendering read beside
  * the document itself, so a reader keeping the rendering current knows what to keep an eye on.
  *
- * @param html  the rendered page
- * @param marks the source location of each marked block, in the order the marks number them
- * @param files the document, every file it includes, and every local image it references, each
- *              relative to the project repository root
+ * <p>The parsed document the page was rendered from is kept beside it, because a lint of the same
+ * state of the files reads the same document and need not parse it again.
+ *
+ * @param html   the rendered page
+ * @param marks  the source location of each marked block, in the order the marks number them
+ * @param files  the document, every file it includes, and every local image it references, each
+ *               relative to the project repository root
+ * @param parsed the parsed document the page was rendered from
  */
-public record PreviewRendering(String html, List<PreviewMark> marks, List<String> files) {
+public record PreviewRendering(String html, List<PreviewMark> marks, List<String> files, ParsedDocument parsed) {
 
     /**
      * Copies both lists so that the rendering states what it was given.

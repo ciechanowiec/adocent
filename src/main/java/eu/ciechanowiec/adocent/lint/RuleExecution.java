@@ -120,12 +120,21 @@ public record RuleExecution(
             checks = List.copyOf(checks);
         }
 
+        /*
+         * LanguageTool starts before the built-in wording checks rather than after them, because the
+         * two read the same reading and neither waits for what the other raises. Started after them,
+         * it would wait for the slowest of them while most of the threads stood idle.
+         */
         private List<RaisedFinding> raised() {
+            Gathered<List<RaisedFinding>> grammar = Gathered.started(this::grammar, UNCHECKED);
             List<RaisedFinding> builtIn = new BuiltInRun(this.parsed(), this.selection(), this.checks()).raised();
-            List<RaisedFinding> grammar = new LanguageToolCheck(this.parsed(), this.vocabulary()).raised().stream()
+            return Stream.concat(builtIn.stream(), grammar.joined().stream()).toList();
+        }
+
+        private List<RaisedFinding> grammar() {
+            return new LanguageToolCheck(this.parsed(), this.vocabulary()).raised().stream()
                 .filter(raised -> this.selection().contains(raised.rule()))
                 .map(WordRun::named).toList();
-            return Stream.concat(builtIn.stream(), grammar.stream()).toList();
         }
 
         private static RaisedFinding named(LanguageToolFinding raised) {

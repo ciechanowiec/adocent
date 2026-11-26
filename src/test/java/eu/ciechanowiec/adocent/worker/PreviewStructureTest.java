@@ -33,7 +33,7 @@ class PreviewStructureTest {
         List<String> answers = new ArrayList<>();
         new PreviewLint(
             new ProjectRepository(workspace), project.document(), IsolatedAccount.configured(), answers::add
-        ).linted(new UpdateRequest(1, FileDigests.read(workspace, List.of(WorkerProject.DOCUMENT))));
+        ).linted(project.rendered(new UpdateRequest(1, FileDigests.read(workspace, List.of(WorkerProject.DOCUMENT)))));
         WorkerAnswer.LintFailed failure = assertInstanceOf(
             WorkerAnswer.LintFailed.class, WorkerAnswer.of(answers.getFirst())
         );
@@ -50,7 +50,9 @@ class PreviewStructureTest {
         PreviewLint lint = new PreviewLint(
             new ProjectRepository(workspace), project.document(), IsolatedAccount.configured(), answers::add
         );
-        lint.linted(new UpdateRequest(1, FileDigests.read(workspace, List.of(WorkerProject.DOCUMENT))));
+        lint.linted(
+            project.rendered(new UpdateRequest(1, FileDigests.read(workspace, List.of(WorkerProject.DOCUMENT))))
+        );
         WorkerAnswer.LintFailed failure = assertInstanceOf(
             WorkerAnswer.LintFailed.class, WorkerAnswer.of(answers.getFirst())
         );
