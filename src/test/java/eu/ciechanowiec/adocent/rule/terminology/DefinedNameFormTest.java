@@ -121,8 +121,12 @@ class DefinedNameFormTest {
             ),
             Arguments.of(
                 Language.ENGLISH,
-                "The [[catalog]]_Catalog_ is the search service of the library.\n\n== Searching the catalog\n\n"
-                    + "Readers search."
+                """
+                    The [[catalog]]_Catalog_ is the search service of the library.
+
+                    == Searching the catalog
+
+                    Readers search."""
             ),
             Arguments.of(
                 Language.ENGLISH,
@@ -151,8 +155,12 @@ class DefinedNameFormTest {
             ),
             Arguments.of(
                 Language.POLISH,
-                "W tej bibliotece [[katalog]]_Katalog_ to usługa wyszukiwania.\n\n== Przeszukiwanie katalogu\n\n"
-                    + "Czytelnicy szukają."
+                """
+                    W tej bibliotece [[katalog]]_Katalog_ to usługa wyszukiwania.
+
+                    == Przeszukiwanie katalogu
+
+                    Czytelnicy szukają."""
             ),
             Arguments.of(
                 Language.POLISH,

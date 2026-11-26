@@ -12,11 +12,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvFileSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Overlapping term fragments are distinct from independently authored terminology choices.
@@ -69,6 +72,66 @@ class TermOverlapTest {
         assertEquals(1, finding.span().startLine());
         String rejected = language == Language.POLISH ? "Ofertę Wiążącą" : "Choice Record";
         assertEquals(changed.indexOf(rejected) + 1, finding.span().startColumn());
+    }
+
+    @ParameterizedTest
+    @MethodSource("sharedLines")
+    void keepsATermAndAWordReportedApartOnOneLine(Language language, String body, List<String> rejected) {
+        List<Finding> findings = this.findings(language, body);
+        String last = body.substring(body.lastIndexOf('\n') + 1);
+        long line = FIRST_BODY_LINE + body.chars().filter(character -> character == '\n').count();
+        assertEquals(
+            rejected.stream().map(written -> last.indexOf(written) + 1).sorted().toList(),
+            findings.stream().map(finding -> finding.span().startColumn()).sorted().toList(), findings.toString()
+        );
+        assertEquals(
+            List.of(line), findings.stream().map(finding -> (long) finding.span().startLine()).distinct().toList()
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    @SneakyThrows
+    void keepsATermAndAWordReportedInDifferentFilesOnOneLineNumber(Language language) {
+        boolean polish = language == Language.POLISH;
+        String chosen = polish ? "Zespół wybrał ofertę wiążącą. Sieć Wi-Fi działa w biurze. Router Wi-Fi stoi w holu."
+            : "Staff chose the choice record. The filesystem holds data. The filesystem is mounted.";
+        String term = polish ? "Zespół wybrał Ofertę Wiążącą." : "Staff chose the Choice Record.";
+        String word = polish ? "Nowy router WiFi stoi w holu." : "Staff now use the file system.";
+        Files.writeString(this.root.resolve("first.adoc"), chosen + "\n");
+        Files.writeString(this.root.resolve("second.adoc"), term + "\n");
+        Files.writeString(this.root.resolve("third.adoc"), word + "\n");
+        List<Finding> findings = this.findings(
+            language, "include::first.adoc[]\n\ninclude::second.adoc[]\n\ninclude::third.adoc[]"
+        );
+        assertEquals(
+            List.of(Path.of("second.adoc"), Path.of("third.adoc")),
+            findings.stream().map(finding -> finding.span().path()).sorted().toList(), findings.toString()
+        );
+        assertEquals(List.of(1), findings.stream().map(finding -> finding.span().startLine()).distinct().toList());
+    }
+
+    static Stream<Arguments> sharedLines() {
+        String english = "Staff chose the choice record. The filesystem holds data. The filesystem is mounted.\n\n";
+        String polish = "Zespół wybrał ofertę wiążącą. Sieć Wi-Fi działa w biurze. Router Wi-Fi stoi w holu.\n\n";
+        return Stream.of(
+            Arguments.of(
+                Language.ENGLISH, english + "Staff chose the Choice Record on the file system.",
+                List.of("Choice Record", "file system")
+            ),
+            Arguments.of(
+                Language.ENGLISH, english + "The file system keeps the Choice Record.",
+                List.of("file system", "Choice Record")
+            ),
+            Arguments.of(
+                Language.POLISH, polish + "Zespół wybrał Ofertę Wiążącą przez WiFi.",
+                List.of("Ofertę Wiążącą", "WiFi")
+            ),
+            Arguments.of(
+                Language.POLISH, polish + "Sieć WiFi przesłała Ofertę Wiążącą.",
+                List.of("WiFi", "Ofertę Wiążącą")
+            )
+        );
     }
 
     @SneakyThrows

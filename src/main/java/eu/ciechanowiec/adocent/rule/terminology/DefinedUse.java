@@ -6,7 +6,6 @@ import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.markup.AnchoredName;
 import java.util.List;
 import java.util.Optional;
-import java.util.regex.MatchResult;
 import java.util.stream.IntStream;
 
 /**
@@ -16,14 +15,14 @@ import java.util.stream.IntStream;
  * @param name  the definition of the name
  * @param words the words of the use, in the order the line writes them
  */
-record DefinedUse(SourceLine line, AnchoredName name, List<Word> words) {
+record DefinedUse(SourceLine line, AnchoredName name, List<UseWord> words) {
 
     DefinedUse {
         words = List.copyOf(words);
     }
 
     @Override
-    public List<Word> words() {
+    public List<UseWord> words() {
         return List.copyOf(this.words);
     }
 
@@ -91,27 +90,5 @@ record DefinedUse(SourceLine line, AnchoredName name, List<Word> words) {
 
     private int end() {
         return this.words().getLast().end();
-    }
-
-    /**
-     * One word of a use.
-     *
-     * @param written the letters of the word
-     * @param start   the zero-based column the word starts at
-     * @param end     the zero-based column after the word and an apostrophe with its ending
-     * @param neutral whether the position of the word dictates its case
-     */
-    record Word(String written, int start, int end, boolean neutral) {
-
-        /**
-         * Reads one word a line writes.
-         *
-         * @param found the word as the word pattern of a term found it
-         * @param cut   the cutting of the line, which knows where the line dictates the case of a word
-         * @return the word
-         */
-        static Word of(MatchResult found, TermCut cut) {
-            return new Word(found.group(1), found.start(1), found.end(), cut.neutral(found.start(1)));
-        }
     }
 }
