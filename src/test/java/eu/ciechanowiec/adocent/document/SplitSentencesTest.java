@@ -25,7 +25,7 @@ class SplitSentencesTest {
     @Test
     void splitsAStretchOnceForEveryParagraphOneReadingBuildsOfIt(@TempDir Path workspace) {
         SourceFragment fragment = fragment(workspace);
-        ProseContext context = new ProseContext(new NodeSpan(fragment.source()), NONE, Language.ENGLISH);
+        ProseContext context = reading(fragment);
         Paragraph first = context.paragraph(fragment);
         Paragraph again = context.paragraph(fragment);
         assertSame(first.sentences(), again.sentences());
@@ -35,7 +35,7 @@ class SplitSentencesTest {
     @Test
     void sharesWhatItSplitWithTheContextOfANarrowerStretchOfTheSameReading(@TempDir Path workspace) {
         SourceFragment fragment = fragment(workspace);
-        ProseContext context = new ProseContext(new NodeSpan(fragment.source()), NONE, Language.ENGLISH);
+        ProseContext context = reading(fragment);
         ProseContext narrowed = context.within(new NodeSpan(fragment.source()));
         assertSame(context.paragraph(fragment).sentences(), narrowed.paragraph(fragment).sentences());
     }
@@ -43,12 +43,16 @@ class SplitSentencesTest {
     @Test
     void splitsAgainForAnotherReadingOfTheSameStretch(@TempDir Path workspace) {
         SourceFragment fragment = fragment(workspace);
-        ProseContext reading = new ProseContext(new NodeSpan(fragment.source()), NONE, Language.ENGLISH);
-        ProseContext another = new ProseContext(new NodeSpan(fragment.source()), NONE, Language.ENGLISH);
-        Paragraph read = reading.paragraph(fragment);
-        Paragraph other = another.paragraph(fragment);
+        ProseContext first = reading(fragment);
+        ProseContext second = reading(fragment);
+        Paragraph read = first.paragraph(fragment);
+        Paragraph other = second.paragraph(fragment);
         assertNotSame(read.sentences(), other.sentences());
         assertEquals(read.sentences(), other.sentences());
+    }
+
+    private static ProseContext reading(SourceFragment fragment) {
+        return new ProseContext(new NodeSpan(fragment.source()), NONE, Language.ENGLISH);
     }
 
     private static SourceFragment fragment(Path workspace) {
