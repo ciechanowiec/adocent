@@ -78,7 +78,7 @@ class DirectWordsCommandTest {
             "The team commenced the test.|commenced|started",
             "The team is commencing the test.|commencing|starting",
             "The team won't commence the test.|commence|start",
-            "They commence the tests.|commence|start"
+            "The testers commence the tests.|commence|start"
         }
     )
     void rejectsTheOrdinaryTransitiveSenseWithItsActualInflection(

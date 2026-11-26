@@ -1,0 +1,27 @@
+= Dokument
+
+Poniższy przykład to tekst do pokazania, a nie proza:
+
+----
+Oni podpisują umowę.
+----
+
+Najemca wpłaca kaucję. Ona jest zwracana po zakończeniu umowy.
+
+|===
+|Opcja |Uwaga
+
+|Karta
+|Ona działa powyżej 10 zł
+|===
+
+Ta sekcja opisuje opłaty.
+
+Te formaty są obsługiwane:
+
+* PDF
+* DOCX
+
+Ci, którzy płacą wcześniej, dostają rabat.
+
+Taka klauzula jest nieważna.

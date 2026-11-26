@@ -41,6 +41,11 @@ public enum ProseSentenceMessage implements FindingWording {
     PARENTHETICAL("message.prose.parentheticalInformation.aside"),
 
     /**
+     * A paragraph that opens with a pronoun or a shorthand referring to an earlier paragraph.
+     */
+    REFERENCE_OPENING("message.prose.referenceOpening.paragraph"),
+
+    /**
      * A time reference that holds only on the day of writing.
      */
     RELATIVE_TIME("message.prose.relativeTime.relative"),

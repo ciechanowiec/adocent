@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Prose.ReferenceOpening",
+    "message": "'Taka' otwiera akapit odwołaniem do wcześniejszego akapitu; zamiast tego ponownie nazwij pojęcie",
+    "line": 27,
+    "column": 1,
+    "severity": "error"
+  }
+]

@@ -31,7 +31,7 @@ class QualifierRetirementCommandTest {
             "The archive holds past plans and future plans.",
             "The sensor has a dynamic range of ten volts.",
             "The tank is completely filled with water.",
-            "It's probable that the coin will land on its marked face.",
+            "The coin is bent. It's probable that the coin will land on its marked face.",
             "The town in which we live in fear needs help."
         }
     )

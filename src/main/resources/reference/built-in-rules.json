@@ -1227,6 +1227,59 @@
     ]
   },
   {
+    "id": "Prose.ReferenceOpening",
+    "group": "Prose",
+    "name": "ReferenceOpening",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Paragraph that opens with a pronoun or a shorthand referring to an earlier paragraph",
+    "rationale": "A pronoun or a shorthand that opens a paragraph stands for a concept named in an earlier paragraph, and the reader has to look back to learn which one. Repeating the name makes the paragraph readable on its own.",
+    "reference": "README-guideline-writing.adoc#paragraph-concept-names",
+    "failingExample": "They are returned when the agreement ends.",
+    "datasets": [
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/reference-opening-demonstrative-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/reference-opening-demonstrative-pl"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/reference-opening-document-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/reference-opening-document-pl"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/reference-opening-lead-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/reference-opening-lead-pl"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/reference-opening-pronoun-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/reference-opening-pronoun-pl"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/reference-opening-shorthand-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/reference-opening-shorthand-pl"
+      }
+    ]
+  },
+  {
     "id": "Prose.Repetition",
     "group": "Prose",
     "name": "Repetition",

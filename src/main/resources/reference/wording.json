@@ -1933,6 +1933,10 @@
       "en": "Write the ordinary parenthetical information as a separate sentence if it matters, or omit it if unnecessary",
       "pl": "Zwykłą informację w nawiasie zapisz jako osobne zdanie, jeśli jest ważna, albo ją pomiń"
     },
+    "message.prose.referenceOpening.paragraph": {
+      "en": "'%s' opens the paragraph with a reference to an earlier paragraph; name the concept again instead",
+      "pl": "'%s' otwiera akapit odwołaniem do wcześniejszego akapitu; zamiast tego ponownie nazwij pojęcie"
+    },
     "message.prose.relativeTime.relative": {
       "en": "'%s' holds only on the day of writing; give the date it refers to",
       "pl": "'%s' ma sens tylko w dniu pisania; podaj datę, o którą chodzi"

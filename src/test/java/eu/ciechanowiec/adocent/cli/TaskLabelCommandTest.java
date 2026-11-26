@@ -30,9 +30,11 @@ class TaskLabelCommandTest {
             "Simple interest is charged daily.", "The region is simply connected.", "The task is simple.",
             "A simple task accepts one value.", "Moving the limb is painless.", "The nurse just left.",
             "Just file the report.", "Simply file the report.", "Merely file the report.",
-            "It's not simple for you to complete the task.", "Is it simple for you to complete the task?",
-            "Building the bridge is simple in structure.", "It's obvious how you can complete the task.",
-            "It's obvious how to open the box because the diagram labels the latch.",
+            "The form is long. It's not simple for you to complete the task.",
+            "Is it simple for you to complete the task?",
+            "Building the bridge is simple in structure.",
+            "The form is short. It's obvious how you can complete the task.",
+            "The box is shut. It's obvious how to open the box because the diagram labels the latch.",
             "The guide says it's simple for you to complete the task."
         }
     )
@@ -44,10 +46,10 @@ class TaskLabelCommandTest {
     @CsvSource(
         delimiter = '|',
         value = {
-            "It's simple for you to complete the task.|simple",
-            "It's" + NO_BREAK + "simple" + NO_BREAK + "for you to complete the task.|simple",
+            "The form is short. It's simple for you to complete the task.|simple",
+            "The form is short. It's" + NO_BREAK + "simple" + NO_BREAK + "for you to complete the task.|simple",
             "The task is trivial for you to perform.|trivial",
-            "It's _easy_ for you to finish this task.|easy",
+            "The form is short. It's _easy_ for you to finish this task.|easy",
             "Returning the parcel is straightforward - just follow the simple process.|straightforward",
             "Shipping the goods is effortless - follow the steps.|effortless"
         }
@@ -65,7 +67,7 @@ class TaskLabelCommandTest {
     @Test
     @SneakyThrows
     void mutatesOnlyThePolarityAndRestoresTheDefaultVerdict(@TempDir Path root) {
-        String permitted = "It's not simple for you to complete the task.";
+        String permitted = "The form is long. It's not simple for you to complete the task.";
         String forbidden = permitted.replace("not ", "");
         CommandRun run = prepared(root, permitted);
         assertEquals(List.of(), CitationFormCommandTest.findings(run, ENGLISH));

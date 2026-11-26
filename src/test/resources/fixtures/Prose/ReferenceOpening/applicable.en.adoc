@@ -1,0 +1,27 @@
+= Title
+
+The example below is text on display rather than prose:
+
+----
+They are returned when the agreement ends.
+----
+
+The tenant pays a deposit. It is returned when the agreement ends.
+
+|===
+|Option |Note
+
+|Card
+|It works above EUR 10
+|===
+
+This section lists the fees.
+
+These are the supported formats:
+
+* PDF
+* DOCX
+
+Those who pay early get a discount.
+
+Such a clause is void.

@@ -49,7 +49,7 @@ class TransitionMeaningCommandTest {
             "The bridge is closed. So we must use the tunnel.",
             "The bridge is closed. We must use the tunnel.",
             ". The office opens on weekdays. But it closes on holidays.\n\n. The desk opens at 09:00.",
-            ". The office opens on weekdays.\n\n. It closes on holidays.",
+            ". The office opens on weekdays.\n\n. The office closes on holidays.",
             "The cashier counts the cash at the end of the day.",
             "The cashier counts the cash at closing time.",
             "The fee isn't refundable. In other\nwords, the office won't return the fee.",
@@ -62,14 +62,14 @@ class TransitionMeaningCommandTest {
             "The two designs differ in appearance but agree in essence.",
             "The simulation predicts a loss, but in reality the balance is positive.",
             "Through the window, it can be seen that the tank is empty.",
-            "It has long been known that lead is toxic.",
+            "The pipes hold lead. It has long been known that lead is toxic.",
             "The contract says it may, however, be noted that deposits are refundable.",
             "The examiner judged it a great question because it exposed the missing premise.",
             "The volunteer was happy to help the injured person.",
             "Let me walk you through the museum before we discuss the exits.",
             "Let us turn our attention to the alarm when it sounds.",
             "The patient said I hope this helps before taking the medicine.",
-            "It's needless to say the password aloud when the terminal accepts typing."
+            "The terminal hides input. It's needless to say the password aloud when the terminal accepts typing."
         }
     )
     void preservesConnectionsTimingFactualReportsAndLiteralActions(String sentence, @TempDir Path root) {
@@ -83,7 +83,8 @@ class TransitionMeaningCommandTest {
     @ParameterizedTest
     @ValueSource(strings = {"crucial", "essential", "necessary"})
     void preservesTheActualRecordingRequirementForEachRemovedAlternative(String adjective, @TempDir Path root) {
-        String sentence = "It's " + adjective + " to note that date before processing the claim.";
+        String sentence = "The form shows a date. It's " + adjective
+            + " to note that date before processing the claim.";
         assertEquals(
             List.of(), CitationFormCommandTest.findings(
                 QualifierRetirementCommandTest.prepared(root, ENGLISH, sentence), ENGLISH

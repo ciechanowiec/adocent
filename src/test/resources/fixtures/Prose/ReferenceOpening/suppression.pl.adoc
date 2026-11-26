@@ -1,0 +1,6 @@
+= Dokument
+
+Najemca wpłaca kaucję najmu i miesięczny czynsz.
+
+// adocent-disable-next-line Prose.ReferenceOpening
+One są płatne pierwszego dnia miesiąca.

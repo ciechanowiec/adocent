@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Prose.ReferenceOpening",
+    "message": "'Such' opens the paragraph with a reference to an earlier paragraph; name the concept again instead",
+    "line": 27,
+    "column": 1,
+    "severity": "error"
+  }
+]

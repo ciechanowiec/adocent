@@ -1950,6 +1950,90 @@
     "pl": "<error>Ale</error> sprzątanie kosztuje dodatkowo.\n\n<error>Więc</error> spotkanie odbędzie się w sali 4."
   },
   {
+    "rule": "Prose.ReferenceOpening",
+    "scenario": "defect-1",
+    "en": "The tenant pays a rental deposit and monthly rent.\n\n<error>They</error> are due on the first day of the month.",
+    "pl": "Najemca wpłaca kaucję najmu i miesięczny czynsz.\n\n<error>One</error> są płatne pierwszego dnia miesiąca."
+  },
+  {
+    "rule": "Prose.ReferenceOpening",
+    "scenario": "defect-2",
+    "en": "The report lists the fees and the taxes.\n\n<error>To make them</error> comparable, the report rounds every amount.",
+    "pl": "Raport wymienia opłaty i podatki.\n\n<error>Aby je</error> porównać, raport zaokrągla każdą kwotę."
+  },
+  {
+    "rule": "Prose.ReferenceOpening",
+    "scenario": "defect-3",
+    "en": "The tenant pays a rental deposit and monthly rent.\n\n<error>This</error> amount is returned when the agreement ends.",
+    "pl": "Najemca wpłaca kaucję najmu i miesięczny czynsz.\n\n<error>Ta</error> kwota jest zwracana po zakończeniu umowy."
+  },
+  {
+    "rule": "Prose.ReferenceOpening",
+    "scenario": "accepted-1",
+    "en": "The tenant pays a deposit. It is returned when the agreement ends.",
+    "pl": "Najemca wpłaca kaucję. Ona jest zwracana po zakończeniu umowy."
+  },
+  {
+    "rule": "Prose.ReferenceOpening",
+    "scenario": "accepted-2",
+    "en": "The fees follow.\n\nThis section lists the fees.",
+    "pl": "Opłaty są poniżej.\n\nTa sekcja opisuje opłaty."
+  },
+  {
+    "rule": "Prose.ReferenceOpening",
+    "scenario": "accepted-3",
+    "en": "The tool reads two formats.\n\nThese are the supported formats:\n\n* PDF\n* DOCX",
+    "pl": "Narzędzie czyta dwa formaty.\n\nTe formaty są obsługiwane:\n\n* PDF\n* DOCX"
+  },
+  {
+    "rule": "Prose.ReferenceOpening",
+    "scenario": "inline-quotation",
+    "en": "The landlord says:\n\n\"`They are returned in May.`\"",
+    "pl": "Wynajmujący mówi:\n\n\"`Oni zwracają kaucję w maju.`\""
+  },
+  {
+    "rule": "Prose.ReferenceOpening",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nThey are returned in May.\n----",
+    "pl": "[source,text]\n----\nOni zwracają kaucję w maju.\n----"
+  },
+  {
+    "rule": "Prose.ReferenceOpening",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nThey are returned in May.\n____",
+    "pl": "[quote]\n____\nOni zwracają kaucję w maju.\n____"
+  },
+  {
+    "rule": "Prose.ReferenceOpening",
+    "scenario": "heading-outside-body-scope",
+    "en": "== They Are Returned in May",
+    "pl": "== Oni zwracają kaucję w maju"
+  },
+  {
+    "rule": "Prose.ReferenceOpening",
+    "scenario": "list",
+    "en": ". The tenant pays a deposit.\n. <error>It</error> is returned in May.",
+    "pl": ". Najemca wpłaca kaucję.\n. <error>Ona</error> jest zwracana w maju."
+  },
+  {
+    "rule": "Prose.ReferenceOpening",
+    "scenario": "table",
+    "en": "|===\n|They accept cards above EUR 10\n|===",
+    "pl": "|===\n|Oni przyjmują karty powyżej 10 zł\n|==="
+  },
+  {
+    "rule": "Prose.ReferenceOpening",
+    "scenario": "suppression",
+    "en": "The tenant pays a deposit.\n\n// adocent-disable-next-line Prose.ReferenceOpening\nIt is returned in May.",
+    "pl": "Najemca wpłaca kaucję.\n\n// adocent-disable-next-line Prose.ReferenceOpening\nOna jest zwracana w maju."
+  },
+  {
+    "rule": "Prose.ReferenceOpening",
+    "scenario": "multiple",
+    "en": "The tenant pays a deposit.\n\n<error>It</error> is returned in May.\n\n<error>Such</error> a clause is common.",
+    "pl": "Najemca wpłaca kaucję.\n\n<error>Ona</error> jest zwracana w maju.\n\n<error>Taka</error> klauzula jest powszechna."
+  },
+  {
     "rule": "Prose.OffensiveTerms",
     "scenario": "defect-1",
     "en": "The draft carries the phrase <error>gay agenda</error>.",

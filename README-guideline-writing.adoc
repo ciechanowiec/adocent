@@ -1439,6 +1439,7 @@ Attach the receipts, sign the form, and keep a copy. Send the original to the of
 ====
 The tenant pays a rental deposit and monthly rent.
 
+// adocent-disable-next-line Prose.ReferenceOpening
 This amount is returned when the agreement ends.
 
 (The supplied agreement identifies the rental deposit as the amount returned.)
@@ -1941,7 +1942,7 @@ Authorization: Bearer eyJhbGciOi...
 ----
 // adocent-enable Markup.SourceSyntax
 
-This request omits a complete credential and HTTP body framing. It's incomplete and can't be replayed as shown.
+The request above omits a complete credential and HTTP body framing. It's incomplete and can't be replayed as shown.
 
 The response below illustrates response syntax only. It doesn't establish that the incomplete request succeeds.
 

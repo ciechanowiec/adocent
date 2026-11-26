@@ -1461,6 +1461,7 @@ Dołącz rachunki, podpisz formularz i zachowaj kopię. Wyślij oryginał do urz
 ====
 Najemca wpłaca kaucję najmu i miesięczny czynsz.
 
+// adocent-disable-next-line Prose.ReferenceOpening
 Ta kwota jest zwracana po zakończeniu umowy.
 
 (Dostarczona umowa wskazuje kaucję najmu jako zwracaną kwotę).

@@ -1,22 +1,16 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.ProseSentenceMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
-import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
-import java.util.regex.MatchResult;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 /**
  * Rejects a paragraph that opens with a conjunction joining it to the paragraph before it.
@@ -49,14 +43,6 @@ record ConjunctionOpening() implements BuiltInCheck {
         language -> ProseCorpus.shaped(SHAPE, ProseCorpus.of("conjunction-opening", language))
     );
 
-    /*
-     * What may stand before the opening word on its line without being read: whitespace, the marks of
-     * emphasis and highlight, and an inline anchor.
-     */
-    private static final Pattern MARKUP = Pattern.compile("\\[\\[[^]]*]]|\\[#[^]]*]|[\\s*_#]");
-
-    private static final Pattern LETTER = Pattern.compile("\\p{L}");
-
     @Override
     public RuleId id() {
         return ProseReading.rule("ConjunctionOpening");
@@ -69,53 +55,13 @@ record ConjunctionOpening() implements BuiltInCheck {
         String message = WordingCatalog.carried().text(
             ProseSentenceMessage.CONJUNCTION_OPENING, parsed.document().language()
         );
-        Map<ProseAddress, ProseLine> lines = reading.lines().stream()
-            .collect(
-                Collectors.toMap(
-                    line -> new ProseAddress(line.written().path(), line.written().number()),
-                    Function.identity(),
-                    (first, _) -> first
-                )
-            );
+        Map<ProseAddress, ProseLine> lines = ParagraphOpening.indexed(reading.lines());
         return reading.paragraphs().stream()
             .filter(paragraph -> paragraph.cell().isEmpty() && paragraph.prose())
-            .map(paragraph -> opening(paragraph, lines, openers, message))
+            .map(paragraph -> ParagraphOpening.of(paragraph, lines))
             .flatMap(Optional::stream)
+            .flatMap(opening -> opening.matched(openers).map(match -> opening.found(match, message)).stream())
             .distinct()
             .toList();
-    }
-
-    /*
-     * The opening word is read on the line the paragraph opens on. A paragraph whose first line holds
-     * no wording opens with something a reader does not read as a word, such as a code span.
-     */
-    private static Optional<Finding> opening(
-        Paragraph paragraph, Map<ProseAddress, ProseLine> lines, Pattern openers, String message
-    ) {
-        SourceSpan span = paragraph.span();
-        return Optional.ofNullable(lines.get(new ProseAddress(span.path(), span.startLine())))
-            .flatMap(line -> word(line, span.startColumn() - 1, openers))
-            .map(found -> found.line().found(found.match(), message.formatted(found.line().matched(found.match()))));
-    }
-
-    private static Optional<Opening> word(ProseLine line, int from, Pattern openers) {
-        String wording = line.wording();
-        Matcher letter = LETTER.matcher(wording);
-        if (from < 0 || from >= wording.length() || !letter.find(from)) {
-            return Optional.empty();
-        }
-        int start = letter.start();
-        String before = line.written().text().substring(from, Math.min(start, line.written().text().length()));
-        Matcher opener = openers.matcher(wording).region(start, wording.length());
-        boolean opens = MARKUP.matcher(before).replaceAll("").isEmpty()
-            && Character.isUpperCase(wording.codePointAt(start))
-            && opener.lookingAt();
-        return opens ? Optional.of(new Opening(line, opener.toMatchResult())) : Optional.empty();
-    }
-
-    /*
-     * The line a paragraph opens on with the match of the conjunction it opens with.
-     */
-    private record Opening(ProseLine line, MatchResult match) {
     }
 }

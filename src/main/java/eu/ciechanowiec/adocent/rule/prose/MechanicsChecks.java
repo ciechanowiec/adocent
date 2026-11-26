@@ -25,6 +25,7 @@ record MechanicsChecks(Vocabulary vocabulary) {
             new ColonCase(this.vocabulary()),
             new OxfordComma(),
             new ConjunctionOpening(),
+            new ReferenceOpening(),
             new Repetition(),
             new Annotations(),
             new LyHyphens()

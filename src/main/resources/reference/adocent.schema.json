@@ -499,6 +499,7 @@
         "Prose.ColonCase",
         "Prose.OxfordComma",
         "Prose.ConjunctionOpening",
+        "Prose.ReferenceOpening",
         "Prose.Repetition",
         "Prose.Annotations",
         "Prose.LyHyphens",

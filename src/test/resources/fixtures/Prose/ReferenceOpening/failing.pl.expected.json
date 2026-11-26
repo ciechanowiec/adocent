@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Prose.ReferenceOpening",
+    "message": "'One' otwiera akapit odwołaniem do wcześniejszego akapitu; zamiast tego ponownie nazwij pojęcie",
+    "line": 5,
+    "column": 1,
+    "severity": "error"
+  }
+]

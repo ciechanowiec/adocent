@@ -1,0 +1,6 @@
+= Title
+
+The tenant pays a rental deposit and monthly rent.
+
+// adocent-disable-next-line Prose.ReferenceOpening
+They are due on the first day of the month.
