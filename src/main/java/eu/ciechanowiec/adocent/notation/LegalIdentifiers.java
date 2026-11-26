@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -14,11 +15,20 @@ import java.util.stream.Stream;
  * {@code DKN} in {@code DKN.5131.17.2024}, are neither a preposition nor an acronym, and their numbers
  * are no date.
  *
+ * <p>An identifier is read within its paragraph, the stretch between two line breaks with nothing but
+ * horizontal space between them, because a paragraph ends there and an identifier does not run on into
+ * the next one. A case signature cannot cross such a break by its grammar, and an act number and a file
+ * mark hold no space at all. Every identifier holds a digit, so a paragraph without one holds none.
+ *
  * @param text the original wording
  */
 public record LegalIdentifiers(String text) {
 
-    private static final BoundedMemory<String, List<MatchResult>> READ = BoundedMemory.ofDocuments();
+    private static final BoundedMemory<String, List<Span>> READ = BoundedMemory.ofDocuments();
+
+    private static final Pattern PARAGRAPH_BREAK = Pattern.compile("\\R\\h*\\R");
+
+    private static final Pattern DIGIT = Pattern.compile("[0-9]");
 
     private static final Pattern EU_ACT_NUMBER = Pattern.compile(
         "(?U)(?<![\\p{L}\\p{N}_/])(?:" + LegalSourceCatalog.euActNumber().pattern()
@@ -44,19 +54,51 @@ public record LegalIdentifiers(String text) {
      */
     public boolean holds(int start, int end) {
         return READ.recalled(this.text(), LegalIdentifiers::spans).stream()
-            .anyMatch(match -> match.start() <= start && end <= match.end());
+            .anyMatch(span -> span.start() <= start && end <= span.end());
     }
 
     /*
      * A document reads every candidate of a long text against the same identifiers, so they are read
-     * once per text rather than once per candidate.
+     * once per text rather than once per candidate. Each paragraph is read on its own, which spares
+     * the grammars every paragraph that holds no digit, and its identifiers are placed back at their
+     * offsets in the whole text.
      */
-    private static List<MatchResult> spans(String text) {
-        Stream<MatchResult> signatures = new CaseSignatures(text).candidates().stream()
+    private static List<Span> spans(String text) {
+        return paragraphs(text)
+            .filter(paragraph -> DIGIT.matcher(text).region(paragraph.start(), paragraph.end()).find())
+            .flatMap(paragraph -> placed(text, paragraph))
+            .toList();
+    }
+
+    private static Stream<Span> placed(String text, Span paragraph) {
+        return identifiers(text.substring(paragraph.start(), paragraph.end())).map(
+            match -> new Span(paragraph.start() + match.start(), paragraph.start() + match.end())
+        );
+    }
+
+    private static Stream<Span> paragraphs(String text) {
+        List<MatchResult> breaks = PARAGRAPH_BREAK.matcher(text).results().toList();
+        return IntStream.rangeClosed(0, breaks.size()).mapToObj(
+            at -> new Span(
+                at == 0 ? 0 : breaks.get(at - 1).end(), at == breaks.size() ? text.length() : breaks.get(at).start()
+            )
+        );
+    }
+
+    private static Stream<MatchResult> identifiers(String paragraph) {
+        Stream<MatchResult> signatures = new CaseSignatures(paragraph).candidates().stream()
             .filter(CaseSignature::validNumerals).map(CaseSignature::match);
         return Stream.of(
-            signatures, new JournalReferences(text).matches(), new AdministrativeReferences(text).matches().stream(),
-            new LegalIdentifiers(text).euActNumbers().stream()
-        ).flatMap(spans -> spans).toList();
+            signatures, new JournalReferences(paragraph).matches(),
+            new AdministrativeReferences(paragraph).matches().stream(),
+            new LegalIdentifiers(paragraph).euActNumbers().stream()
+        ).flatMap(spans -> spans);
+    }
+
+    /*
+     * A stretch of the whole text by its offsets, a paragraph or an identifier, which is all a range is
+     * compared against.
+     */
+    private record Span(int start, int end) {
     }
 }

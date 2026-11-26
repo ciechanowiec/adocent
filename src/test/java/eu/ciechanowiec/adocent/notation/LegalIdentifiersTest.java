@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.regex.MatchResult;
+import java.util.stream.IntStream;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -58,5 +59,63 @@ class LegalIdentifiersTest {
         int start = text.indexOf(letters);
         assertTrue(new LegalIdentifiers(text).holds(start, start + 1), text);
         assertFalse(new LegalIdentifiers(text).holds(0, 1), text);
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            Sąd orzekł z 7 marca 2019 r. (III CZP 74/18).|CZP
+            Uchwałę ogłoszono w Dz. Urz. Woj. Pom. z 2018 r. poz. 102.|Pom.
+            Decyzja DKN.5131.17.2024 nakłada karę.|DKN
+            The directive 95/46/EC was repealed.|EC
+            Council Regulation (EC) No 1/2003 covers competition.|EC
+            """
+    )
+    void holdsAnIdentifierOfALaterParagraphAtItsOffsetInTheWholeText(String paragraph, String letters) {
+        String text = "Chapter 3 opens.\n\nIt names no identifier.\n \t\nRozdział 4.\n" + paragraph + "\n\nThe end.";
+        int start = text.indexOf(letters);
+        assertTrue(new LegalIdentifiers(text).holds(start, start + letters.length()), text);
+        assertFalse(new LegalIdentifiers(text).holds(text.indexOf("Rozdział"), start + letters.length()), text);
+        assertFalse(new LegalIdentifiers(text).holds(0, 1), text);
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            Ustawę ogłoszono w Dz. U.|z 2020 r. poz. 5.|U.
+            Sąd orzekł (III CZP|74/18).|CZP
+            """
+    )
+    void holdsAnIdentifierBrokenOnlyByALineBreak(String before, String after, String letters) {
+        String text = before + "\n" + after;
+        int start = text.lastIndexOf(letters);
+        assertTrue(new LegalIdentifiers(text).holds(start, start + letters.length()), text);
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            Ustawę ogłoszono w Dz. U.|z 2020 r. poz. 5.|U.
+            Sąd orzekł (III CZP|74/18).|CZP
+            The court ruled in (III CZP|74/18).|CZP
+            """
+    )
+    void readsNoIdentifierAcrossABlankLine(String before, String after, String letters) {
+        String text = before + "\n \n" + after;
+        int start = text.lastIndexOf(letters);
+        assertFalse(new LegalIdentifiers(text).holds(start, start + letters.length()), text);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Sąd Najwyższy (III CZP) orzekł.", "Decyzja DKN nakłada karę.", "Regulation (EC) No applies.",
+            "The directive (EC) was repealed."
+        }
+    )
+    void holdsNothingInATextWithoutDigits(String text) {
+        assertTrue(
+            IntStream.range(0, text.length()).noneMatch(at -> new LegalIdentifiers(text).holds(at, at + 1)), text
+        );
     }
 }

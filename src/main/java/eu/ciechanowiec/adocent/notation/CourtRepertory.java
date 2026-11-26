@@ -24,8 +24,11 @@ public final class CourtRepertory {
 
     private final JsonNode definition;
 
+    private final Pattern candidates;
+
     CourtRepertory(JsonNode definition) {
         this.definition = definition;
+        this.candidates = this.candidateGrammar();
     }
 
     /**
@@ -80,9 +83,16 @@ public final class CourtRepertory {
     /**
      * Recognizes official parts with case folding while leaving a missing year visible to style checks.
      *
+     * <p>Every text a document reads for signatures is scanned with the grammar of every family, so the
+     * grammar is compiled once, with the family, rather than for each text.
+     *
      * @return the bounded candidate grammar
      */
     public Pattern candidates() {
+        return this.candidates;
+    }
+
+    private Pattern candidateGrammar() {
         String grammar = this.grammar("[IVXLCDM]+").replace("(?<year>/[0-9]{2})", "(?<year>/[0-9]{2})?")
             .replace("(?<join>/)", "(?<join>[ /])");
         return Pattern.compile(
