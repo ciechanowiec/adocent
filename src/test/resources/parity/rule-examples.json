@@ -1969,6 +1969,12 @@
   },
   {
     "rule": "Prose.ReferenceOpening",
+    "scenario": "defect-4",
+    "en": "The library keeps the original image.\n\n<error>Other</error> versions of media files are made on upload.",
+    "pl": "Biblioteka przechowuje oryginał.\n\n<error>Inne</error> wersje plików multimedialnych powstają przy przesłaniu."
+  },
+  {
+    "rule": "Prose.ReferenceOpening",
     "scenario": "accepted-1",
     "en": "The tenant pays a deposit. It is returned when the agreement ends.",
     "pl": "Najemca wpłaca kaucję. Ona jest zwracana po zakończeniu umowy."
@@ -1984,6 +1990,12 @@
     "scenario": "accepted-3",
     "en": "The tool reads two formats.\n\nThese are the supported formats:\n\n* PDF\n* DOCX",
     "pl": "Narzędzie czyta dwa formaty.\n\nTe formaty są obsługiwane:\n\n* PDF\n* DOCX"
+  },
+  {
+    "rule": "Prose.ReferenceOpening",
+    "scenario": "accepted-4",
+    "en": "The tenant pays rent.\n\nOther than the deposit, the tenant pays nothing in advance.",
+    "pl": "Najemca płaci czynsz.\n\nInne niż czynsz opłaty nie są pobierane z góry."
   },
   {
     "rule": "Prose.ReferenceOpening",

@@ -22,8 +22,8 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * Rejects a paragraph that opens by referring back to an earlier paragraph with a pronoun or a
- * shorthand instead of the name of the concept.
+ * Rejects a paragraph that opens by referring back to an earlier paragraph with a pronoun, a
+ * shorthand or a comparative word instead of the name of the concept.
  *
  * <p>A paragraph that opens with they, it, such a name or this amount, or with oni, taki or ta kwota,
  * points at something the paragraph does not name: whatever the word stands for, it was named in an
@@ -33,7 +33,13 @@ import java.util.stream.IntStream;
  * them, in such cases, aby je, gdy to or w takim przypadku.
  *
  * <p>The reference is a personal pronoun, a shorthand such as such, the same, the former, the above,
- * taki, ten sam, powyższy or wspomniany, or a demonstrative. A demonstrative followed by a noun naming
+ * taki, ten sam, powyższy or wspomniany, a comparative word, or a demonstrative. A comparative word,
+ * such as other, another, the rest, otherwise, similarly, inne, pozostałe, reszta or w przeciwnym
+ * razie, picks out what it names by contrast with something an earlier paragraph named. A comparative
+ * word followed by what it is compared with, as in other than, similarly to, inny niż or podobnie jak,
+ * is not reported, and neither is on the other hand. Polish pozostała, pozostało, pozostali and
+ * pozostały are also forms of a verb, as in pozostało pięć dni, so only the forms that are adjectives
+ * alone are read. A demonstrative or a comparative word followed by a noun naming
  * the document or a period of time, as in this section, this year, ta sekcja or w tym roku, points at
  * the document or at the time rather than at an earlier paragraph and is not reported. Nor is a
  * demonstrative in a paragraph that ends with a colon, since it points forward at what the colon
@@ -42,7 +48,10 @@ import java.util.stream.IntStream;
  * and points at what the section holds, as in these rules govern access. A demonstrative followed by a
  * word of the paragraph before, as in this rental deposit after a paragraph about a rental deposit,
  * names the concept again and is not reported either, and neither is a demonstrative opening a free
- * relative clause, as in those who or ci, którzy. An opening that {@link EmptyLeadIn} reports, such as it is
+ * relative clause, as in those who or ci, którzy. These exemptions belong to the demonstrative: a
+ * comparative word points back under a heading and before a colon too, and other versions after a
+ * paragraph about versions points at the versions that paragraph named. An opening that {@link EmptyLeadIn} reports,
+ * such as it is
  * important to note that, receives only that rule's finding.
  *
  * <p>The paragraphs read and the place the opening is read at are those of
@@ -52,14 +61,17 @@ import java.util.stream.IntStream;
 record ReferenceOpening() implements BuiltInCheck {
 
     /*
-     * An optional lead-in, then a shorthand, a pronoun or a demonstrative. A demonstrative followed by
-     * a noun naming the document or a period of time is not a reference to an earlier paragraph. The
-     * reference ends at a word boundary, and an apostrophe after it opens a contraction, as in it's.
+     * An optional lead-in, then a shorthand, a pronoun, a comparative word or a demonstrative. A
+     * comparative word or a demonstrative followed by a noun naming the document or a period of time is
+     * not a reference to an earlier paragraph. The reference ends at a word boundary, and an
+     * apostrophe after it opens a contraction, as in it's.
      */
     private static final String SHAPE = String.join(
         "",
         "(?:(?:%1$s) )?",
-        "(?:(?<shorthand>%2$s)|(?<pronoun>%3$s)|(?<demonstrative>(?:%4$s)(?! (?:%5$s)(?![\\p{L}\\p{N}_]))))",
+        "(?:(?<shorthand>%2$s)|(?<pronoun>%3$s)",
+        "|(?<comparative>(?:%6$s)(?! (?:%5$s)(?![\\p{L}\\p{N}_])))",
+        "|(?<demonstrative>(?:%4$s)(?! (?:%5$s)(?![\\p{L}\\p{N}_]))))",
         "(?![\\p{L}\\p{N}-])"
     );
 
@@ -128,7 +140,8 @@ record ReferenceOpening() implements BuiltInCheck {
                 joined("shorthand", language),
                 joined("pronoun", language),
                 joined(DEMONSTRATIVE, language),
-                joined("document", language)
+                joined("document", language),
+                joined("comparative", language)
             )
         );
     }

@@ -3,3 +3,5 @@
 The tenant pays a rental deposit and monthly rent.
 
 The deposit and the rent are due on the first day of the month.
+
+Other than the deposit and the rent, the tenant pays nothing.

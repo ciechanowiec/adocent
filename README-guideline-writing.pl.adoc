@@ -621,7 +621,7 @@ Dokument przedstawia swój przedmiot jako spójną całość, grupując powiąza
 . [[bez-powtorzen]]W obrębie xref:#miejsce-tematu[miejsca] każde stwierdzenie występuje raz. Późniejsze zdanie nie powtarza go innymi słowami, a akapit nie kończy się jego podsumowaniem.
 . [[regula-poza-miejscem]]Stwierdzenie o temacie może wystąpić poza xref:#miejsce-tematu[miejscem] tego tematu tylko w dwóch przypadkach.
 .. xref:#tresc-streszczenia[Streszczenie] powtarza stwierdzenia, które podsumowuje.
-.. Inny fragment powtarza stwierdzenie, gdy bez tego stwierdzenia nie można tego fragmentu zrozumieć ani na jego podstawie działać. Taki fragment powtarza tylko potrzebne mu stwierdzenia i zawiera xref:#odwolanie[odwołanie] do każdego z nich w xref:#miejsce-tematu[miejscu] jego tematu.
+.. Fragment inny niż xref:#tresc-streszczenia[streszczenie] powtarza stwierdzenie, gdy bez tego stwierdzenia nie można tego fragmentu zrozumieć ani na jego podstawie działać. Taki fragment powtarza tylko potrzebne mu stwierdzenia i zawiera xref:#odwolanie[odwołanie] do każdego z nich w xref:#miejsce-tematu[miejscu] jego tematu.
 
 [.bad-example]
 .{bad-icon} Zły przykład

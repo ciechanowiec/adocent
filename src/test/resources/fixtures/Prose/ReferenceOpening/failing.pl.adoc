@@ -3,3 +3,5 @@
 Najemca wpłaca kaucję najmu i miesięczny czynsz.
 
 One są płatne pierwszego dnia miesiąca.
+
+Inne opłaty są płatne ostatniego dnia miesiąca.

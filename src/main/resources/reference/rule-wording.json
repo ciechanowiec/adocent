@@ -3604,6 +3604,34 @@
         "(?:nigdy zawsze|zawsze nigdy)"
       ]
     },
+    "prose/reference-opening-comparative-en": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "(?:the )?other(?! (?:than|hand)(?![\\p{L}\\p{N}_]))",
+        "(?:the )?others",
+        "another",
+        "the rest",
+        "the remainder",
+        "(?:the )?remaining",
+        "otherwise",
+        "similarly(?! to(?![\\p{L}\\p{N}_]))",
+        "likewise"
+      ]
+    },
+    "prose/reference-opening-comparative-pl": {
+      "kind": "patterns",
+      "language": "pl",
+      "entries": [
+        "inn(?:y|a|e|ego|ej|emu|ym|ymi|ych|ą|i)(?!,? niż(?![\\p{L}\\p{N}_]))",
+        "reszt(?:a|y|ę|ą)",
+        "reszcie",
+        "pozostał(?:e|ych|ym|ymi|ego|ej|emu|ą)",
+        "w przeciwnym (?:razie|wypadku|przypadku)",
+        "podobnie(?!,? jak(?![\\p{L}\\p{N}_]))",
+        "tak samo(?!,? jak(?![\\p{L}\\p{N}_]))"
+      ]
+    },
     "prose/reference-opening-demonstrative-en": {
       "kind": "patterns",
       "language": "en",

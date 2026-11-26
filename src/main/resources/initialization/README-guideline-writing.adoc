@@ -615,7 +615,7 @@ The document presents its subject as a coherent whole, with related material gro
 . [[no-restatement]]Within the xref:#topic-place[place], each statement is made once. A later sentence doesn't reword it, and the paragraph doesn't end by summarizing it.
 . [[outside-place-rule]]A statement about a topic can appear outside the topic's xref:#topic-place[place] only in two cases.
 .. The xref:#abstract-content[abstract] repeats the statements it summarizes.
-.. Another passage repeats a statement when the passage can't be understood or acted on without that statement. Such a passage repeats only the statements it needs and carries a xref:#cross-reference[cross-reference] to each of them in the xref:#topic-place[place] of its topic.
+.. A passage other than the xref:#abstract-content[abstract] repeats a statement when the passage can't be understood or acted on without that statement. Such a passage repeats only the statements it needs and carries a xref:#cross-reference[cross-reference] to each of them in the xref:#topic-place[place] of its topic.
 
 [.bad-example]
 .{bad-icon} Bad example

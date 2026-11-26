@@ -35,6 +35,15 @@ import org.junit.jupiter.params.provider.ValueSource;
  * that, a hyphenated such-and-such and an opening the empty lead-in check reports, and the Polish
  * free relative to, co, the correlative im więcej and the adverbs tak, teraz and tymczasem, are the
  * native cases of each language.
+ *
+ * <p>Comparative words carry their own shared scenarios. A comparative word is reported on its own, as
+ * a plural, after a lead-in, at the start of the document, and where a demonstrative would be accepted:
+ * directly under a heading, in a paragraph ending with a colon and before a word repeated from the
+ * paragraph before. A comparative word is accepted followed by what it is compared with, before a noun
+ * naming the document, as the contrastive connective on the other hand or z drugiej strony, inside the
+ * paragraph, and as the start of a longer word. The English in other words and the Polish innymi słowy
+ * are left to the empty lead-in check. The Polish verb forms pozostało, pozostała and pozostali, which
+ * the check does not tell from adjectives, are the native boundary of Polish.
  */
 class ReferenceOpeningTest {
 
@@ -46,11 +55,15 @@ class ReferenceOpeningTest {
 
     private static final String TA = "Ta";
 
+    private static final String OTHER = "Other";
+
+    private static final String INNE = "Inne";
+
     @TempDir
     private Path root;
 
     @ParameterizedTest
-    @MethodSource("englishReferences")
+    @MethodSource({"englishReferences", "englishComparatives"})
     void reportsTheEnglishReference(String body, int line, int column, String words) {
         List<Finding> found = new LanguageText(this.root, Language.ENGLISH).checked(new ReferenceOpening(), body);
         assertEquals(1, found.size(), body);
@@ -58,7 +71,7 @@ class ReferenceOpeningTest {
     }
 
     @ParameterizedTest
-    @MethodSource("polishReferences")
+    @MethodSource({"polishReferences", "polishComparatives"})
     void reportsThePolishReference(String body, int line, int column, String words) {
         List<Finding> found = new LanguageText(this.root, Language.POLISH).checked(new ReferenceOpening(), body);
         assertEquals(1, found.size(), body);
@@ -137,6 +150,45 @@ class ReferenceOpeningTest {
         );
     }
 
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "The tenant pays rent.\n\nOther than the deposit, the tenant pays nothing in advance.",
+            "The landlord keeps the deposit.\n\nOn the other hand, the tenant keeps the keys.",
+            "The fees follow.\n\nOther sections describe the taxes.",
+            "The deposit is refundable.\n\nIn other words, the tenant gets the deposit back.",
+            "The landlord signs the lease.\n\nSimilarly to the landlord, the tenant signs the receipt.",
+            "The tenant and the landlord meet.\n\nThe tenant signs first. The other party signs later.",
+            "The fee is EUR 10.\n\nOtherness is a theme of the essay.\n\nThe restaurant opens at noon.",
+            "The fee is EUR 10.\n\nSimilarity scores rank the results.\n\nRemainders are rounded."
+        }
+    )
+    void leavesEnglishComparativeParagraphsAlone(String body) {
+        assertEquals(
+            List.of(), new LanguageText(this.root, Language.ENGLISH).checked(new ReferenceOpening(), body), body
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Najemca płaci czynsz.\n\nInne niż gotówka formy płatności wymagają zgody.",
+            "Wynajmujący zatrzymuje kaucję.\n\nZ drugiej strony najemca zatrzymuje klucze.",
+            "Opłaty są poniżej.\n\nPozostałe rozdziały opisują podatki.",
+            "Kaucja jest zwrotna.\n\nInnymi słowy, najemca odzyskuje kaucję.",
+            "Wynajmujący podpisuje umowę.\n\nPodobnie jak wynajmujący, najemca podpisuje pokwitowanie.",
+            "Wynajmujący podpisuje umowę.\n\nTak samo jak wynajmujący, najemca podpisuje pokwitowanie.",
+            "Najemca i wynajmujący spotykają się.\n\nNajemca podpisuje pierwszy. Inna strona podpisuje później.",
+            "Opłata wynosi 10 zł.\n\nInnowacja obniża koszty.\n\nPozostałość po remoncie zajmuje piwnicę.",
+            "Termin mija w maju.\n\nPozostało pięć dni.\n\nPozostała jedna osoba.\n\nPozostali goście wyszli."
+        }
+    )
+    void leavesPolishComparativeParagraphsAlone(String body) {
+        assertEquals(
+            List.of(), new LanguageText(this.root, Language.POLISH).checked(new ReferenceOpening(), body), body
+        );
+    }
+
     private static Stream<Arguments> englishReferences() {
         return Stream.of(
             Arguments.of(
@@ -172,6 +224,30 @@ class ReferenceOpeningTest {
             Arguments.of("The tenant pays a deposit.\n\nNOTE: It is returned in May.", 5, 7, IT),
             Arguments.of("The tenant pays a deposit.\n\n====\nIt is returned in May.\n====", 6, 1, IT),
             Arguments.of("== Fees\n\nThe tenant pays a deposit.\n\nThis amount is returned in May.", 7, 1, THIS)
+        );
+    }
+
+    private static Stream<Arguments> englishComparatives() {
+        return Stream.of(
+            Arguments.of(
+                "The library keeps the original image.\n\nOther versions of media files are made on upload.", 5, 1,
+                OTHER
+            ),
+            Arguments.of("The tenant pays by transfer.\n\nAnother option is a card.", 5, 1, "Another"),
+            Arguments.of("Two tenants pay on Monday.\n\nThe others pay on Friday.", 5, 1, "The others"),
+            Arguments.of("The bank keeps EUR 10 of the deposit.\n\nThe rest is refunded in May.", 5, 1, "The rest"),
+            Arguments.of("The bank keeps a fee.\n\nThe remainder is refunded in May.", 5, 1, "The remainder"),
+            Arguments.of("The tool converts the first file.\n\nRemaining files are skipped.", 5, 1, "Remaining"),
+            Arguments.of("The card must be valid.\n\nOtherwise, the bank declines the payment.", 5, 1, "Otherwise"),
+            Arguments.of(
+                "The landlord signs the lease.\n\nSimilarly, the tenant signs the receipt.", 5, 1, "Similarly"
+            ),
+            Arguments.of("The landlord signs the lease.\n\nLikewise, the tenant signs the receipt.", 5, 1, "Likewise"),
+            Arguments.of("The court voids one clause.\n\nIn other cases, the lease continues.", 5, 1, "In other"),
+            Arguments.of("Other tenants pay on Friday.", 3, 1, OTHER),
+            Arguments.of("== Media\n\nOther versions are made on upload.", 5, 1, OTHER),
+            Arguments.of("The tool reads PDF.\n\nOther formats are listed below:\n\n* DOCX", 5, 1, OTHER),
+            Arguments.of("The tenant pays a deposit.\n\nOther deposits are paid by the landlord.", 5, 1, OTHER)
         );
     }
 
@@ -217,6 +293,32 @@ class ReferenceOpeningTest {
             Arguments.of("Najemca wpłaca kaucję.\n\nNOTE: Ona jest zwracana w maju.", 5, 7, ONA),
             Arguments.of("Najemca wpłaca kaucję.\n\n====\nOna jest zwracana w maju.\n====", 6, 1, ONA),
             Arguments.of("== Opłaty\n\nNajemca wpłaca kaucję.\n\nTa kwota jest zwracana w maju.", 7, 1, TA)
+        );
+    }
+
+    private static Stream<Arguments> polishComparatives() {
+        return Stream.of(
+            Arguments.of(
+                "Biblioteka przechowuje oryginał.\n\nInne wersje plików multimedialnych powstają przy przesłaniu.",
+                5, 1, INNE
+            ),
+            Arguments.of("Najemca płaci przelewem.\n\nInna możliwość to karta.", 5, 1, "Inna"),
+            Arguments.of("Dwóch najemców płaci w poniedziałek.\n\nInni najemcy płacą w piątek.", 5, 1, "Inni"),
+            Arguments.of("Bank zatrzymuje 10 zł kaucji.\n\nReszta jest zwracana w maju.", 5, 1, "Reszta"),
+            Arguments.of("Bank zatrzymuje opłatę.\n\nPozostałą kwotę bank zwraca w maju.", 5, 1, "Pozostałą"),
+            Arguments.of("Narzędzie konwertuje pierwszy plik.\n\nPozostałe pliki są pomijane.", 5, 1, "Pozostałe"),
+            Arguments.of(
+                "Karta musi być ważna.\n\nW przeciwnym razie bank odrzuca płatność.", 5, 1, "W przeciwnym razie"
+            ),
+            Arguments.of("Wynajmujący podpisuje umowę.\n\nPodobnie najemca podpisuje pokwitowanie.", 5, 1, "Podobnie"),
+            Arguments.of("Wynajmujący podpisuje umowę.\n\nTak samo najemca podpisuje pokwitowanie.", 5, 1, "Tak samo"),
+            Arguments.of(
+                "Sąd unieważnia jedną klauzulę.\n\nW innych przypadkach umowa obowiązuje dalej.", 5, 1, "W innych"
+            ),
+            Arguments.of("Inni najemcy płacą w piątek.", 3, 1, "Inni"),
+            Arguments.of("== Multimedia\n\nInne wersje powstają przy przesłaniu.", 5, 1, INNE),
+            Arguments.of("Narzędzie czyta PDF.\n\nInne formaty są wymienione poniżej:\n\n* DOCX", 5, 1, INNE),
+            Arguments.of("Najemca wpłaca kaucję.\n\nInne kaucje wpłaca wynajmujący.", 5, 1, INNE)
         );
     }
 

@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
  */
 class ProseCorpusTest {
 
-    private static final int CORPORA = 45;
+    private static final int CORPORA = 47;
 
     @Test
     void carriesNoBlankEntryInAnyCorpus() {
