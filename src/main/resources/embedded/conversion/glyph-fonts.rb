@@ -4,49 +4,79 @@
 # long document spends a large part of its conversion asking about the same few hundred characters
 # in the same few fonts again.
 #
-# The answer depends on nothing but the character, the font and style of the run, the fallback fonts
-# still to try, and the font the run started from, and none of those change while a document is
-# converted. The converter here remembers each answer for the document it converts and asks only
-# about a character it has not asked about in that combination before. A dry run used to measure
-# content is remembered apart from the real one, because only the real one reports a character no
-# font carries, and it reports such a character the first time it asks, as it did before.
+# The answer depends on nothing but the character, the font and style of the run, the fallback fonts,
+# and whether the document is a dry run used to measure content, and none of those change while a
+# document is converted. The converter here remembers each answer for the document it converts and
+# asks the converter's own question only about a character it has not asked about in that
+# combination before. A dry run is remembered apart from the real one, because only the real one
+# reports a character no font carries, and it reports such a character the first time it asks, as it
+# did before.
 #
-# Every character of one run is asked about in the same combination, so the answers of that
-# combination are picked out once, at the first character of the run, and only looked up after it.
-# A question the converter asks itself while answering one, about the next fallback font, is passed
-# straight to it.
+# The reading of a run follows the one the converter would make, step for step, from the font and
+# style it resolves to the pieces it cuts the run into wherever the font changes. What it leaves out
+# is the work that repeats an answer already known: it switches fonts only to ask about a character
+# it has not met, and it grows each piece in place rather than copying it for every character added.
 module AdocentGlyphFonts
   def analyze_glyphs_for_fallback_font_support fragment_hash
-    outer = @adocent_run_answers
-    @adocent_run_answers = false
-    super
-  ensure
-    @adocent_run_answers = outer
-  end
-
-  def find_font_for_this_glyph char, current_font, current_font_opts = {}, fallback_fonts_to_check = [],
-                               original_font = current_font
-    return super if @adocent_answering
-    answers = @adocent_run_answers ||
-              adocent_glyph_answers(current_font, current_font_opts, fallback_fonts_to_check, original_font)
-    @adocent_run_answers = answers if @adocent_run_answers == false
-    answers.fetch char do
-      @adocent_answering = true
-      begin
-        answers[char] = super
-      ensure
-        @adocent_answering = false
+    return [fragment_hash] if fragment_hash[:image_obj]
+    doc = @document
+    fragment_font = fragment_hash[:font] || (original_font = doc.font.family)
+    fragment_font_opts = adocent_font_opts fragment_hash
+    answers = adocent_glyph_answers fragment_font, fragment_font_opts
+    text = fragment_hash[:text]
+    unless text.each_char.all? {|char| answers.key? char }
+      doc.save_font do
+        text.each_char do |char|
+          next if answers.key? char
+          answers[char] = find_font_for_this_glyph char, fragment_font, fragment_font_opts, (@fallback_fonts.drop 0)
+        end
       end
     end
+    adocent_fragments fragment_hash, text, answers, original_font
   end
 
-  def adocent_glyph_answers current_font, current_font_opts, fallback_fonts_to_check, original_font
+  # The style the converter resolves for a run, from the styles of the document and of the run.
+  def adocent_font_opts fragment_hash
+    effective_font_styles = @document.font_styles
+    fragment_font_opts = {}
+    if (fragment_font_styles = fragment_hash[:styles])
+      effective_font_styles.merge fragment_font_styles
+      if effective_font_styles.include? :bold
+        fragment_font_opts[:style] = (effective_font_styles.include? :italic) ? :bold_italic : :bold
+      elsif effective_font_styles.include? :italic
+        fragment_font_opts[:style] = :italic
+      end
+    elsif !effective_font_styles.empty?
+      fragment_font_opts[:style] = @document.resolve_font_style effective_font_styles
+    end
+    fragment_font_opts
+  end
+
+  def adocent_glyph_answers fragment_font, fragment_font_opts
     doc = @document
     remembered = (doc.instance_variable_get :@adocent_glyph_fonts) ||
                  (doc.instance_variable_set :@adocent_glyph_fonts, {})
-    # The converter shifts the fonts still to try off the list it is given, so the key holds a copy.
-    asked = [doc.scratch?, current_font, current_font_opts.dup, fallback_fonts_to_check.dup, original_font]
-    remembered[asked] ||= {}
+    remembered[[doc.scratch?, fragment_font, fragment_font_opts[:style], @fallback_fonts]] ||= {}
+  end
+
+  # A run with no font of its own names the document's font in none of its pieces.
+  def adocent_fragments fragment_hash, text, answers, original_font
+    fragments = []
+    fragment = current_font = nil
+    text.each_char do |char|
+      font = answers[char]
+      font = nil if original_font && font == original_font
+      if fragment && font == current_font
+        fragment[:text] << char
+      else
+        current_font = font
+        fragment = fragment_hash.dup
+        fragment[:text] = char
+        fragment[:font] = font unless font.nil?
+        fragments << fragment
+      end
+    end
+    fragments
   end
 end
 
