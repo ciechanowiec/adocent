@@ -129,7 +129,7 @@ RUN set -eux; \
 
 # Every run starts a fresh virtual machine, and most of a short run goes to loading and linking the
 # classes of the parser, the grammar engine and the rules. A training run here lints the writing
-# guideline the image carries with the flags of the entry point below, and the virtual machine keeps
+# guideline the image carries with the flags the start script gives a lint, and the virtual machine keeps
 # those classes loaded and linked in an ahead-of-time cache that every later run starts from. A run
 # measured shorter by about a third of a second, on a one-paragraph document and on a long one alike.
 # The cache records the libraries and the JAR it was trained on, which is why it is made only after
@@ -168,47 +168,7 @@ WORKDIR /workspace
 # what a run is left with wherever nothing else settles the question.
 USER 65534:65534
 
-# The temporary and home directories are set here rather than through JAVA_TOOL_OPTIONS, because that
-# variable makes every JVM start announce itself on standard error and a run reports only its own
-# diagnostics there.
-#
-# The two access flags below keep that same promise for the libraries the image carries. The AsciiDoc
-# parser is reached through JRuby, which reads memory through sun.misc.Unsafe and loads a native stub
-# through JFFI, and the ONNX Runtime loads its own native library. A Java 25 runtime announces both on
-# standard error unless the access is granted, and an announcement about a library is not a
-# diagnostic of the run.
-#
-# The models property names the directory copied above to the JAR, the way the build names
-# target/models to the tests, so nothing but the image decides which models a run reads with. The
-# ONNX Runtime unpacks its native library into the temporary directory when it is first loaded, which
-# is why that directory has to be one every identity may write.
-#
-# The heap starts at an eighth of the memory the container sees rather than at the sixty-fourth the
-# runtime starts with on its own, because a run reads every picture it recognizes into memory at
-# once and a heap that grows into that a step at a time collects garbage at every step. The ceiling
-# the runtime sets on its own, a quarter, is left where it is.
-#
-# The cache made above is read by every run. A virtual machine that finds the cache unusable, which
-# a changed flag or library would cause, warns about it on standard output, where a run writes its
-# JSON report, so those warnings are turned off and such a run simply starts the way it would have
-# started without the cache.
-#
-# The just-in-time compiler stops at its first tier. A run lasts seconds, and a profile of one showed
-# the second tier spending about as much processor time compiling the code of the parser, the grammar
-# engine and the rules as the run spent executing it, on the same processors the run was executing
-# on. Code compiled by the first tier runs a little slower and is ready far sooner, and a run of
-# either length measured shorter under it, a one-paragraph document by about a third and a long
-# report by about a tenth, with the findings the same.
-ENTRYPOINT ["java", \
-    "-XX:AOTCache=/opt/adocent/adocent.aot", \
-    "-Xlog:aot*=off", \
-    "-Xlog:cds*=off", \
-    "-XX:InitialRAMPercentage=12.5", \
-    "-XX:TieredStopAtLevel=1", \
-    "-Djava.io.tmpdir=/tmp", \
-    "-Duser.home=/tmp", \
-    "-Dadocent.models=/opt/adocent/models", \
-    "--enable-native-access=ALL-UNNAMED", \
-    "--sun-misc-unsafe-memory-access=allow", \
-    "-cp", "/opt/adocent/adocent.jar:/opt/adocent/lib/*", \
-    "eu.ciechanowiec.adocent.cli.Adocent"]
+# A container command starts adocent through the script below, which states the flags of the virtual
+# machine and why each is set, and which chooses the compiler tier by the command it is given.
+COPY src/main/docker/start.sh /opt/adocent/start.sh
+ENTRYPOINT ["/bin/sh", "/opt/adocent/start.sh"]
