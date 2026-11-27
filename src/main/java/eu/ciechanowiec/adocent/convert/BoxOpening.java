@@ -18,13 +18,7 @@ import java.util.regex.Pattern;
  */
 record BoxOpening(BoxLook look) implements PartTransform {
 
-    private static final String KEEP_NEXT = "<w:keepNext />";
-
     private static final String CAPTION = "<w:pStyle w:val=\"Caption\" />";
-
-    private static final String RUN_CLOSING = "</w:rPr>";
-
-    private static final XmlRewrite RUNS = new XmlRewrite("(?U)<w:r\\b[^>]*>.*?</w:r>");
 
     private static final Pattern UNSEEN = Pattern.compile("(?U)(?:\\s|<w:bookmark(?:Start|End)\\b[^>]*/>)*");
 
@@ -35,7 +29,7 @@ record BoxOpening(BoxLook look) implements PartTransform {
 
     private String labelled(String xml) {
         return leading(xml).map(
-            label -> xml.substring(0, label.start()) + kept(this.colored(label.group()))
+            label -> xml.substring(0, label.start()) + ParagraphProperties.keptWithNext(this.colored(label.group()))
                 + titled(xml.substring(label.end()))
         ).orElse(xml);
     }
@@ -45,7 +39,9 @@ record BoxOpening(BoxLook look) implements PartTransform {
      */
     private static String titled(String xml) {
         return leading(xml).filter(paragraph -> paragraph.group().contains(CAPTION)).map(
-            title -> xml.substring(0, title.start()) + kept(title.group()) + xml.substring(title.end())
+            title -> xml.substring(0, title.start()) + ParagraphProperties.keptWithNext(title.group()) + xml.substring(
+                title.end()
+            )
         ).orElse(xml);
     }
 
@@ -60,38 +56,7 @@ record BoxOpening(BoxLook look) implements PartTransform {
         return found ? Optional.of(paragraph.toMatchResult()) : Optional.empty();
     }
 
-    /*
-     * A paragraph that declares nothing for itself has properties opened for it, keeping with what
-     * follows being one of the things a paragraph may declare.
-     */
-    private static String kept(String paragraph) {
-        if (paragraph.contains("<w:keepNext")) {
-            return paragraph;
-        }
-        return ParagraphProperties.in(paragraph).isPresent() ? ParagraphProperties.opening(paragraph, KEEP_NEXT)
-            : declared(paragraph);
-    }
-
-    private static String declared(String paragraph) {
-        int opening = paragraph.indexOf('>') + 1;
-        return paragraph.substring(0, opening) + "<w:pPr>" + KEEP_NEXT + "</w:pPr>" + paragraph.substring(opening);
-    }
-
-    /*
-     * The colour closes the properties of each run, after the weight the label arrives in, which is
-     * where a word processor reads the colour of a run. A run that says nothing about itself has
-     * properties opened for it.
-     */
     private String colored(String paragraph) {
-        String color = "<w:color w:val=\"" + this.look().color() + "\" />";
-        return RUNS.in(paragraph, run -> colored(run.group(), color));
-    }
-
-    private static String colored(String run, String color) {
-        if (run.contains(RUN_CLOSING)) {
-            return XmlRewrite.once(run, RUN_CLOSING, color + RUN_CLOSING);
-        }
-        int opening = run.indexOf('>') + 1;
-        return run.substring(0, opening) + "<w:rPr>" + color + RUN_CLOSING + run.substring(opening);
+        return WordRun.carrying(paragraph, "<w:color w:val=\"" + this.look().color() + "\" />");
     }
 }

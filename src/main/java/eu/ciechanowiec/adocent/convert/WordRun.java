@@ -19,6 +19,8 @@ final class WordRun {
 
     private static final Pattern TEXTS = Pattern.compile("<w:t[^>]*>([^<]*)</w:t>");
 
+    private static final String PROPERTIES_CLOSING = "</w:rPr>";
+
     /**
      * Names the shape of one run.
      *
@@ -39,6 +41,21 @@ final class WordRun {
     }
 
     /**
+     * Writes one property last into the properties of every run of a piece, opening properties for a
+     * run that declares none.
+     *
+     * <p>The property closes the properties of a run, which is where a word processor reads a property
+     * relative to the weight and the slant named before it.
+     *
+     * @param xml      the piece to write into
+     * @param property the property to write
+     * @return the piece, every run of it carrying the property
+     */
+    static String carrying(String xml, String property) {
+        return new XmlRewrite(RUNS).in(xml, run -> carried(run.group(), property));
+    }
+
+    /**
      * Tells whether one piece of a document says anything at all.
      *
      * @param xml the piece to read
@@ -46,5 +63,13 @@ final class WordRun {
      */
     static boolean speaks(String xml) {
         return TEXTS.matcher(xml).results().anyMatch(run -> !run.group(1).isBlank());
+    }
+
+    private static String carried(String run, String property) {
+        if (run.contains(PROPERTIES_CLOSING)) {
+            return XmlRewrite.once(run, PROPERTIES_CLOSING, property + PROPERTIES_CLOSING);
+        }
+        int opening = run.indexOf('>') + 1;
+        return run.substring(0, opening) + "<w:rPr>" + property + PROPERTIES_CLOSING + run.substring(opening);
     }
 }

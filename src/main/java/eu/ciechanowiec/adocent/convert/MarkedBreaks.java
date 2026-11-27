@@ -41,7 +41,7 @@ record MarkedBreaks(String prefix) implements PartTransform {
         + " w:lineRule=\"exact\" /></w:pPr><w:r><w:br w:type=\"page\" /></w:r></w:p>";
 
     private static final String RULE_TAIL = "<w:pBdr><w:bottom w:val=\"single\" w:sz=\"6\" w:space=\"1\""
-        + " w:color=\"B4C1D4\" /></w:pBdr><w:spacing w:before=\"0\" w:after=\"240\" w:line=\"120\""
+        + " w:color=\"" + BoxLook.QUIET_LINE + "\" /></w:pBdr><w:spacing w:before=\"0\" w:after=\"240\" w:line=\"120\""
         + " w:lineRule=\"exact\" /></w:pPr></w:p>";
 
     /*
@@ -59,11 +59,7 @@ record MarkedBreaks(String prefix) implements PartTransform {
      * @return the breaks of that document, not yet marked
      */
     static MarkedBreaks of(String docbook) {
-        StringBuilder prefix = new StringBuilder(PREFIX);
-        while (docbook.contains(prefix)) {
-            prefix.append('x');
-        }
-        return new MarkedBreaks(prefix.toString());
+        return new MarkedBreaks(DocbookMarkers.unsaid(docbook, PREFIX));
     }
 
     /**
@@ -76,8 +72,9 @@ record MarkedBreaks(String prefix) implements PartTransform {
         AtomicInteger counted = new AtomicInteger();
         return BREAKS.matcher(docbook).replaceAll(
             found -> Matcher.quoteReplacement(
-                "<simpara><anchor xml:id=\"" + this.prefix() + (PAGE_BREAK.equals(found.group()) ? PAGE : RULE)
-                    + counted.getAndIncrement() + "\"/></simpara>"
+                DocbookMarkers.paragraph(
+                    this.prefix() + (PAGE_BREAK.equals(found.group()) ? PAGE : RULE) + counted.getAndIncrement()
+                )
             )
         );
     }

@@ -21,6 +21,8 @@ final class ParagraphProperties {
 
     private static final Pattern STYLE = Pattern.compile("(?U)<w:pStyle\\b[^>]*/>");
 
+    private static final String KEEP_NEXT = "<w:keepNext />";
+
     /**
      * Reads what a paragraph declares for itself.
      *
@@ -30,6 +32,24 @@ final class ParagraphProperties {
     static Optional<String> in(String paragraph) {
         Matcher declared = DECLARED.matcher(paragraph);
         return declared.find() ? Optional.of(declared.group(1)) : Optional.empty();
+    }
+
+    /**
+     * Keeps a paragraph on the page with the paragraph that follows it.
+     *
+     * <p>A paragraph that declares nothing for itself has properties opened for it, keeping with what
+     * follows being one of the things a paragraph may declare.
+     *
+     * @param paragraph the paragraph to keep
+     * @return the paragraph, kept with the next one once
+     */
+    static String keptWithNext(String paragraph) {
+        if (paragraph.contains("<w:keepNext")) {
+            return paragraph;
+        }
+        int start = paragraph.indexOf('>') + 1;
+        return in(paragraph).isPresent() ? opening(paragraph, KEEP_NEXT)
+            : paragraph.substring(0, start) + "<w:pPr>" + KEEP_NEXT + "</w:pPr>" + paragraph.substring(start);
     }
 
     /**

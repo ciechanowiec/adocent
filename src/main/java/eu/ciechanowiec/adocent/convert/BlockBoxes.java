@@ -34,10 +34,6 @@ record BlockBoxes(List<BoxBoundary> boundaries, NumberingLevels levels) implemen
      */
     private static final String LABEL_SIZE = "<w:sz w:val=\"19\" /><w:szCs w:val=\"19\" />";
 
-    private static final String RUN_CLOSING = "</w:rPr>";
-
-    private static final String RUN_OPENING = "<w:rPr>";
-
     /*
      * The room between a label and the box it names, in twentieths of a point.
      */
@@ -46,8 +42,6 @@ record BlockBoxes(List<BoxBoundary> boundaries, NumberingLevels levels) implemen
     private static final String PARAGRAPH_OPENING = "<w:p";
 
     private static final String LOST = "Pandoc did not retain a required DOCX box boundary";
-
-    private static final XmlRewrite RUNS = new XmlRewrite("(?U)<w:r\\b[^>]*>.*?</w:r>");
 
     BlockBoxes {
         boundaries = List.copyOf(boundaries);
@@ -217,26 +211,15 @@ record BlockBoxes(List<BoxBoundary> boundaries, NumberingLevels levels) implemen
      * reads as a break between two.
      */
     private static String labelled(String paragraph) {
-        String kept = paragraph.contains("<w:keepNext") ? paragraph
-            : ParagraphProperties.opening(paragraph, "<w:keepNext />");
-        return EdgeSpacing.set(sized(kept), "after", LABEL_GAP);
+        return EdgeSpacing.set(sized(ParagraphProperties.keptWithNext(paragraph)), "after", LABEL_GAP);
     }
 
     /*
-     * The size closes the properties of each run, which is where the size of one is written relative
-     * to the ink and the weight named before it. A run that says nothing about itself has properties
-     * opened for it: the label of an example arrives bare, and a size written nowhere is no size.
+     * The label of an example arrives bare, and a size written nowhere is no size, so every run of it
+     * carries the size once.
      */
     private static String sized(String paragraph) {
-        return paragraph.contains(LABEL_SIZE) ? paragraph : RUNS.in(paragraph, run -> resized(run.group()));
-    }
-
-    private static String resized(String run) {
-        if (run.contains(RUN_CLOSING)) {
-            return XmlRewrite.once(run, RUN_CLOSING, LABEL_SIZE + RUN_CLOSING);
-        }
-        int opening = run.indexOf('>') + 1;
-        return run.substring(0, opening) + RUN_OPENING + LABEL_SIZE + RUN_CLOSING + run.substring(opening);
+        return paragraph.contains(LABEL_SIZE) ? paragraph : WordRun.carrying(paragraph, LABEL_SIZE);
     }
 
     private static Map<String, CodeBlockArea> areas(String xml) {

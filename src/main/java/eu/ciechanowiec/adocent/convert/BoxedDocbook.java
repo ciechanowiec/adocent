@@ -32,14 +32,12 @@ import java.util.regex.Pattern;
  */
 record BoxedDocbook(String text, List<BoxBoundary> boundaries) {
 
-    private static final String ADMONITIONS = "note|tip|important|warning|caution";
-
     private static final String SIDEBAR = "sidebar";
 
     private static final Pattern TOKENS = Pattern.compile(
         "(?U)<!--.*?-->|<!\\[CDATA\\[.*?]]>|<(?:informalexample|example)\\b[^>]*>"
-            + "(?:\\s*<title>.*?</title>)?|<(?:sidebar|" + ADMONITIONS + ")\\b[^>]*>"
-            + "|</(?:informalexample|example|sidebar|" + ADMONITIONS + ")>", Pattern.DOTALL
+            + "(?:\\s*<title>.*?</title>)?|<(?:sidebar|" + BoxLook.admonitions() + ")\\b[^>]*>"
+            + "|</(?:informalexample|example|sidebar|" + BoxLook.admonitions() + ")>", Pattern.DOTALL
     );
 
     private static final Pattern NAME = Pattern.compile("</?(\\w+)");
@@ -64,7 +62,7 @@ record BoxedDocbook(String text, List<BoxBoundary> boundaries) {
      * @return the prepared intermediate and its private boundaries
      */
     static BoxedDocbook in(String text) {
-        BoxMarking marking = new BoxMarking(prefix(text), new ArrayList<>(), new ArrayDeque<>());
+        BoxMarking marking = new BoxMarking(DocbookMarkers.unsaid(text, PREFIX), new ArrayList<>(), new ArrayDeque<>());
         StringBuilder written = new StringBuilder(text.length());
         Matcher tokens = TOKENS.matcher(text);
         while (tokens.find()) {
@@ -78,14 +76,6 @@ record BoxedDocbook(String text, List<BoxBoundary> boundaries) {
             throw new FailedRunException("The DocBook contains an unclosed " + marking.open().peek().element());
         }
         return new BoxedDocbook(written.toString(), marking.boundaries());
-    }
-
-    private static String prefix(String text) {
-        StringBuilder prefix = new StringBuilder(PREFIX);
-        while (text.contains(prefix)) {
-            prefix.append('x');
-        }
-        return prefix.toString();
     }
 
     private static String opened(String token, BoxMarking marking) {
@@ -104,7 +94,7 @@ record BoxedDocbook(String text, List<BoxBoundary> boundaries) {
     private static String sidebar(String token, BoxMarking marking) {
         BoxBoundary boundary = new BoxBoundary(marking.next(), BoxLook.sidebar(), false);
         marking.opened(new Opened(SIDEBAR, Optional.of(boundary), true));
-        return marker(boundary.opening()) + token;
+        return DocbookMarkers.paragraph(boundary.opening()) + token;
     }
 
     private static String example(String token, String element, BoxMarking marking) {
@@ -113,7 +103,7 @@ record BoxedDocbook(String text, List<BoxBoundary> boundaries) {
             value -> new BoxBoundary(marking.next(), value.look(), token.contains("<title>"))
         ) : Optional.empty();
         marking.opened(new Opened(element, boundary, false));
-        return token + boundary.map(value -> marker(value.opening())).orElse("");
+        return token + boundary.map(value -> DocbookMarkers.paragraph(value.opening())).orElse("");
     }
 
     private static String admonition(String token, String element, BoxMarking marking) {
@@ -127,7 +117,7 @@ record BoxedDocbook(String text, List<BoxBoundary> boundaries) {
         marking.opened(new Opened(element, Optional.of(boundary), true));
         String paragraph = look.labelled() ? "<simpara><emphasis role=\"strong\">" + escaped(label)
             + "</emphasis></simpara>" : "";
-        return marker(boundary.opening()) + paragraph + unlabelled(token, role);
+        return DocbookMarkers.paragraph(boundary.opening()) + paragraph + unlabelled(token, role);
     }
 
     /*
@@ -146,7 +136,7 @@ record BoxedDocbook(String text, List<BoxBoundary> boundaries) {
             throw new FailedRunException("The DocBook contains a closing " + element + " without its opening");
         }
         Opened opened = open.pop();
-        String marked = opened.boundary().map(value -> marker(value.closing())).orElse("");
+        String marked = opened.boundary().map(value -> DocbookMarkers.paragraph(value.closing())).orElse("");
         return opened.around() ? token + marked : marked + token;
     }
 
@@ -161,10 +151,6 @@ record BoxedDocbook(String text, List<BoxBoundary> boundaries) {
      */
     private static String escaped(String label) {
         return ENTITY.matcher(label).replaceAll("&amp;").replace("<", "&lt;").replace(">", "&gt;");
-    }
-
-    private static String marker(String identity) {
-        return "<simpara><anchor xml:id=\"" + identity + "\"/></simpara>";
     }
 
     /*

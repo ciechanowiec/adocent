@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.convert;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeSet;
 
 /**
  * How a boxed block is drawn in a converted DOCX.
@@ -22,7 +23,10 @@ import java.util.Optional;
  */
 record BoxLook(Optional<String> fill, String color, boolean ruled, boolean labelled) {
 
-    private static final String SIDEBAR = "B4C1D4";
+    /*
+     * The thin line the document draws its quiet rules in, a sidebar and a thematic break among them.
+     */
+    static final String QUIET_LINE = "B4C1D4";
 
     private static final Map<String, String> ADMONITIONS = Map.of(
         "caution", "BF3400",
@@ -38,7 +42,16 @@ record BoxLook(Optional<String> fill, String color, boolean ruled, boolean label
      * @return the look of a sidebar
      */
     static BoxLook sidebar() {
-        return new BoxLook(Optional.empty(), SIDEBAR, false, false);
+        return new BoxLook(Optional.empty(), QUIET_LINE, false, false);
+    }
+
+    /**
+     * Names every kind of admonition as DocBook names its element, as alternatives of a pattern.
+     *
+     * @return the element names, separated by bars
+     */
+    static String admonitions() {
+        return String.join("|", new TreeSet<>(ADMONITIONS.keySet()));
     }
 
     /**

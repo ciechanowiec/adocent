@@ -32,7 +32,7 @@ final class EmphasizedBlockLabels {
     static final String ANCHOR = "adocentlabel";
 
     private static final XmlRewrite LABELS = new XmlRewrite(
-        "(?U)(<(?:formalpara|blockquote|table|sidebar|calloutlist|note|tip|important|warning|caution)\\b[^>]*>"
+        "(?U)(<(?:formalpara|blockquote|table|sidebar|calloutlist|" + BoxLook.admonitions() + ")\\b[^>]*>"
             + "\\s*<title>)(.*?)(</title>)"
     );
 
@@ -41,27 +41,16 @@ final class EmphasizedBlockLabels {
     private static final String CLOSING = "</emphasis>";
 
     /**
-     * Marks the label of every formal paragraph, quotation and table.
+     * Marks the label of every formal paragraph, quotation, table, sidebar, list of callouts and
+     * admonition.
      *
      * @param docbook the intermediate the DOCX writer is to read
      * @return the intermediate, with every such label marked and anchored
      */
     static String applied(String docbook) {
-        String anchor = anchor(docbook);
+        String anchor = DocbookMarkers.unsaid(docbook, ANCHOR);
         AtomicInteger counted = new AtomicInteger();
         return LABELS.in(docbook, label -> emphasized(label, anchor, counted.incrementAndGet()));
-    }
-
-    /*
-     * An anchor the document does not already say, so that marking it introduces no second meaning
-     * for a name the author wrote.
-     */
-    private static String anchor(String docbook) {
-        StringBuilder anchor = new StringBuilder(ANCHOR);
-        while (docbook.contains(anchor)) {
-            anchor.append('x');
-        }
-        return anchor.toString();
     }
 
     /*
