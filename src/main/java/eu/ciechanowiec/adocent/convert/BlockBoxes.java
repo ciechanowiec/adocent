@@ -153,7 +153,7 @@ record BlockBoxes(List<BoxBoundary> boundaries, NumberingLevels levels) implemen
         if (area.width() <= indent) {
             throw new FailedRunException("The DOCX box has no measurable area or ordered boundaries");
         }
-        return new BlockBox(boundary.role(), area.width(), indent, area.inCell()).around(content);
+        return new BlockBox(boundary.look(), area.width(), indent, area.inCell()).around(content);
     }
 
     /*

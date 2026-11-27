@@ -9,14 +9,17 @@ import java.util.List;
 import lombok.SneakyThrows;
 
 /**
- * An AsciiDoc example document and the real Pandoc archive produced from its marked DocBook.
+ * An AsciiDoc document with boxed blocks and the real Pandoc archive produced from its marked DocBook.
+ *
+ * <p>The DocBook is prepared as a DOCX conversion prepares it, so the boundaries read here are the
+ * boundaries the recorded archive was written from.
  *
  * @param root   the temporary repository
  * @param source the shared basename of the source and recorded archive
  */
-record ExampleFixture(Path root, String source) {
+record BoxFixture(Path root, String source) {
 
-    ExampleFixture(Path root) {
+    BoxFixture(Path root) {
         this(root, "example-boxes");
     }
 
@@ -34,12 +37,19 @@ record ExampleFixture(Path root, String source) {
     }
 
     List<BoxBoundary> boundaries() {
+        return this.docbook().boundaries();
+    }
+
+    BoxedDocbook docbook() {
         ConvertWorkspace workspace = ConvertWorkspace.at(this.root());
         SafePath path = workspace.carried(this.source() + ".adoc");
         return BoxedDocbook.in(
-            new DocbookText(
-                new SourceDocument(path), new CitationTree(new CitationReading(workspace.parsed(path)))
-            ).rendered()
-        ).boundaries();
+            EmphasizedBlockLabels.applied(
+                new DocbookText(
+                    new SourceDocument(path),
+                    new AdmonitionLabels(new CitationTree(new CitationReading(workspace.parsed(path))))
+                ).rendered()
+            )
+        );
     }
 }

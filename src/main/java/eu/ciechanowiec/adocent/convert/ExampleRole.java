@@ -28,4 +28,13 @@ record ExampleRole(String name, String background, String border) {
             .flatMap(role -> Stream.of(BAD, GOOD).filter(value -> value.name().equals(role)))
             .findFirst();
     }
+
+    /**
+     * Draws an example of this role as a filled box enclosed on every edge.
+     *
+     * @return the look of the box
+     */
+    BoxLook look() {
+        return new BoxLook(Optional.of(this.background()), this.border(), false, false);
+    }
 }

@@ -14,14 +14,29 @@ import java.util.stream.Stream;
  * absolute geometry shrinks proportionally to leave room for the enclosure's padding. Code and
  * images are fitted afterwards, when their actual containing cells exist.
  *
- * @param role   the source role's colors
+ * <p>A ruled box keeps its padding beside the line it is read from and gives the other edges, which
+ * carry no line, only the little room that lets the line reach past the first and last lines of text.
+ *
+ * @param look   how the box is drawn
  * @param width  the available width in twentieths of a point
  * @param indent the text column of the paragraph the block continues
  * @param inCell whether the box is positioned inside an existing cell
  */
-record BlockBox(ExampleRole role, int width, int indent, boolean inCell) {
+record BlockBox(BoxLook look, int width, int indent, boolean inCell) {
 
     private static final int PADDING = 180;
+
+    /*
+     * The room above and below the text of a ruled box, in twentieths of a point.
+     */
+    private static final int RULED_EDGE = 60;
+
+    /*
+     * The width of the line of a ruled box and of an enclosed one, in eighths of a point.
+     */
+    private static final String RULE = "16";
+
+    private static final String LINE = "6";
 
     private static final XmlRewrite WIDTHS = new XmlRewrite(
         "(?U)(<w:(?:tblW|tcW|tblInd|gridCol)\\b[^>]*\\bw:w=\")(\\d+)(\"[^>]*/>)"
@@ -52,8 +67,8 @@ record BlockBox(ExampleRole role, int width, int indent, boolean inCell) {
     private static final String PLAIN_LOOK = "<w:tblLook w:val=\"0600\" w:firstRow=\"0\" w:lastRow=\"0\""
         + " w:firstColumn=\"0\" w:lastColumn=\"0\" w:noHBand=\"1\" w:noVBand=\"1\" />";
 
-    BlockBox(ExampleRole role, int width) {
-        this(role, width, 0, false);
+    BlockBox(BoxLook look, int width) {
+        this(look, width, 0, false);
     }
 
     /**
@@ -65,10 +80,10 @@ record BlockBox(ExampleRole role, int width, int indent, boolean inCell) {
     String around(String content) {
         int available = this.width() - this.indent();
         int padding = Math.min(PADDING, available / 4);
-        int inner = available - 2 * padding;
+        int inner = available - padding - this.trailing(padding);
         String fitted = TABLE_PROPERTIES.in(
             WIDTHS.in(
-                new BoxIndent(this.indent()).applied(content),
+                new BoxOpening(this.look()).applied(new BoxIndent(this.indent()).applied(content)),
                 value -> value.group().contains("w:type=\"pct\"") ? value.group()
                     : value.group(1) + Long.parseLong(value.group(2)) * inner / available + value.group(3)
             ), properties -> centered(properties.group())
@@ -76,11 +91,10 @@ record BlockBox(ExampleRole role, int width, int indent, boolean inCell) {
         return "<w:tbl><w:tblPr><w:tblW w:w=\"" + available + "\" w:type=\"dxa\" />"
             + this.alignment(padding)
             + this.borders() + "<w:tblLayout w:type=\"fixed\" />"
-            + margins(padding) + PLAIN_LOOK + "</w:tblPr><w:tblGrid><w:gridCol w:w=\"" + available
+            + this.margins(padding) + PLAIN_LOOK + "</w:tblPr><w:tblGrid><w:gridCol w:w=\"" + available
             + "\" /></w:tblGrid><w:tr><w:trPr><w:cantSplit w:val=\"0\" /></w:trPr><w:tc><w:tcPr><w:tcW w:w=\""
             + available
-            + "\" w:type=\"dxa\" /><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\""
-            + this.role().background() + "\" /></w:tcPr>"
+            + "\" w:type=\"dxa\" />" + this.shading() + "</w:tcPr>"
             + PARAGRAPHS.in(spaced(fitted), paragraph -> kept(paragraph.group())) + ending(fitted)
             + "</w:tc></w:tr></w:tbl>" + separator("120");
     }
@@ -141,16 +155,36 @@ record BlockBox(ExampleRole role, int width, int indent, boolean inCell) {
 
     private String borders() {
         return Stream.of("top", "left", "bottom", "right")
-            .map(
-                side -> "<w:" + side + " w:val=\"single\" w:sz=\"6\" w:color=\""
-                    + this.role().border() + "\" />"
-            ).collect(Collectors.joining("", "<w:tblBorders>", "</w:tblBorders>"));
+            .map(side -> "<w:" + side + this.line(side) + " />")
+            .collect(Collectors.joining("", "<w:tblBorders>", "</w:tblBorders>"));
     }
 
-    private static String margins(int padding) {
-        return Stream.of("top", "left", "bottom", "right")
-            .map(side -> "<w:" + side + " w:w=\"" + padding + "\" w:type=\"dxa\" />")
-            .collect(Collectors.joining("", "<w:tblCellMar>", "</w:tblCellMar>"));
+    /*
+     * A ruled box draws its line down the edge it is read from and states that the other edges carry
+     * none, so that no table style the reference document defines can draw one there.
+     */
+    private String line(String side) {
+        boolean ruled = this.look().ruled();
+        String drawn = " w:val=\"single\" w:sz=\"" + (ruled ? RULE : LINE) + "\" w:color=\"" + this.look().color()
+            + "\"";
+        return !ruled || "left".equals(side) ? drawn : " w:val=\"nil\"";
+    }
+
+    private String margins(int padding) {
+        int vertical = this.look().ruled() ? Math.min(RULED_EDGE, padding) : padding;
+        return "<w:tblCellMar><w:top w:w=\"" + vertical + "\" w:type=\"dxa\" /><w:left w:w=\"" + padding
+            + "\" w:type=\"dxa\" /><w:bottom w:w=\"" + vertical + "\" w:type=\"dxa\" /><w:right w:w=\""
+            + this.trailing(padding) + "\" w:type=\"dxa\" /></w:tblCellMar>";
+    }
+
+    private int trailing(int padding) {
+        return this.look().ruled() ? 0 : padding;
+    }
+
+    private String shading() {
+        return this.look().fill()
+            .map(fill -> "<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"" + fill + "\" />")
+            .orElse("");
     }
 
     private static String ending(String content) {

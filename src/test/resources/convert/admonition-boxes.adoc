@@ -1,0 +1,43 @@
+= Admonition boxes
+
+Outside before.
+
+NOTE: An inline note.
+
+[[gate]]
+[WARNING.urgent]
+.A titled warning
+This document is a draft and must not be treated as a final version.
+
+[TIP]
+====
+First tip paragraph.
+
+* A tip bullet.
+
+Second tip paragraph.
+====
+
+. Numbered parent text.
++
+IMPORTANT: An attached admonition.
+
+[.good-example]
+====
+Example prose.
+
+CAUTION: A nested caution.
+====
+
+[cols="1a,1"]
+|===
+|
+NOTE: Inside a cell.
+|Beside the note.
+|===
+
+:caution-caption!:
+
+CAUTION: A caution without a label.
+
+Outside after.

@@ -7,9 +7,10 @@ import org.asciidoctor.extension.Treeprocessor;
  * The document an office suite opens, produced along a route rather than by one rendering.
  *
  * <p>Nothing renders AsciiDoc as DOCX, so this is the one format of the three that is not a rendering
- * but a route of three legs. The citation apparatus is prepared in the native tree, rendered as
- * DocBook, written as a DOCX against a reference document, and corrected into the document the project
- * publishes. The legs run in that order, because each of them reads what the leg before it wrote.
+ * but a route of three legs. The citation apparatus and the label of every admonition are prepared in
+ * the native tree, rendered as DocBook, written as a DOCX against a reference document, and corrected
+ * into the document the project publishes. The legs run in that order, because each of them reads
+ * what the leg before it wrote.
  *
  * <p>The rendered DocBook is closed with a line break, because a document rendered through the library
  * ends without the one the command line writes and the difference would otherwise reach the output.
@@ -33,7 +34,7 @@ record DocxConversion(
     public void into(Path target) {
         BoxedDocbook docbook = BoxedDocbook.in(
             EmphasizedBlockLabels.applied(
-                new DocbookText(this.document(), this.preparation()).rendered() + CLOSING
+                new DocbookText(this.document(), new AdmonitionLabels(this.preparation())).rendered() + CLOSING
             )
         );
         new PandocRun(this.command(), this.document())

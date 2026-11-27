@@ -24,7 +24,7 @@ class ExampleBoxesGrowthTest {
                     .mapToObj(
                         example -> new BoxBoundary(
                             "adocentbox%dround%d".formatted(example, round),
-                            ExampleRole.in(example % 2 == 0 ? "good-example" : "bad-example").orElseThrow(), true
+                            ExampleRole.in(example % 2 == 0 ? "good-example" : "bad-example").orElseThrow().look(), true
                         )
                     ).toList();
                 String xml = boundaries.stream().map(ExampleBoxesGrowthTest::example)

@@ -10,6 +10,7 @@ import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -57,8 +58,8 @@ class BoxedDocbookTest {
         ).rendered();
         BoxedDocbook prepared = BoxedDocbook.in(original);
         assertEquals(
-            List.of("bad-example", "good-example"),
-            prepared.boundaries().stream().map(boundary -> boundary.role().name()).toList()
+            Stream.of("bad-example", "good-example").map(role -> ExampleRole.in(role).orElseThrow().look()).toList(),
+            prepared.boundaries().stream().map(BoxBoundary::look).toList()
         );
         assertEquals(List.of(true, false), prepared.boundaries().stream().map(BoxBoundary::titled).toList());
         assertTrue(prepared.text().contains("Second paragraph with <link"), prepared.text());
@@ -94,6 +95,26 @@ class BoxedDocbookTest {
     void rejectsUnbalancedExampleDelimiters() {
         assertThrows(FailedRunException.class, () -> BoxedDocbook.in(document("<example>")));
         assertThrows(FailedRunException.class, () -> BoxedDocbook.in(document("</example>")));
+    }
+
+    @Test
+    void refusesAnAdmonitionCarryingNoLabelAndAClosingOfAnotherElement() {
+        assertThrows(
+            FailedRunException.class, () -> BoxedDocbook.in(document("<note><simpara>Bare.</simpara></note>"))
+        );
+        assertThrows(
+            FailedRunException.class,
+            () -> BoxedDocbook.in(document("<tip role=\"adocent-admonition-\"><simpara>Crossed.</simpara></warning>"))
+        );
+        assertThrows(FailedRunException.class, () -> BoxedDocbook.in(document("<tip role=\"adocent-admonition-\">")));
+    }
+
+    @Test
+    void ignoresAdmonitionMarkupInsideCommentsAndCdata() {
+        String original = document(
+            "<!-- <note> --><programlisting><![CDATA[<warning role=\"x\">]]></programlisting>"
+        );
+        assertEquals(original, BoxedDocbook.in(original).text());
     }
 
     @Test

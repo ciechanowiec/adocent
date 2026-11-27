@@ -40,7 +40,7 @@ class ExampleBoxesTest {
 
     @Test
     void enclosesBothRolesIncludingNestedAndUntitledExamples(@TempDir Path root) {
-        String written = new ExampleFixture(root).formatted().text(DOCUMENT);
+        String written = new BoxFixture(root).formatted().text(DOCUMENT);
         assertEquals(2, Pattern.compile("w:fill=\"FDECEA\"").matcher(written).results().count());
         assertEquals(3, Pattern.compile("w:fill=\"E6F4EA\"").matcher(written).results().count());
         assertEquals("FDECEA", fill(paragraph(written, "First bad paragraph")));
@@ -62,9 +62,9 @@ class ExampleBoxesTest {
 
     @Test
     void preservesTextLinksFootnotesListsAndLiteralMarkup(@TempDir Path root) {
-        Path path = new ExampleFixture(root).archive();
+        Path path = new BoxFixture(root).archive();
         DocxArchive original = DocxArchive.read(path);
-        new DocxFormatting(path, new ExampleFixture(root).boundaries()).applied();
+        new DocxFormatting(path, new BoxFixture(root).boundaries()).applied();
         DocxArchive written = DocxArchive.read(path);
         assertEquals(text(original.text(DOCUMENT)), text(written.text(DOCUMENT)));
         assertEquals(original.text(RELATIONSHIPS), written.text(RELATIONSHIPS));
@@ -85,7 +85,7 @@ class ExampleBoxesTest {
 
     @Test
     void disablesBoxHeaderStylingWhileRetainingAuthoredBoldAndActualTableHeaders(@TempDir Path root) {
-        DocxArchive archive = new ExampleFixture(root).formatted();
+        DocxArchive archive = new BoxFixture(root).formatted();
         String xml = archive.text(DOCUMENT);
         Element paragraph = paragraph(xml, "First bad paragraph").paragraph();
         Node cell = paragraph.getParentNode();
@@ -103,7 +103,7 @@ class ExampleBoxesTest {
 
     @Test
     void keepsCaptionsOutsideAndWithTheirBoxesAndFitsTablesInCells(@TempDir Path root) {
-        String xml = new ExampleFixture(root).formatted().text(DOCUMENT);
+        String xml = new BoxFixture(root).formatted().text(DOCUMENT);
         CodeBlockArea caption = paragraph(xml, "A freely named caption");
         assertEquals(0, tableDepth(caption.paragraph()));
         assertEquals(1, caption.paragraph().getElementsByTagName("w:keepNext").getLength());
@@ -116,7 +116,7 @@ class ExampleBoxesTest {
 
     @Test
     void alignsAttachedBackgroundsWithParentTextWithoutRepeatingItsIndentation(@TempDir Path root) {
-        String xml = new ExampleFixture(root, ATTACHED).formatted().text(DOCUMENT);
+        String xml = new BoxFixture(root, ATTACHED).formatted().text(DOCUMENT);
         CodeBlockArea parent = paragraph(xml, "First-level parent text.");
         assertEquals(PARENT_INDENT, left(parent));
         for (String body : List.of("Red example body.", "Green example body.", "Nested example body.")) {
@@ -147,7 +147,7 @@ class ExampleBoxesTest {
 
     @Test
     void alignsNestedBoxesWithinTheirActualParentCell(@TempDir Path root) {
-        String xml = new ExampleFixture(root, ATTACHED).formatted().text(DOCUMENT);
+        String xml = new BoxFixture(root, ATTACHED).formatted().text(DOCUMENT);
         CodeBlockArea parent = paragraph(xml, "Inner numbered parent.");
         CodeBlockArea body = paragraph(xml, "Inner example body.");
         Element width = (Element) table(body.paragraph()).getElementsByTagName("w:tblW").item(0);
@@ -160,13 +160,13 @@ class ExampleBoxesTest {
     void leavesUnmarkedDocumentsUnchangedAndRejectsLostBoundaries() {
         String unmarked = "<w:p><w:r><w:t>Good example</w:t></w:r></w:p>";
         assertEquals(unmarked, new BlockBoxes(List.of()).applied(unmarked));
-        BoxBoundary boundary = new BoxBoundary("absent", ExampleRole.in("good-example").orElseThrow(), false);
+        BoxBoundary boundary = new BoxBoundary("absent", ExampleRole.in("good-example").orElseThrow().look(), false);
         assertThrows(FailedRunException.class, () -> new BlockBoxes(List.of(boundary)).applied(unmarked));
     }
 
     @Test
     void refusesReversedBoundariesAndUnmeasurableCells() {
-        BoxBoundary boundary = new BoxBoundary("box", ExampleRole.in("bad-example").orElseThrow(), false);
+        BoxBoundary boundary = new BoxBoundary("box", ExampleRole.in("bad-example").orElseThrow().look(), false);
         String reversed = "<w:body>" + marker(boundary.closing()) + marker(boundary.opening()) + "</w:body>";
         assertThrows(FailedRunException.class, () -> new BlockBoxes(List.of(boundary)).applied(reversed));
         String cell = "<w:tbl><w:tr><w:tc>" + marker(boundary.opening()) + marker(boundary.closing())
@@ -176,7 +176,7 @@ class ExampleBoxesTest {
 
     @Test
     void keepsALabelAlreadyKeptWithItsBoxAndSizedAsItWasWritten() {
-        BoxBoundary boundary = new BoxBoundary("box", ExampleRole.in("good-example").orElseThrow(), true);
+        BoxBoundary boundary = new BoxBoundary("box", ExampleRole.in("good-example").orElseThrow().look(), true);
         String label = "<w:p><w:pPr><w:keepNext /></w:pPr><w:r><w:rPr><w:sz w:val=\"19\" />"
             + "<w:szCs w:val=\"19\" /></w:rPr><w:t>Labelled.</w:t></w:r></w:p>";
         String body = "<w:p><w:r><w:t>Boxed.</w:t></w:r></w:p>";
@@ -190,18 +190,18 @@ class ExampleBoxesTest {
 
     @Test
     void retainsRelativeTableWidthsAndTerminatesAnEmptyEnclosure() {
-        BlockBox box = new BlockBox(ExampleRole.in("good-example").orElseThrow(), WIDE);
+        BlockBox box = new BlockBox(ExampleRole.in("good-example").orElseThrow().look(), WIDE);
         String relative = "<w:tbl><w:tblPr><w:tblW w:w=\"5000\" w:type=\"pct\" /></w:tblPr>"
             + "<w:tr><w:tc><w:p /></w:tc></w:tr></w:tbl>";
         String written = box.around(relative);
         assertTrue(written.contains("<w:tblW w:w=\"5000\" w:type=\"pct\" />"));
         assertTrue(box.around("").contains("</w:p></w:tc>"));
-        assertTrue(new BlockBox(box.role(), NARROW).around("").contains("<w:left w:w=\"25\""));
+        assertTrue(new BlockBox(box.look(), NARROW).around("").contains("<w:left w:w=\"25\""));
     }
 
     @Test
     void keepsParagraphLinesWithoutDuplicatingOrReorderingPaginationProperties() {
-        BlockBox box = new BlockBox(ExampleRole.in("good-example").orElseThrow(), WIDE);
+        BlockBox box = new BlockBox(ExampleRole.in("good-example").orElseThrow().look(), WIDE);
         String first = "<w:p><w:pPr><w:keepNext /></w:pPr><w:r><w:t>First.</w:t></w:r></w:p>";
         String second = "<w:p><w:r><w:t>Second.</w:t></w:r></w:p>";
         String third = "<w:p><w:pPr><w:keepLines /></w:pPr><w:r><w:t>Third.</w:t></w:r></w:p>";

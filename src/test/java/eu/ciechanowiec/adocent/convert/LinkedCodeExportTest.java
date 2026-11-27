@@ -58,7 +58,7 @@ class LinkedCodeExportTest {
 
     @Test
     void formatsActualPandocLinksAndPreservesTheirDestinations(@TempDir Path root) {
-        ExampleFixture fixture = new ExampleFixture(root, "linked-code");
+        BoxFixture fixture = new BoxFixture(root, "linked-code");
         DocxArchive original = DocxArchive.read(fixture.archive());
         DocxArchive formatted = fixture.formatted();
         assertEquals(original.text("word/_rels/document.xml.rels"), formatted.text("word/_rels/document.xml.rels"));
