@@ -4,15 +4,15 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Paragraph indentation made relative to the example box that now supplies the outer offset.
+ * Paragraph indentation made relative to the box that now supplies the outer offset.
  *
- * <p>Only paragraphs directly inside the example move. Paragraphs in existing table cells retain
+ * <p>Only paragraphs directly inside the box move. Paragraphs in existing table cells retain
  * their own coordinate system, and deeper lists keep the indentation beyond the parent column.
  * The original XML, including text and run formatting, is otherwise preserved.
  *
  * @param left the indentation already supplied by the enclosing box
  */
-record ExampleIndent(int left) implements PartTransform {
+record BoxIndent(int left) implements PartTransform {
 
     private static final String TABLE_START = "<w:tbl";
 

@@ -16,7 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * Native example roles survive preparation independently of captions, filenames and displayed text.
  */
-class ExampleDocbookTest {
+class BoxedDocbookTest {
 
     private static final String SOURCE = """
         = Arbitrary document
@@ -55,12 +55,12 @@ class ExampleDocbookTest {
         String original = new DocbookText(
             new SourceDocument(path), new CitationTree(new CitationReading(workspace.parsed(path)))
         ).rendered();
-        ExampleDocbook prepared = ExampleDocbook.in(original);
+        BoxedDocbook prepared = BoxedDocbook.in(original);
         assertEquals(
             List.of("bad-example", "good-example"),
             prepared.boundaries().stream().map(boundary -> boundary.role().name()).toList()
         );
-        assertEquals(List.of(true, false), prepared.boundaries().stream().map(ExampleBoundary::titled).toList());
+        assertEquals(List.of(true, false), prepared.boundaries().stream().map(BoxBoundary::titled).toList());
         assertTrue(prepared.text().contains("Second paragraph with <link"), prepared.text());
         assertTrue(prepared.text().contains("Ordinary unmarked example."), prepared.text());
         assertTrue(prepared.text().contains("[.bad-example]\n====\nDisplayed source."), prepared.text());
@@ -71,7 +71,7 @@ class ExampleDocbookTest {
     @Test
     void leavesDocumentsWithoutRecognizedExamplesByteIdentical() {
         String original = document("<example role=\"unknown\"><simpara>Good example</simpara></example>");
-        ExampleDocbook prepared = ExampleDocbook.in(original);
+        BoxedDocbook prepared = BoxedDocbook.in(original);
         assertEquals(original, prepared.text());
         assertTrue(prepared.boundaries().isEmpty());
     }
@@ -83,7 +83,7 @@ class ExampleDocbookTest {
                 + "<simpara>Outer.</simpara><example role=\"good-example\"><simpara>Inner.</simpara>"
                 + "</example></example><!-- <example role=\"good-example\"/> -->"
         );
-        ExampleDocbook prepared = ExampleDocbook.in(original);
+        BoxedDocbook prepared = BoxedDocbook.in(original);
         assertEquals(2, prepared.boundaries().size());
         assertEquals("adocentboxxx0start", prepared.boundaries().getFirst().opening());
         assertTrue(prepared.text().contains("xml:id=\"adocentboxx\""), prepared.text());
@@ -92,8 +92,8 @@ class ExampleDocbookTest {
 
     @Test
     void rejectsUnbalancedExampleDelimiters() {
-        assertThrows(FailedRunException.class, () -> ExampleDocbook.in(document("<example>")));
-        assertThrows(FailedRunException.class, () -> ExampleDocbook.in(document("</example>")));
+        assertThrows(FailedRunException.class, () -> BoxedDocbook.in(document("<example>")));
+        assertThrows(FailedRunException.class, () -> BoxedDocbook.in(document("</example>")));
     }
 
     @Test
@@ -102,7 +102,7 @@ class ExampleDocbookTest {
             + "<!-- <example role=\"bad-example\"> -->"
             + "<![CDATA[<example role=\"good-example\">]]>";
         String original = document("<informalexample role=\"good-example\">" + content + "</informalexample>");
-        ExampleDocbook marked = ExampleDocbook.in(original);
+        BoxedDocbook marked = BoxedDocbook.in(original);
         String stripped = marked.text().replaceAll("<simpara><anchor xml:id=\"adocentbox[^\"]+\"/></simpara>", "");
         assertEquals(original, stripped);
         assertEquals(1, marked.boundaries().size());

@@ -11,12 +11,12 @@ import java.util.stream.Stream;
  * because each of them measures a paragraph against a numbering that everything before them has
  * finished changing.
  *
- * @param examples the private example boundaries from this conversion
+ * @param boxes the private boundaries of the boxed blocks from this conversion
  */
-record DocumentCorrections(List<ExampleBoundary> examples) {
+record DocumentCorrections(List<BoxBoundary> boxes) {
 
     DocumentCorrections {
-        examples = List.copyOf(examples);
+        boxes = List.copyOf(boxes);
     }
 
     /**
@@ -32,7 +32,7 @@ record DocumentCorrections(List<ExampleBoundary> examples) {
         NumberingLevels levels, ContinuationNumbers continuations, ReferencedAnchors anchors, CodeStyles styles
     ) {
         return Stream.of(
-            body(), TableCorrections.all(), new MeasuredCorrections(this.examples()).all(
+            body(), TableCorrections.all(), new MeasuredCorrections(this.boxes()).all(
                 levels, continuations, anchors, styles
             )
         ).flatMap(List::stream)

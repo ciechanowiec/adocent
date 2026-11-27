@@ -10,7 +10,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * DocBook with explicit example boundaries, retaining titles outside the future boxes.
+ * DocBook with explicit boundaries around the blocks a DOCX draws in boxes, retaining example titles
+ * outside them.
  *
  * <p>Asciidoctor writes a fixed shape for example elements. Reading only those delimiters preserves
  * everything else byte for byte, including named entities Pandoc accepts without an XML DTD. Comment
@@ -20,7 +21,7 @@ import java.util.regex.Pattern;
  * @param text       the intermediate document Pandoc reads
  * @param boundaries the marked examples, in document order
  */
-record ExampleDocbook(String text, List<ExampleBoundary> boundaries) {
+record BoxedDocbook(String text, List<BoxBoundary> boundaries) {
 
     private static final Pattern TOKENS = Pattern.compile(
         "(?U)<!--.*?-->|<!\\[CDATA\\[.*?]]>|<(?:informalexample|example)\\b[^>]*>"
@@ -33,7 +34,7 @@ record ExampleDocbook(String text, List<ExampleBoundary> boundaries) {
 
     private static final String DECLARATION = "<!";
 
-    ExampleDocbook {
+    BoxedDocbook {
         boundaries = List.copyOf(boundaries);
     }
 
@@ -43,9 +44,9 @@ record ExampleDocbook(String text, List<ExampleBoundary> boundaries) {
      * @param text the Asciidoctor-rendered DocBook
      * @return the prepared intermediate and its private boundaries
      */
-    static ExampleDocbook in(String text) {
-        List<ExampleBoundary> boundaries = new ArrayList<>();
-        Deque<Optional<ExampleBoundary>> open = new ArrayDeque<>();
+    static BoxedDocbook in(String text) {
+        List<BoxBoundary> boundaries = new ArrayList<>();
+        Deque<Optional<BoxBoundary>> open = new ArrayDeque<>();
         String prefix = prefix(text);
         StringBuilder written = new StringBuilder(text.length());
         Matcher tokens = TOKENS.matcher(text);
@@ -59,7 +60,7 @@ record ExampleDocbook(String text, List<ExampleBoundary> boundaries) {
         if (!open.isEmpty()) {
             throw new FailedRunException("The DocBook contains an unclosed example");
         }
-        return new ExampleDocbook(written.toString(), boundaries);
+        return new BoxedDocbook(written.toString(), boundaries);
     }
 
     private static String prefix(String text) {
@@ -71,21 +72,21 @@ record ExampleDocbook(String text, List<ExampleBoundary> boundaries) {
     }
 
     private static String opened(
-        String token, Deque<Optional<ExampleBoundary>> open, List<ExampleBoundary> boundaries, String prefix
+        String token, Deque<Optional<BoxBoundary>> open, List<BoxBoundary> boundaries, String prefix
     ) {
         if (token.startsWith(DECLARATION)) {
             return token;
         }
         Matcher role = ROLE.matcher(token.substring(0, token.indexOf('>')));
-        Optional<ExampleBoundary> boundary = role.find() ? ExampleRole.in(role.group(1))
-            .map(value -> new ExampleBoundary(prefix + boundaries.size(), value, token.contains("<title>")))
+        Optional<BoxBoundary> boundary = role.find() ? ExampleRole.in(role.group(1))
+            .map(value -> new BoxBoundary(prefix + boundaries.size(), value, token.contains("<title>")))
             : Optional.empty();
         open.push(boundary);
         boundary.ifPresent(boundaries::add);
         return token + boundary.map(value -> marker(value.opening())).orElse("");
     }
 
-    private static String closed(String token, Deque<Optional<ExampleBoundary>> open) {
+    private static String closed(String token, Deque<Optional<BoxBoundary>> open) {
         if (open.isEmpty()) {
             throw new FailedRunException("The DocBook contains an example closing without an opening");
         }

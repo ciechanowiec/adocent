@@ -159,28 +159,28 @@ class ExampleBoxesTest {
     @Test
     void leavesUnmarkedDocumentsUnchangedAndRejectsLostBoundaries() {
         String unmarked = "<w:p><w:r><w:t>Good example</w:t></w:r></w:p>";
-        assertEquals(unmarked, new ExampleBoxes(List.of()).applied(unmarked));
-        ExampleBoundary boundary = new ExampleBoundary("absent", ExampleRole.in("good-example").orElseThrow(), false);
-        assertThrows(FailedRunException.class, () -> new ExampleBoxes(List.of(boundary)).applied(unmarked));
+        assertEquals(unmarked, new BlockBoxes(List.of()).applied(unmarked));
+        BoxBoundary boundary = new BoxBoundary("absent", ExampleRole.in("good-example").orElseThrow(), false);
+        assertThrows(FailedRunException.class, () -> new BlockBoxes(List.of(boundary)).applied(unmarked));
     }
 
     @Test
     void refusesReversedBoundariesAndUnmeasurableCells() {
-        ExampleBoundary boundary = new ExampleBoundary("box", ExampleRole.in("bad-example").orElseThrow(), false);
+        BoxBoundary boundary = new BoxBoundary("box", ExampleRole.in("bad-example").orElseThrow(), false);
         String reversed = "<w:body>" + marker(boundary.closing()) + marker(boundary.opening()) + "</w:body>";
-        assertThrows(FailedRunException.class, () -> new ExampleBoxes(List.of(boundary)).applied(reversed));
+        assertThrows(FailedRunException.class, () -> new BlockBoxes(List.of(boundary)).applied(reversed));
         String cell = "<w:tbl><w:tr><w:tc>" + marker(boundary.opening()) + marker(boundary.closing())
             + "</w:tc></w:tr></w:tbl>";
-        assertThrows(FailedRunException.class, () -> new ExampleBoxes(List.of(boundary)).applied(cell));
+        assertThrows(FailedRunException.class, () -> new BlockBoxes(List.of(boundary)).applied(cell));
     }
 
     @Test
     void keepsALabelAlreadyKeptWithItsBoxAndSizedAsItWasWritten() {
-        ExampleBoundary boundary = new ExampleBoundary("box", ExampleRole.in("good-example").orElseThrow(), true);
+        BoxBoundary boundary = new BoxBoundary("box", ExampleRole.in("good-example").orElseThrow(), true);
         String label = "<w:p><w:pPr><w:keepNext /></w:pPr><w:r><w:rPr><w:sz w:val=\"19\" />"
             + "<w:szCs w:val=\"19\" /></w:rPr><w:t>Labelled.</w:t></w:r></w:p>";
         String body = "<w:p><w:r><w:t>Boxed.</w:t></w:r></w:p>";
-        String written = new ExampleBoxes(List.of(boundary)).applied(
+        String written = new BlockBoxes(List.of(boundary)).applied(
             "<w:body>" + label + marker(boundary.opening()) + body + marker(boundary.closing()) + "</w:body>"
         );
         assertEquals(1, Pattern.compile("<w:keepNext").matcher(written).results().count());
@@ -190,18 +190,18 @@ class ExampleBoxesTest {
 
     @Test
     void retainsRelativeTableWidthsAndTerminatesAnEmptyEnclosure() {
-        ExampleBox box = new ExampleBox(ExampleRole.in("good-example").orElseThrow(), WIDE);
+        BlockBox box = new BlockBox(ExampleRole.in("good-example").orElseThrow(), WIDE);
         String relative = "<w:tbl><w:tblPr><w:tblW w:w=\"5000\" w:type=\"pct\" /></w:tblPr>"
             + "<w:tr><w:tc><w:p /></w:tc></w:tr></w:tbl>";
         String written = box.around(relative);
         assertTrue(written.contains("<w:tblW w:w=\"5000\" w:type=\"pct\" />"));
         assertTrue(box.around("").contains("</w:p></w:tc>"));
-        assertTrue(new ExampleBox(box.role(), NARROW).around("").contains("<w:left w:w=\"25\""));
+        assertTrue(new BlockBox(box.role(), NARROW).around("").contains("<w:left w:w=\"25\""));
     }
 
     @Test
     void keepsParagraphLinesWithoutDuplicatingOrReorderingPaginationProperties() {
-        ExampleBox box = new ExampleBox(ExampleRole.in("good-example").orElseThrow(), WIDE);
+        BlockBox box = new BlockBox(ExampleRole.in("good-example").orElseThrow(), WIDE);
         String first = "<w:p><w:pPr><w:keepNext /></w:pPr><w:r><w:t>First.</w:t></w:r></w:p>";
         String second = "<w:p><w:r><w:t>Second.</w:t></w:r></w:p>";
         String third = "<w:p><w:pPr><w:keepLines /></w:pPr><w:r><w:t>Third.</w:t></w:r></w:p>";

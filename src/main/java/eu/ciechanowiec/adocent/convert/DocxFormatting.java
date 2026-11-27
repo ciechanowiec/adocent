@@ -19,10 +19,10 @@ import java.util.List;
  * that carries one is corrected. A part the document has no need of is simply absent, and a
  * correction to an absent part is not an error.
  *
- * @param target   the archive to correct in place
- * @param examples the source example boundaries retained through Pandoc
+ * @param target the archive to correct in place
+ * @param boxes  the boundaries of the boxed blocks, retained through Pandoc
  */
-record DocxFormatting(Path target, List<ExampleBoundary> examples) {
+record DocxFormatting(Path target, List<BoxBoundary> boxes) {
 
     private static final String STYLES = "word/styles.xml";
 
@@ -33,7 +33,7 @@ record DocxFormatting(Path target, List<ExampleBoundary> examples) {
     private static final String DOCUMENT = "word/document.xml";
 
     DocxFormatting {
-        examples = List.copyOf(examples);
+        boxes = List.copyOf(boxes);
     }
 
     DocxFormatting(Path target) {
@@ -50,7 +50,7 @@ record DocxFormatting(Path target, List<ExampleBoundary> examples) {
         );
         DocxArchive numbered = FixedKoreanLabels.applied(unified);
         String numbering = numbered.text(NumberingPart.name());
-        List<PartTransform> body = new DocumentCorrections(this.examples()).all(
+        List<PartTransform> body = new DocumentCorrections(this.boxes()).all(
             NumberingLevels.in(numbering),
             ContinuationNumbers.in(numbering),
             ReferencedAnchors.in(referencing(numbered)),

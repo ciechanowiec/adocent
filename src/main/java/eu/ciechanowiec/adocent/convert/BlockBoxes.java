@@ -11,23 +11,23 @@ import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
 /**
- * Recognized source examples enclosed after ordinary table corrections and before content fitting.
+ * Boxed blocks enclosed after ordinary table corrections and before content fitting.
  *
  * <p>Private marker paragraphs are removed, while author bookmarks and relationships remain intact.
- * Outer examples are enclosed first so nested examples read their actual containing cell width
+ * Outer blocks are enclosed first so nested blocks read their actual containing cell width
  * and paragraph indentation after the enclosing box has supplied its own offset.
  * Missing markers fail conversion instead of publishing an unbounded or partially boxed document.
  *
- * <p>The examples are enclosed in the order the document writes them, so the document is read and
- * written once from its start to its end rather than once for every example. What lies before the
- * example being enclosed is final, and the example is looked for in the rest. A nested example is
- * measured against the whole document as written so far, and so is an example whose markers or
+ * <p>The blocks are enclosed in the order the document writes them, so the document is read and
+ * written once from its start to its end rather than once for every block. What lies before the
+ * block being enclosed is final, and the block is looked for in the rest. A nested block is
+ * measured against the whole document as written so far, and so is a block whose markers or
  * caption are not where the order puts them.
  *
  * @param boundaries the exact markers introduced for this conversion
  * @param levels     the corrected list columns
  */
-record ExampleBoxes(List<ExampleBoundary> boundaries, NumberingLevels levels) implements PartTransform {
+record BlockBoxes(List<BoxBoundary> boundaries, NumberingLevels levels) implements PartTransform {
 
     /*
      * The size every label of the document is set at, given in half points.
@@ -45,20 +45,20 @@ record ExampleBoxes(List<ExampleBoundary> boundaries, NumberingLevels levels) im
 
     private static final String PARAGRAPH_OPENING = "<w:p";
 
-    private static final String LOST = "Pandoc did not retain a required DOCX example boundary";
+    private static final String LOST = "Pandoc did not retain a required DOCX box boundary";
 
     private static final XmlRewrite RUNS = new XmlRewrite("(?U)<w:r\\b[^>]*>.*?</w:r>");
 
-    ExampleBoxes {
+    BlockBoxes {
         boundaries = List.copyOf(boundaries);
     }
 
-    ExampleBoxes(List<ExampleBoundary> boundaries) {
+    BlockBoxes(List<BoxBoundary> boundaries) {
         this(boundaries, NumberingLevels.in(""));
     }
 
     /*
-     * The marker names are written nowhere else, each of them once, and the examples are listed in
+     * The marker names are written nowhere else, each of them once, and the blocks are listed in
      * the order they open, so each marker is looked for from where the one before it was found.
      */
     @Override
@@ -68,17 +68,17 @@ record ExampleBoxes(List<ExampleBoundary> boundaries, NumberingLevels levels) im
         }
         Pass pass = new Pass(xml, areas(xml), new StringBuilder(xml.length()));
         Progress progress = new Progress(xml, 0, 0, 0);
-        for (ExampleBoundary boundary : this.boundaries()) {
+        for (BoxBoundary boundary : this.boundaries()) {
             progress = this.advanced(pass, progress, boundary);
         }
         return whole(pass.done(), progress.source(), progress.from());
     }
 
     /*
-     * Encloses one example, within the rest of the document when it opens outside the enclosing
-     * example and its markers are where the order puts them, and within the whole document otherwise.
+     * Encloses one block, within the rest of the document when it opens outside the enclosing
+     * block and its markers are where the order puts them, and within the whole document otherwise.
      */
-    private Progress advanced(Pass pass, Progress progress, ExampleBoundary boundary) {
+    private Progress advanced(Pass pass, Progress progress, BoxBoundary boundary) {
         int opening = position(pass.xml(), boundary.opening(), progress.opened());
         boolean nested = opening < progress.enclosingEnd();
         Optional<Enclosure> enclosure = nested ? Optional.empty() : this.enclosed(
@@ -91,7 +91,7 @@ record ExampleBoxes(List<ExampleBoundary> boundaries, NumberingLevels levels) im
             : new Progress(source, from, position(pass.xml(), boundary.closing(), opening), opening);
     }
 
-    private String rewritten(Pass pass, Progress progress, ExampleBoundary boundary, boolean nested) {
+    private String rewritten(Pass pass, Progress progress, BoxBoundary boundary, boolean nested) {
         String written = whole(pass.done(), progress.source(), progress.from());
         pass.done().setLength(0);
         return this.enclosed(written, boundary, measured(written, pass.original(), boundary, nested));
@@ -107,18 +107,18 @@ record ExampleBoxes(List<ExampleBoundary> boundaries, NumberingLevels levels) im
     }
 
     private static CodeBlockArea measured(
-        String xml, Map<String, CodeBlockArea> original, ExampleBoundary boundary, boolean nested
+        String xml, Map<String, CodeBlockArea> original, BoxBoundary boundary, boolean nested
     ) {
         Map<String, CodeBlockArea> measured = nested ? areas(xml) : original;
         return Optional.ofNullable(measured.get(boundary.opening())).orElseThrow(() -> new FailedRunException(LOST));
     }
 
     /*
-     * Encloses the example within the rest of the document that starts at the given position. Nothing
-     * is enclosed when a marker or the caption is not found in that rest, and the example is then
+     * Encloses the block within the rest of the document that starts at the given position. Nothing
+     * is enclosed when a marker or the caption is not found in that rest, and the block is then
      * enclosed within the whole document instead.
      */
-    private Optional<Enclosure> enclosed(String source, int from, ExampleBoundary boundary, CodeBlockArea area) {
+    private Optional<Enclosure> enclosed(String source, int from, BoxBoundary boundary, CodeBlockArea area) {
         Optional<MatchResult> opening = nearby(source, boundary.opening(), from);
         Optional<MatchResult> closing = opening.flatMap(found -> nearby(source, boundary.closing(), found.end()));
         Optional<MatchResult> label = opening.filter(_ -> boundary.titled())
@@ -137,23 +137,23 @@ record ExampleBoxes(List<ExampleBoundary> boundaries, NumberingLevels levels) im
         return Optional.of(new Enclosure(before + caption + box, close.end()));
     }
 
-    private String enclosed(String xml, ExampleBoundary boundary, CodeBlockArea area) {
+    private String enclosed(String xml, BoxBoundary boundary, CodeBlockArea area) {
         MatchResult opening = marker(xml, boundary.opening());
         MatchResult closing = marker(xml, boundary.closing());
         if (closing.start() < opening.end()) {
-            throw new FailedRunException("The DOCX example has no measurable area or ordered boundaries");
+            throw new FailedRunException("The DOCX box has no measurable area or ordered boundaries");
         }
         String before = xml.substring(0, opening.start());
         String box = this.box(boundary, area, opening, xml.substring(opening.end(), closing.start()));
         return (boundary.titled() ? caption(before) : before) + box + xml.substring(closing.end());
     }
 
-    private String box(ExampleBoundary boundary, CodeBlockArea area, MatchResult opening, String content) {
+    private String box(BoxBoundary boundary, CodeBlockArea area, MatchResult opening, String content) {
         int indent = this.levels().indentOf(opening.group());
         if (area.width() <= indent) {
-            throw new FailedRunException("The DOCX example has no measurable area or ordered boundaries");
+            throw new FailedRunException("The DOCX box has no measurable area or ordered boundaries");
         }
-        return new ExampleBox(boundary.role(), area.width(), indent, area.inCell()).around(content);
+        return new BlockBox(boundary.role(), area.width(), indent, area.inCell()).around(content);
     }
 
     /*
@@ -261,13 +261,13 @@ record ExampleBoxes(List<ExampleBoundary> boundaries, NumberingLevels levels) im
 
     /*
      * The document still being enclosed and where its unwritten rest starts, with where the enclosing
-     * example closes and opens in the document as Pandoc wrote it.
+     * block closes and opens in the document as Pandoc wrote it.
      */
     private record Progress(String source, int from, int enclosingEnd, int opened) {
     }
 
     /*
-     * What an example enclosed within the rest of the document is written as, and where in the rest
+     * What a block enclosed within the rest of the document is written as, and where in the rest
      * the part it replaces ends.
      */
     private record Enclosure(String written, int end) {

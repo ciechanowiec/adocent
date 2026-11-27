@@ -20,22 +20,22 @@ class ExampleBoxesGrowthTest {
     void enclosesManyExamplesInLinearTime() {
         new TimeGrowth("Enclosing many titled examples", EXAMPLES).assertLinear(
             (size, round) -> {
-                List<ExampleBoundary> boundaries = IntStream.range(0, size)
+                List<BoxBoundary> boundaries = IntStream.range(0, size)
                     .mapToObj(
-                        example -> new ExampleBoundary(
+                        example -> new BoxBoundary(
                             "adocentbox%dround%d".formatted(example, round),
                             ExampleRole.in(example % 2 == 0 ? "good-example" : "bad-example").orElseThrow(), true
                         )
                     ).toList();
                 String xml = boundaries.stream().map(ExampleBoxesGrowthTest::example)
                     .collect(Collectors.joining("", "<w:document><w:body>", "</w:body></w:document>"));
-                ExampleBoxes boxes = new ExampleBoxes(boundaries);
+                BlockBoxes boxes = new BlockBoxes(boundaries);
                 return () -> boxes.applied(xml);
             }
         );
     }
 
-    private static String example(ExampleBoundary boundary) {
+    private static String example(BoxBoundary boundary) {
         return paragraph("Prose written before the example " + boundary.identity() + ".")
             + paragraph("The caption of " + boundary.identity())
             + marker(boundary.opening())

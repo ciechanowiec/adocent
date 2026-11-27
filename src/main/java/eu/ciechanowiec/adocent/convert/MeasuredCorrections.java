@@ -12,12 +12,12 @@ import java.util.List;
  * that merely rewrite
  * what they are given, and are applied after all of those.
  *
- * @param examples the private example boundaries from this conversion
+ * @param boxes the private boundaries of the boxed blocks from this conversion
  */
-record MeasuredCorrections(List<ExampleBoundary> examples) {
+record MeasuredCorrections(List<BoxBoundary> boxes) {
 
     MeasuredCorrections {
-        examples = List.copyOf(examples);
+        boxes = List.copyOf(boxes);
     }
 
     /**
@@ -34,7 +34,7 @@ record MeasuredCorrections(List<ExampleBoundary> examples) {
     ) {
         return List.of(
             new AlignedListContinuations(levels, continuations),
-            new ExampleBoxes(this.examples(), levels),
+            new BlockBoxes(this.boxes(), levels),
             new BoxedSourceCode(levels),
             new ResizedImages(levels),
             new FittedCodeBlocks(levels, styles),

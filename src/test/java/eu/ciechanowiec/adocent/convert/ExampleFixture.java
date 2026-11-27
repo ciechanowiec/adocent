@@ -33,10 +33,10 @@ record ExampleFixture(Path root, String source) {
         return Files.write(this.root().resolve(this.source() + ".docx"), Base64.getMimeDecoder().decode(encoded));
     }
 
-    List<ExampleBoundary> boundaries() {
+    List<BoxBoundary> boundaries() {
         ConvertWorkspace workspace = ConvertWorkspace.at(this.root());
         SafePath path = workspace.carried(this.source() + ".adoc");
-        return ExampleDocbook.in(
+        return BoxedDocbook.in(
             new DocbookText(
                 new SourceDocument(path), new CitationTree(new CitationReading(workspace.parsed(path)))
             ).rendered()

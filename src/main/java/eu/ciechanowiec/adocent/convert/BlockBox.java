@@ -8,18 +8,18 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * An editable example enclosure with explicit geometry and no fixed row height.
+ * The editable enclosure of a boxed block, with explicit geometry and no fixed row height.
  *
- * <p>Tables already inside the example have been fitted to the original containing width. Their
+ * <p>Tables already inside the block have been fitted to the original containing width. Their
  * absolute geometry shrinks proportionally to leave room for the enclosure's padding. Code and
  * images are fitted afterwards, when their actual containing cells exist.
  *
  * @param role   the source role's colors
  * @param width  the available width in twentieths of a point
- * @param indent the text column of the paragraph the example continues
+ * @param indent the text column of the paragraph the block continues
  * @param inCell whether the box is positioned inside an existing cell
  */
-record ExampleBox(ExampleRole role, int width, int indent, boolean inCell) {
+record BlockBox(ExampleRole role, int width, int indent, boolean inCell) {
 
     private static final int PADDING = 180;
 
@@ -47,19 +47,19 @@ record ExampleBox(ExampleRole role, int width, int indent, boolean inCell) {
 
     /*
      * A box has no header row or column. Word otherwise inherits the reference table's header
-     * formatting and makes the entire single-row example bold, although its runs declare no bold.
+     * formatting and makes the entire single-row box bold, although its runs declare no bold.
      */
     private static final String PLAIN_LOOK = "<w:tblLook w:val=\"0600\" w:firstRow=\"0\" w:lastRow=\"0\""
         + " w:firstColumn=\"0\" w:lastColumn=\"0\" w:noHBand=\"1\" w:noVBand=\"1\" />";
 
-    ExampleBox(ExampleRole role, int width) {
+    BlockBox(ExampleRole role, int width) {
         this(role, width, 0, false);
     }
 
     /**
      * Encloses the original Word content without rewriting its text or relationships.
      *
-     * @param content the converted example body
+     * @param content the converted body of the block
      * @return a single-cell enclosure followed by a separating paragraph
      */
     String around(String content) {
@@ -68,7 +68,7 @@ record ExampleBox(ExampleRole role, int width, int indent, boolean inCell) {
         int inner = available - 2 * padding;
         String fitted = TABLE_PROPERTIES.in(
             WIDTHS.in(
-                new ExampleIndent(this.indent()).applied(content),
+                new BoxIndent(this.indent()).applied(content),
                 value -> value.group().contains("w:type=\"pct\"") ? value.group()
                     : value.group(1) + Long.parseLong(value.group(2)) * inner / available + value.group(3)
             ), properties -> centered(properties.group())
