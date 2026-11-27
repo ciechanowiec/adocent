@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.TrailingWhitespace",
+    "message": "Wiersz źródłowy kończy się białymi znakami (spacje i tabulatory: 1), których nie widać na stronie i rzadko widać w edytorze; usuń je",
+    "line": 3,
+    "column": 27,
+    "severity": "error"
+  }
+]

@@ -68,7 +68,7 @@ public record DocumentParse(
         Path relative = this.repository().root().relativize(written);
         ParsedDocument document = new DocumentModel(
             expansion,
-            new MarkupParse(expansion.source(), relative, this.attributes()).performed(),
+            new MarkupParse(expansion.written().source(), relative, this.attributes()).performed(),
             new DocumentLanguage(written, this.fallback()).chosen(),
             relative
         ).built();

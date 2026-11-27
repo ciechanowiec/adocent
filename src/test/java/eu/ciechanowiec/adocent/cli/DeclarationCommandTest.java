@@ -138,7 +138,7 @@ class DeclarationCommandTest {
                 .replace(
                     new SourceNotation(language).field("Title") + ":: Record", new SourceNotation(language).field(
                         "Title"
-                    ) + ":: "
+                    ) + "::"
                 ) + "----\n"
         );
         run.document("notes.%s.adoc".formatted(language), text(language, identifier));

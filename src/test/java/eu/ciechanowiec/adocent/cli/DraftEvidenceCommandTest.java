@@ -134,7 +134,7 @@ class DraftEvidenceCommandTest {
         CommandRun run = prepared(root, language, quote + citation(language, quote), quote);
         String original = Files.readString(root.resolve(INCLUDED));
         assertEquals(List.of(), findings(run, language));
-        run.document(INCLUDED, original.replace(new SourceNotation(language).fields("Status:: draft"), "Status:: "));
+        run.document(INCLUDED, original.replace(new SourceNotation(language).fields("Status:: draft"), "Status::"));
         List<JsonNode> found = findings(run, language);
         assertEquals(
             List.of("Citation.BibliographyFormat", "Source.FieldSchema", "Citation.BibliographyFormat"),

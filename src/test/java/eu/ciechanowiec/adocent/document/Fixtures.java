@@ -121,7 +121,8 @@ record Fixtures(Path root) {
 
     DocumentSource sources(CharSequence text) {
         ProjectRepository repository = new ProjectRepository(this.root());
-        return new SourceExpansion(repository, repository.required(this.written("plain.adoc", text))).source();
+        return new SourceExpansion(repository, repository.required(this.written("plain.adoc", text))).written()
+            .source();
     }
 
     @SneakyThrows

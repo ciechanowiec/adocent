@@ -1,0 +1,21 @@
+= Title
+
+----
+pool.acquire()  
+----
+
+....
+Kept as written:	
+....
+
+```text
+echo done 
+```
+
+ An indented literal line. 
+
+// A note to the writer.	
+
+---- 
+pool.release()
+----

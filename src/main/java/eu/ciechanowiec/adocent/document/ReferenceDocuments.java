@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.Document;
+import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.DocumentStructure;
 import eu.ciechanowiec.adocent.facts.NativeFacts;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
@@ -59,15 +60,14 @@ record ReferenceDocuments(ProjectRepository repository, ParsedDocument parsed) {
     }
 
     private ReferenceDocument assessed(SafePath path) {
-        SourceExpansion expansion = new SourceExpansion(this.repository(), path);
+        DocumentSource source = new SourceExpansion(this.repository(), path).written().source();
         Path relative = this.repository().root().relativize(path.value());
-        ParsedMarkup target = new MarkupParse(expansion.source(), relative).performed();
+        ParsedMarkup target = new MarkupParse(source, relative).performed();
         InlineMarkup markup = new InlineMarkup(
-            new SourceScan(expansion.source(), new VerbatimRegions(expansion.source()).lines()),
-            new ReferenceBoundaries(expansion.source(), List.of())
+            new SourceScan(source, new VerbatimRegions(source).lines()), new ReferenceBoundaries(source, List.of())
         );
         return new ReferenceDocument(
-            relative, new NativeHeadings(expansion.source(), target.root(), target.attributes()).all(), markup.anchors()
+            relative, new NativeHeadings(source, target.root(), target.attributes()).all(), markup.anchors()
         );
     }
 }

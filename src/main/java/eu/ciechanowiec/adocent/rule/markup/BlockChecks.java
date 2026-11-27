@@ -28,6 +28,7 @@ record BlockChecks(Vocabulary vocabulary) {
             new NoCurlyQuotes(this.vocabulary()),
             new NoUnicodeEllipsis(this.vocabulary()),
             new NoBreakSpace(),
+            new TrailingWhitespace(),
             new RenderDiagnostics(),
             new UnrenderedFootnote()
         );

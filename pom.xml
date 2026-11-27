@@ -70,6 +70,7 @@
             src/test/resources/fixtures/Diagram/TrailingSpace/,
             src/test/resources/fixtures/Diagram/Charset/,
             src/test/resources/fixtures/Markup/NoBreakSpace/,
+            src/test/resources/fixtures/Markup/TrailingWhitespace/,
             src/test/resources/fixtures/Convention/Units/passing.pl.adoc,
             src/test/resources/citation-counts/cardinals.csv,
             src/test/resources/citation/decimal/,

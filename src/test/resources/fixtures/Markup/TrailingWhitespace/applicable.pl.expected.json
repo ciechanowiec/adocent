@@ -1,0 +1,18 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Markup.TrailingWhitespace",
+    "message": "Wiersz źródłowy kończy się białymi znakami (spacje i tabulatory: 1), których nie widać na stronie i rzadko widać w edytorze; usuń je",
+    "line": 17,
+    "column": 21,
+    "severity": "error"
+  },
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Markup.TrailingWhitespace",
+    "message": "Wiersz źródłowy kończy się białymi znakami (spacje i tabulatory: 1), których nie widać na stronie i rzadko widać w edytorze; usuń je",
+    "line": 19,
+    "column": 5,
+    "severity": "error"
+  }
+]

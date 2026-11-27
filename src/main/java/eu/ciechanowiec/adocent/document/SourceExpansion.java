@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.DocumentElement;
-import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.RenderDiagnostic;
 import eu.ciechanowiec.adocent.facts.Severity;
 import eu.ciechanowiec.adocent.facts.SourceLine;
@@ -35,6 +34,10 @@ import java.util.regex.Pattern;
  * was written rather than passed over.
  * A level offset the directive asks for is set around the lines it takes, as {@link LevelOffset}
  * describes, so that a chapter written with its own document title reads as a section here.
+ *
+ * <p>A directive is replaced by what it takes, so its own line stands nowhere among the expanded
+ * lines. It is still a line its author wrote, and a check of the written lines as such has to read it
+ * too, so every directive line the expansion meets is kept beside the expanded lines.
  */
 final class SourceExpansion {
 
@@ -44,7 +47,7 @@ final class SourceExpansion {
 
     private final ProjectRepository repository;
 
-    private final List<SourceLine> lines;
+    private final ExpandedLines lines;
 
     private final List<RenderDiagnostic> diagnostics;
 
@@ -58,7 +61,7 @@ final class SourceExpansion {
 
     SourceExpansion(ProjectRepository repository, SafePath input) {
         this.repository = repository;
-        this.lines = new ArrayList<>();
+        this.lines = new ExpandedLines();
         this.diagnostics = new ArrayList<>();
         this.included = new LinkedHashSet<>();
         this.open = new ArrayDeque<>();
@@ -69,8 +72,12 @@ final class SourceExpansion {
         this.diagnostics.addAll(this.confirmation.confirmed());
     }
 
-    DocumentSource source() {
-        return new DocumentSource(this.lines);
+    /*
+     * The expanded lines and the directive lines they replaced, handed on as one value, since each
+     * reader of an expansion wants the one or the other of what it wrote rather than how it walked.
+     */
+    ExpandedLines written() {
+        return this.lines;
     }
 
     List<RenderDiagnostic> diagnostics() {
@@ -100,9 +107,10 @@ final class SourceExpansion {
     private void absorbed(SourceLine line, int depth) {
         Matcher directive = DIRECTIVE.matcher(line.text());
         if (directive.matches()) {
+            this.lines.replaced(line);
             this.pull(line, directive.group(1).trim(), IncludeSelection.of(directive.group(2)), depth);
         } else {
-            this.lines.add(line);
+            this.lines.emitted(line);
         }
     }
 
@@ -117,7 +125,7 @@ final class SourceExpansion {
                         occurrence, line, target, selection.reading(texts)
                     );
                     Optional<String> closing = LevelOffset.closing(
-                        selection, this.lines.stream().map(SourceLine::text)
+                        selection, this.lines.texts()
                     );
                     LevelOffset.opening(selection).ifPresent(entry -> this.framed(line, entry, ""));
                     int expanded = this.expand(file, texts, depth + 1, numbers);
@@ -134,8 +142,8 @@ final class SourceExpansion {
      * the directive was written, since the directive is what wrote them.
      */
     private void framed(SourceLine line, String first, String second) {
-        this.lines.add(new SourceLine(line.path(), line.number(), first));
-        this.lines.add(new SourceLine(line.path(), line.number(), second));
+        this.lines.emitted(new SourceLine(line.path(), line.number(), first));
+        this.lines.emitted(new SourceLine(line.path(), line.number(), second));
     }
 
     private Optional<Path> resolved(SourceLine line, String target, IncludeSelection selection, int depth) {

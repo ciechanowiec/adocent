@@ -1,0 +1,7 @@
+# The fixtures of Markup.TrailingWhitespace prove that the rule objects to a space or a tab ending
+# a source line, and that it leaves the content of a listing or a literal block alone, so the
+# documents that carry the defect have to be written with it. The root configuration the harness
+# owns is left as it is, and only this directory is excused, for the same reason the typography
+# scan excuses it.
+[*.adoc]
+trim_trailing_whitespace = false

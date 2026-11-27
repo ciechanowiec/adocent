@@ -1641,6 +1641,10 @@
       "en": "delete it",
       "pl": "usuń go"
     },
+    "message.markup.trailingWhitespace.line": {
+      "en": "Line ends in %d space or tab character(s), which don't show on the page and seldom show in an editor; delete them",
+      "pl": "Wiersz źródłowy kończy się białymi znakami (spacje i tabulatory: %d), których nie widać na stronie i rzadko widać w edytorze; usuń je"
+    },
     "message.markup.languageSpanSpelling.polish": {
       "en": "'%s' is misspelled in wording marked as Polish",
       "pl": "'%s' to błąd pisowni we fragmencie oznaczonym jako polski"

@@ -700,6 +700,17 @@
     "failingExample": "The pool holds ten connections.\u00a0The handler blocks."
   },
   {
+    "id": "Markup.TrailingWhitespace",
+    "group": "Markup",
+    "name": "TrailingWhitespace",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Source line ending in a space or tab outside the content of a listing or literal block",
+    "rationale": "The renderer removes whitespace at the end of a line, so it reaches no page, and most editors don't show it either. It passes review unnoticed and later fails any whitespace check that the repository runs.",
+    "reference": "README.adoc#lint-coverage",
+    "failingExample": "A paragraph line ending in a space after its final period"
+  },
+  {
     "id": "Markup.RenderDiagnostics",
     "group": "Markup",
     "name": "RenderDiagnostics",

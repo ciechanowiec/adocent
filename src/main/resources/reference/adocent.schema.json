@@ -468,6 +468,7 @@
         "Markup.ScriptBoundary",
         "Markup.NoUnicodeEllipsis",
         "Markup.NoBreakSpace",
+        "Markup.TrailingWhitespace",
         "Markup.RenderDiagnostics",
         "Markup.UnrenderedFootnote",
         "Prose.Patronizing",

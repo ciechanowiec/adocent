@@ -68,7 +68,7 @@ class ParseGrowthTest {
         ProjectRepository repository = new ProjectRepository(this.root);
         SourceExpansion expansion = new SourceExpansion(repository, repository.required(file));
         Path relative = this.root.relativize(file);
-        ParsedMarkup parsed = new MarkupParse(expansion.source(), relative, Map.of()).performed();
+        ParsedMarkup parsed = new MarkupParse(expansion.written().source(), relative, Map.of()).performed();
         DocumentModel model = new DocumentModel(expansion, parsed, Language.ENGLISH, relative);
         return model::built;
     }

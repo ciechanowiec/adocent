@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.TrailingWhitespace
+Pula ma dziesięć połączeń. 

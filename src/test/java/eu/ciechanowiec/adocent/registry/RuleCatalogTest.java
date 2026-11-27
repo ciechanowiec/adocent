@@ -22,7 +22,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 class RuleCatalogTest {
 
-    private static final int BUILT_IN_RULES = 195;
+    private static final int BUILT_IN_RULES = 196;
 
     private static final int WARNING_RULES = 5;
 
@@ -38,7 +38,7 @@ class RuleCatalogTest {
     @ParameterizedTest
     @CsvSource(
         {
-            "Structure, 24", "Markup, 40", "Prose, 33", "Terminology, 9", "Convention, 18",
+            "Structure, 24", "Markup, 41", "Prose, 33", "Terminology, 9", "Convention, 18",
             "Readability, 7", "Diagram, 16", "Citation, 8", "Source, 15", "English, 6", "Polish, 19"
         }
     )

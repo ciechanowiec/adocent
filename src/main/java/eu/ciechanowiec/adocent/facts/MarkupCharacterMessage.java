@@ -61,6 +61,11 @@ public enum MarkupCharacterMessage implements FindingWording {
     DELETE("message.markup.noBreakSpace.delete"),
 
     /**
+     * Spaces or tabs ending a source line, with how many there are.
+     */
+    TRAILING_WHITESPACE("message.markup.trailingWhitespace.line"),
+
+    /**
      * A misspelled word in wording marked as Polish.
      */
     MISSPELLED_POLISH("message.markup.languageSpanSpelling.polish"),

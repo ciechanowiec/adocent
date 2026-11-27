@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.TrailingWhitespace",
+    "message": "Line ends in 1 space or tab character(s), which don't show on the page and seldom show in an editor; delete them",
+    "line": 3,
+    "column": 32,
+    "severity": "error"
+  }
+]

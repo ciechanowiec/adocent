@@ -40,7 +40,7 @@ record DocumentModel(SourceExpansion expansion, ParsedMarkup parsed, Language la
      * @return the document, with every collection in the order the document writes it, and its facts
      */
     ParsedDocument built() {
-        DocumentSource source = this.expansion().source();
+        DocumentSource source = this.expansion().written().source();
         SourceReading reading = SourceReading.of(source, this.parsed(), this.language());
         DocumentMarkup markup = new DocumentMarkup(this.parsed(), reading);
         MarkupIndex index = markup.index(reading);
@@ -54,7 +54,10 @@ record DocumentModel(SourceExpansion expansion, ParsedMarkup parsed, Language la
         return new Document(
             this.language(),
             this.input(),
-            new DocumentReading(this.parsed().attributes(), this.expansion().includedFiles(), this.complaints()),
+            new DocumentReading(
+                this.parsed().attributes(), this.expansion().includedFiles(), this.complaints(),
+                this.expansion().written().directives()
+            ),
             new DocumentBody(
                 tree.sections(), paragraphs, tree.listItems(), blocks.stream().map(ReadBlock::block).toList(),
                 tree.cells(paragraphs)

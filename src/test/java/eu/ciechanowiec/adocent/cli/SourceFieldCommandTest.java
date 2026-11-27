@@ -53,7 +53,8 @@ class SourceFieldCommandTest {
         Path included = root.resolve(INCLUDED);
         String original = Files.readString(included);
         String key = new SourceNotation(language).field(key(kind));
-        String changed = original.replaceFirst("(?m)^" + key + "::.*$", key + ":: ");
+        // The blank field ends at its colons, since a space after them is a defect of its own.
+        String changed = original.replaceFirst("(?m)^" + key + "::.*$", key + "::");
         Files.writeString(included, changed);
         Outcome rejected = run.perform(LINT, document, "--json");
         assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());

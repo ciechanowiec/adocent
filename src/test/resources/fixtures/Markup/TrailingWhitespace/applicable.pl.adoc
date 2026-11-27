@@ -1,0 +1,21 @@
+= Dokument
+
+----
+pool.acquire()  
+----
+
+....
+Zapisane dosłownie:	
+....
+
+```text
+echo gotowe 
+```
+
+ Wcięty wiersz dosłowny. 
+
+// Uwaga dla autora.	
+
+---- 
+pool.release()
+----
