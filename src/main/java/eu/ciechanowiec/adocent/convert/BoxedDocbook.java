@@ -14,17 +14,18 @@ import java.util.regex.Pattern;
  * DocBook with explicit boundaries around the blocks a DOCX draws in boxes, retaining example titles
  * outside them.
  *
- * <p>Asciidoctor writes a fixed shape for example and admonition elements. Reading only those
+ * <p>Asciidoctor writes a fixed shape for example, admonition and sidebar elements. Reading only those
  * delimiters preserves everything else byte for byte, including named entities Pandoc accepts without
  * an XML DTD. Comment and CDATA tokens are consumed whole so displayed markup cannot introduce a
  * boundary. Each open element is stacked, including unmarked examples, to retain nesting without
  * inspecting captions.
  *
  * <p>An example is marked inside its element, after its title, so that the title stays above the
- * box. An admonition is marked around its element, so that its title stands in the box, and its
- * label is written as a paragraph of its own between the opening marker and the element, so that
- * the label opens the box. The label is read from the role the admonition carries it in, which
- * every admonition rendered for this route carries, and the role is taken off again.
+ * box. An admonition and a sidebar are marked around their elements, so that a title stands in the
+ * box. The label of an admonition is written as a paragraph of its own between the opening marker
+ * and the element, so that the label opens the box. The label is read from the role the admonition
+ * carries it in, which every admonition rendered for this route carries, and the role is taken off
+ * again.
  *
  * @param text       the intermediate document Pandoc reads
  * @param boundaries the marked blocks, in document order
@@ -33,10 +34,12 @@ record BoxedDocbook(String text, List<BoxBoundary> boundaries) {
 
     private static final String ADMONITIONS = "note|tip|important|warning|caution";
 
+    private static final String SIDEBAR = "sidebar";
+
     private static final Pattern TOKENS = Pattern.compile(
         "(?U)<!--.*?-->|<!\\[CDATA\\[.*?]]>|<(?:informalexample|example)\\b[^>]*>"
-            + "(?:\\s*<title>.*?</title>)?|<(?:" + ADMONITIONS + ")\\b[^>]*>"
-            + "|</(?:informalexample|example|" + ADMONITIONS + ")>", Pattern.DOTALL
+            + "(?:\\s*<title>.*?</title>)?|<(?:sidebar|" + ADMONITIONS + ")\\b[^>]*>"
+            + "|</(?:informalexample|example|sidebar|" + ADMONITIONS + ")>", Pattern.DOTALL
     );
 
     private static final Pattern NAME = Pattern.compile("</?(\\w+)");
@@ -54,8 +57,8 @@ record BoxedDocbook(String text, List<BoxBoundary> boundaries) {
     }
 
     /**
-     * Marks recognized examples and every admonition while preserving every original byte between
-     * their delimiters.
+     * Marks recognized examples, every admonition and every sidebar while preserving every original
+     * byte between their delimiters.
      *
      * @param text the Asciidoctor-rendered DocBook
      * @return the prepared intermediate and its private boundaries
@@ -86,12 +89,22 @@ record BoxedDocbook(String text, List<BoxBoundary> boundaries) {
     }
 
     private static String opened(String token, BoxMarking marking) {
-        if (token.startsWith(DECLARATION)) {
-            return token;
-        }
+        return token.startsWith(DECLARATION) ? token : boxed(token, marking);
+    }
+
+    private static String boxed(String token, BoxMarking marking) {
         String element = name(token);
+        if (SIDEBAR.equals(element)) {
+            return sidebar(token, marking);
+        }
         return BoxLook.admonition(element, false).isPresent() ? admonition(token, element, marking)
             : example(token, element, marking);
+    }
+
+    private static String sidebar(String token, BoxMarking marking) {
+        BoxBoundary boundary = new BoxBoundary(marking.next(), BoxLook.sidebar(), false);
+        marking.opened(new Opened(SIDEBAR, Optional.of(boundary), true));
+        return marker(boundary.opening()) + token;
     }
 
     private static String example(String token, String element, BoxMarking marking) {

@@ -21,9 +21,10 @@ import lombok.experimental.UtilityClass;
  * drops every anchor nothing refers to takes it away again at the end.
  *
  * <p>Table titles are marked too, because the writer can give their plain paragraphs the compact
- * body style instead of the caption style. So is the title of an admonition, which the writer sets
- * as plain body text beneath the admonition's label. Figures retain their own style, and the label
- * of an example is deliberately upright, its colour and its box having named it already.
+ * body style instead of the caption style. So are the titles of an admonition, which the writer sets
+ * as plain body text beneath the admonition's label, and of a sidebar. Figures retain their own
+ * style, and the label of an example is deliberately upright, its colour and its box having named it
+ * already.
  */
 @UtilityClass
 final class EmphasizedBlockLabels {
@@ -31,7 +32,7 @@ final class EmphasizedBlockLabels {
     static final String ANCHOR = "adocentlabel";
 
     private static final XmlRewrite LABELS = new XmlRewrite(
-        "(?U)(<(?:formalpara|blockquote|table|note|tip|important|warning|caution)\\b[^>]*>"
+        "(?U)(<(?:formalpara|blockquote|table|sidebar|note|tip|important|warning|caution)\\b[^>]*>"
             + "\\s*<title>)(.*?)(</title>)"
     );
 

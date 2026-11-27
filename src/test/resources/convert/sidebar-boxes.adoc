@@ -1,0 +1,23 @@
+= Sidebar boxes
+
+Outside before.
+
+[[aside]]
+.A titled sidebar
+****
+Sidebar text that runs long enough to wrap onto a second line inside the box it stands in.
+
+* A sidebar bullet.
+****
+
+****
+An untitled sidebar.
+****
+
+. Numbered parent text.
++
+****
+An attached sidebar.
+****
+
+Outside after.

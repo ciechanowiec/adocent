@@ -6,7 +6,8 @@ import java.util.Optional;
 /**
  * How a boxed block is drawn in a converted DOCX.
  *
- * <p>An enclosed box carries a line along all four edges, as a marked example does. A ruled box
+ * <p>An enclosed box carries a line along all four edges, as a marked example does. A sidebar is
+ * enclosed in the thin quiet line the document draws its other rules in, and it is not filled. A ruled box
  * carries one heavier line down the edge it is read from and none elsewhere, which is how an
  * admonition is set apart from the prose around it without a fill. An admonition opens with its
  * label, set in the colour of its line, so that the kind of the block is read before its text.
@@ -21,6 +22,8 @@ import java.util.Optional;
  */
 record BoxLook(Optional<String> fill, String color, boolean ruled, boolean labelled) {
 
+    private static final String SIDEBAR = "B4C1D4";
+
     private static final Map<String, String> ADMONITIONS = Map.of(
         "caution", "BF3400",
         "important", "BF0000",
@@ -28,6 +31,15 @@ record BoxLook(Optional<String> fill, String color, boolean ruled, boolean label
         "tip", "111111",
         "warning", "BF6900"
     );
+
+    /**
+     * Draws a sidebar.
+     *
+     * @return the look of a sidebar
+     */
+    static BoxLook sidebar() {
+        return new BoxLook(Optional.empty(), SIDEBAR, false, false);
+    }
 
     /**
      * Draws one kind of admonition, named as DocBook names its element.

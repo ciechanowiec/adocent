@@ -110,6 +110,20 @@ class BoxedDocbookTest {
     }
 
     @Test
+    void marksASidebarAroundItsElementSoThatItsTitleStandsInTheBox() {
+        BoxedDocbook prepared = BoxedDocbook.in(
+            document("<sidebar xml:id=\"aside\"><title>Aside</title><simpara>Text.</simpara></sidebar>")
+        );
+        assertEquals(List.of(BoxLook.sidebar()), prepared.boundaries().stream().map(BoxBoundary::look).toList());
+        assertTrue(
+            prepared.text().contains(
+                "<simpara><anchor xml:id=\"adocentbox0start\"/></simpara><sidebar xml:id=\"aside\"><title>Aside"
+                    + "</title><simpara>Text.</simpara></sidebar><simpara><anchor xml:id=\"adocentbox0end\"/></simpara>"
+            ), prepared.text()
+        );
+    }
+
+    @Test
     void ignoresAdmonitionMarkupInsideCommentsAndCdata() {
         String original = document(
             "<!-- <note> --><programlisting><![CDATA[<warning role=\"x\">]]></programlisting>"
