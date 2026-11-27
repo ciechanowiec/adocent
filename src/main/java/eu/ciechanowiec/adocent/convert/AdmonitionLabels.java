@@ -30,6 +30,8 @@ final class AdmonitionLabels extends Treeprocessor {
 
     private static final String ROLE = "adocent-admonition-";
 
+    private static final String ADMONITION = "admonition";
+
     private static final Pattern CARRIED = Pattern.compile("(?U)(?<![^\\s])" + ROLE + "([0-9a-f]*)(?![^\\s])");
 
     private static final HexFormat DIGITS = HexFormat.of();
@@ -74,7 +76,7 @@ final class AdmonitionLabels extends Treeprocessor {
     }
 
     private static void labelled(StructuralNode node) {
-        if ("admonition".equals(node.getContext())) {
+        if (ADMONITION.equals(node.getContext())) {
             String label = Optional.ofNullable(node.getAttribute("textlabel")).map(Object::toString).orElse("");
             node.addRole(ROLE + DIGITS.formatHex(label.getBytes(StandardCharsets.UTF_8)));
         }

@@ -23,6 +23,8 @@ final class ParagraphProperties {
 
     private static final String KEEP_NEXT = "<w:keepNext />";
 
+    private static final String KEPT = "<w:keepNext";
+
     /**
      * Reads what a paragraph declares for itself.
      *
@@ -44,7 +46,7 @@ final class ParagraphProperties {
      * @return the paragraph, kept with the next one once
      */
     static String keptWithNext(String paragraph) {
-        if (paragraph.contains("<w:keepNext")) {
+        if (paragraph.contains(KEPT)) {
             return paragraph;
         }
         int start = paragraph.indexOf('>') + 1;
