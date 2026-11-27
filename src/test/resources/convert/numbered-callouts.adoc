@@ -1,0 +1,15 @@
+= Numbered callouts
+
+[source,java]
+----
+int a = 1; // <1>
+int b = 2; // <2>
+int c = a; // <1>
+----
+.Notes on the code
+<1> First note.
+<2> Second note.
++
+More on the second note.
+
+Closing paragraph.
