@@ -5,27 +5,26 @@ import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
-import java.util.List;
 import lombok.SneakyThrows;
 
 /**
- * An AsciiDoc document with boxed blocks and the real Pandoc archive produced from its marked DocBook.
+ * An AsciiDoc document and the real Pandoc archive produced from its prepared DocBook.
  *
- * <p>The DocBook is prepared as a DOCX conversion prepares it, so the boundaries read here are the
- * boundaries the recorded archive was written from.
+ * <p>The DocBook is prepared as a DOCX conversion prepares it, so the marks read here are the marks
+ * the recorded archive was written from.
  *
  * @param root   the temporary repository
  * @param source the shared basename of the source and recorded archive
  */
-record BoxFixture(Path root, String source) {
+record ConversionFixture(Path root, String source) {
 
-    BoxFixture(Path root) {
+    ConversionFixture(Path root) {
         this(root, "example-boxes");
     }
 
     DocxArchive formatted() {
         Path path = this.archive();
-        new DocxFormatting(path, this.boundaries()).applied();
+        this.intermediate().formatting(path).applied();
         return DocxArchive.read(path);
     }
 
@@ -36,20 +35,14 @@ record BoxFixture(Path root, String source) {
         return Files.write(this.root().resolve(this.source() + ".docx"), Base64.getMimeDecoder().decode(encoded));
     }
 
-    List<BoxBoundary> boundaries() {
-        return this.docbook().boundaries();
-    }
-
-    BoxedDocbook docbook() {
+    DocxIntermediate intermediate() {
         ConvertWorkspace workspace = ConvertWorkspace.at(this.root());
         SafePath path = workspace.carried(this.source() + ".adoc");
-        return BoxedDocbook.in(
-            EmphasizedBlockLabels.applied(
-                new DocbookText(
-                    new SourceDocument(path),
-                    new AdmonitionLabels(new CitationTree(new CitationReading(workspace.parsed(path))))
-                ).rendered()
-            )
+        return DocxIntermediate.of(
+            new DocbookText(
+                new SourceDocument(path),
+                new AdmonitionLabels(new CitationTree(new CitationReading(workspace.parsed(path))))
+            ).rendered()
         );
     }
 }

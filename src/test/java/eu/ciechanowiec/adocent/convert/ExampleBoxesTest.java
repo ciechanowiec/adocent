@@ -40,7 +40,7 @@ class ExampleBoxesTest {
 
     @Test
     void enclosesBothRolesIncludingNestedAndUntitledExamples(@TempDir Path root) {
-        String written = new BoxFixture(root).formatted().text(DOCUMENT);
+        String written = new ConversionFixture(root).formatted().text(DOCUMENT);
         assertEquals(2, Pattern.compile("w:fill=\"FDECEA\"").matcher(written).results().count());
         assertEquals(3, Pattern.compile("w:fill=\"E6F4EA\"").matcher(written).results().count());
         assertEquals("FDECEA", fill(paragraph(written, "First bad paragraph")));
@@ -62,9 +62,9 @@ class ExampleBoxesTest {
 
     @Test
     void preservesTextLinksFootnotesListsAndLiteralMarkup(@TempDir Path root) {
-        Path path = new BoxFixture(root).archive();
+        Path path = new ConversionFixture(root).archive();
         DocxArchive original = DocxArchive.read(path);
-        new DocxFormatting(path, new BoxFixture(root).boundaries()).applied();
+        new ConversionFixture(root).intermediate().formatting(path).applied();
         DocxArchive written = DocxArchive.read(path);
         assertEquals(text(original.text(DOCUMENT)), text(written.text(DOCUMENT)));
         assertEquals(original.text(RELATIONSHIPS), written.text(RELATIONSHIPS));
@@ -85,7 +85,7 @@ class ExampleBoxesTest {
 
     @Test
     void disablesBoxHeaderStylingWhileRetainingAuthoredBoldAndActualTableHeaders(@TempDir Path root) {
-        DocxArchive archive = new BoxFixture(root).formatted();
+        DocxArchive archive = new ConversionFixture(root).formatted();
         String xml = archive.text(DOCUMENT);
         Element paragraph = paragraph(xml, "First bad paragraph").paragraph();
         Node cell = paragraph.getParentNode();
@@ -103,7 +103,7 @@ class ExampleBoxesTest {
 
     @Test
     void keepsCaptionsOutsideAndWithTheirBoxesAndFitsTablesInCells(@TempDir Path root) {
-        String xml = new BoxFixture(root).formatted().text(DOCUMENT);
+        String xml = new ConversionFixture(root).formatted().text(DOCUMENT);
         CodeBlockArea caption = paragraph(xml, "A freely named caption");
         assertEquals(0, tableDepth(caption.paragraph()));
         assertEquals(1, caption.paragraph().getElementsByTagName("w:keepNext").getLength());
@@ -116,7 +116,7 @@ class ExampleBoxesTest {
 
     @Test
     void alignsAttachedBackgroundsWithParentTextWithoutRepeatingItsIndentation(@TempDir Path root) {
-        String xml = new BoxFixture(root, ATTACHED).formatted().text(DOCUMENT);
+        String xml = new ConversionFixture(root, ATTACHED).formatted().text(DOCUMENT);
         CodeBlockArea parent = paragraph(xml, "First-level parent text.");
         assertEquals(PARENT_INDENT, left(parent));
         for (String body : List.of("Red example body.", "Green example body.", "Nested example body.")) {
@@ -147,7 +147,7 @@ class ExampleBoxesTest {
 
     @Test
     void alignsNestedBoxesWithinTheirActualParentCell(@TempDir Path root) {
-        String xml = new BoxFixture(root, ATTACHED).formatted().text(DOCUMENT);
+        String xml = new ConversionFixture(root, ATTACHED).formatted().text(DOCUMENT);
         CodeBlockArea parent = paragraph(xml, "Inner numbered parent.");
         CodeBlockArea body = paragraph(xml, "Inner example body.");
         Element width = (Element) table(body.paragraph()).getElementsByTagName("w:tblW").item(0);

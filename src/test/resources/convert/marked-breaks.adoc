@@ -1,0 +1,15 @@
+= Marked breaks
+
+Before the rule.
+
+'''
+
+After the rule and before the page break.
+
+<<<
+
+After the page break.
+
+* An item.
++
+'''

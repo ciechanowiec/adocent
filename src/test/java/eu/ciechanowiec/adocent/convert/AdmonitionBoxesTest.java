@@ -42,7 +42,7 @@ class AdmonitionBoxesTest {
 
     @Test
     void rulesEveryAdmonitionDownItsLeftEdgeInTheColourOfItsKindWithoutAFill(@TempDir Path root) {
-        String xml = new BoxFixture(root, SOURCE).formatted().text(DOCUMENT);
+        String xml = new ConversionFixture(root, SOURCE).formatted().text(DOCUMENT);
         COLORS.forEach(
             (text, color) -> {
                 Element table = table(paragraph(xml, text).paragraph());
@@ -63,7 +63,7 @@ class AdmonitionBoxesTest {
 
     @Test
     void opensEachAdmonitionWithItsBoldLabelInTheColourOfItsKindKeptWithItsText(@TempDir Path root) {
-        String xml = new BoxFixture(root, SOURCE).formatted().text(DOCUMENT);
+        String xml = new ConversionFixture(root, SOURCE).formatted().text(DOCUMENT);
         Element label = paragraph(xml, "Warning").paragraph();
         assertEquals(1, label.getElementsByTagName("w:b").getLength());
         assertEquals("BF6900", ((Element) label.getElementsByTagName(COLOR).item(0)).getAttribute(VALUE));
@@ -85,7 +85,7 @@ class AdmonitionBoxesTest {
 
     @Test
     void opensAnAdmonitionWhoseKindHasNoLabelWithItsText(@TempDir Path root) {
-        String xml = new BoxFixture(root, SOURCE).formatted().text(DOCUMENT);
+        String xml = new ConversionFixture(root, SOURCE).formatted().text(DOCUMENT);
         assertEquals(
             List.of("A caution without a label."), texts(cell(paragraph(xml, "A caution without").paragraph()))
         );
@@ -93,7 +93,7 @@ class AdmonitionBoxesTest {
 
     @Test
     void nestsAdmonitionsInExamplesAndCellsAndAlignsAnAttachedOneWithItsParentText(@TempDir Path root) {
-        String xml = new BoxFixture(root, SOURCE).formatted().text(DOCUMENT);
+        String xml = new ConversionFixture(root, SOURCE).formatted().text(DOCUMENT);
         assertEquals(2, tableDepth(paragraph(xml, "A nested caution.").paragraph()));
         assertEquals(2, tableDepth(paragraph(xml, "Inside a cell.").paragraph()));
         CodeBlockArea parent = paragraph(xml, "Numbered parent text.");
@@ -108,7 +108,7 @@ class AdmonitionBoxesTest {
 
     @Test
     void preservesEveryWordOfTheConvertedDocument(@TempDir Path root) {
-        BoxFixture fixture = new BoxFixture(root, SOURCE);
+        ConversionFixture fixture = new ConversionFixture(root, SOURCE);
         String original = DocxArchive.read(fixture.archive()).text(DOCUMENT);
         String written = fixture.formatted().text(DOCUMENT);
         assertEquals(text(original), text(written));

@@ -14,9 +14,6 @@ import org.asciidoctor.extension.Treeprocessor;
  *
  * <p>The rendered DocBook is closed with a line break, because a document rendered through the library
  * ends without the one the command line writes and the difference would otherwise reach the output.
- * The labels of blocks are marked before the boxed blocks are, because marking a label reads the
- * intermediate as the renderer wrote it, while the boxed blocks are read for boundaries the written
- * document is corrected against.
  *
  * @param document    the document to convert, which names the directory the writer is called in
  * @param preparation the native section and citation preparation for the DocBook route
@@ -32,14 +29,12 @@ record DocxConversion(
 
     @Override
     public void into(Path target) {
-        BoxedDocbook docbook = BoxedDocbook.in(
-            EmphasizedBlockLabels.applied(
-                new DocbookText(this.document(), new AdmonitionLabels(this.preparation())).rendered() + CLOSING
-            )
+        DocxIntermediate intermediate = DocxIntermediate.of(
+            new DocbookText(this.document(), new AdmonitionLabels(this.preparation())).rendered() + CLOSING
         );
         new PandocRun(this.command(), this.document())
-            .converted(docbook.text(), this.resources().reference(), target);
-        new DocxFormatting(target, docbook.boundaries()).applied();
+            .converted(intermediate.text(), this.resources().reference(), target);
+        intermediate.formatting(target).applied();
         new WordNotes(this.resources().configured().footnotes()).applied(target);
     }
 }

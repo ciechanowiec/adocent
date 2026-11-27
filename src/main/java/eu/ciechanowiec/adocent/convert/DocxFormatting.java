@@ -21,8 +21,9 @@ import java.util.List;
  *
  * @param target the archive to correct in place
  * @param boxes  the boundaries of the boxed blocks, retained through Pandoc
+ * @param breaks the page breaks and thematic breaks, retained through Pandoc
  */
-record DocxFormatting(Path target, List<BoxBoundary> boxes) {
+record DocxFormatting(Path target, List<BoxBoundary> boxes, MarkedBreaks breaks) {
 
     private static final String STYLES = "word/styles.xml";
 
@@ -37,7 +38,7 @@ record DocxFormatting(Path target, List<BoxBoundary> boxes) {
     }
 
     DocxFormatting(Path target) {
-        this(target, List.of());
+        this(target, List.of(), MarkedBreaks.of(""));
     }
 
     /**
@@ -50,7 +51,7 @@ record DocxFormatting(Path target, List<BoxBoundary> boxes) {
         );
         DocxArchive numbered = FixedKoreanLabels.applied(unified);
         String numbering = numbered.text(NumberingPart.name());
-        List<PartTransform> body = new DocumentCorrections(this.boxes()).all(
+        List<PartTransform> body = new DocumentCorrections(this.boxes(), this.breaks()).all(
             NumberingLevels.in(numbering),
             ContinuationNumbers.in(numbering),
             ReferencedAnchors.in(referencing(numbered)),

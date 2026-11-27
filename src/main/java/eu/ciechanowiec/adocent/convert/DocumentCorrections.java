@@ -11,9 +11,10 @@ import java.util.stream.Stream;
  * because each of them measures a paragraph against a numbering that everything before them has
  * finished changing.
  *
- * @param boxes the private boundaries of the boxed blocks from this conversion
+ * @param boxes  the private boundaries of the boxed blocks from this conversion
+ * @param breaks the page breaks and thematic breaks marked in this conversion
  */
-record DocumentCorrections(List<BoxBoundary> boxes) {
+record DocumentCorrections(List<BoxBoundary> boxes, MarkedBreaks breaks) {
 
     DocumentCorrections {
         boxes = List.copyOf(boxes);
@@ -32,7 +33,7 @@ record DocumentCorrections(List<BoxBoundary> boxes) {
         NumberingLevels levels, ContinuationNumbers continuations, ReferencedAnchors anchors, CodeStyles styles
     ) {
         return Stream.of(
-            body(), TableCorrections.all(), new MeasuredCorrections(this.boxes()).all(
+            this.body(), TableCorrections.all(), new MeasuredCorrections(this.boxes()).all(
                 levels, continuations, anchors, styles
             )
         ).flatMap(List::stream)
@@ -40,11 +41,14 @@ record DocumentCorrections(List<BoxBoundary> boxes) {
     }
 
     /*
-     * What is corrected before the page is pinned, which reads nothing back off the document.
+     * What is corrected before the page is pinned, which reads nothing back off the document. The
+     * breaks are written first, so that every correction after them reads the breaks a word processor
+     * draws rather than the paragraphs that marked them.
      */
-    private static List<PartTransform> body() {
+    private List<PartTransform> body() {
         return Stream.of(
             List.<PartTransform>of(
+                this.breaks(),
                 new SeparatedAuthorEmail(),
                 new StrippedEmptyHeadings(),
                 new KeptParagraphHeaders(),
