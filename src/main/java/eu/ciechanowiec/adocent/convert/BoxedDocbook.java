@@ -40,7 +40,7 @@ record BoxedDocbook(String text, List<BoxBoundary> boundaries) {
             + "|</(?:informalexample|example|sidebar|" + BoxLook.admonitions() + ")>", Pattern.DOTALL
     );
 
-    private static final Pattern NAME = Pattern.compile("</?(\\w+)");
+    private static final Pattern NAME = Pattern.compile("(?U)</?(\\w+)");
 
     private static final Pattern ROLE = Pattern.compile("\\srole=\"([^\"]*)\"");
 
