@@ -65,6 +65,43 @@ class NumberedCalloutsTest {
     }
 
     @Test
+    void keepsTheIdentityOfAListOnItsFirstParagraphSoThatAReferenceReachesIt(@TempDir Path root) {
+        ConvertWorkspace workspace = ConvertWorkspace.at(root);
+        SafePath path = workspace.written(
+            "identities.adoc", """
+                = Identities
+
+                See <<untitled>> and <<titled>>.
+
+                ----
+                one <1>
+                ----
+                [[untitled]]
+                <1> The untitled note.
+
+                ----
+                two <1>
+                ----
+                [[titled]]
+                .Titled notes
+                <1> The titled note.
+                """
+        );
+        String numbered = NumberedCallouts.applied(
+            EmphasizedBlockLabels.applied(
+                new DocbookText(
+                    new SourceDocument(path), new CitationTree(new CitationReading(workspace.parsed(path)))
+                ).rendered()
+            )
+        );
+        assertTrue(numbered.contains("<para><anchor xml:id=\"untitled\"/>(1) The untitled note.</para>"), numbered);
+        assertTrue(
+            numbered.contains("<simpara><anchor xml:id=\"titled\"/><anchor xml:id=\"adocentlabel1\"/>"), numbered
+        );
+        assertTrue(numbered.contains("<para>(1) The titled note.</para>"), numbered);
+    }
+
+    @Test
     void leavesAMarkerNoNoteNamesForTheWriterToDrop() {
         String docbook = "<programlisting>x <co xml:id=\"CO9-1\"/></programlisting>";
         assertEquals(docbook, NumberedCallouts.applied(docbook));
