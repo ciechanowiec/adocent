@@ -1150,10 +1150,10 @@ include::src/main/resources/reference/source-formats.json[]
 . Ordered lists retain seven numbering levels across the xref:#output-format[output formats]. PDF and DOCX include the fonts needed by the supplied styles. Office applications can differ in font and numbering support, so inspect the application intended for delivery.
 . Fifth-level Korean list labels in DOCX are written during export. Regenerate the DOCX after inserting, deleting, or reordering those items. Other content remains editable in the exported document.
 . xref:#source-record[Source records] use separate label and value columns. Marked good and bad examples receive distinct presentation. Wide code blocks, long links, tables, and notes require visual review because available width and pagination vary by format.
-. A DOCX admonition opens with its label in bold, for example `Warning` or the Polish `Ostrzeżenie`, and has a rule down its left edge. The label and the rule take the color that the PDF gives the icon of that admonition type. The label follows the `caption` attribute of the block, or else the document attribute for its type, such as `warning-caption`. An admonition title stands below the label.
+. A DOCX admonition opens with its label in bold, for example `Warning` or the Polish `Ostrzeżenie`, and has a rule down its left edge. The label and the rule take the color that the bundled PDF theme gives the icon of that admonition type, whatever theme the PDF uses. The label follows the `caption` attribute of the block, or else the document attribute for its type, such as `warning-caption`. An admonition title stands below the label.
 . DOCX writes a page break, `+<<<+`, as a page break and a thematic break, `+'''+`, as a thin horizontal rule. A break inside a list item starts at the text column of the item.
 . A DOCX sidebar has a thin border on every edge and no fill. Its title stands inside the border, above the text.
-. DOCX writes each code callout as its number in parentheses, such as `(1)`, in the code and at the start of its note. The notes follow the code as ordinary paragraphs, and a title of the notes stands above them.
+. DOCX writes each code callout as its number in parentheses, such as `(1)`, in the code and at the start of its note. The notes follow the code as ordinary paragraphs, and a title of the notes stands above them. A marker that no note describes is left out.
 
 [[export-settings]]
 === Export Settings
