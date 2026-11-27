@@ -57,13 +57,30 @@ record StructureWorkspace(Path root, Language language) {
     List<String> messages(
         String yaml, CharSequence text, Function<EffectiveConfiguration, BuiltInCheck> check
     ) {
+        return this.findings(yaml, text, check).stream()
+            .map(Finding::message)
+            .toList();
+    }
+
+    /**
+     * Runs one structure rule over one document and keeps the whole of each finding.
+     *
+     * @param text  the document to check
+     * @param check the rule to build against the effective configuration of the run
+     * @return the findings the rule raised, in the order it raised them
+     */
+    List<Finding> findings(CharSequence text, Function<EffectiveConfiguration, BuiltInCheck> check) {
+        return this.findings(EMPTY, text, check);
+    }
+
+    private List<Finding> findings(
+        String yaml, CharSequence text, Function<EffectiveConfiguration, BuiltInCheck> check
+    ) {
         ParsedDocument document = this.parsed(text);
         EffectiveConfiguration configuration = new EffectiveConfiguration(
             new YamlText(yaml).parsed(), new RuleCatalog(), document.document().language()
         );
-        return check.apply(configuration).findings(document).stream()
-            .map(Finding::message)
-            .toList();
+        return check.apply(configuration).findings(document);
     }
 
     /**

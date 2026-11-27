@@ -1,0 +1,28 @@
+= Title
+
+// adocent-disable-next-line Structure.SiblingSections
+== Parent
+
+=== One
+
+=== Two
+
+=== Three
+
+=== Four
+
+=== Five
+
+=== Six
+
+=== Seven
+
+=== Eight
+
+=== Nine
+
+=== Ten
+
+=== Eleven
+
+== Closing

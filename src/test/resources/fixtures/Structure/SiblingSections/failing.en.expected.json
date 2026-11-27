@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Structure.SiblingSections",
+    "message": "Section holds 11 subsections, exceeding the cap of 10; that many siblings point to a flat outline, so group related subsections under intermediate sections or turn minor ones into paragraphs or lists",
+    "line": 3,
+    "column": 4,
+    "severity": "error"
+  }
+]

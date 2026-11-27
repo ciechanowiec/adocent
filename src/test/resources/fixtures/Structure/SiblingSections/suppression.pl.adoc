@@ -1,0 +1,28 @@
+= Dokument
+
+// adocent-disable-next-line Structure.SiblingSections
+== Rodzic
+
+=== Pierwsza
+
+=== Druga
+
+=== Trzecia
+
+=== Czwarta
+
+=== Piąta
+
+=== Szósta
+
+=== Siódma
+
+=== Ósma
+
+=== Dziewiąta
+
+=== Dziesiąta
+
+=== Jedenasta
+
+== Zakończenie

@@ -1,0 +1,67 @@
+= Title
+
+== Quoted Example
+
+----
+== Alpha
+=== One
+=== Two
+=== Three
+=== Four
+=== Five
+=== Six
+=== Seven
+=== Eight
+=== Nine
+=== Ten
+=== Eleven
+----
+
+== Discrete Headings
+
+=== One
+
+=== Two
+
+=== Three
+
+=== Four
+
+=== Five
+
+=== Six
+
+=== Seven
+
+=== Eight
+
+=== Nine
+
+=== Ten
+
+[discrete]
+=== Eleven
+
+== Written Example
+
+=== One
+
+=== Two
+
+=== Three
+
+=== Four
+
+=== Five
+
+=== Six
+
+=== Seven
+
+=== Eight
+
+=== Nine
+
+=== Ten
+
+=== Eleven

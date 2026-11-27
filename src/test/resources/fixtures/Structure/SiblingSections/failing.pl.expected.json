@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Structure.SiblingSections",
+    "message": "Sekcja ma za dużo podsekcji (11, limit 10); tyle sekcji równorzędnych wskazuje na płaską strukturę, więc zgrupuj powiązane podsekcje w sekcjach pośrednich albo zamień mniej istotne na akapity lub listy",
+    "line": 3,
+    "column": 4,
+    "severity": "error"
+  }
+]

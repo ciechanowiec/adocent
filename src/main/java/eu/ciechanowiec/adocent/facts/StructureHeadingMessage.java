@@ -31,6 +31,11 @@ public enum StructureHeadingMessage implements FindingWording {
     LONE_SUBSECTION("message.structure.loneSubsection.lone"),
 
     /**
+     * A section holding more subsections than the cap.
+     */
+    MANY_SUBSECTIONS("message.structure.siblingSections.count"),
+
+    /**
      * A heading repeating an earlier heading of its level.
      */
     DUPLICATE_HEADING("message.structure.duplicateHeading.repeated"),

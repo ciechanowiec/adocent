@@ -1695,6 +1695,36 @@ Zgodnie z wytycznymi użyję bezpośrednich czasowników i zachowam zwięzłoś�
 Propozycja wydłuża godziny otwarcia biblioteki do 20:00 w dni powszednie.
 ====
 
+[[prosta-typografia]]
+==== Proste cudzysłowy, łączniki i wielokropek z trzech kropek
+
+. Tekst autora zawiera tylko cudzysłowy, łącznik i wielokropek, które daje standardowa klawiatura: proste cudzysłowy `"` i `'`, łącznik `-` oraz trzy kropki `+...+`. Nie zawiera cudzysłowów drukarskich, półpauzy, pauzy ani jednoznakowego wielokropka i unika zapisu AsciiDoc, który daje te znaki, na przykład `+--+` między wyrazami.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc,subs="+replacements"]
+----
+Zaproszenie zawiera tekst &#8222;Drzwi otwieramy o 18:00&#8221;. Program trwa 18:00&#8211;20:00 i zaczyna się od &#8222;Witamy&#8230;&#8221;
+----
+
+(Cudzysłowy są drukarskie, zakres godzin zapisano półpauzą, a wielokropek jest jednym znakiem).
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+Zaproszenie zawiera tekst "Drzwi otwieramy o 18:00". Program trwa 18:00-20:00 i zaczyna się od "Witamy..."
+----
+====
+
+. xref:#cytat[Cytat] zachowuje dokładne znaki swojego xref:#zrodlo[źródła], a xref:#formatowanie-literalow-technicznych[literał techniczny] zachowuje znaki, które ma w systemie, z którego pochodzi, także cudzysłowy drukarskie i pauzy. Zmieniony znak zniekształciłby cytat albo zepsułby literał.
+
+[[sformulowania-dla-kazdego-czytelnika]]
+=== Sformułowania dla każdego czytelnika
+
 [[jezyk-wlaczajacy]]
 ==== Opisy osób bez nieistotnych cech tożsamości
 
@@ -1754,24 +1784,6 @@ Opłata wynosi $100.
 .{good-icon} Dobry przykład
 ====
 Opłata wynosi 100 dolarów kanadyjskich.
-====
-
-[[prosta-typografia]]
-==== Proste cudzysłowy, łączniki i wielokropek z trzech kropek
-
-Tekst źródłowy autora używa prostych podwójnych i pojedynczych cudzysłowów, zwykłych łączników i trzech kropek jako wielokropka. Dosłowne cytaty i literały techniczne zachowują dokładne znaki, ponieważ zmiana znaku może zmienić dowód lub identyfikator.
-
-[.bad-example]
-.{bad-icon} Zły przykład
-====
-Autor zastępuje proste cudzysłowy cudzysłowami typograficznymi i używa jednoznakowego wielokropka do oznaczenia pominięcia.
-====
-
-[.good-example]
-.{good-icon} Dobry przykład
-====
-[subs="specialcharacters"]
-Zaproszenie zawiera tekst "Drzwi otwieramy o 18:00". Program wieczoru zaczyna się od "Witamy..."
 ====
 
 [[przyklady-i-prezentacja]]

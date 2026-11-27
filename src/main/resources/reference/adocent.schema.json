@@ -304,6 +304,10 @@
           "$ref": "#/$defs/entryMax",
           "description": "Configures `Structure.SectionNesting`. The built-in rule catalog defines its setting and language-specific defaults."
         },
+        "Structure.SiblingSections": {
+          "$ref": "#/$defs/entryMax",
+          "description": "Configures `Structure.SiblingSections`. The built-in rule catalog defines its setting and language-specific defaults."
+        },
         "Structure.SectionBodyLength": {
           "$ref": "#/$defs/entryMaxWords",
           "description": "Configures `Structure.SectionBodyLength`. The built-in rule catalog defines its setting and language-specific defaults."
@@ -408,6 +412,7 @@
       "enum": [
         "Structure.SectionNesting",
         "Structure.LoneSubsection",
+        "Structure.SiblingSections",
         "Structure.NumberedParagraphs",
         "Structure.NumberedProseIntroduction",
         "Structure.NumberingDepth",

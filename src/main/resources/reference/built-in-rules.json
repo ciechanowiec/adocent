@@ -28,6 +28,23 @@
     "failingExample": "== Configuration\n\n=== Connection Pool"
   },
   {
+    "id": "Structure.SiblingSections",
+    "group": "Structure",
+    "name": "SiblingSections",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Section holding more subsections than its configured cap",
+    "rationale": "Subsections that outnumber what a reader can scan as one group usually indicate an outline missing the intermediate topics that would group them, or minor topics that belong in prose. Sections that a table of contents lists at its first level aren't counted.",
+    "reference": "README-guideline-writing.adoc#logical-section-nesting",
+    "failingExample": "A section holding more direct subsections than the configured cap",
+    "setting": {
+      "name": "max",
+      "type": "integer",
+      "en": 10,
+      "pl": 10
+    }
+  },
+  {
     "id": "Structure.NumberedParagraphs",
     "group": "Structure",
     "name": "NumberedParagraphs",

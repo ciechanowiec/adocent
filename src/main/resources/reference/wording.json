@@ -2113,6 +2113,10 @@
       "en": "Lone subsection where a section needs zero subsections or two or more",
       "pl": "Pojedyncza podsekcja; sekcja ma zero podsekcji albo co najmniej dwie"
     },
+    "message.structure.siblingSections.count": {
+      "en": "Section holds %d subsections, exceeding the cap of %d; that many siblings point to a flat outline, so group related subsections under intermediate sections or turn minor ones into paragraphs or lists",
+      "pl": "Sekcja ma za dużo podsekcji (%d, limit %d); tyle sekcji równorzędnych wskazuje na płaską strukturę, więc zgrupuj powiązane podsekcje w sekcjach pośrednich albo zamień mniej istotne na akapity lub listy"
+    },
     "message.structure.duplicateHeading.repeated": {
       "en": "Heading repeats the content and the level of an earlier heading: %s",
       "pl": "Nagłówek powtarza treść i poziom wcześniejszego nagłówka: %s"

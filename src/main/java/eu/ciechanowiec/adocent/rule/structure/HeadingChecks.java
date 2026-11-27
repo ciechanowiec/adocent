@@ -22,6 +22,7 @@ record HeadingChecks(EffectiveConfiguration configuration, Vocabulary vocabulary
         return List.of(
             new SectionNesting(this.configuration()),
             new LoneSubsection(),
+            new SiblingSections(this.configuration()),
             new SectionBodyLength(this.configuration()),
             new HeadingLength(this.configuration()),
             new HeadingPunctuation(this.vocabulary()),

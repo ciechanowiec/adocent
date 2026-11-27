@@ -1,0 +1,67 @@
+= Dokument
+
+== Przykład w cytacie
+
+----
+== Alpha
+=== Pierwsza
+=== Druga
+=== Trzecia
+=== Czwarta
+=== Piąta
+=== Szósta
+=== Siódma
+=== Ósma
+=== Dziewiąta
+=== Dziesiąta
+=== Jedenasta
+----
+
+== Nagłówki swobodne
+
+=== Pierwsza
+
+=== Druga
+
+=== Trzecia
+
+=== Czwarta
+
+=== Piąta
+
+=== Szósta
+
+=== Siódma
+
+=== Ósma
+
+=== Dziewiąta
+
+=== Dziesiąta
+
+[discrete]
+=== Jedenasta
+
+== Przykład zapisany
+
+=== Pierwsza
+
+=== Druga
+
+=== Trzecia
+
+=== Czwarta
+
+=== Piąta
+
+=== Szósta
+
+=== Siódma
+
+=== Ósma
+
+=== Dziewiąta
+
+=== Dziesiąta
+
+=== Jedenasta
