@@ -113,6 +113,29 @@ class EmphasizedBlockLabelsTest {
     }
 
     @Test
+    void marksTheWholeOfALabelWhoseSourceEmphasizedOnlyItsStart() {
+        String docbook = "<formalpara><title><emphasis>Partly</emphasis> marked</title><para/></formalpara>";
+        assertEquals(
+            "<formalpara><title><anchor xml:id=\"adocentlabel1\"/><emphasis><emphasis>Partly</emphasis> marked"
+                + "</emphasis></title><para/></formalpara>",
+            EmphasizedBlockLabels.applied(docbook)
+        );
+    }
+
+    @Test
+    void marksTheTitlesOfAnAdmonitionASidebarAndAListOfCallouts() {
+        String docbook = "<warning role=\"r\"><title>Mind</title></warning><sidebar><title>Aside</title></sidebar>"
+            + "<calloutlist><title>Notes</title></calloutlist>";
+        assertEquals(
+            "<warning role=\"r\"><title><anchor xml:id=\"adocentlabel1\"/><emphasis>Mind</emphasis></title></warning>"
+                + "<sidebar><title><anchor xml:id=\"adocentlabel2\"/><emphasis>Aside</emphasis></title></sidebar>"
+                + "<calloutlist><title><anchor xml:id=\"adocentlabel3\"/><emphasis>Notes</emphasis></title>"
+                + "</calloutlist>",
+            EmphasizedBlockLabels.applied(docbook)
+        );
+    }
+
+    @Test
     void anchorsPastAnAnchorTheSourceAlreadySays() {
         String docbook = """
             <formalpara>
