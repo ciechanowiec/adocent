@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.convert;
 
+import static eu.ciechanowiec.adocent.convert.WordReading.left;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -8,11 +9,9 @@ import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.w3c.dom.Element;
 
 /**
  * Page breaks and thematic breaks reach a converted DOCX as the breaks a word processor draws.
@@ -116,11 +115,5 @@ class MarkedBreaksTest {
         assertEquals(left(item), left(ruled));
         assertTrue(left(ruled) > 0);
         assertFalse(xml.contains("adocentbreak"), xml);
-    }
-
-    private static int left(CodeBlockArea paragraph) {
-        return Optional.ofNullable(paragraph.paragraph().getElementsByTagName("w:ind").item(0))
-            .map(Element.class::cast).map(value -> value.getAttribute("w:left"))
-            .filter(value -> !value.isEmpty()).map(Integer::valueOf).orElse(0);
     }
 }

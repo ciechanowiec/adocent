@@ -1,17 +1,18 @@
 package eu.ciechanowiec.adocent.convert;
 
+import static eu.ciechanowiec.adocent.convert.WordReading.ancestor;
+import static eu.ciechanowiec.adocent.convert.WordReading.paragraph;
+import static eu.ciechanowiec.adocent.convert.WordReading.text;
+import static eu.ciechanowiec.adocent.convert.WordReading.texts;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.w3c.dom.Element;
-import org.w3c.dom.Node;
 
 /**
  * Real Pandoc output in which every sidebar stands in a thin unfilled box with its title inside it.
@@ -83,30 +84,5 @@ class SidebarBoxesTest {
         String written = fixture.formatted().text(DOCUMENT);
         assertEquals(text(original), text(written));
         assertTrue(text(written).contains("Outside after."));
-    }
-
-    private static CodeBlockArea paragraph(String xml, String content) {
-        return CodeBlockArea.in(xml).stream().filter(area -> area.text().startsWith(content)).findFirst()
-            .orElseThrow();
-    }
-
-    private static List<String> text(String xml) {
-        return CodeBlockArea.in(xml).stream().map(CodeBlockArea::text).filter(value -> !value.isEmpty()).toList();
-    }
-
-    private static List<String> texts(Element cell) {
-        List<String> texts = new ArrayList<>();
-        for (int index = 0; index < cell.getElementsByTagName("w:p").getLength(); index++) {
-            String text = cell.getElementsByTagName("w:p").item(index).getTextContent();
-            if (!text.isEmpty()) {
-                texts.add(text);
-            }
-        }
-        return texts;
-    }
-
-    private static Element ancestor(Node node, String name) {
-        return name.equals(node.getNodeName()) ? (Element) node
-            : ancestor(Optional.ofNullable(node.getParentNode()).orElseThrow(), name);
     }
 }
