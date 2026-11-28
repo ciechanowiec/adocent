@@ -3,7 +3,7 @@
     "path": "applicable.pl.adoc",
     "rule": "Structure.HTMLPreamble",
     "message": "Brakuje wymaganego fragmentu dokumentu document.htmlPreamble",
-    "line": 23,
+    "line": 24,
     "column": 1,
     "severity": "error"
   }

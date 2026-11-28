@@ -11,6 +11,7 @@
 :toc: left
 :toclevels: 5
 :icons: font
+:iconfont-remote!:
 :linkcss:
 :sourcedir: {docdir}
 :stylesdir: https://www.ciechanowiec.eu/linux_mantra/
@@ -393,7 +394,8 @@ include::src/main/resources/reference/adocent.schema.json[]
 . A [[required-document-fragment]]_required document fragment_ is exact source text that xref:#configuration-file[project settings] require at a fixed position. The xref:#configuration-schema[schema] describes their exact positions. Change a fragment in the configuration and update the corresponding source in every affected document.
 . [[document-header]]The `header` xref:#required-document-fragment[fragment] contains attribute declarations after the title. To change the author, for example, edit the configured `:author:` and `:email:` declarations and the matching declarations in the document. Add any new header attributes to both the configured fragment and the source.
 . [[syntax-highlighting]]The default `header` xref:#required-document-fragment[fragment] declares `:source-highlighter: rouge` and `:rouge-css: style`. Asciidoctor then colors each source block in HTML and PDF wherever the document is rendered, including outside xref:#adocent[adocent]. The `:rouge-css: style` declaration writes the HTML colors into the page itself, because the remote styles directory provides no highlighter style sheet. In DOCX, Pandoc colors source blocks with its own palette.
-. [[html-fragments]]The `htmlPreamble` and `htmlFooter` xref:#required-document-fragment[fragments] hold the conditional HTML content. Preserve their blank-line boundaries and position.
+. [[icon-font]]The default `header` xref:#required-document-fragment[fragment] also declares `:icons: font` and `:iconfont-remote!:`. Asciidoctor then loads the icon style sheet `font-awesome.css` from the remote styles directory instead of a public content delivery network.
+. [[html-fragments]]The `htmlPreamble` and `htmlFooter` xref:#required-document-fragment[fragments] hold the conditional HTML content. Preserve their blank-line boundaries and position. The default `htmlFooter` fragment loads one script from the remote styles directory. With the default fragments, the HTML page loads its style sheets, fonts, and scripts from that directory alone.
 . [[about-section]]The `about` xref:#required-document-fragment[fragment] defines the About section that identifies the writing tools and commands.
 . The xref:#about-section[About section] remains needed in the source even when export omits it. The section xref:#export-settings[] explains retaining that section in an exported document.
 
@@ -1254,7 +1256,6 @@ adocent watch "{docname}{docfilesuffix}"
 ifdef::backend-html5[]
 ifndef::env-github[]
 ++++
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.32.2/tocbot.min.js"></script>
 <script src="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo-footer.js"></script>
 ++++
 endif::[]

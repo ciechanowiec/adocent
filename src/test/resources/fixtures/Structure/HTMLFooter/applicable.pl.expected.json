@@ -3,7 +3,7 @@
     "path": "applicable.pl.adoc",
     "rule": "Structure.HTMLFooter",
     "message": "Brakuje wymaganego fragmentu dokumentu document.htmlFooter",
-    "line": 16,
+    "line": 15,
     "column": 1,
     "severity": "error"
   }
