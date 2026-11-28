@@ -22,7 +22,8 @@ import org.asciidoctor.extension.Treeprocessor;
  * the check exists to keep it in. The two other formats are rendered without it too.
  *
  * <p>The converter always writes its generator element. Removing its first occurrence leaves
- * document text intact and finishes before the output file is atomically published.
+ * document text intact and finishes before the output file is atomically published. Each element
+ * marked with a language role then declares its language, which the converter leaves to a class.
  *
  * @param document    the document to render
  * @param preparation the conversion-local section and citation preparation
@@ -37,7 +38,8 @@ record HtmlConversion(SourceDocument document, Treeprocessor preparation) implem
     @SneakyThrows
     public void into(Path target) {
         new AsciidoctorEngine().rendered(this.document().file(), this.options(target), this.preparation());
-        Files.writeString(target, GENERATOR.matcher(Files.readString(target)).replaceFirst(""));
+        String page = GENERATOR.matcher(Files.readString(target)).replaceFirst("");
+        Files.writeString(target, new LanguageAttributes(page).declared());
     }
 
     private Options options(Path target) {
