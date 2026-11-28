@@ -29,13 +29,12 @@ record MarkedBreaks(String prefix) implements PartTransform {
 
     private static final String RULE = "rule";
 
-    private static final String PAGE_BREAK = "<simpara><?asciidoc-pagebreak?></simpara>";
+    /*
+     * A break as the DocBook renderer writes it, naming its kind in the processing instruction.
+     */
+    private static final Pattern BREAKS = Pattern.compile("<simpara><\\?asciidoc-(pagebreak|hr)\\?></simpara>");
 
-    private static final String THEMATIC_BREAK = "<simpara><?asciidoc-hr?></simpara>";
-
-    private static final Pattern BREAKS = Pattern.compile(
-        Pattern.quote(PAGE_BREAK) + "|" + Pattern.quote(THEMATIC_BREAK)
-    );
+    private static final String PAGE_INSTRUCTION = "pagebreak";
 
     private static final String PAGE_TAIL = "<w:spacing w:before=\"0\" w:after=\"0\" w:line=\"20\""
         + " w:lineRule=\"exact\" /></w:pPr><w:r><w:br w:type=\"page\" /></w:r></w:p>";
@@ -73,7 +72,7 @@ record MarkedBreaks(String prefix) implements PartTransform {
         return BREAKS.matcher(docbook).replaceAll(
             found -> Matcher.quoteReplacement(
                 DocbookMarkers.paragraph(
-                    this.prefix() + (PAGE_BREAK.equals(found.group()) ? PAGE : RULE) + counted.getAndIncrement()
+                    this.prefix() + (PAGE_INSTRUCTION.equals(found.group(1)) ? PAGE : RULE) + counted.getAndIncrement()
                 )
             )
         );

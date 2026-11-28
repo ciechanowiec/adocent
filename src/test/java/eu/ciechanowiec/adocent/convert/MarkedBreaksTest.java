@@ -24,35 +24,31 @@ class MarkedBreaksTest {
 
     private static final String PAGE = "<w:br w:type=\"page\" />";
 
+    private static final String SOURCE = """
+        = Breaks
+
+        First.
+
+        '''
+
+        Second.
+
+        <<<
+
+        Third.
+
+        [source,text]
+        ----
+        <<<
+        '''
+        ----
+        """;
+
     private static final String RULE = "<w:pBdr><w:bottom w:val=\"single\"";
 
     @Test
     void marksEveryBreakTheRendererWritesByItsKindAndInItsOrder(@TempDir Path root) {
-        ConvertWorkspace workspace = ConvertWorkspace.at(root);
-        SafePath path = workspace.written(
-            "breaks.adoc", """
-                = Breaks
-
-                First.
-
-                '''
-
-                Second.
-
-                <<<
-
-                Third.
-
-                [source,text]
-                ----
-                <<<
-                '''
-                ----
-                """
-        );
-        String rendered = new DocbookText(
-            new SourceDocument(path), new CitationTree(new CitationReading(workspace.parsed(path)))
-        ).rendered();
+        String rendered = rendered(root);
         String marked = MarkedBreaks.of(rendered).marked(rendered);
         assertEquals(
             List.of("adocentbreakrule0", "adocentbreakpage1"),
@@ -72,15 +68,12 @@ class MarkedBreaksTest {
 
     @Test
     void writesEachMarkerAsItsBreakKeepingTheStyleAndListOfItsParagraph() {
-        String empty = "<w:p />";
-        String text = "<w:p><w:r><w:t>Kept.</w:t></w:r></w:p>";
-        String page = "<w:p><w:pPr><w:pStyle w:val=\"BodyText\" /><w:jc w:val=\"both\" /></w:pPr>"
-            + "<w:bookmarkStart w:id=\"1\" w:name=\"adocentbreakpage0\" /><w:bookmarkEnd w:id=\"1\" /></w:p>";
-        String rule = "<w:p><w:pPr><w:numPr><w:ilvl w:val=\"0\" /><w:numId w:val=\"7\" /></w:numPr></w:pPr>"
-            + "<w:bookmarkStart w:id=\"2\" w:name=\"adocentbreakrule1\" /><w:bookmarkEnd w:id=\"2\" /></w:p>";
-        String bare = "<w:p><w:bookmarkStart w:id=\"3\" w:name=\"adocentbreakrule2\" /></w:p>";
-        String written = new MarkedBreaks("adocentbreak").applied(empty + text + page + rule + bare);
-        assertTrue(written.startsWith(empty + text + "<w:p><w:pPr><w:pStyle w:val=\"BodyText\" /><w:spacing"), written);
+        String written = written();
+        assertTrue(
+            written.startsWith(
+                "<w:p /><w:p><w:r><w:t>Kept.</w:t></w:r></w:p><w:p><w:pPr><w:pStyle w:val=\"BodyText\" /><w:spacing"
+            ), written
+        );
         assertTrue(written.contains("<w:pPr><w:numPr><w:ilvl w:val=\"0\" /><w:numId w:val=\"7\" /></w:numPr>" + RULE));
         assertTrue(
             written.endsWith(
@@ -115,5 +108,28 @@ class MarkedBreaksTest {
         assertEquals(left(item), left(ruled));
         assertTrue(left(ruled) > 0);
         assertFalse(xml.contains("adocentbreak"), xml);
+    }
+
+    private static String rendered(Path root) {
+        ConvertWorkspace workspace = ConvertWorkspace.at(root);
+        SafePath path = workspace.written("breaks.adoc", SOURCE);
+        return new DocbookText(
+            new SourceDocument(path), new CitationTree(new CitationReading(workspace.parsed(path)))
+        ).rendered();
+    }
+
+    /*
+     * An empty paragraph, a paragraph of text, and three markers: one in a styled paragraph, one in a
+     * list, and one in a paragraph that declares nothing.
+     */
+    private static String written() {
+        String empty = "<w:p />";
+        String text = "<w:p><w:r><w:t>Kept.</w:t></w:r></w:p>";
+        String page = "<w:p><w:pPr><w:pStyle w:val=\"BodyText\" /><w:jc w:val=\"both\" /></w:pPr>"
+            + "<w:bookmarkStart w:id=\"1\" w:name=\"adocentbreakpage0\" /><w:bookmarkEnd w:id=\"1\" /></w:p>";
+        String rule = "<w:p><w:pPr><w:numPr><w:ilvl w:val=\"0\" /><w:numId w:val=\"7\" /></w:numPr></w:pPr>"
+            + "<w:bookmarkStart w:id=\"2\" w:name=\"adocentbreakrule1\" /><w:bookmarkEnd w:id=\"2\" /></w:p>";
+        String bare = "<w:p><w:bookmarkStart w:id=\"3\" w:name=\"adocentbreakrule2\" /></w:p>";
+        return new MarkedBreaks("adocentbreak").applied(empty + text + page + rule + bare);
     }
 }

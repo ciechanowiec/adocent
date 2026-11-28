@@ -32,7 +32,7 @@ final class AdmonitionLabels extends Treeprocessor {
 
     private static final String ADMONITION = "admonition";
 
-    private static final Pattern CARRIED = Pattern.compile("(?U)(?<![^\\s])" + ROLE + "([0-9a-f]*)(?![^\\s])");
+    private static final Pattern CARRIED = Pattern.compile("(?U)(?<!\\S)" + ROLE + "([0-9a-f]*)(?!\\S)");
 
     private static final HexFormat DIGITS = HexFormat.of();
 
