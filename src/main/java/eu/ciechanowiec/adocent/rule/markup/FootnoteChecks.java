@@ -5,7 +5,7 @@ import java.util.List;
 import lombok.experimental.UtilityClass;
 
 /**
- * Every markup rule about a footnote and where it attaches.
+ * Every markup rule about a footnote, where it attaches, and whether the renderer expanded it.
  *
  * <p>The batch exists so that no one type has to name every markup rule.
  */
@@ -22,7 +22,8 @@ final class FootnoteChecks {
             new FootnotePunctuation(),
             new FootnoteBoundary(),
             new FootnoteBareBracket(),
-            new AutolinkBoundary()
+            new AutolinkBoundary(),
+            new UnrenderedFootnote()
         );
     }
 }

@@ -1,14 +1,12 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.Document;
-import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.DocumentStructure;
 import eu.ciechanowiec.adocent.facts.NativeFacts;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.ReferenceContext;
 import eu.ciechanowiec.adocent.facts.ReferenceDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
-import eu.ciechanowiec.adocent.host.SafePath;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -37,7 +35,8 @@ record ReferenceDocuments(ProjectRepository repository, ParsedDocument parsed) {
             .flatMap(path -> this.path(path).stream()).distinct()
             .filter(path -> !path.equals(document.input()))
             .flatMap(path -> this.repository().verified(this.repository().root().resolve(path)).stream())
-            .filter(path -> Files.isRegularFile(path.value())).map(this::assessed).toList();
+            .filter(path -> Files.isRegularFile(path.value()))
+            .map(path -> new ReferenceTarget(this.repository(), path).assessed()).toList();
         DocumentStructure attached = new DocumentStructure(
             structure.bodies(), structure.lists(), structure.tables(), structure.cells(),
             new ReferenceContext(
@@ -57,17 +56,5 @@ record ReferenceDocuments(ProjectRepository repository, ParsedDocument parsed) {
             return Optional.empty();
         }
         return Optional.of(this.parsed().document().input().resolveSibling(target).normalize());
-    }
-
-    private ReferenceDocument assessed(SafePath path) {
-        DocumentSource source = new SourceExpansion(this.repository(), path).written().source();
-        Path relative = this.repository().root().relativize(path.value());
-        ParsedMarkup target = new MarkupParse(source, relative).performed();
-        InlineMarkup markup = new InlineMarkup(
-            new SourceScan(source, new VerbatimRegions(source).lines()), new ReferenceBoundaries(source, List.of())
-        );
-        return new ReferenceDocument(
-            relative, new NativeHeadings(source, target.root(), target.attributes()).all(), markup.anchors()
-        );
     }
 }

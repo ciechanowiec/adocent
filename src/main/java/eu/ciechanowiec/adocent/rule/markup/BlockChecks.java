@@ -29,8 +29,7 @@ record BlockChecks(Vocabulary vocabulary) {
             new NoUnicodeEllipsis(this.vocabulary()),
             new NoBreakSpace(),
             new TrailingWhitespace(),
-            new RenderDiagnostics(),
-            new UnrenderedFootnote()
+            new RenderDiagnostics()
         );
     }
 }
