@@ -19,3 +19,19 @@ The Housing Board approves each grant.
 . *Forms for the Transit Office*
 +
 Each rider files a form. The Transit Office reviews it.
+
+[[widget]]A widget is a part that a factory assembles.
+
+[[acme-api]]The catalog is served over the Acme API.
+
+. *xref:#widget[Widgets] in the warehouse*
++
+The warehouse keeps the widgets until a truck collects them.
+
+. *xref:#acme-api[Acme API] limits*
++
+The gateway caps the requests that each client sends.
+
+. *Stored xref:#widget[widgets]*
++
+A truck collects the stored widgets.

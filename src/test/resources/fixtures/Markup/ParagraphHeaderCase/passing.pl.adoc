@@ -19,3 +19,19 @@ Z Funduszu Mieszkaniowego pochodzi każda dotacja.
 . *Wnioski do Biura Przewozów*
 +
 Każdy pasażer składa wniosek. Do Biura Przewozów trafia każdy wniosek.
+
+[[towar]]Fabryka montuje każdy towar z części.
+
+[[acme-api]]Katalog jest udostępniany przez Acme API.
+
+. *xref:#towar[Towary] w magazynie*
++
+Magazyn przechowuje towary do przyjazdu ciężarówki.
+
+. *xref:#acme-api[Acme API] bez limitów*
++
+Brama nie ogranicza żądań klientów.
+
+. *Przechowywane xref:#towar[towary]*
++
+Ciężarówka odbiera przechowywane towary.
