@@ -629,6 +629,17 @@
     "failingExample": "[source,json]\n----\n{\"id\": 7,}\n----"
   },
   {
+    "id": "Markup.SourceHighlighting",
+    "group": "Markup",
+    "name": "SourceHighlighting",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Source block in which the selected Rouge highlighter lexes text as an error",
+    "rationale": "A code snippet parses as shown. Rouge renders text its lexer for the declared language can't read in its error colors, so the snippet reads as broken. The check reads the native content without callout marks, as rendering hands it to Rouge, and skips a block whose substitutions change that text first.",
+    "reference": "README-guideline-writing.adoc#self-contained-snippets",
+    "failingExample": "[source,http]\n----\nAccept: text/html\n----"
+  },
+  {
     "id": "Markup.ParagraphLineBreak",
     "group": "Markup",
     "name": "ParagraphLineBreak",

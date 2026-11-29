@@ -169,7 +169,9 @@ class LanguageTaggedListingTest {
         Block block = original.document().body().blocks().getFirst();
         NativeFacts facts = original.facts();
         assertFalse(facts.origin(block).orElseThrow().diagram());
-        BlockOrigin drawing = new BlockOrigin(5, true, Optional.empty(), Optional.empty(), Optional.empty());
+        BlockOrigin drawing = new BlockOrigin(
+            5, true, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()
+        );
         ParsedDocument document = new ParsedDocument(
             original.document(),
             new NativeFacts(

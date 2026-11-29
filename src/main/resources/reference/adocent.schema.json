@@ -465,6 +465,7 @@
         "Markup.VerbatimFlushLeft",
         "Markup.LanguageTaggedListing",
         "Markup.SourceSyntax",
+        "Markup.SourceHighlighting",
         "Markup.ParagraphLineBreak",
         "Markup.NoDashes",
         "Markup.NoCurlyQuotes",

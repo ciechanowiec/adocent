@@ -1,0 +1,16 @@
+= Dokument
+:source-highlighter: rouge
+:rouge-css: style
+
+[source,http]
+----
+Accept: text/html
+----
+
+[source,json]
+----
+{
+  "id": 7
+}
+port
+----

@@ -1,0 +1,20 @@
+= Dokument
+:source-highlighter: rouge
+:rouge-css: style
+
+[source,http]
+----
+HTTP/1.1 200 OK
+Cache-Control: no-store
+----
+
+[source,ini]
+----
+[server]
+port = 8080
+----
+
+[source,json]
+----
+{"id": 7}
+----

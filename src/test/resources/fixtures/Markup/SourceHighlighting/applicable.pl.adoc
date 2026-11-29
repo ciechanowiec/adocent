@@ -1,0 +1,34 @@
+= Dokument
+:source-highlighter: rouge
+:rouge-css: style
+
+[source,json]
+----
+{"id": 7} // <1>
+----
+<1> Numer zamówienia.
+
+[source,json]
+----
+{"id": 7} <1>
+----
+<1> Numer zamówienia.
+
+[source,ini,subs="attributes+"]
+----
+[x
+----
+
+[source,adocentdemo]
+----
+@@@
+----
+
+|===
+a|
+[source,ini]
+----
+[server]
+[x
+----
+|===

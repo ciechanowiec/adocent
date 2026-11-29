@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Markup.SourceHighlighting",
+    "message": "Rouge wyróżnia jako błąd tekst w bloku kodu oznaczonym jako ini (wiersz treści 2, kolumna 1)",
+    "line": 32,
+    "column": 1,
+    "severity": "error"
+  }
+]

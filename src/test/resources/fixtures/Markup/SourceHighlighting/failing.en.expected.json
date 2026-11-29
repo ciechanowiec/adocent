@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.SourceHighlighting",
+    "message": "Rouge marks text as an error in the source block declared as http at content line 1, column 1",
+    "line": 7,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.SourceHighlighting",
+    "message": "Rouge marks text as an error in the source block declared as json at content line 4, column 1",
+    "line": 15,
+    "column": 1,
+    "severity": "error"
+  }
+]

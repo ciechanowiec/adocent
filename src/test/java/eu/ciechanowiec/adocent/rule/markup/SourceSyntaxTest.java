@@ -209,7 +209,7 @@ class SourceSyntaxTest {
         NativeBlock read = facts.blocks().getFirst();
         BlockOrigin origin = read.origin();
         BlockOrigin contentless = new BlockOrigin(
-            origin.position(), false, origin.style(), origin.language(), Optional.empty()
+            origin.position(), false, origin.style(), origin.language(), Optional.empty(), Optional.empty()
         );
         ParsedDocument rebuilt = new ParsedDocument(
             document.document(),

@@ -1,0 +1,10 @@
+= Dokument
+:source-highlighter: rouge
+:rouge-css: style
+
+// adocent-disable Markup.SourceHighlighting
+[source,http]
+----
+Accept: text/html
+----
+// adocent-enable Markup.SourceHighlighting

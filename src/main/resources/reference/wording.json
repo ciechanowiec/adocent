@@ -1697,6 +1697,10 @@
       "en": "Source block declared as %s %s",
       "pl": "Blok kodu oznaczony jako %s %s"
     },
+    "message.markup.sourceHighlighting.error": {
+      "en": "Rouge marks text as an error in the source block declared as %s at content line %d, column %d",
+      "pl": "Rouge wyróżnia jako błąd tekst w bloku kodu oznaczonym jako %s (wiersz treści %d, kolumna %d)"
+    },
     "message.markup.languageTaggedListing.untagged": {
       "en": "Source block declares no nonblank language tag",
       "pl": "Podaj w bloku kodu niepusty znacznik języka"

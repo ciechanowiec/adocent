@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Markup.SourceHighlighting",
+    "message": "Rouge marks text as an error in the source block declared as ini at content line 2, column 1",
+    "line": 32,
+    "column": 1,
+    "severity": "error"
+  }
+]

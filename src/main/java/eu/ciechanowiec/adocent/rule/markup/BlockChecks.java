@@ -23,6 +23,7 @@ record BlockChecks(Vocabulary vocabulary) {
             new VerbatimFlushLeft(),
             new LanguageTaggedListing(),
             new SourceSyntax(),
+            new SourceHighlighting(),
             new ParagraphLineBreak(),
             new NoDashes(this.vocabulary()),
             new NoCurlyQuotes(this.vocabulary()),

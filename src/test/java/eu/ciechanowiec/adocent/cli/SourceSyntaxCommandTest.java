@@ -32,6 +32,8 @@ class SourceSyntaxCommandTest {
 
     private static final String RULE = "Markup.SourceSyntax";
 
+    private static final String HIGHLIGHTING = "Markup.SourceHighlighting";
+
     private static final String REQUEST = """
         POST /api/orders HTTP/1.1
         Host: shop.example.com
@@ -57,8 +59,9 @@ class SourceSyntaxCommandTest {
         Files.writeString(file, original.replace(control, mutation));
         QualifierRetirementCommandTest.configured(run, language, mutation);
         List<JsonNode> findings = CitationFormCommandTest.findings(run, language);
-        assertEquals(List.of(RULE), findings.stream().map(row -> row.get("rule").asString()).toList());
-        JsonNode finding = findings.getFirst();
+        assertEquals(expected.rules(), findings.stream().map(row -> row.get("rule").asString()).toList());
+        JsonNode finding = findings.stream().filter(row -> RULE.equals(row.get("rule").asString())).findFirst()
+            .orElseThrow();
         assertEquals(INCLUDED, finding.get("path").asString());
         assertEquals(
             this.blocks(language).getFirst().span().startLine() + expected.offset(), finding.get("line").asInt()
@@ -73,7 +76,7 @@ class SourceSyntaxCommandTest {
 
     @ParameterizedTest
     @ValueSource(strings = {ENGLISH, POLISH})
-    void leavesUnassessedDisplaysAndOtherLanguagesAloneInACompleteRun(String language) {
+    void leavesUnassessedDisplaysToTheHighlightingCheckInACompleteRun(String language) {
         String body = """
             [source,http]
             ----
@@ -110,8 +113,17 @@ class SourceSyntaxCommandTest {
             {"a": 1, "a": 2}
             ----""".formatted(POLISH.equals(language) ? "Wartość." : "The value.");
         CommandRun run = QualifierRetirementCommandTest.prepared(this.root, language, body);
-        assertEquals(6, this.blocks(language).size());
-        assertEquals(List.of(), CitationFormCommandTest.findings(run, language));
+        List<Block> blocks = this.blocks(language);
+        assertEquals(6, blocks.size());
+        List<JsonNode> findings = CitationFormCommandTest.findings(run, language);
+        assertEquals(
+            List.of(HIGHLIGHTING, HIGHLIGHTING, HIGHLIGHTING),
+            findings.stream().map(row -> row.get("rule").asString()).toList()
+        );
+        assertEquals(
+            blocks.subList(0, 3).stream().map(block -> block.span().startLine()).toList(),
+            findings.stream().map(row -> row.get("line").asInt()).toList()
+        );
     }
 
     @Test
@@ -154,7 +166,7 @@ class SourceSyntaxCommandTest {
                         POLISH.equals(language)
                             ? "Blok kodu oznaczony jako json nie jest poprawnym JSON-em (wiersz treści 1, kolumna 10)"
                             : "Source block declared as json is not valid JSON at content line 1, column 10",
-                        0
+                        0, List.of(HIGHLIGHTING, RULE)
                     )
                 ),
                 Arguments.of(
@@ -168,7 +180,7 @@ class SourceSyntaxCommandTest {
                             : "Source block declared as http does not frame as HTTP/1.1 messages under any LF or CRLF "
                                 + "reading: content after a request that declares neither Content-Length nor "
                                 + "Transfer-Encoding is neither a request line nor a status line",
-                        5
+                        5, List.of(RULE)
                     )
                 )
             )

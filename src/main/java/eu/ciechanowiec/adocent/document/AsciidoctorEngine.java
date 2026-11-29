@@ -273,12 +273,15 @@ public record AsciidoctorEngine(Asciidoctor engine) {
     private ExtensionGroup reading() {
         byte[] languages = new CarriedResource("/embedded/reading/code-languages.rb").bytes();
         byte[] titles = new CarriedResource("/embedded/reading/block-titles.rb").bytes();
+        byte[] errors = new CarriedResource("/embedded/reading/highlight-errors.rb").bytes();
         try (
             ByteArrayInputStream languageSource = new ByteArrayInputStream(languages);
-            ByteArrayInputStream titleSource = new ByteArrayInputStream(titles)
+            ByteArrayInputStream titleSource = new ByteArrayInputStream(titles);
+            ByteArrayInputStream errorSource = new ByteArrayInputStream(errors)
         ) {
             ExtensionGroup group = this.engine.createGroup().loadRubyClass(languageSource).loadRubyClass(titleSource)
-                .rubyTreeprocessor("AdocentCodeLanguages").rubyTreeprocessor("AdocentBlockTitles");
+                .loadRubyClass(errorSource).rubyTreeprocessor("AdocentCodeLanguages")
+                .rubyTreeprocessor("AdocentBlockTitles").rubyTreeprocessor("AdocentHighlightErrors");
             group.register();
             return group;
         }

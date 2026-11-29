@@ -11,6 +11,11 @@ public enum MarkupBlockMessage implements FindingWording {
     SYNTAX_FAULT("message.markup.sourceSyntax.fault"),
 
     /**
+     * A source block in which the selected highlighter lexes text as an error.
+     */
+    HIGHLIGHT_ERROR("message.markup.sourceHighlighting.error"),
+
+    /**
      * A source block without a language tag.
      */
     UNTAGGED_LISTING("message.markup.languageTaggedListing.untagged"),

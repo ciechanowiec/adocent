@@ -10,7 +10,6 @@ import eu.ciechanowiec.adocent.facts.NativeBlock;
 import eu.ciechanowiec.adocent.facts.NativeContent;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
-import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
@@ -18,7 +17,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
-import java.util.stream.IntStream;
 
 /**
  * Rejects a source block whose content does not parse in its declared language, for JSON and HTTP.
@@ -32,10 +30,7 @@ import java.util.stream.IntStream;
  * under every line-ending reading the display leaves open. Parsing proves syntax and framing, not a
  * schema, a credential, an endpoint or a result.
  *
- * <p>A finding is placed at the faulty content line when every native content line equals the expanded
- * source line at the block's native position, which also holds across an include inside the block. Any
- * other block, such as one whose content a conditional or an indentation option changed, places the
- * finding at its first content line.
+ * <p>A finding is placed as {@link ContentPlacement} places it.
  */
 record SourceSyntax() implements BuiltInCheck {
 
@@ -47,10 +42,6 @@ record SourceSyntax() implements BuiltInCheck {
         "json", (text, language) -> new JsonSnippet(text).fault(language),
         "http", (text, language) -> new HttpStream(text).fault(language)
     );
-
-    private static final String FEED = "\n";
-
-    private static final int FIRST = 1;
 
     @Override
     public RuleId id() {
@@ -74,7 +65,7 @@ record SourceSyntax() implements BuiltInCheck {
         String declared = block.languageTag().orElse("");
         return content.flatMap(shown -> fault(declared, shown.text(), language)).map(
             fault -> new Finding(
-                place(source, block, origin.orElseThrow(), fault.line()),
+                new ContentPlacement(source, block, origin.orElseThrow()).at(fault.line()),
                 WordingCatalog.carried().formatted(MarkupBlockMessage.SYNTAX_FAULT, language, declared, fault.reason()),
                 Optional.empty()
             )
@@ -83,15 +74,5 @@ record SourceSyntax() implements BuiltInCheck {
 
     private static Optional<SyntaxFault> fault(String declared, String text, Language language) {
         return Optional.ofNullable(PARSERS.get(declared)).flatMap(parser -> parser.apply(text, language));
-    }
-
-    private static SourceSpan place(DocumentSource source, Block block, BlockOrigin origin, int line) {
-        int position = origin.position();
-        List<String> lines = origin.content().map(read -> List.of(read.text().split(FEED, -1))).orElse(List.of());
-        boolean aligned = position + lines.size() - FIRST <= source.count() && IntStream.range(0, lines.size())
-            .allMatch(index -> source.at(position + index).text().equals(lines.get(index)));
-        SourceSpan span = block.span();
-        return aligned ? source.spanIn(position + line, FIRST, FIRST)
-            : new SourceSpan(span.path(), span.startLine(), FIRST, span.startLine(), FIRST);
     }
 }

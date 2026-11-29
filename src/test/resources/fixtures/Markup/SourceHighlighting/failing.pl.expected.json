@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.SourceHighlighting",
+    "message": "Rouge wyróżnia jako błąd tekst w bloku kodu oznaczonym jako http (wiersz treści 1, kolumna 1)",
+    "line": 7,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.SourceHighlighting",
+    "message": "Rouge wyróżnia jako błąd tekst w bloku kodu oznaczonym jako json (wiersz treści 4, kolumna 1)",
+    "line": 15,
+    "column": 1,
+    "severity": "error"
+  }
+]

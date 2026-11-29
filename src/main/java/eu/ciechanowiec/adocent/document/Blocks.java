@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.document;
 import eu.ciechanowiec.adocent.facts.Block;
 import eu.ciechanowiec.adocent.facts.BlockKind;
 import eu.ciechanowiec.adocent.facts.BlockOrigin;
+import eu.ciechanowiec.adocent.facts.HighlightError;
 import eu.ciechanowiec.adocent.facts.LanguageSupport;
 import java.util.Collection;
 import java.util.List;
@@ -84,7 +85,8 @@ record Blocks(NodeSpan spans, List<SourceContext> contexts) {
             .map(
                 _ -> new BlockOrigin(
                     fragment.firstLine(), new DrawingShape(written, Optional.ofNullable(node.getTitle())).recognised(),
-                    Optional.ofNullable(node.getStyle()), language(node), new NativeBlockContent(node).read()
+                    Optional.ofNullable(node.getStyle()), language(node), new NativeBlockContent(node).read(),
+                    highlighting(node)
                 )
             );
         return new ReadBlock(
@@ -99,5 +101,10 @@ record Blocks(NodeSpan spans, List<SourceContext> contexts) {
         return Optional.ofNullable(node.getAttribute("adocent-language-support"))
             .filter(LanguageSupport.class::isInstance).map(LanguageSupport.class::cast)
             .filter(fact -> fact.language().equals(node.getAttribute("language")));
+    }
+
+    private static Optional<HighlightError> highlighting(ContentNode node) {
+        return Optional.ofNullable(node.getAttribute("adocent-highlight-error"))
+            .filter(HighlightError.class::isInstance).map(HighlightError.class::cast);
     }
 }
