@@ -66,7 +66,7 @@ class LentEnginesTest {
     private static List<JLanguageTool> waitedFor(
         LentEngines engines, CompletableFuture<JLanguageTool> third, List<JLanguageTool> lent
     ) {
-        Thread asking = Thread.ofPlatform().start(() -> third.complete(engines.withAny(engine -> engine)));
+        Thread asking = Thread.ofVirtual().start(() -> third.complete(engines.withAny(engine -> engine)));
         Instant deadline = Instant.now().plus(PATIENCE);
         while (asking.getState() != Thread.State.WAITING && Instant.now().isBefore(deadline)) {
             Thread.onSpinWait();

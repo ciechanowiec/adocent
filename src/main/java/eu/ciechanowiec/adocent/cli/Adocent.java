@@ -7,8 +7,9 @@ import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.Future;
+import java.util.concurrent.FutureTask;
 import picocli.CommandLine;
 import picocli.CommandLine.ParseResult;
 
@@ -111,10 +112,13 @@ public final class Adocent {
      * @return the exit code the run produced
      */
     public ExitCode execute(String... arguments) {
+        FutureTask<ExitCode> run = new FutureTask<>(() -> this.completed(arguments));
         try {
-            return CompletableFuture.supplyAsync(() -> this.completed(arguments), Runnable::run).join();
-        } catch (CompletionException exception) {
-            this.report(exception);
+            run.run();
+            if (run.state() == Future.State.SUCCESS) {
+                return run.resultNow();
+            }
+            this.report(run.exceptionNow());
             return ExitCode.FAILED;
         } finally {
             this.streams.flush();
@@ -124,20 +128,22 @@ public final class Adocent {
     /*
      * What stopped the run, whatever it was. A run is stopped by things nothing about it declares: a
      * class whose static initializer fails arrives as an Error, and so does a class the archive turns
-     * out not to carry. A task is what holds one of those and hands it back afterwards as the cause of
-     * the one exception it throws, which is how a run reads a throwable that nothing states rather than
-     * letting it travel out of the process and take the exit code with it. The task is run by the
-     * caller of the run, on the thread the run was asked for on, so nothing about how a command is
-     * performed changes.
+     * out not to carry. A task is what holds one of those and hands it back afterwards, which is how a
+     * run reads a throwable that nothing states rather than letting it travel out of the process and
+     * take the exit code with it. The task is run by the caller of the run, on the thread the run was
+     * asked for on, so nothing about how a command is performed changes. A reading made on a thread of
+     * its own hands back what stopped it as the cause of a CompletionException, which is unwrapped so
+     * that the throwable is read as though the run had met it itself.
      *
      * A failure adocent states about itself arrives here the same way and is told apart by its type,
      * because the sentence it carries is the diagnostic and adding anything to it would say twice what
      * it already says once.
      */
-    private void report(CompletionException stopped) {
-        this.streams.report(
-            diagnosticOf(Optional.ofNullable(stopped.getCause()).orElse(stopped))
-        );
+    private void report(Throwable stopped) {
+        Throwable raised = stopped instanceof CompletionException wrapped
+            ? Optional.ofNullable(wrapped.getCause()).orElse(stopped)
+            : stopped;
+        this.streams.report(diagnosticOf(raised));
     }
 
     /*

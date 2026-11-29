@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.source;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.Gathered;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Path;
 import java.util.List;

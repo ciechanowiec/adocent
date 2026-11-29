@@ -9,12 +9,15 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.FutureTask;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /*
  * Every call here goes to a real executable that the operating system starts, so what is proven is
- * what a process boundary really carried rather than what a stand-in reported.
+ * what a process boundary really carried rather than what a stand-in reported. The wait for what a
+ * call reported is the one exception: no real executable makes its own standard error unreadable or
+ * interrupts the host, so that wait is handed readings that fail on purpose.
  */
 class DockerProcessTest {
 
@@ -29,6 +32,8 @@ class DockerProcessTest {
     private static final String RUN = "run";
 
     private static final String ABSENT = "/nonexistent/docker-that-is-not-installed";
+
+    private static final String UNREADABLE = "Reading what Docker said failed";
 
     /*
      * Enough repetitions to write more than the buffer a pipe holds, which on every supported
@@ -135,5 +140,38 @@ class DockerProcessTest {
         String unexpanded = "*; echo injected";
         new DockerProcess(List.of(docker.executable().toString(), RUN, unexpanded)).captured();
         assertTrue(docker.recorded().contains(unexpanded));
+    }
+
+    @Test
+    void keepsTheSentenceAFailedReadOfTheReportStated() {
+        FutureTask<String> diagnostics = new FutureTask<>(DockerProcessTest::unreadable);
+        diagnostics.run();
+        FailedRunException raised = assertThrows(FailedRunException.class, () -> DockerProcess.reported(diagnostics));
+        assertEquals(UNREADABLE, raised.getMessage());
+    }
+
+    @Test
+    void namesTheReportAsUnreadableWhenItsReadingStoppedOnAnythingElse() {
+        FutureTask<String> diagnostics = new FutureTask<>(DockerProcessTest::broken);
+        diagnostics.run();
+        FailedRunException raised = assertThrows(FailedRunException.class, () -> DockerProcess.reported(diagnostics));
+        assertEquals("Reading what Docker reported failed", raised.getMessage());
+    }
+
+    @Test
+    void stopsTheRunWhenTheWaitForTheReportIsInterruptedAndKeepsTheInterruption() {
+        FutureTask<String> diagnostics = new FutureTask<>(() -> UNREADABLE);
+        Thread.currentThread().interrupt();
+        FailedRunException raised = assertThrows(FailedRunException.class, () -> DockerProcess.reported(diagnostics));
+        assertTrue(Thread.interrupted());
+        assertEquals("Waiting for what Docker reported was interrupted", raised.getMessage());
+    }
+
+    private static String unreadable() {
+        throw new FailedRunException(UNREADABLE);
+    }
+
+    private static String broken() {
+        throw new IllegalStateException(UNREADABLE);
     }
 }

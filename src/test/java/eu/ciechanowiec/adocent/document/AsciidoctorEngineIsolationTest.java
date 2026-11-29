@@ -41,10 +41,10 @@ class AsciidoctorEngineIsolationTest {
         Path converted = workspace.resolve("converted.adoc");
         Files.writeString(converted, "= Converted\n\nA converted paragraph.\n");
         HeldPreparation preparation = new HeldPreparation();
-        Thread.ofPlatform().start(() -> converted(converted, preparation));
+        Thread.ofVirtual().start(() -> converted(converted, preparation));
         assertTrue(preparation.preparing().await(PATIENCE.toSeconds(), TimeUnit.SECONDS));
         CompletableFuture<StructuralNode> parsed = new CompletableFuture<>();
-        Thread parsing = Thread.ofPlatform().start(() -> parsed.complete(parsedAside()));
+        Thread parsing = Thread.ofVirtual().start(() -> parsed.complete(parsedAside()));
         assertEquals(Thread.State.WAITING, settled(parsing));
         preparation.released().countDown();
         parsing.join(PATIENCE);

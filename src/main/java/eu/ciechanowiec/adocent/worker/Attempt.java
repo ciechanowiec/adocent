@@ -4,8 +4,9 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.UncheckedIOException;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.Future;
+import java.util.concurrent.FutureTask;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -35,9 +36,11 @@ record Attempt<T>(Supplier<T> work) {
      * @return what the work answered with, or what the failure was turned into
      */
     T answered(Function<String, T> failed) {
-        return CompletableFuture.supplyAsync(this.work(), Runnable::run)
-            .exceptionally(stopped -> failed.apply(reasonOf(stopped)))
-            .join();
+        FutureTask<T> attempt = new FutureTask<>(this.work()::get);
+        attempt.run();
+        return attempt.state() == Future.State.SUCCESS
+            ? attempt.resultNow()
+            : failed.apply(reasonOf(attempt.exceptionNow()));
     }
 
     private static String reasonOf(Throwable stopped) {

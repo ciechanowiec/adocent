@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.worker;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
@@ -15,8 +16,8 @@ import java.util.function.Consumer;
  * one waiting before it, and the lint running when it arrives runs to its end, since a lint has no
  * point at which it can be stopped.
  *
- * <p>The lints run on a thread of their own, so the next update renders while the last one is
- * linted.
+ * <p>The lints run on virtual threads of their own, one at a time, so the next update renders
+ * while the last one is linted.
  *
  * @param <T> what a rendered state is put up for linting as
  */
@@ -28,6 +29,8 @@ final class LintTurns<T> implements AutoCloseable {
 
     private final AtomicReference<Optional<T>> waiting;
 
+    private final Semaphore turn;
+
     private final ExecutorService turns;
 
     /**
@@ -38,7 +41,8 @@ final class LintTurns<T> implements AutoCloseable {
     LintTurns(Consumer<T> lint) {
         this.lint = lint;
         this.waiting = new AtomicReference<>(Optional.empty());
-        this.turns = Executors.newSingleThreadExecutor(Thread.ofVirtual().name(NAME).factory());
+        this.turn = new Semaphore(1);
+        this.turns = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name(NAME).factory());
     }
 
     /**
@@ -53,14 +57,28 @@ final class LintTurns<T> implements AutoCloseable {
 
     /*
      * The lint running when the worker stops is abandoned rather than awaited, because nobody is left
-     * to read its findings.
+     * to read its findings, and so is every turn still waiting for it.
      */
     @Override
     public void close() {
         this.turns.shutdownNow();
     }
 
+    /*
+     * Each offer is taken on a virtual thread of its own, and one turn at a time takes the newest
+     * state waiting, so a turn that finds the state already taken has nothing left to lint.
+     */
     private void taken() {
-        this.waiting.getAndSet(Optional.empty()).ifPresent(this.lint);
+        try {
+            this.turn.acquire();
+        } catch (InterruptedException _) {
+            Thread.currentThread().interrupt();
+            return;
+        }
+        try {
+            this.waiting.getAndSet(Optional.empty()).ifPresent(this.lint);
+        } finally {
+            this.turn.release();
+        }
     }
 }

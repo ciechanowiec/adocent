@@ -38,7 +38,7 @@ class IncludeConfirmationScopeTest {
             "= Title\n\ninclude::elsewhere.adoc[]\n",
             (name, position) -> {
                 handed.set(name + ":" + position);
-                joined(Thread.ofPlatform().start(() -> during.set(ordinary(workspace))));
+                joined(Thread.ofVirtual().start(() -> during.set(ordinary(workspace))));
                 return List.of();
             }
         );

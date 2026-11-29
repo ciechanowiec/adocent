@@ -4,8 +4,9 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+import java.util.concurrent.FutureTask;
 
 /**
  * One call of the Docker executable, made without a command shell.
@@ -24,12 +25,9 @@ public record DockerProcess(List<String> arguments) {
 
     private static final String UNSTARTABLE = "The Docker call could not be started";
 
-    /*
-     * A thread of its own drains one of the two streams while the caller drains the other. Draining
-     * one after the other would stop at whichever pipe fills first, with the container blocked on the
-     * stream nothing is reading yet and the host blocked on the stream nothing is writing to.
-     */
-    private static final Executor SEPARATELY = task -> Thread.ofVirtual().start(task);
+    private static final String UNREPORTED = "Reading what Docker reported failed";
+
+    private static final String INTERRUPTED = "Waiting for what Docker reported was interrupted";
 
     /**
      * Copies the argument vector so that the call adocent makes is the one it was given.
@@ -71,18 +69,46 @@ public record DockerProcess(List<String> arguments) {
     }
 
     /*
+     * A virtual thread of its own drains one of the two streams while the caller drains the other.
+     * Draining one after the other would stop at whichever pipe fills first, with the container
+     * blocked on the stream nothing is reading yet and the host blocked on the stream nothing is
+     * writing to.
+     *
      * The call is ended however the reading of it turns out, as a watched call is, so a read that
      * fails leaves nothing running that the host has stopped waiting for.
      */
     private static CapturedCall read(DockerCall call) {
+        FutureTask<String> diagnostics = new FutureTask<>(call::reported);
         try {
-            CompletableFuture<String> diagnostics = CompletableFuture.supplyAsync(
-                call::reported, SEPARATELY
-            );
+            Thread.startVirtualThread(diagnostics);
             String output = call.said();
-            return new CapturedCall(call.ended(), output, diagnostics.join());
+            return new CapturedCall(call.ended(), output, reported(diagnostics));
         } finally {
             call.started().destroyForcibly();
+            diagnostics.cancel(true);
+        }
+    }
+
+    /**
+     * Waits for what a call reported, read on a thread of its own.
+     *
+     * <p>A failure the reading stated about itself keeps its sentence, and anything else that stopped
+     * it is a report that could not be read.
+     *
+     * @param diagnostics the reading of what the call reported
+     * @return what the call reported
+     * @throws FailedRunException when what the call reported cannot be read or the wait is interrupted
+     */
+    static String reported(Future<String> diagnostics) {
+        try {
+            return diagnostics.get();
+        } catch (ExecutionException exception) {
+            throw exception.getCause() instanceof FailedRunException failed
+                ? new FailedRunException(Optional.ofNullable(failed.getMessage()).orElse(UNREPORTED), exception)
+                : new FailedRunException(UNREPORTED, exception);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new FailedRunException(INTERRUPTED, exception);
         }
     }
 

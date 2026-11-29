@@ -96,7 +96,7 @@ public record WatchRequest(SafePath document, ShownPath shown, InputStream input
     }
 
     private static void kept(WatchSession session) {
-        Thread hook = Thread.ofPlatform().name(STOPPING).unstarted(session::stop);
+        Thread hook = Thread.ofVirtual().name(STOPPING).unstarted(session::stop);
         Runtime.getRuntime().addShutdownHook(hook);
         try {
             session.run();

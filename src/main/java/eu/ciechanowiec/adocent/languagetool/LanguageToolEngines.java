@@ -2,11 +2,11 @@ package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.Gathered;
 import eu.ciechanowiec.airness.Justification;
 import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.Executor;
 import java.util.concurrent.ForkJoinPool;
 import java.util.function.Function;
 import lombok.experimental.UtilityClass;
@@ -60,16 +60,9 @@ public final class LanguageToolEngines {
 
     @SuppressWarnings("AirnessStaticStateIsBounded")
     @Justification("Keyed by the language enum, so bounded by its constants")
-    private static final Map<Language, Warming> WARMING = new ConcurrentHashMap<>();
+    private static final Map<Language, Gathered<Language>> WARMING = new ConcurrentHashMap<>();
 
-    /*
-     * A daemon, so that a warming outliving a run that stopped holds no process open for the rest
-     * of it.
-     */
-    private static final Executor OWN_THREAD = task -> Thread.ofPlatform()
-        .name("languagetool-warm-up")
-        .daemon(true)
-        .start(task);
+    private static final String UNWARMED = "LanguageTool could not be warmed";
 
     private static final String FIRST_SENTENCE = "The engine reads this sentence first.";
 
@@ -111,7 +104,7 @@ public final class LanguageToolEngines {
      * @throws FailedRunException when the engine cannot read the sentence it is warmed with
      */
     public static <T> T warmedWith(Language language, Function<? super JLanguageTool, T> reading) {
-        warming(language).awaited();
+        warming(language).joined();
         return with(language, reading);
     }
 
@@ -134,7 +127,7 @@ public final class LanguageToolEngines {
      * @throws FailedRunException when the engine cannot read the sentence it is warmed with
      */
     public static JLanguageTool warmed(IgnoredSpellings ignored) {
-        warming(ignored.language()).awaited();
+        warming(ignored.language()).joined();
         return with(ignored, engine -> engine);
     }
 
@@ -142,17 +135,20 @@ public final class LanguageToolEngines {
         return LENDING.computeIfAbsent(language, started -> new LentEngines(started, LENT_AT_ONCE));
     }
 
-    private static Warming warming(Language language) {
-        return WARMING.computeIfAbsent(language, started -> Warming.started(() -> warm(started), OWN_THREAD));
+    private static Gathered<Language> warming(Language language) {
+        return WARMING.computeIfAbsent(language, started -> Gathered.started(() -> warm(started), UNWARMED));
     }
 
     /*
      * The kept engine reads first, so that the lent engine finds what the reading builds already
-     * built, and the lent engine is left idle for the reading that waits for it.
+     * built, and the lent engine is left idle for the reading that waits for it. The warming answers
+     * with the language it warmed, since a gathered reading answers with something and the engines
+     * it built stay where they are.
      */
-    private static void warm(Language language) {
+    private static Language warm(Language language) {
         read(LanguageToolEngine.startedFor(language));
         with(language, LanguageToolEngines::read);
+        return language;
     }
 
     private static JLanguageTool read(JLanguageTool engine) {

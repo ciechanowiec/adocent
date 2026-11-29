@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.document.CitedItem;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
+import eu.ciechanowiec.adocent.host.Gathered;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
 import java.io.IOException;
@@ -13,9 +14,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.Semaphore;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -55,6 +58,10 @@ record QuoteEvidence(SourceReading reading) {
 
     private static final String SPACE = " ";
 
+    private static final String UNREAD = "An archived source could not be read";
+
+    private static final int READERS = ForkJoinPool.getCommonPoolParallelism();
+
     private static final Comparator<Path> HEAVIEST_FIRST = Comparator
         .comparing((Path file) -> ArchiveKind.of(file) != ArchiveKind.PORTABLE_DOCUMENT)
         .thenComparing(Comparator.comparingLong(QuoteEvidence::size).reversed())
@@ -65,13 +72,15 @@ record QuoteEvidence(SourceReading reading) {
      *
      * <p>A source is read once however many quotes are taken from it, because reading one costs a
      * call, a walk or a pass of the recognition models, and a document quotes one source many times.
-     * The sources are read side by side, because recognizing a picture is the slowest reading there
-     * is and no reading depends on another: the models are opened once for every reader, and each
-     * of them reads one picture at a time on one thread, so a picture is read as the same text
-     * whichever reader read it. The heaviest sources are handed out first, a page-described
-     * document before a picture and a larger file before a smaller one, so that the last reading
-     * to finish is a short one rather than the longest one started last. The quotes are then
-     * searched in the order they are written.
+     * The sources are read side by side, each on a virtual thread of its own, because recognizing a
+     * picture is the slowest reading there is and no reading depends on another: the models are
+     * opened once for every reader, and each of them reads one picture at a time on one thread, so a
+     * picture is read as the same text whichever reader read it. No more sources are read at once
+     * than the common pool has threads, since the readings are bound by the processor, and a source
+     * is handed out only once an earlier reading has made room for it. The heaviest sources are
+     * handed out first, a page-described document before a picture and a larger file before a
+     * smaller one, so that the last reading to finish is a short one rather than the longest one
+     * started last. The quotes are then searched in the order they are written.
      *
      * @return one check per checkable quote, in the order the quotes are written
      */
@@ -87,19 +96,19 @@ record QuoteEvidence(SourceReading reading) {
             .flatMap(Optional::stream)
             .toList();
         RecognitionCache cache = new RecognitionCache(this.reading().repository());
-        Map<Path, CompletableFuture<Searched>> readings = quoted.stream()
+        Semaphore readers = new Semaphore(READERS);
+        Map<Path, Gathered<Searched>> readings = quoted.stream()
             .map(Quoted::file)
             .distinct()
             .sorted(HEAVIEST_FIRST)
             .collect(
                 Collectors.toMap(
                     Function.identity(),
-                    file -> CompletableFuture.supplyAsync(() -> Searched.of(file, cache)),
+                    file -> handedOut(readers, () -> Searched.of(file, cache)),
                     (first, _) -> first,
                     LinkedHashMap::new
                 )
             );
-        CompletableFuture.allOf(readings.values().toArray(CompletableFuture[]::new)).join();
         Map<Path, Positions> positions = positions(quoted, readings);
         return quoted.stream()
             .map(
@@ -114,7 +123,7 @@ record QuoteEvidence(SourceReading reading) {
      * some locator addresses by them.
      */
     private static Map<Path, Positions> positions(
-        Collection<Quoted> quoted, Map<Path, CompletableFuture<Searched>> readings
+        Collection<Quoted> quoted, Map<Path, Gathered<Searched>> readings
     ) {
         Map<Path, Optional<SourceLines>> lined = addressed(
             quoted, Quoted::addressed, file -> searched(readings, file).lines()
@@ -167,10 +176,28 @@ record QuoteEvidence(SourceReading reading) {
     }
 
     /*
+     * The reading is handed out once a reader is free, and it frees its reader however it ends. The
+     * reader is taken by the one handing the readings out, so they start in the order they are handed
+     * out in.
+     */
+    private static Gathered<Searched> handedOut(Semaphore readers, Supplier<Searched> reading) {
+        readers.acquireUninterruptibly();
+        return Gathered.started(
+            () -> {
+                try {
+                    return reading.get();
+                } finally {
+                    readers.release();
+                }
+            }, UNREAD
+        );
+    }
+
+    /*
      * Every quoted file was handed out to be read, so the reading of one is always there to be asked.
      */
-    private static Searched searched(Map<Path, CompletableFuture<Searched>> readings, Path file) {
-        return Optional.ofNullable(readings.get(file)).orElseThrow().join();
+    private static Searched searched(Map<Path, Gathered<Searched>> readings, Path file) {
+        return Optional.ofNullable(readings.get(file)).orElseThrow().joined();
     }
 
     /*
