@@ -70,8 +70,7 @@ record ParsedSourceFields(DocumentSource source, DescriptionList list, SourceRec
         boolean shared = entry.getTerms().size() > 1 || value.contains("\n");
         boolean attached = description.map(node -> !node.getBlocks().isEmpty()).orElse(false);
         boolean separate = SourceRecords.position(term).flatMap(
-            position -> description
-                .flatMap(SourceRecords::position).map(found -> !found.equals(position))
+            position -> description.flatMap(SourceRecords::position).map(found -> !found.equals(position))
         ).orElse(false);
         return shared || attached || separate ? Optional.of(false) : Optional.empty();
     }

@@ -182,8 +182,7 @@ final class PreviewServer implements AutoCloseable {
         Optional<Consumer<ServedExchange>> asset = Optional.of(path).filter("/"::equals).map(_ -> HOLDING_PAGE)
             .or(() -> PageAsset.at(path))
             .map(found -> served -> served.answered(found.type(), new CarriedResource(found.resource()).bytes()));
-        return asset
-            .or(() -> Optional.of(path).filter(EVENTS::equals).map(_ -> this::streamed))
+        return asset.or(() -> Optional.of(path).filter(EVENTS::equals).map(_ -> this::streamed))
             .or(() -> Optional.of(path).filter(this.renderingPath::equals).map(_ -> this::rendering))
             .orElseGet(() -> served -> this.file(path, served));
     }

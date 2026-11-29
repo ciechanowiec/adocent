@@ -262,8 +262,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
      * The filters are split alphabetically only to keep each chain readable.
      */
     private static Stream<RuleMatch> earlierGrammatical(Stream<RuleMatch> matches) {
-        return matches
-            .filter(ApplicationCollocation::keeps)
+        return matches.filter(ApplicationCollocation::keeps)
             .filter(AttributiveParticiple::keeps)
             .filter(BareParticiple::keeps)
             .filter(CallableNoun::keeps)
@@ -293,8 +292,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
     }
 
     private static Stream<RuleMatch> laterGrammatical(Stream<RuleMatch> matches, boolean standing) {
-        return matches
-            .filter(ModalInversion::keeps)
+        return matches.filter(ModalInversion::keeps)
             .filter(ModifiedOther::keeps)
             .filter(NamedEnumeration::keeps)
             .filter(NominalEnd::keeps)

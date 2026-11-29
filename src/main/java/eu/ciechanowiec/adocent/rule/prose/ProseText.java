@@ -84,8 +84,7 @@ record ProseText(ParsedDocument parsed) {
         Map<ProseAddress, SourceLine> quoting,
         Map<ProseAddress, List<SourceSpan>> regions
     ) {
-        return source
-            .lines()
+        return source.lines()
             .stream()
             .map(line -> new ProseLine(line, prose(masked, regions, line), prose(quoting, regions, line)))
             .filter(line -> !line.wording().isBlank() || !line.quoting().isBlank())
@@ -110,8 +109,7 @@ record ProseText(ParsedDocument parsed) {
     }
 
     private static Map<ProseAddress, SourceLine> byAddress(DocumentSource masked) {
-        return masked
-            .lines()
+        return masked.lines()
             .stream()
             .collect(
                 Collectors.toMap(ProseText::address, Function.identity(), (first, _) -> first)
@@ -119,8 +117,7 @@ record ProseText(ParsedDocument parsed) {
     }
 
     private static Map<ProseAddress, List<SourceSpan>> regionsOf(List<SourceSpan> spans) {
-        return spans
-            .stream()
+        return spans.stream()
             .flatMap(ProseText::addressed)
             .collect(
                 Collectors.groupingBy(
@@ -130,8 +127,7 @@ record ProseText(ParsedDocument parsed) {
     }
 
     private static List<Paragraph> paragraphsOf(Document document) {
-        return document
-            .body()
+        return document.body()
             .paragraphs()
             .stream()
             .flatMap(ProseText::within)

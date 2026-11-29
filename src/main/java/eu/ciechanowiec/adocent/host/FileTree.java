@@ -37,8 +37,7 @@ record FileTree(ProjectRepository repository, GitProgram git) {
 
     private static final String SEPARATOR = "/";
 
-    private static final Comparator<Path> ORDER = Comparator
-        .comparing((Path path) -> !directory(path))
+    private static final Comparator<Path> ORDER = Comparator.comparing((Path path) -> !directory(path))
         .thenComparing(path -> path.getFileName().toString(), String.CASE_INSENSITIVE_ORDER)
         .thenComparing(path -> path.getFileName().toString());
 

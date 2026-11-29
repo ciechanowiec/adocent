@@ -24,8 +24,7 @@ public record CarriedJson(String name) {
 
     private static final String DIRECTORY = "/reference/";
 
-    private static final Schema SCHEMA = SchemaRegistry
-        .withDefaultDialect(SpecificationVersion.DRAFT_2020_12)
+    private static final Schema SCHEMA = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12)
         .getSchema(new CarriedResource(DIRECTORY + "catalogs.schema.json").text());
 
     /**

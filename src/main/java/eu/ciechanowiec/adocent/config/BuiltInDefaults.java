@@ -33,8 +33,7 @@ public final class BuiltInDefaults {
     }
 
     private static String read() {
-        URL carried = Optional
-            .ofNullable(BuiltInDefaults.class.getResource(RESOURCE))
+        URL carried = Optional.ofNullable(BuiltInDefaults.class.getResource(RESOURCE))
             .orElseThrow(() -> new FailedRunException(CARRIES_NONE));
         try (InputStream source = carried.openStream()) {
             return new String(source.readAllBytes(), StandardCharsets.UTF_8);

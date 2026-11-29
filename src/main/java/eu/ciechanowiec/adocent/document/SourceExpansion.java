@@ -164,8 +164,7 @@ final class SourceExpansion {
             return Optional.of(candidate.isEmpty() ? "leaves the project repository" : "names no readable file");
         }
         return selection.unsupported().or(
-            () -> candidate
-                .filter(file -> depth >= MAX_DEPTH || this.open.contains(file))
+            () -> candidate.filter(file -> depth >= MAX_DEPTH || this.open.contains(file))
                 .map(_ -> "is included by the file it includes")
         );
     }

@@ -53,8 +53,7 @@ final class StagedResources {
             "markup-parsing.rb", "glyph-fonts.rb",
             FONT, KOREAN, HEBREW,
             REFERENCE
-        ), FACES
-            .stream()
+        ), FACES.stream()
     ).toList();
 
     private static final Path DIRECTORY = staged();

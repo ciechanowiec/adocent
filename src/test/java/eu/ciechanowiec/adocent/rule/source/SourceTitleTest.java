@@ -141,8 +141,7 @@ class SourceTitleTest {
         assertEquals(Path.of("entry.adoc"), found.getFirst().span().path());
         assertEquals(title.isEmpty() ? 1 : 3, found.getFirst().span().startLine());
         assertEquals(
-            title.isEmpty() ? this.missing() : this.blank(), found
-                .getFirst().message()
+            title.isEmpty() ? this.missing() : this.blank(), found.getFirst().message()
         );
     }
 
@@ -165,8 +164,7 @@ class SourceTitleTest {
         List<Finding> found = new TypeSchema(changed.repository()).findings(changed.parsed());
         assertEquals(1, found.size());
         assertEquals(
-            title.isEmpty() ? this.missing() : this.blank(), found
-                .getFirst().message()
+            title.isEmpty() ? this.missing() : this.blank(), found.getFirst().message()
         );
         assertEquals(Path.of("entry.adoc"), found.getFirst().span().path());
         assertEquals(title.isEmpty() ? 1 : 3, found.getFirst().span().startLine());

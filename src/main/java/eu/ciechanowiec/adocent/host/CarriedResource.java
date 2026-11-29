@@ -26,8 +26,7 @@ public record CarriedResource(String path) {
      * @throws FailedRunException when the JAR carries no resource at this path
      */
     public byte[] bytes() {
-        URL carried = Optional
-            .ofNullable(CarriedResource.class.getResource(this.path()))
+        URL carried = Optional.ofNullable(CarriedResource.class.getResource(this.path()))
             .orElseThrow(
                 () -> new FailedRunException(
                     "The adocent JAR carries no resource %s".formatted(this.path())
@@ -61,8 +60,7 @@ public record CarriedResource(String path) {
      *         path
      */
     public Optional<String> textIfCarried() {
-        return Optional
-            .ofNullable(CarriedResource.class.getResource(this.path()))
+        return Optional.ofNullable(CarriedResource.class.getResource(this.path()))
             .map(_ -> this.text());
     }
 }

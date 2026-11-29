@@ -45,8 +45,7 @@ public final class ConfigurationSchema {
      * @throws FailedRunException when the configuration does not conform to the schema
      */
     public void validated(JsonNode configuration) {
-        Schema schema = SchemaRegistry
-            .withDefaultDialect(SpecificationVersion.DRAFT_2020_12)
+        Schema schema = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12)
             .getSchema(this.text);
         List<Error> errors = schema.validate(configuration);
         if (!errors.isEmpty()) {

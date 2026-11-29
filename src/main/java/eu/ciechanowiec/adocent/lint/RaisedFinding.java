@@ -21,8 +21,7 @@ import java.util.Comparator;
 public record RaisedFinding(RuleId rule, Finding finding, Severity severity)
                            implements Comparable<RaisedFinding> {
 
-    private static final Comparator<RaisedFinding> ORDER = Comparator
-        .comparing(RaisedFinding::path)
+    private static final Comparator<RaisedFinding> ORDER = Comparator.comparing(RaisedFinding::path)
         .thenComparingInt(raised -> raised.span().startLine())
         .thenComparingInt(raised -> raised.span().startColumn())
         .thenComparing(RaisedFinding::rule);
