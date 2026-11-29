@@ -25,15 +25,16 @@ import org.junit.jupiter.api.Test;
  * fixture passing. That is what is read here.
  *
  * <p>The archived sources of a fixture are named in the fixture text, under the resource directory
- * of the project, so the suffixes the corpus exercises are read from the documents rather than from
- * the files a run generates for them. A fixture naming a source is the reason the file exists.
+ * of the project or a subdirectory of it, so the suffixes the corpus exercises are read from the
+ * documents rather than from the files a run generates for them. A fixture naming a source is the reason the file
+ * exists.
  */
 class ExtractionCoverageTest {
 
     private static final Path CORPUS = Path.of("src", "test", "resources", "fixtures", "Source");
 
     private static final Pattern ARCHIVED
-        = Pattern.compile("\\.adocent/resources/sources/[A-Za-z0-9-]+(\\.[a-z0-9]+)");
+        = Pattern.compile("\\.adocent/resources/sources/(?:[A-Za-z0-9-]+/)*[A-Za-z0-9-]+(\\.[a-z0-9]+)");
 
     private static final String DOCUMENT = ".adoc";
 

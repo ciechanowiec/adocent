@@ -32,30 +32,60 @@ class ArchiveIdentityCommandTest {
 
     private static final String BYTES = "The gate is open.";
 
+    private static final String LINT = "lint";
+
+    private static final String JSON = "--json";
+
     @ParameterizedTest
     @ValueSource(strings = {"en", "pl"})
     @SneakyThrows
     void changesOnlyTheDigestOrPathToChangeTheDefaultVerdict(String language, @TempDir Path root) {
         CommandRun run = prepared(root, language);
         String document = document(language);
-        Outcome matching = run.perform("lint", document, "--json");
+        Outcome matching = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.COMPLETED, matching.code(), matching.output() + matching.diagnostics());
         assertEquals(0, LintCommandTest.findings(matching.output()).size());
         Path included = root.resolve(INCLUDED);
         String original = Files.readString(included);
         Files.writeString(included, original.replace(digest(), WRONG));
-        assertFinding(run.perform("lint", document, "--json"), "Source.DigestMatches", fieldLine(original, "SHA-256"));
-        Outcome plain = run.perform("lint", document);
+        assertFinding(run.perform(LINT, document, JSON), "Source.DigestMatches", fieldLine(original, "SHA-256"));
+        Outcome plain = run.perform(LINT, document);
         assertEquals(ExitCode.ERROR_FINDINGS, plain.code());
         assertTrue(plain.output().contains("Source.DigestMatches"));
         assertTrue(plain.output().contains(INCLUDED));
         Files.writeString(included, original.replace(ARCHIVE, ".adocent/resources/sources/../../../else.txt"));
         Files.writeString(root.resolve("else.txt"), BYTES);
-        assertFinding(run.perform("lint", document, "--json"), "Source.FileExists", fieldLine(original, "Archived as"));
+        assertFinding(run.perform(LINT, document, JSON), "Source.FileExists", fieldLine(original, "Archived as"));
         Files.writeString(included, original);
-        Outcome restored = run.perform("lint", document, "--json");
+        Outcome restored = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.COMPLETED, restored.code(), restored.output() + restored.diagnostics());
         assertEquals(matching.output(), restored.output());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"en", "pl"})
+    @SneakyThrows
+    void stopsBeforeDocumentChecksWhileAnArchiveHasAnIdenticalSibling(String language, @TempDir Path root) {
+        CommandRun run = prepared(root, language);
+        String document = document(language);
+        Outcome clean = run.perform(LINT, document, JSON);
+        assertEquals(ExitCode.COMPLETED, clean.code(), clean.output() + clean.diagnostics());
+        Path copy = root.resolve(".adocent/resources/sources/record-copy.txt");
+        Files.copy(root.resolve(ARCHIVE), copy);
+        Outcome stopped = run.perform(LINT, document, JSON);
+        assertEquals(ExitCode.FAILED, stopped.code(), stopped.output() + stopped.diagnostics());
+        assertTrue(stopped.silentOnStandardOutput(), stopped.output());
+        assertTrue(
+            stopped.diagnostics().contains(
+                ".adocent/resources/sources/record-copy.txt and " + ARCHIVE + " hold identical bytes"
+            ),
+            stopped.diagnostics()
+        );
+        Path nested = Files.createDirectories(copy.resolveSibling("earlier"));
+        Files.move(copy, nested.resolve("record.txt"));
+        Outcome moved = run.perform(LINT, document, JSON);
+        assertEquals(ExitCode.COMPLETED, moved.code(), moved.output() + moved.diagnostics());
+        assertEquals(clean.output(), moved.output());
     }
 
     @Test
@@ -66,7 +96,7 @@ class ArchiveIdentityCommandTest {
         Set<PosixFilePermission> permissions = Files.getPosixFilePermissions(archive);
         Files.setPosixFilePermissions(archive, Set.of());
         try {
-            Outcome outcome = run.perform("lint", document("en"), "--json");
+            Outcome outcome = run.perform(LINT, document("en"), JSON);
             assertEquals(ExitCode.FAILED, outcome.code(), outcome.output() + outcome.diagnostics());
             assertTrue(outcome.silentOnStandardOutput());
             assertTrue(outcome.diagnostics().contains("cannot be hashed as SHA-256"));

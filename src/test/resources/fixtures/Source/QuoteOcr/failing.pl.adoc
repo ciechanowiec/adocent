@@ -2,9 +2,9 @@
 
 // adocent-fixture: source sample.png
 // adocent-fixture: source sample.jpg
-// adocent-fixture: source sample.jpeg
+// adocent-fixture: source variants/sample.jpeg
 // adocent-fixture: source sample.tif
-// adocent-fixture: source sample.tiff
+// adocent-fixture: source variants/sample.tiff
 // adocent-fixture: source sample.bmp
 // adocent-fixture: source sample.gif
 // adocent-fixture: source sample.webp
@@ -46,7 +46,7 @@ Zarchiwizowano jako:: `.adocent/resources/sources/sample.jpg`
 
 . [[jpeg-copy,The jpeg copy]]_The jpeg copy_
 [horizontal.source-fields]
-Zarchiwizowano jako:: `.adocent/resources/sources/sample.jpeg`
+Zarchiwizowano jako:: `.adocent/resources/sources/variants/sample.jpeg`
 
 . [[tif-copy,The tif copy]]_The tif copy_
 [horizontal.source-fields]
@@ -54,7 +54,7 @@ Zarchiwizowano jako:: `.adocent/resources/sources/sample.tif`
 
 . [[tiff-copy,The tiff copy]]_The tiff copy_
 [horizontal.source-fields]
-Zarchiwizowano jako:: `.adocent/resources/sources/sample.tiff`
+Zarchiwizowano jako:: `.adocent/resources/sources/variants/sample.tiff`
 
 . [[bmp-copy,The bmp copy]]_The bmp copy_
 [horizontal.source-fields]

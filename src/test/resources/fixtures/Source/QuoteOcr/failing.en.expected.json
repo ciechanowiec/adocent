@@ -18,7 +18,7 @@
   {
     "path": "failing.en.adoc",
     "rule": "Source.QuoteOcr",
-    "message": "The quote is not in the text recognized in \".adocent/resources/sources/sample.jpeg\", and recognition is lossy, so it has to be verified by eye",
+    "message": "The quote is not in the text recognized in \".adocent/resources/sources/variants/sample.jpeg\", and recognition is lossy, so it has to be verified by eye",
     "line": 20,
     "column": 53,
     "severity": "warning"
@@ -34,7 +34,7 @@
   {
     "path": "failing.en.adoc",
     "rule": "Source.QuoteOcr",
-    "message": "The quote is not in the text recognized in \".adocent/resources/sources/sample.tiff\", and recognition is lossy, so it has to be verified by eye",
+    "message": "The quote is not in the text recognized in \".adocent/resources/sources/variants/sample.tiff\", and recognition is lossy, so it has to be verified by eye",
     "line": 24,
     "column": 53,
     "severity": "warning"

@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.QuoteOcr",
-    "message": "Cytatu nie ma w tekście rozpoznanym w \".adocent/resources/sources/sample.jpeg\", a rozpoznawanie tekstu bywa niedokładne, więc sprawdź cytat wzrokowo",
+    "message": "Cytatu nie ma w tekście rozpoznanym w \".adocent/resources/sources/variants/sample.jpeg\", a rozpoznawanie tekstu bywa niedokładne, więc sprawdź cytat wzrokowo",
     "line": 20,
     "column": 53,
     "severity": "warning"
@@ -34,7 +34,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.QuoteOcr",
-    "message": "Cytatu nie ma w tekście rozpoznanym w \".adocent/resources/sources/sample.tiff\", a rozpoznawanie tekstu bywa niedokładne, więc sprawdź cytat wzrokowo",
+    "message": "Cytatu nie ma w tekście rozpoznanym w \".adocent/resources/sources/variants/sample.tiff\", a rozpoznawanie tekstu bywa niedokładne, więc sprawdź cytat wzrokowo",
     "line": 24,
     "column": 53,
     "severity": "warning"

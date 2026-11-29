@@ -18,10 +18,12 @@ record ProjectLayout(WritingGuidelines guidelines) {
 
     private static final String ADOCENT = ".adocent";
 
+    private static final String PATH = "path";
+
     private static final JsonNode CATALOG = new CarriedJson("project-files").parsed();
 
     private static final List<String> DIRECTORIES = CATALOG.get("directories").valueStream()
-        .map(entry -> entry.get("path").asString()).toList();
+        .map(entry -> entry.get(PATH).asString()).toList();
 
     private static final List<String> CONTROLLED = paths("controlled");
 
@@ -38,7 +40,7 @@ record ProjectLayout(WritingGuidelines guidelines) {
     private static List<String> paths(String policy) {
         return CATALOG.get("files").valueStream()
             .filter(entry -> policy.equals(entry.get("policy").asString()))
-            .map(entry -> entry.get("path").asString()).toList();
+            .map(entry -> entry.get(PATH).asString()).toList();
     }
 
     List<String> directories() {
@@ -48,7 +50,17 @@ record ProjectLayout(WritingGuidelines guidelines) {
     List<String> closedDirectories() {
         return CATALOG.get("directories").valueStream()
             .filter(entry -> !entry.get("allowAdditionalEntries").asBoolean())
-            .map(entry -> entry.get("path").asString()).toList();
+            .map(entry -> entry.get(PATH).asString()).toList();
+    }
+
+    List<String> distinctDirectories() {
+        return CATALOG.get("directories").valueStream()
+            .filter(ProjectLayout::distinct)
+            .map(entry -> entry.get(PATH).asString()).toList();
+    }
+
+    private static boolean distinct(JsonNode entry) {
+        return Optional.ofNullable(entry.get("distinctSiblingContents")).map(JsonNode::asBoolean).orElse(false);
     }
 
     List<String> optionalDirectories() {
@@ -57,7 +69,7 @@ record ProjectLayout(WritingGuidelines guidelines) {
 
     List<String> requiredFiles() {
         return CATALOG.get("files").valueStream()
-            .map(entry -> entry.get("path").asString())
+            .map(entry -> entry.get(PATH).asString())
             .filter(path -> path.startsWith(ADOCENT + '/')).toList();
     }
 
@@ -65,13 +77,13 @@ record ProjectLayout(WritingGuidelines guidelines) {
         return CATALOG.get("files").valueStream()
             .filter(entry -> "controlled".equals(entry.get("policy").asString()))
             .filter(this::selected)
-            .map(entry -> entry.get("path").asString()).toList();
+            .map(entry -> entry.get(PATH).asString()).toList();
     }
 
     List<String> forbiddenGuidelines() {
         return CATALOG.get("files").valueStream()
             .filter(entry -> !this.selected(entry))
-            .map(entry -> entry.get("path").asString()).toList();
+            .map(entry -> entry.get(PATH).asString()).toList();
     }
 
     private boolean selected(JsonNode entry) {

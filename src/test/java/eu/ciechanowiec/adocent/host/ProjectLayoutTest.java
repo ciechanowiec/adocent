@@ -82,4 +82,12 @@ class ProjectLayoutTest {
     void namesEveryDirectoryTheLayoutNeeds() {
         assertEquals(5, new ProjectLayout().directories().size());
     }
+
+    @Test
+    void requiresDistinctSiblingContentsOnlyForVisualsAndSources() {
+        assertEquals(
+            List.of(".adocent/resources/visuals", ".adocent/resources/sources"),
+            new ProjectLayout().distinctDirectories()
+        );
+    }
 }

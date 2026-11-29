@@ -13,12 +13,14 @@
     {
       "path": ".adocent/resources/visuals",
       "purpose": "images your documents show",
-      "allowAdditionalEntries": true
+      "allowAdditionalEntries": true,
+      "distinctSiblingContents": true
     },
     {
       "path": ".adocent/resources/sources",
       "purpose": "archived sources your documents cite",
-      "allowAdditionalEntries": true
+      "allowAdditionalEntries": true,
+      "distinctSiblingContents": true
     },
     {
       "path": ".adocent/resources/conversion",

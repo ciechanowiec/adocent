@@ -13,8 +13,9 @@ import java.util.stream.Stream;
 /**
  * The required directories and files of a writing project.
  *
- * <p>Only directories the catalog closes are enumerated. Resource directories retain their required
- * files while their other contents belong to the author and are not traversed by this check.
+ * <p>Directories the catalog closes are enumerated for extra entries. Resource directories retain
+ * their required files while their other contents belong to the author. Those the catalog marks for
+ * distinct sibling contents are traversed only to compare the files of each directory with each other.
  *
  * @param repository the writing project whose layout lint requires
  */
@@ -26,7 +27,8 @@ record ProjectStructure(ProjectRepository repository) {
      * Verifies required path types and rejects extra entries in closed directories.
      *
      * @throws FailedRunException when a required path is missing, unsafe, or has the wrong type,
-     *                            or a closed directory contains an extra entry
+     *                            a closed directory contains an extra entry, or two files of one
+     *                            directory the catalog marks for distinct contents hold identical bytes
      */
     void verified() {
         ProjectLayout layout = new ProjectLayout();
@@ -34,6 +36,8 @@ record ProjectStructure(ProjectRepository repository) {
         layout.requiredFiles().forEach(this::file);
         layout.optionalDirectories().forEach(this::optionalDirectory);
         layout.closedDirectories().forEach(relative -> this.closed(relative, layout));
+        SiblingContents siblings = new SiblingContents(this.repository());
+        layout.distinctDirectories().forEach(relative -> siblings.verified(this.path(relative)));
     }
 
     private void directory(String relative) {

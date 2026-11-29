@@ -20,6 +20,10 @@ import lombok.SneakyThrows;
  * suffix picks. Generating all that can be generated is what lets the corpus reach every suffix the
  * quote check reads while carrying only the few files no library here can write.
  *
+ * <p>A name may lead through subdirectories of the archive directory. Two suffixes of one format are
+ * written as identical bytes, and the project layout refuses identical files in one directory, so a
+ * fixture that stages both keeps one of them in a subdirectory.
+ *
  * @param workspace the directory the fixture was copied into
  */
 record FixtureAssets(Path workspace) {
@@ -44,7 +48,9 @@ record FixtureAssets(Path workspace) {
         Path directory = this.workspace().resolve(HELD);
         Files.createDirectories(directory);
         for (String name : named(written)) {
-            Files.write(directory.resolve(name), carried(name).orElseGet(() -> ArchivedFile.made(name)));
+            Path target = directory.resolve(name);
+            Files.createDirectories(target.getParent());
+            Files.write(target, carried(name).orElseGet(() -> ArchivedFile.made(name)));
         }
     }
 
