@@ -44,6 +44,33 @@ export const spanOver = (boxes: readonly (Extent | undefined)[]): Span | undefin
 }
 
 /**
+ * Gives where a point of the document falls on the ruler, which stands for the whole document over the
+ * height of the screen.
+ * @param point the point, measured from the top of the document.
+ * @param viewport the height of the screen, which the ruler spans.
+ * @param height the height of the whole document.
+ * @returns the position on the ruler.
+ */
+export const onRuler = (point: number, viewport: number, height: number): number => (point / height) * viewport
+
+/**
+ * Gives the band of the ruler standing for the part of the document on the screen, on the scale of the
+ * ticks. A browser keeps the scrollbar thumb of a long document at a least length, so the thumb moves on
+ * a scale of its own and can't show where the ticks of what is on the screen stand. The band is kept
+ * whole on the ruler, which may move it up by its least length at the end of the document.
+ * @param scrolled how far the document is scrolled.
+ * @param viewport the height of the screen, which the ruler spans.
+ * @param height the height of the whole document.
+ * @param least the shortest band drawn.
+ * @returns the stretch of the ruler the band covers.
+ */
+export const shownBand = (scrolled: number, viewport: number, height: number, least: number): Span => {
+  const length: number = Math.min(Math.max(onRuler(viewport, viewport, height), least), viewport)
+  const top: number = Math.max(Math.min(onRuler(scrolled, viewport, height), viewport - length), 0)
+  return { top, bottom: top + length }
+}
+
+/**
  * Gives where deleted lines stood: in the middle of the gap above the block that follows them, a little
  * above that block when nothing stands right above it or the two touch, or below the block they ended
  * when nothing follows them.

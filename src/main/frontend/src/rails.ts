@@ -1,11 +1,11 @@
 // Every mark beside the text stands on one rail left of the text column: a stretch of it for lines added
 // or changed since the last commit, a short cut across it where lines were deleted, and a dot on it for
 // the findings of a block, level with the block's first line. The ruler by the scrollbar shows every
-// change over the height of the whole document.
+// change over the height of the whole document, with a band for the part of it on the screen.
 
 import { MARK_SELECTOR } from './blocks.js'
 import { type Drawn, drawnChanges, type Piece } from './changes.js'
-import { DOT_PX, gapAt, lineMiddle, type Span, spanOver } from './geometry.js'
+import { DOT_PX, gapAt, lineMiddle, onRuler, type Span, shownBand, spanOver } from './geometry.js'
 import { followingAfter, type Located, markAt, marksWithin } from './marks.js'
 import { classOf } from './nodes.js'
 import { canvasOf } from './overlay.js'
@@ -261,6 +261,26 @@ export const measuredChanges = (doc: Document, located: Located, changes: readon
   return drawnChanges(stretches, cuts)
 }
 
+// The height of the whole document a rendering shows, never zero, since the ruler divides by it.
+const documentHeight = (doc: Document): number => Math.max(doc.documentElement.scrollHeight, 1)
+
+/**
+ * Draws on the ruler the band standing for the part of the document on the screen, in place of the one
+ * drawn before. It stands behind the ticks, which stay in reach of a click.
+ * @param ruler the ruler by the scrollbar.
+ * @param view the window of the shown rendering.
+ */
+export const viewMarked = (ruler: HTMLElement, view: Window): void => {
+  ruler.querySelector(':scope > .adocent-view')?.remove()
+  const band: Span = shownBand(view.scrollY, view.innerHeight, documentHeight(view.document), RULER_MIN_PX)
+  const element: HTMLDivElement = ruler.ownerDocument.createElement('div')
+  element.setAttribute('class', 'adocent-view')
+  element.setAttribute('aria-hidden', 'true')
+  element.style.setProperty('top', pixels(band.top))
+  element.style.setProperty('height', pixels(band.bottom - band.top))
+  ruler.prepend(element)
+}
+
 const tick = (ruler: HTMLElement, drawn: Drawn, view: Window, height: number): HTMLButtonElement => {
   const viewport: number = view.innerHeight
   // Keep document coordinates from the measurement, before another click changes the scroll position.
@@ -271,12 +291,10 @@ const tick = (ruler: HTMLElement, drawn: Drawn, view: Window, height: number): H
     `adocent-tick adocent-tick-${drawn.deleted ? 'deleted' : 'changed'}`,
     drawn.deleted ? 'Deleted since the last commit' : 'Changed since the last commit',
   )
-  element.style.setProperty('top', pixels((top / height) * viewport))
+  element.style.setProperty('top', pixels(onRuler(top, viewport, height)))
   if (!drawn.deleted) {
-    element.style.setProperty(
-      'height',
-      pixels(Math.max(((drawn.bottom - drawn.top) / height) * viewport, RULER_MIN_PX)),
-    )
+    const length: number = onRuler(drawn.bottom - drawn.top, viewport, height)
+    element.style.setProperty('height', pixels(Math.max(length, RULER_MIN_PX)))
   }
   element.addEventListener('click', (): void => {
     view.scrollTo(view.scrollX, middle - viewport / HALF)
@@ -299,7 +317,8 @@ export interface Chosen {
 }
 
 /**
- * Draws the marks of the changes of a rendering beside its text and on the ruler, in place of those drawn before.
+ * Draws the marks of the changes of a rendering beside its text and on the ruler, with the band for the part of
+ * the document on the screen, in place of those drawn before.
  * @param doc the shown rendering.
  * @param ruler the ruler by the scrollbar.
  * @param drawing the marks, and the update and the key of the mark whose runs the card compares.
@@ -318,7 +337,7 @@ export const changesPlaced = (
     return []
   }
   const left: number = railLeft(doc, view)
-  const height: number = Math.max(doc.documentElement.scrollHeight, 1)
+  const height: number = documentHeight(doc)
   const keys: readonly string[] = drawing.marks.map((mark: Drawn): string => {
     const key: string = `${mark.key}|${String(drawing.update)}`
     const element: HTMLButtonElement = button(
@@ -339,6 +358,7 @@ export const changesPlaced = (
     ruler.append(tick(ruler, mark, view, height))
     return key
   })
+  viewMarked(ruler, view)
   doc.body.append(layer)
   return keys
 }

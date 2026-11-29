@@ -229,7 +229,7 @@ describe('started', () => {
     expect(shownDocument(page).querySelector(':scope #adocent-markers')).toBeNull()
   })
 
-  it('draws the marks again when the rendering is resized or scrolled', async () => {
+  it('draws the marks again when the rendering is resized, and moves the band of the ruler when it is scrolled', async () => {
     const { page, opened } = preview()
     sent(opened.latest(), state(1))
     const doc: Document = await awaitShown(page, 'Guide 1')
@@ -237,6 +237,7 @@ describe('started', () => {
     doc.defaultView?.dispatchEvent(new Event('resize'))
     expect(dot(page)).not.toBe(before)
     doc.defaultView?.dispatchEvent(new Event('scroll'))
+    expect(page.ruler.querySelectorAll(':scope > .adocent-view')).toHaveLength(1)
     click(page.cardCloser)
     expect(page.card.hasAttribute('hidden')).toBe(true)
   })

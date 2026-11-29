@@ -26,6 +26,7 @@ import {
   markFor,
   measuredChanges,
   targetOf,
+  viewMarked,
 } from './rails.js'
 import { decoded, type Finding, type Rendering, type WatchState } from './state.js'
 
@@ -278,7 +279,10 @@ const listening = (preview: Preview, view: Window): void => {
   })
   on('pointerdown', (session: Session, event: Event): Session => pressed(preview, session, event))
   on('pointerup', (session: Session, event: Event): Session => released(preview, session, event))
-  on('scroll', (session: Session): Session => compared(preview, session, undefined))
+  on('scroll', (session: Session): Session => {
+    viewMarked(preview.page.ruler, view)
+    return compared(preview, session, undefined)
+  })
 }
 
 const DEFAULT_TITLE: string = 'adocent watch'

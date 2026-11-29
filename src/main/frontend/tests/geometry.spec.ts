@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { type Extent, gapAt, lineMiddle, spanOver, topmost } from '@/geometry.js'
+import { type Extent, gapAt, lineMiddle, onRuler, shownBand, spanOver, topmost } from '@/geometry.js'
 
 const box = (top: number, bottom: number): Extent => ({ top, bottom, height: bottom - top })
 
@@ -13,6 +13,32 @@ describe('spanOver', () => {
   it('covers nothing when no box shows anything', () => {
     expect(spanOver([NONE, undefined])).toBeUndefined()
     expect(spanOver([])).toBeUndefined()
+  })
+})
+
+describe('onRuler', () => {
+  it('scales a point of the document to the height of the screen', () => {
+    expect(onRuler(500, 800, 4000)).toBe(100)
+    expect(onRuler(0, 800, 4000)).toBe(0)
+    expect(onRuler(4000, 800, 4000)).toBe(800)
+  })
+})
+
+describe('shownBand', () => {
+  it('covers the part of the document on the screen, on the scale of the ruler', () => {
+    expect(shownBand(2000, 800, 8000, 3)).toStrictEqual({ top: 200, bottom: 280 })
+  })
+
+  it('keeps the band of a long document at its least length', () => {
+    expect(shownBand(400_000, 800, 800_000, 3)).toStrictEqual({ top: 400, bottom: 403 })
+  })
+
+  it('keeps the band whole on the ruler at the end of a long document', () => {
+    expect(shownBand(799_200, 800, 800_000, 3)).toStrictEqual({ top: 797, bottom: 800 })
+  })
+
+  it('covers the whole ruler for a document no taller than the screen', () => {
+    expect(shownBand(0, 800, 600, 3)).toStrictEqual({ top: 0, bottom: 800 })
   })
 })
 

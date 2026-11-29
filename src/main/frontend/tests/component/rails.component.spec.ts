@@ -11,6 +11,7 @@ import {
   markFor,
   measuredChanges,
   targetOf,
+  viewMarked,
 } from '@/rails.js'
 import type { Change, Finding } from '@/state.js'
 import { bodyOf, type Log, logged } from './support.js'
@@ -200,12 +201,32 @@ describe('changesPlaced', () => {
     ])
     expect(styled(ticks[0], 'height')).toMatch(/px$/u)
     expect(styled(ticks[1], 'height')).toBe('')
+    const band: Element | null = ruler.firstElementChild
+    expect([band?.className, band?.getAttribute('aria-hidden')]).toStrictEqual(['adocent-view', 'true'])
     for (const tick of ticks) {
       tick.dispatchEvent(new MouseEvent('click'))
     }
     changesRemoved(doc)
     expect(doc.querySelector(':scope #adocent-changes')).toBeNull()
     changesRemoved(null)
+  })
+
+  it('draws one band for the part of the document on the screen, behind the ticks', () => {
+    const view: Window | null = document.defaultView
+    if (view === null) {
+      throw new Error('The document has no window')
+    }
+    const ruler: HTMLDivElement = document.createElement('div')
+    ruler.append(document.createElement('button'))
+    viewMarked(ruler, view)
+    viewMarked(ruler, view)
+    const bands: readonly HTMLElement[] = [...ruler.querySelectorAll<HTMLElement>(':scope > .adocent-view')]
+    expect(bands).toHaveLength(1)
+    expect(ruler.firstElementChild).toBe(bands[0])
+    expect([styled(bands[0], 'top'), styled(bands[0], 'height')]).toStrictEqual([
+      '0px',
+      `${String(view.innerHeight)}px`,
+    ])
   })
 
   it('draws nothing in a document no window shows', () => {

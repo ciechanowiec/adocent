@@ -340,6 +340,16 @@ body {
     display: none;
 }
 
+/* The band for the part of the document on the screen, on the scale of the ticks, which the native
+   thumb of a long document doesn't keep. */
+.adocent-view {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--adocent-ink) 22%, transparent);
+}
+
 .adocent-tick {
     position: absolute;
     left: 1px;
