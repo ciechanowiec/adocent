@@ -90,6 +90,19 @@ record SentMoment(Instant instant, ZoneOffset offset, boolean seconds) {
         );
     }
 
+    /**
+     * Writes the day and the minute of the moment the way an archived message is named, in the offset
+     * the header writes it, so the name shows the clock the header shows.
+     *
+     * @return the year, month, day, hour and minute, as in {@code 2026-09-22-1405}
+     */
+    String stamp() {
+        LocalDateTime local = LocalDateTime.ofInstant(this.instant(), this.offset());
+        return "%04d-%02d-%02d-%02d%02d".formatted(
+            local.getYear(), local.getMonthValue(), local.getDayOfMonth(), local.getHour(), local.getMinute()
+        );
+    }
+
     private static Optional<SentMoment> placed(Matcher date) {
         String zone = date.group("zone").toLowerCase(Locale.ROOT);
         Optional<String> second = Optional.ofNullable(date.group("second"));

@@ -572,6 +572,7 @@
         "Source.StatusRequired",
         "Source.FileExists",
         "Source.DigestMatches",
+        "Source.EmailArchiveName",
         "Source.EmailFields",
         "Source.QuoteFound",
         "Source.QuoteLocated",

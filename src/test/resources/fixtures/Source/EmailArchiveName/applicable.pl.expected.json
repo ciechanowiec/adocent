@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Source.EmailArchiveName",
+    "message": "Nazwa pliku \"sample.eml\" nie zaczyna się od czasu wysłania wiadomości; zmień ją, na przykład na \"2026-06-15-0912-retention-of-platform-records.eml\"",
+    "line": 44,
+    "column": 1,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,61 @@
+= Mail Notes
+
+// adocent-fixture: source sample.eml
+// adocent-fixture: source Retention_of_platform_records(1).eml
+// adocent-fixture: source 2026-06-15-0913-retention.eml
+// adocent-fixture: source 2026-06-15-1112-retention.eml
+// adocent-fixture: source 2026-06-15-0912-Retention.eml
+// adocent-fixture: source 2026-06-15-0912_retention.eml
+
+Each entry below archives the message under a name that does not start with its sending time.
+
+[[sources]]
+== Sources
+
+. [[saved,The saved notice]]_The saved notice_
+[horizontal.source-fields]
+Title:: The saved notice
+Type:: Email
+Sender:: Registrar <registrar@example.invalid>
+Sent on:: 15 June 2026 09:12 UTC
+Archived as:: `.adocent/resources/sources/sample.eml`
+
+. [[copy,The second copy of the notice]]_The second copy of the notice_
+[horizontal.source-fields]
+Title:: The second copy of the notice
+Type:: Email
+Sender:: Registrar <registrar@example.invalid>
+Sent on:: 15 June 2026 09:12 UTC
+Archived as:: `.adocent/resources/sources/Retention_of_platform_records(1).eml`
+
+. [[minute,The notice a minute late]]_The notice a minute late_
+[horizontal.source-fields]
+Title:: The notice a minute late
+Type:: Email
+Sender:: Registrar <registrar@example.invalid>
+Sent on:: 15 June 2026 09:12 UTC
+Archived as:: `.adocent/resources/sources/2026-06-15-0913-retention.eml`
+
+. [[local,The notice in local time]]_The notice in local time_
+[horizontal.source-fields]
+Title:: The notice in local time
+Type:: Email
+Sender:: Registrar <registrar@example.invalid>
+Sent on:: 15 June 2026 09:12 UTC
+Archived as:: `.adocent/resources/sources/2026-06-15-1112-retention.eml`
+
+. [[capital,The notice with a capital letter]]_The notice with a capital letter_
+[horizontal.source-fields]
+Title:: The notice with a capital letter
+Type:: Email
+Sender:: Registrar <registrar@example.invalid>
+Sent on:: 15 June 2026 09:12 UTC
+Archived as:: `.adocent/resources/sources/2026-06-15-0912-Retention.eml`
+
+. [[underscore,The notice with an underscore]]_The notice with an underscore_
+[horizontal.source-fields]
+Title:: The notice with an underscore
+Type:: Email
+Sender:: Registrar <registrar@example.invalid>
+Sent on:: 15 June 2026 09:12 UTC
+Archived as:: `.adocent/resources/sources/2026-06-15-0912_retention.eml`

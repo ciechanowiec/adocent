@@ -1013,6 +1013,7 @@ include::src/main/resources/reference/wording.schema.json[]
 === Archived Sources and Digests
 
 . [[archived-source]]An archived source preserves the consulted file's bytes. Copy the exact consulted file into `.adocent/resources/sources/`. The xref:#source-record-catalog[`Archived as`] value is a path relative to the xref:#project-root[repository root]. The path must name a regular file inside that archive directory and contain no symbolic link.
+. [[email-archive-name]]Name an archived email file after the time the message was sent. The name starts with the date and minute from the message's `Date` header, as the header writes them. For example, `Date: Tue, 22 Sep 2026 14:05:31 +0200` gives `2026-09-22-1405`. The time isn't converted to another zone, and the seconds are left out. A short description in lowercase letters, digits, and hyphens can follow, as in `2026-09-22-1405-delivery-delay.eml`. Two messages saved under one subject then receive different names. xref:#lint-command[Lint] reports any other name of an `.eml` archive and suggests one built from the time and the subject. Renaming the file leaves its bytes and xref:#source-digest[digest] unchanged, so update only the `Archived as` path.
 . [[source-digest]]The SHA-256 digest identifies the xref:#archived-source[archived source]'s bytes. Calculate the digest of the archived bytes. For example, after saving a source as `delivery.txt`, use one command for the operating system:
 +
 [source,bash]

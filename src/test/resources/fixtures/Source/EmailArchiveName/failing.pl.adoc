@@ -1,0 +1,61 @@
+= Mail Notes
+
+// adocent-fixture: source sample.eml
+// adocent-fixture: source Retention_of_platform_records(1).eml
+// adocent-fixture: source 2026-06-15-0913-retention.eml
+// adocent-fixture: source 2026-06-15-1112-retention.eml
+// adocent-fixture: source 2026-06-15-0912-Retention.eml
+// adocent-fixture: source 2026-06-15-0912_retention.eml
+
+Each entry below archives the message under a name that does not start with its sending time.
+
+[[sources]]
+== Źródła
+
+. [[saved,The saved notice]]_The saved notice_
+[horizontal.source-fields]
+Tytuł:: The saved notice
+Typ:: Wiadomość e-mail
+Nadawca:: Registrar <registrar@example.invalid>
+Wysłano:: 15 czerwca 2026 r. 09:12 UTC
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.eml`
+
+. [[copy,The second copy of the notice]]_The second copy of the notice_
+[horizontal.source-fields]
+Tytuł:: The second copy of the notice
+Typ:: Wiadomość e-mail
+Nadawca:: Registrar <registrar@example.invalid>
+Wysłano:: 15 czerwca 2026 r. 09:12 UTC
+Zarchiwizowano jako:: `.adocent/resources/sources/Retention_of_platform_records(1).eml`
+
+. [[minute,The notice a minute late]]_The notice a minute late_
+[horizontal.source-fields]
+Tytuł:: The notice a minute late
+Typ:: Wiadomość e-mail
+Nadawca:: Registrar <registrar@example.invalid>
+Wysłano:: 15 czerwca 2026 r. 09:12 UTC
+Zarchiwizowano jako:: `.adocent/resources/sources/2026-06-15-0913-retention.eml`
+
+. [[local,The notice in local time]]_The notice in local time_
+[horizontal.source-fields]
+Tytuł:: The notice in local time
+Typ:: Wiadomość e-mail
+Nadawca:: Registrar <registrar@example.invalid>
+Wysłano:: 15 czerwca 2026 r. 09:12 UTC
+Zarchiwizowano jako:: `.adocent/resources/sources/2026-06-15-1112-retention.eml`
+
+. [[capital,The notice with a capital letter]]_The notice with a capital letter_
+[horizontal.source-fields]
+Tytuł:: The notice with a capital letter
+Typ:: Wiadomość e-mail
+Nadawca:: Registrar <registrar@example.invalid>
+Wysłano:: 15 czerwca 2026 r. 09:12 UTC
+Zarchiwizowano jako:: `.adocent/resources/sources/2026-06-15-0912-Retention.eml`
+
+. [[underscore,The notice with an underscore]]_The notice with an underscore_
+[horizontal.source-fields]
+Tytuł:: The notice with an underscore
+Typ:: Wiadomość e-mail
+Nadawca:: Registrar <registrar@example.invalid>
+Wysłano:: 15 czerwca 2026 r. 09:12 UTC
+Zarchiwizowano jako:: `.adocent/resources/sources/2026-06-15-0912_retention.eml`

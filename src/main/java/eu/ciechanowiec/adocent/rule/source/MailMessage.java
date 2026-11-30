@@ -10,12 +10,13 @@ import java.util.Optional;
  * it encloses is a message of its own whose text follows. The own text is one stretch of the text the
  * quote check searches, which is empty when the message says nothing.
  *
- * @param sender the one sender its {@code From} header names, absent when it names no one sender
- * @param sent   when its {@code Date} header says it was sent, absent when no instant can be read
- * @param start  the offset its own text starts at in the searched text
- * @param end    the offset its own text ends at, equal to the start when it has none
+ * @param sender  the one sender its {@code From} header names, absent when it names no one sender
+ * @param sent    when its {@code Date} header says it was sent, absent when no instant can be read
+ * @param subject its decoded {@code Subject} header, absent when it writes none
+ * @param start   the offset its own text starts at in the searched text
+ * @param end     the offset its own text ends at, equal to the start when it has none
  */
-record MailMessage(Optional<Mailbox> sender, Optional<SentMoment> sent, int start, int end) {
+record MailMessage(Optional<Mailbox> sender, Optional<SentMoment> sent, Optional<String> subject, int start, int end) {
 
     /**
      * Says whether the message has text of its own.

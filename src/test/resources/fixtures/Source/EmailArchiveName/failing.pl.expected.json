@@ -1,0 +1,50 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Source.EmailArchiveName",
+    "message": "Nazwa pliku \"sample.eml\" nie zaczyna się od czasu wysłania wiadomości; zmień ją, na przykład na \"2026-06-15-0912-retention-of-platform-records.eml\"",
+    "line": 21,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Source.EmailArchiveName",
+    "message": "Nazwa pliku \"Retention_of_platform_records(1).eml\" nie zaczyna się od czasu wysłania wiadomości; zmień ją, na przykład na \"2026-06-15-0912-retention-of-platform-records.eml\"",
+    "line": 29,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Source.EmailArchiveName",
+    "message": "Nazwa pliku \"2026-06-15-0913-retention.eml\" nie zaczyna się od czasu wysłania wiadomości; zmień ją, na przykład na \"2026-06-15-0912-retention-of-platform-records.eml\"",
+    "line": 37,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Source.EmailArchiveName",
+    "message": "Nazwa pliku \"2026-06-15-1112-retention.eml\" nie zaczyna się od czasu wysłania wiadomości; zmień ją, na przykład na \"2026-06-15-0912-retention-of-platform-records.eml\"",
+    "line": 45,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Source.EmailArchiveName",
+    "message": "Nazwa pliku \"2026-06-15-0912-Retention.eml\" nie zaczyna się od czasu wysłania wiadomości; zmień ją, na przykład na \"2026-06-15-0912-retention-of-platform-records.eml\"",
+    "line": 53,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Source.EmailArchiveName",
+    "message": "Nazwa pliku \"2026-06-15-0912_retention.eml\" nie zaczyna się od czasu wysłania wiadomości; zmień ją, na przykład na \"2026-06-15-0912-retention-of-platform-records.eml\"",
+    "line": 61,
+    "column": 1,
+    "severity": "error"
+  }
+]

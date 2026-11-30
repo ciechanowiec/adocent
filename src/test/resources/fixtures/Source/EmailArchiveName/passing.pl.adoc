@@ -1,0 +1,32 @@
+= Mail Notes
+
+// adocent-fixture: source 2026-06-15-0912-retention-of-platform-records.eml
+// adocent-fixture: source 2026-06-15-0912.eml
+// adocent-fixture: source 2026-06-15-0912-registrar-notice-2.eml
+
+[[sources]]
+== Źródła
+
+. [[described,The described notice]]_The described notice_
+[horizontal.source-fields]
+Tytuł:: The described notice
+Typ:: Wiadomość e-mail
+Nadawca:: Registrar <registrar@example.invalid>
+Wysłano:: 15 czerwca 2026 r. 09:12 UTC
+Zarchiwizowano jako:: `.adocent/resources/sources/2026-06-15-0912-retention-of-platform-records.eml`
+
+. [[bare,The bare notice]]_The bare notice_
+[horizontal.source-fields]
+Tytuł:: The bare notice
+Typ:: Wiadomość e-mail
+Nadawca:: Registrar <registrar@example.invalid>
+Wysłano:: 15 czerwca 2026 r. 09:12 UTC
+Zarchiwizowano jako:: `.adocent/resources/sources/2026-06-15-0912.eml`
+
+. [[renamed,The notice under another description]]_The notice under another description_
+[horizontal.source-fields]
+Tytuł:: The notice under another description
+Typ:: Wiadomość e-mail
+Nadawca:: Registrar <registrar@example.invalid>
+Wysłano:: 15 czerwca 2026 r. 09:12 UTC
+Zarchiwizowano jako:: `.adocent/resources/sources/2026-06-15-0912-registrar-notice-2.eml`

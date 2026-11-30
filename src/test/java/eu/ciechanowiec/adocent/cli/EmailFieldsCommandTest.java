@@ -26,7 +26,7 @@ class EmailFieldsCommandTest {
 
     private static final String ARCHIVE = ".adocent/resources/sources/record.txt";
 
-    private static final String MESSAGE = ".adocent/resources/sources/gate.eml";
+    private static final String MESSAGE = ".adocent/resources/sources/2026-09-22-1405-gate.eml";
 
     private static final String INCLUDED = "bibliography/entry.adoc";
 

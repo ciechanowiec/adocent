@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Source.EmailArchiveName",
+    "message": "The file name \"sample.eml\" does not start with the time the message was sent; rename the file, for example to \"2026-06-15-0912-retention-of-platform-records.eml\"",
+    "line": 44,
+    "column": 1,
+    "severity": "error"
+  }
+]

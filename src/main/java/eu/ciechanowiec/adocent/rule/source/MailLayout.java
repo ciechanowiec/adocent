@@ -92,6 +92,7 @@ final class MailLayout {
             new MailMessage(
                 message.part().header("From").flatMap(Mailbox::header),
                 message.part().header("Date").flatMap(SentMoment::header),
+                message.part().header("Subject").map(value -> new EncodedWords(value).decoded()),
                 Math.min(start, this.length.get()), this.length.get()
             )
         );

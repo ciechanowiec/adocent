@@ -2319,6 +2319,17 @@
     "failingExample": "SHA-256:: `+0000000000000000000000000000000000000000000000000000000000000000+`"
   },
   {
+    "id": "Source.EmailArchiveName",
+    "group": "Source",
+    "name": "EmailArchiveName",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Archived stored message whose file name does not start with the date and time its Date header writes, as YYYY-MM-DD-HHMM, optionally followed by a hyphenated lowercase description",
+    "rationale": "A mail client names a saved message after its subject, so messages of one thread differ only by an appended counter, while the sending time names each message once.",
+    "reference": "README.adoc#email-archive-name",
+    "failingExample": "Archived as:: `.adocent/resources/sources/Re_ Delivery delay (1).eml`"
+  },
+  {
     "id": "Source.EmailFields",
     "group": "Source",
     "name": "EmailFields",

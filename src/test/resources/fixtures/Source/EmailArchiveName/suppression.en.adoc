@@ -1,0 +1,16 @@
+= Mail Notes
+
+// adocent-fixture: source sample.eml
+
+[[sources]]
+== Sources
+
+// adocent-disable Source.EmailArchiveName
+. [[saved,The saved notice]]_The saved notice_
+[horizontal.source-fields]
+Title:: The saved notice
+Type:: Email
+Sender:: Registrar <registrar@example.invalid>
+Sent on:: 15 June 2026 09:12 UTC
+Archived as:: `.adocent/resources/sources/sample.eml`
+// adocent-enable Source.EmailArchiveName

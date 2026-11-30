@@ -2305,6 +2305,10 @@
       "en": "The \"%s\" value \"%s\" is not when \"%s\" was sent, which is %s",
       "pl": "Pole \"%s\" podaje \"%s\", ale wiadomość \"%s\" wysłano %s"
     },
+    "message.source.emailArchiveName.name": {
+      "en": "The file name \"%s\" does not start with the time the message was sent; rename the file, for example to \"%s\"",
+      "pl": "Nazwa pliku \"%s\" nie zaczyna się od czasu wysłania wiadomości; zmień ją, na przykład na \"%s\""
+    },
     "message.source.rulingReferences.prose": {
       "en": "Omit the ruling database number or report-series reference; cite its source record",
       "pl": "Pomiń numer orzeczenia w bazie danych lub odesłanie do zbioru orzeczeń; powołaj się na pozycję orzeczenia w wykazie źródeł"

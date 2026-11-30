@@ -56,6 +56,11 @@ public enum SourceMessage implements FindingWording {
     SENT_DIFFERS("message.source.emailFields.sent"),
 
     /**
+     * An archived message whose file name does not start with the time the message was sent.
+     */
+    EMAIL_NAME("message.source.emailArchiveName.name"),
+
+    /**
      * A ruling database number or report-series reference written in prose or a citation.
      */
     RULING_REFERENCE("message.source.rulingReferences.prose"),

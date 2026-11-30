@@ -97,7 +97,7 @@ class MailAddressTest {
         }
     )
     void namesAMessageSentAtTheSameInstantToTheCoarserPrecision(String timestamp, String date, boolean named) {
-        MailMessage message = new MailMessage(Optional.of(ANNA), SentMoment.header(date), 0, 0);
+        MailMessage message = new MailMessage(Optional.of(ANNA), SentMoment.header(date), Optional.empty(), 0, 0);
         assertEquals(named, MailAddress.read("anna.nowak@example.com, " + timestamp).orElseThrow().names(message));
     }
 
@@ -105,8 +105,12 @@ class MailAddressTest {
     void namesNoMessageWithoutAReadableSenderOrTimestamp() {
         MailAddress address = MailAddress.read("anna.nowak@example.com, 22 September 2026 14:05 +02:00").orElseThrow();
         Optional<SentMoment> sent = SentMoment.header("Tue, 22 Sep 2026 14:05:31 +0200");
-        assertFalse(address.names(new MailMessage(Optional.empty(), sent, 0, 0)));
-        assertFalse(address.names(new MailMessage(Optional.of(ANNA), Optional.empty(), 0, 0)));
-        assertFalse(address.names(new MailMessage(Optional.of(new Mailbox("", "piotr@example.com")), sent, 0, 0)));
+        assertFalse(address.names(new MailMessage(Optional.empty(), sent, Optional.empty(), 0, 0)));
+        assertFalse(address.names(new MailMessage(Optional.of(ANNA), Optional.empty(), Optional.empty(), 0, 0)));
+        assertFalse(
+            address.names(
+                new MailMessage(Optional.of(new Mailbox("", "piotr@example.com")), sent, Optional.empty(), 0, 0)
+            )
+        );
     }
 }

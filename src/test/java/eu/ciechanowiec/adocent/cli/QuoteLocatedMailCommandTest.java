@@ -24,7 +24,7 @@ class QuoteLocatedMailCommandTest {
 
     private static final String ARCHIVE = ".adocent/resources/sources/record.txt";
 
-    private static final String THREAD = ".adocent/resources/sources/gates.eml";
+    private static final String THREAD = ".adocent/resources/sources/2026-09-25-0700-gates.eml";
 
     private static final String INCLUDED = "bibliography/entry.adoc";
 

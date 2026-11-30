@@ -32,7 +32,7 @@ class LineEndingsCommandTest {
 
     private static final String TEXT = ".adocent/resources/sources/record.txt";
 
-    private static final String MAIL = ".adocent/resources/sources/message.eml";
+    private static final String MAIL = ".adocent/resources/sources/2026-09-22-1405-record.eml";
 
     private static final String CONTENT = "The gate is open.\r\n";
 
