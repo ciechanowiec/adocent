@@ -20,7 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
  * What the recompression asks of qpdf, and what an export is left with when qpdf does not deliver.
  *
  * <p>A recording executable stands in for qpdf, so each way the real one can end is provoked on demand:
- * writing the target, refusing with the exit code of an error or of a warning, never answering, and not
+ * writing the file it is handed, refusing with the exit code of an error or of a warning, never answering, and not
  * being there at all. A failing call goes through the output file of an export, which is what decides
  * whether the file an earlier run wrote survives.
  */
@@ -39,16 +39,21 @@ class CompactedPdfCallTest {
     private static final Duration PATIENT = Duration.ofMinutes(1);
 
     @Test
-    void asksForObjectStreamsAndTheStrongestCompressionOverAnIntermediateItRemoves(
+    void asksForObjectStreamsAndTheStrongestCompressionBetweenIntermediatesItRemoves(
         @TempDir Path root, @TempDir Path aside
     ) {
         RecordingQpdf qpdf = RecordingQpdf.answering(aside);
-        Path target = root.resolve("answered.pdf");
+        Path target = root.resolve("answered.pdf.part");
         new CompactedPdf(writing(), qpdf.command(PATIENT)).into(target);
         List<String> recorded = qpdf.recorded();
         assertEquals(ASKED, recorded.subList(0, ASKED.size()));
-        assertEquals(List.of(target.toAbsolutePath().toString()), recorded.subList(ASKED.size() + 1, recorded.size()));
-        assertFalse(Files.exists(Path.of(recorded.get(ASKED.size()))), recorded.toString());
+        List<String> opened = recorded.subList(ASKED.size(), recorded.size());
+        assertEquals(2, opened.size(), recorded.toString());
+        for (String intermediate : opened) {
+            assertTrue(intermediate.endsWith(".pdf"), intermediate);
+            assertFalse(intermediate.startsWith(root.toString()), intermediate);
+            assertFalse(Files.exists(Path.of(intermediate)), intermediate);
+        }
         assertEquals(RENDERED, latin(target));
     }
 
@@ -103,7 +108,9 @@ class CompactedPdfCallTest {
         assertEquals(STALE, latin(root.resolve(OUTPUT)));
         assertFalse(Files.exists(root.resolve(OUTPUT + ".part")));
         List<String> recorded = qpdf.recorded();
-        assertFalse(Files.exists(Path.of(recorded.get(ASKED.size()))), recorded.toString());
+        for (String intermediate : recorded.subList(ASKED.size(), recorded.size())) {
+            assertFalse(Files.exists(Path.of(intermediate)), intermediate);
+        }
     }
 
     private static Rendering writing() {

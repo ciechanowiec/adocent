@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 
 /**
@@ -20,9 +21,12 @@ import java.util.List;
  * for pictures alone. Object streams need PDF 1.5, which is the version the written file declares.
  *
  * <p>The rendering is written to a file outside the project of the author, which qpdf reads while it
- * writes the target. A rendering that takes several passes, as floating footnotes do, finishes all of
- * them before qpdf is called once. The intermediate is removed once the call has ended, whichever way
- * it turns out.
+ * writes a second such file, and the second file is then moved onto the target. Both files qpdf opens
+ * are named as PDF files, because a system may confine qpdf to files named that way, as the AppArmor
+ * profile Ubuntu ships with it does, and a target such as the scratch file of an export is named
+ * otherwise. A rendering that takes several passes, as floating footnotes do, finishes all of them
+ * before qpdf is called once. Both intermediates are removed once the call has ended, whichever way it
+ * turns out.
  *
  * <p>Only a call that ends without any complaint is accepted. qpdf names a damaged structure it repaired
  * with a warning and a distinct exit code, and a PDF that needed repairing is not one the backend
@@ -54,13 +58,19 @@ record CompactedPdf(Rendering pdf, QpdfCommand command) implements Rendering {
     }
 
     private void compacted(Path source, Path target) {
-        ProcessBuilder builder = new ProcessBuilder(this.arguments(source, target)).redirectErrorStream(true);
-        ExternalAnswer answer = this.answered(builder);
-        if (answer.code() != SUCCESS) {
-            throw new FailedRunException(
-                "The %s command refused the PDF, saying: %s"
-                    .formatted(this.command().executable(), answer.text().strip())
-            );
+        Path written = staged();
+        try {
+            ProcessBuilder builder = new ProcessBuilder(this.arguments(source, written)).redirectErrorStream(true);
+            ExternalAnswer answer = this.answered(builder);
+            if (answer.code() != SUCCESS) {
+                throw new FailedRunException(
+                    "The %s command refused the PDF, saying: %s"
+                        .formatted(this.command().executable(), answer.text().strip())
+                );
+            }
+            moved(written, target);
+        } finally {
+            discarded(written);
         }
     }
 
@@ -112,19 +122,33 @@ record CompactedPdf(Rendering pdf, QpdfCommand command) implements Rendering {
             return Files.createTempFile(PREFIX, SUFFIX);
         } catch (IOException exception) {
             throw new FailedRunException(
-                "The PDF conversion cannot create the file it renders into before compression", exception
+                "The PDF conversion cannot create the files it compresses the PDF through", exception
             );
         }
     }
 
     /*
-     * Takes the intermediate away once the call has ended. What went wrong is what the run reports,
+     * The written file stands outside the project and the target inside it, which can be another file
+     * system, so the move may be a copy followed by a deletion rather than a rename.
+     */
+    private static void moved(Path written, Path target) {
+        try {
+            Files.move(written, target, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException exception) {
+            throw new FailedRunException(
+                "The compressed PDF cannot be moved to %s".formatted(target), exception
+            );
+        }
+    }
+
+    /*
+     * Takes an intermediate away once the call has ended. What went wrong is what the run reports,
      * so a cleanup that cannot finish leaves the intermediate where it lies rather than raising a
      * second failure over the one already on its way out and saying nothing of it.
      */
-    private static void discarded(Path rendered) {
+    private static void discarded(Path intermediate) {
         try {
-            Files.deleteIfExists(rendered);
+            Files.deleteIfExists(intermediate);
         } catch (IOException _) {
             // The intermediate is written outside the project of the author and is nothing they read.
         }

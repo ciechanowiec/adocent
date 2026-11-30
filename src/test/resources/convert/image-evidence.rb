@@ -8,6 +8,57 @@ require 'digest'
 # level of its stream do not change, and also by its stored bytes and their
 # length, which they do.
 
+# pdf-reader undoes the PNG row filters of a picture by keeping every decoded
+# pixel as an array of its own, which holds the largest drawn picture in more
+# memory than the heap the whole test run shares. The same filters are undone
+# here a row at a time, keeping only the row above, with the arithmetic of that
+# reading, so the samples decoded are the ones it decodes.
+module RowByRowPredictor
+  private
+
+  def png_depredict data
+    return data if @options[:Predictor].to_i < 10
+    step = @options[:Colors] || 1
+    above = []
+    data.bytes.each_slice(step * @options[:Columns] + 1).map do |filter, *row|
+      above = unfiltered filter, row, above, step
+      row.pack 'C*'
+    end.join
+  end
+
+  def unfiltered filter, row, above, step
+    row.each_index do |index|
+      left = index < step ? 0 : row[index - step]
+      upper = above[index] || 0
+      corner = index < step ? 0 : above[index - step] || 0
+      row[index] = (row[index] + predicted(filter, left, upper, corner)) % 256
+    end
+    row
+  end
+
+  def predicted filter, left, upper, corner
+    case filter
+    when 0 then 0
+    when 1 then left
+    when 2 then upper
+    when 3 then (left + upper) / 2
+    when 4 then paeth left, upper, corner
+    else raise PDF::Reader::MalformedPDFError, "Invalid filter algorithm #{filter}"
+    end
+  end
+
+  def paeth left, upper, corner
+    estimate = left + upper - corner
+    from_left = (estimate - left).abs
+    from_upper = (estimate - upper).abs
+    from_corner = (estimate - corner).abs
+    return left if from_left <= from_upper && from_left <= from_corner
+    from_upper <= from_corner ? upper : corner
+  end
+end
+
+PDF::Reader::Filter::Depredict.prepend RowByRowPredictor
+
 # A text string of a PDF is UTF-16 when it opens with a byte order mark, and
 # PDFDocEncoding otherwise, whose printable ASCII range is all the fixture uses.
 def text value
