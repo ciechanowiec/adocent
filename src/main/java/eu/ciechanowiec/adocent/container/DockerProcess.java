@@ -103,9 +103,12 @@ public record DockerProcess(List<String> arguments) {
         try {
             return diagnostics.get();
         } catch (ExecutionException exception) {
-            throw exception.getCause() instanceof FailedRunException failed
-                ? new FailedRunException(Optional.ofNullable(failed.getMessage()).orElse(UNREPORTED), exception)
-                : new FailedRunException(UNREPORTED, exception);
+            throw new FailedRunException(
+                exception.getCause() instanceof FailedRunException failed
+                    ? Optional.ofNullable(failed.getMessage()).orElse(UNREPORTED)
+                    : UNREPORTED,
+                exception
+            );
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             throw new FailedRunException(INTERRUPTED, exception);

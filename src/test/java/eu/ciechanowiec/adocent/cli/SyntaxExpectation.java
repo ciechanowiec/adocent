@@ -10,4 +10,11 @@ import java.util.List;
  * @param rules   every rule the complete run reports, in the order it reports them
  */
 record SyntaxExpectation(String message, int offset, List<String> rules) {
+
+    /**
+     * Copies the rules so that the expectation stays the one it was stated as.
+     */
+    SyntaxExpectation {
+        rules = List.copyOf(rules);
+    }
 }

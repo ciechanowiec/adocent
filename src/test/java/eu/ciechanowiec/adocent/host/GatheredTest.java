@@ -66,7 +66,9 @@ class GatheredTest {
     @Test
     void answersARuleWaitingOnAThreadOfTheCommonPool() {
         Gathered<String> gathered = Gathered.started(() -> STATED, UNSTATED);
-        assertEquals(STATED, ForkJoinPool.commonPool().submit(gathered::joined).join());
+        try (ForkJoinPool common = ForkJoinPool.commonPool()) {
+            assertEquals(STATED, common.submit(gathered::joined).join());
+        }
     }
 
     private static String stated() {

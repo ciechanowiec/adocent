@@ -64,9 +64,9 @@ class SourceHighlightingTest {
     void placesTheFindingAtTheFaultyContentLineAndNamesItsColumn() {
         List<Finding> later = this.findings(ROUGE, "[source,json]" + DELIMITER + "{\n  \"id\": 7\n}\nport" + DELIMITER);
         assertEquals(List.of(10), later.stream().map(finding -> finding.span().startLine()).toList());
-        assertEquals(List.of(this.message("json", 4, 1)), later.stream().map(Finding::message).toList());
+        assertEquals(List.of(this.jsonMessage(4, 1)), later.stream().map(Finding::message).toList());
         List<Finding> within = this.findings(ROUGE, "[source,json]" + DELIMITER + "{\"id\": 7, port}" + DELIMITER);
-        assertEquals(List.of(this.message("json", 1, PORT_COLUMN)), within.stream().map(Finding::message).toList());
+        assertEquals(List.of(this.jsonMessage(1, PORT_COLUMN)), within.stream().map(Finding::message).toList());
     }
 
     @ParameterizedTest
@@ -105,8 +105,10 @@ class SourceHighlightingTest {
         assertEquals(List.of(), this.findings(ROUGE, block));
     }
 
-    private String message(String tag, int line, int column) {
-        return WordingCatalog.carried().formatted(MarkupBlockMessage.HIGHLIGHT_ERROR, this.language, tag, line, column);
+    private String jsonMessage(int line, int column) {
+        return WordingCatalog.carried().formatted(
+            MarkupBlockMessage.HIGHLIGHT_ERROR, this.language, "json", line, column
+        );
     }
 
     private static String unescaped(String text) {

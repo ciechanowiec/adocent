@@ -47,8 +47,10 @@ class ParagraphHeaderLinkTest {
             Map.entry("capitalLater", "Stored xref:#widget[Widgets]"),
             Map.entry("body", "The warehouse keeps the widgets until a truck collects them."),
             Map.entry(
-                "anchors", "[[widget]]A widget is a part that a factory assembles.\n\n"
-                    + "[[acme-api]]The catalog is served over the Acme API."
+                "anchors", """
+                    [[widget]]A widget is a part that a factory assembles.
+
+                    [[acme-api]]The catalog is served over the Acme API."""
             )
         ),
         Language.POLISH, Map.ofEntries(
@@ -65,8 +67,10 @@ class ParagraphHeaderLinkTest {
             Map.entry("capitalLater", "Przechowywane xref:#towar[Towary]"),
             Map.entry("body", "Magazyn przechowuje towary do przyjazdu ciężarówki."),
             Map.entry(
-                "anchors", "[[towar]]Fabryka montuje każdy towar z części.\n\n"
-                    + "[[acme-api]]Katalog jest udostępniany przez Acme API."
+                "anchors", """
+                    [[towar]]Fabryka montuje każdy towar z części.
+
+                    [[acme-api]]Katalog jest udostępniany przez Acme API."""
             )
         )
     );
