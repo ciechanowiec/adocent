@@ -47,14 +47,15 @@ ARG JAVA_IMAGE=eclipse-temurin:25-jdk@sha256:e787e08ef76f4c16866108cd7f9fcd96a68
 
 # A Java 25 runtime and the JDK jar tool that lists archive entries below, Pandoc for DOCX conversion,
 # pdftotext for PDF text extraction and pdftoppm for rendering the pages of a PDF without a text
-# layer, and the fonts the PDF backend renders with. Optical character recognition needs no tool
-# here: the recognition models are run by a Java library the image carries beside the others.
+# layer, qpdf for the lossless recompression that finishes a PDF export, and the fonts the PDF backend
+# renders with. Optical character recognition needs no tool here: the recognition models are run by a
+# Java library the image carries beside the others.
 #
 # Each package is pinned to the version the distribution of the base image supplies, so a rebuild puts
 # the same tools under the JAR. A version the distribution has since replaced fails the build rather
 # than installing another; refresh the pins together with the base image:
 #
-#   apt-cache policy pandoc poppler-utils git fonts-dejavu fonts-liberation2 fonts-noto-core \
+#   apt-cache policy pandoc poppler-utils qpdf git fonts-dejavu fonts-liberation2 fonts-noto-core \
 #       fonts-noto-color-emoji zip
 FROM ${JAVA_IMAGE} AS external-tools
 RUN set -eux; \
@@ -62,6 +63,7 @@ RUN set -eux; \
     DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
         pandoc=3.7.0.2+ds-1 \
         poppler-utils=26.01.0-2ubuntu0.3 \
+        qpdf=12.3.2-1 \
         git=1:2.53.0-1ubuntu1.1 \
         fonts-dejavu=2.37-8build1 \
         fonts-liberation2=1:2.1.5-3build1 \

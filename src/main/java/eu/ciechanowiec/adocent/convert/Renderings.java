@@ -16,10 +16,12 @@ import org.asciidoctor.extension.Treeprocessor;
  * @param source    the document to convert, which names the directory a converter is called in
  * @param parsed    the parsed document a route that cannot read AsciiDoc is fed from
  * @param pandoc    the Pandoc executable a DOCX conversion calls
+ * @param qpdf      the qpdf executable a PDF conversion is recompressed with
  * @param resources the themes, fonts and reference documents the run is styled by
  */
 record Renderings(
-    SourceDocument source, ParsedDocument parsed, PandocCommand pandoc, ConversionResources resources
+    SourceDocument source, ParsedDocument parsed, PandocCommand pandoc, QpdfCommand qpdf,
+    ConversionResources resources
 ) {
 
     /**
@@ -31,8 +33,9 @@ record Renderings(
     Rendering of(OutputFormat format) {
         return switch (format) {
             case HTML -> new HtmlConversion(this.source(), this.tree(false, false));
-            case PDF -> new PdfConversion(
-                this.source(), this.tree(false, this.floating()), this.resources()
+            case PDF -> new CompactedPdf(
+                new PdfConversion(this.source(), this.tree(false, this.floating()), this.resources()),
+                this.qpdf()
             );
             case DOCX -> this.docx();
         };

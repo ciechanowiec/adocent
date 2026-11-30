@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.convert;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.SafePath;
@@ -51,6 +52,14 @@ class ConversionRunTest {
         run(root, RecordingPandoc.answering(aside, rendering(aside)))
             .produced(EnumSet.allOf(OutputFormat.class));
         assertEquals(List.of("fixture.html", "fixture.pdf", "fixture.docx"), readable(root));
+    }
+
+    @Test
+    void finishesThePdfWithTheRecompressionIntoObjectStreams(@TempDir Path root, @TempDir Path aside) {
+        run(root, RecordingPandoc.answering(aside, rendering(aside))).produced(EnumSet.of(OutputFormat.PDF));
+        String written = read(root.resolve("fixture.pdf"));
+        assertTrue(written.startsWith("%PDF-1.5"), written.substring(0, "%PDF-1.5".length()));
+        assertTrue(written.contains("/ObjStm"));
     }
 
     @Test
