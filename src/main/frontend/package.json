@@ -28,6 +28,27 @@
         "reason": "The flaw needs Windows and untrusted arguments passed to a batch file through cmd.exe. Here cross-spawn runs only inside ESLint, a development tool of the Airness harness, which passes it no untrusted input, and adocent never ships it.",
         "mitigation": "Remove this entry once the Airness harness resolves cross-spawn 7.1.0 or later for ESLint.",
         "addedOn": "2026-12-01"
+      },
+      {
+        "package": "minimatch",
+        "advisory": "GHSA-cf2h-pxjq-68xw",
+        "reason": "The slow compile needs a long wildcard pattern from an untrusted source. Here minimatch runs only inside ESLint, typescript-estree, SonarJS and type-coverage, development tools of the Airness harness, which compile the glob patterns of the repository's own configuration, and adocent never ships it.",
+        "mitigation": "Remove this entry once the Airness harness approves minimatch 11.0.7 or later for its analyzers in place of the 11.0.4 it pins.",
+        "addedOn": "2026-12-01"
+      },
+      {
+        "package": "minimatch",
+        "advisory": "GHSA-c859-jr93-m5j4",
+        "reason": "The flaw lets an escaped path from an untrusted source match other paths. Here minimatch runs only inside ESLint, typescript-estree, SonarJS and type-coverage, development tools of the Airness harness, which match the repository's own files against its own configuration, and adocent never ships it.",
+        "mitigation": "Remove this entry once the Airness harness approves minimatch 11.0.8 or later for its analyzers in place of the 11.0.4 it pins.",
+        "addedOn": "2026-12-01"
+      },
+      {
+        "package": "minimatch",
+        "advisory": "GHSA-hqmv-qgp3-jx75",
+        "reason": "Exhausting memory through the pattern cache needs many unique patterns from an untrusted source. Here minimatch runs only inside ESLint, typescript-estree, SonarJS and type-coverage, development tools of the Airness harness, which compile the few glob patterns of the repository's own configuration, and adocent never ships it.",
+        "mitigation": "Remove this entry once the Airness harness approves minimatch 11.0.8 or later for its analyzers in place of the 11.0.4 it pins.",
+        "addedOn": "2026-12-01"
       }
     ]
   }
