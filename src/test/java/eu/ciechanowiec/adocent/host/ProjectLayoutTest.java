@@ -16,7 +16,11 @@ class ProjectLayoutTest {
             ".editorconfig",
             ".gitattributes",
             "README-guideline-writing.adoc",
-            "README-guideline-writing.pl.adoc"
+            "README-guideline-writing.pl.adoc",
+            ".agents/skills/guideline-review/SKILL.md",
+            ".agents/skills/guideline-review/rules.md",
+            ".agents/skills/guideline-review/rules.pl.md",
+            ".claude/skills/guideline-review/SKILL.md"
         }
     )
     void marksTheContentAdocentFixesAsControlled(String path) {
@@ -64,23 +68,24 @@ class ProjectLayoutTest {
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"docs/README.adoc", "src/main/java/Example.java", ".adocentish/file.txt", "docs/.gitignore"}
+        strings = {"docs/README.adoc", "src/main/java/Example.java", ".adocentish/file.txt", "docs/.gitignore",
+            ".agents/skills/other/SKILL.md"}
     )
     void reachesNoFileOutsideTheLayout(String path) {
         assertEquals(Optional.empty(), new ProjectLayout().stateOf(path));
     }
 
     @Test
-    void namesThreeControlledFilesFiveInitializedFilesAndOneTemplate() {
+    void namesSixControlledFilesFiveInitializedFilesAndOneTemplate() {
         ProjectLayout layout = new ProjectLayout();
-        assertEquals(3, layout.controlledFiles().size());
+        assertEquals(6, layout.controlledFiles().size());
         assertEquals(5, layout.initializedFiles().size());
         assertEquals(List.of("README.adoc"), layout.templateFiles());
     }
 
     @Test
     void namesEveryDirectoryTheLayoutNeeds() {
-        assertEquals(5, new ProjectLayout().directories().size());
+        assertEquals(7, new ProjectLayout().directories().size());
     }
 
     @Test

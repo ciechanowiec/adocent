@@ -19,7 +19,11 @@ class RepositoryOwnControlledFilesTest {
             ".editorconfig",
             ".gitattributes",
             "README-guideline-writing.adoc",
-            "README-guideline-writing.pl.adoc"
+            "README-guideline-writing.pl.adoc",
+            ".agents/skills/guideline-review/SKILL.md",
+            ".agents/skills/guideline-review/rules.md",
+            ".agents/skills/guideline-review/rules.pl.md",
+            ".claude/skills/guideline-review/SKILL.md"
         }
     )
     void matchesTheInitializationResourceByteForByte(String relative) {

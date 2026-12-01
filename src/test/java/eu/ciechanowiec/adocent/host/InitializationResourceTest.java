@@ -15,6 +15,8 @@ import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.snakeyaml.engine.v2.api.Load;
 import org.snakeyaml.engine.v2.api.LoadSettings;
 
@@ -24,7 +26,7 @@ import org.snakeyaml.engine.v2.api.LoadSettings;
  */
 class InitializationResourceTest {
 
-    private static final int COPIED_RESOURCES = 9;
+    private static final int COPIED_RESOURCES = 12;
 
     @Test
     @SneakyThrows
@@ -47,6 +49,19 @@ class InitializationResourceTest {
         assertTrue(new CarriedResource("/initialization/.gitattributes").textIfCarried().isEmpty());
         assertTrue(new CarriedResource("/initialization/.editorconfig").textIfCarried().isEmpty());
         assertEquals("* text=auto eol=lf\n", new CarriedResource("/initialization/.gitattributes.asset").text());
+    }
+
+    /*
+     * An agent discovers a skill by its directory, so a skill stored under its own name would become a
+     * skill of the adocent sources themselves rather than only of the project it is written into.
+     */
+    @ParameterizedTest
+    @ValueSource(
+        strings = {".agents/skills/guideline-review/SKILL.md", ".claude/skills/guideline-review/SKILL.md"}
+    )
+    void storesTheSkillFilesUnderAnotherName(String path) {
+        assertTrue(new CarriedResource("/initialization/" + path).textIfCarried().isEmpty());
+        assertTrue(new CarriedResource("/initialization/" + path + ".asset").text().startsWith("---\nname: "));
     }
 
     /*

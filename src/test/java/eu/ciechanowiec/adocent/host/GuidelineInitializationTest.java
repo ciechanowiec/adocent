@@ -26,6 +26,14 @@ class GuidelineInitializationTest {
 
     private static final String POLISH = "README-guideline-writing.pl.adoc";
 
+    private static final String ENGLISH_RULES = ".agents/skills/guideline-review/rules.md";
+
+    private static final String POLISH_RULES = ".agents/skills/guideline-review/rules.pl.md";
+
+    private static final List<String> SKILLS = List.of(
+        ".agents/skills/guideline-review/SKILL.md", ".claude/skills/guideline-review/SKILL.md"
+    );
+
     private static final String EDITED = "edited guideline\n";
 
     private static final List<String> SELECTIONS = List.of("[en]", "[pl]", "[en, pl]");
@@ -39,6 +47,8 @@ class GuidelineInitializationTest {
         new Initialization(root, ACCOUNT).performed();
         assertEquals(english, Files.isRegularFile(root.resolve(ENGLISH)));
         assertEquals(polish, Files.isRegularFile(root.resolve(POLISH)));
+        assertEquals(english, Files.isRegularFile(root.resolve(ENGLISH_RULES)));
+        assertEquals(polish, Files.isRegularFile(root.resolve(POLISH_RULES)));
         assertTrue(Files.isDirectory(root.resolve(".git")));
     }
 
@@ -54,6 +64,9 @@ class GuidelineInitializationTest {
         assertEquals(configuration, Files.readString(root.resolve(ConfigurationFile.PATH)));
         assertEquals(after.contains("en"), Files.isRegularFile(root.resolve(ENGLISH)));
         assertEquals(after.contains("pl"), Files.isRegularFile(root.resolve(POLISH)));
+        assertEquals(after.contains("en"), Files.isRegularFile(root.resolve(ENGLISH_RULES)));
+        assertEquals(after.contains("pl"), Files.isRegularFile(root.resolve(POLISH_RULES)));
+        assertTrue(SKILLS.stream().allMatch(skill -> new InitializationResource(skill).matches(root.resolve(skill))));
         assertTrue(
             new Initialization(root, ACCOUNT).performed().files().stream()
                 .allMatch(file -> file.change() == Synchronization.Change.UNCHANGED)

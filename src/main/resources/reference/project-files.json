@@ -26,6 +26,16 @@
       "path": ".adocent/resources/conversion",
       "purpose": "PDF themes, fonts, DOCX references",
       "allowAdditionalEntries": true
+    },
+    {
+      "path": ".agents/skills/guideline-review",
+      "purpose": "the review skill for AI agents",
+      "allowAdditionalEntries": true
+    },
+    {
+      "path": ".claude/skills/guideline-review",
+      "purpose": "the review skill entry for Claude Code",
+      "allowAdditionalEntries": true
     }
   ],
   "optionalDirectories": [
@@ -53,6 +63,28 @@
       "policy": "controlled",
       "purpose": "the Polish writing guideline",
       "guidelineLanguage": "pl"
+    },
+    {
+      "path": ".agents/skills/guideline-review/SKILL.md",
+      "policy": "controlled",
+      "purpose": "the review procedure"
+    },
+    {
+      "path": ".agents/skills/guideline-review/rules.md",
+      "policy": "controlled",
+      "purpose": "the rules reviewed under the English guideline",
+      "guidelineLanguage": "en"
+    },
+    {
+      "path": ".agents/skills/guideline-review/rules.pl.md",
+      "policy": "controlled",
+      "purpose": "the rules reviewed under the Polish guideline",
+      "guidelineLanguage": "pl"
+    },
+    {
+      "path": ".claude/skills/guideline-review/SKILL.md",
+      "policy": "controlled",
+      "purpose": "the pointer Claude Code reads"
     },
     {
       "path": ".adocent/resources/visuals/.gitkeep",

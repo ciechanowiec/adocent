@@ -22,9 +22,11 @@ class GuidelineCommandTest {
     private static final String POLISH = "README-guideline-writing.pl.adoc";
 
     @ParameterizedTest
-    @CsvSource({"en, " + POLISH, "pl, " + ENGLISH})
+    @CsvSource({"en, " + POLISH + ", 1", "pl, " + ENGLISH + ", 2"})
     @SneakyThrows
-    void lintRejectsAnExcludedGuidelineAndInitReportsItsRemoval(String language, String excluded, @TempDir Path root) {
+    void lintRejectsAnExcludedGuidelineAndInitReportsItsRemoval(
+        String language, String excluded, int removed, @TempDir Path root
+    ) {
         CommandRun run = new CommandRun(root).initialized();
         run.withoutFragmentRules();
         run.document("draft.adoc");
@@ -37,7 +39,7 @@ class GuidelineCommandTest {
         Outcome synchronizedFiles = run.perform("init");
         assertEquals(ExitCode.COMPLETED, synchronizedFiles.code(), synchronizedFiles.diagnostics());
         assertTrue(synchronizedFiles.output().contains(excluded), synchronizedFiles.output());
-        assertTrue(synchronizedFiles.output().contains("1 removed"), synchronizedFiles.output());
+        assertTrue(synchronizedFiles.output().contains(removed + " removed"), synchronizedFiles.output());
         assertFalse(Files.exists(root.resolve(excluded)));
         Outcome lint = run.perform("lint", "draft.adoc");
         assertEquals(ExitCode.COMPLETED, lint.code(), lint.output() + lint.diagnostics());

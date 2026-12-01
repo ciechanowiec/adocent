@@ -22,9 +22,9 @@ class InitializationTest {
 
     private static final String CONFIGURATION = ".adocent/adocent.yaml";
 
-    private static final long CREATED_FILES = 9L;
+    private static final long CREATED_FILES = 12L;
 
-    private static final long RETAINED_FILES = 8L;
+    private static final long RETAINED_FILES = 11L;
 
     private static final String GUIDELINE = "README-guideline-writing.adoc";
 

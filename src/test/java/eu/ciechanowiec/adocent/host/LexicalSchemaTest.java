@@ -10,7 +10,8 @@ class LexicalSchemaTest {
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"rule-wording", "citation-lexicons", "embedded-vocabulary", "built-in-rules", "language-parity"}
+        strings = {"rule-wording", "citation-lexicons", "embedded-vocabulary", "built-in-rules", "language-parity",
+            "review-rules"}
     )
     void validatesEveryNewlyGovernedCatalog(String name) {
         assertFalse(new CarriedJson(name).parsed().isEmpty());

@@ -57,6 +57,8 @@ record SpecificationRun(CommandRun run) {
     private static void copiedDocuments(Path workspace) {
         copied(workspace, PROJECT);
         copied(workspace, Path.of("src/main/resources/reference"));
+        copied(workspace, Path.of(".agents/skills/guideline-review"));
+        copied(workspace, Path.of(".claude/skills/guideline-review"));
         for (String name : DOCUMENTS) {
             Files.copy(Path.of(name), workspace.resolve(name), StandardCopyOption.REPLACE_EXISTING);
         }

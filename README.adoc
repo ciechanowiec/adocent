@@ -64,6 +64,7 @@ only the relevant sections. Don't load the full output into your context.
 Run adocent lint on the document and resolve its findings.
 Verify the evidence and inspect the rendered document before delivery.
 ----
+. After writing, ask the AI agent to run the xref:#review-skill[review skill] on the document.
 
 [[installation]]
 == Installation
@@ -120,7 +121,7 @@ curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/ciechano
 [[updates-and-removal]]
 === Updates and Removal
 
-. Run the same xref:#installer[installer] again to update a release installation. For a source installation, first update the checkout and rebuild its archive. In each xref:#writing-project[writing project], run xref:#initialization[`adocent init`] to synchronize the xref:#controlled-file[controlled files]. Compare xref:#version-report[`adocent --version`] with the xref:#configured-version[`version`] value in xref:#configuration-file[`.adocent/adocent.yaml`] and update that value. `init` preserves an existing configuration file.
+. Run the same xref:#installer[installer] again to update a release installation. For a source installation, first update the checkout and rebuild its archive. In each xref:#writing-project[writing project], run xref:#initialization[`adocent init`] to xref:#synchronization[synchronize the controlled files]. Compare xref:#version-report[`adocent --version`] with the xref:#configured-version[`version`] value in xref:#configuration-file[`.adocent/adocent.yaml`] and update that value. `init` preserves an existing configuration file.
 . For a source update, run these commands from the source checkout after saving any local work:
 +
 [source,bash]
@@ -210,11 +211,11 @@ adocent convert README.adoc --to html --to pdf --to docx
 [[file-ownership]]
 === File Ownership
 
-. [[controlled-file]]Files marked `controlled` in the xref:#project-file-catalog[project file catalog] belong to the xref:#adocent[installed application]. For each required file, xref:#initialization[`init`] restores the complete contents. A missing or changed file required by this policy prevents xref:#lint-command[linting] until synchronization restores it.
+. [[controlled-file]]Files marked `controlled` in the xref:#project-file-catalog[project file catalog] belong to the xref:#adocent[installed application]. For each required file, xref:#initialization[`init`] restores the complete contents. A missing or changed file required by this policy prevents xref:#lint-command[linting] until xref:#synchronization[synchronization] restores it.
 . [[initialized-file]]Files marked `initialized` are written only when absent. They belong to the xref:#writing-project[writing project]. Repeating xref:#initialization[`init`] preserves their existing contents.
 . [[template-file]]Files marked `template` become project-owned after creation. xref:#initialization[`init`] writes a template only when creating the Git repository and only if the target file is absent. [[guarded-file]]Files marked `guarded` keep their project-owned contents while `init` repairs the effect needed by xref:#adocent[the application].
-. [[project-structure]]xref:#lint-command[Lint] requires every directory and every file under `.adocent/` listed in the xref:#project-file-catalog[project file catalog]. A directory whose `allowAdditionalEntries` value is `false` accepts only listed children. The `optionalDirectories` entries may be absent and allow additional contents when present. Missing paths, wrong file types, and extra entries in closed directories stop lint before document checks.
-. Inside xref:#project-structure[directories that allow additional entries], add, edit, rename, or remove files and nested directories while retaining each required `.gitkeep` as a regular file. The `.gitkeep` contents can be edited. xref:#initialization[`init`] preserves existing xref:#initialized-file[initialized files] and leaves unlisted files untouched. Keep visuals, xref:#archived-source[archived sources], and xref:#conversion-resources[conversion resources] in their directories from the xref:#project-file-catalog[catalog].
+. [[project-structure]]xref:#lint-command[Lint] requires every directory in the `directories` list of the xref:#project-file-catalog[project file catalog] and every listed file under `.adocent/`. A directory whose `allowAdditionalEntries` value is `false` accepts only listed children. The `optionalDirectories` entries may be absent and allow additional contents when present. Missing paths, wrong file types, and extra entries in closed directories stop lint before document checks.
+. Inside xref:#project-structure[directories that allow additional entries], add, edit, rename, or remove files and nested directories other than xref:#controlled-file[controlled files], while retaining each required `.gitkeep` as a regular file. The `.gitkeep` contents can be edited. xref:#initialization[`init`] preserves existing xref:#initialized-file[initialized files] and leaves unlisted files untouched. Keep visuals, xref:#archived-source[archived sources], and xref:#conversion-resources[conversion resources] in their directories from the xref:#project-file-catalog[catalog].
 . xref:#lint-command[Lint] compares the regular files within each directory whose xref:#project-file-catalog[catalog] entry sets `distinctSiblingContents` to `true`, and within every directory below it. The comparison excludes each `.gitkeep` file and each symbolic link. No two files in one directory may hold identical bytes, because such copies stand for one image or one xref:#archived-source[archived source], and a later change to one copy leaves the others behind. Identical files in different directories remain allowed. Identical files in one directory stop lint before document checks with an xref:#operational-failure[operational failure] that names them. Keep one of the identical files and reference it wherever another one is used.
 . The xref:#project-file-catalog[project file catalog] defines the full layout and ignore requirements. Each ignore entry gives a pattern and a representative path. Git must ignore those representative paths through the repository's `.gitignore` files:
 +
@@ -255,11 +256,49 @@ guidelines: [pl]
 . The xref:#guideline-selection[guideline selection] controls files only. It doesn't select the xref:#document-language[document language], change xref:#rule[rules], translate the xref:#starter-document[starter], or rewrite xref:#required-document-fragment[document fragments]. When selecting only Polish, update links to the removed English guideline in existing documents and their configured xref:#required-document-fragment[`document.about` fragments]. Use `README-guideline-writing.pl.adoc` as their target.
 . xref:#initialization[`init`] reads an existing xref:#configuration-file[configuration file] before changing project files. It requires valid YAML with a mapping at its root and a valid xref:#guideline-selection[guideline selection]. It preserves the file's contents and doesn't validate unrelated settings or require a matching xref:#configured-version[version]. This permits synchronization during an upgrade. xref:#lint-command[Lint] still validates the complete configuration.
 
+[[review-skill]]
+=== Review Skill for AI Agents
+
+. The _review skill_ instructs an AI agent to review a document against its writing guideline and to correct the violations found.
+. xref:#initialization[`init`] writes the review skill to `.agents/skills/guideline-review/` as xref:#controlled-file[controlled files] in the https://agentskills.io[Agent Skills format^]. The guide for developers of AI agents calls `.agents/skills/` a https://agentskills.io/client-implementation/adding-skills-support[widely adopted convention for sharing skills between AI agents^].
+. The file `SKILL.md` of the review skill describes the review steps. The rule list `rules.md` names the reviewed rule sections of `README-guideline-writing.adoc`, and the rule list `rules.pl.md` names those of `README-guideline-writing.pl.adoc`.
+. The xref:#guideline-selection[guideline selection] chooses the rule lists as it chooses the guidelines. `en` requires `rules.md`, and `pl` requires `rules.pl.md`. xref:#initialization[`init`] removes the rule list of an excluded guideline, and xref:#lint-command[lint] refuses that rule list while it remains present.
+. When both rule lists are present, the review uses the one whose guideline matches the xref:#document-language[document language].
+. Claude Code reads skills from `.claude/skills/` rather than `.agents/skills/`, so xref:#initialization[`init`] also writes `.claude/skills/guideline-review/SKILL.md` as a xref:#controlled-file[controlled file] that directs Claude Code to the review steps.
+. A writing project can keep its own skills beside the review skill in `.agents/skills/` and `.claude/skills/`.
+. No file of the review skill and no directory on its path may be a symbolic link, because xref:#symbolic-link-rejection[symbolic links are rejected].
+. The xref:#review-rule-catalog[review rule catalog] names the rule sections of both guidelines by their anchors. Each rule section appears in the catalog once.
+. Each entry in the `checks` list of the xref:#review-rule-catalog[review rule catalog] is a separate review check of the reviewed text. A rule section in its `procedures` list is a review procedure of its guideline, which runs once and reads the whole document. A rule section in `notListed` carries the reason the review skill leaves that section out. Each rule list carries the review checks and review procedures of its guideline from the catalog:
++
+.Review rule catalog
+[%collapsible]
+====
+[[review-rule-catalog]]
+.JSON
+[source,json]
+----
+include::src/main/resources/reference/review-rules.json[]
+----
+====
+. To start a review, ask the AI agent to run the review skill on one document. By default, the review covers every uncommitted change to the document, including staged changes. A document that Git doesn't track yet counts as changed in full. If the document has no uncommitted changes, the review ends.
+. To review the whole document, ask for the full document. For example, the first request reviews the uncommitted changes, and the second reviews the whole document:
++
+[source,text]
+----
+Run guideline-review on README.adoc
+Run guideline-review on the full README.adoc
+----
+. To check the document against rule sections that the rule list doesn't name, name them in the request. The review then checks the named rule sections instead of the listed review checks.
+. The AI agent gives each listed review check to a separate subagent, which reports violations without editing. An AI agent that can't start subagents runs the review checks itself.
+. After the review checks, the AI agent asks the author all its questions at once and applies the corrections. It repeats the review checks, questions, and corrections until a round finds nothing, for at most three rounds.
+. After the last round, the AI agent runs the listed review procedures, lints the document, and reports the corrections, the author's decisions, and the violations left open.
+
 [[synchronization]]
 === Synchronization
 
 . Run xref:#initialization[`adocent init`] when a diagnostic requests synchronization. The section xref:#updates-and-removal[] describes the update procedure. `init` downloads nothing and asks no questions. It prepares the changes before applying them and restores earlier files if a write fails.
-. An update can change the selected writing guidelines and the default xref:#about-section[About section]. Run xref:#initialization[`init`] to synchronize the guidelines. Existing xref:#configuration-file[project settings] and authored documents remain unchanged. To add the xref:#usage-command[usage instruction] to an existing About section, update its configured `document.about` fragment and the matching section in each document. Update a language-specific fragment and its documents together when a xref:#language-override[language override] supplies that section.
+. An update can change the xref:#controlled-file[controlled files], such as the selected writing guidelines and the xref:#review-skill[review skill]. Run xref:#initialization[`init`] to synchronize the controlled files. Existing xref:#configuration-file[project settings] and authored documents remain unchanged.
+. An update can also change the default xref:#about-section[About section]. To add the xref:#usage-command[usage instruction] to an existing About section, update its configured `document.about` fragment and the matching section in each document. Update a language-specific fragment and its documents together when a xref:#language-override[language override] supplies that section.
 . xref:#initialization[`init`] appends missing ignore patterns to the root `.gitignore`. Equivalent existing patterns are preserved. An account-wide ignore file or `.git/info/exclude` doesn't satisfy the repository requirement because another clone would lack that setting.
 . A `.gitignore` in a subdirectory can override the root patterns. If that file re-includes a path that must stay ignored, xref:#initialization[`init`] names the file and line and stops before writing. Correct the conflicting line and run `init` again.
 . [[recognition-cache]]The optional `.adocent/cache/` directory holds reusable recognition results. When storing a result, it creates a `.gitignore` containing `+*+` if that file is absent. The cache contents are unrestricted by the xref:#project-structure[project structure] check. Deleting the cache doesn't change the needed checks. A later run recreates cached results when needed.
@@ -267,7 +306,7 @@ guidelines: [pl]
 [[paths]]
 === Paths and Includes
 
-. Input documents and all paths that xref:#adocent[the application] reads or writes must stay inside the xref:#writing-project[writing project's] Git repository. Symbolic links are rejected. A configured path is relative to the xref:#project-root[repository root], while an AsciiDoc xref:#included-file[include] is resolved from the file that contains it.
+. Input documents and all paths that xref:#adocent[the application] reads or writes must stay inside the xref:#writing-project[writing project's] Git repository. [[symbolic-link-rejection]]Symbolic links are rejected. A configured path is relative to the xref:#project-root[repository root], while an AsciiDoc xref:#included-file[include] is resolved from the file that contains it.
 . An [[included-file]]_included file_ supplies content incorporated into an input through an AsciiDoc include. Use local includes to divide a document into files. The included content forms part of the same document and keeps its original source locations in xref:#finding[findings]. For example, this source includes a local section:
 +
 [source,asciidoc]
@@ -331,7 +370,7 @@ adocent lint README.adoc --json > lint-result.json
 status=$?
 printf 'Lint exit status: %s\n' "$status"
 ----
-. The xref:#lint-output-schema[lint output schema] and xref:#rules-output-schema[rule-list output schema] define every field and its meaning. The xref:#lint-command[lint] answer is one object. The xref:#rules-command[`rules`] answer is an array ordered by xref:#rule-id[rule ID]. An unavailable rule metadata value is represented by `null` where the schema permits it.
+. The xref:#lint-output-schema[lint output schema] and xref:#rules-output-schema[rule output schema] define every field and its meaning. The xref:#lint-command[lint] answer is one object. The xref:#rules-command[`rules`] answer is an array ordered by xref:#rule-id[rule ID]. An unavailable rule metadata value is represented by `null` where the schema permits it.
 
 [[lint-output]]
 === Lint JSON
@@ -352,7 +391,7 @@ include::src/main/resources/reference/lint-output.schema.json[]
 [[rules-output]]
 === Rules JSON
 
-The xref:#rules-output-schema[rule-list output schema] describes availability, applicability, guidance, and settings for both languages. A xref:#rule[rule] runs for a language when both its `enabled` and `applicable` values are true:
+The xref:#rules-output-schema[rule output schema] describes availability, applicability, guidance, and settings for both languages. A xref:#rule[rule] runs for a language when both its `enabled` and `applicable` values are true:
 
 .Rule output schema
 [%collapsible]
@@ -1012,7 +1051,7 @@ include::src/main/resources/reference/wording.schema.json[]
 [[archived-sources]]
 === Archived Sources and Digests
 
-. [[archived-source]]An archived source preserves the consulted file's bytes. Copy the exact consulted file into `.adocent/resources/sources/`. The xref:#source-record-catalog[`Archived as`] value is a path relative to the xref:#project-root[repository root]. The path must name a regular file inside that archive directory and contain no symbolic link.
+. [[archived-source]]An archived source preserves the consulted file's bytes. Copy the exact consulted file into `.adocent/resources/sources/`. The xref:#source-record-catalog[`Archived as`] value is a path relative to the xref:#project-root[repository root]. The path must name a regular file inside that archive directory.
 . [[email-archive-name]]Name an archived email file after the time the message was sent. The name starts with the date and minute from the message's `Date` header, as the header writes them. For example, `Date: Tue, 22 Sep 2026 14:05:31 +0200` gives `2026-09-22-1405`. The time isn't converted to another zone, and the seconds are left out. A short description in lowercase letters, digits, and hyphens can follow, as in `2026-09-22-1405-delivery-delay.eml`. Two messages saved under one subject then receive different names. xref:#lint-command[Lint] reports any other name of an `.eml` archive and suggests one built from the time and the subject. Renaming the file leaves its bytes and xref:#source-digest[digest] unchanged, so update only the `Archived as` path.
 . [[source-digest]]The SHA-256 digest identifies the xref:#archived-source[archived source]'s bytes. Calculate the digest of the archived bytes. For example, after saving a source as `delivery.txt`, use one command for the operating system:
 +
@@ -1214,10 +1253,10 @@ Internal prices apply until the end of the quarter.
 
 . If the shell can't find xref:#launcher[`adocent`], check `$HOME/.local/bin/` and `PATH`. If Java has the wrong feature version, select Java `25` before reinstalling or invoking the launcher. Use xref:#command-catalog[`adocent --help`] to check the launcher without starting Docker.
 . If a command can't start Docker, check `docker info`, daemon availability, directory sharing, and socket permissions. If the matching xref:#runtime-image[locally built image] has been removed, repeat source installation. The image reference is reported by xref:#version-report[`adocent --version`].
-. If a xref:#controlled-file[controlled file] is missing or Git fails to ignore a required path, run xref:#initialization[`adocent init`]. Review any named nested `.gitignore` conflict. Restore xref:#project-vocabulary[`.adocent/vocabulary.txt`] or let `init` create an empty file if the vocabulary file is missing.
+. If a xref:#controlled-file[controlled file] is missing or changed, or Git fails to ignore a required path, run xref:#initialization[`adocent init`]. Review any named nested `.gitignore` conflict. Restore xref:#project-vocabulary[`.adocent/vocabulary.txt`] or let `init` create an empty file if the vocabulary file is missing.
 . If xref:#lint-command[lint] rejects the xref:#project-structure[project structure], restore the required file or directory type. Run xref:#initialization[`adocent init`] to recreate missing paths. Remove an extra entry or move it to a resource directory that allows it. This includes an obsolete `.adocent/adocent.schema.json` from an earlier version. `init` leaves such files untouched.
 . If xref:#configuration-file[configuration] validation fails, correct the exact key or value named by the diagnostic. Check the xref:#configured-version[version], indentation, xref:#configuration-schema[schema], xref:#rule-id[rule ID], and language applicability. Repeating xref:#initialization[`init`] preserves the configuration and therefore won't repair a mistaken setting inside it.
-. If an xref:#included-file[include] can't be read, check its path from the file that contains the reference. Resolve an image path from the input document's directory and its `imagesdir` setting. Keep all dependencies inside the repository without symbolic links.
+. If an xref:#included-file[include] can't be read, check its path from the file that contains the reference. Resolve an image path from the input document's directory and its `imagesdir` setting. Keep all dependencies inside the repository without xref:#symbolic-link-rejection[symbolic links].
 . If a xref:#quote[quotation] isn't found, inspect the xref:#archived-source[archived bytes], extraction coverage, case, and xref:#locator[locator]. Check the source visually when recognition or extraction is incomplete. A xref:#suppression[suppression] records an exception to a xref:#finding[finding] and doesn't supply missing evidence.
 . If xref:#built-in-rule-catalog[`Structure.NumberedParagraphs`] reports a separate list after an attached block, check for a blank line before a `//` line comment. That blank line can end the list even when a table is attached with `+`. Remove the blank line to keep the next numbered paragraph in the same list.
 . If a xref:#suppression[suppression] stops xref:#lint-command[linting], check its xref:#rule-id[rule IDs], physical line coverage, balanced xref:#suppression-range[range] markers, and whether the suppressed xref:#finding[finding] still exists. Remove a suppression after correcting the defect it covered.

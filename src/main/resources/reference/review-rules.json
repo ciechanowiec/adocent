@@ -1,0 +1,821 @@
+{
+  "checks": [
+    {
+      "en": [
+        "distribute-by-domain-not-by-prompt"
+      ],
+      "pl": [
+        "podzial-wedlug-tematu-nie-zlecenia"
+      ]
+    },
+    {
+      "en": [
+        "dont-invent-facts"
+      ],
+      "pl": [
+        "bez-wymyslonych-faktow"
+      ]
+    },
+    {
+      "en": [
+        "no-hedging"
+      ],
+      "pl": [
+        "fakty-wprost-niepewnosc-z-wyjasnieniem"
+      ]
+    },
+    {
+      "en": [
+        "no-false-universals"
+      ],
+      "pl": [
+        "twierdzenia-ogolne-bez-wyjatkow"
+      ]
+    },
+    {
+      "en": [
+        "purpose-before-mechanism"
+      ],
+      "pl": [
+        "cel-przed-mechanizmem"
+      ]
+    },
+    {
+      "en": [
+        "forward-order"
+      ],
+      "pl": [
+        "kolejnosc-wyjasnien"
+      ]
+    },
+    {
+      "en": [
+        "headings-as-promises"
+      ],
+      "pl": [
+        "naglowki-zgodne-z-trescia"
+      ]
+    },
+    {
+      "en": [
+        "heading-labels"
+      ],
+      "pl": [
+        "krotkie-jednoznaczne-naglowki"
+      ]
+    },
+    {
+      "en": [
+        "self-contained-prose"
+      ],
+      "pl": [
+        "tekst-zrozumialy-bez-naglowkow"
+      ]
+    },
+    {
+      "en": [
+        "exhaustive-lists"
+      ],
+      "pl": [
+        "kompletne-listy"
+      ]
+    },
+    {
+      "en": [
+        "cross-references",
+        "explicit-anchors"
+      ],
+      "pl": [
+        "odwolania",
+        "jawne-kotwice"
+      ]
+    },
+    {
+      "en": [
+        "concrete-vocabulary"
+      ],
+      "pl": [
+        "konkretne-slownictwo"
+      ]
+    },
+    {
+      "en": [
+        "plain-names-for-plain-things"
+      ],
+      "pl": [
+        "proste-nazwy"
+      ]
+    },
+    {
+      "en": [
+        "one-sentence-one-thought"
+      ],
+      "pl": [
+        "jedno-zdanie-jedna-mysl"
+      ]
+    },
+    {
+      "en": [
+        "natural-phrasing"
+      ],
+      "pl": [
+        "naturalne-sformulowania"
+      ]
+    },
+    {
+      "en": [
+        "pronoun-antecedents"
+      ],
+      "pl": [
+        "odniesienia-zaimkow"
+      ]
+    },
+    {
+      "en": [
+        "razor-sentences"
+      ],
+      "pl": [
+        "bez-zbednych-zdan"
+      ]
+    },
+    {
+      "en": [
+        "no-filler-phrases"
+      ],
+      "pl": [
+        "bez-pustych-zwrotow"
+      ]
+    },
+    {
+      "en": [
+        "no-empty-transitions"
+      ],
+      "pl": [
+        "bez-pustych-lacznikow"
+      ]
+    },
+    {
+      "en": [
+        "mark-illustrative-cases"
+      ],
+      "pl": [
+        "oznaczanie-przykladow"
+      ]
+    },
+    {
+      "en": [
+        "link-text-carries-the-claim"
+      ],
+      "pl": [
+        "tekst-lacza-z-twierdzeniem"
+      ]
+    },
+    {
+      "en": [
+        "inline-formatting-semantics"
+      ],
+      "pl": [
+        "znaczenie-formatowania-srodtekstowego"
+      ]
+    }
+  ],
+  "procedures": [
+    {
+      "en": [
+        "verify-consistency"
+      ],
+      "pl": [
+        "przeglad-spojnosci"
+      ]
+    },
+    {
+      "en": [
+        "verify-topic-placement"
+      ],
+      "pl": [
+        "przeglad-rozmieszczenia-tematow"
+      ]
+    },
+    {
+      "en": [
+        "verify-every-paragraph"
+      ],
+      "pl": [
+        "przeglad-kazdego-akapitu"
+      ]
+    },
+    {
+      "en": [
+        "verify-nomenclature"
+      ],
+      "pl": [
+        "przeglad-terminologii"
+      ]
+    }
+  ],
+  "notListed": [
+    {
+      "en": [
+        "write-an-abstract"
+      ],
+      "pl": [
+        "samodzielne-streszczenie"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "consistent-statements"
+      ],
+      "pl": [
+        "spojnosc-stwierdzen"
+      ],
+      "reason": "The procedure Review of Statement Consistency applies it."
+    },
+    {
+      "en": [
+        "specific-numbers"
+      ],
+      "pl": [
+        "wielkosci-z-liczbami"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "dates-and-times"
+      ],
+      "pl": [
+        "daty-i-godziny"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "claim-classes"
+      ],
+      "pl": [
+        "klasy-twierdzen"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "proposals-and-reports"
+      ],
+      "pl": [
+        "propozycje-a-relacje"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "closed-source-list"
+      ],
+      "pl": [
+        "zamkniety-wykaz-zrodel"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "source-class"
+      ],
+      "pl": [
+        "klasa-zrodla"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "general-source-types"
+      ],
+      "pl": [
+        "typy-ogolne"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "legal-source-types"
+      ],
+      "pl": [
+        "typy-zrodel-prawa"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "source-status"
+      ],
+      "pl": [
+        "status-zrodla"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "citation-scope"
+      ],
+      "pl": [
+        "zakres-odsylacza-zrodlowego"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "quote-and-locator"
+      ],
+      "pl": [
+        "cytat-i-lokalizator"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "attribution-in-citation"
+      ],
+      "pl": [
+        "przypisanie-zrodla-w-odsylaczu"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "topic-consolidation"
+      ],
+      "pl": [
+        "jedno-miejsce-tematu"
+      ],
+      "reason": "The procedure Review of Topic Placement applies it."
+    },
+    {
+      "en": [
+        "set-the-stage"
+      ],
+      "pl": [
+        "wprowadzenie-przed-szczegolami"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "section-nesting"
+      ],
+      "pl": [
+        "zagniezdzenie-sekcji"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "declarative-headings"
+      ],
+      "pl": [
+        "naglowki-rzeczownikowe"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "one-paragraph-one-topic"
+      ],
+      "pl": [
+        "jeden-akapit-jeden-temat"
+      ],
+      "reason": "The procedure Review of Each Paragraph's Topic and Connections applies it."
+    },
+    {
+      "en": [
+        "lists-for-enumerable-content"
+      ],
+      "pl": [
+        "listy-i-numerowane-wyjasnienia"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "tables-for-multidimensional-comparison"
+      ],
+      "pl": [
+        "tabele-do-porownan"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "section-reference-qualifiers"
+      ],
+      "pl": [
+        "okreslenia-sekcji-przy-tytulach"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "strict-nomenclature"
+      ],
+      "pl": [
+        "scisle-nazewnictwo"
+      ],
+      "reason": "The procedure Review of Terminology Consistency applies it."
+    },
+    {
+      "en": [
+        "defined-terms"
+      ],
+      "pl": [
+        "terminy-zdefiniowane"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "capitalization-of-defined-terms"
+      ],
+      "pl": [
+        "wielkosc-liter-w-terminach"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "acronyms-and-abbreviations"
+      ],
+      "pl": [
+        "skrotowce-i-skroty"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "consistent-spelling"
+      ],
+      "pl": [
+        "spojna-pisownia"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "american-spelling"
+      ],
+      "pl": [
+        "pisownia-amerykanska"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "other-language-wording"
+      ],
+      "pl": [
+        "oznaczanie-innego-jezyka"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "active-voice-and-named-actor"
+      ],
+      "pl": [
+        "strona-czynna-i-wykonawca"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "direct-verbs"
+      ],
+      "pl": [
+        "bezposrednie-czasowniki"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "affirmative-before-negative"
+      ],
+      "pl": [
+        "twierdzenie-przed-przeczeniem"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "avoid-parentheses"
+      ],
+      "pl": [
+        "bez-nawiasow"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "no-semicolons"
+      ],
+      "pl": [
+        "bez-srednikow"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "tense-and-mood"
+      ],
+      "pl": [
+        "czas-i-tryb"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "person"
+      ],
+      "pl": [
+        "osoba-gramatyczna"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "no-marketing"
+      ],
+      "pl": [
+        "bez-etykiet-reklamowych"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "no-throat-clearing"
+      ],
+      "pl": [
+        "poczatek-z-trescia"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "no-redundant-qualifiers"
+      ],
+      "pl": [
+        "bez-zbednych-okreslen"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "no-patronizing"
+      ],
+      "pl": [
+        "bez-protekcjonalnosci"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "dont-annotate-rule-application"
+      ],
+      "pl": [
+        "bez-komentarzy-o-stosowaniu-wytycznych"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "plain-typography"
+      ],
+      "pl": [
+        "prosta-typografia"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "inclusive-language"
+      ],
+      "pl": [
+        "jezyk-wlaczajacy"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "literal-wording"
+      ],
+      "pl": [
+        "doslowne-sformulowania"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "translatable-phrasing"
+      ],
+      "pl": [
+        "sformulowania-do-tlumaczenia"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "show-then-tell"
+      ],
+      "pl": [
+        "wyjasnienia-przed-przykladami"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "realistic-examples"
+      ],
+      "pl": [
+        "realistyczne-przyklady"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "diagrams-and-prose"
+      ],
+      "pl": [
+        "diagramy-i-tekst"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "alt-text-and-captions"
+      ],
+      "pl": [
+        "teksty-alternatywne-i-podpisy"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "show-then-tell-technical-form"
+      ],
+      "pl": [
+        "konkretne-przyklady-oprogramowania"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "show-the-wire"
+      ],
+      "pl": [
+        "pelne-komunikaty-protokolu"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "self-contained-snippets"
+      ],
+      "pl": [
+        "samodzielne-fragmenty-kodu"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "code-markup"
+      ],
+      "pl": [
+        "zapis-kodu"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "paragraph-on-one-line"
+      ],
+      "pl": [
+        "akapit-w-jednym-wierszu"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "verbatim-block-format"
+      ],
+      "pl": [
+        "format-blokow-doslownych"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "number-every-paragraph"
+      ],
+      "pl": [
+        "numeracja-w-sekcjach-wieloakapitowych"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "numbering-depth"
+      ],
+      "pl": [
+        "glebokosc-numeracji"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "no-lone-numbered-paragraph"
+      ],
+      "pl": [
+        "bez-pojedynczego-numerowanego-akapitu"
+      ],
+      "reason": "Outside the default review."
+    },
+    {
+      "en": [
+        "paragraph-headers"
+      ],
+      "pl": [
+        "naglowki-akapitow"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "continuation-content"
+      ],
+      "pl": [
+        "tresc-kontynuacji"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "internal-references-with-xref"
+      ],
+      "pl": [
+        "odwolania-do-definicji"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "bibliography-markup"
+      ],
+      "pl": [
+        "zapis-wykazu-zrodel"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "citation-footnotes"
+      ],
+      "pl": [
+        "przypisy-zrodlowe"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "footnote-punctuation"
+      ],
+      "pl": [
+        "interpunkcja-przypisow"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
+        "independent-verification"
+      ],
+      "pl": [
+        "niezalezny-przeglad"
+      ],
+      "reason": "The skill applies it by giving each check to an independent subagent."
+    },
+    {
+      "en": [
+        "verify-citations"
+      ],
+      "pl": [
+        "przeglad-odsylaczy-zrodlowych"
+      ],
+      "reason": "Outside the default review, because it opens every cited source."
+    },
+    {
+      "en": [
+        "about-the-document"
+      ],
+      "pl": [
+        "o-dokumencie"
+      ],
+      "reason": "It describes the guideline document rather than a writing rule."
+    }
+  ]
+}

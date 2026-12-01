@@ -15,7 +15,7 @@
       "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-((0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*)(\\.(0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*))*))?(\\+([0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*))?$"
     },
     "guidelines": {
-      "description": "The `guidelines` list selects the controlled writing guidelines required at the repository root. `en` selects README-guideline-writing.adoc and `pl` selects README-guideline-writing.pl.adoc. Each selected file is required; each unselected file is forbidden. Initialization restores selected files and removes unselected files. This setting does not change document languages or document fragments.",
+      "description": "The `guidelines` list selects the controlled writing guidelines required at the repository root. `en` selects README-guideline-writing.adoc and the review skill's rule list .agents/skills/guideline-review/rules.md. `pl` selects README-guideline-writing.pl.adoc and .agents/skills/guideline-review/rules.pl.md. Each selected file is required; each unselected file is forbidden. Initialization restores selected files and removes unselected files. This setting does not change document languages or document fragments.",
       "type": "array",
       "minItems": 1,
       "maxItems": 2,
