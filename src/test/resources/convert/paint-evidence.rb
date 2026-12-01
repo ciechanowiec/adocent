@@ -2,7 +2,7 @@ require 'pdf/reader'
 require 'json'
 
 # Read painted paths and glyphs from the PDF, independently of its converter.
-class LinkedCodePaint < PDF::Reader::PageTextReceiver
+class PaintEvidence < PDF::Reader::PageTextReceiver
   attr_reader :strokes, :text
 
   def initialize
@@ -73,11 +73,15 @@ class LinkedCodePaint < PDF::Reader::PageTextReceiver
   end
 end
 
-reader = PDF::Reader.new File.join(__dir__, 'linked-code.pdf')
-pages = reader.pages.map do |page|
-  receiver = LinkedCodePaint.new
-  page.walk receiver
-  { text: receiver.text, strokes: receiver.strokes,
-    links: (page.attributes[:Annots] || []).map { |reference| reader.objects.deref reference } }
+# Every PDF beside this script is read, and what each paints is written beside it under the name of
+# the PDF with -evidence.json in place of .pdf, so one reader serves every fixture that renders one.
+Dir.glob(File.join(__dir__, '*.pdf')).each do |path|
+  reader = PDF::Reader.new path
+  pages = reader.pages.map do |page|
+    receiver = PaintEvidence.new
+    page.walk receiver
+    { text: receiver.text, strokes: receiver.strokes,
+      links: (page.attributes[:Annots] || []).map { |reference| reader.objects.deref reference } }
+  end
+  File.write path.sub(/\.pdf\z/, '-evidence.json'), JSON.generate(pages)
 end
-File.write File.join(__dir__, 'linked-code-evidence.json'), JSON.generate(pages)

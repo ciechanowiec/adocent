@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.convert;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -37,6 +38,10 @@ class TablePartTest {
 
     private static final String PROSE
         = "<w:p><w:pPr><w:pStyle w:val=\"BodyText\" /></w:pPr><w:r><w:t>Prose</w:t></w:r></w:p>";
+
+    private static final String ANCHOR_START = "<w:bookmarkStart w:id=\"7\" w:name=\"sample-table\" />";
+
+    private static final String ANCHOR_END = "<w:bookmarkEnd w:id=\"7\" />";
 
     private static String fitted(String width, String columns, String cells, String table) {
         return table.replace("<w:tblW w:w=\"0\" w:type=\"auto\" />", width)
@@ -137,6 +142,27 @@ class TablePartTest {
             spaced("after") + TABLE + spaced("before"),
             new SymmetricTableMargins().applied(PROSE + TABLE + PROSE)
         );
+    }
+
+    @Test
+    void opensTheSameGapAroundATableWhoseAnchorMarksStandBesideIt() {
+        assertEquals(
+            List.of(
+                spaced("after") + TABLE + ANCHOR_END + spaced("before"),
+                spaced("after") + ANCHOR_START + TABLE + ANCHOR_END + spaced("before")
+            ),
+            Stream.of(PROSE + TABLE + ANCHOR_END + PROSE, PROSE + ANCHOR_START + TABLE + ANCHOR_END + PROSE)
+                .map(new SymmetricTableMargins()::applied).toList()
+        );
+    }
+
+    @Test
+    void opensNoGapBetweenAnAnchoredTableAndTheHeadingsOrTheRecordAroundIt() {
+        List<String> anchored = List.of(
+            HEADING + ANCHOR_START + TABLE + ANCHOR_END + HEADING,
+            PROSE + ANCHOR_START + RECORDS + ANCHOR_END + PROSE
+        );
+        assertEquals(anchored, anchored.stream().map(new SymmetricTableMargins()::applied).toList());
     }
 
     @Test

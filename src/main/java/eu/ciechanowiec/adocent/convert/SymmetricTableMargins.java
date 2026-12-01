@@ -12,6 +12,10 @@ import java.util.regex.Pattern;
  * so a table hugs whatever follows it. Giving the paragraph on each side of a table the same space on
  * the side facing it makes the two gaps match.
  *
+ * <p>A table with an anchor carries the marks of its bookmark beside it, and a mark is not a
+ * paragraph: the paragraph across the marks is still the one facing the table, so it takes the gap
+ * all the same.
+ *
  * <p>Headings and table captions retain the spacing of their styles, and the record of a source has
  * a gap of its own settled elsewhere.
  */
@@ -19,10 +23,14 @@ record SymmetricTableMargins() implements PartTransform {
 
     private static final String CHUNK = "<w:p\\b[^>]*>(?:(?!</w:p>).)*?</w:p>";
 
-    private static final Pattern ABOVE = Pattern.compile("(?U)(" + CHUNK + ")(?=\\s*<w:tbl>)", Pattern.DOTALL);
+    private static final String MARKS = "(?:<w:bookmark(?:Start|End)\\b[^>]*/>\\s*)*";
+
+    private static final Pattern ABOVE = Pattern.compile(
+        "(?U)(" + CHUNK + ")(?=\\s*" + MARKS + "<w:tbl>)", Pattern.DOTALL
+    );
 
     private static final Pattern BELOW = Pattern.compile(
-        "(?U)(</w:tbl>\\s*)(" + CHUNK + ")", Pattern.DOTALL
+        "(?U)(</w:tbl>\\s*" + MARKS + ")(" + CHUNK + ")", Pattern.DOTALL
     );
 
     private static final String HEADING = "w:pStyle w:val=\"Heading";

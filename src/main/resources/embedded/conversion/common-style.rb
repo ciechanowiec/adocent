@@ -347,6 +347,47 @@ end
 
 Prawn::Table::Cell::Text.prepend AdocentCodeLinkCellLeading
 
+# A framed span is painted wider than its words: the offset of the frame is added to the fragment on
+# both of its sides when the fragment is drawn, but the line wrap measures the words alone. A line
+# holding a framed span therefore runs past its measure by twice the offset, and a table cell lets
+# its text run a point past the measure on top of that, so a span that fills a cell is drawn across
+# the rule that closes the cell.
+#
+# Justified text is left as it is set. Its word spacing is worked out from the widths the fragments
+# are drawn at, so the overrun is already taken back out of the spaces of the line, and reserving the
+# width there as well would move the breaks of every paragraph that holds a span. Text set any other
+# way keeps the width of the frame back while it places the span and charges it to the line once the
+# span is placed, so the frame never holds more than the line had room for. The width is kept back
+# from the measure rather than added to what the line holds, which leaves an empty line empty, so a
+# span too long for a line of its own is still broken between its characters.
+module AdocentFramedWidthReserve
+  def wrap array
+    @line_wrap.instance_variable_set :@adocent_framed_reserve, @align != :justify
+    super
+  end
+end
+
+Prawn::Text::Formatted::Box.prepend AdocentFramedWidthReserve
+
+module AdocentFramedLineWrap
+  def add_fragment_to_line fragment
+    offset = @adocent_framed_reserve && fragment != "\n" && !fragment.empty? &&
+             @arranger.current_format_state[:border_offset]
+    return super unless offset
+    reserve = offset * 2
+    @width -= reserve
+    begin
+      placed = super
+    ensure
+      @width += reserve
+    end
+    @accumulated_width += reserve if placed
+    placed
+  end
+end
+
+Prawn::Text::Formatted::LineWrap.prepend AdocentFramedLineWrap
+
 # The page frames a table along its top and its bottom and leaves the sides of
 # it open: the columns are divided by the grid rather than closed by a frame.
 # AsciiDoc frames every table on all four sides unless the author says

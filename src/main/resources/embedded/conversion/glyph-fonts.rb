@@ -17,6 +17,8 @@
 # is the work that repeats an answer already known: it switches fonts only to ask about a character
 # it has not met, and it grows each piece in place rather than copying it for every character added.
 module AdocentGlyphFonts
+  ZERO_WIDTH_SPACE = Prawn::Text::ZWSP
+
   def analyze_glyphs_for_fallback_font_support fragment_hash
     return [fragment_hash] if fragment_hash[:image_obj]
     doc = @document
@@ -60,10 +62,22 @@ module AdocentGlyphFonts
   end
 
   # A run with no font of its own names the document's font in none of its pieces.
+  #
+  # A zero-width space stays in the piece it follows. It is a place where a line may break rather
+  # than a glyph: the line wrap measures it as nothing, and the text is drawn with it taken out. The
+  # converter breaks a bare address after its slashes this way, and the monospaced face carries no
+  # glyph for the mark, so asking which font carries one would cut the span at every break into a
+  # fallback piece of no width, and a code span is framed piece by piece: the address would be drawn
+  # as a row of boxes, each pair parted by the frame of an empty one. Here the converter's reading is
+  # departed from on purpose.
   def adocent_fragments fragment_hash, text, answers, original_font
     fragments = []
     fragment = current_font = nil
     text.each_char do |char|
+      if fragment && char == ZERO_WIDTH_SPACE
+        fragment[:text] << char
+        next
+      end
       font = answers[char]
       font = nil if original_font && font == original_font
       if fragment && font == current_font
