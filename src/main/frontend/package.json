@@ -20,6 +20,15 @@
         "pattern": "src/main.ts",
         "reason": "the browser entry point, which only hands the browser's own EventSource, fetch and frame navigation to started(); the component specs drive started() with stand-ins, and happy-dom offers no EventSource to run the entry with"
       }
+    ],
+    "vulnerabilityAllowlist": [
+      {
+        "package": "cross-spawn",
+        "advisory": "GHSA-ghv9-86vm-4v8m",
+        "reason": "The flaw needs Windows and untrusted arguments passed to a batch file through cmd.exe. Here cross-spawn runs only inside ESLint, a development tool of the Airness harness, which passes it no untrusted input, and adocent never ships it.",
+        "mitigation": "Remove this entry once the Airness harness resolves cross-spawn 7.1.0 or later for ESLint.",
+        "addedOn": "2026-12-01"
+      }
     ]
   }
 }
