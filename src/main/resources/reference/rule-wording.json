@@ -3888,6 +3888,31 @@
         "niemu"
       ]
     },
+    "prose/reference-opening-sequence-en": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "then(?! again(?![\\p{L}\\p{N}_]))",
+        "afterwards?",
+        "thereafter",
+        "subsequently",
+        "later(?=,| (?:the|a|an|that|he|she|it|they|we|you|i|one|each|both|all|some)(?![\\p{L}\\p{N}_]))",
+        "there(?!['\\u2019]|,? (?:is|are|was|were|will|would|may|might|must|can|could|should|shall|do|does|did|has|have|had|seems?|seemed|appears?|appeared|exists?|existed|remains?|remained|follows?|followed|comes?|came|lies?|lay|stands?|stood|used|needs?|ought|be|being|been)(?:n['\\u2019]t)?(?![\\p{L}\\p{N}_])|,? (?:cannot|won['\\u2019]t|shan['\\u2019]t)(?![\\p{L}\\p{N}_]))"
+      ]
+    },
+    "prose/reference-opening-sequence-pl": {
+      "kind": "patterns",
+      "language": "pl",
+      "entries": [
+        "potem",
+        "następnie",
+        "później(?!,? niż(?![\\p{L}\\p{N}_])| w tym (?:tygodniu|miesiącu|kwartale|roku)(?![\\p{L}\\p{N}_]))",
+        "wtedy(?!,? (?:gdy|kiedy|jeśli|jeżeli|gdyby|jak)(?![\\p{L}\\p{N}_]))",
+        "wówczas(?!,? (?:gdy|kiedy|jeśli|jeżeli|gdyby|jak)(?![\\p{L}\\p{N}_]))",
+        "tam(?!,? (?:gdzie|dokąd|skąd)(?![\\p{L}\\p{N}_]))",
+        "stamtąd"
+      ]
+    },
     "prose/reference-opening-shorthand-en": {
       "kind": "patterns",
       "language": "en",
@@ -3898,7 +3923,9 @@
         "the latter",
         "the above-mentioned",
         "the abovementioned",
+        "the above-named",
         "the above",
+        "the foregoing",
         "the aforementioned",
         "the aforesaid",
         "the said",
@@ -3914,6 +3941,9 @@
         "(?:ten|ta|to|te|ci|tego|tej|temu|tę|tym|tymi|tych) sam\\p{L}*",
         "powyższ\\p{L}*",
         "wyżej wymienion\\p{L}*",
+        "ww\\.",
+        "w/w",
+        "rzeczon\\p{L}*",
         "wspomnian\\p{L}*",
         "wymienion\\p{L}*",
         "omówion\\p{L}*",

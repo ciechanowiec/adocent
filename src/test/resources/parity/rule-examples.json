@@ -1975,6 +1975,12 @@
   },
   {
     "rule": "Prose.ReferenceOpening",
+    "scenario": "defect-5",
+    "en": "The landlord inspects the flat.\n\n<error>Then</error> the tenant returns the keys.",
+    "pl": "Wynajmujący ogląda mieszkanie.\n\n<error>Potem</error> najemca zwraca klucze."
+  },
+  {
+    "rule": "Prose.ReferenceOpening",
     "scenario": "accepted-1",
     "en": "The tenant pays a deposit. It is returned when the agreement ends.",
     "pl": "Najemca wpłaca kaucję. Ona jest zwracana po zakończeniu umowy."
@@ -1996,6 +2002,18 @@
     "scenario": "accepted-4",
     "en": "The tenant pays rent.\n\nOther than the deposit, the tenant pays nothing in advance.",
     "pl": "Najemca płaci czynsz.\n\nInne niż czynsz opłaty nie są pobierane z góry."
+  },
+  {
+    "rule": "Prose.ReferenceOpening",
+    "scenario": "accepted-5",
+    "en": "The landlord inspects the flat.\n\nThere is a fee for cleaning.",
+    "pl": "Wynajmujący ogląda mieszkanie.\n\nWtedy, gdy najemca wyjeżdża, wynajmujący zabiera klucze."
+  },
+  {
+    "rule": "Prose.ReferenceOpening",
+    "scenario": "accepted-6",
+    "en": "To renew the lease:\n\n. Sign the form.\n. Then send the form to the landlord.",
+    "pl": "Aby przedłużyć umowę:\n\n. Podpisz formularz.\n. Następnie wyślij formularz wynajmującemu."
   },
   {
     "rule": "Prose.ReferenceOpening",

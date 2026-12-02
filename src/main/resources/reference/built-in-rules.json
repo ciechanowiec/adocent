@@ -1271,8 +1271,8 @@
     "name": "ReferenceOpening",
     "languages": "any",
     "severity": "error",
-    "summary": "Paragraph that opens with a pronoun, a shorthand, or a comparative word referring to an earlier paragraph",
-    "rationale": "A pronoun or a shorthand that opens a paragraph stands for a concept named in an earlier paragraph, and a comparative word such as other sets the concept against one named there. Either way, the reader has to look back to learn which concept is meant. Repeating the name makes the paragraph readable on its own.",
+    "summary": "Paragraph that opens with a pronoun, a shorthand, a comparative word, or another word that stands in for something named in an earlier paragraph",
+    "rationale": "A pronoun or a shorthand that opens a paragraph stands for a concept named in an earlier paragraph, a word such as then or there stands for an event or a place named there, and a comparative word such as other sets the concept against one named there. Either way, the reader has to look back to learn what is meant. Repeating the name makes the paragraph readable on its own.",
     "reference": "README-guideline-writing.adoc#paragraph-concept-names",
     "failingExample": "They are returned when the agreement ends.",
     "datasets": [
@@ -1323,6 +1323,14 @@
       {
         "catalog": "rule-wording",
         "entry": "prose/reference-opening-pronoun-pl"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/reference-opening-sequence-en"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "prose/reference-opening-sequence-pl"
       },
       {
         "catalog": "rule-wording",

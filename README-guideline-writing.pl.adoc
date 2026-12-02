@@ -1481,6 +1481,7 @@ Kaucja najmu jest zwracana po zakończeniu umowy.
 ====
 Wynajmujący ogląda mieszkanie po zakończeniu umowy.
 
+// adocent-disable-next-line Prose.ReferenceOpening
 Potem najemca zwraca klucze.
 
 (Dostarczona umowa wymaga zwrotu kluczy po oględzinach).

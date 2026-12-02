@@ -15,15 +15,18 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Rejects a paragraph that opens by referring back to an earlier paragraph with a pronoun, a
- * shorthand or a comparative word instead of the name of the concept.
+ * shorthand, a comparative word or another word standing in for what that paragraph named, instead of
+ * the name itself.
  *
  * <p>A paragraph that opens with they, it, such a name or this amount, or with oni, taki or ta kwota,
  * points at something the paragraph does not name: whatever the word stands for, it was named in an
@@ -33,7 +36,8 @@ import java.util.stream.IntStream;
  * them, in such cases, aby je, gdy to or w takim przypadku.
  *
  * <p>The reference is a personal pronoun, a shorthand such as such, the same, the former, the above,
- * taki, ten sam, powyższy or wspomniany, a comparative word, or a demonstrative. A comparative word,
+ * the foregoing, taki, ten sam, powyższy, wspomniany, ww. or rzeczony, a comparative word, or a
+ * demonstrative. A comparative word,
  * such as other, another, the rest, otherwise, similarly, inne, pozostałe, reszta or w przeciwnym
  * razie, picks out what it names by contrast with something an earlier paragraph named. A comparative
  * word followed by what it is compared with, as in other than, similarly to, inny niż or podobnie jak,
@@ -56,14 +60,26 @@ import java.util.stream.IntStream;
  * such as it is
  * important to note that, receives only that rule's finding.
  *
+ * <p>A word such as then, afterwards, later, there, potem, następnie, wtedy or tam stands for an event
+ * or a place an earlier paragraph named, and the reader has to look there to learn after what, or
+ * where. A lead-in may come first, as in until then or since then. The existential there of there is
+ * and there's, later followed by anything but a comma or a subject, as in later versions or later this
+ * year, later than and później niż, the contrastive then again, and the correlatives wtedy, gdy,
+ * wówczas, gdy and tam, gdzie, which point forward at the clause that follows, are not reported. Nor is
+ * such a word in a list item or a paragraph attached to one, since the list orders its items itself:
+ * then opening a step follows the step before it. The adversative meanwhile and tymczasem, and the
+ * deictic now, teraz, here and tu, which point at the present or the text rather than at an earlier
+ * paragraph, are not read.
+ *
  * <p>The paragraphs read and the place the opening is read at are those of
- * {@link ConjunctionOpening}. A pronoun later in the opening sentence, and a Polish subject the verb
- * carries without a pronoun, are not read.
+ * {@link ConjunctionOpening}. A pronoun, or a word such as then, written further into the opening
+ * sentence, and a Polish subject the verb carries without a pronoun, are not read.
  */
 record ReferenceOpening() implements BuiltInCheck {
 
     /*
-     * An optional lead-in, then a shorthand, a pronoun, a comparative word or a demonstrative. A
+     * An optional lead-in, then a shorthand, a pronoun, a word standing in for an earlier event or
+     * place, a comparative word or a demonstrative. A
      * comparative word or a demonstrative followed by a noun naming the document or a period of time is
      * not a reference to an earlier paragraph, and a comparative word may reach that noun through the
      * words naming a part of it, as in the rest of this manual. The reference ends at a word boundary, and an
@@ -72,7 +88,7 @@ record ReferenceOpening() implements BuiltInCheck {
     private static final String SHAPE = String.join(
         "",
         "(?:(?:%1$s) )?",
-        "(?:(?<shorthand>%2$s)|(?<pronoun>%3$s)",
+        "(?:(?<shorthand>%2$s)|(?<pronoun>%3$s)|(?<sequence>%8$s)",
         "|(?<comparative>(?:%6$s)(?! (?:(?:%7$s) )?(?:%5$s)(?![\\p{L}\\p{N}_])))",
         "|(?<demonstrative>(?:%4$s)(?! (?:%5$s)(?![\\p{L}\\p{N}_]))))",
         "(?![\\p{L}\\p{N}-])"
@@ -85,6 +101,8 @@ record ReferenceOpening() implements BuiltInCheck {
     );
 
     private static final String DEMONSTRATIVE = "demonstrative";
+
+    private static final String SEQUENCE = "sequence";
 
     private static final Pattern HEADING = Pattern.compile("={1,6}\\s+\\S.*");
 
@@ -114,7 +132,9 @@ record ReferenceOpening() implements BuiltInCheck {
     public List<Finding> findings(ParsedDocument parsed) {
         ProseReading reading = new ProseReading(parsed);
         List<Paragraph> paragraphs = reading.paragraphs();
-        Reading document = new Reading(parsed, ParagraphOpening.indexed(reading.lines()), previous(paragraphs));
+        Reading document = new Reading(
+            parsed, ParagraphOpening.indexed(reading.lines()), previous(paragraphs), listed(paragraphs)
+        );
         return paragraphs.stream()
             .filter(paragraph -> paragraph.cell().isEmpty() && paragraph.prose())
             .flatMap(paragraph -> document.reported(paragraph).stream())
@@ -136,6 +156,24 @@ record ReferenceOpening() implements BuiltInCheck {
             );
     }
 
+    /*
+     * The places of the paragraphs written in a list item, together with the paragraphs attached to
+     * them by a list continuation.
+     */
+    private static Set<ParagraphLocation> listed(List<Paragraph> paragraphs) {
+        return paragraphs.stream()
+            .filter(paragraph -> paragraph.listItem().isPresent())
+            .flatMap(ReferenceOpening::attached)
+            .map(Paragraph::location)
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
+    private static Stream<Paragraph> attached(Paragraph paragraph) {
+        return Stream.concat(
+            Stream.of(paragraph), paragraph.continuations().stream().flatMap(ReferenceOpening::attached)
+        );
+    }
+
     private static Pattern references(Language language) {
         return Pattern.compile(
             ProseCorpus.CASELESS + SHAPE.formatted(
@@ -145,7 +183,8 @@ record ReferenceOpening() implements BuiltInCheck {
                 joined(DEMONSTRATIVE, language),
                 joined("document", language),
                 joined("comparative", language),
-                joined("part", language)
+                joined("part", language),
+                joined(SEQUENCE, language)
             )
         );
     }
@@ -157,11 +196,14 @@ record ReferenceOpening() implements BuiltInCheck {
     }
 
     /*
-     * What one document is read with: the document, its prose lines indexed by place, and the wording of
-     * the paragraph written before each paragraph.
+     * What one document is read with: the document, its prose lines indexed by place, the wording of
+     * the paragraph written before each paragraph, and the places of the paragraphs written in a list.
      */
     private record Reading(
-        ParsedDocument parsed, Map<ProseAddress, ProseLine> lines, Map<ParagraphLocation, String> previous
+        ParsedDocument parsed,
+        Map<ProseAddress, ProseLine> lines,
+        Map<ParagraphLocation, String> previous,
+        Set<ParagraphLocation> listed
     ) {
 
         private Optional<Finding> reported(Paragraph paragraph) {
@@ -173,6 +215,7 @@ record ReferenceOpening() implements BuiltInCheck {
                 .flatMap(
                     opening -> opening.matched(REFERENCES.in(this.parsed()))
                         .filter(match -> !(demonstrative(match) && this.exempt(paragraph, opening, match)))
+                        .filter(match -> !(sequence(match) && this.listed().contains(paragraph.location())))
                         .map(match -> opening.found(match, message))
                 );
         }
@@ -228,6 +271,14 @@ record ReferenceOpening() implements BuiltInCheck {
 
         private static boolean demonstrative(MatchResult match) {
             return match.start(DEMONSTRATIVE) >= 0;
+        }
+
+        /*
+         * A list orders its items itself, so a word such as then opening an item, or a paragraph
+         * attached to one, follows the item before it rather than an earlier paragraph.
+         */
+        private static boolean sequence(MatchResult match) {
+            return match.start(SEQUENCE) >= 0;
         }
     }
 }
