@@ -1455,7 +1455,7 @@ Dołącz rachunki, podpisz formularz i zachowaj kopię. Wyślij oryginał do urz
 [[odniesienia-zaimkow]]
 ==== Nazwy pojęć w akapitach, jednoznaczne zaimki, skrócone określenia
 
-. [[nazwy-pojec-w-akapicie]]Gdy nowy akapit wspomina pojęcie omówione w poprzednim akapicie, pierwsza wzmianka powtarza nazwę, zamiast używać zaimka lub skróconego określenia.
+. [[nazwy-pojec-w-akapicie]]Gdy nowy akapit wspomina pojęcie omówione w poprzednim akapicie, pierwsza wzmianka powtarza nazwę, zamiast odsyłać do niego zaimkiem, skróconym określeniem lub innym słowem, które je zastępuje.
 +
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -1474,6 +1474,24 @@ Ta kwota jest zwracana po zakończeniu umowy.
 Najemca wpłaca kaucję najmu i miesięczny czynsz.
 
 Kaucja najmu jest zwracana po zakończeniu umowy.
+====
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Wynajmujący ogląda mieszkanie po zakończeniu umowy.
+
+Potem najemca zwraca klucze.
+
+(Dostarczona umowa wymaga zwrotu kluczy po oględzinach).
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Wynajmujący ogląda mieszkanie po zakończeniu umowy.
+
+Po oględzinach najemca zwraca klucze.
 ====
 
 . [[regula-odniesienia-zaimka]]W obrębie akapitu zaimek lub skrócone określenie ma jedno jasne odniesienie w tym samym zdaniu lub zdaniu bezpośrednio poprzedzającym. Nazwę powtarza się, gdy odniesienie byłoby inaczej niejednoznaczne.
