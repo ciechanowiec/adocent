@@ -2012,8 +2012,8 @@
   {
     "rule": "Prose.ReferenceOpening",
     "scenario": "accepted-6",
-    "en": "To renew the lease:\n\n. Sign the form.\n. Then send the form to the landlord.",
-    "pl": "Aby przedłużyć umowę:\n\n. Podpisz formularz.\n. Następnie wyślij formularz wynajmującemu."
+    "en": "The fee covers:\n\n. the hall,\n. then the kitchen.",
+    "pl": "Opłata obejmuje:\n\n. salę,\n. potem kuchnię."
   },
   {
     "rule": "Prose.ReferenceOpening",

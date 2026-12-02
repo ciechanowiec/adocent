@@ -15,13 +15,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 /**
  * Rejects a paragraph that opens by referring back to an earlier paragraph with a pronoun, a
@@ -65,9 +63,9 @@ import java.util.stream.Stream;
  * where. A lead-in may come first, as in until then or since then. The existential there of there is
  * and there's, later followed by anything but a comma or a subject, as in later versions or later this
  * year, later than and później niż, the contrastive then again, and the correlatives wtedy, gdy,
- * wówczas, gdy and tam, gdzie, which point forward at the clause that follows, are not reported. Nor is
- * such a word in a list item or a paragraph attached to one, since the list orders its items itself:
- * then opening a step follows the step before it. The adversative meanwhile and tymczasem, and the
+ * wówczas, gdy and tam, gdzie, which point forward at the clause that follows, are not reported. Such a
+ * word opening a numbered paragraph is reported as well: a numbered paragraph is a paragraph of its own,
+ * and the numbering already orders it, so the word adds nothing. The adversative meanwhile and tymczasem, and the
  * deictic now, teraz, here and tu, which point at the present or the text rather than at an earlier
  * paragraph, are not read.
  *
@@ -132,9 +130,7 @@ record ReferenceOpening() implements BuiltInCheck {
     public List<Finding> findings(ParsedDocument parsed) {
         ProseReading reading = new ProseReading(parsed);
         List<Paragraph> paragraphs = reading.paragraphs();
-        Reading document = new Reading(
-            parsed, ParagraphOpening.indexed(reading.lines()), previous(paragraphs), listed(paragraphs)
-        );
+        Reading document = new Reading(parsed, ParagraphOpening.indexed(reading.lines()), previous(paragraphs));
         return paragraphs.stream()
             .filter(paragraph -> paragraph.cell().isEmpty() && paragraph.prose())
             .flatMap(paragraph -> document.reported(paragraph).stream())
@@ -154,24 +150,6 @@ record ReferenceOpening() implements BuiltInCheck {
                     (first, _) -> first
                 )
             );
-    }
-
-    /*
-     * The places of the paragraphs written in a list item, together with the paragraphs attached to
-     * them by a list continuation.
-     */
-    private static Set<ParagraphLocation> listed(List<Paragraph> paragraphs) {
-        return paragraphs.stream()
-            .filter(paragraph -> paragraph.listItem().isPresent())
-            .flatMap(ReferenceOpening::attached)
-            .map(Paragraph::location)
-            .collect(Collectors.toUnmodifiableSet());
-    }
-
-    private static Stream<Paragraph> attached(Paragraph paragraph) {
-        return Stream.concat(
-            Stream.of(paragraph), paragraph.continuations().stream().flatMap(ReferenceOpening::attached)
-        );
     }
 
     private static Pattern references(Language language) {
@@ -196,14 +174,11 @@ record ReferenceOpening() implements BuiltInCheck {
     }
 
     /*
-     * What one document is read with: the document, its prose lines indexed by place, the wording of
-     * the paragraph written before each paragraph, and the places of the paragraphs written in a list.
+     * What one document is read with: the document, its prose lines indexed by place, and the wording of
+     * the paragraph written before each paragraph.
      */
     private record Reading(
-        ParsedDocument parsed,
-        Map<ProseAddress, ProseLine> lines,
-        Map<ParagraphLocation, String> previous,
-        Set<ParagraphLocation> listed
+        ParsedDocument parsed, Map<ProseAddress, ProseLine> lines, Map<ParagraphLocation, String> previous
     ) {
 
         private Optional<Finding> reported(Paragraph paragraph) {
@@ -215,7 +190,6 @@ record ReferenceOpening() implements BuiltInCheck {
                 .flatMap(
                     opening -> opening.matched(REFERENCES.in(this.parsed()))
                         .filter(match -> !(demonstrative(match) && this.exempt(paragraph, opening, match)))
-                        .filter(match -> !(sequence(match) && this.listed().contains(paragraph.location())))
                         .map(match -> opening.found(match, message))
                 );
         }
@@ -271,14 +245,6 @@ record ReferenceOpening() implements BuiltInCheck {
 
         private static boolean demonstrative(MatchResult match) {
             return match.start(DEMONSTRATIVE) >= 0;
-        }
-
-        /*
-         * A list orders its items itself, so a word such as then opening an item, or a paragraph
-         * attached to one, follows the item before it rather than an earlier paragraph.
-         */
-        private static boolean sequence(MatchResult match) {
-            return match.start(SEQUENCE) >= 0;
         }
     }
 }
