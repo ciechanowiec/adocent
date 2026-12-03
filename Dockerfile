@@ -64,12 +64,12 @@ RUN set -eux; \
         pandoc=3.7.0.2+ds-1 \
         poppler-utils=26.01.0-2ubuntu0.3 \
         qpdf=12.3.2-1 \
-        git=1:2.53.0-1ubuntu1.1 \
+        git=1:2.53.0-1ubuntu1.2 \
         fonts-dejavu=2.37-8build1 \
         fonts-liberation2=1:2.1.5-3build1 \
         fonts-noto-core=20201225-2build1 \
         fonts-noto-color-emoji=2.051-1build1 \
-        zip=3.0-15ubuntu3; \
+        zip=3.0-15ubuntu3.1; \
     rm -rf /var/lib/apt/lists/*
 
 # The PDF tools come from the distribution, which is the one place a version of them is not chosen
