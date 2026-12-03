@@ -1251,7 +1251,7 @@
     "languages": "any",
     "severity": "error",
     "summary": "Paragraph that opens with a conjunction joining it to the paragraph before it",
-    "rationale": "A paragraph that opens with and, but or so continues the paragraph before it. A qualification or a consequence belongs in the paragraph it qualifies, and a new paragraph reads without the one before it.",
+    "rationale": "A paragraph that opens with and, but or so continues the paragraph before it. A qualification or a consequence belongs in the paragraph it qualifies, and a new paragraph reads without the one before it. A paragraph that opens with so that states a purpose, but until the next word, a reader takes so for a consequence. The action therefore comes first.",
     "reference": "README-guideline-writing.adoc#single-topic-rule",
     "failingExample": "But cleaning costs extra.",
     "datasets": [
@@ -1262,6 +1262,10 @@
       {
         "catalog": "rule-wording",
         "entry": "prose/conjunction-opening-pl"
+      },
+      {
+        "catalog": "rule-wording",
+        "entry": "english/purpose-opening"
       }
     ]
   },

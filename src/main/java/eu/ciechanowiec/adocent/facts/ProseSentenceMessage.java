@@ -26,6 +26,11 @@ public enum ProseSentenceMessage implements FindingWording {
     CONJUNCTION_OPENING("message.prose.conjunctionOpening.paragraph"),
 
     /**
+     * A paragraph that opens with so that or so as to, stating a purpose rather than a consequence.
+     */
+    CONJUNCTION_PURPOSE("message.prose.conjunctionOpening.purpose"),
+
+    /**
      * An exclamation point in body text.
      */
     EXCLAMATION("message.prose.exclamation.point"),

@@ -1929,6 +1929,10 @@
       "en": "'%s' opens the paragraph and ties it to the previous one; merge the two paragraphs or open with this paragraph's own subject",
       "pl": "'%s' otwiera akapit i wiąże go z poprzednim; połącz oba akapity albo zacznij akapit od jego własnego podmiotu"
     },
+    "message.prose.conjunctionOpening.purpose": {
+      "en": "'%s' opens the paragraph with a purpose, which a reader first takes for a consequence of the previous paragraph; state the action first and the purpose after it, or open with 'To' and a verb",
+      "pl": "'%s' otwiera akapit celem, który czytelnik najpierw bierze za skutek poprzedniego akapitu; podaj najpierw czynność, a po niej cel, albo zacznij od 'Aby' i czasownika"
+    },
     "message.prose.exclamation.point": {
       "en": "Exclamation point in body text; end the sentence with a period, and set a warning in an admonition block such as WARNING: or NOTE:",
       "pl": "Wykrzyknik w tekście głównym; zakończ zdanie kropką, a ostrzeżenie umieść w bloku uwagi, takim jak WARNING: albo NOTE:"

@@ -4,7 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.ProseSentenceMessage;
 import eu.ciechanowiec.adocent.rule.LanguageText;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
@@ -28,12 +30,24 @@ import org.junit.jupiter.params.provider.ValueSource;
  * Polish initial A., the numeral I., the label A), the size A4 and the clauses opening with aby, żeby
  * and ponieważ are the native cases of each language. A word listed for the other language is not
  * read, so the English article A and the pronoun I stay unreported.
+ *
+ * <p>Every reported opening carries the message that the paragraph is tied to the one before it,
+ * except an English so that or so as to, which states a purpose and carries the purpose message over
+ * the whole phrase, after another paragraph and as the first paragraph, in italics, in capitals, as a
+ * numbered paragraph and before a pronoun subject. The English so that's, so that is, so that isn't, so that
+ * won't, so that cannot and so that leaves open with the demonstrative that, and so thatched with a longer word, so
+ * each is reported as
+ * the conjunction so. The Polish więc keeps the tie message also before a purpose clause, as in więc
+ * żeby or więc, aby, and before the demonstrative to. A purpose clause written after the main clause
+ * stays unreported in both languages.
  */
 class ConjunctionOpeningTest {
 
     private static final String BUT = "But";
 
     private static final String ALE = "Ale";
+
+    private static final String SO = "So";
 
     @TempDir
     private Path root;
@@ -44,6 +58,20 @@ class ConjunctionOpeningTest {
         List<Finding> found = new LanguageText(this.root, Language.ENGLISH).checked(new ConjunctionOpening(), body);
         assertEquals(1, found.size(), body);
         assertPlace(found.getFirst(), line, column, word);
+        assertEquals(
+            message(ProseSentenceMessage.CONJUNCTION_OPENING, Language.ENGLISH, word), found.getFirst().message()
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("englishPurposes")
+    void namesThePurposeOfAnEnglishOpening(String body, int line, int column, String phrase) {
+        List<Finding> found = new LanguageText(this.root, Language.ENGLISH).checked(new ConjunctionOpening(), body);
+        assertEquals(1, found.size(), body);
+        assertPlace(found.getFirst(), line, column, phrase);
+        assertEquals(
+            message(ProseSentenceMessage.CONJUNCTION_PURPOSE, Language.ENGLISH, phrase), found.getFirst().message()
+        );
     }
 
     @ParameterizedTest
@@ -52,6 +80,9 @@ class ConjunctionOpeningTest {
         List<Finding> found = new LanguageText(this.root, Language.POLISH).checked(new ConjunctionOpening(), body);
         assertEquals(1, found.size(), body);
         assertPlace(found.getFirst(), line, column, word);
+        assertEquals(
+            message(ProseSentenceMessage.CONJUNCTION_OPENING, Language.POLISH, word), found.getFirst().message()
+        );
     }
 
     @ParameterizedTest
@@ -74,6 +105,8 @@ class ConjunctionOpeningTest {
             "Because the hall is booked, the meeting moves to Room 4.",
             "So-called hybrid meetings need a screen.",
             "Nor'easters close the harbor in winter.",
+            "The list names every record so that readers can check the source.",
+            "To let readers check the source, the list names every record.",
             "A deposit is money paid at the start.\n\nI signed the form."
         }
     )
@@ -103,6 +136,7 @@ class ConjunctionOpeningTest {
             "Aby każdy wynik pozostał przypisany do próbki, laboratorium nadaje jej numer.",
             "Żeby wejść do sali, pokaż bilet.",
             "Ponieważ sala jest zajęta, spotkanie odbędzie się w sali 4.",
+            "Lista podaje każdy rekord, aby czytelnik mógł sprawdzić źródło.",
             "But to angielskie słowo.\n\nAnd również nim jest."
         }
     )
@@ -117,15 +151,18 @@ class ConjunctionOpeningTest {
             Arguments.of("The venue costs EUR 500 per day.\n\nBut cleaning costs extra.", 5, 1, BUT),
             Arguments.of("The hall seats 80 people.\n\nAnd the stage seats 12.", 5, 1, "And"),
             Arguments.of("Pay by card.\n\nOr pay in cash at the desk.", 5, 1, "Or"),
-            Arguments.of("The hall is booked on Friday.\n\nSo the meeting moves to Room 4.", 5, 1, "So"),
+            Arguments.of("The hall is booked on Friday.\n\nSo the meeting moves to Room 4.", 5, 1, SO),
             Arguments.of("The fee covers the hall.\n\nYet the kitchen costs extra.", 5, 1, "Yet"),
             Arguments.of("The hall has no projector.\n\nNor does it have a screen.", 5, 1, "Nor"),
-            Arguments.of(
-                "Each claim carries a citation.\n\nSo that readers can check the source, the list names every record.",
-                5, 1, "So"
-            ),
+            Arguments.of("So that's why the meeting moves to Room 4.", 3, 1, SO),
+            Arguments.of("The hall is booked.\n\nSo that is the plan for Friday.", 5, 1, SO),
+            Arguments.of("Room 2 is booked.\n\nSo that leaves Room 4 free.", 5, 1, SO),
+            Arguments.of("Room 4 has no screen.\n\nSo that won't work for the talk.", 5, 1, SO),
+            Arguments.of("Room 4 has no screen.\n\nSo that cannot host the talk.", 5, 1, SO),
+            Arguments.of("Room 4 has no screen.\n\nSo that isn't an option.", 5, 1, SO),
+            Arguments.of("The rain was heavy.\n\nSo thatched roofs need repair.", 5, 1, SO),
             Arguments.of("But the kitchen costs extra.", 3, 1, BUT),
-            Arguments.of("The hall is booked.\n\nSo, the meeting moves to Room 4.", 5, 1, "So"),
+            Arguments.of("The hall is booked.\n\nSo, the meeting moves to Room 4.", 5, 1, SO),
             Arguments.of("The fee covers the hall.\n\n_But_ the kitchen costs extra.", 5, 2, BUT),
             Arguments.of(". The hall seats 80 people.\n. But the stage seats 12.", 4, 3, BUT),
             Arguments.of(
@@ -134,6 +171,29 @@ class ConjunctionOpeningTest {
             Arguments.of("* The hall is free.\n* But the kitchen is booked.", 4, 3, BUT),
             Arguments.of("The hall seats 80 people.\n\nNOTE: But the stage seats 12.", 5, 7, BUT),
             Arguments.of("The hall seats 80 people.\n\n====\nBut the stage seats 12.\n====", 6, 1, BUT)
+        );
+    }
+
+    private static Stream<Arguments> englishPurposes() {
+        return Stream.of(
+            Arguments.of(
+                "Each claim carries a citation.\n\nSo that readers can check the source, the list names every record.",
+                5, 1, "So that"
+            ),
+            Arguments.of(
+                "The hall is booked.\n\nSo as to keep it free, the meeting moves to Room 4.", 5, 1, "So as to"
+            ),
+            Arguments.of("So that the tenant can enter, the landlord leaves the keys.", 3, 1, "So that"),
+            Arguments.of(
+                "The form is short.\n\nSo that it can be read in a minute, it holds one page.", 5, 1, "So that"
+            ),
+            Arguments.of(
+                "The hall seats 80 people.\n\n_So that_ guests can sit, staff set out chairs.", 5, 2, "So that"
+            ),
+            Arguments.of("The hall seats 80 people.\n\nSO THAT guests can sit, staff set out chairs.", 5, 1, "SO THAT"),
+            Arguments.of(
+                ". The hall seats 80 people.\n. So that guests can sit, staff set out chairs.", 4, 3, "So that"
+            )
         );
     }
 
@@ -151,6 +211,13 @@ class ConjunctionOpeningTest {
             ),
             Arguments.of("Ale kuchnia kosztuje dodatkowo.", 3, 1, ALE),
             Arguments.of("Sala jest zajęta.\n\nWięc, spotkanie odbędzie się w sali 4.", 5, 1, "Więc"),
+            Arguments.of("Więc to jest plan na piątek.", 3, 1, "Więc"),
+            Arguments.of(
+                "Każde twierdzenie ma przypis.\n\n"
+                    + "Więc żeby czytelnik mógł sprawdzić źródło, lista podaje każdy rekord.",
+                5, 1, "Więc"
+            ),
+            Arguments.of("Sala jest zajęta.\n\nWięc, aby wejść, pokaż bilet.", 5, 1, "Więc"),
             Arguments.of("Opłata obejmuje salę.\n\n_Ale_ kuchnia kosztuje dodatkowo.", 5, 2, ALE),
             Arguments.of(". Sala mieści 80 osób.\n. Ale scena mieści 12 osób.", 4, 3, ALE),
             Arguments.of(
@@ -160,6 +227,10 @@ class ConjunctionOpeningTest {
             Arguments.of("Sala mieści 80 osób.\n\nNOTE: Ale scena mieści 12 osób.", 5, 7, ALE),
             Arguments.of("Sala mieści 80 osób.\n\n====\nAle scena mieści 12 osób.\n====", 6, 1, ALE)
         );
+    }
+
+    private static String message(ProseSentenceMessage message, Language language, String opening) {
+        return WordingCatalog.carried().text(message, language).formatted(opening);
     }
 
     private static void assertPlace(Finding finding, int line, int column, String word) {

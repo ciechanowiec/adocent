@@ -1,9 +1,11 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.ProseSentenceMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
@@ -30,6 +32,15 @@ import java.util.regex.Pattern;
  * is an initial, an enumeration label or part of a longer word, as in A. Nowak, I. or So-called, and is
  * not read as a conjunction. The English word list leaves out so where it opens so far, so much, so
  * many or so long as.
+ *
+ * <p>An English paragraph that opens with so that or so as to states the purpose of what follows
+ * rather than a consequence of the paragraph before it, yet until the next word, a reader takes the
+ * opening so for a consequence. Such an opening is still reported, with a message that names the
+ * purpose and asks for the action first or for an opening with to. So that followed by a form of be,
+ * have or do, a modal verb, means or leaves, as in so that is the plan or so that's why, opens with
+ * the demonstrative that, and the so before it is the conjunction the paragraph opens with. Polish
+ * opens a purpose with aby or żeby, which are not conjunctions joining paragraphs, so a Polish
+ * document is read with its word list alone.
  */
 record ConjunctionOpening() implements BuiltInCheck {
 
@@ -43,6 +54,10 @@ record ConjunctionOpening() implements BuiltInCheck {
         language -> ProseCorpus.shaped(SHAPE, ProseCorpus.of("conjunction-opening", language))
     );
 
+    private static final Pattern PURPOSE = Pattern.compile(
+        ProseCorpus.CASELESS + SHAPE.formatted(String.join("|", new LexicalCorpus("english/purpose-opening").strings()))
+    );
+
     @Override
     public RuleId id() {
         return ProseReading.rule("ConjunctionOpening");
@@ -51,17 +66,38 @@ record ConjunctionOpening() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         ProseReading reading = new ProseReading(parsed);
-        Pattern openers = OPENERS.in(parsed);
-        String message = WordingCatalog.carried().text(
-            ProseSentenceMessage.CONJUNCTION_OPENING, parsed.document().language()
+        Language language = parsed.document().language();
+        Opener conjunction = new Opener(
+            OPENERS.in(parsed), WordingCatalog.carried().text(ProseSentenceMessage.CONJUNCTION_OPENING, language)
         );
+        List<Opener> openers = language == Language.ENGLISH
+            ? List.of(
+                new Opener(PURPOSE, WordingCatalog.carried().text(ProseSentenceMessage.CONJUNCTION_PURPOSE, language)),
+                conjunction
+            ) : List.of(conjunction);
         Map<ProseAddress, ProseLine> lines = ParagraphOpening.indexed(reading.lines());
         return reading.paragraphs().stream()
             .filter(paragraph -> paragraph.cell().isEmpty() && paragraph.prose())
             .map(paragraph -> ParagraphOpening.of(paragraph, lines))
             .flatMap(Optional::stream)
-            .flatMap(opening -> opening.matched(openers).map(match -> opening.found(match, message)).stream())
+            .map(opening -> reported(opening, openers))
+            .flatMap(Optional::stream)
             .distinct()
             .toList();
+    }
+
+    private static Optional<Finding> reported(ParagraphOpening opening, List<Opener> openers) {
+        return openers.stream().map(opener -> opener.found(opening)).flatMap(Optional::stream).findFirst();
+    }
+
+    /*
+     * One reading of the opening and the message it is reported with. The readings are tried in order,
+     * and the first that matches is reported.
+     */
+    private record Opener(Pattern expression, String message) {
+
+        Optional<Finding> found(ParagraphOpening opening) {
+            return opening.matched(this.expression()).map(match -> opening.found(match, this.message()));
+        }
     }
 }

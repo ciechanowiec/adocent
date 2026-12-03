@@ -217,6 +217,14 @@
         "am"
       ]
     },
+    "english/purpose-opening": {
+      "kind": "patterns",
+      "language": "en",
+      "entries": [
+        "so that(?! (?:is|are|was|were|will|would|may|might|must|can|could|should|shall|does|did|has|had|means|meant|leaves|left)(?:n['\\u2019]t)?(?![\\p{L}\\p{N}_])| (?:cannot|won['\\u2019]t|shan['\\u2019]t)(?![\\p{L}\\p{N}_]))",
+        "so as to"
+      ]
+    },
     "english/title-case-exceptions": {
       "kind": "terms",
       "language": "en",
