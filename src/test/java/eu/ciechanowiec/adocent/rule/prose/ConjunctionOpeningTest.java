@@ -213,8 +213,11 @@ class ConjunctionOpeningTest {
             Arguments.of("Sala jest zajęta.\n\nWięc, spotkanie odbędzie się w sali 4.", 5, 1, "Więc"),
             Arguments.of("Więc to jest plan na piątek.", 3, 1, "Więc"),
             Arguments.of(
-                "Każde twierdzenie ma przypis.\n\n"
-                    + "Więc żeby czytelnik mógł sprawdzić źródło, lista podaje każdy rekord.",
+                """
+                    Każde twierdzenie ma przypis.
+
+                    Więc żeby czytelnik mógł sprawdzić źródło, lista podaje każdy rekord.\
+                    """,
                 5, 1, "Więc"
             ),
             Arguments.of("Sala jest zajęta.\n\nWięc, aby wejść, pokaż bilet.", 5, 1, "Więc"),
