@@ -3,7 +3,7 @@
     "path": "applicable.en.adoc",
     "rule": "Structure.HTMLPreamble",
     "message": "The document.htmlPreamble required document fragment is missing",
-    "line": 27,
+    "line": 28,
     "column": 1,
     "severity": "error"
   }

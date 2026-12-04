@@ -24,6 +24,8 @@ class RequiredHeaderTest {
 
     private static final String PREFIX = "The document.header required document fragment ";
 
+    private static final String FAVICON = ":favicon: https://www.ciechanowiec.eu/linux_mantra/favicon.png";
+
     @Test
     void acceptsTheBuiltInDefaultFragment() {
         assertDoesNotThrow(() -> new RequiredHeader().validated(DEFAULT));
@@ -76,13 +78,44 @@ class RequiredHeaderTest {
     }
 
     @ParameterizedTest
+    @ValueSource(
+        strings = {
+            ":favicon: https://example.org/icon.png", ":favicon: https://example.org",
+            ":favicon: https://icons.example.org:8443/a/b.ico?v=2#light"
+        }
+    )
+    void acceptsAFaviconAtAnyHttpsAddress(String favicon) {
+        assertDoesNotThrow(() -> new RequiredHeader().validated(replaced(FAVICON, favicon)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            ":favicon:", ":favicon!:", ":favicon: favicon.png", ":favicon: ../.adocent/resources/favicon.png",
+            ":favicon: http://example.org/icon.png", ":favicon: //example.org/icon.png", ":favicon: https://",
+            ":favicon: https:///icon.png", ":favicon: https://example.org/my icon.png",
+            ":favicon: data:image/png;base64,iVBORw0KGgo="
+        }
+    )
+    void refusesAFaviconThatIsNoHttpsAddress(String favicon) {
+        FailedRunException failure = assertThrows(
+            FailedRunException.class, () -> new RequiredHeader().validated(replaced(FAVICON, favicon))
+        );
+        assertEquals(
+            PREFIX + "has to declare `:favicon:` with an https:// address in place of `" + favicon + "`",
+            failure.getMessage()
+        );
+    }
+
+    @ParameterizedTest
     @CsvSource(
         delimiter = '|',
         value = {
             ":reproducible:|`:reproducible:`",
             ":email: herman@ciechanowiec.eu|`:email:` with a nonblank value",
             ":!example-caption:|`:!example-caption:`",
-            ":idseparator: -|`:idseparator: -`"
+            ":idseparator: -|`:idseparator: -`",
+            ":favicon: https://www.ciechanowiec.eu/linux_mantra/favicon.png|`:favicon:` with an https:// address"
         }
     )
     void refusesAFragmentWithoutARequiredAttribute(String line, String expected) {

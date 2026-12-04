@@ -4480,6 +4480,7 @@
               "fixed",
               "unset",
               "anyValue",
+              "httpsUrl",
               "documentLanguage"
             ]
           },

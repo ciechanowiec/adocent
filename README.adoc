@@ -16,6 +16,7 @@
 :sourcedir: {docdir}
 :stylesdir: https://www.ciechanowiec.eu/linux_mantra/
 :stylesheet: adoc-css-style.css
+:favicon: https://www.ciechanowiec.eu/linux_mantra/favicon.png
 :source-highlighter: rouge
 :rouge-css: style
 :!table-caption:
@@ -439,7 +440,7 @@ include::src/main/resources/reference/adocent.schema.json[]
 . [[document-header]]The `header` xref:#required-document-fragment[fragment] contains attribute declarations after the title. To change the author, for example, edit the configured `:author:` and `:email:` declarations and the matching declarations in the document. Add any new header attributes to both the configured fragment and the source.
 . [[required-header-attributes]]To make every document of a project render alike, every `header` xref:#required-document-fragment[fragment] declares each attribute of the xref:#document-header-catalog[document header catalog] except `lang` once, with a value the catalog allows. For example, `doctype` is either `article` or `book`, and `toc` is `left`. Configuration validation rejects a fragment that omits or repeats a catalog attribute or gives it a value the catalog doesn't allow. The fragment can declare further attributes of its own.
 . The `header` xref:#required-document-fragment[fragment] doesn't declare `lang`, because each document declares its own language on the line after the fragment. Configuration validation rejects a fragment with a `:lang:` declaration.
-. The xref:#document-header-catalog[document header catalog] lists each required attribute, what it does, and its requirement. A `fixed` attribute takes one of its listed `values`, an `unset` attribute is unset, an `anyValue` attribute takes any nonblank value, and the `documentLanguage` attribute takes the document language:
+. The xref:#document-header-catalog[document header catalog] lists each required attribute, what it does, and its requirement. A `fixed` attribute takes one of its listed `values`, an `unset` attribute is unset, an `anyValue` attribute takes any nonblank value, an `httpsUrl` attribute takes an `https://` address, and the `documentLanguage` attribute takes the document language:
 +
 .Document header catalog
 [%collapsible]
@@ -455,7 +456,8 @@ include::src/main/resources/reference/document-header.json[]
 . [[header-redeclaration]]To keep the required declarations in force throughout the source, nothing after the xref:#language-declaration[`:lang:` declaration], in the header or the body, declares or unsets an attribute that the `header` fragment or the `:lang:` declaration declares. For example, a later `:toc!:` would remove the required table of contents, so `Structure.DocumentHeader` reports it. The rule ignores a declaration shown inside a listing, a literal block, or a comment block.
 . [[syntax-highlighting]]Every `header` xref:#required-document-fragment[fragment] declares `:source-highlighter: rouge` and `:rouge-css: style`. Asciidoctor then colors each source block in HTML and PDF wherever the document is rendered, including outside xref:#adocent[adocent]. The `:rouge-css: style` declaration writes the HTML colors into the page itself, because the remote styles directory provides no highlighter style sheet. In DOCX, Pandoc colors source blocks with its own palette.
 . [[icon-font]]Every `header` xref:#required-document-fragment[fragment] declares `:icons: font`. The default fragment also declares `:iconfont-remote!:`, so Asciidoctor loads the icon style sheet `font-awesome.css` from the remote styles directory instead of a public content delivery network.
-. [[html-fragments]]The `htmlPreamble` and `htmlFooter` xref:#required-document-fragment[fragments] hold the conditional HTML content. Preserve their blank-line boundaries and position. The default `htmlFooter` fragment loads one script from the remote styles directory. With the default fragments, the HTML page loads its style sheets, fonts, and scripts from that directory alone.
+. [[favicon]]Every `header` xref:#required-document-fragment[fragment] declares `:favicon:` with an `https://` address. A browser shows that icon beside the title of the HTML page. The default fragment names `favicon.png` in the remote styles directory. To use another icon, publish it at an `https://` address and declare that address in the configured fragment and in each document. Configuration validation rejects a relative path, because the path would depend on the folder of each document and would break in a page sent outside the repository.
+. [[html-fragments]]The `htmlPreamble` and `htmlFooter` xref:#required-document-fragment[fragments] hold the conditional HTML content. Preserve their blank-line boundaries and position. The default `htmlFooter` fragment loads one script from the remote styles directory. With the default fragments, the HTML page loads its style sheets, fonts, scripts, and icon from that directory alone.
 . [[about-section]]The `about` xref:#required-document-fragment[fragment] defines the About section that identifies the writing tools and commands.
 . The xref:#about-section[About section] remains needed in the source even when export omits it. The section xref:#export-settings[] explains retaining that section in an exported document.
 

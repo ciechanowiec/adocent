@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.host.CarriedJson;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import tools.jackson.databind.JsonNode;
@@ -26,6 +27,12 @@ public final class RequiredHeader {
     private static final String REQUIREMENT = "requirement";
 
     private static final String LANGUAGE = "documentLanguage";
+
+    /*
+     * An address a browser can fetch from any document and from a page sent outside the repository: the https
+     * scheme, a host, and an optional path, query or fragment, with no whitespace anywhere.
+     */
+    private static final Pattern ADDRESS = Pattern.compile("^https://[^\\s/?#]+(?:[/?#]\\S*)?$");
 
     private final List<Requirement> requirements;
 
@@ -120,7 +127,8 @@ public final class RequiredHeader {
 
         FIXED("fixed"),
         UNSET("unset"),
-        ANY_VALUE("anyValue");
+        ANY_VALUE("anyValue"),
+        HTTPS_URL("httpsUrl");
 
         private final String written;
 
@@ -151,10 +159,15 @@ public final class RequiredHeader {
         }
 
         boolean met(AttributeEntry entry) {
+            return entry.unset() ? this.kind() == Kind.UNSET : this.accepts(entry.value());
+        }
+
+        private boolean accepts(String value) {
             return switch (this.kind()) {
-                case FIXED -> !entry.unset() && this.values().contains(entry.value());
-                case UNSET -> entry.unset();
-                case ANY_VALUE -> !entry.unset() && !entry.value().isBlank();
+                case FIXED -> this.values().contains(value);
+                case UNSET -> false;
+                case ANY_VALUE -> !value.isBlank();
+                case HTTPS_URL -> ADDRESS.matcher(value).matches();
             };
         }
 
@@ -165,6 +178,7 @@ public final class RequiredHeader {
                     .collect(Collectors.joining(" or "));
                 case UNSET -> "`:!%s:`".formatted(this.attribute());
                 case ANY_VALUE -> "`:%s:` with a nonblank value".formatted(this.attribute());
+                case HTTPS_URL -> "`:%s:` with an https:// address".formatted(this.attribute());
             };
         }
 

@@ -28,7 +28,7 @@ class RecognitionRetirementCommandTest {
 
     private static final String QUOTE = "The retention period is 90 calendar days.";
 
-    private static final int LINE = 46;
+    private static final int LINE = 47;
 
     private static final int ENGLISH_COLUMN = 56;
 

@@ -91,6 +91,11 @@
     "purpose": "Writes the Rouge colors into the HTML page itself, so the page needs no highlighter style sheet."
   },
   {
+    "attribute": "favicon",
+    "requirement": "httpsUrl",
+    "purpose": "Names the icon that a browser shows beside the title of the HTML page. The value is an https:// address, so the same declaration works for every document and for a page sent outside the repository."
+  },
+  {
     "attribute": "example-caption",
     "requirement": "unset",
     "purpose": "Removes the automatic label and number from the title of an example block."
