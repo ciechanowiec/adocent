@@ -21,6 +21,9 @@
 :!table-caption:
 :!figure-caption:
 :!example-caption:
+:idprefix:
+:idseparator: -
+:lang: en
 
 == Alpha
 

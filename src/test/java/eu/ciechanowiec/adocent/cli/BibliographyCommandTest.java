@@ -438,7 +438,10 @@ class BibliographyCommandTest {
         String claim = "pl".equals(language) ? "Brama jest otwarta." : CLAIM;
         String written
             = "= %s%n%s%n%n%s%n%n%sfootnote:gate[<<record>>, line 1: \"+%s+\"; <<copy>>, line 1: \"+%s+\".]%n%n"
-                .formatted(title, fragment(defaults, "header"), fragment(defaults, "htmlPreamble"), claim, CLAIM, CLAIM)
+                .formatted(
+                    title, fragment(defaults, "header") + "\n:lang: " + language, fragment(defaults, "htmlPreamble"),
+                    claim, CLAIM, CLAIM
+                )
                 + about(language) + "\n\ninclude::bibliography/sources.adoc[]\n\n" + fragment(defaults, "htmlFooter")
                 + "\n";
         return new SourceNotation(language).citation(written);

@@ -188,7 +188,7 @@
       "properties": {
         "header": {
           "$ref": "#/$defs/documentFragment",
-          "description": "The `header` fragment contains the attribute declarations that `Structure.DocumentHeader` requires at the top of the attribute list, directly after the document title."
+          "description": "The `header` fragment contains the attribute declarations that `Structure.DocumentHeader` requires at the top of the attribute list, directly after the document title. It declares each attribute of the document header catalog once, with a value the catalog allows, and never declares `lang`. Each document declares its language on the line after the fragment."
         },
         "htmlPreamble": {
           "$ref": "#/$defs/documentFragment",

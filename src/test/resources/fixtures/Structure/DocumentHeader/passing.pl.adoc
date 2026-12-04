@@ -20,6 +20,9 @@
 :!table-caption:
 :!figure-caption:
 :!example-caption:
+:idprefix:
+:idseparator: -
+:lang: pl
 
 == Alpha
 

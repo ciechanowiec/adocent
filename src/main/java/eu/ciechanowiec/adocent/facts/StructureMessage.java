@@ -26,6 +26,17 @@ public enum StructureMessage implements FindingWording {
     FRAGMENT_CHANGED("message.structure.requiredFragment.changed"),
 
     /**
+     * A document header without the language declaration it requires after the header fragment,
+     * with that declaration.
+     */
+    HEADER_LANGUAGE("message.structure.documentHeader.language"),
+
+    /**
+     * A later declaration of an attribute the document header already sets, named.
+     */
+    HEADER_REDECLARED("message.structure.documentHeader.redeclared"),
+
+    /**
      * The HTML preamble fragment without a blank line on each side.
      */
     PREAMBLE_SEPARATION("message.structure.htmlPreamble.separation"),

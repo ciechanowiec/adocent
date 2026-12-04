@@ -1,0 +1,119 @@
+[
+  {
+    "attribute": "reproducible",
+    "requirement": "fixed",
+    "values": [
+      ""
+    ],
+    "purpose": "Leaves the last-updated time out of the HTML footer and the creation and modification times out of the PDF metadata."
+  },
+  {
+    "attribute": "doctype",
+    "requirement": "fixed",
+    "values": [
+      "article",
+      "book"
+    ],
+    "purpose": "Selects the document type. An article divides into sections, and a book can also divide into parts and chapters."
+  },
+  {
+    "attribute": "author",
+    "requirement": "anyValue",
+    "purpose": "Names the author in the byline and in the metadata of each output."
+  },
+  {
+    "attribute": "email",
+    "requirement": "anyValue",
+    "purpose": "States the email address of the author in the byline."
+  },
+  {
+    "attribute": "sectnums",
+    "requirement": "fixed",
+    "values": [
+      ""
+    ],
+    "purpose": "Numbers the sections, so a reader can refer to a section by its number."
+  },
+  {
+    "attribute": "sectnumlevels",
+    "requirement": "fixed",
+    "values": [
+      "5"
+    ],
+    "purpose": "Numbers the sections down to level 5, the deepest section level."
+  },
+  {
+    "attribute": "sectanchors",
+    "requirement": "fixed",
+    "values": [
+      ""
+    ],
+    "purpose": "Shows a link beside each section title of the HTML page, so a reader can copy a link to the section."
+  },
+  {
+    "attribute": "toc",
+    "requirement": "fixed",
+    "values": [
+      "left"
+    ],
+    "purpose": "Places the table of contents in a sidebar to the left of the HTML page. The PDF places it before the body."
+  },
+  {
+    "attribute": "toclevels",
+    "requirement": "fixed",
+    "values": [
+      "5"
+    ],
+    "purpose": "Lists every section level in the table of contents."
+  },
+  {
+    "attribute": "icons",
+    "requirement": "fixed",
+    "values": [
+      "font"
+    ],
+    "purpose": "In HTML and PDF, shows each admonition with an icon from the icon font instead of a text label."
+  },
+  {
+    "attribute": "source-highlighter",
+    "requirement": "fixed",
+    "values": [
+      "rouge"
+    ],
+    "purpose": "Colors source blocks with Rouge during conversion to HTML and PDF."
+  },
+  {
+    "attribute": "rouge-css",
+    "requirement": "fixed",
+    "values": [
+      "style"
+    ],
+    "purpose": "Writes the Rouge colors into the HTML page itself, so the page needs no highlighter style sheet."
+  },
+  {
+    "attribute": "example-caption",
+    "requirement": "unset",
+    "purpose": "Removes the automatic label and number from the title of an example block."
+  },
+  {
+    "attribute": "idprefix",
+    "requirement": "fixed",
+    "values": [
+      ""
+    ],
+    "purpose": "Removes the default leading underscore from a section ID generated from a section title."
+  },
+  {
+    "attribute": "idseparator",
+    "requirement": "fixed",
+    "values": [
+      "-"
+    ],
+    "purpose": "Joins the words of a generated section ID with hyphens. For example, the title Due Dates receives the ID due-dates."
+  },
+  {
+    "attribute": "lang",
+    "requirement": "documentLanguage",
+    "purpose": "Declares the document language in the source, so Asciidoctor declares it also when it renders the document outside adocent. The value is the resolved document language, such as pl for a Polish document."
+  }
+]

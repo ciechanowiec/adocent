@@ -13,6 +13,9 @@ import tools.jackson.databind.JsonNode;
  * only liberty taken with it is the one the specification grants: line endings become line feeds and
  * one line feed at the end is ignored. Nothing is substituted, and nothing is repaired.
  *
+ * <p>A header fragment also has to declare the attributes {@link RequiredHeader} requires of every
+ * document header.
+ *
  * <p>Only a fragment the entry actually supplies is checked. A fragment left out is not wrong, it
  * merely falls through to the next place of the configuration resolution sequence.
  *
@@ -35,10 +38,15 @@ record DocumentFragments(JsonNode document) {
     private static final String HEADING = "== ";
 
     void validated() {
-        this.supplied("header").ifPresent(text -> nonEmpty("header", text));
+        this.supplied("header").ifPresent(DocumentFragments::header);
         this.conditional("htmlPreamble");
         this.conditional("htmlFooter");
         this.supplied("about").ifPresent(DocumentFragments::about);
+    }
+
+    private static void header(String text) {
+        nonEmpty("header", text);
+        new RequiredHeader().validated(text);
     }
 
     private void conditional(String key) {

@@ -21,6 +21,9 @@
 :!table-caption:
 :!figure-caption:
 :!example-caption:
+:idprefix:
+:idseparator: -
+:lang: pl
 
 ifdef::backend-html5[]
 ifndef::env-github[]
@@ -2495,7 +2498,7 @@ W `+[[raport-roczny,Raport roczny Muzeum Nadbrzeżnego za 2026]]+` element `rapo
 ----
 == Umowa najmu
 
-Warunki płatności opisano w <<_płatności_czynszu>>.
+Warunki płatności opisano w <<płatności-czynszu>>.
 
 === Płatności czynszu
 

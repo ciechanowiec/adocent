@@ -165,7 +165,8 @@ class DeclarationCommandTest {
             : "xref:#%s[The gate] is open.").formatted(identifier);
         String written = "= %s%n%s%n%n%s%n%n%sfootnote:gate[<<%s>>, line 1: \"+%s+\"; <<copy>>, line 1: \"+%s+\".]%n%n"
             .formatted(
-                title, fragment(defaults, "header"), fragment(defaults, "htmlPreamble"), claim, identifier, QUOTE, QUOTE
+                title, fragment(defaults, "header") + "\n:lang: " + language, fragment(defaults, "htmlPreamble"), claim,
+                identifier, QUOTE, QUOTE
             )
             + about(language) + "\n\n[[sources]]\n== " + ("pl".equals(language) ? "Źródła" : "Sources")
             + "\n\ninclude::bibliography/first.adoc[]\n\n"

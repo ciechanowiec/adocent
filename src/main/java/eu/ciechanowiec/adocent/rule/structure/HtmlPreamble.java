@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
+import eu.ciechanowiec.adocent.config.AttributeEntry;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.config.RequiredHeader;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
@@ -25,9 +27,10 @@ import java.util.stream.Stream;
  * lower down, or twice, renders its opening pages unstyled, which is why a copy standing anywhere
  * else is a defect of its own rather than a second complaint about the same one.
  *
- * <p>The body begins after the configured document header and a blank line. No project-owned
- * declaration stands between them: a condition needed only by the preamble belongs inside the
- * preamble fragment instead. When the configured header is itself broken, the rule falls back to
+ * <p>The body begins after the configured document header, the language declaration that follows
+ * it, and a blank line. No other project-owned declaration stands between them: a condition needed
+ * only by the preamble belongs inside the preamble fragment instead. When the configured header is itself broken, the
+ * rule falls back to
  * locating the body from the document's declarations and leaves the header defect to its own rule.
  *
  * @param configuration the effective configuration of the run, which carries the fragment
@@ -119,10 +122,27 @@ record HtmlPreamble(EffectiveConfiguration configuration) implements BuiltInChec
         if (header.isEmpty()) {
             return OptionalInt.empty();
         }
-        List<Integer> declarations = declarations(lines, header.size());
-        return matches(lines, header, declarations)
-            ? OptionalInt.of(declarations.getLast())
+        List<Integer> declarations = declarations(lines, header.size() + 1);
+        List<Integer> fragment = declarations.subList(0, Math.min(header.size(), declarations.size()));
+        return matches(lines, header, fragment)
+            ? OptionalInt.of(ended(lines, header, declarations))
             : OptionalInt.empty();
+    }
+
+    private static int ended(List<StructureLine> lines, List<String> header, List<Integer> declarations) {
+        int following = declarations.getLast();
+        return declarations.size() > header.size() && language(lines.get(following))
+            ? following
+            : declarations.get(header.size() - 1);
+    }
+
+    /*
+     * The language declaration that follows the fragment belongs to the header, whatever language it
+     * names, so a wrong value is left to the header rule rather than read as the opening of the body.
+     */
+    private static boolean language(StructureLine line) {
+        String attribute = new RequiredHeader().languageAttribute();
+        return AttributeEntry.read(line.written().text()).filter(entry -> entry.name().equals(attribute)).isPresent();
     }
 
     private static List<Integer> declarations(List<StructureLine> lines, int limit) {

@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
+import eu.ciechanowiec.adocent.config.AttributeEntry;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.config.RequiredHeader;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentElement;
 import eu.ciechanowiec.adocent.facts.Finding;
@@ -13,7 +15,10 @@ import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Rejects a document that does not open its declarations with the required document header.
@@ -24,6 +29,11 @@ import java.util.stream.IntStream;
  * writes none of the fragment, or that runs out of declarations before the fragment ends, is missing
  * the fragment, and that is reported at the title, where the fragment was due. A document that
  * writes the fragment but differs inside it is reported at the first declaration it differs on.
+ *
+ * <p>The fragment is shared by the documents of every language, so the language declaration is not
+ * part of it: the declaration after the fragment states the document language. Once the header is
+ * complete, nothing later may set or unset an attribute it declares, because a later declaration
+ * would silently replace the required value.
  *
  * @param configuration the effective configuration of the run, which carries the fragment
  */
@@ -72,7 +82,7 @@ record DocumentHeader(EffectiveConfiguration configuration) implements BuiltInCh
                     ? changed(declared.get(at).written(), fragment.get(at), language)
                     : missing(title.line().written(), language)
             ).map(List::of)
-            .orElseGet(List::of);
+            .orElseGet(() -> completed(title, declared, fragment, language));
     }
 
     private static Optional<Integer> differing(List<StructureLine> declared, List<String> fragment) {
@@ -85,9 +95,59 @@ record DocumentHeader(EffectiveConfiguration configuration) implements BuiltInCh
     }
 
     /*
+     * The declaration after the fragment is where the language belongs. A language declaration
+     * written there with a wrong value is reported as that declaration, and every later line is read
+     * for declarations that change the header. A line written there that declares no language at all
+     * is still read for such a change, because it can be both.
+     */
+    private static List<Finding> completed(
+        Heading title, List<StructureLine> declared, List<String> fragment, Language language
+    ) {
+        String attribute = new RequiredHeader().languageAttribute();
+        String required = ":%s: %s".formatted(attribute, language.label());
+        int next = fragment.size();
+        Optional<StructureLine> following = Optional.of(next).filter(at -> at < declared.size()).map(declared::get);
+        Optional<AttributeEntry> written = following.flatMap(DocumentHeader::entry)
+            .filter(entry -> entry.name().equals(attribute));
+        boolean stated = written.filter(entry -> !entry.unset() && entry.value().equals(language.label())).isPresent();
+        Optional<Finding> undeclared = stated
+            ? Optional.empty()
+            : Optional.of(
+                languageFinding(
+                    following.map(StructureLine::written).orElse(title.line().written()), required, language
+                )
+            );
+        Set<String> governed = Stream.concat(
+            fragment.stream().flatMap(line -> AttributeEntry.read(line).stream()).map(AttributeEntry::name),
+            Stream.of(attribute)
+        ).collect(Collectors.toSet());
+        int after = written.isPresent() ? next + 1 : next;
+        return Stream.concat(
+            undeclared.stream(),
+            declared.stream().skip(after).flatMap(line -> redeclared(line, governed, language).stream())
+        ).toList();
+    }
+
+    private static Optional<AttributeEntry> entry(StructureLine line) {
+        return AttributeEntry.read(line.written().text());
+    }
+
+    private static Optional<Finding> redeclared(StructureLine line, Set<String> governed, Language language) {
+        return entry(line)
+            .map(AttributeEntry::name)
+            .filter(governed::contains)
+            .map(
+                name -> Finding.at(
+                    line.written(),
+                    WordingCatalog.carried().formatted(StructureMessage.HEADER_REDECLARED, language, name)
+                )
+            );
+    }
+
+    /*
      * A declaration a document shows inside a listing or a literal block is an example on display
      * rather than a declaration the document makes, so a quoted line never counts as one of the
-     * first declarations after the title.
+     * first declarations after the title, nor as a later declaration that changes the header.
      */
     private static List<StructureLine> declarations(
         List<StructureLine> lines, int title, Collection<Integer> quoted
@@ -107,6 +167,12 @@ record DocumentHeader(EffectiveConfiguration configuration) implements BuiltInCh
     private static Finding changed(DocumentElement written, String required, Language language) {
         return Finding.at(
             written, WordingCatalog.carried().formatted(StructureMessage.FRAGMENT_CHANGED, language, KEY, required)
+        );
+    }
+
+    private static Finding languageFinding(DocumentElement written, String required, Language language) {
+        return Finding.at(
+            written, WordingCatalog.carried().formatted(StructureMessage.HEADER_LANGUAGE, language, required)
         );
     }
 }

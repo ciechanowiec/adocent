@@ -249,8 +249,8 @@
     "name": "DocumentHeader",
     "languages": "any",
     "severity": "error",
-    "summary": "Placement and content of the document.header required document fragment",
-    "rationale": "The declarations under the title fix how every document of the project renders, so a document that changes or drops them renders unlike its neighbors.",
+    "summary": "Placement and content of the document.header required document fragment, the :lang: declaration after it, and a later declaration or unset of an attribute that either of them declares",
+    "rationale": "The declarations under the title fix how every document of the project renders, so a document that changes, drops, or later overrides them renders unlike its neighbors. The :lang: declaration states the document language in the source, where Asciidoctor reads it outside adocent.",
     "reference": "README.adoc#document-fragments",
     "failingExample": "= The Document\n:toc: macro"
   },

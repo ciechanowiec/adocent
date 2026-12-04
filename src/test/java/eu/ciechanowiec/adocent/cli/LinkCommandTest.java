@@ -141,7 +141,8 @@ class LinkCommandTest {
         run.document(
             "notes.adoc",
             "= Notes%n%s%n%n%s%n%nThe gate is open.%n%n%s%n%n%s%n".formatted(
-                defaults.fragment("header").orElseThrow(), defaults.fragment("htmlPreamble").orElseThrow(),
+                defaults.fragment("header").orElseThrow() + "\n:lang: en", defaults.fragment("htmlPreamble")
+                    .orElseThrow(),
                 defaults.fragment("about").orElseThrow(), defaults.fragment("htmlFooter").orElseThrow()
             )
         );

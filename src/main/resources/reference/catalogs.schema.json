@@ -4464,6 +4464,64 @@
         ]
       }
     },
+    "document-header": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "attribute": {
+            "type": "string",
+            "pattern": "^[a-z\\d_][a-z\\d_-]*$"
+          },
+          "requirement": {
+            "enum": [
+              "fixed",
+              "unset",
+              "anyValue",
+              "documentLanguage"
+            ]
+          },
+          "values": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "attribute",
+          "requirement",
+          "purpose"
+        ],
+        "if": {
+          "properties": {
+            "requirement": {
+              "const": "fixed"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "values"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "values"
+            ]
+          }
+        }
+      }
+    },
     "review-rules": {
       "type": "object",
       "additionalProperties": false,

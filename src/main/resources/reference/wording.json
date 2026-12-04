@@ -2253,6 +2253,14 @@
       "en": "The document.%s required document fragment is changed: `%s` is required here",
       "pl": "Wymagany fragment dokumentu document.%s został zmieniony; w tym miejscu napisz `%s`"
     },
+    "message.structure.documentHeader.language": {
+      "en": "`%s` is required here, directly after the document.header required document fragment",
+      "pl": "W tym miejscu, bezpośrednio po wymaganym fragmencie dokumentu document.header, napisz `%s`"
+    },
+    "message.structure.documentHeader.redeclared": {
+      "en": "The document header already sets the %s attribute, so this declaration changes the required header; remove it",
+      "pl": "Atrybut %s jest już ustawiony w nagłówku dokumentu, więc ta deklaracja zmienia wymagany nagłówek; usuń ją"
+    },
     "message.structure.htmlPreamble.separation": {
       "en": "At least one blank line is required before and after the document.htmlPreamble required document fragment",
       "pl": "Przed wymaganym fragmentem dokumentu document.htmlPreamble i po nim wstaw co najmniej jeden pusty wiersz"

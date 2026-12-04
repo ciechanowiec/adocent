@@ -46,17 +46,19 @@ class EditingCommentaryCommandTest {
 
     private static final String APPLICATION = "include::editing.adoc[]";
 
-    private static final int ABOUT_HEADING = 45;
+    private static final int ABOUT_HEADING = 48;
 
-    private static final int SOURCE_ANCHOR = 49;
+    private static final int SOURCE_ANCHOR = 52;
 
-    private static final int COLLIDING_ANCHOR = 51;
+    private static final int COLLIDING_ANCHOR = 54;
 
-    private static final int EXTRA_TEXT = 52;
+    private static final String GENERATED = "sources";
 
-    private static final int DUPLICATE_HEADING = 55;
+    private static final int EXTRA_TEXT = 55;
 
-    private static final int MISPLACED_RECORD = 57;
+    private static final int DUPLICATE_HEADING = 58;
+
+    private static final int MISPLACED_RECORD = 60;
 
     private static final String BIBLIOGRAPHY = "Citation.BibliographyFormat";
 
@@ -126,7 +128,7 @@ class EditingCommentaryCommandTest {
 
     @Test
     void retainsTheExistingSameSectionAndGeneratedTargetFindings() {
-        String wording = DECLARATION.replace("#sources[Sources]", "#_about_the_document[About the Document]");
+        String wording = DECLARATION.replace("#sources[Sources]", "#about-the-document[About the Document]");
         List<JsonNode> findings = findings(prepared(wording));
         assertEquals(List.of("Markup.ExplicitAnchors", "Markup.SelfReference"), rules(findings));
         assertFinding(
@@ -136,7 +138,7 @@ class EditingCommentaryCommandTest {
         );
         assertFinding(
             findings.getLast(), wording, "xref:notes",
-            "Cross-reference to 'notes.en.adoc#_about_the_document' targets the heading of the section "
+            "Cross-reference to 'notes.en.adoc#about-the-document' targets the heading of the section "
                 + "the reference stands in, so it navigates nowhere"
         );
     }
@@ -191,22 +193,21 @@ class EditingCommentaryCommandTest {
     @Test
     @SneakyThrows
     void doesNotAttachAnUnrelatedExplicitAnchorToAGeneratedHeading() {
-        String wording = DECLARATION.replace("#sources[", "#_sources[");
-        CommandRun run = prepared(wording);
+        CommandRun run = prepared(DECLARATION);
         Path input = this.root.resolve(INCLUDED);
         Files.writeString(
             input, Files.readString(input).replace(
-                "[[sources]]\n== Sources", "== Sources\n\n[[_sources]]The index names the section."
+                "[[sources]]\n== Sources", "== Sources\n\n[[sources]]The index names the section."
             )
         );
         List<JsonNode> findings = findings(run);
         ParsedDocument document = model();
         assertEquals(
             1, document.facts().headings().stream()
-                .filter(heading -> heading.identifier().filter("_sources"::equals).isPresent()).count()
+                .filter(heading -> heading.identifier().filter(GENERATED::equals).isPresent()).count()
         );
         assertEquals(
-            1, document.document().markup().anchors().stream().filter(anchor -> "_sources".equals(anchor.id())).count()
+            1, document.document().markup().anchors().stream().filter(anchor -> GENERATED.equals(anchor.id())).count()
         );
         assertExpected(
             findings, List.of(
@@ -219,13 +220,8 @@ class EditingCommentaryCommandTest {
                     "The line inside the bibliography is neither an entry item nor a field of one"
                 ),
                 new Expected(
-                    "Markup.AnchorFormat", COLLIDING_ANCHOR, 1,
-                    "Anchor identifier '_sources' stands outside the lowercase kebab-case "
-                        + "every identifier is written in"
-                ),
-                new Expected(
                     "Markup.RenderDiagnostics", COLLIDING_ANCHOR, 1,
-                    "The renderer complained while reading the document: id assigned to anchor already in use: _sources"
+                    "The renderer complained while reading the document: id assigned to anchor already in use: sources"
                 )
             )
         );

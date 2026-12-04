@@ -21,6 +21,9 @@
 :!table-caption:
 :!figure-caption:
 :!example-caption:
+:idprefix:
+:idseparator: -
+:lang: en
 
 ifdef::backend-html5[]
 ifndef::env-github[]
@@ -2464,7 +2467,7 @@ In `+[[annual-report,Riverside Museum Annual Report 2026]]+`, `annual-report` is
 ----
 == Rental Agreement
 
-Payment terms are described in <<_rent_payments>>.
+Payment terms are described in <<rent-payments>>.
 
 === Rent Payments
 

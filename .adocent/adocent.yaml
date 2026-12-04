@@ -25,6 +25,8 @@ document:
     :!table-caption:
     :!figure-caption:
     :!example-caption:
+    :idprefix:
+    :idseparator: -
   htmlPreamble: |-
     ifdef::backend-html5[]
     ifndef::env-github[]

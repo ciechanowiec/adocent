@@ -139,6 +139,39 @@ class DocumentFragmentsTest {
     }
 
     @Test
+    @SneakyThrows
+    void acceptsAHeaderFragmentThatKeepsTheRequiredAttributes(@TempDir Path workspace) {
+        configured(workspace, header("document", ":doctype: article", ":doctype: book"));
+        assertDoesNotThrow(() -> new ProjectConfiguration(workspace).validated());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"document", "languages:\n  en:\n    document", "languages:\n  pl:\n    document"})
+    @SneakyThrows
+    void refusesAHeaderFragmentBelowTheRequiredMinimumWhereverItIsConfigured(
+        String entry, @TempDir Path workspace
+    ) {
+        configured(workspace, header(entry, ":toc: left", ":toc: right"));
+        FailedRunException failure = assertThrows(
+            FailedRunException.class, () -> new ProjectConfiguration(workspace).validated()
+        );
+        assertEquals(
+            "The document.header required document fragment has to declare `:toc: left` in place of `:toc: right`",
+            failure.getMessage()
+        );
+    }
+
+    /*
+     * The built-in header with one line replaced, written under the given entry. A language entry
+     * nests deeper, so the fragment is indented by the depth of the entry it follows.
+     */
+    private static String header(String entry, String line, String replacement) {
+        String fragment = new BuiltInDefaults().fragment("header").orElseThrow().replace(line, replacement);
+        int depth = (int) entry.lines().count() * 2;
+        return entry + ":\n" + " ".repeat(depth) + "header: |-\n" + fragment.indent(depth + 2);
+    }
+
+    @Test
     void normalizesLineEndingsAndDropsOneTrailingLineFeed() {
         assertEquals("a\nb", DocumentFragments.normalized("a\r\nb\n"));
         assertEquals("a\nb\n", DocumentFragments.normalized("a\rb\n\n"));

@@ -156,7 +156,10 @@ class ArchiveIdentityCommandTest {
         String title = "pl".equals(language) ? "Notatki" : "Notes";
         String claim = "pl".equals(language) ? "Brama jest otwarta." : BYTES;
         return "= %s%n%s%n%n%s%n%n%sfootnote:gate[<<record>>, line 1: \"+%s+\".]%n%n"
-            .formatted(title, fragment(defaults, "header"), fragment(defaults, "htmlPreamble"), claim, BYTES)
+            .formatted(
+                title, fragment(defaults, "header") + "\n:lang: " + language, fragment(defaults, "htmlPreamble"), claim,
+                BYTES
+            )
             + about(language) + "\n\n[[sources]]\n== " + ("pl".equals(language) ? "Źródła" : "Sources") + "\n\n"
             + entry()
             + "\n" + fragment(defaults, "htmlFooter") + "\n";

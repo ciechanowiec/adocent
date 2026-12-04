@@ -7,11 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Block;
 import eu.ciechanowiec.adocent.facts.BlockOrigin;
+import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupBlockMessage;
 import eu.ciechanowiec.adocent.facts.NativeBlock;
 import eu.ciechanowiec.adocent.facts.NativeFacts;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -85,6 +88,29 @@ class LanguageTaggedListingTest {
         ParsedDocument document = this.parsed("[source," + tag + "]\n----\n" + CONTENT + "\n----");
         assertEquals(Optional.of(tag), document.document().body().blocks().getFirst().languageTag());
         assertEquals(List.of(), new LanguageTaggedListing().findings(document));
+    }
+
+    /*
+     * The required document header selects Rouge, so lint never meets the CodeRay adapter in a valid
+     * project. A parse that selects CodeRay in its header still reaches the membership the adapter
+     * assessed, so the rule keeps reporting a tag that adapter does not support.
+     */
+    @Test
+    void reportsATagTheSelectedCodeRayAdapterDoesNotSupport() {
+        ParsedDocument document = this.parsed(
+            ":source-highlighter: coderay",
+            "[source,notalanguage]\n----\n" + CONTENT + "\n----\n\n[source,python]\n----\n" + CONTENT + "\n----"
+        );
+        List<Finding> findings = new LanguageTaggedListing().findings(document);
+        assertEquals(
+            List.of(
+                WordingCatalog.carried().formatted(
+                    MarkupBlockMessage.UNSUPPORTED_LANGUAGE, this.language, "notalanguage", "coderay"
+                )
+            ),
+            findings.stream().map(Finding::message).toList()
+        );
+        assertEquals(document.document().body().blocks().getFirst().span(), findings.getFirst().span());
     }
 
     @Test
@@ -190,10 +216,14 @@ class LanguageTaggedListingTest {
         return document.facts().blocks().stream().map(read -> read.origin().style()).distinct().toList();
     }
 
-    @SneakyThrows
     private ParsedDocument parsed(String body) {
+        return this.parsed("", body);
+    }
+
+    @SneakyThrows
+    private ParsedDocument parsed(String header, String body) {
         Path file = this.root.resolve("document.adoc");
-        Files.writeString(file, "= Title\n\n" + body + "\n");
+        Files.writeString(file, "= Title\n" + (header.isEmpty() ? "" : header + "\n") + "\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(this.root);
         return new DocumentParse(repository, repository.required(file), this.language).parsed();
     }
