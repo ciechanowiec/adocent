@@ -1,0 +1,40 @@
+Photonic orbital angular momentum (OAM) provides a naturally discrete and unbounded Hilbert space for high-dimensional encoding and has emerged as a powerful degree of freedom for advanced information processing.
+Compared with previous techniques, our method achieves significantly higher generation efficiency, and this advantage becomes more pronounced as the dimensionality increases.
+It provides a theoretically unbounded set of orthogonal computational basis states, enabling the construction of an infinite-dimensional Hilbert space.
+, and simplified implementation of quantum logic operations
+represent the corresponding amplitude and phase, respectively.
+various schemes have been developed, such as iterative algorithms assisted by pattern search
+However, simultaneous customization of both amplitude and phase using phase-only holography remains challenging because of the limited capability of direct pure phase modulation.
+to achieve simultaneous control of phase and amplitude.
+in high-dimensional OAM states without introducing additional modulation, which in turn improves efficiency compared to methods that rely on extra modulation degrees.
+This significantly reduces experimental complexity while preserving precise control over the state structure.
+For low-dimensional states, we achieve fidelities of 98.4% for 4-dimensional states and 97.9% for 8-dimensional states.
+These results illustrate the feasibility of extending the method to higher-dimensional mode sets.
+denote the target amplitude and phase of the OAM mode
+, enabling rapid convergence toward the optical field
+and the corresponding phase-only field is
+The next-iteration phase is extracted as
+To rigorously assess the performance of our algorithm for generating high-dimensional OAM states, we compare its efficiency with two existing methods: blazed grating modulation
+, where it exhibits a twofold enhancement.
+The fidelity between the reconstructed state and the ideal target state
+are implemented using forked holograms that convert a specific OAM mode
+) represent the set of projection states, involving
+gives the experimental probability, which ideally satisfies
+via maximum-likelihood estimation, which explicitly enforces the required physical constraints
+This optimization is typically solved via iterative methods, including expectation-maximization and gradient-based convex algorithms
+is expanded and collimated using a
+imaging system transfers the field from SLM1 to SLM2, which completes the projection measurement together with a single-mode fiber coupled to the power meter.
+First, we demonstrate a simple case of OAM comb tailoring, specifically a four-dimensional OAM superposition state with equal amplitudes (
+, corresponding to a fidelity of 98.4% between the reconstructed state and the ideal target state, which confirms the high quality of the generated state.
+Subsequently, we sequentially convert each target OAM mode into the fundamental Gaussian mode by displaying the corresponding phase-flattening holograms on SLM2 and measure the power coupled into the single-mode fiber.
+Second, we extend our method to higher dimensions and more complex phase distributions.
+For the 8-, 16-, 32-, and 50-dimensional states, the phases
+An 8-dimensional state restricted to odd OAM indices,
+A 32-dimensional state with odd indices,
+These results illustrate the range of mode sets considered, including a 128-dimensional equal-amplitude spectrum.
+), the target amplitudes follow a sin/cos distribution given by
+), the amplitudes are randomly assigned values of either 1 or 2 (before normalization), and the phases are randomly selected from the discrete set
+We have developed and experimentally validated an iterative algorithm that encodes both the amplitude and phase information of an arbitrary high-dimensional OAM superposition state into a single phase-only hologram.
+For an equal-amplitude 128-dimensional OAM state with randomly chosen phases, the fidelity is 82.0%.
+The efficiency enhancement scales exponentially with the number of photons, making our approach increasingly valuable for quantum applications in multi-photon high-dimensional quantum information processing
+The data that support the findings of this study are available from the corresponding author upon reasonable request.

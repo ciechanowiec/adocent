@@ -1,0 +1,18 @@
+⁣
+Na podstawie art. 84 ustawy z dnia 14 grudnia 2012 r. o odpadach ⁣ zarządza się, co następuje:
+Rozporządzenie określa:
+adres strony internetowej rejestru, o którym mowa w art. 49 ust. 1 ustawy z dnia 14 grudnia 2012 r. o odpadach, umożliwiającej dostęp do indywidualnego konta w Bazie danych o produktach i opakowaniach oraz o gospodarce odpadami, zwanej dalej „BDO”;
+zakres uprawnień dla poszczególnych użytkowników, o których mowa w art. 83 ust. 1 ustawy z dnia 14 grudnia 2012 r. o odpadach.
+Określa się następujący adres strony internetowej rejestru umożliwiającej dostęp do indywidualnego konta w BDO: www.bdo.mos.gov.pl.
+Zakres uprawnień dla poszczególnych użytkowników, o których mowa w art. 83 ust. 1 ustawy z dnia 14 grudnia 2012 r. o odpadach, określa załącznik do rozporządzenia.
+Traci moc rozporządzenie Ministra Klimatu z dnia 10 czerwca 2020 r. w sprawie funkcjonowania Bazy danych o produktach i opakowaniach oraz o gospodarce odpadami ⁣.
+Rozporządzenie wchodzi w życie po upływie 14 dni od dnia ogłoszenia.
+Uwaga:
+Ilekroć w załączniku jest mowa o ustawie, rozumie się przez to ustawę z dnia 14 grudnia 2012 r. o odpadach (Dz. U. z 2022 r. poz. 699, z późn. zm.).
+Objaśnienia:
+^1)^ Zakres uprawnień obejmuje:
+zakres pełny - oznaczający dostęp do wszystkich informacji gromadzonych w Bazie danych o produktach i opakowaniach oraz o gospodarce odpadami, zwanej dalej „BDO”, wraz z możliwością ich edycji i wprowadzania zmian;
+zakres ograniczony - oznaczający niepełny dostęp, w zależności od użytkownika, do informacji gromadzonych w BDO, wraz z częściowym lub całkowitym brakiem możliwości ich edycji i wprowadzania zmian.
+^2)^ Informacje określone w odpowiednich przepisach ustawy.
+^3)^ Informacje określone w odpowiednich przepisach ustawy, które nie będą udostępnione danemu użytkownikowi.
+^4)^ W zakresie informacji zawartych w rejestrze, o którym mowa w art. 49 ust. 1 ustawy.

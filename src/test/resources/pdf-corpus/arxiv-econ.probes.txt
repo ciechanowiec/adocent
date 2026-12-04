@@ -1,0 +1,40 @@
+The structure and dynamics of complex networks are intimately linked.
+To recover the generating dynamics from observed networks, we develop mechanistic inference by constraining a block model to lie on a low-dimensional, game-theoretic manifold.
+, and formation of social consensus
+They tell us that groups connect with certain densities, not why
+What remains absent is the inverse mapping: a general analytical link from the parameters of an arbitrary game to the equilibrium mesoscale structure it induces.
+These states will be stable rest points of partner-choice dynamics and be a fossilized record of the strategic interaction (Figure
+We find networks like international trade are well described by the model, despite the hard constraint, suggesting that real-world systems are organized by payoff-driven partner choice.
+Together, these results constitute a unified theory connecting game theory and network science: a direct, analytical map from the payoffs of an interaction to the mesoscale topology it produces.
+The dynamics of the model introduces a direct, deterministic mapping between game-theoretic payoffs and resulting network topology, specified by a block matrix
+applied to link formation rather than strategy frequencies and is analogous to individual-level reinforcement learning
+GGEs are entirely determined by the ordinal payoff structure of the game.
+A related but distinct pair of boundaries (
+quantifies agent rationality, or how sharply actors discriminate between payoffs.
+Network science has long treated these as descriptive categories;
+collapsing from a 2D surface to a 1D line.
+We find that the detectable region in the payoff plane
+A rank-one expected structure can support only a single detectable spectral signal, so when symmetrized, this structural overlap severely bounds the second eigenvalue, capping the maximum achievable
+While these theoretical ceilings represent the worst-case limits under a parsimonious, homogeneous regular-graph assumption, degree heterogeneity and block-size asymmetry improve detectability substantially.
+—for example, restricting it to ordered or layered configurations
+GTBM then tests the precise statistical hypothesis whether the observed block structure is consistent with the restriction that
+To guard against local optima, we run the EM from multiple initializations and retain the solution with the highest evidence lower bound (ELBO).
+Both estimators converge within minutes on a standard single-core CPU, requiring no GPU or specialized computing infrastructure.
+), the additional structure imposed by the game-theoretic constraint is statistically justified: the network’s topology is efficiently described by strategic interaction, and the inferred payoff matrix
+These labels go beyond classical game-theory labels like “cooperator” and “defector” which conflate distinct partner-choice dynamics.
+Fourth, because the model explains edges through a generative mechanism rather than free parameters, it can forecast network topology under novel population compositions, network sizes, and densities, enabling out-of-distribution generalization that no unconstrained statistical model can provide.
+When the generative payoffs dictate an exploitative or bipartite dynamic (Type X survives by parasitizing Type Y;
+label invariance and rendering the off-diagonal payoffs
+The rule uses only inferred payoffs (no external covariates), is scale-free, separates the two mirror solutions exactly at their symmetry point
+below this threshold the two models are indistinguishable, confirming that the game-theoretic constraint extracts signal only where signal exists.
+) over a grid of payoff values
+nats in favor of the constrained model (strong evidence on the Kass–Raftery scale;
+When networks do not conform to partner-choice dynamics, GTBM honestly reports null results without hallucinating apparent community structure.
+), and peripheral nodes are penalized for trading with the core compared to trade within the periphery (
+Standard statistical models, such as SBMs, ERGMs, or Graph Neural Networks, describe static topologies well but fail to predict how edge probabilities rewire when the relative sizes of node classes change.
+) and feed them into GTBM along with macroscopic population proportions
+year-pairs using Mean Absolute Error (MAE) between
+This aligns with the central premise of our framework: changing strategies is costly and constrained by institutional frictions and capacity constraints (i.e., countries cannot simply decide to be major trading
+Because of the geometric manifold collapse, the constrained model cannot invent structural patterns to accommodate higher-order structure.
+Previous model selection approaches force researchers to explicitly enumerate and independently fit model classes, such as testing a strict two-block hub-and-spoke model against a layered model across varying discrete depths.
+nats in favor of the constrained model.

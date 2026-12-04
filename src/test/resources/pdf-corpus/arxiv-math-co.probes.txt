@@ -1,0 +1,40 @@
+generalizing the monoid of uniform block permutations, together with a two-multiparameter Hecke-type deformation
+and can be realized as a quotient of Marin’s extended Iwahori–Hecke algebra.
+Bell numbers, and show that the submonoids of
+, introduced by FitzGerald and Leech
+More recently, the same authors proved that the intermediate submonoids between
+In that work, Marin noted the lack of a combinatorial interpretation for
+, subject to the Coxeter relations on
+, we obtain a canonical normal form for elements of
+and the natural partial order on
+is finite, with semisimplicity if and only if
+into a twisted monoid algebra over an auxiliary ring adjoining square roots of the
+that neither the square-root hypothesis in Corollary
+This provides the combinatorial interpretation, exponential generating function, and recurrence for
+are not closed under union for any
+, obtaining the exact arithmetic formulas
+, construct canonical normal forms for its elements, classify Green’s relations and maximal subgroups, and record the resulting structure of the monoid algebra
+By iteratively applying the third relation in (
+admits a simplified presentation subject to relations (
+In particular, we can deduce an absorption mechanism to arbitrary pairs of reflections and derive a modified braid-like relation.
+is isomorphic to the quotient of
+On the other hand, applying the equivalence to the initial product gives
+is said to be inverse if for each element
+To prove the reverse inclusion, consider
+, any two word representatives of
+can be equipped with a canonical generating set
+is finite, then its group of units
+is the unique minimal length representative of the right coset
+Summing these indices over all finitely many idempotents
+can be transformed into each other using only the commutativity relations
+through a finite sequence of elementary conjugations, where each step replaces a pair of reflections
+By symmetric reasoning, we can transform
+Recall that a set partition of
+Under composition of partial bijections, these elements form the monoid of uniform block permutations on
+and the monoid of set partitions of
+are the equivalence relations defined as follows:
+-equivalent if and only if there exists
+is surjective, observe that for any
+be the unique element of minimal length in
+), together with the following relations
+) form a distributive lattice under union and intersection.

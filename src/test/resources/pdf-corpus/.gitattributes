@@ -1,0 +1,3 @@
+# Git takes a PDF for text when its first bytes hold no NUL, and would then rewrite its CRLF line
+# endings. A PDF is binary however its first bytes look, so its bytes are committed as they are.
+*.pdf binary

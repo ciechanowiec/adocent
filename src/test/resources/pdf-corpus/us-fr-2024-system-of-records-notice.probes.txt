@@ -1,0 +1,40 @@
+Federal Register, Volume 89 Issue 230 (Friday, November 29, 2024)
+DEPARTMENT OF HOUSING AND URBAN DEVELOPMENT
+SUMMARY: Pursuant to the provisions of the Privacy Act of 1974, as amended, the Department of the Housing and Urban Development (HUD), per Circular No.
+This system covers all information collected, or stored, by HUD from the public under, and protected by the PA.
+This proposed action will be effective on the date following the end of the comment period unless comments are received which result in a contrary determination.
+instructions provided on that site to submit comments electronically.
+Instructions: All submissions received must include the agency name and docket number for this rulemaking.
+Docket: For access to the docket to read background documents or comments received go to http://www.regulations.gov.
+telephone number 202-708-3054 (this is not a toll-free number).
+HUD welcomes and is prepared to receive calls from individuals who are deaf or hard of hearing, as well as individuals with speech or communication disabilities.
+SUPPLEMENTARY INFORMATION: The HUD Privacy Act Request Files covers all information collected under the Privacy Act (PA) including but not limited to PA information received via email, hardcopy communications, and
+HUD proposes a new system of records, titled ``Privacy Act Request Files,'' to separate Privacy Act request records as an independent system of records.
+SYSTEM LOCATION: Records are maintained at HUD Headquarters, 451 7th Street SW, Washington, DC 20410-0001.
+AUTHORITY FOR MAINTENANCE OF THE SYSTEM: Privacy Act, 5 U.S.C.
+PURPOSES OF THE SYSTEM: This system enables HUD to manage Privacy Act administration activities under the Privacy Act;
+and record access and amendment requests filed with HUD.
+individuals whose requests for records have been referred to HUD by other agencies or entities;
+individuals who are the subject of such requests and appeals or whose information may appear in records required for processing requests and appeals;
+CATEGORIES OF RECORDS IN THE SYSTEM: Name, address (home & email), date of birth, alias used by the requester, requesters' parents' names (if applicable), dates requests are submitted and received,
+To a congressional office from the record of an individual, in response to an inquiry at the request of that individual.
+To contractors, grantees, experts, consultants and their agents, or others performing or working under a contract, service agreement, grant, cooperative agreement, or other agreement with HUD or under contract to
+To appropriate agencies, entities, and persons when (1) HUD suspects or has confirmed that there has been a breach of the system of records, (2) HUD has determined that as
+To another Federal agency or Federal entity, when HUD determines that information from this system of records is reasonably necessary to assist the recipient agency or entity in (1) responding
+Records may only be disclosed upon a showing by the requester that the information is pertinent to the investigation.
+when HUD determines that the use of such records is relevant and necessary to the litigation and when any of the following is a party to the litigation or have
+or (3) any HUD employee in his or her individual capacity where the Department of Justice or agency conducting the litigation has agreed to represent the employee;
+To the National Archives and Records Administration, Office of
+552(h), to review administrative agency policies, procedures and compliance with the Freedom of Information Act (FOIA), and to facilitate OGIS' offering of mediation services to resolve disputes between persons making FOIA requests and administrative agencies.
+when HUD determines that use of such records is relevant and necessary to the litigation and when any of the following is a party to the litigation or have an interest in such litigation: (1) HUD, or any component thereof;
+POLICIES AND PRACTICES FOR STORAGE OF RECORDS: Paper and electronic.
+POLICIES AND PRACTICIES FOR RETENTION AND DISPOSAL OF RECORDS: Records are covered under General Records Schedule (GRS) 4.2, Information Access and Protection Records.
+GRS 4.2 item 060, erroneous release files associated with specific records, generally follow the original records disposition or are destroyed six years after the erroneous release, whichever is later.
+These records can only be accessed based off the user's rights and privileges to the system.
+This environment complies with the security and privacy controls and procedures as described in the Federal Information Security Management Act (FISMA), National Institute of Standards and Technology (NIST) Special Publications, and Federal Information Processing Standards (FIPS).
+For Electronic Records (cloud based): Records are secured and maintained on a cloud-based software server and operating system that resides in Federal Risk and Authorization Management Program (FedRAMP) and FISMA Moderate dedicated hosting environment.
+The security mechanisms for handing data at rest and in transit are in accordance with HUD encryption standards.
+For verification, individuals should provide their full name, current address, and telephone number.
+CONTESTING RECORD PROCEDURES: The HUD rule for contesting the content of any record pertaining to the individual by the individual concerned is published in 24 CFR 16.8 or may be obtained from the system manager.
+For verification purposes, individuals should provide their full name, office or organization where assigned, if applicable, and current address and telephone number.
+LaDonne White, Chief Privacy Officer, Office of Administration.

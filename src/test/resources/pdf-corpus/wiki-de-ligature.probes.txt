@@ -1,0 +1,40 @@
+Eine Ligatur (von mittellateinisch ligatura ‚Verbindung‘, zu ligare ‚binden, verbinden‘) oder Buchstabenverbund bezeichnet in der Typografie solche Glyphen, die aus der Verschmelzung zweier oder mehrerer Buchstaben (Graphen) einer Satzschrift entstanden sind.
+Die bekanntesten Beispiele für Ligaturen im Deutschen sind das „ß“ und das Kaufmanns-Und „&“.
+Ligaturen vermeiden optische Lücken, die das Erscheinungsbild und die Lesbarkeit eines Texts stören.
+In deutschsprachigen Texten sind die Ligaturen ﬀ, ﬁ, ﬂ, ft sowie deren Kombinationen (ﬃ, ﬄ und so weiter) geläufig, weniger üblich sind Ligaturen etwa von fk, fj, fh, fb, fz,
+Im Deutschen werden Ligaturen nur gesetzt, wenn die zu verbindenden Buchstaben im gleichen Morphem liegen, beispielsweise im Wortstamm.
+„Kaufleute“ hingegen nicht, weil die Buchstaben f und l verschiedenen Wortteilen (Kauf-leute) angehören.
+Im Zweifel wird der Gliederung des Wortes nach Sprechsilben gefolgt und entsprechend die Ligatur gesetzt.
+Ohne Ligaturen hätte man beim Buchstaben f nur die Wahl, ihn bündig auf den Kegel zu stellen, was ein den Lesefluss störendes ‚Loch‘ im Satzbild zur Folge hätte, oder ihn
+Der Computersatz erlaubt heute eine fast beliebige Positionierung der Buchstaben.
+Andere Ligaturen werden durch entsprechende Positionierung der typografischen Zeichen emuliert.
+Bei den meisten Microsoft-Programmen wie Word (bis Version 2007) müssen Ligaturen noch als Sonderzeichen eingefügt werden und verwirren daher die Rechtschreibprüfung.
+Schwierigkeiten können sich bei der Rechtschreibprüfung ergeben.
+Der Setzer muss explizit angeben können, ob eine Ligatur gesetzt werden soll oder nicht (z.
+Ungewollte „Ligaturen“ können entstehen, wenn Buchstaben zu eng zusammengerückt werden.
+Macintosh Roman) ihren Platz in Unicode.
+Im deutschsprachigen Fraktursatz gibt es eine Reihe von Ligaturen.
+Ranicky), die – entsprechend der getrennten Aussprache – nicht mit ck-Ligatur, sondern getrennten Lettern c und k geschrieben werden.
+Jahrhunderts auch ſch) werden gesperrt, also im Sperrsatz in Einzelbuchstaben aufgelöst.
+Im Heyseschen Fremdwörterbuch taucht für Doppel-s am Wortende eine eigens geschaffene Ligatur ſs auf.
+ästhetischen Gestaltung dienen, ohne für die Bedeutungsunterscheidung von Wörtern notwendig zu sein.
+Ligaturen sind demnach keine Grapheme eines Schriftsystems.
+Die Verwendung solcher Buchstaben unterliegt heute (synchron) orthografischen Regelungen, sie sind kleinste bedeutungsunterscheidende Einheiten eines Schriftsystems und damit Grapheme wie andere Buchstaben auch.
+doble uve oder doble v „Doppel-v“, frz.
+Bedeutsam für die Form des ß in den heutzutage üblichen Antiqua-Schriftarten war jedoch auch eine Ligatur aus langem ſ und s.
+Jahrhunderts setzte sich der Buchstabe ß – nach dem Vorbild des Fraktursatzes – allmählich auch im Antiquasatz durch.
+Jahrhunderts benutzen, auch die ß-Ligatur nach Adelung.
+Jahrhundert aus ſ und s neugeschaffenen ß für die Antiqua.
+Wird das E großgeschrieben, ergibt sich in vielen kursiven Schriften die nebenstehende Darstellung.
+„von hundert“), das @-Zeichen wird gemeinhin als eine Ligatur von „ad“ oder „at“ angesehen, zu Herkunft und Entstehung siehe @ AT-Zeichen
+In diesem Fall griffen die Steinmetzen häufig zu Ligaturen, um die noch fehlenden Wörter trotzdem unterzubekommen.
+Ursprünglich waren Ligaturen ein charakteristisches Phänomen antiker lateinischer Inschriften.
+Im griechischen Kontext lassen sich die Ligaturen aber häufig nicht durch mangelhafte Kalkulation der Textverteilung auf dem Stein erklären, sondern scheinen Übernahmen aus der zeitgenössischen Kursive (Schreibschrift) gewesen zu sein.
+In skandinavischen Texten sind die Ligaturen von ſk, ſl und ſþ üblich.
+Umstritten ist die Stellung der Ligatur IJ als eigener Buchstabe im Alphabet des Niederländischen.
+Der kyrillische Buchstabe Ю (Ju) geht auf eine Ligatur der griechischen Buchstaben Iota und Omikron zurück.
+In der arabischen Schrift ist die Form des Zeichens vom Kontext abhängig.
+In fast allen indischen Schriften spielen Ligaturen eine wichtige Rolle.
+Wenn zwei Konsonanten unmittelbar ohne Vokal aufeinandertreffen, werden sie zu einer Ligatur verbunden.
+Bei anderen Verbindungen wie क्ष (kṣa) – aus क (ka) und ष (ṣa) – sind die Einzelbestandteile dagegen nicht mehr ohne weiteres zu erkennen.
+In Kanji wiederum gibt es ebenfalls Ligaturen, insbesondere für die modernen Äranamen (Nengō) und die gleichlautenden posthumen Kaisernamen:

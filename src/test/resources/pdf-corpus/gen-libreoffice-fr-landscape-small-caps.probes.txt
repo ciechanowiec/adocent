@@ -1,0 +1,19 @@
+En typographie, une ligature est la fusion de deux ou trois graphèmes d’une écriture pour en former un nouveau, considéré ou non comme un caractère à part entière.
+C'est un des procédés possibles d’enrichissement du stock de graphèmes d’une langue.
+La ligature peut donner naissance à un digramme.
+Dans une écriture bicamérale, un digramme lié se distinguera d’un digramme simple par la majusculisation : si les deux caractères doivent être en majuscule capitale et le reste en bas-de-casse,
+Les ligatures sont parfois anciennes et pouvaient tenir à la nécessité du gain de place sur un matériau qui coûtait cher (pierre, marbre, papyrus, parchemin, etc.).
+En Europe, les manuscrits médiévaux sont riches d’abréviations de natures diverses, parmi lesquelles de nombreuses ligatures.
+Il serait cependant faux de ne voir dans la ligature qu’une question d’économie : certaines sont purement esthétiques et ne font gagner aucune place.
+Il existe d’autre part des caractères qui sont d’anciennes ligatures, esthétiques ou non, mais ne sont plus sentis comme tels :
+Enfin, on nomme, improprement, ligatures le fait que les caractères d’une écriture s’adaptent selon leur place dans le mot.
+On préférera à cette expression celle de variante contextuelle, qui constitue un article séparé.
+De même, surtout dans les semi-syllabaires indiens, les consonnes se modifient selon qu’elles portent ou non une voyelle.
+N’étant pas obligatoires, elles sont surtout utilisées dans la production de documents d’abord manuscrits (elles sont fréquentes dans les manuscrits médiévaux, soit comme abréviations soit pour des raisons purement décoratives)
+Dans le premier cas, surtout en imprimerie, il s’agit de réduire nombre de collisions inesthétiques entre certains caractères.
+Les plus courantes portent sur les lettres f et s long (variante contextuelle de s) suivis de i et l.
+Le point du i ou la hampe du l entrent en collision après le f ou le s long, à moins qu’on ne les espace.
+Du temps de l’imprimerie au plomb, les collisions entre ces caractères pouvaient d’ailleurs entraîner leur rupture (c’est pourquoi on les appelle aussi ligatures techniques).
+En allemand, l’utilisation des ligatures esthétiques se doit de respecter des contraintes morphologiques : en effet, les germanophones n’utilisent les ligatures en f que si les deux lettres appartiennent au même radical du mot.
+Des ligatures du type de ct ne sont pas liées à des problèmes de collision entre caractères : elles sont purement esthétiques et, sûrement, imitent la graphie manuscrite cursive.
+De toutes ces ligatures, seule celle du s long suivi d’un s rond a acquis le statut de graphème : c’est le eszett (ß) allemand.

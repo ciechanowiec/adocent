@@ -1,0 +1,40 @@
+A regression based transmission/disequilibrium test for binary traits: the power of joint tests for linkage and association
+All 100 replicates from chromosomes 1, 3, 5, and 9 for the Aipotu and the combined Aipotu, Karangar, and Danacaa populations were used at densities of 3, 1, and 0.3 cM.
+For chromosomes 1, 5, and 9 the power was less than 10% at the 3-cM scan and less than 22% for the 0.3-cM map.
+Type I error was approximately 7%.
+As the characterization of the human genome continues, increasingly dense marker maps are being created using single-nucleotide polymorphisms (SNPs).
+Assessment of LD has given rise to many different methods, several of which emphasize the utilization of transmission disequilibrium information.
+A later extension, the Sib TDT, [
+The TDT has been expanded by Martin et al.
+The approach allowed for a wide range of pedigree structures, including both concordant affected and discordant sibships, as well as non-independent nuclear families.
+Recently however, transmission-based tests have been applied to samples of non-independent families, becoming a test of linkage alone.
+into a regression-based association test for binary traits, we tested the power of a TDT-type test to detect linkage in the presence of LD.
+The simulated SNP genome scan data (3-cM density) from all 100 replicates of the Aipotu population were used for this analysis, with the authors knowing the simulated parameters.
+The outcome trait was presence or absence of Kofendred Personality Disorder (KPD).
+4.6) in an effort to pare down the model.
+with prevalences 8.5%, 9.0%, and 15.6%, respectively).
+Significance of both the transmitted allele indicator variable and covariates C, G, and J in pedigree data was assessed using the ASSOC program in S.A.G.E.
+For any individual i, with a binary trait yi and vector of covariates xi, the regression model is of the form:
+In this analysis we included only the residual individual random effect, which was assumed to be normally distributed with mean zero and variance σE^2 ^such that: V [logit(P(yi = 1)|Xi))] = σE^2 ^was estimated.
+p-Values are two-sided for all covariate coefficients and one-sided for all variances.
+This was done for chromosomes 1, 3, 5, and 9.
+In both the Aipotu and the combined populations, the type I error rate was approximately 7%.
+The power was 21% for both the 1-cM and 0.3-cM scan.
+Of note, this is the beginning of the region for which LD was simulated.
+Power was greater, in all cases, in regions where LD was said to have been simulated, whether that region included the disease locus or not.
+On chromosome 1, the power was 17% at the marker nearest the disease locus when using the 3-cM scan and 37% and 38% at the 1-cM and 0.3-cM scan, respectively.
+For chromosome 9, the power was 18% and 23% at 3- and 0.3-cM density, respectively.
+This study assesses the power and type I error of a regression-based TDT for binary traits using information from nuclear families.
+In terms of power, the method performed very well for one of the four simulated disease loci (chromosome 3) at the finest density map of 0.3 cM.
+] that sought to identify association between marker and disease also found the strongest association at SNP B03T3056.
+This is likely due to the fact that 1-cM SNP markers were selected without regard to SNP informativity or proximity to the disease locus.
+This is certainly more of an issue with single-point methods and we would not expect to see these results if multipoint methods were employed.
+Our results as well as others' [
+By using a transmitted allele as the test covariate in the regression model, the sample size was reduced substantially after excluding non-informative individuals (average: 244.4 ± 64.5 individuals, across all SNPs and replicates for Aipotu population).
+Surprisingly, tripling the average sample size (average: 741.2 ± 202.9 individuals) had a modest impact on power, but the high variability of the sample size makes interpretation of the effects of sample size less straightforward.
+Power also doubled for the 3-cM density map on chromosome 3 and the 1-cM density map on chromosome 1.
+There was indeed indication of LD between several of the markers on chromosomes 1 and strong LD on chromosome 3, particularly in regions of strongest signal.
+This is likely because it is a single-point method and therefore does not make use of all of the information available in the region.
+Certainly, the loss of sample size due to uninformative matings is a weakness of any transmission-based test, and the case in this study as well.
+EKL participated in the statistical analysis, interpretation of the data and drafting of the manuscript.
+All authors read and approved the final manuscript.

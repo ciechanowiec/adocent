@@ -1,0 +1,40 @@
+Chromate Oxidation of α-Nitro Alcohols to α-Nitro Ketones: Significant Improvements to a Classic Method
+A series of eight alkyl and aryl α-nitro ketones were prepared by the potassium dichromate oxidation of the corresponding nitro alcohols.
+Short reaction times allowed for the easy isolation of pure nitro ketones that are devoid of starting materials and/or other oxidation side products.
+Our interest in α-nitro ketones stems from their usefulness in the synthesis of alkyl substituted pyrazines [
+A literature search revealed a limited number of procedures for their preparation.
+], by the base catalyzed nitroaldol reaction using alumina supported potassium fluoride, followed by oxidation using CrO3 along with the addition of montmorillonite K 10 [
+], or by the sodium dichromate oxidation of α-nitro alcohols [
+] formed from the Henry reaction [
+Other general methods for the oxidation of primary and secondary alcohols have been reported and these include the use of PCC [
+Finally α-nitro ketones can be prepared through the reaction of acyl imidazoles with nitroalkanes in the presence of lithium hydride in dimethyl sulfoxide [
+This series of compounds reported here was prepared by a modified version of the sodium dichromate oxidation [
+In the method used by Hurd and Nilson [
+] the sulfuric acid solution was added to a mixture of the alcohols and sodium dichromate over a period of six hours, followed by long mixing periods (2–72 hours), depending on the nitro ketone prepared.
+In our modification of the procedure (given below), the nitro alcohol was gradually added to the potassium dichromate solution followed by a ten-minute stirring period, then the drop-wise addition of the sulfuric acid solution over a period of one hour.
+After the sulfuric acid addition is complete, the reaction is terminated by the addition of water, followed by extraction and purification.
+], which required more time and, in some cases, complex methods.
+It should be noted that NMR spectral analysis of the crude material (prior to Kugelrohr distillation) showed the compounds to be very pure, and thus they can be used directly in most applications.
+We have presented a facile route for the formation of α-nitroketones, useful intermediates in heterocyclic synthesis.
+All ^1^H- and ^13^C-NMR spectra were recorded in CDCl3 on a Varian Mercury NMR spectrometer operating at 300 and 100 MHz, respectively.
+Chemical shifts are expressed in ppm relative to TMS as an internal standard.
+Final products were purified by Kugelrohr distillation using a Büchi B-580 Glass Oven.
+Starting materials were purchased from Aldrich and used without further purification.
+General Procedure for the Oxidation Reaction.
+Potassium dichromate (0.069 mol) and water (35 mL) were mixed with constant mechanical stirring in a 3-necked flask fitted with a condenser and an addition funnel.
+The corresponding nitro alcohol 1a-h (0.13 mol) was gradually added to the cooled stirring solution and stirring was continued for another 10 minutes.
+The mixture was extracted with dichloromethane (3 x 150 mL), followed by subsequent washing with water (200 mL) and 5% sodium carbonate (200 mL).
+The separated organic layer was dried over anhydrous sodium sulfate, filtered and the solvent evaporated in vacuo.
+The liquid obtained was distilled using a Kugelrohr apparatus to give the desired nitroketones 2a-2h.
+]: ^1^H-NMR δΗ: 1.7 (d, 3H, CH3);
+]: ^1^H-NMR δΗ: 1.05 (t, 3H, CH3);
+2.0-2.2 (m, 2H, CH2, diastereotopic protons);
+93.0 (CH), 26.5, 10.0 (2 CH3);
+2-Nitro-3-hexanone (2c): ^1^H-NMR δΗ: 0.95 (t, 3H, CH3);
+2-Nitro-3-heptanone (2d): ^1^H-NMR δΗ: 0.95 (t, 3H, CH3);
+89.5 (CH), 39.5, 26.0, 22.0 (CH2);
+2-Nitro-3-decanone (2f): ^1^H-NMR δΗ: 0.8 (t, 3H, CH3);
+39.7, 31.9, 29.1, 29.0, 23.6, 22.8 (CH2);
+5-Methyl-2-nitro-3-hexanone (2g): ^1^H-NMR δΗ: 0.8 (d, 6H, 2CH3), 1.55 (d, 3H, CH3), 2.06 (m, 1H, CH), 2.41 (d, 2H, CH2), 5.05 (q, 1H, CH-NO2);
+^13^C-NMR δC: 202.0 (CO), 95.3 (CH), 47.5 (CH2), 22.9 (CH), 22.0, 10.1(CH3).
+]: ^1^H-NMR δΗ: 1.8 (d, 3H, CH3);

@@ -1,0 +1,40 @@
+Evaluación de un programa multidisciplinar de atención a la persona con obesidad mediante los resultados de salud y la experiencia reportados por pacientes (PROM y PREM)
+Criterio de orden de firma: CDS (contribution determines sequence)
+Sin embargo, su integración conjunta en la evaluación multidimensional de la atención a las personas con obesidad sigue siendo limitada.
+Las puntuaciones de los dominios se describieron mediante mediana y rango intercuartílico (RIC), el sexo como porcentaje, y la edad e índice de masa corporal como media.
+En PREM, Participación en las decisiones presentó la mayor puntuación mediana (5,00;
+La evaluación conjunta mediante PROM y PREM identificó fortalezas y áreas susceptibles de mejora del modelo asistencial.
+However, their combined integration into the multidimensional assessment of care for individuals with obesity remains limited.
+Domain scores were described using the median and interquartile range (IQR), sex as a percentage, and age and body mass index as means.
+All three PROM domains had a median score of 3.50 (1-4 scale).
+The combined use of PROMs and PREMs identified strengths and areas for improvement in the care model.
+Los indicadores clínicos y antropométricos habituales no recogen por sí solos todos los resultados relevantes para las personas con obesidad ni cómo experimentan la atención recibida.
+Los patient-reported outcomes (PRO) son resultados sobre el estado de salud comunicados directamente por los pacientes y los patient-reported outcome measures (PROM), los instrumentos utilizados para medirlos.
+La evaluación conjunta mediante PROM y PREM puede complementar los indicadores clínicos tradicionales y proporcionar una visión más amplia de la calidad de la atención.
+Por tanto, el objetivo de este estudio fue evaluar mediante PROM y PREM ad hoc los resultados y la experiencia comunicados por las personas con obesidad que completaron el programa piloto intensivo y multiprofesional.
+Los criterios de inclusión fueron: a) edad 15-20 años e índice de masa corporal (IMC) ≥30 kg/m^2^;
+Se excluyeron a quienes no cumplían estos criterios, prefirieron la atención estándar o no completaron el programa anual.
+Durante el seguimiento se programaron tres revisiones presenciales adicionales por el equipo FEA-enfermería, tres contactos telefónicos por el TSD y una intervención del equipo de Atención Primaria.
+Al finalizar los doce meses, según la evolución clínica, se establecía el alta del circuito intensivo o la continuidad mediante valoración para cirugía bariátrica (
+El cuestionario para evaluar PROM incluyó seis ítems distribuidos conceptualmente en tres dominios (Cambios físicos percibidos, Cambios en su bienestar emocional, Cambios en la calidad de vida), con cuatro categorías
+Ambos cuestionarios incluían tres respuestas abiertas para realizar comentarios adicionales sobre los aspectos positivos y a mejorar, así como sugerencias.
+Los cuestionarios, administrados mediante Google Forms®, fueron voluntarios y anónimos, sin recogida de datos identificativos.
+Dada la naturaleza del estudio y la anonimización de los datos, no se requirió evaluación por un Comité de Ética de la Investigación.
+Las respuestas a las preguntas independientes se analizaron como variables categóricas y se describieron mediante frecuencias y porcentajes.
+La edad y el índice de masa corporal (IMC) solo estaban disponibles de forma agregada por sexo.
+Hubo un ligero predominio de mujeres (n=14;
+p=0,386), en ambos casos sin alcanzar significación estadística.
+Los tres dominios presentaron una mediana de 3,50 en la escala 1-4 (
+Todas las personas se mostraron satisfechas o muy satisfechas;
+La incorporación de ambas perspectivas ha permitido identificar los aspectos del modelo asistencial más relevantes para las personas atendidas, como Participación en las decisiones o Trato y atención profesional (experiencias)
+El consenso Standardizing Quality of life measures in Obesity Treatment (SQOT) identificó ocho resultados relevantes, entre ellos autoestima, función física, salud psicológica y social, alimentación, estigma e imagen corporal
+Los resultados PREM refuerzan la relevancia de los componentes relacionales de la atención.
+El instrumento PCOC (Person-Centred Obesity Care), validado específicamente en esta población, incluyó preferencias individuales, coordinación, apoyo emocional, acceso, continuidad e información
+La correspondencia del instrumento PCOC con varias dimensiones de nuestro estudio respalda su interés asistencial, aunque no permite comparaciones cuantitativas.
+Aunque este resultado no permite establecer equivalencia entre ambas modalidades, es consistente con la buena aceptación de modelos híbridos descrita en programas de control del peso, como el de Vosburg
+Esta utilización orientada a la mejora es coherente con una revisión sistemática reciente, que encontró mejores resultados cuando los PROM se integraban en procesos asistenciales como monitorización, cribado o adaptación
+Por ello se emplearon cuestionarios ad hoc sin validación psicométrica, lo que constituye la principal limitación de este estudio.
+Con posterioridad a la evaluación del estudio piloto, consensos internacionales
+También evaluar solo a quienes finalizaron el programa excluye la perspectiva de las personas que abandonaron;
+El pequeño tamaño muestral y el carácter unicéntrico del estudio limitan adicionalmente la precisión y generalización de los resultados.
+Futuros estudios deberían incorporar mediciones basales y longitudinales, instrumentos validados, estrategias para aumentar la participación e incluir a quienes no completen el programa, así como relacionar los resultados comunicados con variables clínicas.

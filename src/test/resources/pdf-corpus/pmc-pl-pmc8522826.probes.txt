@@ -1,0 +1,40 @@
+Zastosowanie Wemurafenibu w Opornej Na Leczenie Histiocytozie z Komórek Langerhansa
+Obecnie wiadomo, że występowanie powyższych nieprawidłowości łączy się zazwyczaj z bardziej agresywną formą choroby, częstszą opornością na konwencjonalną chemioterapię, a także z większym prawdopodobieństwem wznowy oraz progresji.
+Niewiele jest też danych literaturowych dotyczących bezpieczeństwa stosowania tego typu preparatów u małoletnich pacjentów.
+Przypadek ten pokazuje konieczność poszerzania diagnostyki również o badania molekularne oraz możliwość zastosowania leczenia celowanego w tej grupie pacjentów.
+Langerhans Cell Histiocytosis (LCH) is a rare disease involving the occurrence of disturbances in the mitogene-activated kinases pathway (MAPK).
+Since recently, it has been possible to apply BRAF inhibitors in the treatment of LCH patients, however, there are no clear guidelines regarding the criteria for implementing this type of therapy.
+In this paper we present a girl with severe Langerhans Cell Histiocytosis, not responding to conventional treatment, who only after adding vemurafenib achieved a regression of symptoms.
+Histiocytoza z komórek Langerhansa (LCH) jest rzadką chorobą, która może występować w postaci jednej zmiany lub obejmować swoim zasięgiem jednocześnie wiele regionów ciała.
+Najczęściej rozpoznawana jest u pacjentów do 6 r.ż.
+U jej podłoża leży klonalna proliferacja histiocytów (tzw.
+LC) immunohistochemicznie oraz morfologicznie przypominających komórki dendrytyczne.
+Obserwowane symptomy choroby są wynikiem zarówno akumulacji nieprawidłowych komórek w tkankach i narządach, jak i toczącego się procesu zapalnego [
+Obecnie wiadomo, że u wielu chorych można wykryć mutacje w szlaku kinaz MAP w komórkach dendrytycznych.
+Rokowanie u pacjentów, u których wykrywa się powyższe mutacje jest gorsze, nierzadko stwierdza się u nich zajęcie tzw.
+Również nawroty i reaktywacje choroby są zdecydowanie częstsze w tej grupie chorych [
+Jednak u dzieci z LCH nie jest określony ani czas trwania, ani intensywność leczenia.
+Celem niniejszego opracowania jest pokazanie możliwości zastosowania wemurafenibu w opornej na leczenie histiocytozie z komórek Langerhansa w oparciu o badanie molekularne.
+Wg naszej wiedzy jest to pierwszy przypadek wykorzystania tego typu terapii u małoletniego pacjenta z LCH w Polsce i jeden z nielicznych na świecie.
+Wywiad rodzinny w kierunku chorób nowotworowych był nieistotny.
+Włączono leczenie zgodnie z protokołem LCH III (prednizon oraz winblastyna).
+Kolejne badania wykazały narastanie zmian w układzie kostnym.
+Stwierdzono obecność mutacji w kodonie 600 genu BRAF zarówno w zmienionej chorobowo tkance (bloczek parafinowy), jak i we krwi obwodowej, w której oceniano status genu BRAF na podstawie analizy molekularnej wolnokrążącego DNA uwalnianego z komórek zmienionych chorobowo (ctDNA/cfDNA – ang.
+Zmodyfikowano terapię, włączono do leczenia arabinozyd cytozyny oraz winkrystynę, ale nie uzyskano poprawy.
+cyklu leczenia stwierdzono progresję metaboliczną zmian w kościach.
+narządów ryzyka (wątroba, śledziona, układ krwiotwórczy).
+Leczenie prowadzono monitorując status genu BRAF na podstawie molekularnej analizy cfDNA.
+Dziewczynka pozostaje w całkowitej remisji choroby zasadniczej.
+Ze względu na klonalny charakter rozrostów zaliczane są do chorób nowotworowych, mimo że czasami przebieg kliniczny sugeruje inny mechanizm patogenetyczny.
+Histiocytoza z komórek Langerhansa należy do grupy L razem z chorobą Erdheima-Chestera (ECD), indeterminate cell histiocytosis (ICH), pozaskórną młodzieńczą postacią ksantogranuloma (extra-cutaneus JXG), jak i mieszanymi postaciami LCH i ECD [
+Patogeneza LCH nie jest do końca poznana.
+Możliwość wystąpienia samoistnych remisji oraz łagodny niekiedy przebieg kliniczny może sugerować klonalny rozrost reaktywny, a nie nowotworowy.
+W ostatnich latach odkryto, że u wielu pacjentów nadmierna „reakcja zapalna” wynika z występowania mutacji w szlaku kinaz MAP w komórkach dendrytycznych [
+Waha się od spontanicznej regresji, poprzez wieloletni okres zaostrzeń choroby, do agresywnej postaci w szybkim tempie prowadzącej do śmierci.
+Określenie konkretnych zmian w materiale genetycznym będących przyczyną powstających zaburzeń stało się podstawą do poszukiwania możliwości leczenia celowanego.
+Pierwszym zastosowanym preparatem był wemurafenib, selektywny inhibitor kinazy seroninowo-treoninowej BRAF (blokuje on kinazę BRAF^V600E^, co w rezultacie prowadzi do zahamowania cyklu komórkowego).
+Po kilku tygodniach uzyskano ustąpienie objawów choroby bez ujemnych wczesnych skutków zastosowanego leczenia.
+Obecnie nie jest dokładnie określony ani okres trwania leczenia, ani odległe skutki terapii.
+Niestety u części pacjentów nie stwierdza się reakcji na zastosowane leczenie lub obserwuje się nawrót choroby.
+Otwarte pozostaje również pytanie czy pacjentów, u których nie stwierdza się klinicznych oznak choroby, można uznać za wyleczonych i czy przypadkiem leczenie nie powinno być stosowane do czasu uzyskania ujemnych
+W chwili obecnej, w Klinice Onkologii i Chirurgii Onkologicznej Dzieci i Młodzieży IMID u wszystkich pacjentów z potwierdzonym rozpoznaniem LCH, wykonywane jest badanie molekularne z oznaczeniem mutacji w genie BRAF, aby w razie zaistnienia takiej konieczności, zapewnić możliwość leczenia celowanego.

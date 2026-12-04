@@ -1,0 +1,40 @@
+Plasmonic Coaxial Waveguides with Complex Shapes of Cross-Sections
+Coaxial waveguide with annular and elliptic central rods are considered.
+We illustrate excitation of these coaxial modes by dipole-like sources.
+In this way, the goal is to create optical nano-size waveguides to support the propagation of light to a needed distance with small losses.
+However, electromagnetic field localization is limited by few microns in these fibers.
+Thus, a very important task is to reduce absorption losses in waveguides, keeping their nanoscale sizes.
+], metal cylinders with and without dielectric core [
+At the same time, reduction of the cross section usually causes an increase of attenuation.
+The real part of the effective refractive index for modes possessing the lowest attenuation lies between 1 and 2.
+In such waveguides, made of well-conductive metals in radio and microwave technique, the TEM mode can propagate without cutoff.
+This mode has a symmetric field distribution and has no cutoff [
+In opposite to the TEM mode in the coaxial made of perfect electric conductor (PEC), it has a nonzero axial component of the electric field.
+Arrays of coaxial holes can be used in the optical range as frequency selective surfaces (FSS) [
+] and in other applications based on extraordinary transmission.
+The phase velocity of the dipole-like mode in this waveguide is close to the speed of light.
+Then, we discuss excitation of the dipole-type mode by a point-like source in coaxials with elliptic-type central rods.
+In the optical range, the electromagnetic properties of metals are described by a complex dielectric constant.
+This model used is a direct numerical solution of Maxwell equations with proper boundary conditions.
+The Ccomplex refractive index of silver ns for this wavelength was taken from [
+We denote cross-section radii of coaxial waveguides as the following: the radius of internal (glass) rod is rin, the external radius of the metal shell is Rout, the thickness of
+We focus our attention on dipole-like modes as easily excited by dipoles.
+Parameters of this structure are the following: rin = 45 nm, h1 = 5 nm, h2 = 70 nm, Rout = 150 nm.
+, the power flow distribution for different modes is shown.
+Red color corresponds to the highest intensity.
+The electric field vector distribution corresponds to the dipole-like character of this mode.
+(c) demonstrates the azimuthally-symmetric plasmonic mode.
+The Conventional Coaxial Waveguide with Nano-Sized Circular Rod
+For comparison, power flow distribution in a conventional coaxial waveguide with a bulk inner rod is shown in
+(b) illustrates the three-dimensional intensity distribution for this mode.
+This is a fast mode, since its real part is lower than the refractive index of glass.
+All three modes have considerably higher losses than the dipole-like mode in the coaxial with the annular cross-section, see discussion of
+Next we consider another type of the coaxial nanosize waveguide.
+The model of the coaxial waveguide, consisting of many nano-size metal tubes, is shown in
+In this section, we consider eigenmodes propagating in nano-cables with elliptic-type rods and rods with the shape of crossed ellipses.
+The external radius of the structure is Rout = 150 nm and h2 = 70 nm, as before.
+Remember that the dipole-like mode, propagating in the coaxial with the circular central rod, having a radius 45 nm, is characterized by the effective refractive index neff = 2.61 + i0.36.
+The similar changes are much smaller for the TEM-like mode: (neff = 3.027 + i0.037 for the circular rod and neff = 3.06 + i0.046 for the ellipse).
+The use of two crossed ellipses allows one to transmit independently two orthogonal polarizations with equal values of the effective refractive index (neff = 1.206 + i0.09).
+This structure also supports propagation of the TEM-like mode with the refractive index neff = 3.022 + i0.042.
+The imaginary part of the effective refractive index is larger than for the similar mode in the coaxial with the elliptic central rod, but is practically the same as for

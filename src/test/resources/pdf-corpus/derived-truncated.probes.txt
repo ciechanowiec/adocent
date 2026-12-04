@@ -1,0 +1,40 @@
+Federal Register, Volume 89 Issue 117 (Monday, June 17, 2024)
+FOR FURTHER INFORMATION CONTACT: Kellie Cosgrove Riley, Chief Privacy Officer, [email protected], 202-418-5610, Office of the General Counsel, Commodity Futures Trading Commission, Three Lafayette Centre, 1155 21st Street NW, Washington, DC 20581.
+The Privacy Act also grants individuals an increased right of access to records maintained about themselves as well as the right to request amendment of those records upon a showing that they are not accurate, relevant, timely, or complete.
+to revise certain of the Commission's part 146 regulations.
+and the corresponding guidance in OMB Circular A-108.
+The Commission also proposed to remove Privacy Act regulation Sec.
+The Commission requested comment on the justification for and the scope of each of the proposed exemptions.
+146.13 in favor of adding the exemptions for the Office of Inspector General's system of records to Sec.
+CFTC-1 contains an index and registry of enforcement investigations.
+and subject to the requirements and limitations set forth therein, from the following provisions of the Privacy Act: 5 U.S.C.
+Specifically, the Commission is exempting CFTC-10, pursuant to section (k)(2) of the Privacy Act
+In addition, the Commission is exempting this system of records in order to keep confidential the identity of sources who provided information to NFA acting on behalf of the Commission during the course of the investigation under an express promise
+The Commission is identifying this system of records by its proper title and number rather than ``Exempted Closed Commission Meetings'' as it was previously identified in the regulations and setting
+CFTC-32 Office of the Inspector General Investigative Files (CFTC- 32)
+The Commission concluded that a separate Privacy Act regulation Sec.
+This is consistent with the Inspector General Act of 1978, as amended, which prohibits disclosing the identities of Federal employees who submit complaints or other information related to investigations to the Office of the Inspector General.
+In addition, the Commission is exempting this system of records, pursuant to section (k)(2) of the Privacy Act
+146.12 that this system of records is exempt where the disclosure of records would reveal the identity of somebody who provided information in the context of the Commission's determination and
+CFTC-49 contains records related to whistleblower tips, complaints and referrals, records related to investigations and inquiries into whistleblower complaints, and records related to the whistleblower award claim and determination process.
+This final rule provides additional specificity regarding the systems of records that the Commission is exempting from the Privacy Act, sets forth the reasons for those exemptions, and reorganizes the regulations for ease of reference.
+Individuals are defined in the Privacy Act as United States citizens or aliens lawfully admitted to the United States for permanent residence.
+The Paperwork Reduction Act (PRA) imposes certain requirements on Federal agencies in connection with their conducting or sponsoring any collection of information.
+Section 15(a) of the CEA provides that, before promulgating a regulation under the CEA or issuing an order, the Commission shall consider the costs and benefits of the action of the Commission.
+The modified rules are not being promulgated under the CEA.
+The Commission requested comment on whether the proposed rule implicates any other specific public interest to be protected by the antitrust laws;
+The Commission requested comment on whether there are less anticompetitive means of achieving the relevant purposes of the Act that would otherwise be served by adopting the proposed rule;
+The Commission is exempting from certain provisions of the Privacy Act the systems of records set forth in this section.
+and (f), and from the following corresponding sections of these rules: Sec.
+Providing a subject with access to these records could impair the effectiveness of the Commission's investigations and could significantly impede the investigation by providing the opportunity for the subject to
+(4) From section (e)(4)(G) through (I) (Agency Requirements), and (f) (Agency Rules), because the Commission is not required to establish requirements, rules, or procedures related to access and amendment of
+The system of records identified as CFTC-12 National Futures Association (NFA) Applications Suite System contains records held by NFA on behalf of the Commission, by delegated authority to support the Commission's registration and other regulatory authority.
+Exemptions from these particular sections of the Privacy Act are justified for the following reasons: (1) From section (c)(3) (Accounting of Certain Disclosures), because release of the accounting of certain
+The system of records identified as CFTC-32 Office of the Inspector General Investigative Files contains records relevant to criminal and civil investigations conducted by the Office of the Inspector General,
+(2) From section (c)(4) (Notice of Correction), because this system is exempt from the access and amendment provisions of section (d), as noted below.
+(6) From section (e)(3) (Privacy Act Statement), because to comply with the requirements of this section during the course of an investigation could impede the information gathering process and hamper the investigation.
+The system of records identified as CFTC-44 Personnel Clearance System contains records related to the background investigations and security clearances of individuals who have been or are being considered for
+Release of such information to the subject of an investigation could reasonably be anticipated to impede and interfere with the Commission's efforts to adequately assess an individual when making a
+The system of records identified as CFTC-49 Whistleblower Records contains records related to whistleblower tips, complaints and referrals, records related to investigations and inquiries into whistleblower complaints, and records related to the whistleblower award claim and determination process.
+Issued in Washington, DC, on June 5, 2024, by the Commission.
+No Commissioner voted in the negative.

@@ -66,9 +66,12 @@
             no-break or zero-width space: a fixture proving such a rule has to be written with the
             very thing the rule bans, and a CSV or AsciiDoc file has no escape that keeps the
             character, which is why the scan exempts them. Java tests and JSON write the same
-            characters as code points and escapes instead.
+            characters as code points and escapes instead. The PDF corpus is exempt for the same
+            reason: its truth and probe files hold each publisher's own wording, with every curly
+            quotation mark, dash, no-break space and invisible separator that wording carries.
         -->
         <airness.typography.excludes>
+            src/test/resources/pdf-corpus/,
             src/test/resources/fixtures/Markup/NoCurlyQuotes/,
             src/test/resources/fixtures/Markup/NoDashes/,
             src/test/resources/fixtures/Markup/NoUnicodeEllipsis/,

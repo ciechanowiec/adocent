@@ -1,0 +1,40 @@
+Instructions for the Requester of Form W-9 - Introductory Material Future Developments What’s New Line 3a.
+Barter exchange transactions and patronage dividends.
+We also added guidance that provides clarity for disregarded entities completing lines 1 and 2.
+If line 3b is completed (or if it has not been completed and you know that this is incorrect), you may be required to report on Schedules K-2 and K-3
+The portion of the section 1446(a) regulations relating to withholding and reporting on distributions made by PTPs was expanded to allow certain additional entities to act as nominees for PTP distributions.
+Form W-9 has space to enter an Exempt payee code (if any) and Exemption from FATCA Reporting Code (if any).
+However, a payor of certain information return reportable payments is subject to the withholding requirements under section 3406 (backup withholding), if:
+The IRS website offers TIN matching e-services for certain payors to validate name and TIN combinations.
+Generally, a presumption of foreign status is required if a properly completed and signed Form W-9 is not received.
+However, taxpayers must comply with income tax and information reporting requirements associated with these offshore activities.
+See Regulations section 1.1471-3 for details regarding presumptions, valid documentation to determine payee status, and consequences for an agent that fails to withhold in accordance with the presumptions or that
+ITINs that haven’t been included on a U.S.
+A foreign person, including a U.S.
+If you are not collecting a FATCA exemption code by omitting that field from the substitute Form W-9, see Payees and Account Holders Exempt From FATCA Reporting, later.
+If you use a substitute form, you are required to provide the Form W-9 instructions to the payee only if he or she requests them.
+You must backup withhold on any reportable payments made during the 60-day period if a payee withdraws more than $500 at one time, unless the payee reserves an amount equal
+If you do not collect backup withholding from affected payees as required, you may become liable for any uncollected amount.
+A partnership, corporation, company, or association created or organized in the United States or under the laws of the United States;
+real property holding corporation, certain real estate investment trusts (REITs), regulated investment companies (RICs), or certain partnerships makes a distribution subject to withholding under section 1445(e).
+A partnership that receives a signed Form W-9 that has box 3b checked from any of its partners, indicating that the partner has (direct or indirect) foreign partners, owners, or
+A transferee of an interest in a partnership engaged in a trade or business within the United States from a foreign transferor generally must withhold and pay a withholding tax under section 1446(f)(1).
+A requester is anyone required to file an information return.
+The electronic signature must be under penalties of perjury, and the perjury statement must contain the language of the paper Form W-9.
+branch of certain foreign banks and insurance companies.
+For due diligence requirements applicable to withholding agents under chapter 4, see Regulations section 1.1471-3.
+real property interest and a U.S.
+The United States or any of its agencies or instrumentalities;
+A middleman known in the investment community as a nominee or custodian;
+However, the following payments made to a corporation and reportable on Form 1099-MISC, Miscellaneous Information, are not exempt from backup withholding.
+Payments of patronage dividends not paid in money.
+Mortgage or student loan interest paid to you.
+Fish purchases for cash reportable under section 6050R.
+Any payee that provides such a form, however, cannot be treated as exempt from FATCA reporting.
+persons under chapter 4 and are thus exempt from FATCA reporting.
+A trust exempt from tax under section 664 or described in section 4947;
+For more information on foreign payees, see the Instructions for the Requester of Forms W-8BEN, W-8BEN-E, W-8ECI, W-8EXP, and W-8IMY.
+persons, file a separate Form 8966 for each holder.
+Go to the eServices Registration home page, located at IRS.gov/e-services.
+Form 945 is used to report income tax withholding on nonpayroll payments including backup withholding and withholding on pensions, annuities, IRAs, military retirement, and gambling winnings.
+For more information on backup withholding, see Pubs.

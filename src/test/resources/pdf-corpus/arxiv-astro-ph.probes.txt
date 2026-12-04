@@ -1,0 +1,40 @@
+Stellar physics provides an essential foundation for interpreting a wide range of astrophysical phenomena.
+The goal is to illustrate how modern stellar physics contributes to an integrated understanding of stars, planets, and the Milky Way, as well as to highlight some current challenges and future prospects.
+A figure in a national document, however, may not relate to many people so here I give a clear example.
+The input from Milky Way studies (Cosmology-Galaxy theme) clearly provides important constraints to help us gain a more deeper understanding of how stars work.
+What is striking here is the comparison of the scale of that system compared to our own and it immediately leads one to realise that any knowledge we would like
+has at its core program the precise characterisation of stars.
+With these two aspects in mind, Sect.
+In this section, I elaborate on some of the recent advances in observational aspects on fundamental parameters.
+The interest in these stars is that by constraining the properties observationally, we can then use them to test different theoretical scenarios in order to improve our understanding of the
+These measurements coupled with complementary measurements such as a parallax, enable a model-independent determination of fundamental properties, for example the radius or its
+The Gaia FGK Benchmark Stars collaboration
+which exploits existing angular diameters and performs a homogenous analysis of the bolometric flux,
+and iron-peak abundances with typical precisions of about 0.05 dex.
+As expected high velocity stars correspond to the
+The European Space Agency’s Gaia mission is revolutionizing the way we conduct astronomy and our understanding of the Milky Way, with the mission’s data contributing to more than 2,000 scientific papers each year.
+The French astronomical community has been particularly active not only in the production and validation of the catalogue, in particular through its Service National d’Observations
+has provided new insights into the low-mass end of the main sequence.
+reveals an apparent inversion close to the stellar – sub-stellar boundary.
+through astrometric, spectroscopic, and photometric observations.
+% precision) the distribution of these stars in the colour-magnitude diagram (CMD).
+summarises the systems within Gaia DR3, known at the time of the release, for which either the primary, secondary, or both masses are constrained.
+who exploit the Observatoire Haute Provence, among other observatories to better characterise binaries with the aim to derive their masses.
+The discovery of black holes with Gaia
+Some of the largest contributors to these uncertainties are the poor knowledge of the initial chemical composition of a star (
+Cen system is one of these benchmark systems, having in addition to high quality observations, dynamical masses, and asteroseismology
+refers to all elements heavier than helium.
+These are illustrated in the middle panel of Fig.
+The top lines denote A while the lower B.
+, for a specific solar mixture and masses.
+With these best models, they then compared asteroseismic data with the predicted theoretical frequencies coming from the best combination models.
+Cen A presented no convective core.
+and is the official code for the production of the stellar models to be used in the PLATO pipelines (Deal et al.
+investigated the addition of extra mixing processes in models in order to find a solution to the current issue in reproducing the light elements of the Sun.
+The observed helium abundance today is illustrated by the point with an error bar.
+but this time by including the various implementations of the ad-hoc mixing (see label of right figure for details).
+In this paper they further explored other macroscopic mixing processes by also exploiting helioseismic data.
+This improvement of models feeds directly back into other topics by providing the optimal theoretical tools to other communities.
+While interfaces imply a two-way relation, in this work I focussed primarily on the central role that stellar physics plays for other scientific questions.
+From the observational point of view, we highlighted the important role of interferometry for providing fundamental properties, and the Gaia mission for providing complementary observations and identification and characterisation of multiple systems.
+, that were not addressed here but are of equal importance towards our understanding of processes in stars, and which feed back to other communities.

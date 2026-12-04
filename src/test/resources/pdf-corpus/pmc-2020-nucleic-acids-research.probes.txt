@@ -1,0 +1,40 @@
+Regulation of alternative polyadenylation in the yeast Saccharomyces cerevisiae by histone H3K4 and H3K36 methyltransferases
+Deletion of SET1 or SET2 causes an increase in serine-2 phosphorylation within the C-terminal domain of RNA polymerase II (RNAP II) and in the recruitment of the cleavage/polyadenylation complex, both
+The basic structural unit of chromatin is the nucleosome, consisting of a histone octamer, around which 147 base pairs of DNA are coiled (
+In addition to chromatin remodeling, the cell tunes its transcriptional regulation by switching polyadenylation (pA) sites (
+Recent advances have shown that APA and dysregulation of the epigenetic landscape are hallmarks of cancer (
+More specifically, nucleosomes are depleted in the immediate vicinity of pA sites, and preferred pA sites show greater nucleosome occupancy upstream and downstream of the sites, along with RNAP II accumulation upstream of the pA site (
+), but it remains unknown whether they regulate APA.
+Set1-mediated methylation of histone H3K4 is regulated by the PAF complex (
+Set1 recruits the early termination factor Nrd1, and cells not expressing Set1 and Nrd1 are severely defective for termination of snoRNAs and cryptic unstable transcripts (CUTs) (
+cerevisiae is catalyzed solely by Set2 (
+Set2 binds RNAP II phosphorylated at Ser2 and Ser5 of its CTD (
+Methylation of histone H3K36 and repression of cryptic transcription requires interaction of Set2 with residues of histones H4, H2A and H3 (
+Interestingly, levels of histone H3K36me3 drop gradually downstream of pA sites, and the persistence of this mark may lead to increased pausing of RNAP II, which would give more time for processing at an upstream pA site (
+cerevisiae cells not expressing the Set1 or Set2 HMTs.
+Deletion of SET1 or SET2 also increased the 3′ end processing efficiency at genes containing single pA sites.
+Ten-fold serial dilutions were spotted on YPD agar plates containing 2 nM rapamycin or DMSO as a solvent control.
+The cell lysate was transferred to a new microfuge tube, avoiding the glass beads.
+Proteins were transferred to a polyvinylidene difluoride membrane by electroblotting.
+DNA-free RNA was subjected to reverse transcription using SuperScript III (Invitrogen), and either anchored oligo(dT)20 primer for the 3′ end analysis, or with random hexamers for pA site read-through determination.
+Statistical analysis was carried out using a Student's t-test.
+While histone H3K4 and histone H3K36 methylation correlate with the usage of pA sites (
+Primers specific for long and total mRNA isoforms were used for qRT-PCR.
+Set1 and Set2 had minimal effect on choice of pA site in GRS2 and RTG2 (
+Together, these data demonstrate that the absence of Set1 or Set2, as well as mutations in the histone residues that are their targets, change pA site choice, and most often increase use of upstream sites.
+However, activation of the internal cryptic promoters in the ISM1, MDV1, and FAT1 genes would cause the ratio of long to total mRNA isoforms to increase, but we observe a decrease.
+These transcripts represent RNA that has not been processed, and can be detected by RT-qPCR with a primer pair that spans the pA site.
+Absence of Set1 or Set2 decreased the amount of unprocessed RNA, which implies that these chromatin modifiers inhibit processing at the RPP1B and PDC1 pA sites (Figure
+Set1 and Set2 control nucleosome occupancy around pA sites
+Likewise, Set2 has been shown to suppress histone exchange over transcribed regions and to suppress histone interactions with histone chaperones (
+Cells not expressing Set2 have decreased histone H3 occupancy around the FAT1, MDV1 and RAD53 pA sites (Figure
+In set1Δ cells, histone H3 and H4 levels significantly decreased across the whole gene (Figure
+To determine whether Set1 and Set2 influence each other, we looked at histone H3K4me1 in set2Δ in cells, and histone H3K36me3 in set1Δ cells.
+These data suggest possible crosstalk between these different methylation machineries may in turn contribute to the effects of each on pA site choice.
+We tested whether RNAP II CTD Ser2-P is affected by loss of the Set1 and Set2 HMTs.
+These data show that the decrease in Set1, and to some degree in Set2, enhances the level of RNAP II CTD Ser2-P near pA sites.
+However, set1Δ cells had increased recruitment of Rna15 to the FAT1 and MDV1 upstream pA sites, as well as the PDC1 and RPP1B pA sites (Figure
+To assess the role of Set1 and Set2 in the switch to alternative pA sites in response to environmental stress, we treated cells with the inhibitor of Target Of Rapamycin (TOR), rapamycin.
+Wild-type yeast grown for two hours in the presence of rapamycin switched to the upstream pA sites of ISM1, FAT1 and MDV1 (Figure
+Cells expressing histone H3K4R were not able to switch to alternative pA sites of FAT1, MDV1, RPB2 and RRD2 (Figure
+Epigenetic modifications enable cells to quickly respond to environmental changes.

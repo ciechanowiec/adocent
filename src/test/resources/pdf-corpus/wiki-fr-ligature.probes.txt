@@ -1,0 +1,40 @@
+En typographie, une ligature est la fusion de deux ou trois graphèmes d’une écriture pour en former un nouveau, considéré ou non comme un caractère à part entière.
+Dans une écriture bicamérale, un digramme lié se distinguera d’un digramme simple par la majusculisation : si les deux caractères doivent être en majuscule capitale et le reste en bas-de-casse,
+En Europe, les manuscrits médiévaux sont riches d’abréviations de natures diverses, parmi lesquelles de nombreuses ligatures.
+Enfin, on nomme, improprement, ligatures le fait que les caractères d’une écriture s’adaptent selon leur place dans le mot.
+De plus en plus de polices numériques, surtout OpenType, sont proposées avec des ligatures, non seulement traditionnelles, mais aussi totalement nouvelles, entre des caractères qui se trouvent rarement proches.
+Il faut là encore rappeler que la typographie n’est pas qu’un ensemble de règles, mais aussi un art difficile.
+Les plus courantes portent sur les lettres f et s long (variante contextuelle de s) suivis de i et l.
+De toutes ces ligatures, seule celle du s long suivi d’un s rond a acquis le statut de graphème : c’est le eszett (ß) allemand.
+La Fraktur allemande comprenait de nombreuses ligatures, surtout dans sa variante manuscrite, tracées d’un seul mouvement, parmi lesquelles : ch, ck, ſt, ſs / ſz (tracées toutes deux ß) et tz (ꜩ).
+Celles-ci sont optionnelles et se rencontrent surtout dans des compositions soignées.
+dans le tableau, les ligatures concernent, dans l’ordre, les lettres lâm, mîm et nûn formant ligature avec un jîm.
+La convention étant que la ligne d'écriture doit servir de base à la dernière lettre du mot, une ligature esthétique conduit en pratique à élever la ligne d'écriture pour le début du mot.
+L’alphabet cyrillique a fait grand usage des ligatures.
+De même, il existe une ligature іѣ (Unicode Ꙓ), extrêmement rare, puisqu'elle ne se rencontre que dans un document datant de 1073.
+Le cyrillique n’ayant pas de son [y], le digramme оу s’est soudé, puis est devenu ꙋ (у surmontant un о)
+Les ligatures serbes љ et њ pourraient posséder trois casses, à l’instar de leurs équivalents en alphabet latin lj, Lj, LJ et nj, Nj, NJ.
+L’alphabet grec possède un certain nombre de ligatures, qui ne sont maintenant plus utilisées ou rarement.
+La ligature est devenue un signe d’abréviation au même titre que le & latin.
+Contrairement au « & » latin, « ϗ » dispose d’une majuscule : « Ϗ ».
+Bien différentes des premières, elles sont obligatoires et normalisées.
+Il faut considérer séparément, pour des raisons historiques, deux types de mots contenant un œ :
+C’est bien un digramme, que l’on doit opposer à la rencontre de o et e dans un mot comme coexistence.
+Considérée fautive par certains, cette prononciation est alternativement proposée dans de nombreux dictionnaires.
+Le maintien d’une graphie en œ prouve que les mots contenant la ligature sont des emprunts relativement récents ;
+La notation au moyen du digramme lié œ est ancienne : les typographes français, citant des mots latins, ont respecté l’orthographe de l’époque, qui prévoyait la ligature.
+Les mots que l’on dit hérités sont ceux qui constituent le fonds lexical proprement français provenant d'un état antérieur de la langue.
+L’une des graphies retenues, et normalisée plus tard par l’Académie française, a consisté à se servir de oeu, écrit parfois avec la ligature à l’imitation de la diphtongue latine œ.
+Les mots concernés proviennent de mots latins qui contenaient un o (soror → sœur, opus → œuvre, oculus → œil, bos → bœuf, etc.).
+L’argument est spécieux en ce sens qu’on devrait dans ce cas écrire pœuple car populaire ou encore mœuble car mobilier, sœul car solitude, etc.
+C’est encore une fois, du moins actuellement, un argument spécieux : les mots dans lesquels eu devait se lire /y/ ont tous, à l'exception des formes en eu du verbe
+Les deux graphies n’ont donc aucun rapport et doivent être différenciées.
+L’utilisation de la ligature ne se justifie pas : en effet, si le o umlaut allemand remonte bien à oe et s’il est parfois encore écrit ainsi, il n’est, dans les pays germanophones, jamais lié au e.
+Par opposition à ces mots en œ, il en existe d’autres dans lesquels o et e se suivent naturellement et sont prononcés différemment : coexistence /koɛgzistɑ̃s/, moelleux /mwalø/, coercitif /koɛʁsitif/, etc.
+C’est un graphème unique, qui, en islandais, représente une diphtongue : /ai/ (bref ou long).
+C’est un emprunt à une ligature d’abord apparue en vieil anglais au VIII^e^ siècle pour noter le son /æ/ de cat (entre /a/ et /ɛ/) : les scribes anglais, en
+Quelques rares mots savants ou expressions latines lexicalisées se servent de æ, prononcé /e/ (comme œ, du reste) :
+Seulement, les emprunts savants avec æ sont plus rares.
+Michael (lorsqu'il est pris comme nom germanique) est prononcé sur trois syllabes.
+On voit donc bien que cette ligature n’est pas réellement linguistique en français.
+De fait, supernovas est bien plus cohérent.

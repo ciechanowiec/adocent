@@ -1,0 +1,40 @@
+φῶς – światło, σύνθεσις – łączenie) – proces wytwarzania związków organicznych z materii nieorganicznej zachodzący w komórkach zawierających chlorofil lub bakteriochlorofil, przy udziale światła.
+Wydajność zamiany energii światła na energię wiązań chemicznych węglowodanów wynosi 0,1–8%
+skrobia i sacharoza) określane są jako asymilaty.
+Pewne ilości chloroplastów zawierają także komórki niezdrewniałych łodyg oraz kwiatów i owoców.
+Tlen w takim przypadku nie jest wydzielany, a proces określa się jako anoksygeniczny typ fotosyntezy.
+Organizmy uzyskujące energię metaboliczną na drodze fotosyntezy to:
+Elysia chlorotica, przyswajają chloroplasty z przyjmowanego pokarmu i przechowują w swoich ciele, gdzie nadal zachodzi fotosynteza
+kleptochloroplastów symbioza ta nie jest aż tak zaawansowana, gdyż chloroplasty pozbawione produktów genomu jądrowego skonsumowanych glonów są w stanie przeżyć w ciele nowego gospodarza najwyżej 2–3 miesiące
+prochlorofity oraz zawierające nukleomorf chloroplasty kryptomonad i chlorarachniofitów).
+Drugi stan wzbudzenia jest wyjątkowo nietrwały, cząsteczka chlorofilu szybko przechodzi do pierwszego stanu wzbudzenia, rozpraszając różnicę energii między stanami.
+Niezależnie od tego czy zostanie pochłonięty kwant światła niebieskiego, czy kwant światła czerwonego, do wybicia elektronu z centrum reakcji używana jest jedynie energia pierwszego stanu wzbudzonego.
+W związku z tym udział karotenoidów zwiększa wykorzystane światła o część pasma słabo absorbowaną przez chlorofile.
+Anteny pomocnicze to kompleksy barwnikowo-białkowe otaczające centrum reakcji, do którego przekazują energię wzbudzenia barwników w nich występujących
+Zakres światła wychwytywany przez chlorofil, tj.
+Ponadto dzięki wykorzystywaniu energii cieplnej w fotoukładzie II, może być wykorzystana energia bliskiej podczerwieni
+Pojedynczy fikobilisom zawiera setki fikobilin i wykazuje maksimum absorpcji w zakresie 470–650 nm
+Taką samą wydajność uzyskują glony, u których energia słoneczna wychwytywana jest przez fikobiliny, tj.
+Powstały wskutek redukcji plastochinonu, plastochinol przemieszcza się w błonie tylakoidu, na drodze dyfuzji, do kompleksu cytochromowego b6f.
+, po uprzednim wybiciu elektronów z centrum reakcji.
+Miejsce po elektronie oderwanym z centrum reakcji fotoukładu II zapełniane jest przez elektron oderwany z wody.
+W wyniku uwalniania protonów z rozkładu wody wewnątrz tylakoidu (lumenie), pobierania protonów podczas redukcji NADP^+^ w stromie chloroplastu oraz transportu protonów w cyklu Q, ze stromy do wnętrza tylakoidu, powstaje
+Takiemu cyklicznemu transportowi elektronów towarzyszy przenoszenie protonów przez błonę tylakoidu, wytwarzanie gradientu stężeń protonów i syntaza ATP, nie powstaje jednak NADPH.
+Z tego powodu rośliny, u których pierwszym produktem asymilacji CO2 jest związek trójwęglowy, określa się jako rośliny typu C3
+W wyniku przyłączenia cząsteczki CO2 do 1,5-bisfosforybulozy powstaje nietrwały związek sześciowęglowy – 1,5-bisfosfo-2-karboksy-3-ketoarabitol, który niemal natychmiast rozpada się na dwie cząsteczki kwasu 3-fosfoglicerynowego
+Z aldehydu 3-fosfoglicerynowego oraz pozostającego w stanie równowagi izomeru – fosfodihydroksyacetonu w cyklu reakcji (patrz schemat) z udziałem enzymów przenoszących części łańcuchów węglowych odtwarzany jest akceptor CO2 1,5-bisfosforybuloza.
+Należy jednak podkreślić, że światło stymuluje również niektóre enzymy cyklu Calvina-Bensona poprzez utrzymywanie w stanie zredukowanym ich grup sulfhydrylowych
+Komórki pochew okołowiązkowych posiadają grubą ścianę komórkową, zwykle wysyconą suberyną, dzięki czemu ściana komórkowa jest w bardzo małym stopniu przepuszczalna dla gazów.
+Tam zachodzi reakcja dekarboksylacji i wydzielenie CO2, który jest włączany do cyklu Calvina-Bensona.
+Proces fotosyntezy u roślin C4 przebiega wydajniej.
+Kryterium podziału jest rodzaj enzymu odpowiedzialnego za przeprowadzenie reakcji dekarboksylacji w komórkach pochew okołowiązkowych.
+Wiele z nich występuje jednak w warunkach klimatu umiarkowanego (w Europie ponad 100 gatunków w stanie naturalnym)
+U roślin z rodziny gruboszowatych (Crassulaceae), wykryto po raz pierwszy specyficzny przebieg fotosyntezy, nazwany fotosyntezą CAM (ang.
+W ciągu dnia, gdy rośliny mogą wykorzystywać energię światła słonecznego w fazie jasnej fotosyntezy, pochodzący z rozkładu jabłczanu CO2 zasila cykl Calvina.
+Tlen może być redukowany do nadtlenku wodoru H2O2 z udziałem fotoukładu I
+W takiej sytuacji elektrony mogą być przekazywane na tlen, co prowadzi do powstawania gradientu protonów i syntazy ATP, zapobiegając jednocześnie uszkodzeniu fotoukładów.
+Całkowite utlenienie glukozy do CO2 i H2O w reakcji:
+Dla reakcji hydroliza ATP do ADP i Pi ΔG°′ = 31 kJ/mol.
+Wydajność energetyczna cyklu Calvina-Bensona wynosi więc 87%.
+Na wytworzenie 1 mola glukozy potrzebne jest więc (48 × 176 kJ/mol) 8448 kJ.
+Dla światła fioletowego teoretyczna wydajność zmiany energii światła na energię wiązań chemicznych wynosi ok.

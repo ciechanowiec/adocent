@@ -1,0 +1,40 @@
+In writing and typography, a ligature is the combination of two or more graphemes or letters into one glyph.
+These new glyphs emerge alongside the proliferation of writing with a stylus, whether on paper or clay, and often for a practical reason: faster handwriting.
+Others conjoined letters for aesthetic purposes.
+In handwriting, a ligature is made by joining two or more characters in an atypical fashion by merging their parts, or by writing one above or inside the other.
+typefaces included many ligatures and additional letters, as they were based on handwriting.
+Inexpensive phototypesetting machines in the 1970s (which did not require journeyman knowledge or training to operate) also generally avoid them.
+As most of the early PC development was designed for the English language (which already treated ligatures as optional at best) dependence on ligatures did not carry over to digital.
+One of the first computer typesetting programs to take advantage of computer-driven typesetting (and later laser printers) was Donald Knuth's TeX program.
+these include FF Scala, Seria, and others by Martin Majoor and Hoefler Text by Jonathan Hoefler.
+An increasing modern trend is to use a "Th" ligature which reduces spacing between these letters to make it easier to read, a trait infrequent in metal type.
+such as the Bluetooth logo, (a ligature merging the runes (ᚼ, Hagall), and (ᛒ, Bjarkan)).
+Other ligatures with the letter f include ⟨fj⟩,
+as well as the equivalent set for the doubled ⟨ff⟩, as a method to overcome the machine's physical restrictions.
+a German example would be Schiff‌fahrt ("boat trip").
+The ⟨fi⟩ ligature, at least in the form typical to other languages, is therefore not used in Turkish typesetting.
+Besides conventional ligatures, in the metal type era some newspapers commissioned custom condensed single sorts for common long names that might appear in news headings, such as "Eisenhower", "Chamberlain".
+Its name Es-zett (meaning S-Z) suggests a connection of "long s and z" (ſʒ) but the Latin script also knows
+Until 2017, the SS replacement was the only valid spelling according to the official orthography in Germany and Austria.
+A new standardized German keyboard layout (DIN 2137-T2) has included the capital ß since 2012.
+For example, compare the colonial-era spelling seepꝏash
+By the 14th century, the "new" letter ⟨W⟩, originated as two ⟨V⟩ glyphs or ⟨U⟩ glyphs joined, developed into a legitimate letter with its own position in the alphabet.
+It is a distinct letter — a vowel — and when collated, is often given a different place in the alphabetical order than Ae (see Danish and Norwegian alphabet).
+Similarly, ⟨Œ⟩ and ⟨œ⟩, while normally printed as ligatures in French, are replaced by component letters if technical restrictions require it.
+The Byzantines had a unique o-u ligature ⟨Ȣ⟩ that, while originally based on the Greek alphabet's ο-υ, carried over into Latin alphabets as well.
+The International Phonetic Alphabet formerly used ligatures to represent affricate consonants, which are encoded in Unicode: ʣ, ʤ, ꭦ, ʥ, 𝼠, 𝼡, 𝼟, ʦ, ʧ, ꭧ, ʨ, 𝼢, 𝼣, and 𝼤.
+The ligatures were added to Unicode 18.0 in 2026.
+⟨ỻ⟩, which was used in Medieval Welsh to represent ɬ (the voiceless lateral fricative);
+This was originally a ligature of ⟨E⟩ and ⟨t⟩ , forming the Latin: et, meaning and.
+Like many other ligatures, it has at times been considered a letter (e.g., in early Modern English);
+Now a logogram, the symbol is used mainly to denote (in the US) numbers, and weight in pounds.
+Another says it is short for an abbreviation of the term each at, with the ⟨e⟩ encasing the ⟨a⟩.
+The dollar sign ⟨$⟩ probably originated as a ligature but is now a logogram.
+Other historic currency symbols expressed with Latin letter ligatures recognized by Unicode include the cruzeiro sign (₢, from Cr), the rupee sign (historically ₨, usually from Rs, though occasionally rendered as Rp;
+The symbol for Jupiter (♃) descends from a Greek zeta with a horizontal stroke, ⟨Ƶ⟩, as an abbreviation for Zeus.
+A different PL ligature, ⅊, represents the property line in surveying.
+Alchemy used a set of mostly standardized symbols, many of which were ligatures: 🜇 (AR, for aqua regia);
+and 🝛 (aaa with overline, for amalgam).
+Like some ligatures discussed above, these digraphs may or may not be considered individual letters in their respective languages.
+In Dutch, ⟨ĳ⟩ can be considered a digraph, a ligature, or a letter in itself, depending on the standard used.
+When written as two separate letters, both should be capitalized – or both not – to form a correctly spelled word, like IJs or ijs (ice).
