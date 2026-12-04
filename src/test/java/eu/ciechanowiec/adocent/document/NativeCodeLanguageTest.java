@@ -6,10 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.LanguageSupport;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import org.asciidoctor.Asciidoctor;
+import lombok.SneakyThrows;
 import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
 import org.asciidoctor.ast.StructuralNode;
@@ -33,6 +35,21 @@ class NativeCodeLanguageTest {
     private static final String PYTHON = "python";
 
     private static final String UNKNOWN = "notalanguage";
+
+    private static final String LOOKUP_FAILURE = "the native scanner lookup failed";
+
+    /*
+     * Makes the lookup in the selected adapter's own scanner registry fail with an error that the
+     * extension does not take for an unknown language, so only the native answer can produce a fact.
+     */
+    private static final String FAILING_LOOKUP = """
+        require 'coderay'
+        CodeRay::Scanners.singleton_class.prepend(Module.new do
+          def [](*)
+            raise '%s'
+          end
+        end)
+        """.formatted(LOOKUP_FAILURE);
 
     @ParameterizedTest
     @CsvSource(
@@ -109,15 +126,18 @@ class NativeCodeLanguageTest {
     }
 
     @Test
-    void refusesAParseAfterTheRealNativeEngineWasShutDown() {
+    @SneakyThrows
+    void refusesAParseWhenTheRealNativeLookupFails() {
         AsciidoctorEngine engine = AsciidoctorEngine.isolated();
-        try (Asciidoctor nativeEngine = engine.engine()) {
-            assertEquals(
-                List.of(Optional.of(new LanguageSupport(PYTHON, CODERAY, true))),
-                facts(new AsciidoctorEngine(nativeEngine), HEADER + code(PYTHON))
-            );
+        assertEquals(
+            List.of(Optional.of(new LanguageSupport(PYTHON, CODERAY, true))), facts(engine, HEADER + code(PYTHON))
+        );
+        try (ByteArrayInputStream script = new ByteArrayInputStream(FAILING_LOOKUP.getBytes(StandardCharsets.UTF_8))) {
+            engine.engine().rubyExtensionRegistry().loadClass(script);
         }
-        assertThrows(RuntimeException.class, () -> facts(engine, HEADER + code(PYTHON)));
+        RuntimeException refusal = assertThrows(RuntimeException.class, () -> facts(engine, HEADER + code(PYTHON)));
+        String message = String.valueOf(refusal.getMessage());
+        assertTrue(message.endsWith(LOOKUP_FAILURE), message);
     }
 
     private static List<Optional<LanguageSupport>> facts(AsciidoctorEngine engine, String text) {
