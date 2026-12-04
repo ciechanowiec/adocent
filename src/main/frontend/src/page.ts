@@ -47,3 +47,22 @@ export const pageOf = (doc: Document): Page => ({
   cardLines: found(doc, 'adocent-diff-lines', HTMLElement),
   cardCloser: found(doc, 'adocent-diff-close', HTMLButtonElement),
 })
+
+const ICON: string = 'link[rel~="icon"]'
+
+// The empty address the page names as its icon, so that no browser asks the server for a favicon of its own.
+const NO_ICON: string = 'data:,'
+
+/**
+ * Shows on the tab the icon of the rendering the page shows, as the tab shows its title, and no icon while the
+ * rendering names none. The rendering stands in a frame, whose own icon no browser puts on the tab.
+ * @param page the page that holds the preview.
+ * @param rendering the document of the rendering shown.
+ */
+export const iconed = (page: Document, rendering: Document): void => {
+  const shown: HTMLLinkElement | null = page.querySelector<HTMLLinkElement>(ICON)
+  const named: string = rendering.querySelector<HTMLLinkElement>(ICON)?.href ?? NO_ICON
+  if (shown !== null && shown.href !== named) {
+    shown.setAttribute('href', named)
+  }
+}

@@ -14,7 +14,7 @@ import { indexed, type Located } from './marks.js'
 import { followingFragments, linked } from './navigation.js'
 import { isElement } from './nodes.js'
 import { type Fetcher, FRAME_RULES, homed, overlaid, styled } from './overlay.js'
-import { type Page, pageOf } from './page.js'
+import { iconed, type Page, pageOf } from './page.js'
 import { described, isStale, listed, noted, panelShown, type Status } from './panel.js'
 import {
   type Chosen,
@@ -338,6 +338,7 @@ const swapped = (preview: Preview, session: Session, { frame, rendering, rules }
   const before: HTMLIFrameElement | undefined = frameAt(preview, session.shown)
   carriedOver(before, frame, view)
   preview.page.badge.ownerDocument.querySelector('title')?.replaceChildren(doc.title === '' ? DEFAULT_TITLE : doc.title)
+  iconed(preview.page.badge.ownerDocument, doc)
   listening(preview, view)
   homed(preview.overlay, doc)
   linked(frame)
