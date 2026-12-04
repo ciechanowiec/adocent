@@ -1181,6 +1181,8 @@ include::src/main/resources/reference/source-formats.json[]
 ----
 ====
 . Text comparisons are case-sensitive and collapse whitespace runs. Optical recognition comparisons remove whitespace because recognized spacing can differ from the image. A recognition miss or unreadable source asks for manual verification instead of proving that the source lacks the xref:#quote[quote].
+. Every kind of space, including a no-break space, counts as whitespace. A soft hyphen counts as nothing, and a typographic ligature counts as the letters it joins. A superscript still differs from the same character on the baseline.
+. Whitespace between two Chinese or Japanese characters counts as nothing, because these scripts don't separate words with spaces. Korean keeps its spaces.
 . In a PDF text layer and in optically recognized text, a word divided by a hyphen at a line end compares as one word. For example, `regu-` and `lation` on consecutive lines match the xref:#quote[quote] `regulation`.
 . When the next line repeats the hyphen of a divided compound, as Polish typesetting does, the compound keeps one hyphen. For example, `społeczno-` followed by `-gospodarczy` matches `społeczno-gospodarczy`.
 . A hyphen at a line end stays when the next line starts with `and`, `or`, `nor`, `i`, `lub`, `albo`, `oraz`, `ani`, `czy`, or `bądź`. For example, `pre-` before `and post-war` matches `pre- and post-war`.

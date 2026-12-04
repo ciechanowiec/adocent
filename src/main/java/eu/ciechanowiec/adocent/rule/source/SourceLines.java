@@ -11,7 +11,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -35,8 +34,6 @@ import tools.jackson.databind.JsonNode;
  */
 record SourceLines(String collapsed, List<Integer> starts) {
 
-    private static final Pattern RUN = Pattern.compile("\\s+");
-
     private static final char BREAK = '\n';
 
     private static final char PAGE = '\f';
@@ -45,10 +42,6 @@ record SourceLines(String collapsed, List<Integer> starts) {
 
     private static final List<String> CONTAINERS = new CarriedJson("source-formats").parsed()
         .get("lineLocatorExclusions").valueStream().map(JsonNode::asString).toList();
-
-    private static final String SPACE = " ";
-
-    private static final String NOTHING = "";
 
     private static final int SHOWN = 3;
 
@@ -89,8 +82,8 @@ record SourceLines(String collapsed, List<Integer> starts) {
      * @return the parts, collapsed as the whole-file search collapses the text
      */
     static SourceLines split(String written, char ending) {
-        String text = SuperscriptText.comparable(written);
-        Matcher runs = RUN.matcher(text);
+        String text = SuperscriptText.comparable(ComparedText.folded(written));
+        Matcher runs = ComparedText.RUN.matcher(text);
         StringBuilder collapsed = new StringBuilder(text.length());
         List<Integer> starts = new ArrayList<>(List.of(0));
         int copied = 0;
@@ -105,11 +98,11 @@ record SourceLines(String collapsed, List<Integer> starts) {
     }
 
     /*
-     * A run between two stretches of text stands for one space, and a run at either end of the text
-     * stands for nothing, as the whole-file search strips it.
+     * A run stands for what the whole-file search reads it as, so the offsets of the lines are offsets
+     * in the text that search compares.
      */
     private static String separator(MatchResult run, CharSequence text) {
-        return run.start() > 0 && run.end() < text.length() ? SPACE : NOTHING;
+        return ComparedText.separator(text, run.start(), run.end());
     }
 
     private static int breaks(CharSequence run, char ending) {

@@ -328,8 +328,6 @@ record QuoteEvidence(SourceReading reading) {
      */
     private record Searched(Optional<String> text, Optional<String> written, Optional<String> printed, ReadText read) {
 
-        private static final Pattern RUN = Pattern.compile("\\s+");
-
         private static final Pattern ANY_SPACE = Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
 
         private static final String NOTHING = "";
@@ -449,12 +447,8 @@ record QuoteEvidence(SourceReading reading) {
         }
 
         private static String comparable(CharSequence text, boolean recognized) {
-            String normalized = SuperscriptText.comparable(text.toString());
-            return recognized ? ANY_SPACE.matcher(normalized).replaceAll(NOTHING) : collapsed(normalized);
-        }
-
-        private static String collapsed(CharSequence text) {
-            return RUN.matcher(text).replaceAll(SPACE).strip();
+            String normalized = SuperscriptText.comparable(ComparedText.folded(text.toString()));
+            return recognized ? ANY_SPACE.matcher(normalized).replaceAll(NOTHING) : ComparedText.collapsed(normalized);
         }
     }
 }
