@@ -11,7 +11,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 /**
  * The text layer of real PDFs whose extractor writes control codes into the words it reports.
  *
- * <p>Poppler writes the code of a glyph that its font maps to no character as that code. The documents
+ * <p>A font can map a glyph to a control code rather than to a character. The documents
  * read here come from the PDF corpus and carry such codes: an English article whose mathematical glyphs
  * have no mapping, and a Polish act whose words open with a bell character. Both were read as carrying
  * no text at all before the codes were dropped.

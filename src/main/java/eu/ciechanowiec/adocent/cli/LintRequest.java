@@ -30,10 +30,11 @@ import java.util.Set;
 public record LintRequest(SafePath document, boolean json, ShownPath shown) implements CommandRequest {
 
     /*
-     * A lint parses the document and checks its wording with the libraries, reads the archived
-     * sources it cites with the source tools, and reads a picture of text with the recognition
-     * models. It converts nothing, so it needs none of the tools a conversion finishes with. The
-     * preview lints on every saved change and needs the same.
+     * A lint parses the document and checks its wording with the libraries, which also read the text
+     * layer of an archived PDF, renders the pages of a PDF without one with the source tools, and
+     * reads a picture of text with the recognition models. It converts nothing, so it needs none of
+     * the tools a conversion finishes with. The preview lints on every saved change and needs the
+     * same.
      */
     static final Set<RuntimeSupply> NEEDS = Set.of(
         RuntimeSupply.DOCUMENT_LIBRARIES, RuntimeSupply.RECOGNITION_MODELS, RuntimeSupply.SOURCE_TOOLS,

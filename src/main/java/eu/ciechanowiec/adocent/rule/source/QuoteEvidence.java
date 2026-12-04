@@ -326,7 +326,7 @@ record QuoteEvidence(SourceReading reading) {
      * for every quote taken from that source, with the lines of a file read as written text kept
      * for the locators that name them.
      */
-    private record Searched(Optional<String> text, Optional<String> written, Optional<String> printed, ReadText read) {
+    record Searched(Optional<String> text, Optional<String> written, Optional<String> printed, ReadText read) {
 
         private static final Pattern ANY_SPACE = Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
 

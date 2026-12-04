@@ -27,8 +27,8 @@ public enum RuntimeSupply {
     RECOGNITION_MODELS,
 
     /**
-     * The tools an archived page-described source is read with: one that extracts its text layer and
-     * one that renders its pages as pictures.
+     * The tool that renders the pages of an archived page-described source as pictures, so that a
+     * source carrying no text layer can be recognized. The text layer itself is read by a library.
      */
     SOURCE_TOOLS,
 

@@ -10,8 +10,8 @@ import java.util.Optional;
 /**
  * One call of an external tool the source rules read an answer out of.
  *
- * <p>Two tools are called this way: the one that extracts the text of a page-described document and
- * the one that renders its pages as pictures. A call that returns anything but success is an absent
+ * <p>One tool is called this way: the one that renders the pages of a page-described document as
+ * pictures when the document carries no text layer. A call that returns anything but success is an absent
  * answer, because the rules that ask these questions all have something to report when the answer
  * does not arrive.
  *

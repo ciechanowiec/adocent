@@ -1,11 +1,9 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import java.util.regex.Pattern;
-import javax.xml.stream.XMLStreamException;
-import javax.xml.stream.XMLStreamReader;
 
 /**
- * One word of the PDF text layer with the rectangle Poppler measured around its glyphs.
+ * One word of the PDF text layer with the rectangle around its glyphs, from the ascent to the descent of its font.
  *
  * @param text the characters of the word
  * @param box  its rectangle, measured downward from the top of the page
@@ -19,21 +17,6 @@ record PdfWord(String text, PdfBounds box) {
     private static final double RISE_RATIO = 0.2;
 
     private static final double ADJACENT_RATIO = 0.15;
-
-    /**
-     * Reads the word opening at the cursor, without fetching external markup.
-     *
-     * @param read the cursor at a word element
-     * @return its characters and geometry
-     * @throws XMLStreamException when its text cannot be read
-     */
-    static PdfWord of(XMLStreamReader read) throws XMLStreamException {
-        PdfBounds bounds = new PdfBounds(
-            coordinate(read, "xMin"), coordinate(read, "yMin"),
-            coordinate(read, "xMax"), coordinate(read, "yMax")
-        );
-        return new PdfWord(read.getElementText(), bounds);
-    }
 
     /**
      * Distinguishes a smaller raised run from small text that shares the ordinary baseline.
@@ -55,10 +38,5 @@ record PdfWord(String text, PdfBounds box) {
      */
     boolean attached(PdfWord previous) {
         return this.box().left() - previous.box().right() < previous.box().height() * ADJACENT_RATIO;
-    }
-
-    private static double coordinate(XMLStreamReader read, String name) {
-        return new MarkupCursor(read).attribute(name).map(Double::parseDouble)
-            .orElseThrow(() -> new IllegalArgumentException("A PDF word has no coordinate: " + name));
     }
 }

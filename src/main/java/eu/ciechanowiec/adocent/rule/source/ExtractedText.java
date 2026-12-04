@@ -10,9 +10,10 @@ import java.util.Optional;
  *
  * <p>Every reading either yields text or yields nothing, and nothing is an answer rather than a
  * failure: a source no text comes out of is a source the reader has to open, which is something the
- * rules of this group can say. A file that cannot be opened, a container that is malformed, a tool
- * that is not installed and a reading that comes back blank are therefore all the same answer, since
- * in every one of them the archived source has no text a search could run over.
+ * rules of this group can say. A file that cannot be opened, a container that is malformed and a
+ * reading that comes back blank are therefore all the same answer, since in every one of them the
+ * archived source has no text a search could run over. A tool that cannot be started is not such an
+ * answer: it stops the run, because it says something about the system rather than the source.
  *
  * <p>A picture is set apart from the rest, because the text of a picture is recognized rather than
  * read, and recognition drops and confuses characters that a reader of the picture sees perfectly

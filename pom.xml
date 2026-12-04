@@ -93,6 +93,12 @@
         -->
         <jackson2.version>2.18.9</jackson2.version>
         <opennlp.version>2.5.12</opennlp.version>
+        <!--
+            The logging facade PDFBox writes its warnings through, raised from the 1.2 the sentence
+            segmenter asks for. From 1.3 on it hands its messages to SLF4J, whose no-operation binding
+            the JAR carries, rather than to standard error, where a run writes only its own diagnostics.
+        -->
+        <commons-logging.version>1.3.5</commons-logging.version>
         <intellij-annotations.version>12.0</intellij-annotations.version>
         <!--
             The runtime that executes the recognition models inside the Java process. The image
@@ -118,6 +124,12 @@
             conversion is proven against is the styling the image renders with.
         -->
         <asciidoctorj-pdf.version>2.3.23</asciidoctorj-pdf.version>
+        <!--
+            The reader of the text layer of an archived PDF, which the image supplies beside the
+            parser, so the words, their boxes and the pages a quote is searched in come from one pinned
+            library inside the process rather than from whichever external tool a host installed.
+        -->
+        <pdfbox.version>3.0.8</pdfbox.version>
         <!--
             The version this release pins, so the engine the image installs is the engine the JAR was
             written against.
@@ -164,6 +176,16 @@
                 <groupId>org.apache.opennlp</groupId>
                 <artifactId>opennlp-tools</artifactId>
                 <version>${opennlp.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <!--
+                    Raised for what it does rather than for an advisory: the version the properties
+                    above explain keeps the warnings of PDFBox off standard error.
+                -->
+                <groupId>commons-logging</groupId>
+                <artifactId>commons-logging</artifactId>
+                <version>${commons-logging.version}</version>
                 <scope>provided</scope>
             </dependency>
         </dependencies>
@@ -280,6 +302,16 @@
             <groupId>org.asciidoctor</groupId>
             <artifactId>asciidoctorj-pdf</artifactId>
             <version>${asciidoctorj-pdf.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <!--
+                Reads the text layer of an archived PDF with the box of every word. The runtime image
+                supplies it as it supplies the parser, so the scope keeps it out of the shipped archive.
+            -->
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>${pdfbox.version}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>

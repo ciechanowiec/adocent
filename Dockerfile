@@ -46,9 +46,9 @@
 ARG JAVA_IMAGE=eclipse-temurin:25-jdk@sha256:e787e08ef76f4c16866108cd7f9fcd96a68eef3ac6cc76866897d4d02d5a2262
 
 # A Java 25 runtime and the JDK jar tool that lists archive entries below, Pandoc for DOCX conversion,
-# pdftotext for PDF text extraction and pdftoppm for rendering the pages of a PDF without a text
-# layer, qpdf for the lossless recompression that finishes a PDF export, and the fonts the PDF backend
-# renders with. Optical character recognition needs no tool here: the recognition models are run by a
+# pdftoppm for rendering the pages of a PDF without a text layer, which a Java library reads otherwise,
+# qpdf for the lossless recompression that finishes a PDF export, and the fonts the PDF backend renders
+# with. Optical character recognition needs no tool here: the recognition models are run by a
 # Java library the image carries beside the others.
 #
 # Each package is pinned to the version the distribution of the base image supplies, so a rebuild puts
