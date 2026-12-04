@@ -1,9 +1,12 @@
 package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.container.ContainerCommand;
+import eu.ciechanowiec.adocent.container.RuntimeSupply;
 import eu.ciechanowiec.adocent.report.Decoration;
 import eu.ciechanowiec.adocent.report.Elapsed;
+import java.util.EnumSet;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * What the person who ran adocent asked for, stated without reference to how they wrote it.
@@ -49,6 +52,20 @@ public sealed interface CommandRequest
      */
     default Optional<ContainerCommand> containerCommand() {
         return Optional.empty();
+    }
+
+    /**
+     * States what the request needs from where it runs, beyond what the host account already has.
+     *
+     * <p>This is asked of a request that states a container command or starts a container of its own,
+     * and the request crosses for what it needs and the side it is on does not supply. The answer is
+     * everything a container run supplies unless a request states otherwise, so a request added later
+     * keeps crossing for the whole of the image until it states that it needs less.
+     *
+     * @return what performing the request needs
+     */
+    default Set<RuntimeSupply> needs() {
+        return EnumSet.allOf(RuntimeSupply.class);
     }
 
     /**

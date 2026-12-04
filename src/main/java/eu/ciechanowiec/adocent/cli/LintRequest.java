@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.container.ContainerCommand;
+import eu.ciechanowiec.adocent.container.RuntimeSupply;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.host.ShownPath;
 import eu.ciechanowiec.adocent.lint.LintPreflight;
@@ -13,6 +14,7 @@ import eu.ciechanowiec.adocent.report.FindingsReport;
 import eu.ciechanowiec.adocent.report.ReportedLint;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Run the effective registry over one document.
@@ -26,6 +28,17 @@ import java.util.Optional;
  * @param shown    how the report names the document to the person who asked for it
  */
 public record LintRequest(SafePath document, boolean json, ShownPath shown) implements CommandRequest {
+
+    /*
+     * A lint parses the document and checks its wording with the libraries, reads the archived
+     * sources it cites with the source tools, and reads a picture of text with the recognition
+     * models. It converts nothing, so it needs none of the tools a conversion finishes with. The
+     * preview lints on every saved change and needs the same.
+     */
+    static final Set<RuntimeSupply> NEEDS = Set.of(
+        RuntimeSupply.DOCUMENT_LIBRARIES, RuntimeSupply.RECOGNITION_MODELS, RuntimeSupply.SOURCE_TOOLS,
+        RuntimeSupply.ISOLATION
+    );
 
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
@@ -61,6 +74,11 @@ public record LintRequest(SafePath document, boolean json, ShownPath shown) impl
                 CommandGrammar.LINT, List.of(this.document()), List.of(CommandGrammar.JSON_OPTION)
             )
         );
+    }
+
+    @Override
+    public Set<RuntimeSupply> needs() {
+        return NEEDS;
     }
 
     @Override

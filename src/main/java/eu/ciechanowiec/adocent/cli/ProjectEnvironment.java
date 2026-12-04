@@ -130,10 +130,11 @@ public final class ProjectEnvironment {
 
     /*
      * The invocation that crosses into the runtime image, for a request that starts a container of
-     * its own rather than handing itself over as a container command.
+     * its own rather than handing itself over as a container command. It crosses for what the request
+     * needs and this side does not supply, as a container command does.
      */
-    Optional<DockerInvocation> crossing() {
-        return this.boundary.crossing();
+    Optional<DockerInvocation> crossingFor(CommandRequest request) {
+        return this.boundary.crossingFor(request.needs());
     }
 
     ExitCode performed(ParseResult parsed) {
@@ -142,8 +143,9 @@ public final class ProjectEnvironment {
 
     /*
      * A container is started only where both sides agree on it: the request states a command that
-     * belongs inside the image, and the run carries a reference to an image to cross into. Every
-     * other reading of the pair performs the request where it already is.
+     * belongs inside the image and needs something this side does not supply, and the run carries a
+     * reference to an image to cross into. Every other reading of the pair performs the request where
+     * it already is.
      *
      * The request is asked first, and the reference only after. A copy of adocent built outside a
      * release carries a reference that names nothing, and being asked for the image it names is a
@@ -164,7 +166,7 @@ public final class ProjectEnvironment {
         }
         return request.containerCommand()
             .flatMap(
-                command -> this.boundary.crossing()
+                command -> this.crossingFor(request)
                     .map(invocation -> new ContainerCrossing(invocation, this))
                     .map(crossing -> crossing.handedOver(request, command))
             ).orElseGet(() -> request.performedIn(this));

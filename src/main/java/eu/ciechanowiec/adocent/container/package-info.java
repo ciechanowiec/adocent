@@ -11,6 +11,10 @@
  * image decides which side it is on. The JAR the installer puts on the host carries the reference and
  * therefore launches. The copy the image carries at {@code /opt/adocent/adocent.jar} does not carry
  * it and therefore executes.
+ *
+ * <p>A command crosses for what it needs and the side it is on does not supply. The host supplies
+ * nothing a container command needs and the image supplies everything, so today the side alone still
+ * settles the question, while each command already states what it would take to settle it otherwise.
  */
 @NullMarked
 package eu.ciechanowiec.adocent.container;
