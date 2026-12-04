@@ -16,8 +16,10 @@ import java.util.regex.Pattern;
  * @param text  the readable body, retaining paragraph and line boundaries
  * @param units every explicit or unambiguously numbered provision
  * @param outer the broadest unit established by explicit source headings
+ * @param laid  the same body with its page breaks kept, for an act read from a page whose divided words
+ *              a quote is searched with joined, offset for offset with the text
  */
-record ActUnits(String text, List<ActUnit> units, Optional<LegalUnit> outer) {
+record ActUnits(String text, List<ActUnit> units, Optional<LegalUnit> outer, Optional<String> laid) {
 
     private static final int SHOWN = 3;
 
@@ -28,12 +30,26 @@ record ActUnits(String text, List<ActUnit> units, Optional<LegalUnit> outer) {
     }
 
     static ActUnits of(String written) {
-        String text = ADJACENT_SUPERSCRIPTS.matcher(SuperscriptText.marked(written)).replaceAll(
+        return of(written, false);
+    }
+
+    /**
+     * Reads the units of an act.
+     *
+     * @param written the body of the act as it was read
+     * @param laidOut whether the body was read from pages, whose divided words a quote is searched with joined
+     * @return the units
+     */
+    static ActUnits of(String written, boolean laidOut) {
+        String paged = ADJACENT_SUPERSCRIPTS.matcher(SuperscriptText.marked(written)).replaceAll(
             match -> match.group().replace("^^", "")
-        ).replace('\f', '\n');
+        );
+        String text = paged.replace('\f', '\n');
         ActHeadings headings = new ActHeadings(text);
         Optional<LegalUnit> outer = headings.outer();
-        return new ActUnits(text, outer.map(headings::units).orElse(List.of()), outer);
+        return new ActUnits(
+            text, outer.map(headings::units).orElse(List.of()), outer, Optional.of(paged).filter(_ -> laidOut)
+        );
     }
 
     Optional<Worded> fault(LegalLocator locator, String quote, String written, String path) {
@@ -117,8 +133,17 @@ record ActUnits(String text, List<ActUnit> units, Optional<LegalUnit> outer) {
         return false;
     }
 
+    /*
+     * An act read from pages is searched with the words its lines divide joined, as the whole-file search
+     * joins them, so a quote found in the act is found in the unit that holds it. The page breaks of that
+     * text are kept, because the whole-file search joins no word across a page. The units themselves were
+     * told apart in the text as it was read, line by line.
+     */
     private boolean carries(int start, int end, String quote) {
-        return SourceLines.of(this.text().substring(start, end)).collapsed().contains(quote);
+        String part = this.laid()
+            .map(paged -> LineEndHyphens.joined(paged.substring(start, end)))
+            .orElseGet(() -> this.text().substring(start, end));
+        return SourceLines.of(part).collapsed().contains(quote);
     }
 
     private static int continuedStart(ActUnit unit, int start, int end) {

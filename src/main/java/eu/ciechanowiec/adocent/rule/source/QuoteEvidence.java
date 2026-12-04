@@ -337,18 +337,29 @@ record QuoteEvidence(SourceReading reading) {
         /*
          * A single file of the plain kind is text as it is written, so the text is kept as read for
          * its lines, while every other kind is text some reading took out of a container, a page or
-         * a picture.
+         * a picture. The lines of a page or a recognized picture are the layout's rather than the
+         * wording's, so the words they divide are joined before anything is searched in them.
          */
         static Searched of(Path file, RecognitionCache cache) {
             ReadText source = new ExtractedText(file, cache).read();
             boolean written = SourceLines.numbered(file) && !source.recognized();
-            boolean printed = ArchiveKind.of(file) == ArchiveKind.PORTABLE_DOCUMENT && !source.recognized();
+            boolean paged = ArchiveKind.of(file) == ArchiveKind.PORTABLE_DOCUMENT;
+            boolean printed = paged && !source.recognized();
+            Optional<String> laid = laid(source, paged);
             return new Searched(
-                source.text().map(said -> comparable(said, source.recognized())),
+                laid.map(said -> comparable(said, source.recognized())),
                 source.text().filter(_ -> written),
-                source.text().filter(_ -> printed),
+                laid.filter(_ -> printed),
                 source
             );
+        }
+
+        /*
+         * The text of a page or of a recognized picture, with the words its lines divide joined, and the
+         * text of every other reading as it was read.
+         */
+        private static Optional<String> laid(ReadText source, boolean paged) {
+            return paged || source.recognized() ? source.text().map(LineEndHyphens::joined) : source.text();
         }
 
         /*
@@ -369,7 +380,9 @@ record QuoteEvidence(SourceReading reading) {
         Optional<ActUnits> act(Path file) {
             Optional<String> body = ArchiveKind.of(file) == ArchiveKind.WORD
                 ? this.read().sections().map(SourceSections::written) : this.read().text();
-            return body.filter(_ -> ActLocatorPolicy.supported(file) && !this.read().recognized()).map(ActUnits::of);
+            boolean paged = ArchiveKind.of(file) == ArchiveKind.PORTABLE_DOCUMENT;
+            return body.filter(_ -> ActLocatorPolicy.supported(file) && !this.read().recognized())
+                .map(said -> ActUnits.of(said, paged));
         }
 
         /*
