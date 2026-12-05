@@ -23,13 +23,6 @@
     ],
     "vulnerabilityAllowlist": [
       {
-        "package": "cross-spawn",
-        "advisory": "GHSA-ghv9-86vm-4v8m",
-        "reason": "The flaw needs Windows and untrusted arguments passed to a batch file through cmd.exe. Here cross-spawn runs only inside ESLint, a development tool of the Airness harness, which passes it no untrusted input, and adocent never ships it.",
-        "mitigation": "Remove this entry once the Airness harness resolves cross-spawn 7.1.0 or later for ESLint.",
-        "addedOn": "2026-12-01"
-      },
-      {
         "package": "minimatch",
         "advisory": "GHSA-cf2h-pxjq-68xw",
         "reason": "The slow compile needs a long wildcard pattern from an untrusted source. Here minimatch runs only inside ESLint, typescript-estree, SonarJS and type-coverage, development tools of the Airness harness, which compile the glob patterns of the repository's own configuration, and adocent never ships it.",
