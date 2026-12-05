@@ -20,42 +20,30 @@ import org.apache.pdfbox.rendering.PDFRenderer;
  * handed back one under the other in the order of the pages, so that a wording running over a page
  * break is still one wording.
  *
- * <p>The pages are rendered inside the process by the library that reads the text layer, and a scan
- * stored as JBIG2 or JPEG 2000 is decoded by the image plugins the runtime image carries beside it,
- * the second through the OpenJPEG library of the system. A document holding a picture this process
- * cannot decode stops the run rather than being read as pages without wording. A page is rendered
- * into memory and recognized straight away, so no picture is ever written out.
+ * <p>The pages are rendered inside the process by the library that reads the text layer. A scan
+ * stored as JBIG2 is decoded by the image plugin the runtime image carries beside it, and one stored
+ * as JPEG 2000 by the decoder adocent carries itself, which runs as WebAssembly, so no page needs a
+ * native library of the host. A page is rendered into memory and recognized straight away, so no
+ * picture is ever written out.
  *
  * <p>The pages are read side by side, because the models read one page at a time on one thread and
  * a scanned document has as many pages as it has, while a page is read as the same text whichever
  * thread read it. A loaded document is not safe to render from two threads, so each page is rendered
  * from a document loaded for that page alone, which reads only the objects the page draws.
  *
- * @param file     the archived document
- * @param decoding whether this process can decode a picture stored as JPEG 2000
+ * @param file the archived document
  */
-record RasterizedPages(Path file, Jpeg2000Decoding decoding) {
+record RasterizedPages(Path file) {
 
     private static final float DOTS_PER_INCH = 300;
 
     private static final String LINE_BREAK = "\n";
 
     /**
-     * Names the pages of a document, to be decoded with what this process can decode.
-     *
-     * @param file the archived document
-     */
-    RasterizedPages(Path file) {
-        this(file, Jpeg2000Decoding.installed());
-    }
-
-    /**
      * Recognizes the text of the rendered pages.
      *
      * @return the recognized text, or nothing when the pages could not be rendered or none was
      *         recognized
-     * @throws eu.ciechanowiec.adocent.host.FailedRunException when the document holds a picture stored
-     *                                                         as JPEG 2000 this process cannot decode
      */
     Optional<String> recognized() {
         List<String> read = IntStream.range(0, this.pages())
@@ -71,7 +59,6 @@ record RasterizedPages(Path file, Jpeg2000Decoding decoding) {
      */
     private int pages() {
         try (PDDocument document = Loader.loadPDF(this.file().toFile())) {
-            this.decoding().check(document, this.file());
             return document.getNumberOfPages();
         } catch (IOException _) {
             return 0;

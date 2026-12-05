@@ -1,0 +1,11 @@
+# JPEG 2000 fixtures
+
+Each PDF draws one small picture of one known colour over its one page, stored in a form of JPEG 2000 that the scans of the PDF corpus do not use, so the decoder is held to every form it converts. A PDF is how adocent meets a JPEG 2000 picture, and it is also what keeps the picture a binary file to the style checks of the build, which read a file named `.jp2` or `.j2k` as text.
+
+The pictures were written with `opj_compress` of OpenJPEG 2.5.4 and ImageMagick, as Ubuntu supplies them in the base image of the runtime image, and the colour each one holds is the one the decoder tests expect. Each was then wrapped unchanged by PDFBox 3.0.8 as the raw stream of an image XObject with the filter `JPXDecode`, its `Width` and `Height` stating the size of the picture. The stream of each PDF holds the bytes `opj_compress` wrote, byte for byte.
+
+- `ycc-420.pdf`: a 16x16 codestream of three components, the second and third at half resolution in both directions, which is YCbCr with 4:2:0 chroma. Luma 100, blue difference 128 and red difference 200, which is the colour red 201, green 49, blue 100. Written from raw samples with `opj_compress -n 2 -F 16,16,3,8,u@1x1:2x2:2x2`.
+- `gray-16bit.pdf`: a 4x4 codestream of one 16-bit component, every sample 0xABCD, of which the decoder keeps the highest 8 bits, 0xAB. Written from raw big-endian samples with `opj_compress -n 1 -F 4,4,1,16,u`.
+- `rgb-alpha.pdf`: an 8x8 JP2 file of red 10, green 200, blue 30 at opacity 127, written by ImageMagick as `xc:rgba(10,200,30,0.5)` to a PNG, which stores half opacity as 127, and by `opj_compress -n 2` from it. Its fourth component is marked as opacity.
+- `gray-alpha.pdf`: an 8x8 JP2 file of gray 100 at opacity 63, written by ImageMagick as `xc:rgba(100,100,100,0.25)` with the type `GrayscaleAlpha` to a PNG, which stores a quarter opacity as 63, and by `opj_compress -n 2` from it.
+- `cmyk.pdf`: an 8x8 JP2 file of cyan 0, magenta 255, yellow 0 and black 0, which is the colour red 255, green 0, blue 255. `opj_compress` reads no CMYK picture, so the four components were written from raw samples with `opj_compress -n 2 -mct 0 -F 8,8,4,8,u` and wrapped in the boxes of a JP2 file by hand, with a colour specification box naming the enumerated colour space 12, CMYK.

@@ -1,10 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import lombok.SneakyThrows;
@@ -21,10 +18,7 @@ import org.junit.jupiter.api.io.TempDir;
  *
  * <p>Two scans of the PDF corpus store their pages the way a digitized book commonly does: a page
  * picture in JPEG or JPEG 2000 under a JBIG2 mask of its print. The first renders blank without both
- * decoders and the second without the JBIG2 one, so each holds one of the image plugins in place.
- *
- * <p>Where no reader of JPEG 2000 can be made, a document holding such a picture stops the run rather
- * than being read as blank pages, and a document holding none is read as before.
+ * decoders and the second without the JBIG2 one, so each holds one of the decoders in place.
  */
 class RasterizedPagesTest {
 
@@ -39,8 +33,6 @@ class RasterizedPagesTest {
         = "inaczej nie postanowiono, po upływie dni 14-tu po dniu ich ogłoszenia.";
 
     private static final Path JPEG_2000_SCAN = CORPUS.resolve("derived-image-only-alice-1911.pdf");
-
-    private static final Jpeg2000Decoding UNDECODABLE = new Jpeg2000Decoding(false);
 
     private static final String DOCUMENT = "not-a-document.pdf";
 
@@ -68,23 +60,6 @@ class RasterizedPagesTest {
         String read = new RasterizedPages(CORPUS.resolve("derived-image-only-white-nights.pdf")).recognized()
             .orElseThrow();
         assertTrue(read.contains("So now you understand, reader, in what sense I am acquainted"), read);
-    }
-
-    @Test
-    void stopsTheRunWhereAPictureStoredAsJpeg2000CannotBeDecoded() {
-        FailedRunException stopped = assertThrows(
-            FailedRunException.class, () -> new RasterizedPages(JPEG_2000_SCAN, UNDECODABLE).recognized()
-        );
-        assertEquals(
-            "Reading the scanned pages of %s needs the OpenJPEG library (libopenjp2), which could not be loaded"
-                .formatted(JPEG_2000_SCAN),
-            stopped.getMessage()
-        );
-    }
-
-    @Test
-    void readsAScanHoldingNoJpeg2000PictureWhereNoneCanBeDecoded() {
-        assertTrue(new RasterizedPages(STATUTE, UNDECODABLE).recognized().orElseThrow().contains(LINE));
     }
 
     @Test
