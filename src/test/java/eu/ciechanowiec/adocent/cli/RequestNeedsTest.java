@@ -27,12 +27,9 @@ class RequestNeedsTest {
     private static final ShownPath SHOWN = ShownPath.here();
 
     @Test
-    void lintsWithTheLibrariesTheModelsAndTheSourceToolsAndConvertsNothing() {
+    void lintsWithTheLibrariesAndTheModelsAndCallsNoTool() {
         assertEquals(
-            Set.of(
-                RuntimeSupply.DOCUMENT_LIBRARIES, RuntimeSupply.RECOGNITION_MODELS, RuntimeSupply.SOURCE_TOOLS,
-                RuntimeSupply.ISOLATION
-            ),
+            Set.of(RuntimeSupply.DOCUMENT_LIBRARIES, RuntimeSupply.RECOGNITION_MODELS, RuntimeSupply.ISOLATION),
             new LintRequest(DOCUMENT, false, SHOWN).needs()
         );
     }

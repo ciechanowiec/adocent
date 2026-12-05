@@ -46,23 +46,24 @@
 ARG JAVA_IMAGE=eclipse-temurin:25-jdk@sha256:e787e08ef76f4c16866108cd7f9fcd96a68eef3ac6cc76866897d4d02d5a2262
 
 # A Java 25 runtime and the JDK jar tool that lists archive entries below, Pandoc for DOCX conversion,
-# pdftoppm for rendering the pages of a PDF without a text layer, which a Java library reads otherwise,
 # qpdf for the lossless recompression that finishes a PDF export, and the fonts the PDF backend renders
-# with. Optical character recognition needs no tool here: the recognition models are run by a
-# Java library the image carries beside the others.
+# with. Reading an archived PDF needs no tool here: its text layer is read and its pages are rendered
+# by a Java library, and the recognition models are run by another, both carried beside the others.
+# The image plugin that decodes a scan stored as JPEG 2000 calls the OpenJPEG library installed here,
+# which it finds through the library directories the system lists.
 #
 # Each package is pinned to the version the distribution of the base image supplies, so a rebuild puts
 # the same tools under the JAR. A version the distribution has since replaced fails the build rather
 # than installing another; refresh the pins together with the base image:
 #
-#   apt-cache policy pandoc poppler-utils qpdf git fonts-dejavu fonts-liberation2 fonts-noto-core \
+#   apt-cache policy pandoc libopenjp2-7 qpdf git fonts-dejavu fonts-liberation2 fonts-noto-core \
 #       fonts-noto-color-emoji zip
 FROM ${JAVA_IMAGE} AS external-tools
 RUN set -eux; \
     apt-get update; \
     DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
         pandoc=3.7.0.2+ds-1 \
-        poppler-utils=26.01.0-2ubuntu0.3 \
+        libopenjp2-7=2.5.4-1ubuntu0.1 \
         qpdf=12.3.2-1 \
         git=1:2.53.0-1ubuntu1.2 \
         fonts-dejavu=2.37-8build1 \
@@ -72,14 +73,9 @@ RUN set -eux; \
         zip=3.0-15ubuntu3.1; \
     rm -rf /var/lib/apt/lists/*
 
-# The PDF tools come from the distribution, which is the one place a version of them is not chosen
-# here, so the version the distribution supplies is asserted instead. A base image whose poppler
-# moved fails the build rather than rendering pages differently under a JAR proven against this one.
 FROM external-tools AS runtime
 # A step that pipes one command into another fails when any of them fails, not only the last one.
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
-RUN set -eux; \
-    test "$(pdftoppm -v 2>&1 | sed -n '1p')" = 'pdftoppm version 26.01.0'
 
 # Copy only the verified OCR inputs, so unrelated or stale model files cannot enter the image.
 COPY target/models/PP-OCRv6_det_small.onnx target/models/PP-OCRv6_rec_small.onnx /opt/adocent/models/
@@ -100,8 +96,9 @@ RUN set -eux; \
 # sees nothing but the one repository it was started for.
 RUN git config --system --add safe.directory '*'
 
-# AsciidoctorJ with the PDF backend, the LanguageTool engine with the English and Polish models, the
-# ONNX Runtime that executes the recognition models, and the WEBP decoder, as the host resolved them.
+# AsciidoctorJ with the PDF backend, the LanguageTool engine with the English and Polish models, PDFBox
+# with the JBIG2 and JPEG 2000 decoders it renders scans with, the ONNX Runtime that executes the
+# recognition models, and the WEBP decoder, as the host resolved them.
 COPY target/image-lib /opt/adocent/lib
 COPY target/adocent.jar /opt/adocent/adocent.jar
 

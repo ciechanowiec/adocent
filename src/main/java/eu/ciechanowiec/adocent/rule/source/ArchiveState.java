@@ -14,8 +14,8 @@ import java.util.HexFormat;
 /**
  * One archived file as it stood when its text was read.
  *
- * <p>Reading the text of an archived source costs a call to an external tool, a walk through a
- * compressed container, or a pass of the recognition models, and a document routinely quotes one
+ * <p>Reading the text of an archived source costs a parse of a page-described document, a walk
+ * through a compressed container, or a pass of the recognition models, and a document routinely quotes one
  * source many times and is read by more than one rule, so the text is remembered rather than read
  * again. What it is remembered under has to change whenever the bytes do, which is what the digest
  * of the bytes says, and neither the size nor the moment of the last write can say for a file

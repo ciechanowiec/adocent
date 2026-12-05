@@ -98,8 +98,7 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
 
     /*
      * A conversion renders the document with the libraries and finishes an export with the conversion
-     * tools. It reads no archived source and no picture of text, so it needs neither the source tools
-     * nor the recognition models.
+     * tools. It reads no archived source and no picture of text, so it needs no recognition model.
      */
     @Override
     public Set<RuntimeSupply> needs() {

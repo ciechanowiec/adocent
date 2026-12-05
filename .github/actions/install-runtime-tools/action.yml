@@ -1,9 +1,9 @@
 name: 'Install the tools the runtime image carries'
 description: 'Installs the packages the Dockerfile pins, at the versions it pins, on the runner.'
 
-# The tests read PDF and DOCX sources, write DOCX output and recompress PDF output through pandoc,
-# pdftotext, pdftoppm and qpdf, the way a container command reaches them in the runtime image, and the
-# runner image carries none of them.
+# The tests write DOCX output and recompress PDF output through pandoc and qpdf, and decode scans stored
+# as JPEG 2000 through the OpenJPEG library, the way a container command reaches them in the runtime
+# image, and the runner image carries none of them.
 # The runner stands on the Ubuntu release the image is built on, so each package is installed at the
 # version the Dockerfile pins, read from the Dockerfile so the two cannot drift apart. Git is left to the
 # runner, whose own copy already made the checkout.

@@ -22,9 +22,10 @@ import org.junit.jupiter.params.provider.MethodSource;
  * verdicts, and the failure names each quote whose verdict moved, so the change is judged quote by quote. A change
  * that finds more quotes records its new verdicts in the file beside the change.
  *
- * <p>A document read through recognition is left out, because the pages are rendered by an external tool whose
- * version the host chooses. Every other document is read inside the process by the library the build pins, so
- * each verdict is the same wherever the suite runs.
+ * <p>A document read through recognition is left out, because the models compute in floating point on whatever
+ * processor runs them, and a verdict on a borderline line could then move with the machine rather than with a
+ * change. Every other document is read by the library the build pins, so each verdict is the same wherever the
+ * suite runs. What recognition reads in the scans of the corpus is held by the tests of the rendered pages.
  */
 class PdfCorpusTest {
 

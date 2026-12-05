@@ -99,6 +99,13 @@
             the JAR carries, rather than to standard error, where a run writes only its own diagnostics.
         -->
         <commons-logging.version>1.3.5</commons-logging.version>
+        <!--
+            The native-call library and the bytecode library JRuby is published with. The JPEG 2000
+            plugin asks for older releases of both, and it stands nearer the project than JRuby does,
+            so without these the parser would run on the older ones.
+        -->
+        <jnr-ffi.version>2.2.17</jnr-ffi.version>
+        <asm.version>9.7.1</asm.version>
         <intellij-annotations.version>12.0</intellij-annotations.version>
         <!--
             The runtime that executes the recognition models inside the Java process. The image
@@ -130,6 +137,17 @@
             library inside the process rather than from whichever external tool a host installed.
         -->
         <pdfbox.version>3.0.8</pdfbox.version>
+        <!--
+            The ImageIO plugin of the PDFBox project that decodes a scan stored as JBIG2, which PDFBox
+            alone renders as a blank page.
+        -->
+        <jbig2-imageio.version>3.0.5</jbig2-imageio.version>
+        <!--
+            The ImageIO plugin that decodes a scan stored as JPEG 2000, which PDFBox alone renders as a
+            blank page. It calls the OpenJPEG library of the system rather than carrying a decoder of
+            its own, because the decoders written in Java restrict the field of their use.
+        -->
+        <imageio-openjpeg.version>0.6.8</imageio-openjpeg.version>
         <!--
             The version this release pins, so the engine the image installs is the engine the JAR was
             written against.
@@ -186,6 +204,43 @@
                 <groupId>commons-logging</groupId>
                 <artifactId>commons-logging</artifactId>
                 <version>${commons-logging.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <!-- Held at the release JRuby asks for, as the properties above explain. -->
+                <groupId>com.github.jnr</groupId>
+                <artifactId>jnr-ffi</artifactId>
+                <version>${jnr-ffi.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.ow2.asm</groupId>
+                <artifactId>asm</artifactId>
+                <version>${asm.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.ow2.asm</groupId>
+                <artifactId>asm-analysis</artifactId>
+                <version>${asm.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.ow2.asm</groupId>
+                <artifactId>asm-commons</artifactId>
+                <version>${asm.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.ow2.asm</groupId>
+                <artifactId>asm-tree</artifactId>
+                <version>${asm.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.ow2.asm</groupId>
+                <artifactId>asm-util</artifactId>
+                <version>${asm.version}</version>
                 <scope>provided</scope>
             </dependency>
         </dependencies>
@@ -312,6 +367,27 @@
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
             <version>${pdfbox.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <!--
+                Decodes a scanned page stored as JBIG2 when the pages of a PDF without a text layer are
+                rendered for recognition. It registers itself with the runtime through the service
+                loader and nothing imports it, so it is provided like the WEBP decoder.
+            -->
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>jbig2-imageio</artifactId>
+            <version>${jbig2-imageio.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <!--
+                Decodes a scanned page stored as JPEG 2000 the same way, through the OpenJPEG library
+                the image installs.
+            -->
+            <groupId>de.digitalcollections.imageio</groupId>
+            <artifactId>imageio-openjpeg</artifactId>
+            <version>${imageio-openjpeg.version}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -549,11 +625,18 @@
                         the recognizer finds them through the property the image entry point sets the
                         same way, so a host reaches the verdict the runtime image reaches.
                     -->
+                    <!--
+                        The JPEG 2000 plugin finds the OpenJPEG library in the directories the system
+                        lists, which on Linux include where the distribution installs it. On macOS they
+                        leave out where Homebrew installs it on Apple silicon, so that directory is
+                        named as well, and a host without it ignores it.
+                    -->
                     <argLine>
                         @{argLine}
                         --enable-native-access=ALL-UNNAMED
                         --sun-misc-unsafe-memory-access=allow
                         -Dadocent.models=${project.build.directory}/models
+                        -Djnr.ffi.library.path=/opt/homebrew/lib
                     </argLine>
                 </configuration>
                 <executions>

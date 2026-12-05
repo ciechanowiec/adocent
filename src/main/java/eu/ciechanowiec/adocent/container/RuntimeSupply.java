@@ -16,7 +16,8 @@ public enum RuntimeSupply {
 
     /**
      * The libraries the shaded JAR leaves out: the AsciiDoc parser with its PDF backend, the grammar
-     * engine with its language models, and the runtime that executes the recognition models.
+     * engine with its language models, the library that reads and renders an archived PDF with the
+     * image plugins it decodes scans with, and the runtime that executes the recognition models.
      */
     DOCUMENT_LIBRARIES,
 
@@ -25,12 +26,6 @@ public enum RuntimeSupply {
      * recorded.
      */
     RECOGNITION_MODELS,
-
-    /**
-     * The tool that renders the pages of an archived page-described source as pictures, so that a
-     * source carrying no text layer can be recognized. The text layer itself is read by a library.
-     */
-    SOURCE_TOOLS,
 
     /**
      * The tools a conversion finishes an export with, and the fonts the PDF backend sets type in.
