@@ -42,7 +42,7 @@ class OpenJpegModuleTest {
 
     private static final String ABSENT_MODULE = "/wasm/absent.wasm";
 
-    private static final String BUILT_DIGEST = "f899b8ffafd8c3ee6e065f8bd720cecb926b0d8e43e910e3edd8a30245d299f8";
+    private static final String BUILT_DIGEST = "7f8e35c7f4ffe13ec1f2182860002f32453862a5e2e196eae549a54d37f5bf3e";
 
     private static final String ALTERED_DIGEST = "0".repeat(64);
 

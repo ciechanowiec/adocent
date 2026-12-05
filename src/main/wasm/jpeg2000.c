@@ -22,6 +22,9 @@
 
 enum { HEADER = 16, OK = 0, TOO_SHORT = 1, UNDECODABLE = 2, TOO_LARGE = 3 };
 
+/* The most samples an answer may hold: the memory the module may grow to, which build.sh caps. */
+static const uint64_t MOST_SAMPLES = ((uint64_t) 1 << 30) - HEADER;
+
 typedef struct {
     const uint8_t *data;
     size_t length;
@@ -191,8 +194,13 @@ uint8_t *jpeg2000_decode(const uint8_t *data, int32_t length) {
     int channels = colours + (alpha >= 0 ? 1 : 0);
     uint32_t width = image->x1 - image->x0;
     uint32_t height = image->y1 - image->y0;
-    size_t samples = (size_t) width * height * (size_t) channels;
-    uint8_t *block = samples / channels / width == height ? malloc(HEADER + samples) : NULL;
+    /*
+     * Counted in 64 bits, where two 32-bit sizes cannot wrap, and the pixels bounded before the channels
+     * multiply them, so no picture the format can state wraps the count of a 32-bit module.
+     */
+    uint64_t pixels = (uint64_t) width * height;
+    uint64_t samples = pixels <= MOST_SAMPLES ? pixels * (uint64_t) channels : MOST_SAMPLES + 1;
+    uint8_t *block = samples <= MOST_SAMPLES ? malloc(HEADER + (size_t) samples) : NULL;
     if (!block) {
         opj_image_destroy(image);
         return answered(TOO_LARGE);
