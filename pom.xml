@@ -22,7 +22,9 @@
 
     <licenses>
         <license>
-            <name>LicenseRef-Proprietary</name>
+            <name>MIT-0</name>
+            <url>https://spdx.org/licenses/MIT-0.html</url>
+            <distribution>repo</distribution>
         </license>
     </licenses>
 

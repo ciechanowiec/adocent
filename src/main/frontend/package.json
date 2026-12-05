@@ -1,7 +1,7 @@
 {
   "name": "adocent-preview",
   "private": true,
-  "license": "LicenseRef-Proprietary",
+  "license": "MIT-0",
   "type": "module",
   "main": "src/main.ts",
   "scripts": {
