@@ -34,13 +34,13 @@ public final class ModelSession {
 
     private final OrtSession session;
 
-    private ModelSession(byte[] model) throws OrtException {
+    private ModelSession(OrtEnvironment environment, byte[] model) throws OrtException {
         try (OrtSession.SessionOptions options = new OrtSession.SessionOptions()) {
             options.setIntraOpNumThreads(INTRA_OP_THREADS);
             options.setInterOpNumThreads(INTER_OP_THREADS);
             options.setExecutionMode(OrtSession.SessionOptions.ExecutionMode.SEQUENTIAL);
             options.setDeterministicCompute(true);
-            this.session = OrtEnvironment.getEnvironment().createSession(model, options);
+            this.session = environment.createSession(model, options);
         }
     }
 
@@ -58,7 +58,7 @@ public final class ModelSession {
 
     private static ModelSession started(String name, byte[] model) {
         try {
-            return new ModelSession(model);
+            return new ModelSession(ModelRuntime.environment(), model);
         } catch (OrtException exception) {
             throw new FailedRunException(
                 "The model %s could not be opened: %s".formatted(name, exception.getMessage()), exception
@@ -75,7 +75,7 @@ public final class ModelSession {
      */
     public Tensor run(Tensor input) throws OrtException {
         try (
-            OnnxTensor fed = OnnxTensor.createTensor(OrtEnvironment.getEnvironment(), input.buffer(), input.shape())
+            OnnxTensor fed = OnnxTensor.createTensor(ModelRuntime.environment(), input.buffer(), input.shape())
         ) {
             return this.answered(Map.of(INPUT, fed));
         }
@@ -110,6 +110,6 @@ public final class ModelSession {
     }
 
     private static OnnxTensor created(TokenTensor tensor) throws OrtException {
-        return OnnxTensor.createTensor(OrtEnvironment.getEnvironment(), tensor.buffer(), tensor.shape());
+        return OnnxTensor.createTensor(ModelRuntime.environment(), tensor.buffer(), tensor.shape());
     }
 }
