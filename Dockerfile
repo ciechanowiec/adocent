@@ -74,15 +74,6 @@ FROM external-tools AS runtime
 # A step that pipes one command into another fails when any of them fails, not only the last one.
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-# Version control is asked about the mounted repository, and it refuses to answer about a working
-# tree owned by an identity other than the one asking. The container runs under an identity the image
-# knows nothing about, over a mount presenting whatever ownership the host translates it to, so the
-# two agree on no host in particular. An unanswered question is read as a project under no version
-# control at all, which would quietly change what the rules about pinning report, so every working
-# tree this image is handed is declared one it may answer about. A container reaches no network and
-# sees nothing but the one repository it was started for.
-RUN git config --system --add safe.directory '*'
-
 # AsciidoctorJ with the PDF backend, the LanguageTool engine with the English and Polish models, PDFBox
 # with the JBIG2 decoder it renders scans with, the WebAssembly runtime that runs the JPEG 2000 decoder
 # the JAR carries, the ONNX Runtime that executes the recognition models, and the WEBP decoder, as the

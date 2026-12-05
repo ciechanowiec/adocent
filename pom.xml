@@ -365,6 +365,23 @@
         </dependency>
         <dependency>
             <!--
+                Parses the one font PDFBox carries, which every font a PDF leaves out is drawn with, so a
+                run never reads the fonts installed on the machine. It comes with PDFBox at its version.
+            -->
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>fontbox</artifactId>
+            <version>${pdfbox.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <!-- Holds the bytes of that font while it is parsed. It comes with PDFBox at its version. -->
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox-io</artifactId>
+            <version>${pdfbox.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <!--
                 Decodes a scanned page stored as JBIG2 when the pages of a PDF without a text layer are
                 rendered for recognition. It registers itself with the runtime through the service
                 loader and nothing imports it, so it is provided like the WEBP decoder.

@@ -38,7 +38,7 @@ final class GitState {
 
     private static final String FAILURE = "Git committed-source evidence could not be read";
 
-    private static final GitProgram GIT = new GitProgram(Map.of("GIT_NO_LAZY_FETCH", "1"));
+    private static final GitProgram GIT = GitProgram.inherited().documentary();
 
     private static final List<String> OPTIONS = List.of("--no-replace-objects", "--literal-pathspecs");
 

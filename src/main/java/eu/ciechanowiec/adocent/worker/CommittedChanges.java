@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  * pattern and no answer needs telling apart by file.
  *
  * @param root the project repository root as this side sees it
- * @param git  the Git asked about the repository
+ * @param git  the Git asked about the repository, which is asked as a document run asks it
  */
 record CommittedChanges(Path root, GitProgram git) {
 
@@ -33,6 +33,10 @@ record CommittedChanges(Path root, GitProgram git) {
     );
 
     private static final String LITERAL = "--literal-pathspecs";
+
+    CommittedChanges {
+        git = git.documentary();
+    }
 
     /**
      * Compares each file with the last commit.

@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.cli;
 import eu.ciechanowiec.adocent.container.ContainerBoundary;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.HostAccount;
+import eu.ciechanowiec.adocent.host.ResolvableNames;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.Optional;
@@ -97,9 +98,12 @@ public final class Adocent {
     /*
      * The one step between the argument vector and the exit code that has to reach the streams of the
      * running process. Keeping it apart from main leaves the call that ends the process, and so cannot
-     * be exercised from a test, as the only statement of main.
+     * be exercised from a test, as the only statement of main. The lookups of the process are confined
+     * first, because Java fixes where it looks names up before the first lookup and a library may make
+     * one as soon as it is loaded.
      */
     static int exitCodeOf(String... arguments) {
+        ResolvableNames.confined();
         ConsoleStreams streams = new ConsoleStreams(System.out, System.err);
         Adocent adocent = new Adocent(streams, Path.of("").toAbsolutePath());
         return adocent.execute(arguments).code();

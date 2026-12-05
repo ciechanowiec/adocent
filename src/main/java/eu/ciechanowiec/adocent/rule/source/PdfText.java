@@ -3,7 +3,6 @@ package eu.ciechanowiec.adocent.rule.source;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Optional;
-import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 
 /**
@@ -24,7 +23,7 @@ record PdfText(Path file) {
      *         holds no text layer or cannot be read
      */
     Optional<String> read() {
-        try (PDDocument document = Loader.loadPDF(this.file().toFile())) {
+        try (PDDocument document = PdfDocuments.opened(this.file())) {
             PdfLayer layer = new PdfLayer();
             layer.getText(document);
             return Optional.of(layer.text()).filter(text -> !text.isBlank());

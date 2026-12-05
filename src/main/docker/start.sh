@@ -57,6 +57,17 @@ case "${1-}" in
         ;;
 esac
 
+# Version control is asked about the mounted repository, and it refuses to answer about a working tree
+# owned by an identity other than the one asking. The container runs under an identity the image knows
+# nothing about, over a mount presenting whatever ownership the host translates it to, so the two agree
+# on no host in particular. An unanswered question is read as a project under no version control at
+# all, which would quietly change what the rules about pinning report, so every working tree this
+# container is handed is declared one Git may answer about. A run tells Git to read no configuration of
+# the machine or of an account, so the declaration is handed over as the configuration Git is started
+# with, which is the one place a run leaves to the image. A container reaches no network and sees
+# nothing but the one repository it was started for.
+export GIT_CONFIG_PARAMETERS="'safe.directory=*'"
+
 exec java \
     -XX:AOTCache=/opt/adocent/adocent.aot \
     '-Xlog:aot*=off' \

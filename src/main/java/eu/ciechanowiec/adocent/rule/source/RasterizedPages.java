@@ -6,7 +6,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
-import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.ImageType;
 import org.apache.pdfbox.rendering.PDFRenderer;
@@ -58,7 +57,7 @@ record RasterizedPages(Path file) {
      * A file the library cannot open as a document has no page to render.
      */
     private int pages() {
-        try (PDDocument document = Loader.loadPDF(this.file().toFile())) {
+        try (PDDocument document = PdfDocuments.opened(this.file())) {
             return document.getNumberOfPages();
         } catch (IOException _) {
             return 0;
@@ -70,7 +69,7 @@ record RasterizedPages(Path file) {
      * fails to decode, and the pages that were read still stand.
      */
     private Optional<String> pageText(int page) {
-        try (PDDocument document = Loader.loadPDF(this.file().toFile())) {
+        try (PDDocument document = PdfDocuments.opened(this.file())) {
             BufferedImage picture = new PDFRenderer(document).renderImageWithDPI(page, DOTS_PER_INCH, ImageType.RGB);
             return new Recognition(picture).said();
         } catch (IOException _) {

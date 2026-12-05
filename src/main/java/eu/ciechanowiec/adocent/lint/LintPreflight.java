@@ -18,9 +18,16 @@ import java.nio.file.Path;
  * a preview both start here, so the two report the same findings, or the same reason there are none.
  *
  * @param root the directory the project files are read from
- * @param git  the Git the ignore guarantee is asked of
+ * @param git  the Git the ignore guarantee is asked of, which is asked as a document run asks it
  */
 public record LintPreflight(Path root, GitProgram git) {
+
+    /**
+     * Keeps the Git given, told to answer from the repository alone.
+     */
+    public LintPreflight {
+        git = git.documentary();
+    }
 
     /**
      * Verifies the project, then checks the document.

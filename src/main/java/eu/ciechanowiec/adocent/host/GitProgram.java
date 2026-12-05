@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -30,6 +31,28 @@ import java.util.stream.Stream;
 public record GitProgram(String program, Map<String, String> environment) {
 
     private static final String PROGRAM = "git";
+
+    private static final String NOWHERE = "/dev/null";
+
+    private static final String SET = "1";
+
+    /*
+     * Git reads the configuration of the machine and of the account unless told not to, and takes
+     * the ignore and attribute files of the account from where the account keeps its configuration
+     * even when that configuration is not read, so both are named as nowhere as well. The repository
+     * that a partial clone left without some of its objects fetches them when asked about them,
+     * which a run that reaches no network must not ask for either.
+     */
+    private static final Map<String, String> DOCUMENTARY = Map.of(
+        "GIT_CONFIG_NOSYSTEM", SET,
+        "GIT_CONFIG_GLOBAL", NOWHERE,
+        "GIT_CONFIG_COUNT", "2",
+        "GIT_CONFIG_KEY_0", "core.excludesFile",
+        "GIT_CONFIG_VALUE_0", NOWHERE,
+        "GIT_CONFIG_KEY_1", "core.attributesFile",
+        "GIT_CONFIG_VALUE_1", NOWHERE,
+        "GIT_NO_LAZY_FETCH", SET
+    );
 
     /**
      * Copies the variables so that the program states the environment it was given.
@@ -54,6 +77,31 @@ public record GitProgram(String program, Map<String, String> environment) {
      */
     public static GitProgram inherited() {
         return new GitProgram(Map.of());
+    }
+
+    /**
+     * Gives this Git as a run that reads a writing project asks it: answering from the repository
+     * alone.
+     *
+     * <p>A lint reads the configuration of the repository and nothing of the machine or of the account
+     * it runs under. The configuration of an account can say which paths Git ignores and how it reads
+     * their bytes, so a run that read it would reach verdicts that differ from one account to another,
+     * and would read files of the account that lie outside the repository. Git is therefore told to
+     * read neither the configuration of the machine nor that of the account, and neither of the files
+     * an account keeps its ignored paths and attributes in by default. The runtime image tells Git
+     * through the environment it starts adocent in that the repository it is handed may be read,
+     * which is the one setting a run inside the image needs that the repository cannot state itself.
+     *
+     * @return the program with the variables of a document run set over this program's own
+     */
+    public GitProgram documentary() {
+        return new GitProgram(
+            this.program,
+            Stream.concat(
+                this.environment.entrySet().stream().filter(variable -> !DOCUMENTARY.containsKey(variable.getKey())),
+                DOCUMENTARY.entrySet().stream()
+            ).collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue))
+        );
     }
 
     @Override
