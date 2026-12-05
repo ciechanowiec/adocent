@@ -7,11 +7,11 @@
 #   mvn -Pimage dependency:copy-dependencies
 #   docker build --tag ghcr.io/ciechanowiec/adocent:local .
 #
-# The Java libraries and the recognition models are resolved by the host rather than by a stage of
-# this build, because a container on a network that intercepts TLS cannot reach Maven Central or the
-# model repository while the host running the build already can. Resolving them on the host also
-# leaves this build with no network of its own beyond the base image it starts from, and it puts the
-# one copy of the models that the tests read with into the image.
+# The Java libraries are resolved by the host rather than by a stage of this build, because a container
+# on a network that intercepts TLS cannot reach Maven Central while the host running the build already
+# can. Resolving them on the host also leaves this build with no network of its own beyond the base
+# image it starts from. The recognition models travel inside the JAR, so the image carries the one copy
+# of them that the tests read with.
 #
 # That is the build ./install.sh performs, and the tag is how the build is reached rather than what
 # the JAR it installs names. The installer asks docker image inspect for the image ID the tag points
@@ -74,16 +74,6 @@ FROM external-tools AS runtime
 # A step that pipes one command into another fails when any of them fails, not only the last one.
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-# Copy only the verified OCR inputs, so unrelated or stale model files cannot enter the image.
-COPY target/models/PP-OCRv6_det_small.onnx target/models/PP-OCRv6_rec_small.onnx /opt/adocent/models/
-RUN set -eux; \
-    printf '%s  %s\n' \
-        '090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f' \
-        '/opt/adocent/models/PP-OCRv6_det_small.onnx' \
-        '6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884' \
-        '/opt/adocent/models/PP-OCRv6_rec_small.onnx' \
-        | sha256sum --check --strict
-
 # Version control is asked about the mounted repository, and it refuses to answer about a working
 # tree owned by an identity other than the one asking. The container runs under an identity the image
 # knows nothing about, over a mount presenting whatever ownership the host translates it to, so the
@@ -137,8 +127,8 @@ RUN set -eux; \
 WORKDIR /tmp/training
 RUN set -euf; \
     java="java -XX:InitialRAMPercentage=12.5 -XX:TieredStopAtLevel=1 -Djava.io.tmpdir=/tmp -Duser.home=/tmp \
-        -Dadocent.models=/opt/adocent/models --enable-native-access=ALL-UNNAMED \
-        --sun-misc-unsafe-memory-access=allow -cp /opt/adocent/adocent.jar:/opt/adocent/lib/*"; \
+        --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow \
+        -cp /opt/adocent/adocent.jar:/opt/adocent/lib/*"; \
     GIT_AUTHOR_NAME=adocent GIT_AUTHOR_EMAIL=adocent@localhost \
         GIT_COMMITTER_NAME=adocent GIT_COMMITTER_EMAIL=adocent@localhost \
         $java eu.ciechanowiec.adocent.cli.Adocent init > /dev/null; \

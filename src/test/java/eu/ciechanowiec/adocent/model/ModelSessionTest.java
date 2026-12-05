@@ -2,18 +2,16 @@ package eu.ciechanowiec.adocent.model;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import ai.onnxruntime.OrtException;
-import java.io.InputStream;
-import java.net.URL;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.host.FailedRunException;
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Map;
-import java.util.Optional;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 class ModelSessionTest {
 
@@ -23,10 +21,12 @@ class ModelSessionTest {
 
     private static final long WIDTH = 3;
 
+    private static final String BROKEN = "broken.onnx";
+
     @Test
     @SneakyThrows
-    void executesNamedIntegerInputsDeterministically(@TempDir Path root) {
-        ModelSession session = session(root);
+    void executesNamedIntegerInputsDeterministically() {
+        ModelSession session = session();
         Map<String, TokenTensor> inputs = Map.of(
             "left", new TokenTensor(LEFT, WIDTH), "right", new TokenTensor(RIGHT, WIDTH)
         );
@@ -43,13 +43,21 @@ class ModelSessionTest {
 
     @Test
     @SneakyThrows
-    void reportsMissingInputsAndRetainsAUsableSession(@TempDir Path root) {
-        ModelSession session = session(root);
+    void reportsMissingInputsAndRetainsAUsableSession() {
+        ModelSession session = session();
         assertThrows(OrtException.class, () -> session.run(Map.of("left", new TokenTensor(LEFT, WIDTH))));
         Tensor valid = session.run(
             Map.of("left", new TokenTensor(LEFT, WIDTH), "right", new TokenTensor(RIGHT, WIDTH))
         );
         assertArrayEquals(new float[] {2F, 1F, 4F}, values(valid));
+    }
+
+    @Test
+    void stopsTheRunOverBytesTheRuntimeCannotOpenAsAModel() {
+        byte[] text = "no model".getBytes(StandardCharsets.UTF_8);
+        FailedRunException stopped = assertThrows(FailedRunException.class, () -> ModelSession.opened(BROKEN, text));
+        String reported = String.valueOf(stopped.getMessage());
+        assertTrue(reported.startsWith("The model %s could not be opened".formatted(BROKEN)), reported);
     }
 
     private static float[] values(Tensor tensor) {
@@ -58,14 +66,8 @@ class ModelSessionTest {
         return values;
     }
 
-    @SneakyThrows
-    private static ModelSession session(Path root) {
-        URL resource = Optional.ofNullable(ModelSessionTest.class.getResource("/model/integer-sum.onnx.base64"))
-            .orElseThrow();
-        Path model = root.resolve("integer-sum.onnx");
-        try (InputStream input = resource.openStream()) {
-            Files.write(model, Base64.getMimeDecoder().decode(input.readAllBytes()));
-        }
-        return ModelSession.opened(model);
+    private static ModelSession session() {
+        byte[] encoded = new CarriedResource("/model/integer-sum.onnx.base64").bytes();
+        return ModelSession.opened("integer-sum.onnx", Base64.getMimeDecoder().decode(encoded));
     }
 }

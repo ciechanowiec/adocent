@@ -527,6 +527,19 @@
                 </excludes>
             </resource>
             <!--
+                The recognition models, which the build fetches and verifies below, travel inside the JAR,
+                so a run reads them from the archive it was started from and needs no directory of its own.
+            -->
+            <resource>
+                <directory>${project.build.directory}/models</directory>
+                <targetPath>models</targetPath>
+                <filtering>false</filtering>
+                <includes>
+                    <include>PP-OCRv6_det_small.onnx</include>
+                    <include>PP-OCRv6_rec_small.onnx</include>
+                </includes>
+            </resource>
+            <!--
                 The page and stylesheets of the watch preview, which the frontend project owns, travel beside the
                 modules its build compiles into the same directory.
             -->
@@ -575,14 +588,15 @@
                 <!--
                     The recognizer reads the PP-OCRv6 small text detection and text recognition
                     models, which no Maven artifact carries. The build fetches their pinned release
-                    and verifies every byte. Host tests and the runtime image use those same models.
+                    and verifies every byte before the resources are copied, and the JAR carries them,
+                    so the tests and every run read those same models.
                 -->
                 <groupId>io.github.download-maven-plugin</groupId>
                 <artifactId>download-maven-plugin</artifactId>
                 <executions>
                     <execution>
                         <id>adocent-model-detection</id>
-                        <phase>generate-test-resources</phase>
+                        <phase>generate-resources</phase>
                         <goals>
                             <goal>wget</goal>
                         </goals>
@@ -595,7 +609,7 @@
                     </execution>
                     <execution>
                         <id>adocent-model-recognition</id>
-                        <phase>generate-test-resources</phase>
+                        <phase>generate-resources</phase>
                         <goals>
                             <goal>wget</goal>
                         </goals>
@@ -633,16 +647,10 @@
                         dependency warnings around their own output. Late evaluation keeps the JaCoCo
                         agent that the inherited harness adds to argLine.
                     -->
-                    <!--
-                        The tests read text with the models the build fetched into target/models, and
-                        the recognizer finds them through the property the image entry point sets the
-                        same way, so a host reaches the verdict the runtime image reaches.
-                    -->
                     <argLine>
                         @{argLine}
                         --enable-native-access=ALL-UNNAMED
                         --sun-misc-unsafe-memory-access=allow
-                        -Dadocent.models=${project.build.directory}/models
                     </argLine>
                 </configuration>
                 <executions>

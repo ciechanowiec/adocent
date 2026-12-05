@@ -169,7 +169,9 @@ class OpenJpegModuleTest {
             FailedRunException.class, () -> OpenJpegModule.read(MODULE, ALTERED_DIGEST)
         );
         assertEquals(
-            "The JPEG 2000 decoder %s has the digest %s rather than %s".formatted(MODULE, BUILT_DIGEST, ALTERED_DIGEST),
+            "The adocent JAR carries %s with the digest %s rather than %s".formatted(
+                MODULE, BUILT_DIGEST, ALTERED_DIGEST
+            ),
             refused.getMessage()
         );
     }
@@ -179,7 +181,7 @@ class OpenJpegModuleTest {
         FailedRunException refused = assertThrows(
             FailedRunException.class, () -> OpenJpegModule.read(ABSENT_MODULE, BUILT_DIGEST)
         );
-        assertEquals("The JPEG 2000 decoder %s is missing".formatted(ABSENT_MODULE), refused.getMessage());
+        assertEquals("The adocent JAR carries no resource %s".formatted(ABSENT_MODULE), refused.getMessage());
     }
 
     @Test

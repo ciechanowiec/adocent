@@ -11,10 +11,8 @@
 # standard error unless the access is granted, and an announcement about a library is not a
 # diagnostic of the run.
 #
-# The models property names the directory the image copies to the JAR, the way the build names
-# target/models to the tests, so nothing but the image decides which models a run reads with. The
-# ONNX Runtime unpacks its native library into the temporary directory when it is first loaded, which
-# is why that directory has to be one every identity may write.
+# The ONNX Runtime unpacks its native library into the temporary directory when it is first loaded,
+# which is why that directory has to be one every identity may write.
 #
 # The heap starts at an eighth of the memory the container sees rather than at the sixty-fourth the
 # runtime starts with on its own, because a run reads every picture it recognizes into memory at
@@ -67,7 +65,6 @@ exec java \
     ${tier:+"${tier}"} \
     -Djava.io.tmpdir=/tmp \
     -Duser.home=/tmp \
-    -Dadocent.models=/opt/adocent/models \
     --enable-native-access=ALL-UNNAMED \
     --sun-misc-unsafe-memory-access=allow \
     -cp '/opt/adocent/adocent.jar:/opt/adocent/lib/*' \

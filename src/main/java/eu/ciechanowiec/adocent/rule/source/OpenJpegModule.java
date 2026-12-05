@@ -10,15 +10,11 @@ import com.dylibso.chicory.wasi.WasiPreview1;
 import com.dylibso.chicory.wasm.ChicoryException;
 import com.dylibso.chicory.wasm.Parser;
 import com.dylibso.chicory.wasm.WasmModule;
+import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.airness.Justification;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.UncheckedIOException;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -127,14 +123,7 @@ final class OpenJpegModule {
      * @throws FailedRunException when the resource is missing or its digest differs from the one expected
      */
     static OpenJpegModule read(String resource, String expected) {
-        byte[] bytes = bytes(resource);
-        String digest = digest(bytes);
-        if (!expected.equals(digest)) {
-            throw new FailedRunException(
-                "The JPEG 2000 decoder %s has the digest %s rather than %s".formatted(resource, digest, expected)
-            );
-        }
-        return new OpenJpegModule(Parser.parse(bytes));
+        return new OpenJpegModule(Parser.parse(new CarriedResource(resource).verified(expected)));
     }
 
     /**
@@ -151,33 +140,5 @@ final class OpenJpegModule {
             throw new IOException(missing);
         }
         return (int) address;
-    }
-
-    private static byte[] bytes(String resource) {
-        try (InputStream stream = OpenJpegModule.class.getResourceAsStream(resource)) {
-            return Optional.ofNullable(stream).map(OpenJpegModule::content).orElseThrow(() -> missing(resource));
-        } catch (IOException exception) {
-            throw new UncheckedIOException(exception);
-        }
-    }
-
-    private static byte[] content(InputStream stream) {
-        try {
-            return stream.readAllBytes();
-        } catch (IOException exception) {
-            throw new UncheckedIOException(exception);
-        }
-    }
-
-    private static FailedRunException missing(String resource) {
-        return new FailedRunException("The JPEG 2000 decoder %s is missing".formatted(resource));
-    }
-
-    private static String digest(byte[] bytes) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
-        } catch (NoSuchAlgorithmException exception) {
-            throw new FailedRunException("Verifying the JPEG 2000 decoder needs SHA-256", exception);
-        }
     }
 }

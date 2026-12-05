@@ -6,7 +6,6 @@ import ai.onnxruntime.OrtException;
 import ai.onnxruntime.OrtSession;
 import ai.onnxruntime.TensorInfo;
 import eu.ciechanowiec.adocent.host.FailedRunException;
-import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -35,33 +34,34 @@ public final class ModelSession {
 
     private final OrtSession session;
 
-    private ModelSession(Path model) throws OrtException {
+    private ModelSession(byte[] model) throws OrtException {
         try (OrtSession.SessionOptions options = new OrtSession.SessionOptions()) {
             options.setIntraOpNumThreads(INTRA_OP_THREADS);
             options.setInterOpNumThreads(INTER_OP_THREADS);
             options.setExecutionMode(OrtSession.SessionOptions.ExecutionMode.SEQUENTIAL);
             options.setDeterministicCompute(true);
-            this.session = OrtEnvironment.getEnvironment().createSession(model.toString(), options);
+            this.session = OrtEnvironment.getEnvironment().createSession(model, options);
         }
     }
 
     /**
      * Opens a model, which stays open for the rest of the run.
      *
-     * @param model the model file
+     * @param name  what the model is called where a run reports on it
+     * @param model every byte of the model
      * @return the opened model
      * @throws FailedRunException when the runtime cannot open the model
      */
-    public static ModelSession opened(Path model) {
-        return MutedErrorStream.muted(() -> started(model));
+    public static ModelSession opened(String name, byte[] model) {
+        return MutedErrorStream.muted(() -> started(name, model));
     }
 
-    private static ModelSession started(Path model) {
+    private static ModelSession started(String name, byte[] model) {
         try {
             return new ModelSession(model);
         } catch (OrtException exception) {
             throw new FailedRunException(
-                "The model %s could not be opened: %s".formatted(model, exception.getMessage()), exception
+                "The model %s could not be opened: %s".formatted(name, exception.getMessage()), exception
             );
         }
     }

@@ -5,6 +5,9 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Optional;
 
 /**
@@ -40,6 +43,31 @@ public record CarriedResource(String path) {
     }
 
     /**
+     * Gives the bytes the JAR carries at this path, once they match the digest the build recorded for
+     * them.
+     *
+     * <p>A resource that a run computes its verdicts with, such as a model or a compiled decoder, is
+     * verified this way rather than trusted, because a copy that differs from the one the verdicts were
+     * proven with is a copy that reaches other verdicts, and a run has to stop over that rather than
+     * report them.
+     *
+     * @param digest the hexadecimal SHA-256 digest the build recorded for the resource
+     * @return the bytes of the resource
+     * @throws FailedRunException when the JAR carries no resource at this path or carries one with
+     *                            another digest
+     */
+    public byte[] verified(String digest) {
+        byte[] bytes = this.bytes();
+        String carried = sha256(bytes);
+        if (!carried.equals(digest)) {
+            throw new FailedRunException(
+                "The adocent JAR carries %s with the digest %s rather than %s".formatted(this.path(), carried, digest)
+            );
+        }
+        return bytes;
+    }
+
+    /**
      * Gives the text the JAR carries at this path, read as UTF-8.
      *
      * @return the text of the resource
@@ -62,5 +90,13 @@ public record CarriedResource(String path) {
     public Optional<String> textIfCarried() {
         return Optional.ofNullable(CarriedResource.class.getResource(this.path()))
             .map(_ -> this.text());
+    }
+
+    private String sha256(byte[] bytes) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        } catch (NoSuchAlgorithmException exception) {
+            throw new FailedRunException("Verifying %s needs SHA-256".formatted(this.path()), exception);
+        }
     }
 }
