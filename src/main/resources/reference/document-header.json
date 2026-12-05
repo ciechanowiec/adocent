@@ -56,7 +56,7 @@
     "values": [
       "left"
     ],
-    "purpose": "Places the table of contents in a sidebar to the left of the HTML page. The PDF places it before the body."
+    "purpose": "Places the table of contents in a sidebar to the left of the HTML page. The PDF and DOCX place it before the body."
   },
   {
     "attribute": "toclevels",

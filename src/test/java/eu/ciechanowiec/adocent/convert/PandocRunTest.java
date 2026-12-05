@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.ExternalCall;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.nio.file.Files;
@@ -46,10 +47,26 @@ class PandocRunTest {
         new PandocRun(pandoc.command(), document(workspace)).converted(DOCBOOK, reference, target);
         assertEquals(
             List.of(
-                "--from", "docbook", "--to", "docx", "--metadata=lang:en-US",
+                "--from", "docbook", "--to", "docx", "--toc", "--toc-depth=5",
+                "--metadata=toc-title:Table of Contents", "--metadata=lang:en-US",
                 "--reference-doc=" + reference, "--output"
             ),
-            pandoc.recorded().subList(0, 7)
+            pandoc.recorded().subList(0, 10)
+        );
+    }
+
+    @Test
+    @SneakyThrows
+    void titlesTheTableOfContentsInTheLanguageOfTheDocument(@TempDir Path root) {
+        ConvertWorkspace workspace = ConvertWorkspace.at(root);
+        RecordingPandoc pandoc = RecordingPandoc.answering(root, this.rendering(root));
+        SourceDocument polish = new SourceDocument(
+            workspace.written(DOCUMENT, "= Tytuł\n:lang: pl\n\nPowiedziane.\n"), Language.POLISH
+        );
+        new PandocRun(pandoc.command(), polish).converted(DOCBOOK, this.rendering(root), root.resolve(TARGET));
+        assertEquals(
+            List.of("--metadata=toc-title:Spis treści", "--metadata=lang:pl-PL"),
+            pandoc.recorded().subList(6, 8)
         );
     }
 

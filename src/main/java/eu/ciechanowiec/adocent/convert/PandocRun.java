@@ -1,8 +1,10 @@
 package eu.ciechanowiec.adocent.convert;
 
+import eu.ciechanowiec.adocent.facts.RenderLabel;
 import eu.ciechanowiec.adocent.host.ExternalAnswer;
 import eu.ciechanowiec.adocent.host.ExternalCall;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,6 +39,10 @@ record PandocRun(PandocCommand command, SourceDocument document) {
     private static final String TO = "--to";
 
     private static final String DOCX = "docx";
+
+    private static final String CONTENTS = "--toc";
+
+    private static final String CONTENTS_DEPTH = "--toc-depth=5";
 
     private static final String REFERENCE = "--reference-doc=";
 
@@ -112,6 +118,11 @@ record PandocRun(PandocCommand command, SourceDocument document) {
             DOCBOOK,
             TO,
             DOCX,
+            CONTENTS,
+            CONTENTS_DEPTH,
+            "--metadata=toc-title:" + WordingCatalog.carried().text(
+                RenderLabel.RENDER_TOC_TITLE, this.document().language()
+            ),
             "--metadata=lang:" + this.document().languageTag(),
             REFERENCE + reference.toAbsolutePath(),
             OUTPUT,
