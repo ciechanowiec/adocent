@@ -15,8 +15,9 @@ import java.util.List;
  *
  * <p>The numbering is corrected first and then read back, because three of the corrections to the
  * body measure a paragraph against the numbering it belongs to and must measure it against the
- * numbering that will ship rather than the one that arrived. The anchors are gathered before anything
- * that carries one is corrected. A part the document has no need of is simply absent, and a
+ * numbering that will ship rather than the one that arrived. The table of contents is written before
+ * the anchors are gathered, so that the anchors its entries point at are kept. The anchors are
+ * gathered before anything that carries one is corrected. A part the document has no need of is simply absent, and a
  * correction to an absent part is not an error.
  *
  * @param target the archive to correct in place
@@ -49,7 +50,10 @@ record DocxFormatting(Path target, List<BoxBoundary> boxes, MarkedBreaks breaks)
         DocxArchive unified = corrected(
             original, NumberingPart.name(), NumberingCorrections.all(original)
         );
-        DocxArchive numbered = FixedKoreanLabels.applied(unified);
+        DocxArchive labelled = FixedKoreanLabels.applied(unified);
+        DocxArchive numbered = corrected(
+            labelled, DOCUMENT, List.of(new FilledContents(labelled.text(STYLES)))
+        );
         String numbering = numbered.text(NumberingPart.name());
         List<PartTransform> body = new DocumentCorrections(this.boxes(), this.breaks()).all(
             NumberingLevels.in(numbering),

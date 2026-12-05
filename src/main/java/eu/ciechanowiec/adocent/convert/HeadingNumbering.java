@@ -20,9 +20,9 @@ import java.util.stream.IntStream;
  */
 record HeadingNumbering(StyleFonts fonts) implements PartTransform {
 
-    private static final String ABSTRACT_ID = "9991";
+    static final String NUM_ID = "9001";
 
-    private static final String NUM_ID = "9001";
+    private static final String ABSTRACT_ID = "9991";
 
     private static final String NSID = "170cd2df";
 
