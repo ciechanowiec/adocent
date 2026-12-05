@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Structure.DominantSubsection",
+    "message": "Podsekcja ma 1200 słów, ponad 5 razy więcej niż największa z podsekcji równorzędnych (80 słów), więc to ona jest głównym tematem sekcji nadrzędnej; przenieś ją lub jej podsekcje o poziom wyżej albo włącz mniejsze podsekcje równorzędne do tekstu sekcji nadrzędnej",
+    "line": 19,
+    "column": 5,
+    "severity": "error"
+  }
+]

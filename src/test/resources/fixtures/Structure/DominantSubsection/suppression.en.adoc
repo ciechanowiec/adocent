@@ -1,0 +1,106 @@
+= Title
+
+== Alpha
+
+=== One
+
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+
+=== Two
+
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+
+// adocent-disable-next-line Structure.DominantSubsection
+=== Three
+
+==== Three A
+
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+
+==== Three B
+
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.

@@ -22,11 +22,11 @@ import tools.jackson.databind.node.ObjectNode;
 
 class RuleCatalogTest {
 
-    private static final int BUILT_IN_RULES = 199;
+    private static final int BUILT_IN_RULES = 200;
 
     private static final int WARNING_RULES = 5;
 
-    private static final int NUMERIC_SETTINGS = 11;
+    private static final int NUMERIC_SETTINGS = 12;
 
     private static final int ENGLISH_INDEX = 45;
 
@@ -40,7 +40,7 @@ class RuleCatalogTest {
     @ParameterizedTest
     @CsvSource(
         {
-            "Structure, 25", "Markup, 42", "Prose, 33", "Terminology, 9", "Convention, 18",
+            "Structure, 26", "Markup, 42", "Prose, 33", "Terminology, 9", "Convention, 18",
             "Readability, 7", "Diagram, 16", "Citation, 8", "Source, 16", "English, 6", "Polish, 19"
         }
     )
@@ -77,7 +77,7 @@ class RuleCatalogTest {
     }
 
     @Test
-    void declaresExactlyElevenNumericSettings() {
+    void declaresExactlyTwelveNumericSettings() {
         long declared = new RuleCatalog().rules().stream()
             .filter(rule -> rule.setting().isPresent())
             .count();
@@ -98,6 +98,7 @@ class RuleCatalogTest {
             "Structure.SectionNesting, max, 5",
             "Structure.SiblingSections, max, 10",
             "Structure.SectionBodyLength, maxWords, 600",
+            "Structure.DominantSubsection, maxRatio, 5",
             "Structure.HeadingLength, maxWords, 8",
             "Readability.SentenceLength, maxWords, 45",
             "Readability.ParagraphSentences, max, 8",

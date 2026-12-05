@@ -260,6 +260,23 @@
         }
       ]
     },
+    "entryMaxRatio": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/toggle"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "maxRatio": {
+              "$ref": "#/$defs/positiveInteger"
+            }
+          }
+        }
+      ]
+    },
     "entryMaxMeanWords": {
       "anyOf": [
         {
@@ -311,6 +328,10 @@
         "Structure.SectionBodyLength": {
           "$ref": "#/$defs/entryMaxWords",
           "description": "Configures `Structure.SectionBodyLength`. The built-in rule catalog defines its setting and language-specific defaults."
+        },
+        "Structure.DominantSubsection": {
+          "$ref": "#/$defs/entryMaxRatio",
+          "description": "Configures `Structure.DominantSubsection`. The built-in rule catalog defines its setting and language-specific defaults."
         },
         "Structure.HeadingLength": {
           "$ref": "#/$defs/entryMaxWords",
@@ -424,6 +445,7 @@
         "Structure.InlineLabel",
         "Structure.ContinuationContent",
         "Structure.SectionBodyLength",
+        "Structure.DominantSubsection",
         "Structure.HeadingLength",
         "Structure.HeadingPunctuation",
         "Structure.HeadingNumber",

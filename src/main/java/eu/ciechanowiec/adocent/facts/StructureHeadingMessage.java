@@ -58,7 +58,12 @@ public enum StructureHeadingMessage implements FindingWording {
     /**
      * A section body longer than the cap in words.
      */
-    LONG_SECTION_BODY("message.structure.sectionBodyLength.words");
+    LONG_SECTION_BODY("message.structure.sectionBodyLength.words"),
+
+    /**
+     * A subsection outweighing the next largest of its siblings beyond the ratio.
+     */
+    DOMINANT_SUBSECTION("message.structure.dominantSubsection.words");
 
     private final String id;
 

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Structure.DominantSubsection",
+    "message": "Podsekcja ma 1216 słów, ponad 5 razy więcej niż największa z podsekcji równorzędnych (64 słów), więc to ona jest głównym tematem sekcji nadrzędnej; przenieś ją lub jej podsekcje o poziom wyżej albo włącz mniejsze podsekcje równorzędne do tekstu sekcji nadrzędnej",
+    "line": 14,
+    "column": 5,
+    "severity": "error"
+  }
+]

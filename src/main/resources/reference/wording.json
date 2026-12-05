@@ -2145,6 +2145,10 @@
       "en": "Section body holds %d words before the next heading, exceeding the cap of %d; split it into subsections",
       "pl": "Treść sekcji przed następnym nagłówkiem ma za dużo słów (%d, limit %d); podziel ją na podsekcje"
     },
+    "message.structure.dominantSubsection.words": {
+      "en": "Subsection holds %d words, more than %d times the %d words of the largest of its siblings, so it is the main topic of its parent; raise it or its subsections a level, or fold the minor siblings into the parent's prose",
+      "pl": "Podsekcja ma %d słów, ponad %d razy więcej niż największa z podsekcji równorzędnych (%d słów), więc to ona jest głównym tematem sekcji nadrzędnej; przenieś ją lub jej podsekcje o poziom wyżej albo włącz mniejsze podsekcje równorzędne do tekstu sekcji nadrzędnej"
+    },
     "message.structure.continuationContent.plus": {
       "en": "Deeper list follows a continuation paragraph without the required extra `+` line",
       "pl": "Głębsza lista następuje po dołączonym akapicie bez wymaganego dodatkowego wiersza `+`"

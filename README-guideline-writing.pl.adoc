@@ -288,12 +288,12 @@ Wysłuchanie publiczne rozpoczyna się 19 maja 2026 r. o 17:00 Europe/Warsaw.
 ====
 
 [[zrodla-i-przypisanie-twierdzen]]
-=== Źródła i przypisanie twierdzeń
+== Źródła i przypisanie twierdzeń
 
 [[zrodlo]]_Źródło_ to dokument, z którym zapoznano się podczas pisania: dostarczony wraz ze xref:#zlecenie[zleceniem] lub znaleziony i przeczytany podczas badania przedmiotu dokumentu.
 
 [[klasy-twierdzen]]
-==== Odsyłacze źródłowe tylko dla twierdzeń przytoczonych i wniosków
+=== Odsyłacze źródłowe tylko dla twierdzeń przytoczonych i wniosków
 
 . [[test-pochodzenia]]Twierdzenie należy do dokładnie jednej z trzech klas, zależnie od pochodzenia jego treści. Pewność autora nie decyduje o klasie. [[twierdzenie-przytoczone]]_Twierdzenie przytoczone_ przekazuje treść xref:#zrodlo[źródła]. [[twierdzenie-wywnioskowane]]_Twierdzenie wywnioskowane_ to wniosek, który autor wyprowadza z jednego lub kilku źródeł. [[twierdzenie-wlasne-autora]]_Twierdzenie własne autora_ to stwierdzenie, które autor formułuje na własną odpowiedzialność, nie czerpiąc ze źródła, na przykład na podstawie wiedzy fachowej, wiedzy powszechnej lub bezpośredniej obserwacji.
 
@@ -370,7 +370,7 @@ Liczbę osiem oznaczono jako wniosek i opatrzono odsyłaczem do pełnego wykazu 
 ====
 
 [[propozycje-a-relacje]]
-==== Odróżnienie propozycji, poleceń, decyzji i zobowiązań od relacji
+=== Odróżnienie propozycji, poleceń, decyzji i zobowiązań od relacji
 
 [[wypowiedzi-wprowadzajace-i-relacjonujace]]Dokument może przedstawiać propozycję, wydawać polecenie albo wyrażać decyzję lub zobowiązanie podmiotu, który ma do tego uprawnienia. Takie sformułowanie nie wymaga odsyłacza źródłowego. Stwierdzenie relacjonujące istniejącą propozycję, polecenie, decyzję lub zobowiązanie podlega regułom wskazywania źródeł. Podlegają im również twierdzenia o faktach i wnioski uzasadniające to, co dokument proponuje lub ustanawia.
 
@@ -387,7 +387,7 @@ W propozycji zdanie "Proponujemy otwarcie biblioteki w niedziele" wprowadza prop
 ====
 
 [[zamkniety-wykaz-zrodel]]
-==== Wykaz wszystkich i tylko przywołanych źródeł
+=== Wykaz wszystkich i tylko przywołanych źródeł
 
 . Dokument, który wskazuje źródła, kończy się [[wykaz-zrodel]]_wykazem źródeł_. Wykaz jest zamknięty w obu kierunkach. Każdy odsyłacz źródłowy w tekście prowadzi do źródła w wykazie. Każde źródło w wykazie jest przywołane co najmniej raz, więc usuwa się źródło, na którym nie opiera się żadne stwierdzenie. xref:#zlecenie[Zlecenie] jest źródłem, które można przywołać tak jak każde inne.
 +
@@ -406,7 +406,7 @@ Przypis prowadzi do pozycji w wykazie źródeł, która identyfikuje skoroszyt z
 . W AsciiDoc xref:#wykaz-zrodel[wykaz źródeł] podlega xref:#zapis-wykazu-zrodel[regułom formatowania wykazu źródeł].
 
 [[tozsamosc-zrodla]]
-==== Dane identyfikujące dokładne źródło
+=== Dane identyfikujące dokładne źródło
 
 . Każde źródło w wykazie jest opisane na tyle precyzyjnie, by czytelnik mógł uzyskać dokładnie ten materiał, którego użył autor, a nie podobny materiał ani późniejszą wersję. [[wymiary-tozsamosci-zrodla]]Tożsamość podaje się w nazwanych polach należących do czterech grup. [[tytul-zrodla]]Pole `Tytuł` jest wspólne dla wszystkich źródeł i podaje nazwę źródła. Może na przykład zawierać tytuł dokumentu, nazwę normy lub jednowierszowy opis obrazu. Trzy pozostałe grupy to wymiary opisane w osobnych podsekcjach: xref:#definicja-klasy-zrodla[klasa] określa, jak czytelnik może dotrzeć do źródła, xref:#typ-zrodla[typ] określa rodzaj materiału, a xref:#definicja-statusu-zrodla[status] określa jego stan.
 +
@@ -444,7 +444,7 @@ Pola pozycji mają wartości: `Tytuł` - Cennik na 2026. `Typ` - `Skoroszyt`. `W
 ====
 
 [[klasa-zrodla]]
-===== Dane dostępu i archiwizacji każdego źródła
+==== Dane dostępu i archiwizacji każdego źródła
 
 . [[definicja-klasy-zrodla]]_Klasa_ określa, jak czytelnik może dotrzeć do źródła. Każda z czterech klas wymaga innych danych dostępu lub archiwizacji.
 .. [[plik-zarchiwizowany]]_Plik zarchiwizowany_ to każde źródło, które istnieje jako plik lub zostało utrwalone w pliku. Klasa obejmuje między innymi dokumenty, skoroszyty, prezentacje, pliki wiadomości e-mail, obrazy i kod, niezależnie od ich pochodzenia. Obejmuje też treści, które same nie mają postaci pliku, ale zostały zapisane w pliku podczas korzystania z nich. Przykłady to wyciąg z bazy danych, wynik pobrany z zewnętrznego narzędzia i strona wymagająca logowania. Plik jest przechowywany w `.adocent/resources/sources/` w repozytorium dokumentu i rozpowszechniany wraz z tekstem źródłowym dokumentu. Zapisana ścieżka jest względna wobec katalogu głównego repozytorium dokumentu, na przykład `.adocent/resources/sources/lease.pdf`. Pola wskazują ścieżkę archiwalną (`Zarchiwizowano jako`) i skrót zarchiwizowanych bajtów ([[pole-sha-256]]`SHA-256`).
@@ -454,13 +454,13 @@ Pola pozycji mają wartości: `Tytuł` - Cennik na 2026. `Typ` - `Skoroszyt`. `W
 . Gdy dokument jest przechowywany w systemie kontroli wersji, takim jak Git, jego xref:#plik-zarchiwizowany[pliki zarchiwizowane] przechowuje się tam razem z nim. Każdy, kto otworzy dokument później, znajdzie te same pliki, które autor przeczytał i cytował. Skrót xref:#pole-sha-256[`SHA-256`] w pozycji każdego źródła działa jak odcisk palca pliku: każda zmiana pliku zmienia skrót. Zmieniony plik nie odpowiada już swojej pozycji, dopóki skrót nie zostanie obliczony ponownie.
 
 [[typy-zrodel]]
-===== Wymagane i opcjonalne dane każdego typu źródła
+==== Wymagane i opcjonalne dane każdego typu źródła
 
 . [[typ-zrodla]]_Typ_ określa rodzaj materiału źródłowego i ustala pola, które go opisują. Katalog typów jest zamknięty. Obejmuje xref:#typy-ogolne[typy ogólne] oraz xref:#typy-zrodel-prawa[typy źródeł prawa polskiego i prawa Unii Europejskiej]. Źródło niepasujące do żadnego z wymienionych typów otrzymuje typ xref:#typ-zrodla-inny[`Inny`].
 . Pole wymagane opisuje właściwość, którą ma każde źródło danego typu. Na przykład każda wiadomość e-mail ma nadawcę, a każdy obraz coś przedstawia. Pozostałe pola są opcjonalne i pojawiają się, gdy ich wartości są znane.
 
 [[typy-ogolne]]
-====== Ogólne typy źródeł
+===== Ogólne typy źródeł
 
 Źródło otrzymuje jeden z tych typów, chyba że jest polskim aktem, orzeczeniem, stanowiskiem lub materiałem legislacyjnym albo aktem prawa Unii Europejskiej lub orzeczeniem sądu Unii Europejskiej:
 
@@ -491,7 +491,7 @@ Pola pozycji mają wartości: `Tytuł` - Cennik na 2026. `Typ` - `Skoroszyt`. `W
 |===
 
 [[typy-zrodel-prawa]]
-====== Typy źródeł prawa polskiego i prawa Unii Europejskiej
+===== Typy źródeł prawa polskiego i prawa Unii Europejskiej
 
 . Typ źródła prawa polskiego lub prawa Unii Europejskiej wynika z porządku prawnego, do którego należy źródło, oraz z kategorii źródła. Kategorie to akty, orzeczenia lub rozstrzygnięcia sądu albo organu, niewiążące stanowiska organu oraz materiały z procesu legislacyjnego. Źródło prawa polskiego lub prawa Unii Europejskiej otrzymuje jeden z tych typów:
 +
@@ -508,7 +508,7 @@ Pola pozycji mają wartości: `Tytuł` - Cennik na 2026. `Typ` - `Skoroszyt`. `W
 . Źródło z innego porządku prawnego otrzymuje ogólny typ xref:#ogolny-typ-zrodla-prawa[`Źródło prawa`].
 
 [[status-zrodla]]
-===== Odróżnienie źródeł roboczych od końcowych
+==== Odróżnienie źródeł roboczych od końcowych
 
 . [[definicja-statusu-zrodla]]_Status_ określa stan materiału w polu `Status`: `roboczy` dla wersji roboczej lub `końcowy` dla postaci końcowej, na przykład podpisanej, opublikowanej, wysłanej lub obowiązującej. Po tym słowie następuje dowolne rozwinięcie, na przykład _roboczy v3 z 15 lipca 2026 r._ lub _końcowy, zawarto 30 lipca 2026 r._ Pozycja xref:#typ-zrodla-umowa[typu `Umowa`] zawsze podaje status. Pozostałe pozycje podają go wtedy, gdy stan materiału może budzić wątpliwości.
 . Wersja robocza pokazuje, co proponowano. Nie ustala, co uzgodniono, wydano lub uchwalono. Takie stwierdzenia wymagają źródła końcowego.
@@ -528,7 +528,7 @@ Pozycja dotycząca podpisanego pliku PDF ma pole `Status` - _końcowy, zawarto 3
 ====
 
 [[zakres-odsylacza-zrodlowego]]
-==== Odsyłacz przy każdym zdaniu zaczerpniętym ze źródeł
+=== Odsyłacz przy każdym zdaniu zaczerpniętym ze źródeł
 
 Jednostką wskazywania źródła jest zdanie. Znacznik odsyłacza źródłowego na końcu zdania obejmuje dokładnie to zdanie. Znacznik wewnątrz zdania obejmuje tekst od poprzedniego znacznika w tym samym zdaniu lub od początku zdania do siebie. Znacznik znajduje się dokładnie przy tekście uzasadnionym przez jego źródło. Gdy fragmenty jednego zdania opierają się na różnych źródłach, każdy fragment ma własny znacznik. Gdy jedno zdanie opiera się łącznie na kilku źródłach, jeden znacznik wskazuje je wszystkie. Akapit zaczerpnięty z jednego źródła powtarza wspólny odsyłacz przy każdym zdaniu, dzięki czemu zdanie bez odsyłacza pozostaje wyraźnie nieoznaczone.
 
@@ -555,7 +555,7 @@ Zdanie o planowanej liczbie miejsc w szkole wskazuje decyzję rady. Koszt budowy
 ====
 
 [[cytat-i-lokalizator]]
-==== Dokładne cytaty i precyzyjne lokalizacje w źródłach
+=== Dokładne cytaty i precyzyjne lokalizacje w źródłach
 
 . Każde źródło przywołane przez twierdzenie ma dosłowny cytat i lokalizator. [[cytat]]_Cytat_ to dokładne brzmienie źródła, na którym opiera się twierdzenie. Cytowane słowa i ich kontekst muszą uzasadniać każdą część twierdzenia. [[lokalizator]]_Lokalizator_ to najbardziej szczegółowy adres, jaki umożliwia format źródła. Źródło o stałym układzie może używać stałego numeru lub nazwy sekcji, strony albo obu. Lokalizator sekcji jest pożądany, gdy prowadzi bliżej cytowanego tekstu niż sama strona, a numer strony może mu towarzyszyć, gdy takie połączenie przyspiesza odnalezienie fragmentu. Najczęstsze formy to:
 .. nazwa lub numer sekcji, strona albo oba dla stałego układu, na przykład pliku PDF lub książki drukowanej,
@@ -597,7 +597,7 @@ Przypis wymienia raport roczny i stronę zawierającą pozycję przychodu, a nas
 ====
 
 [[przypisanie-zrodla-w-odsylaczu]]
-==== Nazwy źródeł w odsyłaczach bez powtarzania w tekście
+=== Nazwy źródeł w odsyłaczach bez powtarzania w tekście
 
 // adocent-disable-next-line LanguageTool.ZDANIA_ZLOZONE
 Twierdzenie z odsyłaczem źródłowym ma przypisane źródło w samym odsyłaczu, więc tekst podaje fakt bez ponownego nazywania źródła. Zwroty takie jak _specyfikacja podaje_, _raport wymienia_ lub _umowa wymaga_ powtarzają to, co odsyłacz już zapisuje, i każą czytelnikowi przejść przez tożsamość źródła, zanim dotrze do twierdzenia. Źródło wymienia się w tekście tylko wtedy, gdy jego tożsamość jest istotą wypowiedzi. Dotyczy to faktu nowego lub zmienionego względem innego źródła, uzgadniania dwóch sprzecznych źródeł, twierdzenia oznaczonego jako opinia jednego źródła, a nie ustalony fakt, lub xref:#odwolanie[odwołania] do pełniejszego omówienia.

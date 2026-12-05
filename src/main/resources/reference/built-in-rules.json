@@ -172,6 +172,23 @@
     }
   },
   {
+    "id": "Structure.DominantSubsection",
+    "group": "Structure",
+    "name": "DominantSubsection",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Subsection holding more words than its configured ratio times the next largest of its siblings",
+    "rationale": "A subsection that outweighs its siblings that far is the main topic of its parent rather than one part of it. Each section is weighed in prose words together with its own subsections. The rule judges a section with three or more subsections, two or more of which hold prose. It judges the largest of them only when that subsection holds subsections of its own and at least twice the Structure.SectionBodyLength cap. Top-level sections are compared with each other in the same way.",
+    "reference": "README-guideline-writing.adoc#logical-section-nesting",
+    "failingExample": "A subsection of 2,000 words holding subsections of its own, beside sibling subsections of 300 and 100 words",
+    "setting": {
+      "name": "maxRatio",
+      "type": "integer",
+      "en": 5,
+      "pl": 5
+    }
+  },
+  {
     "id": "Structure.HeadingLength",
     "group": "Structure",
     "name": "HeadingLength",

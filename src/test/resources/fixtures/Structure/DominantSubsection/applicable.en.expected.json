@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Structure.DominantSubsection",
+    "message": "Subsection holds 1215 words, more than 5 times the 60 words of the largest of its siblings, so it is the main topic of its parent; raise it or its subsections a level, or fold the minor siblings into the parent's prose",
+    "line": 14,
+    "column": 5,
+    "severity": "error"
+  }
+]

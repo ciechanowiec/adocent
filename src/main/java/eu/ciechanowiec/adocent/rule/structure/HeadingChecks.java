@@ -24,6 +24,7 @@ record HeadingChecks(EffectiveConfiguration configuration, Vocabulary vocabulary
             new LoneSubsection(),
             new SiblingSections(this.configuration()),
             new SectionBodyLength(this.configuration()),
+            new DominantSubsection(this.configuration()),
             new HeadingLength(this.configuration()),
             new HeadingPunctuation(this.vocabulary()),
             new HeadingNumber(),
