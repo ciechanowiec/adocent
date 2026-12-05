@@ -125,10 +125,10 @@ class OpenJpegModuleTest {
     void refusesAPictureLargerThanItsMemoryAndStillDecodesTheNextOne() {
         byte[] codestream = Jpeg2000Fixtures.stored("gray-16bit.pdf");
         byte[] huge = Arrays.copyOf(codestream, codestream.length);
-        written(huge, SIZE_AT, HUGE);
-        written(huge, SIZE_AT + Integer.BYTES, HUGE);
-        written(huge, TILE_SIZE_AT, HUGE);
-        written(huge, TILE_SIZE_AT + Integer.BYTES, HUGE);
+        enlarged(huge, SIZE_AT);
+        enlarged(huge, SIZE_AT + Integer.BYTES);
+        enlarged(huge, TILE_SIZE_AT);
+        enlarged(huge, TILE_SIZE_AT + Integer.BYTES);
         assertThrows(IOException.class, () -> decoded(huge));
         assertEquals(4, decoded(codestream).getWidth());
     }
@@ -154,11 +154,12 @@ class OpenJpegModuleTest {
     }
 
     /*
-     * Writes a big-endian 32-bit value, as the image and tile size marker states its sizes.
+     * Writes the oversized dimension as a big-endian 32-bit value, as the image and tile size marker
+     * states its sizes.
      */
-    private static void written(byte[] codestream, int at, int value) {
+    private static void enlarged(byte[] codestream, int at) {
         for (int index = 0; index < Integer.BYTES; index++) {
-            codestream[at + index] = (byte) (value >>> (SHIFT * (Integer.BYTES - 1 - index)) & BYTE);
+            codestream[at + index] = (byte) (HUGE >>> (SHIFT * (Integer.BYTES - 1 - index)) & BYTE);
         }
     }
 

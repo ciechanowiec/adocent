@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import lombok.SneakyThrows;
+import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
 import org.asciidoctor.ast.StructuralNode;
@@ -129,15 +130,20 @@ class NativeCodeLanguageTest {
     @SneakyThrows
     void refusesAParseWhenTheRealNativeLookupFails() {
         AsciidoctorEngine engine = AsciidoctorEngine.isolated();
-        assertEquals(
-            List.of(Optional.of(new LanguageSupport(PYTHON, CODERAY, true))), facts(engine, HEADER + code(PYTHON))
-        );
-        try (ByteArrayInputStream script = new ByteArrayInputStream(FAILING_LOOKUP.getBytes(StandardCharsets.UTF_8))) {
-            engine.engine().rubyExtensionRegistry().loadClass(script);
+        try (
+            Asciidoctor runtime = engine.engine();
+            ByteArrayInputStream script = new ByteArrayInputStream(FAILING_LOOKUP.getBytes(StandardCharsets.UTF_8))
+        ) {
+            assertEquals(
+                List.of(Optional.of(new LanguageSupport(PYTHON, CODERAY, true))), facts(engine, HEADER + code(PYTHON))
+            );
+            runtime.rubyExtensionRegistry().loadClass(script);
+            RuntimeException refusal = assertThrows(
+                RuntimeException.class, () -> facts(engine, HEADER + code(PYTHON))
+            );
+            String message = String.valueOf(refusal.getMessage());
+            assertTrue(message.endsWith(LOOKUP_FAILURE), message);
         }
-        RuntimeException refusal = assertThrows(RuntimeException.class, () -> facts(engine, HEADER + code(PYTHON)));
-        String message = String.valueOf(refusal.getMessage());
-        assertTrue(message.endsWith(LOOKUP_FAILURE), message);
     }
 
     private static List<Optional<LanguageSupport>> facts(AsciidoctorEngine engine, String text) {

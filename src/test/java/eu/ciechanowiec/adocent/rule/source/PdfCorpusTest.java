@@ -40,7 +40,7 @@ class PdfCorpusTest {
     @SneakyThrows
     void reachesTheRecordedVerdictOnEveryProbeQuote(String document, @TempDir Path repository) {
         List<String> probes = Files.readAllLines(CORPUS.resolve(document + ".probes.txt"));
-        QuoteEvidence.Searched searched = QuoteEvidence.Searched.of(
+        SearchedSource searched = SearchedSource.of(
             CORPUS.resolve(document + ".pdf"), new RecognitionCache(new ProjectRepository(repository))
         );
         List<String> reached = IntStream.range(0, probes.size())

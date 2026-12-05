@@ -155,7 +155,15 @@ final class OpenJpegModule {
 
     private static byte[] bytes(String resource) {
         try (InputStream stream = OpenJpegModule.class.getResourceAsStream(resource)) {
-            return Optional.ofNullable(stream).orElseThrow(() -> missing(resource)).readAllBytes();
+            return Optional.ofNullable(stream).map(OpenJpegModule::content).orElseThrow(() -> missing(resource));
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
+    }
+
+    private static byte[] content(InputStream stream) {
+        try {
+            return stream.readAllBytes();
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         }

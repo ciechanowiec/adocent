@@ -2,15 +2,13 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.Section;
-import eu.ciechanowiec.adocent.facts.SourceLine;
-import eu.ciechanowiec.adocent.facts.SourceSpan;
-import java.nio.file.Path;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The words each section of one document holds, its subsections included.
@@ -27,14 +25,16 @@ import java.util.stream.Collectors;
  *
  * @param weights the words of each section, keyed by where its heading was written
  */
-record SectionWeights(Map<Place, Long> weights) {
+record SectionWeights(Map<LinePlace, Long> weights) {
+
+    private static final int UNPLACED = -1;
 
     SectionWeights {
         weights = Map.copyOf(weights);
     }
 
     @Override
-    public Map<Place, Long> weights() {
+    public Map<LinePlace, Long> weights() {
         return Map.copyOf(this.weights);
     }
 
@@ -47,12 +47,12 @@ record SectionWeights(Map<Place, Long> weights) {
     static SectionWeights of(ParsedDocument parsed) {
         StructureReading reading = new StructureReading(parsed);
         List<StructureLine> lines = reading.lines();
-        Map<Place, Integer> starts = starts(reading.headings());
+        Map<LinePlace, Integer> starts = starts(reading.headings());
         List<Section> ordered = parsed.document().sections();
         long[] running = running(lines);
-        Map<Place, Long> found = new HashMap<>();
+        Map<LinePlace, Long> found = new HashMap<>();
         for (int at = 0; at < ordered.size(); at += 1) {
-            Place place = Place.of(ordered.get(at).span());
+            LinePlace place = LinePlace.opening(ordered.get(at).span());
             Optional<Integer> start = Optional.ofNullable(starts.get(place));
             Optional<Integer> end = end(ordered, at, starts, lines.size());
             start.ifPresent(
@@ -70,7 +70,7 @@ record SectionWeights(Map<Place, Long> weights) {
      *         heading of the section cannot be placed
      */
     Optional<Long> weight(Section section) {
-        return Optional.ofNullable(this.weights().get(Place.of(section.span())));
+        return Optional.ofNullable(this.weights().get(LinePlace.opening(section.span())));
     }
 
     /*
@@ -78,10 +78,10 @@ record SectionWeights(Map<Place, Long> weights) {
      * A place written more than once in the expanded sources is left out, because it cannot say
      * which of its occurrences a section stands at.
      */
-    private static Map<Place, Integer> starts(Collection<Heading> headings) {
-        Map<Place, List<Integer>> grouped = headings.stream().collect(
+    private static Map<LinePlace, Integer> starts(Collection<Heading> headings) {
+        Map<LinePlace, List<Integer>> grouped = headings.stream().collect(
             Collectors.groupingBy(
-                heading -> Place.of(heading.line().written()),
+                heading -> LinePlace.of(heading.line().written()),
                 Collectors.mapping(Heading::index, Collectors.toList())
             )
         );
@@ -93,15 +93,15 @@ record SectionWeights(Map<Place, Long> weights) {
     /*
      * The sections are listed in the order the document writes them, each followed by the sections
      * nested in it, so a section ends where the first later section of its level or a shallower one
-     * starts, or with the document.
+     * starts, or with the document. A later section whose heading cannot be placed leaves the end
+     * unknown, rather than letting the section run on to a section after it.
      */
-    private static Optional<Integer> end(List<Section> ordered, int at, Map<Place, Integer> starts, int size) {
+    private static Optional<Integer> end(List<Section> ordered, int at, Map<LinePlace, Integer> starts, int size) {
         int level = ordered.get(at).level();
-        return ordered.subList(at + 1, ordered.size()).stream()
-            .filter(later -> later.level() <= level)
-            .findFirst()
-            .map(later -> Optional.ofNullable(starts.get(Place.of(later.span()))))
-            .orElse(Optional.of(size));
+        Stream<Integer> later = ordered.subList(at + 1, ordered.size()).stream()
+            .filter(section -> section.level() <= level)
+            .map(section -> starts.getOrDefault(LinePlace.opening(section.span()), UNPLACED));
+        return Stream.concat(later, Stream.of(size)).findFirst().filter(end -> end != UNPLACED);
     }
 
     /*
@@ -119,22 +119,5 @@ record SectionWeights(Map<Place, Long> weights) {
 
     private static long words(StructureLine line) {
         return new ProseLine(line).prose() ? new StructuralWords(line.wording()).count() : 0;
-    }
-
-    /**
-     * One line of one source file.
-     *
-     * @param path   the file the line was written in
-     * @param number the one-based number of the line in that file
-     */
-    record Place(Path path, int number) {
-
-        static Place of(SourceSpan span) {
-            return new Place(span.path(), span.startLine());
-        }
-
-        static Place of(SourceLine line) {
-            return new Place(line.path(), line.number());
-        }
     }
 }

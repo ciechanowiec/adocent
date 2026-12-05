@@ -22,6 +22,8 @@ class QuoteHyphenationTest {
 
     private static final String PATH = ".adocent/resources/sources/report.pdf";
 
+    private static final String PAGE = "page 2";
+
     private static final String ENGLISH = "The commission presents the annual report.";
 
     private static final String POLISH = "Komisja przedstawia raport roczny.";
@@ -44,8 +46,8 @@ class QuoteHyphenationTest {
             ),
             false
         );
-        assertEquals(List.of(QuoteOutcome.VERIFIED), this.outcomes(root, report, "page 2", this.text(ENGLISH, POLISH)));
-        assertEquals(List.of(), this.located(root, report, "page 2", this.text(ENGLISH, POLISH)));
+        assertEquals(List.of(QuoteOutcome.VERIFIED), this.outcomes(root, report, PAGE, this.text(ENGLISH, POLISH)));
+        assertEquals(List.of(), this.located(root, report, this.text(ENGLISH, POLISH)));
     }
 
     @Test
@@ -165,8 +167,8 @@ class QuoteHyphenationTest {
             .map(QuoteCheck::outcome).toList();
     }
 
-    private List<?> located(Path root, PagedPdf report, String locator, String quote) {
-        SourceReading reading = this.reading(root, report, locator, quote);
+    private List<?> located(Path root, PagedPdf report, String quote) {
+        SourceReading reading = this.reading(root, report, PAGE, quote);
         return new QuoteLocated(new ProjectEvidence(reading.repository())).findings(reading.parsed());
     }
 

@@ -5,6 +5,7 @@ import lombok.experimental.UtilityClass;
 import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.apache.pdfbox.pdmodel.font.PDFontDescriptor;
 import org.apache.pdfbox.text.TextPosition;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What one glyph of a PDF text layer says about the word it belongs to: its characters, the size it is
@@ -64,7 +65,7 @@ final class PdfGlyph {
      * @param font the font of a glyph, absent where the document names none
      * @return the ascent, then the descent
      */
-    static double[] metrics(PDFont font) {
+    static double[] metrics(@Nullable PDFont font) {
         Optional<PDFontDescriptor> descriptor = Optional.ofNullable(font).map(PDFont::getFontDescriptor);
         double ascent = descriptor.map(PDFontDescriptor::getAscent).filter(value -> value > 0)
             .map(value -> Math.min(value / EM, LARGEST_ASCENT)).orElse(ASCENT);

@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.airness.Justification;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -41,10 +40,8 @@ final class PdfLayer extends PDFTextStripper {
 
     /**
      * Prepares a reading in the order the document draws its text.
-     *
-     * @throws IOException when the reader cannot be set up
      */
-    PdfLayer() throws IOException {
+    PdfLayer() {
         this.text = new ArrayList<>();
         this.line = new ArrayList<>();
         this.setSortByPosition(false);

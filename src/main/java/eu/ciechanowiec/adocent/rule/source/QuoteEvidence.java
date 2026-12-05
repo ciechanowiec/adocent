@@ -19,7 +19,6 @@ import java.util.concurrent.Semaphore;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -97,14 +96,14 @@ record QuoteEvidence(SourceReading reading) {
             .toList();
         RecognitionCache cache = new RecognitionCache(this.reading().repository());
         Semaphore readers = new Semaphore(READERS);
-        Map<Path, Gathered<Searched>> readings = quoted.stream()
+        Map<Path, Gathered<SearchedSource>> readings = quoted.stream()
             .map(Quoted::file)
             .distinct()
             .sorted(HEAVIEST_FIRST)
             .collect(
                 Collectors.toMap(
                     Function.identity(),
-                    file -> handedOut(readers, () -> Searched.of(file, cache)),
+                    file -> handedOut(readers, () -> SearchedSource.of(file, cache)),
                     (first, _) -> first,
                     LinkedHashMap::new
                 )
@@ -123,7 +122,7 @@ record QuoteEvidence(SourceReading reading) {
      * some locator addresses by them.
      */
     private static Map<Path, Positions> positions(
-        Collection<Quoted> quoted, Map<Path, Gathered<Searched>> readings
+        Collection<Quoted> quoted, Map<Path, Gathered<SearchedSource>> readings
     ) {
         Map<Path, Optional<SourceLines>> lined = addressed(
             quoted, Quoted::addressed, file -> searched(readings, file).lines()
@@ -180,7 +179,7 @@ record QuoteEvidence(SourceReading reading) {
      * reader is taken by the one handing the readings out, so they start in the order they are handed
      * out in.
      */
-    private static Gathered<Searched> handedOut(Semaphore readers, Supplier<Searched> reading) {
+    private static Gathered<SearchedSource> handedOut(Semaphore readers, Supplier<SearchedSource> reading) {
         readers.acquireUninterruptibly();
         return Gathered.started(
             () -> {
@@ -196,7 +195,7 @@ record QuoteEvidence(SourceReading reading) {
     /*
      * Every quoted file was handed out to be read, so the reading of one is always there to be asked.
      */
-    private static Searched searched(Map<Path, Gathered<Searched>> readings, Path file) {
+    private static SearchedSource searched(Map<Path, Gathered<SearchedSource>> readings, Path file) {
         return Optional.ofNullable(readings.get(file)).orElseThrow().joined();
     }
 
@@ -276,7 +275,7 @@ record QuoteEvidence(SourceReading reading) {
          * or section by section is measured against its locator, because only there does a line, a
          * cell, a message, a page or a section of the text stand where one of the file does.
          */
-        QuoteCheck checked(Searched searched, Positions positions) {
+        QuoteCheck checked(SearchedSource searched, Positions positions) {
             QuoteOutcome outcome = searched.outcome(this.quote());
             Optional<LocatorFault> fault = Optional.of(outcome)
                 .filter(QuoteOutcome.VERIFIED::equals)
@@ -291,7 +290,7 @@ record QuoteEvidence(SourceReading reading) {
          * Every passage a quote keeps lies where its locator leads, so the first passage that does not
          * is the fault of the whole quote.
          */
-        private Optional<LocatorFault> fault(Searched searched, Positions positions, String wanted) {
+        private Optional<LocatorFault> fault(SearchedSource searched, Positions positions, String wanted) {
             return this.act()
                 ? new ActQuoteLocation(this.location()).fault(positions.acts(), searched.read(), wanted)
                 : positions.fault(this.location(), wanted);
@@ -318,137 +317,6 @@ record QuoteEvidence(SourceReading reading) {
                 .or(() -> this.messages().flatMap(thread -> location.fault(thread, wanted)))
                 .or(() -> this.pages().flatMap(document -> location.fault(document, wanted)))
                 .or(() -> this.sections().flatMap(document -> location.fault(document, wanted)));
-        }
-    }
-
-    /*
-     * The text of one source in the form the quotes are searched for in, read once and searched
-     * for every quote taken from that source, with the lines of a file read as written text kept
-     * for the locators that name them.
-     */
-    record Searched(Optional<String> text, Optional<String> written, Optional<String> printed, ReadText read) {
-
-        private static final Pattern ANY_SPACE = Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
-
-        private static final String NOTHING = "";
-
-        /*
-         * A single file of the plain kind is text as it is written, so the text is kept as read for
-         * its lines, while every other kind is text some reading took out of a container, a page or
-         * a picture. The lines of a page or a recognized picture are the layout's rather than the
-         * wording's, so the words they divide are joined before anything is searched in them.
-         */
-        static Searched of(Path file, RecognitionCache cache) {
-            ReadText source = new ExtractedText(file, cache).read();
-            boolean written = SourceLines.numbered(file) && !source.recognized();
-            boolean paged = ArchiveKind.of(file) == ArchiveKind.PORTABLE_DOCUMENT;
-            boolean printed = paged && !source.recognized();
-            Optional<String> laid = laid(source, paged);
-            return new Searched(
-                laid.map(said -> comparable(said, source.recognized())),
-                source.text().filter(_ -> written),
-                laid.filter(_ -> printed),
-                source
-            );
-        }
-
-        /*
-         * The text of a page or of a recognized picture, with the words its lines divide joined, and the
-         * text of every other reading as it was read.
-         */
-        private static Optional<String> laid(ReadText source, boolean paged) {
-            return paged || source.recognized() ? source.text().map(LineEndHyphens::joined) : source.text();
-        }
-
-        /*
-         * The lines are split out of the text only when a locator asks for them.
-         */
-        Optional<SourceLines> lines() {
-            return this.written().map(SourceLines::of);
-        }
-
-        /*
-         * The pages are split out of the text layer of a document only when a locator asks for them,
-         * and a document whose pages were recognized has no text layer to split.
-         */
-        Optional<SourcePages> pages() {
-            return this.printed().map(SourcePages::of);
-        }
-
-        Optional<ActUnits> act(Path file) {
-            Optional<String> body = ArchiveKind.of(file) == ArchiveKind.WORD
-                ? this.read().sections().map(SourceSections::written) : this.read().text();
-            boolean paged = ArchiveKind.of(file) == ArchiveKind.PORTABLE_DOCUMENT;
-            return body.filter(_ -> ActLocatorPolicy.supported(file) && !this.read().recognized())
-                .map(said -> ActUnits.of(said, paged));
-        }
-
-        /*
-         * A quote is verified as written, or by the passages it keeps between omissions marked with
-         * the one marker. A quote the text carries only once another mark of an omission is read as
-         * one is told apart, because its marker, and not its wording, is what departs from the source.
-         */
-        QuoteOutcome outcome(CharSequence quote) {
-            if (this.text().isEmpty()) {
-                return QuoteOutcome.UNREADABLE;
-            }
-            QuoteOmissions omissions = new QuoteOmissions(quote);
-            boolean verified = this.carried(quote) || this.ordered(omissions.marked());
-            return verified ? QuoteOutcome.VERIFIED : this.unverified(omissions);
-        }
-
-        private QuoteOutcome unverified(QuoteOmissions omissions) {
-            boolean mismarked = !this.read().recognized() && omissions.variant().isPresent()
-                && this.ordered(omissions.variants());
-            return mismarked ? QuoteOutcome.MISMARKED : this.absent();
-        }
-
-        /*
-         * The passages a verified quote was found by: the whole quote where the text carries it as
-         * written, and otherwise the passages between its omissions.
-         */
-        List<String> kept(CharSequence quote) {
-            return this.carried(quote) ? List.of(wanted(quote, false))
-                : new QuoteOmissions(quote).marked().stream().map(passage -> wanted(passage, false)).toList();
-        }
-
-        private boolean carried(CharSequence quote) {
-            String wanted = wanted(quote, this.read().recognized());
-            return this.text().filter(said -> said.contains(wanted)).isPresent();
-        }
-
-        /*
-         * The passages stand in the text in the order the quote keeps them, none overlapping another.
-         */
-        private boolean ordered(List<String> passages) {
-            String said = this.text().orElse(NOTHING);
-            int from = 0;
-            for (String passage : passages) {
-                String wanted = wanted(passage, this.read().recognized());
-                int found = said.indexOf(wanted, from);
-                if (found < 0) {
-                    return false;
-                }
-                from = found + wanted.length();
-            }
-            return !passages.isEmpty();
-        }
-
-        /*
-         * A quote that is not in the text was either not written there or not recognized there,
-         * and only the reading that recognized the text can tell the author which of the two it is.
-         */
-        private QuoteOutcome absent() {
-            return this.read().recognized() ? QuoteOutcome.UNRECOGNIZED : QuoteOutcome.MISSING;
-        }
-
-        static String wanted(CharSequence quote, boolean recognized) {
-            return comparable(QuoteOmissions.searchable(quote), recognized);
-        }
-
-        private static String comparable(CharSequence text, boolean recognized) {
-            String normalized = SuperscriptText.comparable(ComparedText.folded(text.toString()));
-            return recognized ? ANY_SPACE.matcher(normalized).replaceAll(NOTHING) : ComparedText.collapsed(normalized);
         }
     }
 }
