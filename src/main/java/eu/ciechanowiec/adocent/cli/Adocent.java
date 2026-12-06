@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.container.ContainerBoundary;
+import eu.ciechanowiec.adocent.host.CarriedRubyJars;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.HostAccount;
 import eu.ciechanowiec.adocent.host.OwnedTemporaryDirectory;
@@ -101,11 +102,13 @@ public final class Adocent {
      * running process. Keeping it apart from main leaves the call that ends the process, and so cannot
      * be exercised from a test, as the only statement of main. The lookups of the process are confined
      * first, because Java fixes where it looks names up before the first lookup and a library may make
-     * one as soon as it is loaded. The temporary directory the launcher made for the run is then
-     * arranged to be removed, so whatever the libraries leave in it goes with it.
+     * one as soon as it is loaded. The Ruby runtime is then pointed at the Java libraries the archive
+     * carries, before any Ruby library asks for one. The temporary directory the launcher made for the
+     * run is then arranged to be removed, so whatever the libraries leave in it goes with it.
      */
     static int exitCodeOf(String... arguments) {
         ResolvableNames.confined();
+        CarriedRubyJars.confined();
         OwnedTemporaryDirectory.removedOnExit();
         ConsoleStreams streams = new ConsoleStreams(System.out, System.err);
         Adocent adocent = new Adocent(streams, Path.of("").toAbsolutePath());
