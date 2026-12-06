@@ -12,9 +12,9 @@
  * therefore launches. The copy the image carries at {@code /opt/adocent/adocent.jar} does not carry
  * it and therefore executes.
  *
- * <p>The JAR carries every library and model a run reaches, so a lint and a rule listing are
- * performed by the run that was asked for them. Only a conversion, which finishes with tools the
- * image installs, and the preview, whose other half lives in the image, cross.
+ * <p>The JAR carries every library and model a run reaches, so a lint, a rule listing, and an HTML
+ * or PDF conversion are performed by the run that was asked for them. Only a conversion that includes
+ * DOCX, which finishes with Pandoc, and the preview, whose other half lives in the image, cross.
  */
 @NullMarked
 package eu.ciechanowiec.adocent.container;

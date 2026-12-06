@@ -6,8 +6,9 @@
 # own verification may require a running Docker daemon. What such a program can't show is whether
 # the real Docker and the real Git inside the runtime image accept what adocent hands them. This
 # script shows that, for a repository whose path holds a colon, one whose path holds a comma and a
-# space, a linked Git worktree, and a Git submodule. Each of them is linted and has its rules listed,
-# which the JAR performs on the host, and is converted to HTML, which it hands to the runtime image.
+# space, a linked Git worktree, and a Git submodule. Each of them is linted, has its rules listed and
+# is converted to HTML and PDF, which the JAR performs on the host, and is converted to DOCX, which it
+# hands to the runtime image.
 # A run that ends in an operational failure fails the script.
 #
 # Build the runtime image from this checkout first, then run the script from anywhere:
@@ -81,8 +82,8 @@ project() {
 
 # Lints the document, lists the rules and converts the document. Lint answers 1 when it finds an
 # error, which is a completed assessment, and anything above that is a run that could not assess the
-# document. The conversion is the command that crosses into the runtime image, so it is what puts
-# the layout in front of the real Docker and of the Git inside the image.
+# document. A conversion to DOCX is the command that crosses into the runtime image, so it is what
+# puts the layout in front of the real Docker and of the Git inside the image.
 assessed() {
     local status=0
     (cd "$2" && java -jar "${JAR}" lint README.adoc --json > "${WORK}/answer.json" 2> "${WORK}/diagnostic.txt") ||
@@ -95,12 +96,26 @@ assessed() {
         cat "${WORK}/diagnostic.txt" >&2
         fail "Listing the rules of ${1} failed"
     }
-    (cd "$2" && java -jar "${JAR}" convert README.adoc --to html > /dev/null 2> "${WORK}/diagnostic.txt") || {
-        cat "${WORK}/diagnostic.txt" >&2
-        fail "Converting the document of ${1} failed"
-    }
-    [[ -s "$2/README.html" ]] || fail "Converting the document of ${1} wrote no README.html"
+    converted "$1" "$2" html pdf
+    converted "$1" "$2" docx
     report "Lint, rules and conversion completed in ${1}"
+}
+
+# Converts the document of a layout to the given formats and checks that each was written.
+converted() {
+    local name="$1" root="$2"
+    shift 2
+    local formats=()
+    for format in "$@"; do
+        formats+=(--to "${format}")
+    done
+    (cd "${root}" && java -jar "${JAR}" convert README.adoc "${formats[@]}" > /dev/null 2> "${WORK}/diagnostic.txt") || {
+        cat "${WORK}/diagnostic.txt" >&2
+        fail "Converting the document of ${name} to $* failed"
+    }
+    for format in "$@"; do
+        [[ -s "${root}/README.${format}" ]] || fail "Converting the document of ${name} wrote no README.${format}"
+    done
 }
 
 colon() {

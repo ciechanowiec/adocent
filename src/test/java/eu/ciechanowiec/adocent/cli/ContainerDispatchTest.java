@@ -8,6 +8,7 @@ import eu.ciechanowiec.adocent.container.ContainerBoundary;
 import eu.ciechanowiec.adocent.container.HostSystem;
 import eu.ciechanowiec.adocent.container.RecordingDocker;
 import eu.ciechanowiec.adocent.container.RuntimeImageReference;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -25,8 +26,9 @@ import org.junit.jupiter.params.provider.ValueSource;
  * needs a Docker daemon: the run that reads a carried reference and hands the command over is the
  * whole of what is under reading.
  *
- * A conversion is the one command handed over, because it finishes with tools only the image
- * installs. Every other command is performed by the run on the host, which carries what it needs.
+ * A conversion that includes DOCX is the one command handed over, because it finishes with Pandoc,
+ * which only the image installs. Every other command, an HTML or PDF conversion among them, is
+ * performed by the run on the host, which carries what it needs.
  */
 class ContainerDispatchTest {
 
@@ -46,31 +48,39 @@ class ContainerDispatchTest {
 
     private static final String HTML = "html";
 
+    private static final String PDF = "pdf";
+
+    private static final String DOCX = "docx";
+
     private static final int UNDEFINED_CODE = 7;
 
     @Test
-    void startsTheRuntimeImageForAConversion(@TempDir Path workspace, @TempDir Path tools) {
+    void startsTheRuntimeImageForADocxConversion(@TempDir Path workspace, @TempDir Path tools) {
         RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
-        hosted(workspace, docker).perform(CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, HTML);
+        hosted(workspace, docker).perform(CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, DOCX);
         assertEquals(
-            crossing(workspace, CommandGrammar.CONVERT, MOUNTED_DOCUMENT, CommandGrammar.FORMAT_OPTION, HTML),
+            crossing(workspace, CommandGrammar.CONVERT, MOUNTED_DOCUMENT, CommandGrammar.FORMAT_OPTION, DOCX),
             docker.recorded()
         );
     }
 
+    /*
+     * A request naming DOCX beside other formats crosses whole, so the run inside the image produces
+     * every format of it, in one order whatever order they were named in.
+     */
     @Test
-    void namesEveryRequestedFormatAsAnOptionOfTheContainerCommand(
-        @TempDir Path workspace, @TempDir Path tools
-    ) {
+    void handsEveryRequestedFormatOverWhenDocxIsAmongThem(@TempDir Path workspace, @TempDir Path tools) {
         RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
         hosted(workspace, docker).perform(
-            CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, "pdf",
-            CommandGrammar.FORMAT_OPTION, HTML, CommandGrammar.FORMAT_OPTION, "pdf"
+            CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, PDF,
+            CommandGrammar.FORMAT_OPTION, HTML, CommandGrammar.FORMAT_OPTION, PDF,
+            CommandGrammar.FORMAT_OPTION, DOCX
         );
         assertEquals(
             crossing(
                 workspace, CommandGrammar.CONVERT, MOUNTED_DOCUMENT,
-                CommandGrammar.FORMAT_OPTION, HTML, CommandGrammar.FORMAT_OPTION, "pdf"
+                CommandGrammar.FORMAT_OPTION, DOCX, CommandGrammar.FORMAT_OPTION, HTML,
+                CommandGrammar.FORMAT_OPTION, PDF
             ),
             docker.recorded()
         );
@@ -87,10 +97,10 @@ class ContainerDispatchTest {
         RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
         CommandRun.inRepositoryAt(workspace).initialized();
         CommandRun run = hosted(workspace, docker);
-        Files.writeString(workspace.resolve("README.html"), "<html></html>");
-        Outcome outcome = run.perform(CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, HTML);
+        Files.writeString(workspace.resolve("README.docx"), "written inside the image");
+        Outcome outcome = run.perform(CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, DOCX);
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
-        assertTrue(outcome.output().contains("README.html"), outcome.output());
+        assertTrue(outcome.output().contains("README.docx"), outcome.output());
     }
 
     /*
@@ -105,7 +115,7 @@ class ContainerDispatchTest {
             tools, ExitCode.FAILED.code(), "", "The file /workspace/README.adoc cannot be read"
         );
         Outcome outcome = hosted(workspace, docker).perform(
-            CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, HTML
+            CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, DOCX
         );
         assertEquals(ExitCode.FAILED, outcome.code());
         assertTrue(outcome.silentOnStandardOutput(), outcome.output());
@@ -121,7 +131,7 @@ class ContainerDispatchTest {
         RecordingDocker docker = RecordingDocker.serving(tools, returned);
         CommandRun.inRepositoryAt(workspace).initialized();
         Outcome outcome = hosted(workspace, docker).perform(
-            CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, HTML
+            CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, DOCX
         );
         assertEquals(expected, outcome.code(), outcome.diagnostics());
     }
@@ -132,9 +142,48 @@ class ContainerDispatchTest {
     ) {
         RecordingDocker docker = RecordingDocker.serving(tools, UNDEFINED_CODE);
         Outcome outcome = hosted(workspace, docker).perform(
-            CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, HTML
+            CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, DOCX
         );
         assertEquals(ExitCode.FAILED, outcome.code());
+    }
+
+    /*
+     * HTML and PDF are produced by libraries the JAR carries, so a conversion to either is performed
+     * where it was asked for, by a run that could have started the image, and its report is drawn from
+     * the files it wrote.
+     */
+    @Test
+    @SneakyThrows
+    void convertsToHtmlAndPdfOnTheHostWithoutStartingTheImage(@TempDir Path workspace, @TempDir Path tools) {
+        RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
+        CommandRun.inRepositoryAt(workspace).initialized();
+        Outcome outcome = hosted(workspace, docker).perform(
+            CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, HTML, CommandGrammar.FORMAT_OPTION, PDF
+        );
+        assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
+        assertEquals(List.of(), docker.recorded());
+        String html = Files.readString(workspace.resolve("README.html"));
+        assertTrue(html.contains("<html"), html);
+        byte[] pdf = Files.readAllBytes(workspace.resolve("README.pdf"));
+        assertEquals("%PDF-1.5", new String(pdf, 0, "%PDF-1.5".length(), StandardCharsets.ISO_8859_1));
+        assertTrue(outcome.output().contains("README.html"), outcome.output());
+        assertTrue(outcome.output().contains("README.pdf"), outcome.output());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {HTML, PDF})
+    @SneakyThrows
+    void convertsToEitherFormatAloneWithoutStartingTheImage(
+        String format, @TempDir Path workspace, @TempDir Path tools
+    ) {
+        RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
+        CommandRun.inRepositoryAt(workspace).initialized();
+        Outcome outcome = hosted(workspace, docker).perform(
+            CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, format
+        );
+        assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
+        assertEquals(List.of(), docker.recorded());
+        assertTrue(Files.size(workspace.resolve("README." + format)) > 0);
     }
 
     /*
@@ -193,7 +242,7 @@ class ContainerDispatchTest {
         RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
         CommandRun run = hosted(workspace, docker);
         Files.createDirectory(workspace.resolve(".vale"));
-        Outcome outcome = run.perform(CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, HTML);
+        Outcome outcome = run.perform(CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, DOCX);
         assertEquals(ExitCode.FAILED, outcome.code(), outcome.diagnostics());
         assertTrue(outcome.diagnostics().contains(".vale"), outcome.diagnostics());
         assertEquals(List.of(), docker.recorded());
@@ -208,15 +257,15 @@ class ContainerDispatchTest {
         CommandRun.inRepositoryAt(workspace).initialized().document(DOCUMENT);
         Outcome outcome = new CommandRun(
             workspace, new ContainerBoundary(CommandRun.IN_IMAGE.reference(), docker.command(), MAC_OS)
-        ).perform(CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, HTML);
+        ).perform(CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, DOCX);
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
         assertEquals(List.of(), docker.recorded());
-        assertTrue(Files.size(workspace.resolve("README.html")) > 0);
+        assertTrue(Files.size(workspace.resolve("README.docx")) > 0);
     }
 
     /*
      * The repository the command works on, run by a copy of adocent that carries a runtime image
-     * reference and therefore hands a conversion over. The host system is pinned, because the only
+     * reference and therefore hands a DOCX conversion over. The host system is pinned, because the only
      * thing it decides is whether the vector maps repository ownership.
      */
     private static CommandRun hosted(Path workspace, RecordingDocker docker) {

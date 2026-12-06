@@ -33,7 +33,8 @@ import java.util.stream.Stream;
  *
  * <p>What a conversion produces are files rather than text, so it answers with nothing at all and the
  * report is written from the files themselves. That is also why the report is written on the side of
- * the container boundary the files can be read from as the person sees them, which is the host.
+ * the container boundary the files can be read from as the person sees them, which is the host, both
+ * when the host performed the conversion and when it handed a DOCX conversion to the image.
  *
  * @param document the document to convert
  * @param formats  the requested output formats, each named at most once
@@ -71,10 +72,16 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
         return Set.copyOf(this.formats);
     }
 
+    /*
+     * A conversion performed where it was asked for draws its report as soon as the files are written.
+     * Inside the image the report goes into the answer the container hands back, which the host
+     * discards for a report of its own drawn from the same files.
+     */
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
         new ConversionRun(ProjectRuleSet.of(environment.workingDirectory()), this.document())
             .produced(this.formats());
+        environment.write(this.presented("", environment.elapsed(), environment.decoration()));
         return ExitCode.COMPLETED;
     }
 
@@ -88,8 +95,18 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
         return new ConversionReport(this.name(), this.written(), elapsed).text(decoration);
     }
 
+    /*
+     * Only a DOCX export needs a tool the image installs, which is Pandoc. HTML and PDF are produced by
+     * libraries the JAR carries, so a request without DOCX is performed where it was asked for. A
+     * request naming DOCX beside other formats crosses whole, so
+     * that one run produces every format in the order the formats are declared and stops at the first
+     * that fails, as a run on either side does.
+     */
     @Override
     public Optional<ContainerCommand> containerCommand() {
+        if (!this.formats().contains(OutputFormat.DOCX)) {
+            return Optional.empty();
+        }
         return Optional.of(
             new ContainerCommand(CommandGrammar.CONVERT, List.of(this.document()), this.requested())
         );
