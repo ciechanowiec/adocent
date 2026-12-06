@@ -10,7 +10,7 @@
 # rather than a stage of this build, because a container on a network that intercepts TLS cannot reach
 # Maven Central while the host running the build already can. The image copies that one JAR, so it
 # runs the same libraries and the one copy of the models the tests read with, and adds what lies
-# outside Java: the tools a conversion finishes with and the fonts it sets type in.
+# outside Java: the tools a DOCX conversion finishes with.
 #
 # That is the build ./install.sh performs, and the tag is how the build is reached rather than what
 # the JAR it installs names. The installer asks docker image inspect for the image ID the tag points
@@ -44,27 +44,23 @@
 #   docker buildx imagetools inspect eclipse-temurin:25-jdk --format '{{.Manifest.Digest}}'
 ARG JAVA_IMAGE=eclipse-temurin:25-jdk@sha256:e787e08ef76f4c16866108cd7f9fcd96a68eef3ac6cc76866897d4d02d5a2262
 
-# A Java 25 runtime and the JDK jar tool that lists archive entries below, Pandoc for DOCX conversion,
-# and the fonts the PDF backend renders with. The lossless recompression that finishes a PDF export
-# and the reading of an archived PDF need no tool here: both are done by a Java library carried in the
-# JAR, and the recognition models are run by another.
+# A Java 25 runtime and the JDK jar tool that lists archive entries below, and Pandoc for DOCX
+# conversion. A PDF export needs no tool and no font here: the PDF backend sets type only in the fonts
+# the JAR carries, and the lossless recompression that finishes the export and the reading of an
+# archived PDF are done by a Java library carried in the JAR, as the recognition models are run by
+# another.
 #
 # Each package is pinned to the version the distribution of the base image supplies, so a rebuild puts
 # the same tools under the JAR. A version the distribution has since replaced fails the build rather
 # than installing another; refresh the pins together with the base image:
 #
-#   apt-cache policy pandoc git fonts-dejavu fonts-liberation2 fonts-noto-core \
-#       fonts-noto-color-emoji zip
+#   apt-cache policy pandoc git zip
 FROM ${JAVA_IMAGE} AS external-tools
 RUN set -eux; \
     apt-get update; \
     DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
         pandoc=3.7.0.2+ds-1 \
         git=1:2.53.0-1ubuntu1.2 \
-        fonts-dejavu=2.37-8build1 \
-        fonts-liberation2=1:2.1.5-3build1 \
-        fonts-noto-core=20201225-2build1 \
-        fonts-noto-color-emoji=2.051-1build1 \
         zip=3.0-15ubuntu3.1; \
     rm -rf /var/lib/apt/lists/*
 
