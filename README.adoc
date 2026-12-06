@@ -314,6 +314,7 @@ Run guideline-review on the full README.adoc
 
 . Input documents and all paths that xref:#adocent[the application] reads or writes must stay inside the xref:#writing-project[writing project's] Git repository. [[symbolic-link-rejection]]Symbolic links are rejected. A configured path is relative to the xref:#project-root[repository root], while an AsciiDoc xref:#included-file[include] is resolved from the file that contains it.
 . xref:#lint-command[Lint] works offline. It opens no network connection and looks up no host name. Apart from the xref:#adocent[installed application], Java, and temporary files it writes itself, it reads no file outside the xref:#writing-project[writing project's] Git repository, so your own Git configuration and installed fonts don't change its findings.
+. xref:#lint-command[Lint] reads each xref:#archived-source[archived source] under your account, without a container. A source crafted to exploit a defect in a bundled library would run with your account's access, so archive sources only from publishers you trust.
 . An [[included-file]]_included file_ supplies content incorporated into an input through an AsciiDoc include. Use local includes to divide a document into files. The included content forms part of the same document and keeps its original source locations in xref:#finding[findings]. For example, this source includes a local section:
 +
 [source,asciidoc]
