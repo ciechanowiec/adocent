@@ -179,6 +179,10 @@ launcher_at() {
 # on standard error. The startup cache the installer trained is read while it is there. A Java
 # updated since then cannot use it, and its warnings about that are turned off, so such a run starts
 # the way it would without the cache.
+#
+# Each run gets a temporary directory of its own, which the run removes as it ends together with
+# whatever the libraries left in it. Java fixes its temporary directory when it starts, so only the
+# command that starts it can choose one.
 cache="${HOME}/.local/share/adocent/adocent.aot"
 jar="${HOME}/.local/bin/adocent.jar"
 if [ -f "${cache}" ]; then
@@ -186,6 +190,8 @@ if [ -f "${cache}" ]; then
 else
     set -- -jar "${jar}" "$@"
 fi
+temporary="$(mktemp -d "${TMPDIR:-/tmp}/adocent.XXXXXX" 2>/dev/null)" &&
+    set -- "-Djava.io.tmpdir=${temporary}" "-Dadocent.temporary=${temporary}" "$@"
 exec java -Xmx2g -XX:TieredStopAtLevel=1 --sun-misc-unsafe-memory-access=allow "$@"
 LAUNCHER
     chmod 755 "$1"

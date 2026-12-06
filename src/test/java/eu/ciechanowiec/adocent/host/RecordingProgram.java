@@ -58,7 +58,8 @@ record RecordingProgram(Path executable, Path recording) {
 
     /*
      * The options a launcher passes come before -jar and the JAR, so the question the JAR is asked is
-     * the argument after those two. A run asked to train a cache through JAVA_TOOL_OPTIONS writes one
+     * the argument after those two. A run removes the temporary directory it is told it owns, as the
+     * JAR does when it ends. A run asked to train a cache through JAVA_TOOL_OPTIONS writes one
      * where it was told, as the Java runtime does when the run ends, unless the program is written to
      * train none.
      */
@@ -74,6 +75,11 @@ record RecordingProgram(Path executable, Path recording) {
           exit 0
         fi
         TRAINING
+        for argument in "$@"; do
+          case "$argument" in
+            -Dadocent.temporary=*) rm -rf "${argument#-Dadocent.temporary=}" ;;
+          esac
+        done
         while [ "$#" -gt 0 ] && [ "$1" != '-jar' ]; do shift; done
         [ "$#" -lt 2 ] || shift 2
         if [ "${1:-}" = '--version' ]; then

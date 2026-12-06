@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
+import eu.ciechanowiec.adocent.host.OwnedTemporaryDirectory;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,7 +33,9 @@ import org.junit.jupiter.api.io.TempDir;
  * launcher passes, and with nothing else on the class path, so the lint is performed by the one file
  * a reader installs. It is performed in the process rather than handed to a container, since the host
  * this runs on is one the model runtime is built for, and it writes nothing to standard error, so the
- * archive grants what its libraries ask of the runtime.
+ * archive grants what its libraries ask of the runtime. It is given a temporary directory of its own,
+ * as the launcher gives one, and the directory is gone once the run has ended, with the native library
+ * the model runtime unpacked into it.
  *
  * <p>The process is given a home directory of its own, holding a Git configuration and the font cache
  * of the PDF library, which a lint that read the files of its account would read. Flight Recorder
@@ -87,14 +90,17 @@ class OfflineLintIT {
         Outcome initialized = ran(project, IsolatedAccount.environment(), List.of(), "init");
         assertEquals(ExitCode.COMPLETED, initialized.code(), initialized.diagnostics());
         written(project);
+        Path temporary = Files.createDirectories(workspace.resolve("temporary"));
         Path recording = workspace.resolve("lint.jfr");
         Path settings = Files.writeString(workspace.resolve("reads.jfc"), SETTINGS);
         Outcome linted = ran(
             project,
             Map.of("HOME", home.toString(), "XDG_CONFIG_HOME", home.resolve(".config").toString()),
             List.of(
+                "-XX:FlightRecorderOptions=repository=" + Files.createDirectories(workspace.resolve("jfr")),
                 "-XX:StartFlightRecording=filename=%s,settings=%s".formatted(recording, settings),
-                "-Duser.home=" + home
+                "-Duser.home=" + home, "-Djava.io.tmpdir=" + temporary,
+                "-D%s=%s".formatted(OwnedTemporaryDirectory.PROPERTY, temporary)
             ),
             "lint", DOCUMENT, "--json"
         );
@@ -105,7 +111,25 @@ class OfflineLintIT {
         List<Path> read = read(recording);
         assertEquals(List.of(), read.stream().filter(path -> under(path, home)).toList());
         assertEquals(List.of(), read.stream().filter(path -> !allowed(path, project)).toList());
-        assertTrue(read.stream().anyMatch(path -> path.getFileName().toString().startsWith("adocent-hosts-")));
+        assertTrue(
+            read.stream().anyMatch(
+                path -> under(path, temporary) && path.getFileName().toString().startsWith("adocent-hosts-")
+            )
+        );
+        assertEquals(List.of(), left(temporary));
+    }
+
+    /*
+     * What is left of a directory, deepest last, which is nothing once the directory is gone.
+     */
+    @SneakyThrows
+    private static List<Path> left(Path directory) {
+        if (!Files.exists(directory)) {
+            return List.of();
+        }
+        try (Stream<Path> tree = Files.walk(directory)) {
+            return tree.toList();
+        }
     }
 
     /*
