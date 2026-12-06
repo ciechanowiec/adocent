@@ -290,8 +290,8 @@
         <dependency>
             <!--
                 The recognition models are ONNX graphs, and this is the runtime that executes them. It
-                carries a native library for every platform it is published for, so the JAR runs a
-                lint on any of them.
+                carries a native library for every platform it is published for, and the JAR keeps the
+                ones for the platforms the installer accepts, so a lint runs on each of them.
             -->
             <groupId>com.microsoft.onnxruntime</groupId>
             <artifactId>onnxruntime</artifactId>
@@ -873,6 +873,21 @@
                                         -->
                                         <exclude>module-info.class</exclude>
                                         <exclude>META-INF/versions/*/module-info.class</exclude>
+                                    </excludes>
+                                </filter>
+                                <!--
+                                    The model runtime loads the one native library of the platform it
+                                    runs on, and the installer accepts macOS on Apple Silicon and Linux
+                                    on x64 and on arm64 alone. Its libraries for Windows are therefore
+                                    never loaded, and neither are the debugging symbols it ships beside
+                                    its macOS libraries, which a debugger reads and a run does not. The
+                                    two together are a ninth of the compressed JAR.
+                                -->
+                                <filter>
+                                    <artifact>com.microsoft.onnxruntime:onnxruntime</artifact>
+                                    <excludes>
+                                        <exclude>ai/onnxruntime/native/win-x64/**</exclude>
+                                        <exclude>ai/onnxruntime/native/**/*.dSYM/**</exclude>
                                     </excludes>
                                 </filter>
                             </filters>

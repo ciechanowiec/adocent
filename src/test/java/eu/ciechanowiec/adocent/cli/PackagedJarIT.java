@@ -14,6 +14,9 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
@@ -41,6 +44,8 @@ class PackagedJarIT {
     private static final String GIT_MARKER = ".git";
 
     private static final String INITIALIZED = ".adocent";
+
+    private static final String NATIVE_LIBRARIES = "/ai/onnxruntime/native";
 
     /*
      * The build states where it wrote the archive rather than this test guessing at it. A guess is a
@@ -112,6 +117,40 @@ class PackagedJarIT {
         assertTrue(outcome.silentOnStandardOutput());
         assertEquals(1, outcome.diagnosticLines());
         assertTrue(outcome.diagnostics().contains(resource), outcome.diagnostics());
+    }
+
+    /*
+     * The model runtime is published with a native library for every platform it is built for and
+     * with the debugging symbols of its macOS libraries. A run loads the library of its own platform
+     * alone, and the installer accepts three, so the archive carries those three and nothing a run
+     * never loads. Whether the library of this platform loads is what OfflineLintIT shows.
+     */
+    @SneakyThrows
+    @Test
+    void carriesTheModelRuntimeOfEachSupportedPlatformAlone() {
+        Set<String> carried;
+        try (
+            FileSystem archive = FileSystems.newFileSystem(ARCHIVE, Map.of());
+            Stream<Path> entries = Files.walk(archive.getPath(NATIVE_LIBRARIES))
+        ) {
+            Path root = archive.getPath(NATIVE_LIBRARIES);
+            carried = entries.filter(Files::isRegularFile).map(root::relativize).map(Path::toString).collect(
+                Collectors.toCollection(TreeSet::new)
+            );
+        }
+        assertEquals(
+            new TreeSet<>(
+                Set.of(
+                    "linux-aarch64/libonnxruntime.so",
+                    "linux-aarch64/libonnxruntime4j_jni.so",
+                    "linux-x64/libonnxruntime.so",
+                    "linux-x64/libonnxruntime4j_jni.so",
+                    "osx-aarch64/libonnxruntime.dylib",
+                    "osx-aarch64/libonnxruntime4j_jni.dylib"
+                )
+            ),
+            carried
+        );
     }
 
     /*
