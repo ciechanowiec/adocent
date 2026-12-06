@@ -125,19 +125,8 @@ class PackagedJarIT {
      * alone, and the installer accepts three, so the archive carries those three and nothing a run
      * never loads. Whether the library of this platform loads is what OfflineLintIT shows.
      */
-    @SneakyThrows
     @Test
     void carriesTheModelRuntimeOfEachSupportedPlatformAlone() {
-        Set<String> carried;
-        try (
-            FileSystem archive = FileSystems.newFileSystem(ARCHIVE, Map.of());
-            Stream<Path> entries = Files.walk(archive.getPath(NATIVE_LIBRARIES))
-        ) {
-            Path root = archive.getPath(NATIVE_LIBRARIES);
-            carried = entries.filter(Files::isRegularFile).map(root::relativize).map(Path::toString).collect(
-                Collectors.toCollection(TreeSet::new)
-            );
-        }
         assertEquals(
             new TreeSet<>(
                 Set.of(
@@ -149,8 +138,21 @@ class PackagedJarIT {
                     "osx-aarch64/libonnxruntime4j_jni.dylib"
                 )
             ),
-            carried
+            nativeLibraries()
         );
+    }
+
+    @SneakyThrows
+    private static Set<String> nativeLibraries() {
+        try (
+            FileSystem archive = FileSystems.newFileSystem(ARCHIVE, Map.of());
+            Stream<Path> entries = Files.walk(archive.getPath(NATIVE_LIBRARIES))
+        ) {
+            Path root = archive.getPath(NATIVE_LIBRARIES);
+            return entries.filter(Files::isRegularFile).map(root::relativize).map(Path::toString).collect(
+                Collectors.toCollection(TreeSet::new)
+            );
+        }
     }
 
     /*
