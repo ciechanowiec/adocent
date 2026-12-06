@@ -12,7 +12,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * One rendering of the drawn pictures as the PDF backend wrote it and as qpdf wrote it again, read back.
+ * One rendering of the drawn pictures as the PDF backend wrote it and as the recompression wrote it again, read back.
  *
  * <p>Both files hold the same rendering rather than two renderings of the same document, so every
  * difference between them is one the recompression made.
@@ -27,7 +27,7 @@ record CompactionEvidence(Path root) {
     static final String RAW = "raw.pdf";
 
     /**
-     * The name of the file qpdf wrote from it.
+     * The name of the file the recompression wrote from it.
      */
     static final String COMPACTED = "compacted.pdf";
 
@@ -62,7 +62,7 @@ record CompactionEvidence(Path root) {
         """;
 
     /**
-     * Renders the document once, has the qpdf the host carries write it again, and reads both back.
+     * Renders the document once, has the recompression write it again, and reads both back.
      *
      * @param placement where the footnotes of the rendering are placed
      * @return what a reader sees in each file, by the name of the file
@@ -79,7 +79,7 @@ record CompactionEvidence(Path root) {
             ),
             workspace.resources("convert:\n  footnotes: " + placement.value())
         ).into(this.root().resolve(RAW));
-        new CompactedPdf(copying(this.root().resolve(RAW)), new QpdfCommand()).into(this.root().resolve(COMPACTED));
+        new CompactedPdf(copying(this.root().resolve(RAW))).into(this.root().resolve(COMPACTED));
         StyledEngine.engine().requiring(workspace.carried("image-evidence.rb").value().toString());
         return new ObjectMapper().readTree(Files.readString(this.root().resolve("image-evidence.json")));
     }

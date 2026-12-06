@@ -34,9 +34,8 @@ import java.util.Map;
  * @param rules  the rules and configuration of the project repository
  * @param input  the document to convert
  * @param pandoc the Pandoc executable a DOCX conversion calls
- * @param qpdf   the qpdf executable a PDF conversion is recompressed with
  */
-public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand pandoc, QpdfCommand qpdf) {
+public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand pandoc) {
 
     /**
      * Establishes the run over a repository whose rule set is already known.
@@ -46,17 +45,6 @@ public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand 
      */
     public ConversionRun(ProjectRuleSet rules, SafePath input) {
         this(rules, input, new PandocCommand());
-    }
-
-    /**
-     * Establishes the run with a Pandoc executable of its own and the qpdf the runtime image carries.
-     *
-     * @param rules  the rules and configuration of the project repository
-     * @param input  the document to convert
-     * @param pandoc the Pandoc executable a DOCX conversion calls
-     */
-    ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand pandoc) {
-        this(rules, input, pandoc, new QpdfCommand());
     }
 
     /**
@@ -114,7 +102,6 @@ public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand 
             new SourceDocument(this.input(), parsed.document().language(), attributes),
             parsed,
             this.pandoc(),
-            this.qpdf(),
             resources
         );
     }

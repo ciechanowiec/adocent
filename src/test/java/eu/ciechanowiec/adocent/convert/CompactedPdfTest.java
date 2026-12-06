@@ -23,7 +23,7 @@ import tools.jackson.databind.JsonNode;
 /**
  * The recompression that finishes a PDF export, compared with the rendering it starts from.
  *
- * <p>The real qpdf writes the rendering again here, and everything a reader of either file sees is read
+ * <p>The rendering is written again here, and everything a reader of either file sees is read
  * back from both: the pixels of every picture, the stored bytes of a JPEG picture, the text, the links,
  * the bookmarks and the description of the document.
  */
@@ -81,7 +81,7 @@ class CompactedPdfTest {
     void writesTheSameBytesEachTimeItCompactsTheSameRendering(@TempDir Path root) {
         new CompactionEvidence(root).compared(FootnotePlacement.END);
         Path again = root.resolve("again.out");
-        new CompactedPdf(CompactionEvidence.copying(root.resolve(RAW)), new QpdfCommand()).into(again);
+        new CompactedPdf(CompactionEvidence.copying(root.resolve(RAW))).into(again);
         assertArrayEquals(bytes(root.resolve(COMPACTED)), bytes(again));
     }
 

@@ -1,120 +1,183 @@
 package eu.ciechanowiec.adocent.convert;
 
-import eu.ciechanowiec.adocent.host.ExternalAnswer;
-import eu.ciechanowiec.adocent.host.ExternalCall;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import java.io.BufferedOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
+import java.security.DigestInputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
 import java.util.List;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.cos.COSArray;
+import org.apache.pdfbox.cos.COSDocument;
+import org.apache.pdfbox.cos.COSName;
+import org.apache.pdfbox.cos.COSObjectKey;
+import org.apache.pdfbox.cos.COSStream;
+import org.apache.pdfbox.cos.COSString;
+import org.apache.pdfbox.io.MemoryUsageSetting;
+import org.apache.pdfbox.pdfwriter.compress.COSWriterCompressionPool;
+import org.apache.pdfbox.pdfwriter.compress.CompressParameters;
+import org.apache.pdfbox.pdmodel.PDDocument;
 
 /**
- * A rendered PDF written again by qpdf, smaller and with the same content.
+ * A rendered PDF written again, smaller and with the same content.
  *
  * <p>The PDF backend embeds a picture with the compression the program that saved it chose, and it
- * writes every dictionary of the document as an object of its own. qpdf deflates every compressed
- * stream again at the strongest level and packs the dictionaries into object streams. The pass is
- * lossless: a deflated picture is decoded down to its samples, row filtering included, and those same
- * samples are deflated again without row filtering, so the pixels a reader decodes are the bytes they
- * were. A JPEG picture is copied unchanged, because the default decoding level leaves an encoding made
- * for pictures alone. Object streams need PDF 1.5, which is the version the written file declares.
+ * writes every dictionary of the document as an object of its own. The PDF library the archive
+ * carries writes the rendering again: every stream {@link RecompressedStream} can decode without loss
+ * is deflated again at the strongest level, and the dictionaries are packed into object streams. A
+ * deflated picture is decoded down to its samples, row filtering included, and those same samples are
+ * deflated again without row filtering, so the pixels a reader decodes are the bytes they were. A JPEG
+ * picture is copied unchanged.
  *
- * <p>The rendering is written to a file outside the project of the author, which qpdf reads while it
- * writes a second such file, and the second file is then moved onto the target. Both files qpdf opens
- * are named as PDF files, because a system may confine qpdf to files named that way, as the AppArmor
- * profile Ubuntu ships with it does, and a target such as the scratch file of an export is named
- * otherwise. A rendering that takes several passes, as floating footnotes do, finishes all of them
- * before qpdf is called once. Both intermediates are removed once the call has ended, whichever way it
- * turns out.
+ * <p>Object streams need PDF 1.5, which is the version the written file declares unless the rendering
+ * already declared a later one. The library declares PDF 1.6 in the header of every file it packs into
+ * object streams, and in the catalog of a document that declares less, although object streams and the
+ * cross-reference stream that indexes them were introduced with PDF 1.5. The document is therefore
+ * handed to the library as PDF 1.6 already, which leaves its catalog as it was, and the header the
+ * library wrote is then written over in place. The header is the first line of the file and both
+ * versions are spelled in as many bytes, so no offset the cross-reference records moves.
  *
- * <p>Only a call that ends without any complaint is accepted. qpdf names a damaged structure it repaired
- * with a warning and a distinct exit code, and a PDF that needed repairing is not one the backend
- * should have written, so a warning fails the conversion rather than leaving the repaired file standing.
+ * <p>The rendering is written to a file outside the project of the author and read back from there,
+ * and the file written again is the target. A rendering that takes several passes, as floating
+ * footnotes do, finishes all of them before it is written again once. The intermediate is removed
+ * once the writing has ended, whichever way it turns out.
  *
- * <p>The document identifier is derived from the content rather than drawn at random, so the same
- * rendering always gives the same file.
+ * <p>The document identifier is derived from the bytes of the rendering rather than drawn at random,
+ * so the same rendering always gives the same file.
  *
- * @param pdf     the conversion that renders the PDF
- * @param command the qpdf executable to call
+ * @param pdf the conversion that renders the PDF
  */
-record CompactedPdf(Rendering pdf, QpdfCommand command) implements Rendering {
+record CompactedPdf(Rendering pdf) implements Rendering {
 
     private static final String PREFIX = "adocent-pdf";
 
     private static final String SUFFIX = ".pdf";
 
-    private static final int SUCCESS = 0;
+    private static final String HEADER = "%PDF-";
+
+    private static final float OBJECT_STREAMS = 1.5F;
+
+    private static final float WRITTEN = COSWriterCompressionPool.MINIMUM_SUPPORTED_VERSION;
+
+    private static final String DIGEST = "SHA-256";
+
+    private static final int IDENTIFIER_LENGTH = 16;
+
+    /*
+     * How much of what the writing holds is kept in memory before the rest goes to temporary files, so
+     * that a document full of large pictures is not held whole in memory.
+     */
+    private static final long MEMORY = 64L * 1024 * 1024;
 
     @Override
     public void into(Path target) {
         Path rendered = staged();
         try {
             this.pdf().into(rendered);
-            this.compacted(rendered, target);
+            compacted(rendered, target);
         } finally {
             discarded(rendered);
         }
     }
 
-    private void compacted(Path source, Path target) {
-        Path written = staged();
+    private static void compacted(Path source, Path target) {
         try {
-            ProcessBuilder builder = new ProcessBuilder(this.arguments(source, written)).redirectErrorStream(true);
-            ExternalAnswer answer = this.answered(builder);
-            if (answer.code() != SUCCESS) {
-                throw new FailedRunException(
-                    "The %s command refused the PDF, saying: %s"
-                        .formatted(this.command().executable(), answer.text().strip())
-                );
-            }
-            moved(written, target);
-        } finally {
-            discarded(written);
+            float declared = written(source, target);
+            restated(target, declared);
+        } catch (IOException exception) {
+            throw new FailedRunException(
+                "The rendered PDF cannot be compressed: %s".formatted(exception.getMessage()), exception
+            );
         }
     }
 
     /*
-     * A call that cannot be started and a call that started but gave no answer are told apart, because
-     * the first asks the author to install the command and the second says what stopped the answer.
-     * A thread asked to stop while the call is still running is left asked to stop, because the answer
-     * that is no longer being waited for is nothing this caller may swallow the request for.
+     * Writes the rendering again and answers with the version the written file is to declare.
      */
-    private ExternalAnswer answered(ProcessBuilder builder) {
-        Process started = this.started(builder);
-        try {
-            return new ExternalCall(started, this.command().patience()).answered();
-        } catch (IOException exception) {
-            throw new FailedRunException(
-                "The %s command did not finish the PDF compression: %s"
-                    .formatted(this.command().executable(), exception.getMessage()),
-                exception
+    private static float written(Path source, Path target) throws IOException {
+        try (
+            PDDocument document = Loader.loadPDF(source.toFile(), MemoryUsageSetting.setupMixed(MEMORY).streamCache);
+            OutputStream output = new BufferedOutputStream(Files.newOutputStream(target))
+        ) {
+            COSDocument structure = document.getDocument();
+            recompressed(structure);
+            byte[] identifier = identifier(source);
+            structure.getTrailer().setItem(
+                COSName.ID, new COSArray(List.of(new COSString(identifier), new COSString(identifier)))
             );
+            float declared = Math.max(OBJECT_STREAMS, document.getVersion());
+            structure.setVersion(Math.max(WRITTEN, declared));
+            document.save(output, CompressParameters.DEFAULT_COMPRESSION);
+            return declared;
         }
     }
 
-    private Process started(ProcessBuilder builder) {
-        try {
-            return builder.start();
-        } catch (IOException exception) {
-            throw new FailedRunException(
-                "The PDF compression needs the %s command, which could not be called"
-                    .formatted(this.command().executable()),
-                exception
-            );
+    private static void recompressed(COSDocument structure) throws IOException {
+        for (COSObjectKey key : List.copyOf(structure.getXrefTable().keySet())) {
+            if (structure.getObjectFromPool(key).getObject() instanceof COSStream stream) {
+                new RecompressedStream(stream).deflated();
+            }
         }
     }
 
-    private List<String> arguments(Path source, Path target) {
-        return List.of(
-            this.command().executable(),
-            "--deterministic-id",
-            "--object-streams=generate",
-            "--recompress-flate",
-            "--compression-level=9",
-            source.toAbsolutePath().toString(),
-            target.toAbsolutePath().toString()
-        );
+    /*
+     * Writes the declared version over the one the library wrote into the header, when they differ.
+     */
+    private static void restated(Path file, float declared) throws IOException {
+        byte[] library = header(Math.max(WRITTEN, declared));
+        byte[] stated = header(declared);
+        if (!Arrays.equals(library, stated)) {
+            overwritten(file, library, stated);
+        }
+    }
+
+    private static void overwritten(Path file, byte[] library, byte[] stated) throws IOException {
+        try (FileChannel channel = FileChannel.open(file, StandardOpenOption.READ, StandardOpenOption.WRITE)) {
+            ByteBuffer found = ByteBuffer.allocate(library.length);
+            channel.read(found, 0);
+            if (!Arrays.equals(found.array(), library) || library.length != stated.length) {
+                throw new IOException(
+                    "the written file does not open with the header %s".formatted(
+                        new String(library, StandardCharsets.ISO_8859_1)
+                    )
+                );
+            }
+            channel.write(ByteBuffer.wrap(stated), 0);
+        }
+    }
+
+    private static byte[] header(float version) {
+        return (HEADER + version).getBytes(StandardCharsets.ISO_8859_1);
+    }
+
+    /*
+     * The first bytes of a digest of the rendering, which names the same rendering the same way every
+     * time and two renderings differently.
+     */
+    private static byte[] identifier(Path rendering) throws IOException {
+        MessageDigest digest = digest();
+        try (InputStream input = new DigestInputStream(Files.newInputStream(rendering), digest)) {
+            input.transferTo(OutputStream.nullOutputStream());
+        }
+        return Arrays.copyOf(digest.digest(), IDENTIFIER_LENGTH);
+    }
+
+    private static MessageDigest digest() {
+        try {
+            return MessageDigest.getInstance(DIGEST);
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("Every Java runtime provides %s".formatted(DIGEST), exception);
+        }
     }
 
     private static Path staged() {
@@ -122,27 +185,13 @@ record CompactedPdf(Rendering pdf, QpdfCommand command) implements Rendering {
             return Files.createTempFile(PREFIX, SUFFIX);
         } catch (IOException exception) {
             throw new FailedRunException(
-                "The PDF conversion cannot create the files it compresses the PDF through", exception
+                "The PDF conversion cannot create the file it compresses the PDF from", exception
             );
         }
     }
 
     /*
-     * The written file stands outside the project and the target inside it, which can be another file
-     * system, so the move may be a copy followed by a deletion rather than a rename.
-     */
-    private static void moved(Path written, Path target) {
-        try {
-            Files.move(written, target, StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException exception) {
-            throw new FailedRunException(
-                "The compressed PDF cannot be moved to %s".formatted(target), exception
-            );
-        }
-    }
-
-    /*
-     * Takes an intermediate away once the call has ended. What went wrong is what the run reports,
+     * Takes the intermediate away once the writing has ended. What went wrong is what the run reports,
      * so a cleanup that cannot finish leaves the intermediate where it lies rather than raising a
      * second failure over the one already on its way out and saying nothing of it.
      */

@@ -38,29 +38,28 @@
 # The base image is pinned by the digest of the index the eclipse-temurin:25-jdk tag named when this
 # line was last written. A tag moves, and a rebuild under a moved tag puts a different Java and
 # operating-system foundation under a JAR verified against the ones this digest names. The
-# recognition models and the PDF tools are pinned separately below. The tag is kept beside the digest as the record of where the digest came
+# recognition models and the conversion tools are pinned separately below. The tag is kept beside the digest as the record of where the digest came
 # from rather than as what is resolved, and the two are refreshed together:
 #
 #   docker buildx imagetools inspect eclipse-temurin:25-jdk --format '{{.Manifest.Digest}}'
 ARG JAVA_IMAGE=eclipse-temurin:25-jdk@sha256:e787e08ef76f4c16866108cd7f9fcd96a68eef3ac6cc76866897d4d02d5a2262
 
 # A Java 25 runtime and the JDK jar tool that lists archive entries below, Pandoc for DOCX conversion,
-# qpdf for the lossless recompression that finishes a PDF export, and the fonts the PDF backend renders
-# with. Reading an archived PDF needs no tool here: its text layer is read and its pages are rendered
-# by a Java library, and the recognition models are run by another, both carried in the JAR.
+# and the fonts the PDF backend renders with. The lossless recompression that finishes a PDF export
+# and the reading of an archived PDF need no tool here: both are done by a Java library carried in the
+# JAR, and the recognition models are run by another.
 #
 # Each package is pinned to the version the distribution of the base image supplies, so a rebuild puts
 # the same tools under the JAR. A version the distribution has since replaced fails the build rather
 # than installing another; refresh the pins together with the base image:
 #
-#   apt-cache policy pandoc qpdf git fonts-dejavu fonts-liberation2 fonts-noto-core \
+#   apt-cache policy pandoc git fonts-dejavu fonts-liberation2 fonts-noto-core \
 #       fonts-noto-color-emoji zip
 FROM ${JAVA_IMAGE} AS external-tools
 RUN set -eux; \
     apt-get update; \
     DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
         pandoc=3.7.0.2+ds-1 \
-        qpdf=12.3.2-1 \
         git=1:2.53.0-1ubuntu1.2 \
         fonts-dejavu=2.37-8build1 \
         fonts-liberation2=1:2.1.5-3build1 \
