@@ -58,6 +58,8 @@ class OfflineLintIT {
         )
     ).toAbsolutePath();
 
+    private static final String LINKER_CONFIGURATION = "/etc/ld.so.conf";
+
     private static final String OPENING = "The retention period is 90 calendar days.";
 
     private static final Path SCANNED = Path.of("src", "test", "resources", "sources", "scanned-statute-1919.pdf");
@@ -211,8 +213,19 @@ class OfflineLintIT {
     }
 
     private static boolean allowed(Path path, Path project) {
-        return device(path) || Stream.of(project, ARCHIVE, Path.of(System.getProperty("java.home")), temporary())
-            .anyMatch(root -> under(path, root));
+        return device(path) || linking(path)
+            || Stream.of(project, ARCHIVE, Path.of(System.getProperty("java.home")), temporary())
+                .anyMatch(root -> under(path, root));
+    }
+
+    /*
+     * On Linux the native calls of the Ruby runtime find the libraries of the system where the dynamic
+     * linker is configured to look for them, which is what the linker configuration lists. It is a file
+     * of the operating system rather than of anyone's, as the devices are, and names no font, setting
+     * or rule a lint could answer differently by.
+     */
+    private static boolean linking(Path path) {
+        return path.toString().startsWith(LINKER_CONFIGURATION);
     }
 
     /*
