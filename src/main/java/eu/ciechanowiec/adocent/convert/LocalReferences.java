@@ -23,6 +23,8 @@ import java.util.stream.Stream;
  * <p>Conversion opens and embeds every image while lint reads supported diagram candidates. Both the
  * included files and the images pass project path safety before being opened, and a target
  * naming a host instead of a file stops the run rather than being fetched.
+ * The files the document names through its attributes, such as a stylesheet, docinfo files and the
+ * images of a PDF cover, are checked by {@link AttributeTargets} on the same occasion.
  *
  * <p>The include directives are read from the files as they were written, because a directive project
  * path safety refuses never reaches the expanded sources. The image macros are read from the expanded
@@ -67,6 +69,7 @@ record LocalReferences(ProjectRepository repository, SafePath input, Document do
     List<SafePath> files() {
         List<Path> sources = this.sources();
         sources.forEach(this::included);
+        new AttributeTargets(this.repository(), this.input(), this.document(), this.pictures()).verified();
         return Stream.concat(
             sources.stream().map(this.repository()::required),
             this.pictured().stream()

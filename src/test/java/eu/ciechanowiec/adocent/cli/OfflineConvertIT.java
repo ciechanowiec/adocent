@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Color;
@@ -90,6 +91,31 @@ class OfflineConvertIT {
         assertEquals(List.of(), converted.readOutside());
         assertTrue(converted.readItsHostsFile());
         assertEquals(List.of(), converted.left());
+    }
+
+    /*
+     * A document that names a stylesheet outside the repository and asks for it to be read into the
+     * page is refused before anything is read, and no page is written.
+     */
+    @Test
+    @SneakyThrows
+    void refusesAStylesheetOutsideTheRepositoryRatherThanReadingItIntoThePage(@TempDir Path workspace) {
+        Path project = workspace.resolve("project");
+        Outcome initialized = TracedRun.initialized(created(project));
+        assertEquals(ExitCode.COMPLETED, initialized.code(), initialized.diagnostics());
+        Path secret = Files.writeString(workspace.resolve("secret.css"), "body::after { content: \"SECRET\"; }");
+        String starter = Files.readString(project.resolve("README.adoc"));
+        String header = starter.substring(0, starter.indexOf("== Introduction"))
+            .replace(":linkcss:\n", ":linkcss!:\n")
+            .replaceFirst("(?m)^:stylesdir: .*$", ":stylesdir: .")
+            .replaceFirst("(?m)^:stylesheet: .*$", ":stylesheet: " + secret);
+        Files.writeString(project.resolve(DOCUMENT), header + "== Styled\n\nThe page is styled.\n");
+        TracedRun.Traced converted = new TracedRun(workspace).traced(project, "convert", DOCUMENT, "--to", "html");
+        Outcome outcome = converted.outcome();
+        assertEquals(ExitCode.FAILED, outcome.code(), outcome.output());
+        assertTrue(outcome.diagnostics().contains("Project path safety rejected"), outcome.diagnostics());
+        assertFalse(Files.exists(project.resolve("offline.html")));
+        assertEquals(List.of(), converted.read().stream().filter(secret::equals).toList());
     }
 
     @SneakyThrows
