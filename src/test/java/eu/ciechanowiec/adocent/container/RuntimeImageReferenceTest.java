@@ -29,11 +29,6 @@ class RuntimeImageReferenceTest {
     private static final String PREFIX = "ghcr.io/ciechanowiec/adocent@sha256:";
 
     @Test
-    void runsOnTheHostWhenTheJarCarriesTheCompiledReference() {
-        assertEquals(ExecutionMode.HOST, new RuntimeImageReference().mode());
-    }
-
-    @Test
     void readsTheCompiledReferenceTheJarCarries() {
         Optional<RuntimeImage> compiled = new RuntimeImageReference(HOST).compiled();
         assertTrue(compiled.map(RuntimeImage::reference).orElseThrow().startsWith(PREFIX));
@@ -41,13 +36,12 @@ class RuntimeImageReferenceTest {
 
     /*
      * A build outside a release writes the placeholder the pom carries, so this is what every copy of
-     * adocent that was not published looks like. It still runs on the host, because the resource is
-     * there, and it still names nothing to a reader, because the resource names nothing.
+     * adocent that was not published looks like. It names nothing to a reader, because the resource
+     * names nothing, and it refuses to start an image.
      */
     @Test
-    void refusesToStartTheImageAPlaceholderNamesWhileStillRunningOnTheHost() {
+    void refusesToStartTheImageAPlaceholderNames() {
         RuntimeImageReference reference = new RuntimeImageReference(UNPUBLISHED);
-        assertEquals(ExecutionMode.HOST, reference.mode());
         assertEquals(Optional.empty(), reference.startable());
         assertThrows(FailedRunException.class, reference::compiled);
     }
@@ -61,14 +55,8 @@ class RuntimeImageReferenceTest {
     @Test
     void startsTheImageAnInstallerBuiltOnTheHostThatCarriesIt() {
         RuntimeImageReference reference = new RuntimeImageReference(LOCAL);
-        assertEquals(ExecutionMode.HOST, reference.mode());
         assertTrue(reference.compiled().map(RuntimeImage::reference).orElseThrow().startsWith("sha256:"));
         assertEquals(reference.compiled(), reference.startable());
-    }
-
-    @Test
-    void runsInsideTheContainerWhenTheJarCarriesNoReference() {
-        assertEquals(ExecutionMode.IN_CONTAINER, new RuntimeImageReference(ABSENT).mode());
     }
 
     @Test
@@ -78,7 +66,7 @@ class RuntimeImageReferenceTest {
 
     @Test
     void treatsAReferenceOfWhitespaceAloneAsNoReferenceAtAll() {
-        assertEquals(ExecutionMode.IN_CONTAINER, new RuntimeImageReference(BLANK).mode());
+        assertEquals(Optional.empty(), new RuntimeImageReference(BLANK).compiled());
     }
 
     @Test

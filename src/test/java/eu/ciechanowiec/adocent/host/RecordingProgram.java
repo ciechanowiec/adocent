@@ -56,6 +56,12 @@ record RecordingProgram(Path executable, Path recording) {
      */
     private static final String SCRIPT = "complete -F _complete_adocent -o default adocent";
 
+    /*
+     * The options a launcher passes come before -jar and the JAR, so the question the JAR is asked is
+     * the argument after those two. A run asked to train a cache through JAVA_TOOL_OPTIONS writes one
+     * where it was told, as the Java runtime does when the run ends, unless the program is written to
+     * train none.
+     */
     private static final String JAVA = """
         #!/bin/sh
         printf '%s\\n' "$@" >> RECORDING
@@ -63,12 +69,19 @@ record RecordingProgram(Path executable, Path recording) {
           printf '%s\\n' 'BANNER'
           exit 0
         fi
-        if [ "${3:-}" = '--version' ]; then
+        if [ "$1" = '-XshowSettings:properties' ]; then
+          printf '%s\\n' 'Property settings:' '    PROCESSOR' '    SYSTEM' >&2
+          exit 0
+        fi
+        TRAINING
+        while [ "$#" -gt 0 ] && [ "$1" != '-jar' ]; do shift; done
+        [ "$#" -lt 2 ] || shift 2
+        if [ "${1:-}" = '--version' ]; then
           printf '%s\\n' 'VERSION'
           [ -z 'IMAGE' ] || printf '%s\\n' 'IMAGE'
           exit CODE
         fi
-        if [ "${3:-}" = 'completion' ]; then
+        if [ "${1:-}" = 'completion' ]; then
           [ -z 'SCRIPT' ] || printf '%s\\n' 'SCRIPT'
           exit CODE
         fi
@@ -76,6 +89,21 @@ record RecordingProgram(Path executable, Path recording) {
         printf '%s\\n' 'COMPLAINT' >&2
         exit CODE
         """;
+
+    private static final String TRAINING_PLACEHOLDER = "TRAINING";
+
+    /*
+     * The platform a recorded java reports unless a test names another, spelt as a Java runtime on
+     * that platform spells it. Each is written in the program on a line of its own.
+     */
+    private static final String LINUX = "os.name = Linux";
+
+    private static final String X64 = "os.arch = amd64";
+
+    private static final String TRAINS = """
+        case "${JAVA_TOOL_OPTIONS:-}" in
+          *-XX:AOTCacheOutput=*) printf '%s' 'cache' > "${JAVA_TOOL_OPTIONS##*-XX:AOTCacheOutput=}" ;;
+        esac""";
 
     private static final String DOCKER = """
         #!/bin/sh
@@ -149,7 +177,21 @@ record RecordingProgram(Path executable, Path recording) {
      * @return the program, together with the file it writes its arguments to
      */
     static RecordingProgram java(Path directory, String banner, int code, String image) {
-        return written(directory, "java", answering(banner, code, image, SCRIPT));
+        return written(directory, "java", answering(banner, code, image, SCRIPT).replace(TRAINING_PLACEHOLDER, TRAINS));
+    }
+
+    /**
+     * Writes a java that answers every question and trains no cache.
+     *
+     * <p>A Java runtime that cannot write a cache, or a training run that fails, leaves the installer
+     * with nothing to put where the launcher reads it. That is the reading this stands in for, and
+     * what it is written for is that the install still stands afterwards.
+     *
+     * @param directory the directory to write the program into
+     * @param banner    the first line the program answers a version question with
+     */
+    static void javaTrainingNoCache(Path directory, String banner) {
+        written(directory, "java", answering(banner, 0, IMAGE, SCRIPT).replace(TRAINING_PLACEHOLDER, ""));
     }
 
     /**
@@ -163,11 +205,28 @@ record RecordingProgram(Path executable, Path recording) {
      * @param banner    the first line the program answers a version question with
      */
     static void javaWritingNoCompletionScript(Path directory, String banner) {
-        written(directory, "java", answering(banner, 0, IMAGE, ""));
+        written(directory, "java", answering(banner, 0, IMAGE, "").replace(TRAINING_PLACEHOLDER, TRAINS));
+    }
+
+    /**
+     * Writes a java that runs on the given platform and answers every question.
+     *
+     * @param directory the directory to write the program into
+     * @param banner    the first line the program answers a version question with
+     * @param system    the operating system the program reports
+     * @param processor the processor architecture the program reports
+     */
+    static void javaOn(Path directory, String banner, String system, String processor) {
+        written(
+            directory, "java",
+            answering(banner, 0, IMAGE, SCRIPT).replace(LINUX, "os.name = " + system)
+                .replace(X64, "os.arch = " + processor)
+                .replace(TRAINING_PLACEHOLDER, TRAINS)
+        );
     }
 
     private static String answering(String banner, int code, String image, String script) {
-        return JAVA.replace("BANNER", banner)
+        return JAVA.replace("SYSTEM", LINUX).replace("PROCESSOR", X64).replace("BANNER", banner)
             .replace("COMPLAINT", COMPLAINT)
             .replace("VERSION", VERSION)
             .replace(IMAGE_PLACEHOLDER, image)

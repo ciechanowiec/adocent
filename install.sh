@@ -9,11 +9,11 @@
 # from anywhere else, it installs the adocent JAR of the latest GitHub Release. Either way it needs
 # Java 25 on PATH, which is also what every later run of the installed JAR needs.
 #
-# A source checkout needs Docker as well. The commands worth installing adocent for run inside the
-# runtime image, and no image exists for a checkout until one is built, so this builds it and pins
-# the installed JAR to the image it built. That is what makes a checkout installable and runnable
-# before any release has published an image, and it is why Docker is refused up front here rather
-# than at the first command that needed it.
+# A source checkout needs Docker as well. A lint and a rule listing run in the installed JAR itself,
+# while a conversion and a preview run inside the runtime image, and no image exists for a checkout
+# until one is built, so this builds it and pins the installed JAR to the image it built. That is
+# what makes a checkout installable and fully runnable before any release has published an image,
+# and it is why Docker is refused up front here rather than at the first command that needed it.
 #
 # The JAR and the launcher are put in place by rename inside the target directory, so no run ever
 # reads a half-written file, and any failure puts the prior JAR and launcher back exactly as they
@@ -22,14 +22,18 @@
 # deliberately late enough that a launcher that cannot run is a failure this script undoes rather
 # than something the reader discovers later.
 #
-# Two paths outside ${HOME}/.local/bin are written, both of them for shell completion: the script
-# itself, under ${HOME}/.local/share/adocent, and one block between two marker lines in the startup
-# file of this account's shell. Nothing else is touched. No elevated permission is asked for, nothing
+# Three paths outside ${HOME}/.local/bin are written: the startup cache and the completion script,
+# both under ${HOME}/.local/share/adocent, and one block between two marker lines in the startup file
+# of this account's shell. Nothing else is touched. No elevated permission is asked for, nothing
 # outside the markers is read or changed, and PATH is left alone: a directory missing from it is
 # reported for the reader to act on rather than repaired behind their back.
 #
-# Completion is arranged last and cannot fail the install. By then the JAR and the launcher are in
-# place and have answered for themselves, and a shell without completion is a working install.
+# The startup cache and completion are arranged last and cannot fail the install. By then the JAR
+# and the launcher are in place and have answered for themselves, and a launcher without the cache
+# starts more slowly but works, as a shell without completion does.
+#
+# The installer refuses a platform the text recognition of the JAR cannot run on, which is any but
+# macOS on Apple Silicon and Linux on x64 or arm64.
 #
 # Every statement lives in a function until the call on the last line, so a copy that arrives over a
 # pipe and stops early defines something and then does nothing.
@@ -67,6 +71,24 @@ require_java() {
     report "Java ${offered} is on PATH"
 }
 
+# Refuses a platform the text recognition carries no native library for, before anything is read or
+# written. The JAR carries the model runtime for macOS on Apple Silicon and for Linux on x64 and on
+# arm64, which Windows Subsystem for Linux is. The platform is read from the java on PATH rather than
+# from the shell, because a Java built for Intel processors also runs on a Mac with Apple Silicon, and
+# it is the Java that loads the library.
+require_platform() {
+    settings="$(java -XshowSettings:properties -version 2>&1)" || settings=''
+    system="$(printf '%s\n' "${settings}" | sed -n 's/^ *os\.name = //p' | head -n 1)"
+    processor="$(printf '%s\n' "${settings}" | sed -n 's/^ *os\.arch = //p' | head -n 1)"
+    case "${system}/${processor}" in
+        'Mac OS X/aarch64' | 'Linux/amd64' | 'Linux/aarch64')
+            ;;
+        *)
+            fail "adocent runs on macOS with Apple Silicon and on Linux on x64 or arm64, and the java on PATH runs on ${system} ${processor}"
+            ;;
+    esac
+}
+
 require_tool() {
     command -v "$1" >/dev/null 2>&1 || fail "adocent needs $1 to $2, and it is not on PATH"
 }
@@ -97,8 +119,6 @@ jar_from_source_repository() {
         report 'Building target/adocent.jar'
         mvn --batch-mode --no-transfer-progress clean package
     fi
-    report 'Resolving the Java libraries the runtime image carries'
-    mvn --batch-mode --no-transfer-progress -Pimage dependency:copy-dependencies
     report 'Building the runtime image this source repository installs against'
     docker build --tag "${LOCAL_IMAGE_TAG}" .
     image="$(docker image inspect --format '{{.Id}}' "${LOCAL_IMAGE_TAG}")"
@@ -141,13 +161,32 @@ jar_from_latest_release() {
     report 'The downloaded JAR carries the digest the release records'
 }
 
-# The launcher forwards every argument and every stream to the JAR, and holds nothing else. It names
-# the JAR the way the reader's shell will expand it, so moving a home directory moves both together.
+# The launcher forwards every argument and every stream to the JAR, together with the options of the
+# Java runtime a lint is measured fastest under. It names the JAR and the cache the way the reader's
+# shell will expand them, so moving a home directory moves all three together.
+#
+# The cache is named only while it is there. A run that names a cache cannot also train one, and the
+# installer trains through this same launcher, so the options a cache is trained under are the ones
+# every later run starts with.
 launcher_at() {
     cat > "$1" <<'LAUNCHER'
 #!/bin/sh
 # The adocent launcher, written by the adocent installer.
-exec java -jar "${HOME}/.local/bin/adocent.jar" "$@"
+#
+# A lint and a rule listing run in this process. The heap stops at 2 GiB rather than at a quarter of
+# the memory of the machine, the compiler stops at its first tier because a run lasts seconds, and
+# JRuby, which the AsciiDoc parser runs on, may read memory through sun.misc.Unsafe without a warning
+# on standard error. The startup cache the installer trained is read while it is there. A Java
+# updated since then cannot use it, and its warnings about that are turned off, so such a run starts
+# the way it would without the cache.
+cache="${HOME}/.local/share/adocent/adocent.aot"
+jar="${HOME}/.local/bin/adocent.jar"
+if [ -f "${cache}" ]; then
+    set -- "-XX:AOTCache=${cache}" '-Xlog:aot*=off' '-Xlog:cds*=off' -jar "${jar}" "$@"
+else
+    set -- -jar "${jar}" "$@"
+fi
+exec java -Xmx2g -XX:TieredStopAtLevel=1 --sun-misc-unsafe-memory-access=allow "$@"
 LAUNCHER
     chmod 755 "$1"
 }
@@ -207,7 +246,9 @@ cleanup() {
         printf '%s\n' 'The prior adocent JAR and launcher were put back.' >&2
     fi
     rm -f "${STAGED_JAR}" "${STAGED_LAUNCHER}" "${BACKUP_JAR}" "${BACKUP_LAUNCHER}"
+    [ ! -e "${STAGED_CACHE}" ] || rm -f "${STAGED_CACHE}"
     [ -z "${STAGED_STARTUP}" ] || rm -f "${STAGED_STARTUP}"
+    [ -z "${TRAINING}" ] || rm -rf "${TRAINING}"
 }
 
 # Asks the launcher that was just installed for the version it reports. A launcher that cannot start
@@ -223,6 +264,50 @@ verify() {
     [ -n "${named}" ] ||
         fail 'The installed adocent JAR names no runtime image and can run no container command'
     report "The installed adocent runs the runtime image ${named}"
+}
+
+# The startup cache holds the classes a lint loads, already read and linked, so a run starts without
+# doing that work again. A cache belongs to one JAR and one Java, which is why it is trained here on
+# the machine that runs it rather than shipped. The cache of the JAR this replaced is removed first,
+# because it fits no longer and because a launcher that finds a cache names it, and a run naming a
+# cache trains none.
+#
+# The training run is a lint of the writing guideline in a project initialized for it, the run the
+# runtime image trains its own cache with. It reads no configuration of this account: the project is
+# a fresh directory of its own, and Git is started with no configuration of the machine or the
+# account and with an identity of its own, so no hook, signing key or ignore rule of the reader's
+# takes part. A finding is what that lint is expected to answer with, so its exit code 1 counts as
+# a completed run. The cache is written beside where it will live and put in place by rename, so no
+# launcher ever reads half of one.
+train_cache() {
+    CACHE_TRAINED='no'
+    [ ! -e "${CACHE}" ] || rm -f "${CACHE}" || return 0
+    mkdir -p "${SHARE_DIR}" || return 0
+    TRAINING="$(mktemp -d "${TMPDIR:-/tmp}/adocent-cache.XXXXXX")" || return 0
+    (
+        cd "${TRAINING}" || exit 1
+        export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+        export GIT_AUTHOR_NAME=adocent GIT_AUTHOR_EMAIL=adocent@localhost
+        export GIT_COMMITTER_NAME=adocent GIT_COMMITTER_EMAIL=adocent@localhost
+        "${LAUNCHER}" init >/dev/null 2>&1 || exit 1
+        status=0
+        JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+${JAVA_TOOL_OPTIONS} }-XX:AOTCacheOutput=${STAGED_CACHE}" \
+            "${LAUNCHER}" lint README-guideline-writing.adoc --json >/dev/null 2>&1 || status=$?
+        [ "${status}" -le 1 ]
+    ) || return 0
+    [ -s "${STAGED_CACHE}" ] || return 0
+    mv "${STAGED_CACHE}" "${CACHE}" || return 0
+    CACHE_TRAINED='yes'
+}
+
+prepare_cache() {
+    report 'Training the startup cache'
+    train_cache
+    if [ "${CACHE_TRAINED}" = 'yes' ]; then
+        report "The startup cache is written to ${CACHE}"
+    else
+        report 'The startup cache could not be trained, so adocent starts without it'
+    fi
 }
 
 # The completion script is generated by the JAR that was just installed rather than written out here,
@@ -325,6 +410,9 @@ main() {
     BACKUP_LAUNCHER="${BIN_DIR}/.adocent.prior.$$"
     SHARE_DIR="${HOME}/.local/share/adocent"
     COMPLETION="${SHARE_DIR}/adocent_completion"
+    CACHE="${SHARE_DIR}/adocent.aot"
+    STAGED_CACHE="${SHARE_DIR}/.adocent.aot.staged.$$"
+    TRAINING=''
     BLOCK_START='# >>> adocent >>>'
     BLOCK_END='# <<< adocent <<<'
     STARTUP=''
@@ -339,12 +427,14 @@ main() {
     trap 'exit 143' TERM
     trap 'exit 129' HUP
     require_java
+    require_platform
     mkdir -p "${BIN_DIR}"
     stage
     replace
     verify
     INSTALLED='yes'
     report "adocent is installed at ${LAUNCHER}"
+    prepare_cache
     complete_in_shell
     path_guidance
 }

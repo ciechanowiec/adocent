@@ -7,16 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
-import java.io.File;
 import java.io.IOException;
-import java.nio.file.FileSystem;
-import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import jdk.jfr.consumer.RecordingFile;
 import lombok.SneakyThrows;
@@ -29,12 +25,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * A lint the archive performs in its own process reads nothing outside the repository it lints and
- * looks no name up anywhere but in the hosts file the process names.
+ * A lint the archive performs on the host reads nothing outside the repository it lints and looks no
+ * name up anywhere but in the hosts file the process names.
  *
- * <p>The archive is started the way the runtime image starts it: a copy without the runtime image
- * reference, beside the libraries the image carries, so the lint is performed in the process rather
- * than handed to a container. That is the lint a host performs once it supplies what the image does.
+ * <p>The archive is started the way the launcher starts it, with java -jar and the options the
+ * launcher passes, and with nothing else on the class path, so the lint is performed by the one file
+ * a reader installs. It is performed in the process rather than handed to a container, since the host
+ * this runs on is one the model runtime is built for, and it writes nothing to standard error, so the
+ * archive grants what its libraries ask of the runtime.
  *
  * <p>The process is given a home directory of its own, holding a Git configuration and the font cache
  * of the PDF library, which a lint that read the files of its account would read. Flight Recorder
@@ -56,8 +54,6 @@ class OfflineLintIT {
             )
         )
     ).toAbsolutePath();
-
-    private static final String IMAGE_REFERENCE = "/container/runtime-image.txt";
 
     private static final String OPENING = "The retention period is 90 calendar days.";
 
@@ -88,14 +84,13 @@ class OfflineLintIT {
     void lintsWithoutReadingOutsideTheRepositoryOrLookingAnythingUp(@TempDir Path workspace) {
         Path project = Files.createDirectories(workspace.resolve("project"));
         Path home = account(Files.createDirectories(workspace.resolve("home")));
-        Path archive = inProcess(workspace.resolve("adocent.jar"));
-        Archive started = new Archive(archive, project);
-        Outcome initialized = started.ran(IsolatedAccount.environment(), List.of(), "init");
+        Outcome initialized = ran(project, IsolatedAccount.environment(), List.of(), "init");
         assertEquals(ExitCode.COMPLETED, initialized.code(), initialized.diagnostics());
         written(project);
         Path recording = workspace.resolve("lint.jfr");
         Path settings = Files.writeString(workspace.resolve("reads.jfc"), SETTINGS);
-        Outcome linted = started.ran(
+        Outcome linted = ran(
+            project,
             Map.of("HOME", home.toString(), "XDG_CONFIG_HOME", home.resolve(".config").toString()),
             List.of(
                 "-XX:StartFlightRecording=filename=%s,settings=%s".formatted(recording, settings),
@@ -104,11 +99,12 @@ class OfflineLintIT {
             "lint", DOCUMENT, "--json"
         );
         assertNotEquals(ExitCode.FAILED, linted.code(), linted.diagnostics());
+        assertEquals("", linted.diagnostics());
         assertTrue(linted.output().contains("\"findings\""), linted.output());
         assertFalse(linted.output().contains("Source.Quote"), linted.output());
         List<Path> read = read(recording);
         assertEquals(List.of(), read.stream().filter(path -> under(path, home)).toList());
-        assertEquals(List.of(), read.stream().filter(path -> !allowed(path, project, archive)).toList());
+        assertEquals(List.of(), read.stream().filter(path -> !allowed(path, project)).toList());
         assertTrue(read.stream().anyMatch(path -> path.getFileName().toString().startsWith("adocent-hosts-")));
     }
 
@@ -122,19 +118,6 @@ class OfflineLintIT {
         Files.writeString(home.resolve(".gitconfig"), "[core]%n\texcludesFile = %s%n".formatted(ignored));
         Files.writeString(home.resolve(".pdfbox.cache"), "");
         return home;
-    }
-
-    /*
-     * The copy the runtime image carries is the archive without the runtime image reference, which is
-     * what tells a run that it performs a lint itself.
-     */
-    @SneakyThrows
-    private static Path inProcess(Path copy) {
-        Files.copy(ARCHIVE, copy);
-        try (FileSystem archive = FileSystems.newFileSystem(copy, Map.of())) {
-            Files.delete(archive.getPath(IMAGE_REFERENCE));
-        }
-        return copy;
     }
 
     @SneakyThrows
@@ -203,10 +186,9 @@ class OfflineLintIT {
             .toList();
     }
 
-    private static boolean allowed(Path path, Path project, Path archive) {
-        return device(path) || Stream.concat(
-            Stream.of(project, archive, Path.of(System.getProperty("java.home")), temporary()), libraries().stream()
-        ).anyMatch(root -> under(path, root));
+    private static boolean allowed(Path path, Path project) {
+        return device(path) || Stream.of(project, ARCHIVE, Path.of(System.getProperty("java.home")), temporary())
+            .anyMatch(root -> under(path, root));
     }
 
     /*
@@ -234,48 +216,28 @@ class OfflineLintIT {
     }
 
     /*
-     * The libraries the runtime image carries are the ones the tests run with. Surefire states the
-     * classpath of the tests in a property of its own, because the classpath of its process is a
-     * single archive naming the rest.
+     * Starts the archive in the given directory the way the launcher starts it.
      */
-    private static List<Path> libraries() {
-        String classpath = Optional.ofNullable(System.getProperty("surefire.test.class.path"))
-            .orElseGet(() -> System.getProperty("java.class.path"));
-        return Stream.of(classpath.split(File.pathSeparator))
-            .filter(entry -> entry.endsWith(".jar"))
-            .map(Path::of)
-            .toList();
-    }
-
-    /**
-     * The copy of the archive a process is started from, and the directory it is started in.
-     *
-     * @param archive   the copy of the archive
-     * @param directory the working directory of the process
-     */
-    private record Archive(Path archive, Path directory) {
-
-        @SneakyThrows
-        Outcome ran(Map<String, String> environment, List<String> options, String... arguments) {
-            List<String> command = Stream.of(
-                Stream.of(Path.of(System.getProperty("java.home"), "bin", "java").toString()),
-                options.stream(),
-                Stream.of(
-                    "--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow", "-cp",
-                    Stream.concat(Stream.of(this.archive()), libraries().stream()).map(Path::toString)
-                        .collect(Collectors.joining(File.pathSeparator)),
-                    Adocent.class.getName()
-                ),
-                Stream.of(arguments)
-            ).flatMap(part -> part).toList();
-            ProcessBuilder builder = new ProcessBuilder(command).directory(this.directory().toFile());
-            builder.environment().putAll(environment);
-            Path output = Files.createTempFile(this.directory().getParent(), "output", ".txt");
-            Path diagnostics = Files.createTempFile(this.directory().getParent(), "diagnostics", ".txt");
-            builder.redirectOutput(output.toFile());
-            builder.redirectError(diagnostics.toFile());
-            int code = builder.start().waitFor();
-            return new Outcome(ExitCode.of(code), Files.readString(output), Files.readString(diagnostics));
-        }
+    @SneakyThrows
+    private static Outcome ran(
+        Path directory, Map<String, String> environment, List<String> options, String... arguments
+    ) {
+        List<String> command = Stream.of(
+            Stream.of(Path.of(System.getProperty("java.home"), "bin", "java").toString()),
+            options.stream(),
+            Stream.of(
+                "-Xmx2g", "-XX:TieredStopAtLevel=1", "--sun-misc-unsafe-memory-access=allow", "-jar",
+                ARCHIVE.toString()
+            ),
+            Stream.of(arguments)
+        ).flatMap(part -> part).toList();
+        ProcessBuilder builder = new ProcessBuilder(command).directory(directory.toFile());
+        builder.environment().putAll(environment);
+        Path output = Files.createTempFile(directory.getParent(), "output", ".txt");
+        Path diagnostics = Files.createTempFile(directory.getParent(), "diagnostics", ".txt");
+        builder.redirectOutput(output.toFile());
+        builder.redirectError(diagnostics.toFile());
+        int code = builder.start().waitFor();
+        return new Outcome(ExitCode.of(code), Files.readString(output), Files.readString(diagnostics));
     }
 }

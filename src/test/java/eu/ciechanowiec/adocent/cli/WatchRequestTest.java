@@ -79,6 +79,10 @@ class WatchRequestTest {
         assertTrue(assertInstanceOf(Rendered.class, answer).html().contains("A paragraph."));
     }
 
+    /*
+     * A host performs a lint itself, and the preview still starts the image, because only the half
+     * inside it answers the requests the host sends.
+     */
     @Test
     void failsOnTheHostWhenTheContainerEndsWithoutBeingAsked(@TempDir Path workspace, @TempDir Path directory) {
         WorkerProject project = WorkerProject.initialized(workspace, TEXT);

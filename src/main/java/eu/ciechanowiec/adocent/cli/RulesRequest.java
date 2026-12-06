@@ -1,16 +1,11 @@
 package eu.ciechanowiec.adocent.cli;
 
-import eu.ciechanowiec.adocent.container.ContainerCommand;
-import eu.ciechanowiec.adocent.container.RuntimeSupply;
 import eu.ciechanowiec.adocent.output.RegistryJson;
 import eu.ciechanowiec.adocent.report.Decoration;
 import eu.ciechanowiec.adocent.report.Elapsed;
 import eu.ciechanowiec.adocent.report.RegistryReport;
 import eu.ciechanowiec.adocent.report.ReportedRule;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
 
 /**
  * Write the complete effective registry.
@@ -41,26 +36,9 @@ public record RulesRequest(boolean json) implements CommandRequest {
 
     @Override
     public String presented(String produced, Elapsed elapsed, Decoration decoration) {
-        if (this.json() || produced.isBlank()) {
-            return produced;
-        }
-        return new RegistryReport(ReportedRule.listedIn(produced), elapsed).text(decoration);
-    }
-
-    @Override
-    public Optional<ContainerCommand> containerCommand() {
-        return Optional.of(
-            new ContainerCommand(CommandGrammar.RULES, List.of(), List.of(CommandGrammar.JSON_OPTION))
-        );
-    }
-
-    /*
-     * The registry lists the rules of the grammar engine beside the built-in ones, which is the whole
-     * of what it needs the libraries for. It reads no document, so it needs nothing else.
-     */
-    @Override
-    public Set<RuntimeSupply> needs() {
-        return Set.of(RuntimeSupply.DOCUMENT_LIBRARIES, RuntimeSupply.ISOLATION);
+        return this.json()
+            ? produced
+            : new RegistryReport(ReportedRule.listedIn(produced), elapsed).text(decoration);
     }
 
     @Override

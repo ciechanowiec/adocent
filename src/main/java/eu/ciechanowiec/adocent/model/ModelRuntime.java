@@ -11,6 +11,7 @@ import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandleProxies;
 import java.lang.invoke.MethodHandles;
+import java.util.function.Supplier;
 import lombok.experimental.UtilityClass;
 
 /**
@@ -32,6 +33,12 @@ import lombok.experimental.UtilityClass;
  *
  * <p>The call that sets the variable is not checked for failure. It fails only for a name it cannot
  * take or for want of memory, and the name is a fixed one it takes, so it is bound as answering nothing.
+ *
+ * <p>The runtime executes the models with a native library of its own, and it carries one for macOS
+ * on Apple Silicon and for Linux on x64 and on arm64, the platforms the installer accepts. A process
+ * on any other platform, such as one under a Java built for Intel processors on a Mac, finds no library
+ * to load, and that is named as the one reason the run stopped rather than as the error the runtime
+ * raises for it.
  */
 @UtilityClass
 final class ModelRuntime {
@@ -66,13 +73,33 @@ final class ModelRuntime {
                 )
             )
         );
-        OrtEnvironment environment = OrtEnvironment.getEnvironment();
+        OrtEnvironment environment = loaded(OrtEnvironment::getEnvironment);
         try {
             environment.setTelemetry(false);
         } catch (OrtException exception) {
             throw new FailedRunException("The model runtime could not be told to report nothing", exception);
         }
         return environment;
+    }
+
+    /**
+     * Starts the runtime, naming the platform when the runtime carries no native library for it.
+     *
+     * @param runtime what starts the runtime
+     * @return the environment of the started runtime
+     * @throws FailedRunException when the runtime cannot be loaded on this platform
+     */
+    static OrtEnvironment loaded(Supplier<OrtEnvironment> runtime) {
+        try {
+            return runtime.get();
+        } catch (IllegalStateException | LinkageError _) {
+            throw new FailedRunException(
+                "The text recognition adocent carries runs on macOS with Apple Silicon and on Linux on x64 or "
+                    + "arm64, and this Java runs on %s %s".formatted(
+                        System.getProperty("os.name"), System.getProperty("os.arch")
+                    )
+            );
+        }
     }
 
     /*

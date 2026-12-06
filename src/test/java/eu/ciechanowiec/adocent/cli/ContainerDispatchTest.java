@@ -24,6 +24,9 @@ import org.junit.jupiter.params.provider.ValueSource;
  * so what that executable writes down is what really crossed the process boundary. Nothing here
  * needs a Docker daemon: the run that reads a carried reference and hands the command over is the
  * whole of what is under reading.
+ *
+ * A conversion is the one command handed over, because it finishes with tools only the image
+ * installs. Every other command is performed by the run on the host, which carries what it needs.
  */
 class ContainerDispatchTest {
 
@@ -41,44 +44,18 @@ class ContainerDispatchTest {
 
     private static final String MOUNTED_DOCUMENT = "/workspace/README.adoc";
 
+    private static final String HTML = "html";
+
     private static final int UNDEFINED_CODE = 7;
 
-    /*
-     * One finding, written the way the specification writes one, which is what the copy of adocent
-     * inside the runtime image answers a lint run with.
-     */
-    private static final String FINDING = """
-        {
-          "document": "README.adoc",
-          "language": "en",
-          "rules": 94,
-          "words": 12,
-          "sentences": 2,
-          "pages": 1,
-          "findings": [
-            {
-              "path": "README.adoc",
-              "line": 64,
-              "column": 5,
-              "rule": "Prose.Nonwords",
-              "severity": "error",
-              "message": "'irregardless' is not standard English"
-            }
-          ]
-        }
-        """;
-
     @Test
-    void startsTheRuntimeImageForLintAndLintsNothingOnTheHost(
-        @TempDir Path workspace, @TempDir Path tools
-    ) {
+    void startsTheRuntimeImageForAConversion(@TempDir Path workspace, @TempDir Path tools) {
         RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
-        Outcome outcome = hosted(workspace, docker).perform(CommandGrammar.LINT, DOCUMENT);
+        hosted(workspace, docker).perform(CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, HTML);
         assertEquals(
-            crossing(workspace, CommandGrammar.LINT, MOUNTED_DOCUMENT, CommandGrammar.JSON_OPTION),
+            crossing(workspace, CommandGrammar.CONVERT, MOUNTED_DOCUMENT, CommandGrammar.FORMAT_OPTION, HTML),
             docker.recorded()
         );
-        assertTrue(outcome.silentOnStandardOutput(), outcome.output());
     }
 
     @Test
@@ -88,55 +65,32 @@ class ContainerDispatchTest {
         RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
         hosted(workspace, docker).perform(
             CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, "pdf",
-            CommandGrammar.FORMAT_OPTION, "html", CommandGrammar.FORMAT_OPTION, "pdf"
+            CommandGrammar.FORMAT_OPTION, HTML, CommandGrammar.FORMAT_OPTION, "pdf"
         );
         assertEquals(
             crossing(
                 workspace, CommandGrammar.CONVERT, MOUNTED_DOCUMENT,
-                CommandGrammar.FORMAT_OPTION, "html", CommandGrammar.FORMAT_OPTION, "pdf"
+                CommandGrammar.FORMAT_OPTION, HTML, CommandGrammar.FORMAT_OPTION, "pdf"
             ),
             docker.recorded()
         );
     }
 
-    @Test
-    void startsTheRuntimeImageForRulesWithNothingToName(@TempDir Path workspace, @TempDir Path tools) {
-        RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
-        hosted(workspace, docker).perform(CommandGrammar.RULES);
-        assertEquals(
-            crossing(workspace, CommandGrammar.RULES, CommandGrammar.JSON_OPTION), docker.recorded()
-        );
-    }
-
     /*
-     * The container answers in JSON and the host draws the report, because the container has no
-     * terminal, is told nothing about the one the run was started from, and could not decide anything
-     * about it if it were.
+     * The container writes the outputs beside the document and the host draws the report of them,
+     * because the container has no terminal, is told nothing about the one the run was started from,
+     * and could not decide anything about it if it were.
      */
     @Test
-    void drawsTheReportOnTheHostFromWhatTheContainerAnswered(
-        @TempDir Path workspace, @TempDir Path tools
-    ) {
-        RecordingDocker docker = RecordingDocker.answering(
-            tools, ExitCode.ERROR_FINDINGS.code(), FINDING, ""
-        );
-        Outcome outcome = hosted(workspace, docker).perform(CommandGrammar.LINT, DOCUMENT);
-        assertEquals(ExitCode.ERROR_FINDINGS, outcome.code(), outcome.diagnostics());
-        assertTrue(outcome.output().contains("64:5"), outcome.output());
-        assertTrue(outcome.output().contains("Prose.Nonwords"), outcome.output());
-        assertTrue(outcome.output().contains("1 finding in " + DOCUMENT), outcome.output());
-    }
-
-    @Test
-    void passesOnWhatTheContainerAnsweredWhereTheAnswerIsWhatWasAskedFor(
-        @TempDir Path workspace, @TempDir Path tools
-    ) {
-        RecordingDocker docker = RecordingDocker.answering(
-            tools, ExitCode.ERROR_FINDINGS.code(), FINDING, ""
-        );
-        Outcome outcome = hosted(workspace, docker)
-            .perform(CommandGrammar.LINT, DOCUMENT, CommandGrammar.JSON_OPTION);
-        assertEquals(FINDING.strip(), outcome.output().strip());
+    @SneakyThrows
+    void drawsTheReportOnTheHostFromWhatTheContainerWrote(@TempDir Path workspace, @TempDir Path tools) {
+        RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
+        CommandRun.inRepositoryAt(workspace).initialized();
+        CommandRun run = hosted(workspace, docker);
+        Files.writeString(workspace.resolve("README.html"), "<html></html>");
+        Outcome outcome = run.perform(CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, HTML);
+        assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
+        assertTrue(outcome.output().contains("README.html"), outcome.output());
     }
 
     /*
@@ -150,7 +104,9 @@ class ContainerDispatchTest {
         RecordingDocker docker = RecordingDocker.answering(
             tools, ExitCode.FAILED.code(), "", "The file /workspace/README.adoc cannot be read"
         );
-        Outcome outcome = hosted(workspace, docker).perform(CommandGrammar.LINT, DOCUMENT);
+        Outcome outcome = hosted(workspace, docker).perform(
+            CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, HTML
+        );
         assertEquals(ExitCode.FAILED, outcome.code());
         assertTrue(outcome.silentOnStandardOutput(), outcome.output());
         assertEquals(1, outcome.diagnosticLines(), outcome.diagnostics());
@@ -163,7 +119,11 @@ class ContainerDispatchTest {
         int returned, ExitCode expected, @TempDir Path workspace, @TempDir Path tools
     ) {
         RecordingDocker docker = RecordingDocker.serving(tools, returned);
-        assertEquals(expected, hosted(workspace, docker).perform(CommandGrammar.RULES).code());
+        CommandRun.inRepositoryAt(workspace).initialized();
+        Outcome outcome = hosted(workspace, docker).perform(
+            CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, HTML
+        );
+        assertEquals(expected, outcome.code(), outcome.diagnostics());
     }
 
     @Test
@@ -171,8 +131,34 @@ class ContainerDispatchTest {
         @TempDir Path workspace, @TempDir Path tools
     ) {
         RecordingDocker docker = RecordingDocker.serving(tools, UNDEFINED_CODE);
-        Outcome outcome = hosted(workspace, docker).perform(CommandGrammar.RULES);
+        Outcome outcome = hosted(workspace, docker).perform(
+            CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, HTML
+        );
         assertEquals(ExitCode.FAILED, outcome.code());
+    }
+
+    /*
+     * The JAR carries every library and model a lint reaches, so the lint is performed where it was
+     * asked for, by a run that could have started the image.
+     */
+    @Test
+    void lintsOnTheHostWithoutStartingTheImage(@TempDir Path workspace, @TempDir Path tools) {
+        RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
+        CommandRun.inRepositoryAt(workspace).initialized();
+        Outcome outcome = hosted(workspace, docker).perform(CommandGrammar.LINT, DOCUMENT, CommandGrammar.JSON_OPTION);
+        assertNotEquals(ExitCode.FAILED, outcome.code(), outcome.diagnostics());
+        assertTrue(outcome.output().contains("\"findings\""), outcome.output());
+        assertEquals(List.of(), docker.recorded());
+    }
+
+    @Test
+    void listsTheRulesOnTheHostWithoutStartingTheImage(@TempDir Path workspace, @TempDir Path tools) {
+        RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
+        CommandRun.inRepositoryAt(workspace).initialized();
+        Outcome outcome = hosted(workspace, docker).perform(CommandGrammar.RULES, CommandGrammar.JSON_OPTION);
+        assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
+        assertTrue(outcome.output().contains("Prose.Nonwords"), outcome.output());
+        assertEquals(List.of(), docker.recorded());
     }
 
     @ParameterizedTest
@@ -189,7 +175,7 @@ class ContainerDispatchTest {
     @Test
     void startsNoContainerForTheHelpOfAContainerCommand(@TempDir Path workspace, @TempDir Path tools) {
         RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
-        Outcome outcome = hosted(workspace, docker).perform(CommandGrammar.LINT, "--help");
+        Outcome outcome = hosted(workspace, docker).perform(CommandGrammar.CONVERT, "--help");
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
         assertEquals(List.of(), docker.recorded());
     }
@@ -207,30 +193,31 @@ class ContainerDispatchTest {
         RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
         CommandRun run = hosted(workspace, docker);
         Files.createDirectory(workspace.resolve(".vale"));
-        Outcome outcome = run.perform(CommandGrammar.LINT, DOCUMENT);
+        Outcome outcome = run.perform(CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, HTML);
         assertEquals(ExitCode.FAILED, outcome.code(), outcome.diagnostics());
         assertTrue(outcome.diagnostics().contains(".vale"), outcome.diagnostics());
         assertEquals(List.of(), docker.recorded());
     }
 
     @Test
+    @SneakyThrows
     void performsTheContainerCommandItselfWhenTheRunIsAlreadyInsideTheImage(
         @TempDir Path workspace, @TempDir Path tools
     ) {
         RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
-        CommandRun.inRepositoryAt(workspace).initialized();
+        CommandRun.inRepositoryAt(workspace).initialized().document(DOCUMENT);
         Outcome outcome = new CommandRun(
             workspace, new ContainerBoundary(CommandRun.IN_IMAGE.reference(), docker.command(), MAC_OS)
-        ).perform(CommandGrammar.RULES);
+        ).perform(CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, HTML);
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
         assertEquals(List.of(), docker.recorded());
-        assertNotEquals("", outcome.output().strip());
+        assertTrue(Files.size(workspace.resolve("README.html")) > 0);
     }
 
     /*
      * The repository the command works on, run by a copy of adocent that carries a runtime image
-     * reference and therefore hands a container command over. The host system is pinned, because the
-     * only thing it decides is whether the vector maps repository ownership.
+     * reference and therefore hands a conversion over. The host system is pinned, because the only
+     * thing it decides is whether the vector maps repository ownership.
      */
     private static CommandRun hosted(Path workspace, RecordingDocker docker) {
         CommandRun prepared = CommandRun.inRepositoryAt(workspace);

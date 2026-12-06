@@ -41,8 +41,11 @@ class InstallerTest {
     private static final List<String> BUILD
         = List.of("--batch-mode", "--no-transfer-progress", "clean", "package");
 
-    private static final List<String> LIBRARIES
-        = List.of("--batch-mode", "--no-transfer-progress", "-Pimage", "dependency:copy-dependencies");
+    /*
+     * The options the launcher starts every run with, ahead of the JAR.
+     */
+    private static final List<String> OPTIONS
+        = List.of("-Xmx2g", "-XX:TieredStopAtLevel=1", "--sun-misc-unsafe-memory-access=allow");
 
     private static final List<String> PIN = List.of(
         "--batch-mode", "--no-transfer-progress", "package", "-DskipTests",
@@ -107,7 +110,7 @@ class InstallerTest {
         RecordingProgram maven = RecordingProgram.maven(sandbox.tools(), BUILT_JAR);
         InstallerOutcome outcome = sandbox.install(sandbox.sourceRepositoryHolding(BUILT_JAR));
         assertTrue(outcome.completed(), outcome.diagnostics());
-        assertEquals(across(LIBRARIES, PIN), maven.recorded());
+        assertEquals(PIN, maven.recorded());
         assertEquals(BUILT_JAR, Files.readString(sandbox.jar()));
     }
 
@@ -121,7 +124,7 @@ class InstallerTest {
         InstallerOutcome outcome = sandbox.install(sandbox.sourceRepository());
         assertTrue(outcome.completed(), outcome.diagnostics());
         assertEquals(BUILT_JAR, Files.readString(sandbox.jar()));
-        assertEquals(across(BUILD, LIBRARIES, PIN), maven.recorded());
+        assertEquals(across(BUILD, PIN), maven.recorded());
     }
 
     /*
@@ -168,6 +171,11 @@ class InstallerTest {
         );
     }
 
+    /*
+     * The installer asks the launcher for its version, then trains the cache through it with a lint
+     * of the guideline of a project initialized for that, then asks it for the completion script. The
+     * runs that start once the cache is there read it, and the ones before it name none.
+     */
     @Test
     void writesALauncherThatForwardsEveryArgumentToTheJar(@TempDir Path root) {
         InstallerSandbox sandbox = InstallerSandbox.in(root);
@@ -175,15 +183,56 @@ class InstallerTest {
         RecordingProgram java = RecordingProgram.java(sandbox.tools(), BANNER, 0);
         sandbox.install(sandbox.elsewhere());
         sandbox.launch(List.of("lint", "README.adoc"), "");
+        String jar = sandbox.jar().toString();
+        List<String> cached = List.of(
+            "-XX:AOTCache=" + cache(sandbox), "-Xlog:aot*=off", "-Xlog:cds*=off"
+        );
         assertEquals(
-            List.of(
-                "--version",
-                "-jar", sandbox.jar().toString(), "--version",
-                "-jar", sandbox.jar().toString(), "completion",
-                "-jar", sandbox.jar().toString(), "lint", "README.adoc"
+            across(
+                List.of("--version", "-XshowSettings:properties", "-version"),
+                OPTIONS, List.of("-jar", jar, "--version"),
+                OPTIONS, List.of("-jar", jar, "init"),
+                OPTIONS, List.of("-jar", jar, "lint", "README-guideline-writing.adoc", "--json"),
+                OPTIONS, cached, List.of("-jar", jar, "completion"),
+                OPTIONS, cached, List.of("-jar", jar, "lint", "README.adoc")
             ),
             java.recorded()
         );
+    }
+
+    @Test
+    @SneakyThrows
+    void trainsTheStartupCacheAndLeavesNoTrainingProjectBehind(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
+        InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
+        assertTrue(outcome.completed(), outcome.diagnostics());
+        assertEquals("cache", Files.readString(cache(sandbox)));
+        assertTrue(outcome.output().contains("The startup cache is written to " + cache(sandbox)), outcome.output());
+        try (Stream<Path> left = Files.list(sandbox.temporary())) {
+            assertEquals(List.of(), left.toList());
+        }
+    }
+
+    /*
+     * A cache belongs to the JAR it was trained with, so the one an earlier install left is taken away
+     * even where no new one takes its place. A launcher then starts without a cache rather than with
+     * one that fits no longer.
+     */
+    @Test
+    @SneakyThrows
+    void installsWithoutACacheWhereNoneIsTrainedAndKeepsNoneOfTheLastInstall(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.javaTrainingNoCache(sandbox.tools(), BANNER);
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
+        Files.createDirectories(cache(sandbox).getParent());
+        Files.writeString(cache(sandbox), "the cache of the last install");
+        InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
+        assertTrue(outcome.completed(), outcome.diagnostics());
+        assertFalse(Files.exists(cache(sandbox)));
+        assertTrue(outcome.output().contains("adocent starts without it"), outcome.output());
+        assertEquals(RELEASE_JAR, Files.readString(sandbox.jar()));
     }
 
     @Test
@@ -261,6 +310,10 @@ class InstallerTest {
     @SneakyThrows
     private static String contentOf(Path file) {
         return Files.readString(file);
+    }
+
+    private static Path cache(InstallerSandbox sandbox) {
+        return sandbox.home().resolve(".local").resolve("share").resolve("adocent").resolve("adocent.aot");
     }
 
     @SafeVarargs

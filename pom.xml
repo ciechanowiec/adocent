@@ -96,22 +96,33 @@
         <jackson2.version>2.18.9</jackson2.version>
         <opennlp.version>2.5.12</opennlp.version>
         <!--
-            The logging facade PDFBox writes its warnings through, raised from the 1.2 the sentence
-            segmenter asks for. From 1.3 on it hands its messages to SLF4J, whose no-operation binding
-            the JAR carries, rather than to standard error, where a run writes only its own diagnostics.
+            The logging facade PDFBox writes its warnings through, held at the 1.4.0 PDFBox asks for
+            rather than the 1.2 the sentence segmenter asks for. From 1.3 on it hands its messages to
+            SLF4J, whose no-operation binding the JAR carries, rather than to standard error, where a run
+            writes only its own diagnostics.
         -->
-        <commons-logging.version>1.3.5</commons-logging.version>
+        <commons-logging.version>1.4.0</commons-logging.version>
         <!--
             The bytecode library both JRuby and the WebAssembly compiler generate classes with. JRuby is
             published against 9.7.1 and the compiler against 9.9.1, and the library keeps every release
             able to write what an earlier one wrote, so both run on the later one.
         -->
         <asm.version>9.9.1</asm.version>
+        <!--
+            The libraries the JAR carries ask for these in more than one version, and the JAR holds one
+            copy of each class, so each is held at the highest version any of them asks for.
+        -->
+        <jackson-annotations.version>2.22</jackson-annotations.version>
+        <error-prone-annotations.version>2.41.0</error-prone-annotations.version>
+        <guava.version>33.5.0-jre</guava.version>
+        <commons-lang3.version>3.18.0</commons-lang3.version>
+        <slf4j.version>2.0.18</slf4j.version>
+        <opentelemetry.version>1.42.1</opentelemetry.version>
+        <simpleclient.version>0.16.0</simpleclient.version>
         <intellij-annotations.version>12.0</intellij-annotations.version>
         <!--
-            The runtime that executes the recognition models inside the Java process. The image
-            supplies it beside the other provided libraries, and its one archive carries the native
-            library of every platform the image is published for.
+            The runtime that executes the recognition models inside the Java process. Its one archive
+            carries the native library of every platform it is published for.
         -->
         <onnxruntime.version>1.29.0</onnxruntime.version>
         <json-schema-validator.version>3.0.7</json-schema-validator.version>
@@ -122,20 +133,19 @@
         <picocli.version>4.7.7</picocli.version>
         <segment.version>2.0.3</segment.version>
         <!--
-            The parser the runtime image supplies to the adocent JAR rather than the JAR carrying it
-            itself, which is what its provided scope states. Property order follows first use, so it
-            is declared where the dependency reading it is declared.
+            The AsciiDoc parser. Property order follows first use, so it is declared where the
+            dependency reading it is declared.
         -->
         <asciidoctorj.version>3.0.1</asciidoctorj.version>
         <!--
-            The PDF backend the image supplies beside the parser above, pinned so that the styling the
-            conversion is proven against is the styling the image renders with.
+            The PDF backend beside the parser above, pinned so that the styling the conversion is proven
+            against is the styling a conversion renders with.
         -->
         <asciidoctorj-pdf.version>2.3.23</asciidoctorj-pdf.version>
         <!--
-            The reader of the text layer of an archived PDF, which the image supplies beside the
-            parser, so the words, their boxes and the pages a quote is searched in come from one pinned
-            library inside the process rather than from whichever external tool a host installed.
+            The reader of the text layer of an archived PDF, so the words, their boxes and the pages a
+            quote is searched in come from one pinned library inside the process rather than from
+            whichever external tool a host installed.
         -->
         <pdfbox.version>3.0.8</pdfbox.version>
         <!--
@@ -149,11 +159,10 @@
         -->
         <chicory.version>1.7.5</chicory.version>
         <!--
-            The version this release pins, so the engine the image installs is the engine the JAR was
-            written against.
+            The version this release pins, so the engine the JAR carries is the engine it was written
+            against.
         -->
         <languagetool.version>6.8</languagetool.version>
-        <slf4j.version>2.0.17</slf4j.version>
         <snakeyaml-engine.version>3.1.1</snakeyaml-engine.version>
         <jackson.version>3.2.1</jackson.version>
     </properties>
@@ -162,8 +171,8 @@
         The versions LanguageTool brings along that this build raises. Each entry answers an advisory
         Dependency-Check reports against the version LanguageTool asks for, and each names the first
         release that answers it, so the raise is the smallest one that clears the report rather than
-        the newest release available. Both artifacts stay provided, because the runtime image supplies
-        them exactly as it supplies the engine that asks for them.
+        the newest release available. No scope is managed here, so each travels in the JAR with the
+        library that asks for it.
     -->
     <dependencyManagement>
         <dependencies>
@@ -172,7 +181,6 @@
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-core</artifactId>
                 <version>${jackson2.version}</version>
-                <scope>provided</scope>
             </dependency>
             <dependency>
                 <!--
@@ -182,7 +190,6 @@
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-databind</artifactId>
                 <version>${jackson2.version}</version>
-                <scope>provided</scope>
             </dependency>
             <dependency>
                 <!--
@@ -194,7 +201,6 @@
                 <groupId>org.apache.opennlp</groupId>
                 <artifactId>opennlp-tools</artifactId>
                 <version>${opennlp.version}</version>
-                <scope>provided</scope>
             </dependency>
             <dependency>
                 <!--
@@ -204,38 +210,71 @@
                 <groupId>commons-logging</groupId>
                 <artifactId>commons-logging</artifactId>
                 <version>${commons-logging.version}</version>
-                <scope>provided</scope>
             </dependency>
             <dependency>
                 <!-- Held at the release the properties above explain, with the rest of the library. -->
                 <groupId>org.ow2.asm</groupId>
                 <artifactId>asm</artifactId>
                 <version>${asm.version}</version>
-                <scope>provided</scope>
             </dependency>
             <dependency>
                 <groupId>org.ow2.asm</groupId>
                 <artifactId>asm-analysis</artifactId>
                 <version>${asm.version}</version>
-                <scope>provided</scope>
             </dependency>
             <dependency>
                 <groupId>org.ow2.asm</groupId>
                 <artifactId>asm-commons</artifactId>
                 <version>${asm.version}</version>
-                <scope>provided</scope>
             </dependency>
             <dependency>
                 <groupId>org.ow2.asm</groupId>
                 <artifactId>asm-tree</artifactId>
                 <version>${asm.version}</version>
-                <scope>provided</scope>
             </dependency>
             <dependency>
                 <groupId>org.ow2.asm</groupId>
                 <artifactId>asm-util</artifactId>
                 <version>${asm.version}</version>
-                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <!--
+                    The annotations both generations of Jackson read, at the version the Jackson that
+                    reads the configuration and the catalogs asks for.
+                -->
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-annotations</artifactId>
+                <version>${jackson-annotations.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.errorprone</groupId>
+                <artifactId>error_prone_annotations</artifactId>
+                <version>${error-prone-annotations.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>${guava.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-lang3</artifactId>
+                <version>${commons-lang3.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-api</artifactId>
+                <version>${slf4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-api</artifactId>
+                <version>${opentelemetry.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.prometheus</groupId>
+                <artifactId>simpleclient</artifactId>
+                <version>${simpleclient.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -251,13 +290,13 @@
         <dependency>
             <!--
                 The recognition models are ONNX graphs, and this is the runtime that executes them. It
-                is reached from the rules that read archived images, so it is on the compile and test
-                classpath, and the runtime image supplies it at run time like the parser above.
+                carries a native library for every platform it is published for, so the JAR runs a
+                lint on any of them.
             -->
             <groupId>com.microsoft.onnxruntime</groupId>
             <artifactId>onnxruntime</artifactId>
             <version>${onnxruntime.version}</version>
-            <scope>provided</scope>
+            <scope>compile</scope>
         </dependency>
         <dependency>
             <!-- The configuration schema is a JSON Schema Draft 2020-12 document. -->
@@ -280,13 +319,13 @@
         <dependency>
             <!--
                 A WEBP archive is decoded by this ImageIO plugin, which registers itself with the
-                runtime through the service loader. Nothing imports it, which is why it is provided
-                rather than compile scope: the image carries it and the tests reach it the same way.
+                runtime through the service loader. Nothing imports it, which is why it is a runtime
+                rather than a compile dependency.
             -->
             <groupId>com.twelvemonkeys.imageio</groupId>
             <artifactId>imageio-webp</artifactId>
             <version>${imageio-webp.version}</version>
-            <scope>provided</scope>
+            <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>info.picocli</groupId>
@@ -299,7 +338,7 @@
             <groupId>net.loomchild</groupId>
             <artifactId>segment</artifactId>
             <version>${segment.version}</version>
-            <scope>provided</scope>
+            <scope>compile</scope>
             <exclusions>
                 <!--
                     This direct path must preserve the JAXB ownership already declared on the
@@ -322,46 +361,44 @@
         </dependency>
         <dependency>
             <!--
-                The document model is the AsciidoctorJ abstract syntax tree, so the parser has to be on
-                the compile and test classpath. The runtime image supplies the library at run time, which
-                is what provided scope states and what keeps the shaded JAR free of JRuby.
+                The parser that builds the AsciidoctorJ abstract syntax tree the document model is read
+                from, run on the JRuby it brings along. The code is written against the interfaces of
+                the artifact below, and the runtime finds this implementation through the service
+                loader, so nothing compiles against it.
             -->
             <groupId>org.asciidoctor</groupId>
             <artifactId>asciidoctorj</artifactId>
             <version>${asciidoctorj.version}</version>
-            <scope>provided</scope>
+            <scope>runtime</scope>
         </dependency>
         <dependency>
             <!--
                 The parsed tree the model is built from is declared here, while the parser that
-                returns it travels in the artifact above. Both carry the one version the runtime
-                image installs.
+                returns it travels in the artifact above. Both carry the one version.
             -->
             <groupId>org.asciidoctor</groupId>
             <artifactId>asciidoctorj-api</artifactId>
             <version>${asciidoctorj.version}</version>
-            <scope>provided</scope>
+            <scope>compile</scope>
         </dependency>
         <dependency>
             <!--
-                The PDF backend the conversion renders with. The runtime image supplies it exactly as
-                it supplies the parser above, so the scope keeps it out of the shipped archive while
-                leaving it on the compile and test classpaths, where the PDF conversion is proven.
+                The PDF backend the conversion renders with, which the parser loads by name.
             -->
             <groupId>org.asciidoctor</groupId>
             <artifactId>asciidoctorj-pdf</artifactId>
             <version>${asciidoctorj-pdf.version}</version>
-            <scope>provided</scope>
+            <scope>runtime</scope>
         </dependency>
         <dependency>
             <!--
-                Reads the text layer of an archived PDF with the box of every word. The runtime image
-                supplies it as it supplies the parser, so the scope keeps it out of the shipped archive.
+                Reads the text layer of an archived PDF with the box of every word, and renders the
+                pages of a PDF without one.
             -->
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
             <version>${pdfbox.version}</version>
-            <scope>provided</scope>
+            <scope>compile</scope>
         </dependency>
         <dependency>
             <!--
@@ -371,81 +408,82 @@
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>fontbox</artifactId>
             <version>${pdfbox.version}</version>
-            <scope>provided</scope>
+            <scope>compile</scope>
         </dependency>
         <dependency>
             <!-- Holds the bytes of that font while it is parsed. It comes with PDFBox at its version. -->
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox-io</artifactId>
             <version>${pdfbox.version}</version>
-            <scope>provided</scope>
+            <scope>compile</scope>
         </dependency>
         <dependency>
             <!--
                 Decodes a scanned page stored as JBIG2 when the pages of a PDF without a text layer are
                 rendered for recognition. It registers itself with the runtime through the service
-                loader and nothing imports it, so it is provided like the WEBP decoder.
+                loader and nothing imports it, so it is a runtime dependency like the WEBP decoder.
             -->
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>jbig2-imageio</artifactId>
             <version>${jbig2-imageio.version}</version>
-            <scope>provided</scope>
+            <scope>runtime</scope>
         </dependency>
         <dependency>
             <!--
-                Runs the JPEG 2000 decoder adocent carries as WebAssembly. The runtime image supplies the
-                runtime, the system interface the module is linked against, and the compiler that
-                translates the module into Java bytecode, as it supplies the other provided libraries.
+                Runs the JPEG 2000 decoder adocent carries as WebAssembly: the runtime, the system
+                interface the module is linked against, and the compiler that translates the module
+                into Java bytecode.
             -->
             <groupId>com.dylibso.chicory</groupId>
             <artifactId>runtime</artifactId>
             <version>${chicory.version}</version>
-            <scope>provided</scope>
+            <scope>compile</scope>
         </dependency>
         <dependency>
             <groupId>com.dylibso.chicory</groupId>
             <artifactId>wasi</artifactId>
             <version>${chicory.version}</version>
-            <scope>provided</scope>
+            <scope>compile</scope>
         </dependency>
         <dependency>
             <groupId>com.dylibso.chicory</groupId>
             <artifactId>wasm</artifactId>
             <version>${chicory.version}</version>
-            <scope>provided</scope>
+            <scope>compile</scope>
         </dependency>
         <dependency>
             <groupId>com.dylibso.chicory</groupId>
             <artifactId>compiler</artifactId>
             <version>${chicory.version}</version>
-            <scope>provided</scope>
+            <scope>compile</scope>
         </dependency>
         <dependency>
-            <!-- The rules and the dictionary an English document is checked against. -->
+            <!--
+                The rules and the dictionary an English document is checked against. The grammar
+                engine finds a language through the file each module names its languages in, so
+                nothing compiles against the module.
+            -->
             <groupId>org.languagetool</groupId>
             <artifactId>language-en</artifactId>
             <version>${languagetool.version}</version>
-            <scope>provided</scope>
+            <scope>runtime</scope>
         </dependency>
         <dependency>
-            <!-- The rules and the dictionary a Polish document is checked against. -->
+            <!-- The rules and the dictionary a Polish document is checked against, found the same way. -->
             <groupId>org.languagetool</groupId>
             <artifactId>language-pl</artifactId>
             <version>${languagetool.version}</version>
-            <scope>provided</scope>
+            <scope>runtime</scope>
         </dependency>
         <dependency>
             <!--
                 The rules of the LanguageTool group and the vocabulary a spelling rule accepts are
-                read off a started engine, so the engine has to be on the compile and test classpath
-                exactly as the parser above is. The runtime image supplies the library at run time,
-                which is what provided scope states and what keeps the shaded JAR free of the
-                dictionaries.
+                read off a started engine.
             -->
             <groupId>org.languagetool</groupId>
             <artifactId>languagetool-core</artifactId>
             <version>${languagetool.version}</version>
-            <scope>provided</scope>
+            <scope>compile</scope>
             <exclusions>
                 <exclusion>
                     <!--
@@ -643,12 +681,12 @@
                 <!--
                     A second run of the test plugin, over the archive the package phase just wrote.
 
-                    The ordinary run puts every provided dependency on the classpath, because the
-                    container supplies those at run time and a test standing in for the container needs
-                    them. The archive carries none of them, so a host command reaching one of those
-                    classes passes the ordinary run and fails for the reader. Nothing that runs before
-                    the archive exists can tell the two classpaths apart, which is why this waits until
-                    the archive does.
+                    The ordinary run reads the classes and libraries from where the build left them,
+                    while a reader runs the one archive, started with java -jar. A library the archive
+                    left out, a resource two libraries both carry and only one survived, or a manifest
+                    entry the archive lacks all pass the ordinary run and fail for the reader. Nothing
+                    that runs before the archive exists can tell the two apart, which is why this waits
+                    until the archive does.
 
                     The class this runs ends in IT rather than Test, which is what keeps the ordinary
                     run from picking it up and failing on an archive that has not been written yet.
@@ -657,12 +695,12 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <!--
-                        The libraries supplied by the runtime image use native loading and the supported
+                        The libraries the JAR carries use native loading and the supported
                         compatibility access to sun.misc.Unsafe. Java 25 reports either use unless the
-                        process grants it explicitly. The image entry point carries the same two grants,
-                        so tests exercise those libraries under the runtime contract without writing
-                        dependency warnings around their own output. Late evaluation keeps the JaCoCo
-                        agent that the inherited harness adds to argLine.
+                        process grants it explicitly. The launcher and the image entry point carry the
+                        same two grants, so tests exercise those libraries under the runtime contract
+                        without writing dependency warnings around their own output. Late evaluation
+                        keeps the JaCoCo agent that the inherited harness adds to argLine.
                     -->
                     <argLine>
                         @{argLine}
@@ -690,9 +728,14 @@
             </plugin>
             <plugin>
                 <!--
-                    The specification requires a self-contained executable JAR, so the command grammar
-                    library travels inside target/adocent.jar. The version comes from the inherited
-                    plugin-version table, because the preflight rejects a child-owned version.
+                    The specification requires a self-contained executable JAR, so every library a run
+                    reaches travels inside target/adocent.jar: the command grammar, the AsciiDoc parser
+                    with JRuby, the grammar engine with its language models, the PDF library with its
+                    decoders, and the runtime of the recognition models. A lint and a rule listing need
+                    nothing but this JAR and Java, and the runtime image starts this same JAR. The
+                    libraries keep their own package names, so each one stays the library it was
+                    published as. The version comes from the inherited plugin-version table, because
+                    the preflight rejects a child-owned version.
                 -->
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
@@ -709,6 +752,47 @@
                                 tree-mutation check reads as a build that edits its own sources.
                             -->
                             <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <!--
+                                What the JAR carries is what a run reaches. Two kinds of library never
+                                are: the annotations a compiler reads and discards, and the telemetry
+                                the grammar engine reports to a collector, which a run that opens no
+                                network connection never reaches. Every artifact named here was left
+                                out of a classpath and the run repeated, and each command answered
+                                with the same bytes as before, which is how the list was arrived at
+                                and is how it should be added to. An artifact the JAR does not carry is
+                                an artifact nobody has to read an advisory about.
+                            -->
+                            <artifactSet>
+                                <excludes>
+                                    <exclude>*:airness-annotations</exclude>
+                                    <exclude>*:animal-sniffer-annotations</exclude>
+                                    <exclude>*:annotations</exclude>
+                                    <exclude>*:error_prone_annotations</exclude>
+                                    <exclude>*:j2objc-annotations</exclude>
+                                    <exclude>*:jspecify</exclude>
+                                    <exclude>*:jsr305</exclude>
+                                    <exclude>*:lombok</exclude>
+                                    <exclude>*:spotbugs-annotations</exclude>
+                                    <exclude>*:grpc-netty-shaded</exclude>
+                                    <exclude>*:HdrHistogram</exclude>
+                                    <exclude>*:LatencyUtils</exclude>
+                                    <exclude>*:lucene-backward-codecs</exclude>
+                                    <exclude>*:lucene-core</exclude>
+                                    <exclude>*:micrometer-core</exclude>
+                                    <exclude>*:micrometer-registry-prometheus</exclude>
+                                    <exclude>*:resilience4j-circuitbreaker</exclude>
+                                    <exclude>*:resilience4j-core</exclude>
+                                    <exclude>*:resilience4j-micrometer</exclude>
+                                    <exclude>*:simpleclient</exclude>
+                                    <exclude>*:simpleclient_common</exclude>
+                                    <exclude>*:simpleclient_guava</exclude>
+                                    <exclude>*:simpleclient_tracer_common</exclude>
+                                    <exclude>*:simpleclient_tracer_otel</exclude>
+                                    <exclude>*:simpleclient_tracer_otel_agent</exclude>
+                                    <exclude>*:vavr</exclude>
+                                    <exclude>*:vavr-match</exclude>
+                                </excludes>
+                            </artifactSet>
                             <transformers>
                                 <transformer
                                     implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
@@ -724,14 +808,15 @@
                                         replace.
                                     -->
                                     <!--
-                                        The host run reads whether each of its streams is a terminal
-                                        through the C library the process already runs on, which is a
-                                        restricted call. Undeclared, the runtime writes four lines of
-                                        its own to standard error before the run has said anything,
-                                        which would break the rule that a run reports one diagnostic.
-                                        The runtime image passes the same permission on its command
-                                        line, because it starts the archive by class path rather than
-                                        as an executable JAR.
+                                        A run reads whether each of its streams is a terminal through
+                                        the C library the process already runs on, and loads the
+                                        native libraries of JRuby and of the model runtime, all of them
+                                        restricted calls. Undeclared, the runtime writes lines of its
+                                        own to standard error before the run has said anything, which
+                                        would break the rule that a run reports one diagnostic. The
+                                        runtime image passes the same permission on its command line,
+                                        because it starts the archive by class path rather than as an
+                                        executable JAR.
                                     -->
                                     <manifestEntries>
                                         <Multi-Release>true</Multi-Release>
@@ -758,6 +843,17 @@
                                 <transformer
                                     implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
                                     <resource>META-INF/NOTICE</resource>
+                                </transformer>
+                                <!--
+                                    Each language module of the grammar engine names its languages in a
+                                    file of the same name, and the engine finds a language only through
+                                    that file. Kept once, it would find English or Polish and not both.
+                                    The engine reads a key the file repeats as one value per line, so the
+                                    two files are joined rather than either one kept.
+                                -->
+                                <transformer
+                                    implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
+                                    <resource>META-INF/org/languagetool/language-module.properties</resource>
                                 </transformer>
                             </transformers>
                             <filters>
@@ -786,78 +882,4 @@
             </plugin>
         </plugins>
     </build>
-
-    <profiles>
-        <!--
-            Resolves the Java libraries the runtime image supplies, so that building the image needs
-            no network of its own. The header of the Dockerfile states why the host resolves them, and
-            the image copies what the host resolved.
-
-            The libraries are provided rather than compile dependencies. The container supplies them
-            at run time, which keeps them out of the shaded JAR and keeps that JAR small.
-
-            Run this profile on its own goal rather than through a lifecycle phase:
-
-              mvn -Pimage dependency:copy-dependencies
-        -->
-        <profile>
-            <id>image</id>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-dependency-plugin</artifactId>
-                        <configuration>
-                            <outputDirectory>${project.build.directory}/image-lib</outputDirectory>
-                            <includeScope>provided</includeScope>
-                            <excludeTransitive>false</excludeTransitive>
-                            <overWriteIfNewer>true</overWriteIfNewer>
-                            <!--
-                                What the image carries is what a run inside it reaches. Two kinds of
-                                library never are: the annotations a compiler reads and discards, and
-                                the telemetry LanguageTool reports to a collector that a container run
-                                with no network has none of. Every artifact named here was left out of
-                                a classpath and the run repeated, and each command answered with the
-                                same bytes as before, which is how the list was arrived at and is how
-                                it should be added to.
-
-                                An artifact the image does not carry is an artifact nobody has to read
-                                an advisory about, so the list is worth keeping rather than letting the
-                                scope decide.
-                            -->
-                            <excludeArtifactIds>
-                                airness-annotations,
-                                animal-sniffer-annotations,
-                                annotations,
-                                error_prone_annotations,
-                                j2objc-annotations,
-                                jspecify,
-                                jsr305,
-                                lombok,
-                                spotbugs-annotations,
-                                grpc-netty-shaded,
-                                HdrHistogram,
-                                LatencyUtils,
-                                lucene-backward-codecs,
-                                lucene-core,
-                                micrometer-core,
-                                micrometer-registry-prometheus,
-                                resilience4j-circuitbreaker,
-                                resilience4j-core,
-                                resilience4j-micrometer,
-                                simpleclient,
-                                simpleclient_common,
-                                simpleclient_guava,
-                                simpleclient_tracer_common,
-                                simpleclient_tracer_otel,
-                                simpleclient_tracer_otel_agent,
-                                vavr,
-                                vavr-match
-                            </excludeArtifactIds>
-                        </configuration>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-    </profiles>
 </project>

@@ -8,9 +8,10 @@ import java.util.Optional;
  *
  * <p>The JAR the installer writes to the host carries the reference, and the copy the runtime image
  * carries at {@code /opt/adocent/adocent.jar} does not. That single difference is what tells a run
- * which side of the container boundary it is on, so the presence of this resource selects the
- * execution mode. Nothing outside the build can supply the reference: neither the configuration file
- * nor an environment variable is read here.
+ * which side of the container boundary it is on, so the presence of this resource decides whether a
+ * command that needs the image starts it or is performed where the run already is. Nothing outside
+ * the build can supply the reference: neither the configuration file nor an environment variable is
+ * read here.
  *
  * @param resource the absolute path of the reference inside the JAR
  */
@@ -49,19 +50,6 @@ public record RuntimeImageReference(String resource) {
      */
     public Optional<RuntimeImage> startable() {
         return this.carried().filter(RuntimeImage::startable).map(RuntimeImage::new);
-    }
-
-    /**
-     * Gives the side of the container boundary this copy of the JAR runs on.
-     *
-     * <p>The side is read from whether the resource is carried at all, which is the one difference
-     * the build makes between the two copies. What the carried reference happens to say is a question
-     * for the run that crosses, not for the reading that decides whether to.
-     *
-     * @return the execution mode the carried reference selects
-     */
-    public ExecutionMode mode() {
-        return this.carried().isPresent() ? ExecutionMode.HOST : ExecutionMode.IN_CONTAINER;
     }
 
     private Optional<String> carried() {

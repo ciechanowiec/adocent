@@ -33,16 +33,15 @@ log/
 node_modules/
 # END AIRNESS MANAGED: node
 
-# The build reads nothing of this repository but the two outputs and the start script the COPY
+# The build reads nothing of this repository but the JAR and the start script the COPY
 # instructions name, so nothing else is handed to the daemon. Withholding everything and naming back
 # what is copied is what keeps the context that size as the repository grows: the complete history
-# of a clone, the sources, the documents and the rest of the build directory are together some sixty
+# of a clone, the sources, the documents and the rest of the build directory are together several
 # times what the build reads, and a file added tomorrow is withheld by the same rule rather than by
 # an amendment to it. A COPY of something not named here fails the build, which is how the omission
 # is found.
 *
 !target/adocent.jar
-!target/image-lib
 !src/main/docker/start.sh
 
 # What is never handed to a build even where the rule above is relaxed. Every pattern below withholds

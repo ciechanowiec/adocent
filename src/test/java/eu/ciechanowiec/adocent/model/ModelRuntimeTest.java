@@ -4,14 +4,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import ai.onnxruntime.OrtEnvironment;
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.Linker;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
+import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 
@@ -36,6 +39,34 @@ class ModelRuntimeTest {
     @Test
     void startsTheOneEnvironmentOfTheProcess() {
         assertSame(ModelRuntime.environment(), OrtEnvironment.getEnvironment());
+    }
+
+    /*
+     * The runtime refuses a platform it carries no library for with an error of its own, and fails to
+     * link a library built for another processor with another, and either is named as the platform the
+     * run is on.
+     */
+    @Test
+    void namesThePlatformTheRuntimeCarriesNoLibraryFor() {
+        String expected = "The text recognition adocent carries runs on macOS with Apple Silicon and on Linux on "
+            + "x64 or arm64, and this Java runs on %s %s".formatted(
+                System.getProperty("os.name"), System.getProperty("os.arch")
+            );
+        FailedRunException refused = assertThrows(
+            FailedRunException.class, () -> ModelRuntime.loaded(ModelRuntimeTest::refused).close()
+        );
+        FailedRunException unlinked = assertThrows(
+            FailedRunException.class, () -> ModelRuntime.loaded(ModelRuntimeTest::unlinked).close()
+        );
+        assertEquals(List.of(expected, expected), List.of(refused.getMessage(), unlinked.getMessage()));
+    }
+
+    private static OrtEnvironment refused() {
+        throw new IllegalStateException("Unsupported arch:x86");
+    }
+
+    private static OrtEnvironment unlinked() {
+        throw new UnsatisfiedLinkError("libonnxruntime.dylib");
     }
 
     /*

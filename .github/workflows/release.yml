@@ -109,11 +109,6 @@ jobs:
       - name: 'Build the JAR the runtime image carries'
         run: mvn --batch-mode --no-transfer-progress clean package
 
-      - name: 'Resolve the Java libraries the runtime image carries'
-        # One resolution serves both platforms, because a Java dependency closure names no
-        # architecture, and it happens on the host because the image build has no network of its own.
-        run: mvn --batch-mode --no-transfer-progress -Pimage dependency:copy-dependencies
-
       - name: 'Create and push the release tag'
         id: release_tag
         # The tag names the commit and nothing else, so a rerun of this workflow on the same commit

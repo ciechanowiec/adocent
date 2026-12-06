@@ -3,7 +3,6 @@ package eu.ciechanowiec.adocent.cli;
 import eu.ciechanowiec.adocent.config.ConfiguredConversion;
 import eu.ciechanowiec.adocent.config.ConversionProfile;
 import eu.ciechanowiec.adocent.container.ContainerCommand;
-import eu.ciechanowiec.adocent.container.RuntimeSupply;
 import eu.ciechanowiec.adocent.convert.ConversionRun;
 import eu.ciechanowiec.adocent.convert.OutputFormat;
 import eu.ciechanowiec.adocent.host.ConfigurationFile;
@@ -94,15 +93,6 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
         return Optional.of(
             new ContainerCommand(CommandGrammar.CONVERT, List.of(this.document()), this.requested())
         );
-    }
-
-    /*
-     * A conversion renders the document with the libraries and finishes an export with the conversion
-     * tools. It reads no archived source and no picture of text, so it needs no recognition model.
-     */
-    @Override
-    public Set<RuntimeSupply> needs() {
-        return Set.of(RuntimeSupply.DOCUMENT_LIBRARIES, RuntimeSupply.CONVERSION_TOOLS, RuntimeSupply.ISOLATION);
     }
 
     @Override

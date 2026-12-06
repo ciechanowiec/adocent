@@ -20,7 +20,7 @@ import org.apache.pdfbox.rendering.PDFRenderer;
  * break is still one wording.
  *
  * <p>The pages are rendered inside the process by the library that reads the text layer. A scan
- * stored as JBIG2 is decoded by the image plugin the runtime image carries beside it, and one stored
+ * stored as JBIG2 is decoded by the image plugin the JAR carries beside it, and one stored
  * as JPEG 2000 by the decoder adocent carries itself, which runs as WebAssembly, so no page needs a
  * native library of the host. A page is rendered into memory and recognized straight away, so no
  * picture is ever written out.

@@ -34,7 +34,7 @@ record InstallerSandbox(Path root, String shell) {
     private static final Path INSTALLER = Path.of("install.sh").toAbsolutePath();
 
     private static final List<String> UTILITIES = List.of(
-        "cat", "chmod", "cp", "cut", "grep", "head", "mkdir", "mv", "rm", "sed"
+        "cat", "chmod", "cp", "cut", "grep", "head", "mkdir", "mktemp", "mv", "rm", "sed"
     );
 
     /*
@@ -70,6 +70,7 @@ record InstallerSandbox(Path root, String shell) {
         InstallerSandbox sandbox = new InstallerSandbox(root, shell);
         Files.createDirectories(sandbox.home());
         Files.createDirectories(sandbox.tools());
+        Files.createDirectories(sandbox.temporary());
         Files.createDirectories(sandbox.elsewhere());
         UTILITIES.forEach(sandbox::forward);
         sandbox.forwardDigesters();
@@ -87,6 +88,15 @@ record InstallerSandbox(Path root, String shell) {
      */
     Path tools() {
         return this.root().resolve("tools");
+    }
+
+    /**
+     * Gives the directory the installer is told to keep its temporary files in.
+     *
+     * @return the temporary directory of the run
+     */
+    Path temporary() {
+        return this.root().resolve("temporary");
     }
 
     /**
@@ -192,6 +202,7 @@ record InstallerSandbox(Path root, String shell) {
         environment.clear();
         environment.put("HOME", this.home().toString());
         environment.put("PATH", path);
+        environment.put("TMPDIR", this.temporary().toString());
         environment.put(ACCOUNT_SHELL, this.shell());
         int code = builder.start().waitFor();
         return new InstallerOutcome(code, Files.readString(output), Files.readString(diagnostics));

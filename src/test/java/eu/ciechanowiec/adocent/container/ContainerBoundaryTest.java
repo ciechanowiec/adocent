@@ -5,12 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
-import java.util.EnumSet;
 import java.util.Optional;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 
 /*
  * The side of the boundary is read from the carried reference alone, so every reading here is a
@@ -43,30 +39,13 @@ class ContainerBoundaryTest {
     }
 
     /*
-     * One need the host does not supply is enough to cross, whichever need it is.
-     */
-    @ParameterizedTest
-    @EnumSource(RuntimeSupply.class)
-    void crossesFromTheHostForAnyOneNeedItDoesNotSupply(RuntimeSupply need) {
-        assertEquals(boundary(HOST_REFERENCE).crossing(), boundary(HOST_REFERENCE).crossingFor(Set.of(need)));
-    }
-
-    @Test
-    void performsInsideTheImageWhateverACommandNeeds() {
-        assertTrue(boundary(NO_REFERENCE).crossingFor(EnumSet.allOf(RuntimeSupply.class)).isEmpty());
-    }
-
-    /*
-     * A command needing nothing is performed where it is, and the reference is never asked for the
-     * image it names. A copy built outside a release carries a reference naming none, and a command
-     * that does need the image is the only one that learns so.
+     * A copy built outside a release carries a reference naming no image, and only a command that
+     * needs the image asks for it, which is when the copy learns so.
      */
     @Test
-    void neverAsksAReferenceNamingNoImageForACommandThatNeedsNothing() {
+    void refusesToCrossIntoTheImageAReferenceNamingNoneWouldStart() {
         ContainerBoundary unpublished = boundary(UNPUBLISHED);
-        assertTrue(unpublished.crossingFor(Set.of()).isEmpty());
-        Set<RuntimeSupply> needs = Set.of(RuntimeSupply.DOCUMENT_LIBRARIES);
-        assertThrows(FailedRunException.class, () -> unpublished.crossingFor(needs));
+        assertThrows(FailedRunException.class, unpublished::crossing);
     }
 
     @Test

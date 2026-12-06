@@ -4,14 +4,13 @@
 # toolchain on every host. Build it from the repository root:
 #
 #   mvn clean package
-#   mvn -Pimage dependency:copy-dependencies
 #   docker build --tag ghcr.io/ciechanowiec/adocent:local .
 #
-# The Java libraries are resolved by the host rather than by a stage of this build, because a container
-# on a network that intercepts TLS cannot reach Maven Central while the host running the build already
-# can. Resolving them on the host also leaves this build with no network of its own beyond the base
-# image it starts from. The recognition models travel inside the JAR, so the image carries the one copy
-# of them that the tests read with.
+# The JAR carries every Java library a run reaches and the recognition models, and the host builds it
+# rather than a stage of this build, because a container on a network that intercepts TLS cannot reach
+# Maven Central while the host running the build already can. The image copies that one JAR, so it
+# runs the same libraries and the one copy of the models the tests read with, and adds what lies
+# outside Java: the tools a conversion finishes with and the fonts it sets type in.
 #
 # That is the build ./install.sh performs, and the tag is how the build is reached rather than what
 # the JAR it installs names. The installer asks docker image inspect for the image ID the tag points
@@ -48,7 +47,7 @@ ARG JAVA_IMAGE=eclipse-temurin:25-jdk@sha256:e787e08ef76f4c16866108cd7f9fcd96a68
 # A Java 25 runtime and the JDK jar tool that lists archive entries below, Pandoc for DOCX conversion,
 # qpdf for the lossless recompression that finishes a PDF export, and the fonts the PDF backend renders
 # with. Reading an archived PDF needs no tool here: its text layer is read and its pages are rendered
-# by a Java library, and the recognition models are run by another, both carried beside the others.
+# by a Java library, and the recognition models are run by another, both carried in the JAR.
 #
 # Each package is pinned to the version the distribution of the base image supplies, so a rebuild puts
 # the same tools under the JAR. A version the distribution has since replaced fails the build rather
@@ -74,23 +73,22 @@ FROM external-tools AS runtime
 # A step that pipes one command into another fails when any of them fails, not only the last one.
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-# AsciidoctorJ with the PDF backend, the LanguageTool engine with the English and Polish models, PDFBox
-# with the JBIG2 decoder it renders scans with, the WebAssembly runtime that runs the JPEG 2000 decoder
-# the JAR carries, the ONNX Runtime that executes the recognition models, and the WEBP decoder, as the
-# host resolved them.
-COPY target/image-lib /opt/adocent/lib
+# The JAR with every library and model a run reaches: AsciidoctorJ with the PDF backend, the
+# LanguageTool engine with the English and Polish models, PDFBox with the JBIG2 decoder it renders
+# scans with, the WebAssembly runtime that runs the JPEG 2000 decoder, the ONNX Runtime that executes
+# the recognition models, and the WEBP decoder.
 COPY target/adocent.jar /opt/adocent/adocent.jar
 
-# The ONNX Runtime archive carries a native library for every platform it is published for, and a
-# Linux container reaches only the two Linux ones. The macOS and Windows libraries, with the debug
-# symbols the macOS one travels with, are more than half of the archive, so they are taken out here.
-# The two Linux libraries are asserted to remain, so a moved archive layout fails the build rather
-# than leaving a runtime with no library to load.
+# The ONNX Runtime carries a native library for every platform it is published for, and a Linux
+# container reaches only the two Linux ones. The macOS and Windows libraries, with the debug symbols
+# the macOS one travels with, are a large part of the JAR, so they are taken out here. The two Linux
+# libraries are asserted to remain, so a moved archive layout fails the build rather than leaving a
+# runtime with no library to load.
 RUN set -eux; \
-    zip --delete /opt/adocent/lib/onnxruntime-1.29.0.jar \
+    zip --delete /opt/adocent/adocent.jar \
         'ai/onnxruntime/native/osx-aarch64/*' \
         'ai/onnxruntime/native/win-x64/*'; \
-    jar --list --file /opt/adocent/lib/onnxruntime-1.29.0.jar > /tmp/natives.txt; \
+    jar --list --file /opt/adocent/adocent.jar > /tmp/natives.txt; \
     grep -qx 'ai/onnxruntime/native/linux-x64/libonnxruntime.so' /tmp/natives.txt; \
     grep -qx 'ai/onnxruntime/native/linux-aarch64/libonnxruntime.so' /tmp/natives.txt; \
     rm /tmp/natives.txt
@@ -110,8 +108,7 @@ RUN set -eux; \
 # guideline the image carries with the flags the start script gives a lint, and the virtual machine keeps
 # those classes loaded and linked in an ahead-of-time cache that every later run starts from. A run
 # measured shorter by about a third of a second, on a one-paragraph document and on a long one alike.
-# The cache records the libraries and the JAR it was trained on, which is why it is made only after
-# both are final. The guideline yields findings outside this repository, so a lint that reports them
+# The cache records the JAR it was trained on, which is why it is made only after the JAR is final. The guideline yields findings outside this repository, so a lint that reports them
 # is a training run that worked, and only a run that failed stops the build. The training project is
 # set up by init itself, which creates the repository and commits to it. The image configures no Git
 # identity, and init refuses to commit under one Git would only guess, so the run is given one.
@@ -119,7 +116,7 @@ WORKDIR /tmp/training
 RUN set -euf; \
     java="java -XX:InitialRAMPercentage=12.5 -XX:TieredStopAtLevel=1 -Djava.io.tmpdir=/tmp -Duser.home=/tmp \
         --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow \
-        -cp /opt/adocent/adocent.jar:/opt/adocent/lib/*"; \
+        -cp /opt/adocent/adocent.jar"; \
     GIT_AUTHOR_NAME=adocent GIT_AUTHOR_EMAIL=adocent@localhost \
         GIT_COMMITTER_NAME=adocent GIT_COMMITTER_EMAIL=adocent@localhost \
         $java eu.ciechanowiec.adocent.cli.Adocent init > /dev/null; \

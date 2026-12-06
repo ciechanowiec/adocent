@@ -24,10 +24,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 /**
  * The host commands run out of the archive the reader is given.
  *
- * <p>Every other test here runs adocent off the test classpath, which holds the libraries the runtime
- * image supplies as well as the ones the archive carries. The archive carries only the second kind, so
- * a host command reaching a class of the first kind passes every test and then fails for the reader
- * with a class that cannot be found. Nothing but running the archive tells the two classpaths apart.
+ * <p>Every other test here runs adocent off the test classpath, which holds the classes and the
+ * libraries where the build left them. The archive carries them shaded into one file, so a library it
+ * left out, or a resource of which it kept one copy where two libraries carried one each, passes every
+ * test and then fails for the reader. Nothing but running the archive tells the two apart.
  *
  * <p>The archive also carries a runtime image reference, which no test classpath does, and a copy
  * built outside a release carries one naming no image at all. A host command needs no image and must

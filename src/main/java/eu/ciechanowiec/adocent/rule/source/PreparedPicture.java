@@ -10,7 +10,7 @@ import javax.imageio.ImageIO;
  * One archived picture, decoded and read by the recognition models.
  *
  * <p>The runtime decodes every picture format the extraction table names, the WEBP format through
- * the plugin the runtime image carries beside the others. A picture the runtime cannot decode,
+ * the plugin the JAR carries beside the others. A picture the runtime cannot decode,
  * whether the decoder answers nothing or fails over the bytes, is a picture no text is read in, and
  * the quote check reports it as one to be verified by eye.
  *

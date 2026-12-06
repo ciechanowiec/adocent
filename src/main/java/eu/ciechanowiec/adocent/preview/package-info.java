@@ -5,7 +5,7 @@
  * <p>The two sides speak one JSON object per line: the host asks for an update of the document as the
  * watched files stood when it read them, and the image answers with the rendering, with the reason it
  * has none, and later with the findings of the same state. Nothing here renders or lints, so the host
- * reads and writes the exchange without the libraries the runtime image supplies.
+ * reads and writes the exchange without loading the libraries that do.
  */
 @NullMarked
 package eu.ciechanowiec.adocent.preview;

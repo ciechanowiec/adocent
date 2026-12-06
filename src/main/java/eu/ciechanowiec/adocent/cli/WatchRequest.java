@@ -4,7 +4,6 @@ import eu.ciechanowiec.adocent.container.ContainerCommand;
 import eu.ciechanowiec.adocent.container.ContainerRun;
 import eu.ciechanowiec.adocent.container.DockerInvocation;
 import eu.ciechanowiec.adocent.container.HostSystem;
-import eu.ciechanowiec.adocent.container.RuntimeSupply;
 import eu.ciechanowiec.adocent.host.HostAccount;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
@@ -20,7 +19,6 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
-import java.util.Set;
 import lombok.SneakyThrows;
 
 /**
@@ -31,6 +29,9 @@ import lombok.SneakyThrows;
  * the run lasts. Inside the runtime image it is that container, answering the requests its standard
  * input carries. It is therefore never handed over as a container command, because a container
  * command ends before the host reads what it produced, and this one is read while it runs.
+ *
+ * <p>The half inside the image is the only one that answers those requests, so a run on the host
+ * always starts the image, although it could render and lint the document itself.
  *
  * @param document the document to show
  * @param shown    how the report names the document to the person who asked for it
@@ -58,20 +59,11 @@ public record WatchRequest(SafePath document, ShownPath shown, InputStream input
 
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
-        environment.crossingFor(this).ifPresentOrElse(
+        environment.crossing().ifPresentOrElse(
             invocation -> this.watched(invocation, environment),
             () -> this.served(environment.account(), environment)
         );
         return ExitCode.COMPLETED;
-    }
-
-    /*
-     * The container the preview starts renders the document as a page and lints it, so it needs what
-     * a lint needs and none of the tools a conversion finishes an export with.
-     */
-    @Override
-    public Set<RuntimeSupply> needs() {
-        return LintRequest.NEEDS;
     }
 
     @Override

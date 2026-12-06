@@ -78,5 +78,5 @@ exec java \
     -Duser.home=/tmp \
     --enable-native-access=ALL-UNNAMED \
     --sun-misc-unsafe-memory-access=allow \
-    -cp '/opt/adocent/adocent.jar:/opt/adocent/lib/*' \
+    -cp /opt/adocent/adocent.jar \
     eu.ciechanowiec.adocent.cli.Adocent "$@"

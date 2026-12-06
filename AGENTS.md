@@ -39,9 +39,9 @@ Each directory a module lists in `airness.node.projects` is a node project. In i
 
 ## Runtime boundaries
 
-- The installed host launcher runs the executable JAR. Lint, conversion, and rule listing execute in the matching container. Preview owns a host server and a persistent container process.
-- The source installer builds a local image and pins the installed JAR to that image. Release publication supplies the immutable registry reference. Configuration cannot override this pairing.
-- Git initialization, identity, hooks, signing, and opening the browser belong to the host account. Container work must preserve repository path checks, reject symbolic links, and remain offline.
+- The installed host launcher runs the executable JAR, which carries every Java library and the recognition models without relocating any package. Lint and rule listing execute in the launcher's process. Conversion executes in the matching container for its external tools. Only macOS on Apple Silicon and Linux on x64 or arm64 are supported, the platforms the JAR carries a native ONNX Runtime for, and the installer refuses a Java running on any other. Preview owns a host server and a persistent container process.
+- The source installer builds a local image and pins the installed JAR to that image. Release publication supplies the immutable registry reference. Configuration cannot override this pairing. The installer trains the launcher's startup cache through the launcher itself, so the cache and every later run share their JVM options.
+- Git initialization, identity, hooks, signing, and opening the browser belong to the host account. Lint and container work must preserve repository path checks, reject symbolic links, and remain offline. A host lint reads no file outside the repository apart from the application, Java, and its own temporary files, and `OfflineLintIT` proves that from the packaged JAR.
 - The preview's page, scripts, and stylesheets belong to the node project in `src/main/frontend/`. The build places them together in the archive's `watch/` directory, and the preview server answers for every module and stylesheet there.
 - Keep source extraction and rendering algorithms beside their implementation. Public coverage, accepted formats, author actions, and observable limitations belong in the manual and catalogs.
 

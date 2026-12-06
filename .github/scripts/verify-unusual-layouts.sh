@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Runs container commands of the adocent JAR this checkout builds over repositories whose layout a
-# container command once failed on.
+# Runs the commands of the adocent JAR this checkout builds over repositories whose layout a command
+# once failed on.
 #
 # The Maven tests stand a scripted program in for docker, because nothing adocent contributes to its
 # own verification may require a running Docker daemon. What such a program can't show is whether
 # the real Docker and the real Git inside the runtime image accept what adocent hands them. This
 # script shows that, for a repository whose path holds a colon, one whose path holds a comma and a
 # space, a linked Git worktree, and a Git submodule. Each of them is linted and has its rules listed,
-# and a run that ends in an operational failure fails the script.
+# which the JAR performs on the host, and is converted to HTML, which it hands to the runtime image.
+# A run that ends in an operational failure fails the script.
 #
 # Build the runtime image from this checkout first, then run the script from anywhere:
 #
 #   mvn clean package
-#   mvn -Pimage dependency:copy-dependencies
 #   docker build --tag adocent:verify .
 #   .github/scripts/verify-unusual-layouts.sh adocent:verify
 #
@@ -79,8 +79,10 @@ project() {
     git -C "$1" commit --quiet -m 'Add the writing project'
 }
 
-# Lints the starter document and lists the rules. Lint answers 1 when it finds an error, which is a
-# completed assessment, and anything above that is a run that could not assess the document.
+# Lints the document, lists the rules and converts the document. Lint answers 1 when it finds an
+# error, which is a completed assessment, and anything above that is a run that could not assess the
+# document. The conversion is the command that crosses into the runtime image, so it is what puts
+# the layout in front of the real Docker and of the Git inside the image.
 assessed() {
     local status=0
     (cd "$2" && java -jar "${JAR}" lint README.adoc --json > "${WORK}/answer.json" 2> "${WORK}/diagnostic.txt") ||
@@ -93,7 +95,12 @@ assessed() {
         cat "${WORK}/diagnostic.txt" >&2
         fail "Listing the rules of ${1} failed"
     }
-    report "Lint and rules completed in ${1}"
+    (cd "$2" && java -jar "${JAR}" convert README.adoc --to html > /dev/null 2> "${WORK}/diagnostic.txt") || {
+        cat "${WORK}/diagnostic.txt" >&2
+        fail "Converting the document of ${1} failed"
+    }
+    [[ -s "$2/README.html" ]] || fail "Converting the document of ${1} wrote no README.html"
+    report "Lint, rules and conversion completed in ${1}"
 }
 
 colon() {
@@ -140,7 +147,7 @@ main() {
     comma
     worktree
     submodule
-    report 'Every container command completed over every layout'
+    report 'Every command completed over every layout'
 }
 
 main "$@"
