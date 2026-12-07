@@ -5,10 +5,12 @@ import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.RandomAccessFile;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -140,8 +142,8 @@ record CompactedPdf(Rendering pdf) implements Rendering {
     private static void restated(Path file, float declared) throws IOException {
         byte[] stated = header(declared);
         if (!Arrays.equals(header(Math.max(WRITTEN, declared)), stated)) {
-            try (RandomAccessFile written = new RandomAccessFile(file.toFile(), "rw")) {
-                written.write(stated);
+            try (FileChannel written = FileChannel.open(file, StandardOpenOption.WRITE)) {
+                written.write(ByteBuffer.wrap(stated), 0);
             }
         }
     }
