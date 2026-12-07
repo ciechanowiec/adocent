@@ -46,7 +46,9 @@ class RepositoryPathsTest {
         value = {
             "HTML|:data-uri:~~== Body~~:imagesdir: OUTSIDE~~image::picture.png[A picture]",
             "HTML|:data-uri:~:icons:~:target: OUTSIDE/picture~~== Body~~The icon:{target}[] is drawn.",
-            "PDF|~== Body~~:back-cover-image: OUTSIDE/picture.png~~Text."
+            "PDF|~== Body~~:back-cover-image: OUTSIDE/picture.png~~Text.",
+            "PDF|~== Body~~A picture pass:[<img src=\"OUTSIDE/picture.png\" alt=\"x\" width=\"12\">] stands inline.",
+            "PDF|~== Body~~image::outward.svg[A linked picture]"
         }
     )
     void refusesWhatTheConverterWouldResolveOutsideTheRepository(
@@ -72,6 +74,18 @@ class RepositoryPathsTest {
 
     @Test
     @SneakyThrows
+    void drawsAPictureAnInlineTagOrAnSvgNamesInsideTheRepositoryAsBefore(@TempDir Path root, @TempDir Path outside) {
+        Path pdf = converted(
+            root, outside,
+            "\n== Body\n\nA picture pass:[<img src=\"" + root.resolve("inside.png")
+                + "\" alt=\"x\" width=\"12\">] stands inline.\n\nimage::inward.svg[A linked picture]",
+            OutputFormat.PDF
+        );
+        assertTrue(Files.size(pdf) > 0);
+    }
+
+    @Test
+    @SneakyThrows
     void drawsABackCoverInsideTheRepositoryAsBefore(@TempDir Path root, @TempDir Path outside) {
         Path pdf = converted(root, outside, "\n== Body\n\n:back-cover-image: inside.png\n\nText.", OutputFormat.PDF);
         assertTrue(Files.size(pdf) > 0);
@@ -79,13 +93,27 @@ class RepositoryPathsTest {
 
     @SneakyThrows
     private static Path converted(Path root, Path outside, String header, OutputFormat format) {
-        ConvertWorkspace workspace = ConvertWorkspace.at(root);
         ImageIO.write(picture(), "png", outside.resolve("picture.png").toFile());
         ImageIO.write(picture(), "png", root.resolve("inside.png").toFile());
+        Files.writeString(root.resolve("outward.svg"), linking(outside.resolve("picture.png")));
+        Files.writeString(root.resolve("inward.svg"), linking(root.resolve("inside.png")));
+        ConvertWorkspace workspace = ConvertWorkspace.at(root);
         String lines = header.replace(LINE, "\n").replace(OUTSIDE, outside.toString());
         SafePath input = workspace.written("= Probe\n" + lines + "\n");
         new ConversionRun(ProjectRuleSet.of(root), input).produced(Set.of(format));
         return root.resolve("document." + format.label());
+    }
+
+    /*
+     * An SVG picture that draws the picture at the given path.
+     */
+    private static String linking(Path picture) {
+        return """
+            <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" \
+            width="16" height="16" viewBox="0 0 16 16">
+              <image x="0" y="0" width="16" height="16" xlink:href="%s"/>
+            </svg>
+            """.formatted(picture);
     }
 
     private static BufferedImage picture() {

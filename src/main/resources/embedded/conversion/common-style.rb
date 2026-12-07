@@ -438,3 +438,49 @@ module AdocentPdfImagePaths
 end
 
 Asciidoctor::PDF::Converter.prepend AdocentPdfImagePaths
+
+# Two readers of images reach a file without either method above. The formatter loads the picture an
+# img tag of formatted text names, and a raw img tag in a passthrough names one directly. The SVG
+# renderer loads each picture an SVG links to, and asciidoctor-pdf hands it no jail in the unsafe mode a
+# conversion runs in. Neither sees the document being converted, so the conversion marks it on its
+# thread for its length, and both readers hold each path to the repository of the marked document. An
+# image the converter wrote out itself, from data written into the document, is left alone as above.
+module AdocentConvertedDocument
+  KEY = :adocent_converted_document
+
+  def self.current
+    Thread.current[KEY]
+  end
+
+  def convert_document doc
+    previous = Thread.current[KEY]
+    Thread.current[KEY] = doc
+    super
+  ensure
+    Thread.current[KEY] = previous
+  end
+end
+
+Asciidoctor::PDF::Converter.prepend AdocentConvertedDocument
+
+module AdocentFormattedImagePaths
+  def wrap fragments
+    if (doc = AdocentConvertedDocument.current)
+      written = (@document.instance_variable_get :@tmp_files) || {}
+      fragments.each do |fragment|
+        next unless (path = fragment[:image_path]) && !(written.value? path)
+        AdocentRepositoryPaths.verified doc, path
+      end
+    end
+    super
+  end
+end
+
+Prawn::Text::Formatted::Box.prepend AdocentFormattedImagePaths
+
+Prawn::SVG::Loaders::File.prepend (Module.new do
+  def assert_valid_path! path
+    super
+    (doc = AdocentConvertedDocument.current) && (AdocentRepositoryPaths.verified doc, path)
+  end
+end)
