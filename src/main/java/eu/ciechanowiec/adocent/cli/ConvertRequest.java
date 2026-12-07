@@ -14,6 +14,7 @@ import eu.ciechanowiec.adocent.report.ConversionReport;
 import eu.ciechanowiec.adocent.report.Decoration;
 import eu.ciechanowiec.adocent.report.Elapsed;
 import eu.ciechanowiec.adocent.report.ProducedFile;
+import eu.ciechanowiec.adocent.report.Progress;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -79,10 +80,22 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
      */
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
-        new ConversionRun(ProjectRuleSet.of(environment.workingDirectory()), this.document())
-            .produced(this.formats());
+        this.converted(environment);
         environment.write(this.presented("", environment.elapsed(), environment.decoration()));
         return ExitCode.COMPLETED;
+    }
+
+    /*
+     * The conversion is drawn over by the progress of the run, as it is while the runtime image performs
+     * it. The progress is taken back before the report is written, so the report starts on a line of
+     * its own, and a conversion that stops the run takes it back as well, so its diagnostic is never
+     * drawn over.
+     */
+    private void converted(ProjectEnvironment environment) {
+        try (Progress _ = environment.progress(this.label())) {
+            new ConversionRun(ProjectRuleSet.of(environment.workingDirectory()), this.document())
+                .produced(this.formats());
+        }
     }
 
     /*

@@ -170,6 +170,24 @@ class ContainerDispatchTest {
         assertTrue(outcome.output().contains("README.pdf"), outcome.output());
     }
 
+    /*
+     * A person watching a conversion performed on the host is shown what it waits on, as a person
+     * watching one the runtime image performs is. The line is taken back before the report is written.
+     */
+    @Test
+    void drawsWhatAHostConversionIsDoingAndTakesItBackBeforeTheReport(@TempDir Path workspace, @TempDir Path tools) {
+        RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
+        CommandRun.inRepositoryAt(workspace).initialized();
+        Outcome outcome = hosted(workspace, docker).performWatched(
+            CommandGrammar.CONVERT, DOCUMENT, CommandGrammar.FORMAT_OPTION, HTML
+        );
+        assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
+        assertTrue(outcome.diagnostics().contains("Converting README.adoc into html"), outcome.diagnostics());
+        assertTrue(outcome.diagnostics().endsWith("\r\033[2K"), outcome.diagnostics());
+        assertTrue(outcome.output().contains("README.html"), outcome.output());
+        assertEquals(List.of(), docker.recorded());
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {HTML, PDF})
     @SneakyThrows
