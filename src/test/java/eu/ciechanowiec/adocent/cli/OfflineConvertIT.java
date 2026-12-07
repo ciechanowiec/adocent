@@ -200,15 +200,18 @@ class OfflineConvertIT {
     @SneakyThrows
     private static List<String> fonts(Path pdf) {
         try (PDDocument document = Loader.loadPDF(pdf.toFile())) {
-            COSDocument structure = document.getDocument();
-            return List.copyOf(structure.getXrefTable().keySet()).stream()
-                .map(key -> structure.getObjectFromPool(key).getObject())
-                .filter(COSDictionary.class::isInstance)
-                .map(COSDictionary.class::cast)
-                .filter(dictionary -> COSName.FONT.equals(dictionary.getCOSName(COSName.TYPE)))
-                .map(OfflineConvertIT::unprefixed)
-                .toList();
+            return fonts(document.getDocument());
         }
+    }
+
+    private static List<String> fonts(COSDocument structure) {
+        return List.copyOf(structure.getXrefTable().keySet()).stream()
+            .map(key -> structure.getObjectFromPool(key).getObject())
+            .filter(COSDictionary.class::isInstance)
+            .map(COSDictionary.class::cast)
+            .filter(dictionary -> COSName.FONT.equals(dictionary.getCOSName(COSName.TYPE)))
+            .map(OfflineConvertIT::unprefixed)
+            .toList();
     }
 
     private static String unprefixed(COSDictionary font) {

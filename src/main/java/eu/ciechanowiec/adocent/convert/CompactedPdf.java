@@ -20,8 +20,6 @@ import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.cos.COSArray;
 import org.apache.pdfbox.cos.COSDocument;
 import org.apache.pdfbox.cos.COSName;
-import org.apache.pdfbox.cos.COSObjectKey;
-import org.apache.pdfbox.cos.COSStream;
 import org.apache.pdfbox.cos.COSString;
 import org.apache.pdfbox.io.MemoryUsageSetting;
 import org.apache.pdfbox.pdfwriter.compress.COSWriterCompressionPool;
@@ -109,25 +107,33 @@ record CompactedPdf(Rendering pdf) implements Rendering {
             PDDocument document = Loader.loadPDF(source.toFile(), MemoryUsageSetting.setupMixed(MEMORY).streamCache);
             OutputStream output = new BufferedOutputStream(Files.newOutputStream(target))
         ) {
-            COSDocument structure = document.getDocument();
-            recompressed(structure);
-            byte[] identifier = identifier(source);
-            structure.getTrailer().setItem(
-                COSName.ID, new COSArray(List.of(new COSString(identifier), new COSString(identifier)))
-            );
+            recompressed(document.getDocument());
+            identified(document.getDocument(), identifier(source));
             float declared = Math.max(OBJECT_STREAMS, document.getVersion());
-            structure.setVersion(Math.max(WRITTEN, declared));
+            document.getDocument().setVersion(Math.max(WRITTEN, declared));
             document.save(output, CompressParameters.DEFAULT_COMPRESSION);
             return declared;
         }
     }
 
+    /*
+     * The streams are listed in full before any of them is written again, so the cross-reference is not
+     * walked while the objects it names change.
+     */
     private static void recompressed(COSDocument structure) throws IOException {
-        for (COSObjectKey key : List.copyOf(structure.getXrefTable().keySet())) {
-            if (structure.getObjectFromPool(key).getObject() instanceof COSStream stream) {
-                new RecompressedStream(stream).deflated();
-            }
+        List<RecompressedStream> streams = List.copyOf(structure.getXrefTable().keySet()).stream()
+            .map(key -> structure.getObjectFromPool(key).getObject())
+            .flatMap(object -> RecompressedStream.of(object).stream())
+            .toList();
+        for (RecompressedStream stream : streams) {
+            stream.deflated();
         }
+    }
+
+    private static void identified(COSDocument structure, byte[] identifier) {
+        structure.getTrailer().setItem(
+            COSName.ID, new COSArray(List.of(new COSString(identifier), new COSString(identifier)))
+        );
     }
 
     /*

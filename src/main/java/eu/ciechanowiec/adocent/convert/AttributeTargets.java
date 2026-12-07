@@ -84,6 +84,10 @@ record AttributeTargets(ProjectRepository repository, SafePath input, Document d
 
     private static final String STYLESHEET = "stylesheet";
 
+    private static final String LINKED = "linkcss";
+
+    private static final String COPIED = "copycss";
+
     private static final String FONT_ICONS = "font";
 
     /**
@@ -106,9 +110,15 @@ record AttributeTargets(ProjectRepository repository, SafePath input, Document d
     private void stylesheets() {
         Optional<String> sheet = this.attribute(STYLESHEET).filter(value -> !DEFAULT_STYLESHEETS.contains(value));
         String directory = this.attribute("stylesdir").orElse(".");
-        if (!this.attributes().containsKey("linkcss")) {
+        if (this.attributes().containsKey(LINKED)) {
+            this.linked(sheet, directory);
+        } else {
             sheet.ifPresent(value -> this.directory(directory).ifPresent(start -> this.local(value, start)));
-        } else if (this.attributes().containsKey("copycss")) {
+        }
+    }
+
+    private void linked(Optional<String> sheet, String directory) {
+        if (this.attributes().containsKey(COPIED)) {
             this.local(directory, this.base());
             sheet.ifPresent(value -> this.copied(value, directory));
         }
@@ -116,7 +126,7 @@ record AttributeTargets(ProjectRepository repository, SafePath input, Document d
 
     private void copied(String sheet, String directory) {
         this.directory(directory).ifPresent(destination -> this.local(sheet, destination));
-        String source = this.attribute("copycss").filter(value -> !value.isEmpty()).orElse(sheet);
+        String source = this.attribute(COPIED).filter(value -> !value.isEmpty()).orElse(sheet);
         this.local(source, this.base());
     }
 

@@ -39,6 +39,19 @@ record RecompressedStream(COSStream stream) {
     );
 
     /**
+     * Takes an object of a PDF as a stream to deflate again, when it is a stream.
+     *
+     * @param object any object of the PDF
+     * @return the stream, or nothing when the object is not one
+     */
+    static Optional<RecompressedStream> of(COSBase object) {
+        return Optional.of(object)
+            .filter(COSStream.class::isInstance)
+            .map(COSStream.class::cast)
+            .map(RecompressedStream::new);
+    }
+
+    /**
      * Deflates the stream again, or leaves it as it was when that would lose anything.
      *
      * @throws IOException when the stream cannot be decoded

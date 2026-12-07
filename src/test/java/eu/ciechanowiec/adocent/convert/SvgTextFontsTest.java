@@ -90,15 +90,18 @@ class SvgTextFontsTest {
     @SneakyThrows
     private static Set<String> fonts(Path pdf) {
         try (PDDocument document = Loader.loadPDF(pdf.toFile())) {
-            COSDocument structure = document.getDocument();
-            return List.copyOf(structure.getXrefTable().keySet()).stream()
-                .map(key -> structure.getObjectFromPool(key).getObject())
-                .filter(COSDictionary.class::isInstance)
-                .map(COSDictionary.class::cast)
-                .filter(dictionary -> COSName.FONT.equals(dictionary.getCOSName(COSName.TYPE)))
-                .map(SvgTextFontsTest::named)
-                .collect(Collectors.toCollection(TreeSet::new));
+            return fonts(document.getDocument());
         }
+    }
+
+    private static Set<String> fonts(COSDocument structure) {
+        return List.copyOf(structure.getXrefTable().keySet()).stream()
+            .map(key -> structure.getObjectFromPool(key).getObject())
+            .filter(COSDictionary.class::isInstance)
+            .map(COSDictionary.class::cast)
+            .filter(dictionary -> COSName.FONT.equals(dictionary.getCOSName(COSName.TYPE)))
+            .map(SvgTextFontsTest::named)
+            .collect(Collectors.toCollection(TreeSet::new));
     }
 
     private static String named(COSDictionary font) {

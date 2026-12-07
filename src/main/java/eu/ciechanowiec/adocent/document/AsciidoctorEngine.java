@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.airness.Justification;
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ import java.util.function.LongConsumer;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 import lombok.SneakyThrows;
 import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Attributes;
@@ -324,10 +326,11 @@ public record AsciidoctorEngine(Asciidoctor engine) {
     private static Asciidoctor started() {
         SILENCED.setLevel(Level.OFF);
         Asciidoctor engine = Asciidoctor.Factory.create();
-        for (String script : SCRIPTS) {
-            try (ByteArrayInputStream source = new ByteArrayInputStream(new CarriedResource(script).bytes())) {
-                engine.rubyExtensionRegistry().loadClass(source);
-            }
+        String scripts = SCRIPTS.stream()
+            .map(script -> new CarriedResource(script).text())
+            .collect(Collectors.joining(System.lineSeparator()));
+        try (ByteArrayInputStream source = new ByteArrayInputStream(scripts.getBytes(StandardCharsets.UTF_8))) {
+            engine.rubyExtensionRegistry().loadClass(source);
         }
         return engine;
     }
