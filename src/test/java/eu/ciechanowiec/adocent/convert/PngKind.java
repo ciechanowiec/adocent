@@ -1,8 +1,6 @@
 package eu.ciechanowiec.adocent.convert;
 
-import java.awt.color.ColorSpace;
 import java.awt.image.BufferedImage;
-import java.awt.image.DataBuffer;
 import java.awt.image.WritableRaster;
 import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
@@ -10,9 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Locale;
-import java.util.function.IntUnaryOperator;
 import java.util.stream.IntStream;
-import javax.imageio.ImageTypeSpecifier;
 import lombok.SneakyThrows;
 
 /**
@@ -39,15 +35,13 @@ enum PngKind {
 
     private static final int HEIGHT = 24;
 
-    private static final int BYTE = 0xFF;
-
     private static final int BITS = 8;
 
     private static final int NIBBLE = 4;
 
     private static final int NIBBLE_MASK = 0xF;
 
-    private static final int PALETTE_TYPE = 3;
+    private static final int COLOR_BANDS = 3;
 
     private static final int COLUMN_STEP = 7;
 
@@ -56,10 +50,6 @@ enum PngKind {
     private static final int BAND_STEP = 29;
 
     private static final int ENTRIES = 256;
-
-    private static final int GREEN_STEP = 3;
-
-    private static final int ALPHA_STEP = 5;
 
     private static final int DEEP = 16;
 
@@ -148,11 +138,10 @@ enum PngKind {
      */
     byte[] maskSamples() {
         ByteArrayOutputStream samples = new ByteArrayOutputStream();
-        this.pixels().forEach(
-            pixel -> samples.write(
-                this.colorType() == PALETTE_TYPE ? alpha(this.sample(pixel, 0)) : this.sample(pixel, this.colorBands())
-            )
-        );
+        boolean palette = this.colorType() == PngLayout.PALETTE;
+        this.pixels()
+            .map(pixel -> palette ? PngLayout.opacity(this.sample(pixel, 0)) : this.sample(pixel, this.colorBands()))
+            .forEach(samples::write);
         return samples.toByteArray();
     }
 
@@ -177,7 +166,7 @@ enum PngKind {
 
     private int colorBands() {
         return switch (this) {
-            case COLOR, COLOR_KEY, COLOR_ALPHA -> 3;
+            case COLOR, COLOR_KEY, COLOR_ALPHA -> COLOR_BANDS;
             default -> 1;
         };
     }
@@ -225,7 +214,8 @@ enum PngKind {
     }
 
     private BufferedImage drawn() {
-        BufferedImage canvas = this.specifier().createBufferedImage(this.width(), HEIGHT);
+        BufferedImage canvas = new PngLayout(this.colorType(), this.depth, this.split()).specifier()
+            .createBufferedImage(this.width(), HEIGHT);
         WritableRaster raster = canvas.getRaster();
         this.pixels().forEach(
             pixel -> IntStream.range(0, raster.getNumBands()).forEach(
@@ -233,48 +223,5 @@ enum PngKind {
             )
         );
         return canvas;
-    }
-
-    private ImageTypeSpecifier specifier() {
-        ColorSpace standard = ColorSpace.getInstance(ColorSpace.CS_sRGB);
-        return switch (this) {
-            case COLOR, COLOR_KEY -> ImageTypeSpecifier.createInterleaved(
-                standard, new int[] {0, 1, 2}, DataBuffer.TYPE_BYTE, false, false
-            );
-            case COLOR_ALPHA -> ImageTypeSpecifier.createInterleaved(
-                standard, new int[] {0, 1, 2, 3}, DataBuffer.TYPE_BYTE, true, false
-            );
-            case GRAY -> ImageTypeSpecifier.createGrayscale(BITS, DataBuffer.TYPE_BYTE, false);
-            case DEEP_GRAY -> ImageTypeSpecifier.createGrayscale(DEEP, DataBuffer.TYPE_USHORT, false);
-            case GRAY_ALPHA -> ImageTypeSpecifier.createGrayscale(BITS, DataBuffer.TYPE_BYTE, false, false);
-            case PALETTE, SMALL_PALETTE -> palette(this.depth, _ -> BYTE);
-            case TRANSLUCENT_PALETTE, TRANSLUCENT_SMALL_PALETTE -> palette(this.depth, PngKind::alpha);
-        };
-    }
-
-    /*
-     * A palette of an entry for every number the depth can hold, in colors no gray ramp could stand for,
-     * so the writer keeps it a palette.
-     */
-    private static ImageTypeSpecifier palette(int depth, IntUnaryOperator opacity) {
-        int entries = 1 << depth;
-        return ImageTypeSpecifier.createIndexed(
-            table(entries, entry -> entry), table(entries, entry -> BYTE - entry),
-            table(entries, entry -> entry * GREEN_STEP % ENTRIES), table(entries, opacity), depth, DataBuffer.TYPE_BYTE
-        );
-    }
-
-    private static byte[] table(int entries, IntUnaryOperator entry) {
-        byte[] table = new byte[entries];
-        IntStream.range(0, entries).forEach(index -> table[index] = (byte) entry.applyAsInt(index));
-        return table;
-    }
-
-    /*
-     * An opacity below full for every entry, because the writer moves a fully opaque entry to the end
-     * of a palette that has transparent ones, which would number every entry after it anew.
-     */
-    private static int alpha(int entry) {
-        return entry * ALPHA_STEP % BYTE;
     }
 }

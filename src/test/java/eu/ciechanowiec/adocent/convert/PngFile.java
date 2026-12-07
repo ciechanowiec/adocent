@@ -89,7 +89,7 @@ final class PngFile {
         String type = "";
         while (!END_OF_FILE.equals(type)) {
             int length = file.getInt(offset);
-            type = new String(this.content, offset + FIELD, FIELD, StandardCharsets.US_ASCII);
+            type = this.typeAt(offset);
             if (PIXEL_DATA.equals(type)) {
                 stored.write(this.content, offset + 2 * FIELD, length);
             }
@@ -114,6 +114,10 @@ final class PngFile {
         return new PngFile(extended);
     }
 
+    private String typeAt(int offset) {
+        return new String(this.content, offset + FIELD, FIELD, StandardCharsets.US_ASCII);
+    }
+
     private static byte[] chunk(String type, byte[] data) {
         byte[] named = type.getBytes(StandardCharsets.US_ASCII);
         CRC32 checksum = new CRC32();
@@ -127,7 +131,7 @@ final class PngFile {
     private int pixelDataStart() {
         ByteBuffer file = ByteBuffer.wrap(this.content);
         int offset = SIGNATURE;
-        while (!PIXEL_DATA.equals(new String(this.content, offset + FIELD, FIELD, StandardCharsets.US_ASCII))) {
+        while (!PIXEL_DATA.equals(this.typeAt(offset))) {
             offset += 3 * FIELD + file.getInt(offset);
         }
         return offset;

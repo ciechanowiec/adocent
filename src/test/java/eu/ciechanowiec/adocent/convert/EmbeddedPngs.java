@@ -100,7 +100,8 @@ record EmbeddedPngs(Path root) {
     private static Optional<COSStream> picture(PDResources resources, COSName name) {
         return Optional.of(resources.getXObject(name))
             .filter(PDImageXObject.class::isInstance)
-            .map(image -> ((PDImageXObject) image).getCOSObject());
+            .map(PDImageXObject.class::cast)
+            .map(PDImageXObject::getCOSObject);
     }
 
     private static PngKind kind(COSStream picture) {
