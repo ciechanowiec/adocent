@@ -7,7 +7,6 @@ import eu.ciechanowiec.adocent.convert.PreviewMark;
 import eu.ciechanowiec.adocent.convert.PreviewPicture;
 import eu.ciechanowiec.adocent.host.GitProgram;
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
-import eu.ciechanowiec.adocent.worker.CommittedPictures.PictureChanges;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
@@ -15,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -39,13 +39,13 @@ class CommittedPicturesTest {
 
     @Test
     void findsNothingInAnImageMatchingTheLastCommit(@TempDir Path root) {
-        committed(root, IMAGE, COMMITTED);
+        committed(root, IMAGE);
         assertEquals(PictureChanges.NONE, changes(root, Set.of(), IMAGE));
     }
 
     @Test
     void namesTheCommittedObjectOfAChangedImageAndCarriesItsBytes(@TempDir Path root) {
-        committed(root, IMAGE, COMMITTED);
+        committed(root, IMAGE);
         written(root, IMAGE, CHANGED);
         String object = objectOf(root, IMAGE);
         PictureChanges found = changes(root, Set.of(), IMAGE);
@@ -56,7 +56,7 @@ class CommittedPicturesTest {
 
     @Test
     void leavesOutTheBytesOfAnObjectTheHostHolds(@TempDir Path root) {
-        committed(root, IMAGE, COMMITTED);
+        committed(root, IMAGE);
         written(root, IMAGE, CHANGED);
         String object = objectOf(root, IMAGE);
         PictureChanges found = changes(root, Set.of(object), IMAGE);
@@ -66,8 +66,8 @@ class CommittedPicturesTest {
 
     @Test
     void carriesTheBytesOfOneObjectOnceForTwoImagesHoldingThem(@TempDir Path root) {
-        committed(root, IMAGE, COMMITTED);
-        committed(root, OTHER, COMMITTED);
+        committed(root, IMAGE);
+        committed(root, OTHER);
         written(root, IMAGE, CHANGED);
         written(root, OTHER, CHANGED);
         PictureChanges found = changes(root, Set.of(), IMAGE, OTHER);
@@ -77,7 +77,7 @@ class CommittedPicturesTest {
 
     @Test
     void takesAnImageGitDoesNotTrackAsAdded(@TempDir Path root) {
-        committed(root, IMAGE, COMMITTED);
+        committed(root, IMAGE);
         written(root, OTHER, CHANGED);
         assertEquals(
             new PictureChanges(List.of(new PictureChange(OTHER, Optional.empty(), USES)), Map.of()),
@@ -97,8 +97,8 @@ class CommittedPicturesTest {
     @Test
     void readsAPathLiterallyRatherThanAsAPattern(@TempDir Path root) {
         String drafted = "images/[draft] *.png";
-        committed(root, drafted, COMMITTED);
-        committed(root, "images/d plan.png", COMMITTED);
+        committed(root, drafted);
+        committed(root, "images/d plan.png");
         written(root, drafted, CHANGED);
         assertEquals(
             List.of(new PictureChange(drafted, Optional.of(objectOf(root, drafted)), USES)),
@@ -109,8 +109,8 @@ class CommittedPicturesTest {
     @Test
     @SneakyThrows
     void leavesOutAnImageThatIsGoneOrThatALinkStandsIn(@TempDir Path root) {
-        committed(root, IMAGE, COMMITTED);
-        committed(root, OTHER, COMMITTED);
+        committed(root, IMAGE);
+        committed(root, OTHER);
         Files.delete(root.resolve(IMAGE));
         Files.delete(root.resolve(OTHER));
         Files.createSymbolicLink(root.resolve(OTHER), root.resolve("README.adoc"));
@@ -120,7 +120,7 @@ class CommittedPicturesTest {
 
     @Test
     void findsNothingForNoImagesOrWhenGitCannotStart(@TempDir Path root) {
-        committed(root, IMAGE, COMMITTED);
+        committed(root, IMAGE);
         written(root, IMAGE, CHANGED);
         assertEquals(PictureChanges.NONE, new CommittedPictures(root, GIT).of(List.of(), Set.of()));
         GitProgram absent = new GitProgram(root.resolve("no-git").toString(), Map.of());
@@ -131,7 +131,7 @@ class CommittedPicturesTest {
     }
 
     private static PictureChanges changes(Path root, Set<String> held, String... paths) {
-        List<PreviewPicture> pictures = List.of(paths).stream().map(path -> new PreviewPicture(path, USES)).toList();
+        List<PreviewPicture> pictures = Stream.of(paths).map(path -> new PreviewPicture(path, USES)).toList();
         return new CommittedPictures(root, GIT).of(pictures, held);
     }
 
@@ -141,11 +141,11 @@ class CommittedPicturesTest {
         ).output().strip();
     }
 
-    private static void committed(Path root, String path, byte[] bytes) {
+    private static void committed(Path root, String path) {
         if (!Files.isDirectory(root.resolve(GIT_DIRECTORY))) {
             IsolatedAccount.repositoryAt(root);
         }
-        written(root, path, bytes);
+        written(root, path, COMMITTED);
         GIT.required(root, "Staging failed", List.of("--literal-pathspecs", "add", "--", path));
         GIT.required(root, "Committing failed", List.of("commit", "--quiet", "--message", "Commit the image"));
     }

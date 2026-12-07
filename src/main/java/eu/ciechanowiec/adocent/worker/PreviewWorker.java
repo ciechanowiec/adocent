@@ -13,7 +13,6 @@ import eu.ciechanowiec.adocent.preview.WorkerAnswer.RenderFailed;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer.Rendered;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer.StateUnseen;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
-import eu.ciechanowiec.adocent.worker.CommittedPictures.PictureChanges;
 import java.io.BufferedReader;
 import java.nio.file.Path;
 import java.time.Duration;

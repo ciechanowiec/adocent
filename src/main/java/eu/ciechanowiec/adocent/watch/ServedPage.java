@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.watch;
 
 import java.nio.file.Path;
-import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -24,15 +23,5 @@ record ServedPage(String html, Set<Path> files, CommittedImages committed) {
     @Override
     public Set<Path> files() {
         return Set.copyOf(this.files);
-    }
-
-    /**
-     * Gives the committed images of the page served, if one is.
-     *
-     * @param served the page served, which is none before the first rendering
-     * @return the committed images of the page, or none before the first rendering
-     */
-    static CommittedImages committedOf(Optional<ServedPage> served) {
-        return served.map(ServedPage::committed).orElse(CommittedImages.NONE);
     }
 }

@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.watch.CommittedImages.CommittedImage;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Optional;
@@ -50,10 +49,9 @@ class CommittedImagesTest {
 
     @Test
     void holdsNoImageWhoseNameOrBytesAreMalformedOrMissing() {
-        JsonNode pictures = JsonMapper.shared().readTree(
-            "[{\"path\":\"a.png\",\"was\":\"ABC\"},{\"path\":\"b.png\"},{\"was\":\"%s\"},"
-                .formatted(SHA1)
-                + "{\"path\":\"c.png\",\"was\":\"%s\"},{\"path\":\"d.png\",\"was\":\"%s\"}]".formatted(SHA256, SHA1)
+        JsonNode pictures = pictures(
+            "{\"path\":\"a.png\",\"was\":\"ABC\"}", "{\"path\":\"b.png\"}", "{\"was\":\"%s\"}".formatted(SHA1),
+            picture("c.png", SHA256), picture("d.png", SHA1)
         );
         JsonNode blobs = JsonMapper.shared().readTree(
             "{\"ABC\":\"YQ==\",\"%s\":\"not base64!\"}".formatted(SHA256)

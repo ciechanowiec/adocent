@@ -138,7 +138,8 @@ final class PreviewServer implements AutoCloseable {
             Optional.of(
                 new ServedPage(
                     html, this.references.of(html, pictures),
-                    ServedPage.committedOf(Objects.requireNonNull(this.page.get())).next(pictures, blobs)
+                    Objects.requireNonNull(this.page.get()).map(ServedPage::committed).orElse(CommittedImages.NONE)
+                        .next(pictures, blobs)
                 )
             )
         );
@@ -150,7 +151,7 @@ final class PreviewServer implements AutoCloseable {
      * @return the name of every committed object held, which is none before the first rendering
      */
     Set<String> held() {
-        return ServedPage.committedOf(Objects.requireNonNull(this.page.get())).held();
+        return Objects.requireNonNull(this.page.get()).map(shown -> shown.committed().held()).orElse(Set.of());
     }
 
     /**
@@ -162,7 +163,9 @@ final class PreviewServer implements AutoCloseable {
      * @return the images, with the addresses each is served at, as an array of objects
      */
     JsonNode shown(JsonNode pictures, long update) {
-        return new ShownPictures(ServedPage.committedOf(Objects.requireNonNull(this.page.get())), update).of(pictures);
+        return new ShownPictures(
+            Objects.requireNonNull(this.page.get()).map(ServedPage::committed).orElse(CommittedImages.NONE), update
+        ).of(pictures);
     }
 
     @Override
@@ -209,7 +212,7 @@ final class PreviewServer implements AutoCloseable {
     }
 
     private void image(String object, ServedExchange served) {
-        ServedPage.committedOf(Objects.requireNonNull(this.page.get())).at(object).ifPresentOrElse(
+        Objects.requireNonNull(this.page.get()).flatMap(shown -> shown.committed().at(object)).ifPresentOrElse(
             image -> served.answered(image.type(), image.body()),
             () -> served.refused(NOT_FOUND)
         );
