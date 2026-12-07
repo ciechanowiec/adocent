@@ -31,7 +31,7 @@ class BlobBatchTest {
 
     @Test
     void readsNoBlobFromAnEmptyAnswerToNoQuestion() {
-        assertEquals(List.of(), new BlobBatch(new byte[0]).contents(List.of()));
+        assertEquals(0, new BlobBatch(new byte[0]).contents(List.of()).size());
     }
 
     @ParameterizedTest
