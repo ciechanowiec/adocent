@@ -413,3 +413,28 @@ require_relative 'footnote-units'
 require_relative 'paragraph-headers'
 require_relative 'markup-parsing'
 require_relative 'glyph-fonts'
+
+# The PDF converter resolves every image it draws through resolve_image_path rather than through
+# Asciidoctor: block and inline images, admonition icons, the cover, the title logo and the page
+# backgrounds and foregrounds. Each path it resolves is held to the rule repository-paths.rb holds
+# Asciidoctor's own paths to. An image the converter wrote out itself, from data written into the
+# document, is a temporary file of its own and is left alone. An inline icon drawn from an image is
+# the one image the converter finds without that method, so its path is checked where it is formed.
+module AdocentPdfImagePaths
+  def resolve_image_path node, image_path, image_format, relative_to = true
+    resolved = super
+    return resolved if resolved.nil? || @tmp_files&.value?(resolved)
+    AdocentRepositoryPaths.verified node.document, resolved
+  end
+
+  def convert_inline_icon node
+    doc = node.document
+    if (icons = doc.attr 'icons') && icons != 'font'
+      AdocentRepositoryPaths.verified doc,
+        (::File.absolute_path %(#{node.target}.#{doc.attr 'icontype', 'png'}), (doc.attr 'iconsdir'))
+    end
+    super
+  end
+end
+
+Asciidoctor::PDF::Converter.prepend AdocentPdfImagePaths

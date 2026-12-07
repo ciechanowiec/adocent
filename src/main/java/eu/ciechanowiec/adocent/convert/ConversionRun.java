@@ -8,6 +8,7 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -36,6 +37,18 @@ import java.util.Map;
  * @param pandoc the Pandoc executable a DOCX conversion calls
  */
 public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand pandoc) {
+
+    private static final String REPOSITORY = "adocent-repository";
+
+    private static final String READABLE = "adocent-readable";
+
+    /*
+     * A preview page is written to a scratch file outside the repository and served from the
+     * repository, so a style sheet copied beside the scratch file is never read. The copy is turned
+     * off for the preview in a way the document cannot turn on again, rather than written outside the
+     * repository, where the path check would refuse it.
+     */
+    private static final String UNCOPIED = "copycss!";
 
     /**
      * Establishes the run over a repository whose rule set is already known.
@@ -89,7 +102,7 @@ public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand 
     public PreviewRendering previewed() {
         ParsedDocument parsed = this.parsed(Map.of());
         return new PreviewConversion(
-            this.rules().repository(), this.input(), parsed, this.renderings(parsed, Map.of())
+            this.rules().repository(), this.input(), parsed, this.renderings(parsed, Map.of(UNCOPIED, ""))
         ).rendered();
     }
 
@@ -99,11 +112,24 @@ public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand 
             new ConfiguredConversion(this.rules().configuration())
         );
         return new Renderings(
-            new SourceDocument(this.input(), parsed.document().language(), attributes),
+            new SourceDocument(this.input(), parsed.document().language(), this.guarded(attributes)),
             parsed,
             this.pandoc(),
             resources
         );
+    }
+
+    /*
+     * The attributes of the conversion profile, with the two that confine what a converter reads and
+     * writes to the project repository and to the directory the carried resources are written to.
+     * They are handed over as every profile attribute is, so the document can neither set nor change
+     * them, and the carried Ruby check reads them each time a converter resolves a path.
+     */
+    private Map<String, String> guarded(Map<String, String> attributes) {
+        Map<String, String> guarded = new HashMap<>(attributes);
+        guarded.put(REPOSITORY, this.rules().repository().root().toAbsolutePath().toString());
+        guarded.put(READABLE, StagedResources.fonts().toAbsolutePath().toString());
+        return guarded;
     }
 
     private ParsedDocument parsed(Map<String, String> attributes) {

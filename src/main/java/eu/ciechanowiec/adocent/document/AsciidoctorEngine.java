@@ -60,6 +60,10 @@ public record AsciidoctorEngine(Asciidoctor engine) {
      */
     private static final Logger SILENCED = Logger.getLogger("asciidoctor");
 
+    private static final List<String> SCRIPTS = List.of(
+        "/embedded/reading/cell-specs.rb", "/embedded/repository-paths.rb"
+    );
+
     private static final Asciidoctor SHARED = started();
 
     @SuppressWarnings("AirnessStaticStateIsBounded")
@@ -311,18 +315,19 @@ public record AsciidoctorEngine(Asciidoctor engine) {
 
     /*
      * Every runtime reads cell specifications with the pattern the carried script puts in place of
-     * the one Asciidoctor defines, which finds the same matches without the quadratic search.
+     * the one Asciidoctor defines, which finds the same matches without the quadratic search. Every
+     * runtime also loads the check that holds each path a conversion resolves to the project
+     * repository, which does nothing for a document that is not handed the repository, as no document
+     * a run only reads is.
      */
     @SneakyThrows
     private static Asciidoctor started() {
         SILENCED.setLevel(Level.OFF);
         Asciidoctor engine = Asciidoctor.Factory.create();
-        try (
-            ByteArrayInputStream script = new ByteArrayInputStream(
-                new CarriedResource("/embedded/reading/cell-specs.rb").bytes()
-            )
-        ) {
-            engine.rubyExtensionRegistry().loadClass(script);
+        for (String script : SCRIPTS) {
+            try (ByteArrayInputStream source = new ByteArrayInputStream(new CarriedResource(script).bytes())) {
+                engine.rubyExtensionRegistry().loadClass(source);
+            }
         }
         return engine;
     }
