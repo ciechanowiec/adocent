@@ -1,5 +1,5 @@
 // A changed line is compared word by word with the line it replaced, unless the two keep too little
-// in common to read as one edited line or are too long to compare at once.
+// in common to read as one edited line or differ over too long a stretch to compare at once.
 
 /** A stretch of a line, kept by both lines or differing between them. */
 export interface Part {
@@ -129,21 +129,89 @@ const bridged = (parts: readonly Part[]): readonly Part[] =>
   }, [])
 
 /**
+ * Splits a line into its words, the spacing between them and its punctuation, each a word of its own.
+ * @param line the line.
+ * @returns the words, in the order the line holds them.
+ */
+export const wordsOf = (line: string): readonly string[] => line.match(WORD) ?? []
+
+/**
+ * Tells whether two lines keep enough in common to read as one edited line.
+ * @param kept the number of characters the two lines keep.
+ * @param before the line as it was.
+ * @param after the line now in its place.
+ * @returns whether the lines read as one edited line.
+ */
+export const isKeptEnough = (kept: number, before: string, after: string): boolean =>
+  kept >= WORD_KEPT_MIN * Math.max(before.length, after.length)
+
+// How many of the first `most` steps go by before one finds two words that differ.
+const stepsAlike = (most: number, isDiffering: (at: number) => boolean): number => {
+  const differs: number = Array.from({ length: most }, (_: unknown, at: number): number => at).findIndex(
+    (at: number): boolean => isDiffering(at),
+  )
+  return differs === -1 ? most : differs
+}
+
+// The numbers of words two lines share at their start and at their end, set apart from the stretch
+// between, where they differ. An edit inside a long line leaves only a short stretch for the table to
+// compare. The end counts only words the start left, so no word is shared twice.
+interface Trimmed {
+  readonly start: number
+  readonly end: number
+}
+
+const trimmed = (was: readonly string[], now: readonly string[]): Trimmed => {
+  const most: number = Math.min(was.length, now.length)
+  const start: number = stepsAlike(most, (at: number): boolean => was[at] !== now[at])
+  const end: number = stepsAlike(
+    most - start,
+    (at: number): boolean => was[was.length - 1 - at] !== now[now.length - 1 - at],
+  )
+  return { start, end }
+}
+
+const keptPart = (words: readonly string[]): readonly Part[] =>
+  words.length === 0 ? [] : [{ text: words.join(''), changed: false }]
+
+// Joins the parts of the stretch between to the words kept before and after it.
+const framed = (lead: readonly string[], parts: readonly Part[], tail: readonly string[]): readonly Part[] =>
+  [...keptPart(lead), ...parts, ...keptPart(tail)].reduce<readonly Part[]>(
+    (joined: readonly Part[], part: Part): readonly Part[] => joinedPart(joined, part.text, part.changed),
+    [],
+  )
+
+const lengthOf = (words: readonly string[]): number =>
+  words.reduce((total: number, word: string): number => total + word.length, 0)
+
+/**
  * Splits a line as it was and the line now in its place into the parts both keep and the parts that
  * differ, along the longest run of words they share.
  * @param before the line as it was.
  * @param after the line now in its place.
- * @returns the parts of both lines, or nothing when they share too little or are too long to compare.
+ * @returns the parts of both lines, or nothing when they share too little or differ over too long a
+ *   stretch to compare.
  */
 export const worded = (before: string, after: string): Worded | undefined => {
-  const was: readonly string[] = before.match(WORD) ?? []
-  const now: readonly string[] = after.match(WORD) ?? []
-  if (was.length === 0 || now.length === 0 || was.length * now.length > WORD_PAIRS_MAX) {
+  const was: readonly string[] = wordsOf(before)
+  const now: readonly string[] = wordsOf(after)
+  if (was.length === 0 || now.length === 0) {
     return undefined
   }
-  const result: Walked = walked(was, now)
-  if (result.kept < WORD_KEPT_MIN * Math.max(before.length, after.length)) {
+  const { start, end }: Trimmed = trimmed(was, now)
+  const oldMiddle: readonly string[] = was.slice(start, was.length - end)
+  const newMiddle: readonly string[] = now.slice(start, now.length - end)
+  if (oldMiddle.length * newMiddle.length > WORD_PAIRS_MAX) {
     return undefined
   }
-  return { was: bridged(result.was), now: bridged(result.now) }
+  const result: Walked = walked(oldMiddle, newMiddle)
+  const lead: readonly string[] = was.slice(0, start)
+  const tail: readonly string[] = was.slice(was.length - end)
+  if (!isKeptEnough(result.kept + lengthOf(lead) + lengthOf(tail), before, after)) {
+    return undefined
+  }
+  return {
+    was: bridged(framed(lead, result.was, tail)),
+    now: bridged(framed(lead, result.now, tail)),
+  }
 }

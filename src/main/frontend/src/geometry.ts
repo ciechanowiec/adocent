@@ -114,3 +114,17 @@ export const topmost = (boxes: readonly Extent[]): number => {
   )
   return crossing === -1 ? below : crossing
 }
+
+// The fraction of the height of the card's lines, from their top, a word scrolled to stands at.
+const WORD_SHOWN_AT: number = 3
+
+/**
+ * Gives where the lines of the card scroll to show a word, a third of the way down, when the word doesn't
+ * show at their top. A long edited line can hold its edit far below the top of the card.
+ * @param lines the lines of the card, scrolled to their top.
+ * @param word the word.
+ * @param height the height of the lines shown.
+ * @returns the scroll position, or nothing when the word shows at the top.
+ */
+export const wordScroll = (lines: Span, word: Span, height: number): number | undefined =>
+  word.bottom > lines.bottom ? word.top - lines.top - height / WORD_SHOWN_AT : undefined

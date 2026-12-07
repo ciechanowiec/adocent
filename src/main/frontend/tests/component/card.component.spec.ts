@@ -47,6 +47,18 @@ const opened = (drawn: Drawn): Page => {
   return page
 }
 
+const marked = (page: Page): readonly string[] =>
+  [...page.cardLines.querySelectorAll('.adocent-diff-word')].map((word: Element): string => word.textContent)
+
+const drawnAt = (line: number): Drawn => ({
+  top: 0,
+  bottom: 10,
+  deleted: false,
+  changes: [run(line, 1, 1, { was: ['alpha beta'], now: ['one two'] })],
+  pictures: [],
+  key: 'k',
+})
+
 describe('cardShown', () => {
   it('shows each changed line as it was and as it is, with the words that differ marked', () => {
     const page: Page = opened({
@@ -86,10 +98,10 @@ describe('cardShown', () => {
     expect(page.cardWhere.textContent).toBe('lines 2\u{2013}4; line 9 · since the last commit')
     expect(lineTexts(page)).toStrictEqual([
       '−alpha beta|adocent-diff-line adocent-diff-was',
-      '3 more lines|adocent-diff-line adocent-diff-more',
       '+one two|adocent-diff-line adocent-diff-now',
       '+added|adocent-diff-line adocent-diff-now',
-      '1 more line|adocent-diff-line adocent-diff-more',
+      '−3 more lines|adocent-diff-line adocent-diff-more',
+      '+1 more line|adocent-diff-line adocent-diff-more',
       '⋯|adocent-diff-line adocent-diff-gap',
       '+new|adocent-diff-line adocent-diff-now',
     ])
@@ -129,7 +141,8 @@ describe('cardShown', () => {
       key: 'k',
     })
     expect(page.cardTitle.textContent).toBe('Changed')
-    expect(page.cardWhere.textContent).toBe('images/plan.png · since the last commit')
+    expect(page.cardWhere.textContent).toBe('plan.png · since the last commit')
+    expect(page.cardWhere.getAttribute('title')).toBe('images/plan.png')
     expect(figures(page)).toStrictEqual([
       'As it was|/_adocent/committed/0123|adocent-diff-figure adocent-diff-figure-was',
       'As it is|/images/plan.png?update=4|adocent-diff-figure adocent-diff-figure-now',
@@ -163,7 +176,8 @@ describe('cardShown', () => {
     expect(
       [...page.cardLines.children].map((child: Element): string => child.className.split(' ').at(-1) ?? ''),
     ).toStrictEqual(['adocent-diff-was', 'adocent-diff-now', 'adocent-diff-images'])
-    expect(page.cardWhere.textContent).toBe('line 7; images/plan.png · since the last commit')
+    expect(page.cardWhere.textContent).toBe('line 7; plan.png · since the last commit')
+    expect(page.cardWhere.getAttribute('title')).toBe('line 7; images/plan.png')
   })
 
   it('shows an image once when a mark holds two places it is shown', () => {
@@ -180,5 +194,56 @@ describe('cardShown', () => {
       key: 'k',
     })
     expect(page.cardLines.querySelectorAll('.adocent-diff-images')).toHaveLength(1)
+  })
+
+  it('shows each edited line beside its edit when a line was inserted before them', () => {
+    const page: Page = opened({
+      top: 0,
+      bottom: 10,
+      deleted: false,
+      changes: [
+        run(5, 3, 2, {
+          was: ['An agent works in the project.', 'An agent uses the board.'],
+          now: ['An agent is a tool.', 'An xref agent works in the project.', 'An xref agent uses the board.'],
+        }),
+      ],
+      pictures: [],
+      key: 'k',
+    })
+    expect(lineTexts(page)).toStrictEqual([
+      '+An agent is a tool.|adocent-diff-line adocent-diff-now',
+      '−An agent works in the project.|adocent-diff-line adocent-diff-was',
+      '+An xref agent works in the project.|adocent-diff-line adocent-diff-now',
+      '−An agent uses the board.|adocent-diff-line adocent-diff-was',
+      '+An xref agent uses the board.|adocent-diff-line adocent-diff-now',
+    ])
+    expect(marked(page)).toStrictEqual(['xref ', 'xref '])
+  })
+
+  it('names an included file by its name and gives its whole path when pointed at', () => {
+    const page: Page = opened({
+      top: 0,
+      bottom: 10,
+      deleted: false,
+      changes: [{ ...run(2, 1, 0, { was: [], now: ['new'] }), path: 'chapters/part.adoc' }],
+      pictures: [],
+      key: 'k',
+    })
+    expect(page.cardWhere.textContent).toBe('part.adoc, line 2 · since the last commit')
+    expect(page.cardWhere.getAttribute('title')).toBe('chapters/part.adoc, line 2')
+  })
+
+  it('opens at the top of its lines, whichever mark it showed before', () => {
+    const page: Page = opened({
+      top: 0,
+      bottom: 10,
+      deleted: false,
+      changes: [run(4, 1, 1, { was: ['The quick fox'], now: ['The slow fox'] })],
+      pictures: [],
+      key: 'k',
+    })
+    page.cardLines.scrollTo({ top: 50 })
+    cardShown(page, drawnAt(4), page.cardCloser, 'guide.adoc')
+    expect(page.cardLines.scrollTop).toBe(0)
   })
 })

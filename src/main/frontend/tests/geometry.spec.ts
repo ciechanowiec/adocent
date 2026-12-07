@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { type Extent, gapAt, lineMiddle, onRuler, shownBand, spanOver, topmost } from '@/geometry.js'
+import { type Extent, gapAt, lineMiddle, onRuler, shownBand, spanOver, topmost, wordScroll } from '@/geometry.js'
 
 const box = (top: number, bottom: number): Extent => ({ top, bottom, height: bottom - top })
 
@@ -100,5 +100,20 @@ describe('topmost', () => {
 
   it('counts a block reaching exactly to the top line as above the screen', () => {
     expect(topmost([box(-10, 1), box(5, 9)])).toBe(1)
+  })
+})
+
+describe('wordScroll', () => {
+  it('scrolls a word below the lines shown a third of the way down', () => {
+    expect(wordScroll({ top: 100, bottom: 400 }, { top: 900, bottom: 920 }, 300)).toBe(700)
+  })
+
+  it('scrolls a word that the bottom of the lines cuts', () => {
+    expect(wordScroll({ top: 100, bottom: 400 }, { top: 390, bottom: 410 }, 300)).toBe(190)
+  })
+
+  it('leaves the lines at their top when the word shows there whole', () => {
+    expect(wordScroll({ top: 100, bottom: 400 }, { top: 120, bottom: 140 }, 300)).toBeUndefined()
+    expect(wordScroll({ top: 100, bottom: 400 }, { top: 380, bottom: 400 }, 300)).toBeUndefined()
   })
 })

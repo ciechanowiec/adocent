@@ -74,22 +74,34 @@ const linesOf = (change: Change): string => {
 }
 
 /**
+ * Gives the name of a file, the last segment of its path.
+ * @param path the path of the file.
+ * @returns the name.
+ */
+export const fileName = (path: string): string => path.slice(path.lastIndexOf('/') + 1)
+
+/**
  * Names where the runs and images of a mark stand. Lines of the document go by their numbers, and lines
  * of an included file by its path as well. An image goes by the path of its file.
  * @param piece the mark.
  * @param main the path of the document itself.
+ * @param named how a path is written, which is whole unless given.
  * @returns the description.
  */
-export const where = (piece: Piece, main: string | undefined): string => {
+export const where = (
+  piece: Piece,
+  main: string | undefined,
+  named: (path: string) => string = (path: string): string => path,
+): string => {
   const isNamed: boolean = piece.changes.some((change: Change): boolean => change.path !== main)
   const pictures: readonly string[] = piece.pictures
     .map((shown: ShownPicture): string => shown.picture.path)
     .filter((path: string, at: number, all: readonly string[]): boolean => all.indexOf(path) === at)
   return [
     ...piece.changes.map((change: Change): string =>
-      isNamed ? `${change.path}, ${linesOf(change)}` : linesOf(change),
+      isNamed ? `${named(change.path)}, ${linesOf(change)}` : linesOf(change),
     ),
-    ...pictures,
+    ...pictures.map((path: string): string => named(path)),
   ].join('; ')
 }
 

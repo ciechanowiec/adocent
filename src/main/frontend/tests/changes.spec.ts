@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { type Drawn, drawnChanges, type Piece, titled, where } from '@/changes.js'
+import { type Drawn, drawnChanges, fileName, type Piece, titled, where } from '@/changes.js'
 import type { Change, PictureChange } from '@/state.js'
 
 const change = (path: string, line: number, count: number, removed: number = 0): Change => ({
@@ -139,6 +139,14 @@ describe('where', () => {
     }
     expect(where(piece, 'guide.adoc')).toBe('line 4; images/plan.png')
     expect(where(shown(0, 1, image), 'guide.adoc')).toBe('images/plan.png')
+  })
+
+  it('writes each path as it is told, and the name of a file as the last part of its path', () => {
+    const piece: Piece = { ...runs(change('guide.adoc', 2, 1), change('parts/part.adoc', 5, 2)), pictures: [] }
+    const shownImage: Piece = shown(0, 1, picture('images/plans/plan.png'))
+    expect(where(piece, 'guide.adoc', fileName)).toBe('guide.adoc, line 2; part.adoc, lines 5\u{2013}6')
+    expect(where(shownImage, 'guide.adoc', fileName)).toBe('plan.png')
+    expect(fileName('plan.png')).toBe('plan.png')
   })
 })
 
