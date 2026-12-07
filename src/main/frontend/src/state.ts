@@ -28,6 +28,18 @@ export interface Mark {
   readonly line: number
 }
 
+/**
+ * One image whose file differs from the last commit: the file, the address it is served at as it is, the
+ * address it is served at as it was when the last commit holds it, and the macros that show it.
+ */
+export interface PictureChange {
+  readonly path: string
+  readonly now: string
+  readonly was: string | undefined
+  readonly added: boolean
+  readonly uses: readonly Mark[]
+}
+
 /** One rendering of the document, as the page loads it. */
 export interface Rendering {
   readonly update: number
@@ -35,6 +47,7 @@ export interface Rendering {
   readonly at: string
   readonly marks: readonly Mark[]
   readonly changes: readonly Change[]
+  readonly pictures: readonly PictureChange[]
 }
 
 /** The findings of one lint, and the update whose state was linted. */
@@ -109,6 +122,17 @@ const mark = (value: unknown): Mark => {
   return { path: isText(path) ? path : '', line: numberOf(line) }
 }
 
+const picture = (value: unknown): PictureChange => {
+  const fields: Fields = fieldsOf(value)
+  return {
+    path: textOf(fields, 'path'),
+    now: textOf(fields, 'now'),
+    was: optionalText(fields, 'was'),
+    added: fields['added'] === true,
+    uses: listOf(fields['uses']).map((entry: unknown): Mark => mark(entry)),
+  }
+}
+
 const rendering = (value: unknown): Rendering | undefined => {
   if (!isFields(value)) {
     return undefined
@@ -119,6 +143,7 @@ const rendering = (value: unknown): Rendering | undefined => {
     at: textOf(value, 'at'),
     marks: listOf(value['marks']).map((entry: unknown): Mark => mark(entry)),
     changes: listOf(value['changes']).map((entry: unknown): Change => change(entry)),
+    pictures: listOf(value['pictures']).map((entry: unknown): PictureChange => picture(entry)),
   }
 }
 

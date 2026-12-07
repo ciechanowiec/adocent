@@ -13,6 +13,7 @@ import eu.ciechanowiec.adocent.preview.WorkerAnswer.RenderFailed;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer.Rendered;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer.StateUnseen;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
+import eu.ciechanowiec.adocent.worker.CommittedPictures.PictureChanges;
 import java.io.BufferedReader;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -28,7 +29,7 @@ import tools.jackson.databind.node.ArrayNode;
  *
  * <p>Each request names the states the watched files stood in when the host read them. The document
  * is rendered once the files are seen in those states here, and the rendering is answered at once,
- * together with how its source files differ from the last commit.
+ * together with how its source files and the images it shows differ from the last commit.
  * The same state is then put up for linting, and the lint is answered when it ends.
  *
  * <p>The worker reads requests until its standard input closes, which is how the host ends it, and a
@@ -74,9 +75,12 @@ public record PreviewWorker(SafePath document, HostAccount account, Duration pat
     private Shown rendered(UpdateRequest request) {
         PreviewRendering rendering = new ConversionRun(this.rules(), this.document()).previewed();
         List<String> sources = rendering.marks().stream().map(PreviewMark::path).distinct().toList();
+        PictureChanges pictures = new CommittedPictures(this.root(), this.account().git())
+            .of(rendering.pictures(), request.committed());
         Rendered answer = new Rendered(
             request.update(), rendering.html(), marked(rendering.marks()), rendering.files(),
-            changed(new CommittedChanges(this.root(), this.account().git()).of(sources))
+            changed(new CommittedChanges(this.root(), this.account().git()).of(sources)), pictures.written(),
+            pictures.carried()
         );
         return new Shown(answer, Optional.of(rendering.parsed()));
     }

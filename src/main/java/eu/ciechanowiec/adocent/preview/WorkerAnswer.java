@@ -66,14 +66,18 @@ public sealed interface WorkerAnswer
     /**
      * The update rendered.
      *
-     * @param update  the number of the update
-     * @param html    the rendered page
-     * @param marks   the source location of each marked block, as an array of path and line pairs
-     * @param files   every file the rendering read, relative to the project repository root
-     * @param changes every run of source lines that differs from the last commit, as an array of objects
+     * @param update   the number of the update
+     * @param html     the rendered page
+     * @param marks    the source location of each marked block, as an array of path and line pairs
+     * @param files    every file the rendering read, relative to the project repository root
+     * @param changes  every run of source lines that differs from the last commit, as an array of objects
+     * @param pictures every local image whose file differs from the last commit, as an array of objects
+     * @param blobs    the Base64 bytes of each committed object the host didn't hold, by object name
      */
-    record Rendered(long update, String html, JsonNode marks, List<String> files, JsonNode changes)
-                   implements WorkerAnswer {
+    record Rendered(
+        long update, String html, JsonNode marks, List<String> files, JsonNode changes, JsonNode pictures,
+        JsonNode blobs
+    ) implements WorkerAnswer {
 
         static final String KIND = "rendered";
 
@@ -84,6 +88,10 @@ public sealed interface WorkerAnswer
         private static final String FILES = "files";
 
         private static final String CHANGES = "changes";
+
+        private static final String PICTURES = "pictures";
+
+        private static final String BLOBS = "blobs";
 
         /**
          * Copies the files so that the answer states what it was given.
@@ -104,6 +112,8 @@ public sealed interface WorkerAnswer
             written.set(MARKS, this.marks());
             this.files().forEach(written.putArray(FILES)::add);
             written.set(CHANGES, this.changes());
+            written.set(PICTURES, this.pictures());
+            written.set(BLOBS, this.blobs());
             return ExchangeJson.line(written);
         }
 
@@ -113,8 +123,14 @@ public sealed interface WorkerAnswer
                 read.path(HTML).asString(),
                 read.path(MARKS),
                 read.path(FILES).valueStream().map(JsonNode::asString).toList(),
-                read.path(CHANGES).isArray() ? read.path(CHANGES) : JsonMapper.shared().createArrayNode()
+                arrayAt(read, CHANGES),
+                arrayAt(read, PICTURES),
+                read.path(BLOBS).isObject() ? read.path(BLOBS) : JsonMapper.shared().createObjectNode()
             );
+        }
+
+        private static JsonNode arrayAt(JsonNode read, String field) {
+            return read.path(field).isArray() ? read.path(field) : JsonMapper.shared().createArrayNode();
         }
     }
 

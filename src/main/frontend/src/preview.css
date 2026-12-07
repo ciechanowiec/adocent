@@ -485,6 +485,46 @@ body {
     font-style: italic;
 }
 
+/* An image as it was beside the image as it is, each fitted into a box of one height, so the card is sized
+   before either image arrives. */
+.adocent-diff-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 0.6rem;
+    padding: 0.45rem 0.9rem;
+    font-family: var(--adocent-font);
+}
+
+.adocent-diff-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0;
+}
+
+.adocent-diff-figure img {
+    width: 100%;
+    height: 12rem;
+    border: 1px solid var(--adocent-line);
+    border-radius: 2px;
+    background: var(--adocent-canvas);
+    object-fit: contain;
+}
+
+.adocent-diff-figure-was img {
+    border-color: color-mix(in srgb, #ae2a20 45%, var(--adocent-canvas));
+}
+
+.adocent-diff-figure-now img {
+    border-color: color-mix(in srgb, #166a2f 45%, var(--adocent-canvas));
+}
+
+.adocent-diff-figure figcaption {
+    color: var(--adocent-muted);
+    font-size: 0.75rem;
+    text-align: center;
+}
+
 @keyframes adocent-unfold {
     from {
         opacity: 0;

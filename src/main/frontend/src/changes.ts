@@ -1,16 +1,24 @@
 // Each run of lines that differs from the last commit is drawn beside the blocks holding it: a stretch
-// of the rail for lines added or changed, and a cut across it in the gap where lines were deleted.
-// Runs drawn over the same stretch or at the same gap become one mark.
+// of the rail for lines added or changed, and a cut across it in the gap where lines were deleted. An
+// image whose file differs is drawn as a stretch beside each place it is shown. Runs and images drawn
+// over the same stretch or at the same gap become one mark.
 
 import { DOT_PX } from './geometry.js'
-import type { Change } from './state.js'
+import type { Change, PictureChange } from './state.js'
 
-/** Where the runs of one mark are drawn, measured against the top of the viewport. */
+/** One place an image that differs from the last commit is shown, counted among the places it is shown. */
+export interface ShownPicture {
+  readonly picture: PictureChange
+  readonly at: number
+}
+
+/** Where the runs and images of one mark are drawn, measured against the top of the viewport. */
 export interface Piece {
   readonly top: number
   readonly bottom: number
   readonly deleted: boolean
   readonly changes: readonly Change[]
+  readonly pictures: readonly ShownPicture[]
 }
 
 /** One mark to draw, named by the runs it shows. */
@@ -30,12 +38,16 @@ const joined = (pieces: readonly Piece[], isTouching: (last: Piece, next: Piece)
       ...last,
       bottom: Math.max(last.bottom, next.bottom),
       changes: [...last.changes, ...next.changes],
+      pictures: [...last.pictures, ...next.pictures],
     }
     return [...kept.slice(0, -1), merged]
   }, [])
 
-const keyOf = (changes: readonly Change[]): string =>
-  changes.map((change: Change): string => `${change.path}:${String(change.line)}:${String(change.count)}`).join(' ')
+const keyOf = (piece: Piece): string =>
+  [
+    ...piece.changes.map((change: Change): string => `${change.path}:${String(change.line)}:${String(change.count)}`),
+    ...piece.pictures.map((shown: ShownPicture): string => `picture:${shown.picture.path}:${String(shown.at)}`),
+  ].join(' ')
 
 /**
  * Merges the stretches and cuts measured for the runs of a rendering into the marks to draw.
@@ -50,7 +62,7 @@ export const drawnChanges = (stretches: readonly Piece[], cuts: readonly Piece[]
     ...joined(cuts, (last: Piece, next: Piece): boolean => next.top - last.top < DOT_PX),
   ]
     .sort(byTop)
-    .map((piece: Piece): Drawn => ({ ...piece, key: keyOf(piece.changes) }))
+    .map((piece: Piece): Drawn => ({ ...piece, key: keyOf(piece) }))
 
 const linesOf = (change: Change): string => {
   if (change.count === 0) {
@@ -62,27 +74,36 @@ const linesOf = (change: Change): string => {
 }
 
 /**
- * Names where the runs of a mark stand. Lines of the document go by their numbers, and lines of an
- * included file by its path as well.
- * @param changes the runs.
+ * Names where the runs and images of a mark stand. Lines of the document go by their numbers, and lines
+ * of an included file by its path as well. An image goes by the path of its file.
+ * @param piece the mark.
  * @param main the path of the document itself.
  * @returns the description.
  */
-export const where = (changes: readonly Change[], main: string | undefined): string => {
-  const isNamed: boolean = changes.some((change: Change): boolean => change.path !== main)
-  return changes
-    .map((change: Change): string => (isNamed ? `${change.path}, ${linesOf(change)}` : linesOf(change)))
-    .join('; ')
+export const where = (piece: Piece, main: string | undefined): string => {
+  const isNamed: boolean = piece.changes.some((change: Change): boolean => change.path !== main)
+  const pictures: readonly string[] = piece.pictures
+    .map((shown: ShownPicture): string => shown.picture.path)
+    .filter((path: string, at: number, all: readonly string[]): boolean => all.indexOf(path) === at)
+  return [
+    ...piece.changes.map((change: Change): string =>
+      isNamed ? `${change.path}, ${linesOf(change)}` : linesOf(change),
+    ),
+    ...pictures,
+  ].join('; ')
 }
 
 /**
  * Names what a mark shows.
  * @param drawn the mark.
- * @returns the title of the card comparing its runs.
+ * @returns the title of the card comparing its runs and images.
  */
 export const titled = (drawn: Piece): string => {
   if (drawn.deleted) {
     return 'Deleted'
   }
-  return drawn.changes.every((change: Change): boolean => change.removed === 0) ? 'Added' : 'Changed'
+  const isAdded: boolean =
+    drawn.changes.every((change: Change): boolean => change.removed === 0) &&
+    drawn.pictures.every((shown: ShownPicture): boolean => shown.picture.added)
+  return isAdded ? 'Added' : 'Changed'
 }

@@ -10,6 +10,7 @@ import java.time.Duration;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.UnaryOperator;
 import tools.jackson.databind.JsonNode;
@@ -60,6 +61,15 @@ final class PreviewDisplay {
     }
 
     /**
+     * Names the committed objects whose bytes the preview already holds.
+     *
+     * @return the name of every committed object held for the rendering shown
+     */
+    Set<String> committed() {
+        return this.server.committed().held();
+    }
+
+    /**
      * Writes where the preview is and opens it.
      *
      * @param browser how the preview address is opened
@@ -76,13 +86,13 @@ final class PreviewDisplay {
     }
 
     void shown(Rendered rendered, Duration took) {
-        this.server.serving(rendered.html());
+        this.server.serving(rendered.html(), rendered.pictures(), rendered.blobs());
         this.shown.set(rendered.update());
         this.tally.succeeded().incrementAndGet();
         LocalTime at = clock();
         ShownRendering shownNow = new ShownRendering(
             rendered.update(), this.server.renderingUrl(rendered.update()), WatchReport.written(at), rendered.marks(),
-            rendered.changes()
+            rendered.changes(), new ShownPictures(this.server.committed(), rendered.update()).of(rendered.pictures())
         );
         this.changed(state -> state.rendered(shownNow));
         this.activity.timed(this.report.updated(at, new Elapsed(took), this.console.decoration()));

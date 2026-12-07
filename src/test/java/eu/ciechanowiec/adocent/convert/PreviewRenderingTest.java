@@ -47,6 +47,24 @@ class PreviewRenderingTest {
         The private instructions.
         """;
 
+    private static final String IMAGE_USES = """
+        = Preview Policy
+
+        == Content
+
+        See image:picture.png[Inline] here.
+
+        include::parts/included.adoc[]
+
+        ----
+        image::picture.png[Notation]
+        ----
+
+        == About the Document
+
+        The private instructions.
+        """;
+
     /*
      * The line the paragraph of the About section starts at in the document below.
      */
@@ -127,6 +145,23 @@ class PreviewRenderingTest {
         assertEquals(
             List.of(DOCUMENT_PATH, "parts/included.adoc", "picture.png"),
             this.run(root, input).previewed().files()
+        );
+    }
+
+    @Test
+    void namesEachImageWithEveryMacroShowingIt(@TempDir Path root) {
+        ConvertWorkspace workspace = ConvertWorkspace.at(root);
+        workspace.written("parts/included.adoc", "image::picture.png[Again]\n");
+        workspace.carried("picture.png");
+        SafePath input = workspace.written(IMAGE_USES);
+        assertEquals(
+            List.of(
+                new PreviewPicture(
+                    "picture.png",
+                    List.of(new PreviewMark(DOCUMENT_PATH, 5), new PreviewMark("parts/included.adoc", 1))
+                )
+            ),
+            this.run(root, input).previewed().pictures()
         );
     }
 

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.GitProgram;
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.preview.FileDigests;
@@ -29,6 +30,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.BlockingQueue;
@@ -81,6 +83,25 @@ class PreviewWorkerTest {
             JsonNode change = rendered.changes().path(0);
             assertEquals(WorkerProject.DOCUMENT, change.path("path").asString(), rendered.changes().toString());
             assertTrue(change.path("now").valueStream().anyMatch(line -> "= Preview Title".equals(line.asString())));
+        }
+    }
+
+    @Test
+    void answersWithTheImagesWhoseFilesDifferFromTheLastCommit(@TempDir Path workspace) {
+        WorkerProject project = WorkerProject.initialized(workspace, TEXT + "\nimage::plan.png[Plan]\n");
+        project.written("plan.png", "committed");
+        GitProgram git = IsolatedAccount.configured().git();
+        git.required(workspace, "Staging failed", List.of("add", "--all"));
+        git.required(workspace, "Committing failed", List.of("commit", "--quiet", "--message", "Commit the image"));
+        project.written("plan.png", "changed");
+        try (Served served = Served.by(project)) {
+            served.asked(1);
+            Rendered rendered = assertInstanceOf(Rendered.class, served.answer());
+            JsonNode picture = rendered.pictures().path(0);
+            assertEquals("plan.png", picture.path("path").asString(), rendered.pictures().toString());
+            assertEquals("[[\"README.adoc\",10]]", picture.path("uses").toString());
+            String carried = rendered.blobs().path(picture.path("was").asString()).asString();
+            assertEquals("committed", new String(Base64.getDecoder().decode(carried), StandardCharsets.UTF_8));
         }
     }
 

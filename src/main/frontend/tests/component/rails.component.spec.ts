@@ -13,7 +13,7 @@ import {
   targetOf,
   viewMarked,
 } from '@/rails.js'
-import type { Change, Finding } from '@/state.js'
+import type { Change, Finding, PictureChange } from '@/state.js'
 import { bodyOf, type Log, logged } from './support.js'
 
 const located: Located = indexed([
@@ -60,6 +60,7 @@ const drawn = (top: number, bottom: number, isDeleted: boolean): Drawn => ({
   bottom,
   deleted: isDeleted,
   changes: [change(top, isDeleted ? 0 : 1)],
+  pictures: [],
   key: `guide.adoc:${String(top)}`,
 })
 
@@ -149,13 +150,25 @@ describe('markersPlaced', () => {
 describe('measuredChanges', () => {
   it('measures no mark for blocks that show nothing', () => {
     const doc: Document = shown()
-    expect(measuredChanges(doc, located, [change(3, 1), change(4, 0), change(99, 0)])).toStrictEqual([])
+    expect(measuredChanges(doc, located, [change(3, 1), change(4, 0), change(99, 0)], [])).toStrictEqual([])
   })
 
   it('measures a list by its first item, and a list without marked items whole', () => {
-    expect(measuredChanges(shown(), located, [change(6, 1), change(1, 0)])).toStrictEqual([])
+    expect(measuredChanges(shown(), located, [change(6, 1), change(1, 0)], [])).toStrictEqual([])
     bodyOf('<div class="olist adocent-mark-2"><ol><li>Unmarked</li></ol></div>')
-    expect(measuredChanges(document, located, [change(6, 1), change(5, 0)])).toStrictEqual([])
+    expect(measuredChanges(document, located, [change(6, 1), change(5, 0)], [])).toStrictEqual([])
+  })
+
+  it('measures no mark for an image shown in a block that shows nothing', () => {
+    const doc: Document = bodyOf('<div class="imageblock adocent-mark-1"><img src="plan.png" alt="Plan"></div>')
+    const image: PictureChange = {
+      path: 'plan.png',
+      now: '/plan.png?update=1',
+      was: undefined,
+      added: true,
+      uses: [{ path: 'guide.adoc', line: 3 }],
+    }
+    expect(measuredChanges(doc, located, [], [image])).toStrictEqual([])
   })
 })
 

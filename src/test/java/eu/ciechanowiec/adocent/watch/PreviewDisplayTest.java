@@ -65,7 +65,7 @@ class PreviewDisplayTest {
     void showsTheFindingsOfTheShownRenderingAndNoOther(@TempDir Path root) {
         PreviewDisplay display = this.display(root);
         display.shown(
-            new Rendered(SHOWN, "<p>Shown.</p>", MARKS, List.of(DOCUMENT), JsonMapper.shared().createArrayNode()), TOOK
+            rendered(), TOOK
         );
         display.linted(new Linted(EARLIER, FINDINGS));
         display.linted(new Linted(SHOWN, FINDINGS));
@@ -79,7 +79,7 @@ class PreviewDisplayTest {
     void statesWhyTheLintOfTheShownRenderingEndedWithoutAVerdict(@TempDir Path root) {
         PreviewDisplay display = this.display(root);
         display.shown(
-            new Rendered(SHOWN, "<p>Shown.</p>", MARKS, List.of(DOCUMENT), JsonMapper.shared().createArrayNode()), TOOK
+            rendered(), TOOK
         );
         display.unlinted(new LintFailed(EARLIER, "An earlier rendering's lint"));
         display.unlinted(new LintFailed(SHOWN, "The vocabulary is missing"));
@@ -113,5 +113,12 @@ class PreviewDisplayTest {
 
     private String output() {
         return this.produced.toString(StandardCharsets.UTF_8);
+    }
+
+    private static Rendered rendered() {
+        return new Rendered(
+            SHOWN, "<p>Shown.</p>", MARKS, List.of(DOCUMENT), JsonMapper.shared().createArrayNode(),
+            JsonMapper.shared().createArrayNode(), JsonMapper.shared().createObjectNode()
+        );
     }
 }

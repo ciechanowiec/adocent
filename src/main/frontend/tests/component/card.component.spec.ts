@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { cardShown } from '@/card.js'
 import type { Drawn } from '@/changes.js'
 import { type Page, pageOf } from '@/page.js'
-import type { Change } from '@/state.js'
+import type { Change, PictureChange } from '@/state.js'
 import { laidOutPage } from './support.js'
 
 const run = (
@@ -17,6 +17,20 @@ const run = (
   removed,
   ...lines,
 })
+
+const picture = (was: string | undefined): PictureChange => ({
+  path: 'images/plan.png',
+  now: '/images/plan.png?update=4',
+  was,
+  added: was === undefined,
+  uses: [{ path: 'guide.adoc', line: 7 }],
+})
+
+const figures = (page: Page): readonly string[] =>
+  [...page.cardLines.querySelectorAll('.adocent-diff-figure')].map(
+    (figure: Element): string =>
+      `${figure.querySelector('figcaption')?.textContent ?? ''}|${figure.querySelector('img')?.getAttribute('src') ?? ''}|${figure.className}`,
+  )
 
 const lineTexts = (page: Page): readonly string[] =>
   [...page.cardLines.children].map(
@@ -40,6 +54,7 @@ describe('cardShown', () => {
       bottom: 10,
       deleted: false,
       changes: [run(4, 1, 1, { was: ['The quick fox'], now: ['The slow fox'] })],
+      pictures: [],
       key: 'k',
     })
     expect(page.card.hasAttribute('hidden')).toBe(false)
@@ -64,6 +79,7 @@ describe('cardShown', () => {
         run(2, 3, 4, { was: ['alpha beta'], now: ['one two', 'added'] }),
         run(9, 1, 0, { was: [], now: ['new'] }),
       ],
+      pictures: [],
       key: 'k',
     })
     expect(page.cardTitle.textContent).toBe('Changed')
@@ -82,12 +98,87 @@ describe('cardShown', () => {
 
   it('titles deleted lines and added lines', () => {
     expect(
-      opened({ top: 0, bottom: 0, deleted: true, changes: [run(3, 0, 1, { was: ['gone'], now: [] })], key: 'k' })
-        .cardTitle.textContent,
+      opened({
+        top: 0,
+        bottom: 0,
+        deleted: true,
+        changes: [run(3, 0, 1, { was: ['gone'], now: [] })],
+        pictures: [],
+        key: 'k',
+      }).cardTitle.textContent,
     ).toBe('Deleted')
     expect(
-      opened({ top: 0, bottom: 1, deleted: false, changes: [run(3, 1, 0, { was: [], now: ['new'] })], key: 'k' })
-        .cardTitle.textContent,
+      opened({
+        top: 0,
+        bottom: 1,
+        deleted: false,
+        changes: [run(3, 1, 0, { was: [], now: ['new'] })],
+        pictures: [],
+        key: 'k',
+      }).cardTitle.textContent,
     ).toBe('Added')
+  })
+
+  it('shows a changed image as it was beside the image as it is', () => {
+    const page: Page = opened({
+      top: 0,
+      bottom: 10,
+      deleted: false,
+      changes: [],
+      pictures: [{ picture: picture('/_adocent/committed/0123'), at: 0 }],
+      key: 'k',
+    })
+    expect(page.cardTitle.textContent).toBe('Changed')
+    expect(page.cardWhere.textContent).toBe('images/plan.png · since the last commit')
+    expect(figures(page)).toStrictEqual([
+      'As it was|/_adocent/committed/0123|adocent-diff-figure adocent-diff-figure-was',
+      'As it is|/images/plan.png?update=4|adocent-diff-figure adocent-diff-figure-now',
+    ])
+  })
+
+  it('shows an added image only as it is', () => {
+    const page: Page = opened({
+      top: 0,
+      bottom: 10,
+      deleted: false,
+      changes: [],
+      pictures: [{ picture: picture(undefined), at: 0 }],
+      key: 'k',
+    })
+    expect(page.cardTitle.textContent).toBe('Added')
+    expect(figures(page)).toStrictEqual([
+      'As it is|/images/plan.png?update=4|adocent-diff-figure adocent-diff-figure-now',
+    ])
+  })
+
+  it('shows changed lines before the images of the same mark', () => {
+    const page: Page = opened({
+      top: 0,
+      bottom: 10,
+      deleted: false,
+      changes: [run(7, 1, 1, { was: ['image::old.png[]'], now: ['image::plan.png[]'] })],
+      pictures: [{ picture: picture('/_adocent/committed/0123'), at: 0 }],
+      key: 'k',
+    })
+    expect(
+      [...page.cardLines.children].map((child: Element): string => child.className.split(' ').at(-1) ?? ''),
+    ).toStrictEqual(['adocent-diff-was', 'adocent-diff-now', 'adocent-diff-images'])
+    expect(page.cardWhere.textContent).toBe('line 7; images/plan.png · since the last commit')
+  })
+
+  it('shows an image once when a mark holds two places it is shown', () => {
+    const shown: PictureChange = picture('/_adocent/committed/0123')
+    const page: Page = opened({
+      top: 0,
+      bottom: 10,
+      deleted: false,
+      changes: [],
+      pictures: [
+        { picture: shown, at: 0 },
+        { picture: shown, at: 1 },
+      ],
+      key: 'k',
+    })
+    expect(page.cardLines.querySelectorAll('.adocent-diff-images')).toHaveLength(1)
   })
 })

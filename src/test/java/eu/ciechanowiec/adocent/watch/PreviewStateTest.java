@@ -22,8 +22,12 @@ class PreviewStateTest {
         "[{\"path\":\"README.adoc\",\"line\":3,\"count\":0,\"removed\":2,\"was\":[\"a\",\"b\"],\"now\":[]}]"
     );
 
+    private static final JsonNode PICTURES = JsonMapper.shared().readTree(
+        "[{\"path\":\"a.png\",\"now\":\"/a.png?update=2\",\"added\":true,\"uses\":[[\"README.adoc\",4]]}]"
+    );
+
     private static final ShownRendering SHOWN = new ShownRendering(
-        2, "/README.html?update=2", "09:05:07", MARKS, CHANGES
+        2, "/README.html?update=2", "09:05:07", MARKS, CHANGES, PICTURES
     );
 
     private static final Duration BRIEFLY = Duration.ofMillis(50);
@@ -44,6 +48,7 @@ class PreviewStateTest {
         assertEquals("/README.html?update=2", written.path("rendering").path("url").asString());
         assertEquals(MARKS, written.path("rendering").path("marks"));
         assertEquals(CHANGES, written.path("rendering").path("changes"));
+        assertEquals(PICTURES, written.path("rendering").path("pictures"));
         assertFalse(written.path("updating").asBoolean());
         assertTrue(written.path("linting").asBoolean());
     }

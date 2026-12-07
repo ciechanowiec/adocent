@@ -10,13 +10,11 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
-import java.net.URLEncoder;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.Arrays;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -24,13 +22,15 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
+import tools.jackson.databind.JsonNode;
 
 /**
  * The web server the preview is shown from, on the loopback interface of the host alone.
  *
  * <p>The server answers for the page that holds the preview, for the states sent to it, for the
- * latest rendering, and for the local files that rendering refers to, and refuses everything else.
+ * latest rendering, for the local files that rendering refers to, and for the images it shows as the
+ * last commit holds them, and refuses everything else. A committed image is addressed by the name of
+ * its Git object rather than by a path, so its address reaches nothing but the bytes held for it.
  * A rendering is served at the address the HTML export would have beside the document, so every
  * relative reference in it resolves the way it resolves for the export.
  *
@@ -98,7 +98,7 @@ final class PreviewServer implements AutoCloseable {
      */
     static PreviewServer started(ProjectRepository repository, SafePath document, PreviewEvents events) {
         try {
-            HttpServer server = HttpServer.create(new InetSocketAddress(loopback(), 0), 0);
+            HttpServer server = HttpServer.create(loopback(), 0);
             PreviewServer preview = new PreviewServer(server, repository, document, events);
             server.setExecutor(preview.handlers);
             server.createContext("/", preview::handled);
@@ -113,9 +113,9 @@ final class PreviewServer implements AutoCloseable {
      * The loopback address is written out as its four bytes, which name an address of the right
      * length, so the address is never looked up and a failure to make it is a broken runtime.
      */
-    private static InetAddress loopback() {
+    private static InetSocketAddress loopback() {
         try {
-            return InetAddress.getByAddress(LOOPBACK_BYTES.clone());
+            return new InetSocketAddress(InetAddress.getByAddress(LOOPBACK_BYTES.clone()), 0);
         } catch (UnknownHostException exception) {
             throw new IllegalStateException("The runtime refuses the loopback address", exception);
         }
@@ -137,19 +137,34 @@ final class PreviewServer implements AutoCloseable {
      * @return the address, which differs from update to update
      */
     String renderingUrl(long update) {
-        String encoded = Arrays.stream(this.renderingPath.split("/"))
-            .map(segment -> URLEncoder.encode(segment, StandardCharsets.UTF_8).replace("+", "%20"))
-            .collect(Collectors.joining("/"));
-        return "%s?update=%d".formatted(encoded, update);
+        return "%s?update=%d".formatted(ServedAddress.of(this.renderingPath.substring(1)), update);
     }
 
     /**
      * Serves a new rendering in place of the one served before.
      *
-     * @param html the rendering
+     * <p>Every image that differs from the last commit is served as it is, even when the page shows it
+     * through no address of its own, and as it was, for as long as this rendering is served.
+     *
+     * @param html     the rendering
+     * @param pictures every image of the rendering that differs from the last commit
+     * @param blobs    the Base64 bytes of each committed object the answer carries, by object name
      */
-    void serving(String html) {
-        this.page.set(Optional.of(new ServedPage(html, this.references.of(html))));
+    void serving(String html, JsonNode pictures, JsonNode blobs) {
+        this.page.set(
+            Optional.of(
+                new ServedPage(html, this.references.of(html, pictures), this.committed().next(pictures, blobs))
+            )
+        );
+    }
+
+    /**
+     * Gives the images the served rendering shows as the last commit holds them.
+     *
+     * @return the committed images, which are none before the first rendering
+     */
+    CommittedImages committed() {
+        return Objects.requireNonNull(this.page.get()).map(ServedPage::committed).orElse(CommittedImages.NONE);
     }
 
     @Override
@@ -184,12 +199,20 @@ final class PreviewServer implements AutoCloseable {
             .map(found -> served -> served.answered(found.type(), new CarriedResource(found.resource()).bytes()));
         return asset.or(() -> Optional.of(path).filter(EVENTS::equals).map(_ -> this::streamed))
             .or(() -> Optional.of(path).filter(this.renderingPath::equals).map(_ -> this::rendering))
+            .or(() -> CommittedAddress.at(path).map(address -> served -> this.image(address.object(), served)))
             .orElseGet(() -> served -> this.file(path, served));
     }
 
     private void rendering(ServedExchange served) {
         Objects.requireNonNull(this.page.get()).ifPresentOrElse(
             shown -> served.answered(HOLDING_PAGE.type(), shown.html().getBytes(StandardCharsets.UTF_8)),
+            () -> served.refused(NOT_FOUND)
+        );
+    }
+
+    private void image(String object, ServedExchange served) {
+        this.committed().at(object).ifPresentOrElse(
+            image -> served.answered(image.type(), image.body()),
             () -> served.refused(NOT_FOUND)
         );
     }
@@ -247,7 +270,7 @@ final class PreviewServer implements AutoCloseable {
         }
     }
 
-    private record ServedPage(String html, Set<Path> files) {
+    private record ServedPage(String html, Set<Path> files, CommittedImages committed) {
 
         ServedPage {
             files = Set.copyOf(files);

@@ -129,7 +129,9 @@ public final class WatchSession {
     }
 
     private void updated(FileDigests states) {
-        UpdateRequest request = new UpdateRequest(this.updates.incrementAndGet(), WatchedFiles.shared(states));
+        UpdateRequest request = new UpdateRequest(
+            this.updates.incrementAndGet(), WatchedFiles.shared(states), this.display.committed()
+        );
         this.display.updating();
         Instant started = Instant.now();
         this.link.rendered(request).ifPresentOrElse(

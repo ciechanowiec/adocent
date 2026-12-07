@@ -2,11 +2,13 @@ package eu.ciechanowiec.adocent.convert;
 
 import eu.ciechanowiec.adocent.document.VerbatimRegions;
 import eu.ciechanowiec.adocent.facts.Document;
+import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.host.TextFile;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -14,6 +16,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -72,8 +75,26 @@ record LocalReferences(ProjectRepository repository, SafePath input, Document do
         new AttributeTargets(this.repository(), this.input(), this.document(), this.pictures()).verified();
         return Stream.concat(
             sources.stream().map(this.repository()::required),
-            this.pictured().stream()
+            this.pictured().stream().map(Pictured::file)
         ).toList();
+    }
+
+    /**
+     * Names every local image the document shows and each place a macro shows it from.
+     *
+     * @return each image, relative to the project repository root, with the source location of every
+     *         macro that shows it, in the order the images are first shown
+     * @throws FailedRunException when an image target leaves the project repository or names a host
+     */
+    List<PreviewPicture> images() {
+        Path root = this.repository().root();
+        Map<String, List<PreviewMark>> uses = this.pictured().stream().collect(
+            Collectors.groupingBy(
+                pictured -> root.relativize(pictured.file().value()).toString(), LinkedHashMap::new,
+                Collectors.mapping(Pictured::use, Collectors.toList())
+            )
+        );
+        return uses.entrySet().stream().map(image -> new PreviewPicture(image.getKey(), image.getValue())).toList();
     }
 
     private List<Path> sources() {
@@ -92,16 +113,23 @@ record LocalReferences(ProjectRepository repository, SafePath input, Document do
             .forEach(target -> this.local("included file", target, file::resolveSibling));
     }
 
-    private List<SafePath> pictured() {
+    private List<Pictured> pictured() {
         Set<Integer> verbatim = new VerbatimRegions(this.document().source()).lines();
         Path directory = this.pictures();
         return IntStream.rangeClosed(1, this.document().source().count())
             .filter(number -> !verbatim.contains(number))
-            .mapToObj(number -> this.document().source().at(number).text())
-            .flatMap(text -> IMAGE.matcher(CODE_SPAN.matcher(text).replaceAll("")).results())
-            .map(image -> image.group(1))
-            .map(target -> this.local("image", target, directory::resolve))
+            .mapToObj(number -> this.document().source().at(number))
+            .flatMap(line -> this.pictured(line, directory))
             .toList();
+    }
+
+    private Stream<Pictured> pictured(SourceLine line, Path directory) {
+        return IMAGE.matcher(CODE_SPAN.matcher(line.text()).replaceAll("")).results()
+            .map(image -> new Pictured(this.local("image", image.group(1), directory::resolve), used(line)));
+    }
+
+    private static PreviewMark used(SourceLine line) {
+        return new PreviewMark(line.path().toString(), line.number());
     }
 
     /*
@@ -159,5 +187,11 @@ record LocalReferences(ProjectRepository repository, SafePath input, Document do
 
     private static List<String> read(Path file) {
         return new TextFile("file", file).lines();
+    }
+
+    /*
+     * One image macro: the file it shows and where the macro stands.
+     */
+    private record Pictured(SafePath file, PreviewMark use) {
     }
 }

@@ -125,7 +125,12 @@ const changesAfter = (preview: Preview, session: Session): Session => {
     preview.page.ruler.toggleAttribute('hidden', true)
     return compared(preview, session, undefined)
   }
-  const marks: ReturnType<typeof measuredChanges> = measuredChanges(doc, session.located, rendering.changes)
+  const marks: ReturnType<typeof measuredChanges> = measuredChanges(
+    doc,
+    session.located,
+    rendering.changes,
+    rendering.pictures,
+  )
   preview.page.ruler.toggleAttribute('hidden', marks.length === 0)
   const keys: readonly string[] =
     marks.length === 0

@@ -1,5 +1,5 @@
 // Every mark beside the text stands on one rail left of the text column: a stretch of it for lines added
-// or changed since the last commit, a short cut across it where lines were deleted, and a dot on it for
+// or changed since the last commit and for each image whose file changed, a short cut across it where lines were deleted, and a dot on it for
 // the findings of a block, level with the block's first line. The ruler by the scrollbar shows every
 // change over the height of the whole document, with a band for the part of it on the screen.
 
@@ -9,7 +9,8 @@ import { DOT_PX, gapAt, lineMiddle, onRuler, type Span, shownBand, spanOver } fr
 import { followingAfter, type Located, markAt, marksWithin } from './marks.js'
 import { classOf } from './nodes.js'
 import { canvasOf } from './overlay.js'
-import type { Change, Finding } from './state.js'
+import { placesOf } from './pictures.js'
+import type { Change, Finding, PictureChange } from './state.js'
 
 /** What the dots of one rendering are drawn from. */
 export interface Pinning {
@@ -222,7 +223,7 @@ const spanOf = (doc: Document, located: Located, change: Change): Piece | undefi
       return element === null ? undefined : spannedPart(element).getBoundingClientRect()
     }),
   )
-  return span === undefined ? undefined : { ...span, deleted: false, changes: [change] }
+  return span === undefined ? undefined : { ...span, deleted: false, changes: [change], pictures: [] }
 }
 
 // Where deleted lines stood, measured from the block after them, what stands right above it, and the
@@ -237,16 +238,30 @@ const gapOf = (doc: Document, located: Located, change: Change): number | undefi
   )
 }
 
+const picturePieces = (doc: Document, located: Located, pictures: readonly PictureChange[]): readonly Piece[] =>
+  pictures.flatMap((picture: PictureChange): readonly Piece[] =>
+    placesOf(doc, located, picture).flatMap((element: Element, at: number): readonly Piece[] => {
+      const span: Span | undefined = spanOver([element.getBoundingClientRect()])
+      return span === undefined ? [] : [{ ...span, deleted: false, changes: [], pictures: [{ picture, at }] }]
+    }),
+  )
+
 /**
  * Measures the marks to draw for the changes of a rendering, in the order they stand in it, each with the
- * runs it shows. Their positions are measured on the screen, against the top of the viewport.
+ * runs and images it shows. Their positions are measured on the screen, against the top of the viewport.
  * @param doc the shown rendering.
  * @param located the index of the rendering.
  * @param changes the runs of lines that differ from the last commit.
+ * @param pictures the images whose files differ from the last commit.
  * @returns the marks.
  */
-export const measuredChanges = (doc: Document, located: Located, changes: readonly Change[]): readonly Drawn[] => {
-  const stretches: readonly Piece[] = changes
+export const measuredChanges = (
+  doc: Document,
+  located: Located,
+  changes: readonly Change[],
+  pictures: readonly PictureChange[],
+): readonly Drawn[] => {
+  const texts: readonly Piece[] = changes
     .filter((change: Change): boolean => change.count > 0)
     .flatMap((change: Change): readonly Piece[] => {
       const span: Piece | undefined = spanOf(doc, located, change)
@@ -256,9 +271,9 @@ export const measuredChanges = (doc: Document, located: Located, changes: readon
     .filter((change: Change): boolean => change.count <= 0)
     .flatMap((change: Change): readonly Piece[] => {
       const gap: number | undefined = gapOf(doc, located, change)
-      return gap === undefined ? [] : [{ top: gap, bottom: gap, deleted: true, changes: [change] }]
+      return gap === undefined ? [] : [{ top: gap, bottom: gap, deleted: true, changes: [change], pictures: [] }]
     })
-  return drawnChanges(stretches, cuts)
+  return drawnChanges([...texts, ...picturePieces(doc, located, pictures)], cuts)
 }
 
 // The height of the whole document a rendering shows, never zero, since the ruler divides by it.

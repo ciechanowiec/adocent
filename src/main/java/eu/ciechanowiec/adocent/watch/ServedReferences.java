@@ -8,6 +8,8 @@ import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import tools.jackson.databind.JsonNode;
 
 /**
  * The local files one rendering refers to, which are the only files the preview server hands out.
@@ -49,6 +51,25 @@ record ServedReferences(Path root, Path directory) {
             .map(this::resolved)
             .filter(path -> path.startsWith(this.root()))
             .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /**
+     * Reads the local files a rendering refers to, together with every changed image it shows, which a
+     * drawing written into the page shows through no address of its own.
+     *
+     * @param html     the rendering
+     * @param pictures every image of the rendering that differs from the last commit
+     * @return every local file of the project repository the rendering refers to or shows, absolute and
+     *         normalized
+     */
+    Set<Path> of(String html, JsonNode pictures) {
+        return Stream.concat(
+            this.of(html).stream(),
+            pictures.valueStream().map(picture -> picture.path("path"))
+                .filter(JsonNode::isString)
+                .map(path -> this.root().resolve(path.asString()).toAbsolutePath().normalize())
+                .filter(path -> path.startsWith(this.root()))
+        ).collect(Collectors.toUnmodifiableSet());
     }
 
     private Path resolved(String target) {

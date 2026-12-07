@@ -23,18 +23,18 @@ record PreviewConversion(ProjectRepository repository, SafePath input, ParsedDoc
     /**
      * Renders the page.
      *
-     * @return the page, the marks its blocks carry, the files the document pulls in, and the parsed
-     *         document the page was rendered from
+     * @return the page, the marks its blocks carry, the files the document pulls in, the images it
+     *         shows with where each is shown from, and the parsed document the page was rendered from
      */
     PreviewRendering rendered() {
         Path root = this.repository().root();
-        List<String> files = new LocalReferences(this.repository(), this.input(), this.parsed().document())
-            .files().stream()
+        LocalReferences references = new LocalReferences(this.repository(), this.input(), this.parsed().document());
+        List<String> files = references.files().stream()
             .map(file -> root.relativize(file.value()).toString())
             .distinct()
             .toList();
         SourceMarks marks = this.renderings().marks();
         String html = ScratchPage.written(this.renderings().preview(marks));
-        return new PreviewRendering(html, marks.marks(), files, this.parsed());
+        return new PreviewRendering(html, marks.marks(), files, references.images(), this.parsed());
     }
 }

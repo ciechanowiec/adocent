@@ -1,6 +1,6 @@
-// The card showing what the runs of a mark were and are, opened beside the mark.
+// The card showing what the runs and images of a mark were and are, opened beside the mark.
 
-import { type Drawn, titled, where } from './changes.js'
+import { type Drawn, type ShownPicture, titled, where } from './changes.js'
 import type { Page } from './page.js'
 import type { Change } from './state.js'
 import { type Part, type Worded, worded } from './words.js'
@@ -61,8 +61,33 @@ const runLines = (doc: Document, change: Change): readonly HTMLDivElement[] => {
   ]
 }
 
+const figure = (doc: Document, kind: string, caption: string, address: string): HTMLElement => {
+  const element: HTMLElement = doc.createElement('figure')
+  element.setAttribute('class', `adocent-diff-figure ${kind}`)
+  const image: HTMLImageElement = doc.createElement('img')
+  image.setAttribute('src', address)
+  image.setAttribute('alt', caption)
+  const label: HTMLElement = doc.createElement('figcaption')
+  label.replaceChildren(caption)
+  element.append(image, label)
+  return element
+}
+
+// An image stands as it was beside the image as it is. An image the last commit lacks, or whose bytes
+// as it was aren't at hand, stands only as it is.
+const pictureFigures = (doc: Document, shown: ShownPicture): HTMLDivElement => {
+  const pair: HTMLDivElement = doc.createElement('div')
+  pair.setAttribute('class', 'adocent-diff-images')
+  const { was, now }: ShownPicture['picture'] = shown.picture
+  pair.append(
+    ...(was === undefined ? [] : [figure(doc, 'adocent-diff-figure-was', 'As it was', was)]),
+    figure(doc, 'adocent-diff-figure-now', 'As it is', now),
+  )
+  return pair
+}
+
 /**
- * Opens the card beside a mark, showing what its runs were and are.
+ * Opens the card beside a mark, showing what its runs and images were and are.
  * @param page the elements of the page.
  * @param drawn the mark.
  * @param element the element of the mark, beside which the card opens.
@@ -71,12 +96,18 @@ const runLines = (doc: Document, change: Change): readonly HTMLDivElement[] => {
 export const cardShown = (page: Page, drawn: Drawn, element: HTMLButtonElement, main: string | undefined): void => {
   const doc: Document = page.card.ownerDocument
   page.cardTitle.replaceChildren(titled(drawn))
-  page.cardWhere.replaceChildren(`${where(drawn.changes, main)} · since the last commit`)
+  page.cardWhere.replaceChildren(`${where(drawn, main)} · since the last commit`)
   page.cardLines.replaceChildren(
     ...drawn.changes.flatMap((change: Change, index: number): readonly HTMLDivElement[] => [
       ...(index > 0 ? [diffLine(doc, 'adocent-diff-gap', '⋯', '')] : []),
       ...runLines(doc, change),
     ]),
+    ...drawn.pictures
+      .filter(
+        (shown: ShownPicture, at: number, all: readonly ShownPicture[]): boolean =>
+          all.findIndex((other: ShownPicture): boolean => other.picture.path === shown.picture.path) === at,
+      )
+      .map((shown: ShownPicture): HTMLDivElement => pictureFigures(doc, shown)),
   )
   page.card.toggleAttribute('hidden', false)
   const box: DOMRect = element.getBoundingClientRect()
