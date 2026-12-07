@@ -18,6 +18,10 @@ class LintReportTest {
 
     private static final String ESCAPE = "\033[";
 
+    private static final String ERASED = "\r\033[2K";
+
+    private static final String LABEL = "Linting " + DOCUMENT;
+
     @Test
     void writesAReportRatherThanTheAnswerWhenNoOptionAsksForTheAnswer(@TempDir Path workspace) {
         CommandRun run = LintCommandTest.prepared(workspace);
@@ -48,5 +52,31 @@ class LintReportTest {
     void writesAReportWithoutAnEscapeSequenceWhereTheStreamTakesNoColor(@TempDir Path workspace) {
         CommandRun run = LintCommandTest.prepared(workspace);
         assertFalse(run.perform("lint", DOCUMENT).output().contains(ESCAPE));
+    }
+
+    /*
+     * A lint is performed by the process the person started rather than by the runtime image, and a
+     * person watching it is still shown what it waits on. The line is taken back before the report is
+     * written, so the report carries none of it.
+     */
+    @Test
+    void drawsWhatTheRunIsDoingAndTakesItBackBeforeTheReport(@TempDir Path workspace) {
+        Outcome outcome = LintCommandTest.prepared(workspace).performWatched("lint", DOCUMENT);
+        assertTrue(outcome.diagnostics().contains(LABEL), outcome.diagnostics());
+        assertTrue(outcome.diagnostics().endsWith(ERASED), outcome.diagnostics());
+        assertFalse(outcome.output().contains(LABEL), outcome.output());
+        assertTrue(outcome.output().contains("1 finding in " + DOCUMENT), outcome.output());
+    }
+
+    /*
+     * The machine answer of a watched run is the answer of an unwatched one, because the progress is
+     * drawn on the stream that carries no answer.
+     */
+    @Test
+    void keepsTheProgressOffTheAnswer(@TempDir Path workspace) {
+        CommandRun run = LintCommandTest.prepared(workspace);
+        Outcome watched = run.performWatched("lint", DOCUMENT, CommandGrammar.JSON_OPTION);
+        assertTrue(watched.diagnostics().contains(LABEL), watched.diagnostics());
+        assertEquals(run.perform("lint", DOCUMENT, CommandGrammar.JSON_OPTION).output(), watched.output());
     }
 }

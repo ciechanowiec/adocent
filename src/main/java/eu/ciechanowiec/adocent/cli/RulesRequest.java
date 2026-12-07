@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.cli;
 import eu.ciechanowiec.adocent.output.RegistryJson;
 import eu.ciechanowiec.adocent.report.Decoration;
 import eu.ciechanowiec.adocent.report.Elapsed;
+import eu.ciechanowiec.adocent.report.Progress;
 import eu.ciechanowiec.adocent.report.RegistryReport;
 import eu.ciechanowiec.adocent.report.ReportedRule;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
@@ -25,13 +26,22 @@ public record RulesRequest(boolean json) implements CommandRequest {
 
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
-        String produced = new RegistryJson(
-            ProjectRuleSet.of(environment.workingDirectory())
-        ).text();
+        String produced = listed(environment);
         environment.write(
             this.presented(produced, environment.elapsed(), environment.decoration())
         );
         return ExitCode.COMPLETED;
+    }
+
+    /*
+     * Reading the registry loads every rule the configuration asks for, which a person waits on, so it
+     * is drawn over by the progress of the run. The progress is taken back before the listing is
+     * written, so the listing starts on a line of its own.
+     */
+    private static String listed(ProjectEnvironment environment) {
+        try (Progress _ = environment.progress(LABEL)) {
+            return new RegistryJson(ProjectRuleSet.of(environment.workingDirectory())).text();
+        }
     }
 
     @Override

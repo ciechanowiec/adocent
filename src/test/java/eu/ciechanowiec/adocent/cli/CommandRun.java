@@ -131,12 +131,27 @@ public record CommandRun(Path workingDirectory, ContainerBoundary boundary) {
      * @return the exit code of the run and everything it wrote
      */
     public Outcome perform(String... arguments) {
+        return this.performed(false, arguments);
+    }
+
+    /**
+     * Performs one command over the working directory with a person watching both streams, which is
+     * the one run that draws its progress.
+     *
+     * @param arguments the command and its arguments, as the command line would pass them
+     * @return the exit code of the run and everything it wrote
+     */
+    Outcome performWatched(String... arguments) {
+        return this.performed(true, arguments);
+    }
+
+    private Outcome performed(boolean watched, String... arguments) {
         ByteArrayOutputStream produced = new ByteArrayOutputStream();
         ByteArrayOutputStream reported = new ByteArrayOutputStream();
         ConsoleStreams streams = new ConsoleStreams(
             new PrintStream(produced, true, StandardCharsets.UTF_8),
             new PrintStream(reported, true, StandardCharsets.UTF_8),
-            false
+            watched
         );
         ExitCode code = new Adocent(streams, this.workingDirectory(), this.boundary(), IsolatedAccount.configured())
             .execute(arguments);

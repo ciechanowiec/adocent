@@ -181,6 +181,19 @@ class RulesCommandTest {
         }
     }
 
+    /*
+     * Reading the registry is performed by the process the person started, and a person watching it
+     * is shown what it waits on. The line is taken back before the listing is written.
+     */
+    @Test
+    void drawsWhatTheRunIsDoingAndTakesItBackBeforeTheListing(@TempDir Path workspace) {
+        Outcome outcome = prepared(workspace).performWatched("rules");
+        assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
+        assertTrue(outcome.diagnostics().contains("Reading the effective registry"), outcome.diagnostics());
+        assertTrue(outcome.diagnostics().endsWith("\r\033[2K"), outcome.diagnostics());
+        assertTrue(outcome.output().contains(IDENTIFIER), outcome.output());
+    }
+
     private static List<String> languages(CommandRun run, String identifier) {
         return StreamSupport.stream(named(run, identifier).get("languages").spliterator(), false)
             .map(JsonNode::asString)

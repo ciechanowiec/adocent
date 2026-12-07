@@ -9,6 +9,7 @@ import eu.ciechanowiec.adocent.output.LintJson;
 import eu.ciechanowiec.adocent.report.Decoration;
 import eu.ciechanowiec.adocent.report.Elapsed;
 import eu.ciechanowiec.adocent.report.FindingsReport;
+import eu.ciechanowiec.adocent.report.Progress;
 import eu.ciechanowiec.adocent.report.ReportedLint;
 
 /**
@@ -25,8 +26,7 @@ public record LintRequest(SafePath document, boolean json, ShownPath shown) impl
 
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
-        LintResult result = new LintPreflight(environment.workingDirectory(), environment.account().git())
-            .checked(this.document());
+        LintResult result = this.checked(environment);
         environment.write(
             this.presented(
                 new LintJson(result).text(), environment.elapsed(), environment.decoration()
@@ -35,6 +35,18 @@ public record LintRequest(SafePath document, boolean json, ShownPath shown) impl
         return result.findings().stream().anyMatch(RaisedFinding::weighs)
             ? ExitCode.ERROR_FINDINGS
             : ExitCode.COMPLETED;
+    }
+
+    /*
+     * The check is drawn over by the progress of the run, and only the check. The progress is taken
+     * back before the report is written, so the report starts on a line of its own, and a check that
+     * stops the run takes it back as well, so its diagnostic is never drawn over.
+     */
+    private LintResult checked(ProjectEnvironment environment) {
+        try (Progress _ = environment.progress(this.label())) {
+            return new LintPreflight(environment.workingDirectory(), environment.account().git())
+                .checked(this.document());
+        }
     }
 
     @Override

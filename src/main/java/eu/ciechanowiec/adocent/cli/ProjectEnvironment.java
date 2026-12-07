@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.host.HostAccount;
 import eu.ciechanowiec.adocent.host.UncontestedRoot;
 import eu.ciechanowiec.adocent.report.Decoration;
 import eu.ciechanowiec.adocent.report.Elapsed;
+import eu.ciechanowiec.adocent.report.Progress;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Optional;
@@ -126,6 +127,15 @@ public final class ProjectEnvironment {
 
     ConsoleStreams streams() {
         return this.streams;
+    }
+
+    /*
+     * The progress of a command performed where it was asked for, drawn the way a container command
+     * is drawn while the runtime image performs it. A person waiting on a lint is waiting on the same
+     * thing whichever side of the boundary performs it, and is told so the same way.
+     */
+    Progress progress(String label) {
+        return this.streams.progress(label);
     }
 
     /*
