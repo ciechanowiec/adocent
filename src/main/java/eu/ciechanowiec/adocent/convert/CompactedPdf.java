@@ -142,8 +142,12 @@ record CompactedPdf(Rendering pdf) implements Rendering {
     private static void restated(Path file, float declared) throws IOException {
         byte[] stated = header(declared);
         if (!Arrays.equals(header(Math.max(WRITTEN, declared)), stated)) {
+            ByteBuffer remaining = ByteBuffer.wrap(stated);
             try (FileChannel written = FileChannel.open(file, StandardOpenOption.WRITE)) {
-                written.write(ByteBuffer.wrap(stated), 0);
+                long position = 0;
+                while (remaining.hasRemaining()) {
+                    position += written.write(remaining, position);
+                }
             }
         }
     }
