@@ -33,6 +33,8 @@ class CommittedPicturesTest {
         new PreviewMark("README.adoc", 3), new PreviewMark("parts/chapter.adoc", 7)
     );
 
+    private static final String GIT_DIRECTORY = ".git";
+
     private static final GitProgram GIT = IsolatedAccount.configured().git();
 
     @Test
@@ -140,7 +142,7 @@ class CommittedPicturesTest {
     }
 
     private static void committed(Path root, String path, byte[] bytes) {
-        if (!Files.isDirectory(root.resolve(".git"))) {
+        if (!Files.isDirectory(root.resolve(GIT_DIRECTORY))) {
             IsolatedAccount.repositoryAt(root);
         }
         written(root, path, bytes);

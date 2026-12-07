@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.watch;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -32,8 +34,8 @@ class ShownPicturesTest {
     @Test
     void leavesOutTheAddressAsItWasWhileItsBytesArentHeld() {
         JsonNode shown = new ShownPictures(CommittedImages.NONE, 1).of(PICTURES).get(0);
-        assertEquals(false, shown.path("added").asBoolean());
-        assertEquals(true, shown.path("was").isMissingNode());
+        assertFalse(shown.path("added").asBoolean());
+        assertTrue(shown.path("was").isMissingNode());
     }
 
     @Test

@@ -2,6 +2,8 @@ package eu.ciechanowiec.adocent.watch;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.watch.CommittedImages.CommittedImage;
 import java.nio.charset.StandardCharsets;
@@ -64,11 +66,11 @@ class CommittedImagesTest {
     @Test
     void tellsAWellFormedObjectNameFromAnyOtherField() {
         JsonMapper mapper = JsonMapper.shared();
-        assertEquals(true, CommittedImages.named(mapper.getNodeFactory().stringNode(SHA1)));
-        assertEquals(true, CommittedImages.named(mapper.getNodeFactory().stringNode(SHA256)));
-        assertEquals(false, CommittedImages.named(mapper.getNodeFactory().stringNode(SHA1.substring(2))));
-        assertEquals(false, CommittedImages.named(mapper.getNodeFactory().stringNode(SHA1 + "00")));
-        assertEquals(false, CommittedImages.named(mapper.getNodeFactory().numberNode(1)));
+        assertTrue(CommittedImages.named(mapper.getNodeFactory().stringNode(SHA1)));
+        assertTrue(CommittedImages.named(mapper.getNodeFactory().stringNode(SHA256)));
+        assertFalse(CommittedImages.named(mapper.getNodeFactory().stringNode(SHA1.substring(2))));
+        assertFalse(CommittedImages.named(mapper.getNodeFactory().stringNode(SHA1 + "00")));
+        assertFalse(CommittedImages.named(mapper.getNodeFactory().numberNode(1)));
     }
 
     private static void assertImage(Optional<CommittedImage> held, String type, String text) {

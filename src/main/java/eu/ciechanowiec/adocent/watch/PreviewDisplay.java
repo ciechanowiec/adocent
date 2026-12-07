@@ -66,7 +66,7 @@ final class PreviewDisplay {
      * @return the name of every committed object held for the rendering shown
      */
     Set<String> committed() {
-        return this.server.committed().held();
+        return this.server.held();
     }
 
     /**
@@ -90,11 +90,15 @@ final class PreviewDisplay {
         this.shown.set(rendered.update());
         this.tally.succeeded().incrementAndGet();
         LocalTime at = clock();
-        ShownRendering shownNow = new ShownRendering(
-            rendered.update(), this.server.renderingUrl(rendered.update()), WatchReport.written(at), rendered.marks(),
-            rendered.changes(), new ShownPictures(this.server.committed(), rendered.update()).of(rendered.pictures())
+        JsonNode pictures = this.server.shown(rendered.pictures(), rendered.update());
+        this.changed(
+            state -> state.rendered(
+                new ShownRendering(
+                    rendered.update(), this.server.renderingUrl(rendered.update()), WatchReport.written(at),
+                    rendered.marks(), rendered.changes(), pictures
+                )
+            )
         );
-        this.changed(state -> state.rendered(shownNow));
         this.activity.timed(this.report.updated(at, new Elapsed(took), this.console.decoration()));
     }
 

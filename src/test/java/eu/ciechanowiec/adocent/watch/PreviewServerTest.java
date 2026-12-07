@@ -168,10 +168,10 @@ class PreviewServerTest {
         try (PreviewServer server = started(root)) {
             server.serving(RENDERING, CHANGED, CARRIED);
             server.serving(RENDERING, CHANGED, BLOBS_NONE);
-            assertEquals(Set.of(OBJECT), server.committed().held());
+            assertEquals(Set.of(OBJECT), server.held());
             assertEquals("committed", get(server, "_adocent/committed/" + OBJECT).body());
             server.serving(RENDERING, NONE, BLOBS_NONE);
-            assertEquals(Set.of(), server.committed().held());
+            assertEquals(Set.of(), server.held());
             assertEquals(NOT_FOUND, get(server, "_adocent/committed/" + OBJECT).statusCode());
         }
     }

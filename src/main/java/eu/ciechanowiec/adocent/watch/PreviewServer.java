@@ -153,18 +153,33 @@ final class PreviewServer implements AutoCloseable {
     void serving(String html, JsonNode pictures, JsonNode blobs) {
         this.page.set(
             Optional.of(
-                new ServedPage(html, this.references.of(html, pictures), this.committed().next(pictures, blobs))
+                new ServedPage(
+                    html, this.references.of(html, pictures),
+                    ServedPage.committedOf(Objects.requireNonNull(this.page.get())).next(pictures, blobs)
+                )
             )
         );
     }
 
     /**
-     * Gives the images the served rendering shows as the last commit holds them.
+     * Names the committed objects whose bytes the served rendering holds.
      *
-     * @return the committed images, which are none before the first rendering
+     * @return the name of every committed object held, which is none before the first rendering
      */
-    CommittedImages committed() {
-        return Objects.requireNonNull(this.page.get()).map(ServedPage::committed).orElse(CommittedImages.NONE);
+    Set<String> held() {
+        return ServedPage.committedOf(Objects.requireNonNull(this.page.get())).held();
+    }
+
+    /**
+     * Gives the images of the served rendering that differ from the last commit, as an open preview
+     * loads them.
+     *
+     * @param pictures every image of the rendering that differs from the last commit
+     * @param update   the number of the update that rendered the images
+     * @return the images, with the addresses each is served at, as an array of objects
+     */
+    JsonNode shown(JsonNode pictures, long update) {
+        return new ShownPictures(ServedPage.committedOf(Objects.requireNonNull(this.page.get())), update).of(pictures);
     }
 
     @Override
@@ -211,7 +226,7 @@ final class PreviewServer implements AutoCloseable {
     }
 
     private void image(String object, ServedExchange served) {
-        this.committed().at(object).ifPresentOrElse(
+        ServedPage.committedOf(Objects.requireNonNull(this.page.get())).at(object).ifPresentOrElse(
             image -> served.answered(image.type(), image.body()),
             () -> served.refused(NOT_FOUND)
         );
@@ -267,18 +282,6 @@ final class PreviewServer implements AutoCloseable {
             return Optional.of(Files.readAllBytes(file));
         } catch (IOException _) {
             return Optional.empty();
-        }
-    }
-
-    private record ServedPage(String html, Set<Path> files, CommittedImages committed) {
-
-        ServedPage {
-            files = Set.copyOf(files);
-        }
-
-        @Override
-        public Set<Path> files() {
-            return Set.copyOf(this.files);
         }
     }
 }
