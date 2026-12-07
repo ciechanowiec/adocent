@@ -113,7 +113,7 @@ enum PngKind {
     @SneakyThrows
     PngFile writtenTo(Path directory) {
         PngFile saved = PngFile.uncompressed(this.drawn());
-        PngFile written = this == COLOR_KEY ? saved.withChunkBeforePixelData("tRNS", this.key()) : saved;
+        PngFile written = this == COLOR_KEY ? saved.withTransparency(this.key()) : saved;
         Files.write(directory.resolve(this.file()), written.bytes());
         return written;
     }

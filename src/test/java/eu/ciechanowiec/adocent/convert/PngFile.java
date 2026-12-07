@@ -31,6 +31,8 @@ final class PngFile {
 
     private static final String END_OF_FILE = "IEND";
 
+    private static final String TRANSPARENCY = "tRNS";
+
     private final byte[] content;
 
     private PngFile(byte[] content) {
@@ -99,14 +101,13 @@ final class PngFile {
     }
 
     /**
-     * Gives the file with one more chunk ahead of its pixel data.
+     * Gives the file with a tRNS chunk ahead of its pixel data, which names the color it shows transparent.
      *
-     * @param type the type of the chunk
      * @param data the data of the chunk
      * @return the file with the chunk
      */
-    PngFile withChunkBeforePixelData(String type, byte[] data) {
-        byte[] chunk = chunk(type, data);
+    PngFile withTransparency(byte[] data) {
+        byte[] chunk = transparencyChunk(data);
         int at = this.pixelDataStart();
         byte[] extended = Arrays.copyOf(this.content, this.content.length + chunk.length);
         System.arraycopy(chunk, 0, extended, at, chunk.length);
@@ -118,8 +119,8 @@ final class PngFile {
         return new String(this.content, offset + FIELD, FIELD, StandardCharsets.US_ASCII);
     }
 
-    private static byte[] chunk(String type, byte[] data) {
-        byte[] named = type.getBytes(StandardCharsets.US_ASCII);
+    private static byte[] transparencyChunk(byte[] data) {
+        byte[] named = TRANSPARENCY.getBytes(StandardCharsets.US_ASCII);
         CRC32 checksum = new CRC32();
         checksum.update(named);
         checksum.update(data);

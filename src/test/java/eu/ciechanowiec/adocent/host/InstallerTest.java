@@ -118,7 +118,7 @@ class InstallerTest {
         InstallerOutcome outcome = sandbox.install(sandbox.sourceRepository());
         assertTrue(outcome.completed(), outcome.diagnostics());
         assertEquals(BUILT_JAR, Files.readString(sandbox.jar()));
-        assertEquals(across(BUILD, PIN), maven.recorded());
+        assertEquals(Stream.of(BUILD, PIN).flatMap(List::stream).toList(), maven.recorded());
     }
 
     /*
@@ -240,11 +240,6 @@ class InstallerTest {
     @SneakyThrows
     private static String contentOf(Path file) {
         return Files.readString(file);
-    }
-
-    @SafeVarargs
-    private static List<String> across(List<String>... runs) {
-        return Stream.of(runs).flatMap(List::stream).toList();
     }
 
     private static List<String> withoutTheStagedName(List<String> recorded, Path binDirectory) {

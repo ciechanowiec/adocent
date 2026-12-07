@@ -5,8 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.convert.EmbeddedPngs.ByKind;
-import eu.ciechanowiec.adocent.convert.EmbeddedPngs.EmbeddedPicture;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
@@ -14,7 +12,6 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
@@ -38,7 +35,7 @@ class StoredPngDataTest {
 
     @Test
     void embedsThePixelDataAPictureWithoutTransparentPixelsStores(@TempDir Path root) {
-        ByKind<EmbeddedPicture> pictures = new EmbeddedPngs(root).rendered();
+        PngReadings<EmbeddedPicture> pictures = new EmbeddedPngs(root).rendered();
         assertEach(
             unsplit(), kind -> assertEquals(
                 stored(kind, root), pictures.of(kind).stored(), kind.name()
@@ -48,7 +45,7 @@ class StoredPngDataTest {
 
     @Test
     void splitsAPictureWithTransparentPixelsIntoColorsAndAMask(@TempDir Path root) {
-        ByKind<EmbeddedPicture> pictures = new EmbeddedPngs(root).rendered();
+        PngReadings<EmbeddedPicture> pictures = new EmbeddedPngs(root).rendered();
         assertEach(
             split(), kind -> assertNotEquals(
                 stored(kind, root), pictures.of(kind).stored(), kind.name()
@@ -59,7 +56,7 @@ class StoredPngDataTest {
 
     @Test
     void decodesTheMaskOfEveryPictureWithTransparentPixelsToTheOpacityItWasDrawnWith(@TempDir Path root) {
-        ByKind<EmbeddedPicture> pictures = new EmbeddedPngs(root).rendered();
+        PngReadings<EmbeddedPicture> pictures = new EmbeddedPngs(root).rendered();
         assertEach(
             split(), kind -> assertEquals(
                 EmbeddedPngs.hex(kind.maskSamples()), pictures.of(kind).mask(), kind.name()
@@ -69,8 +66,8 @@ class StoredPngDataTest {
 
     @Test
     void decodesEveryPictureToTheSamplesItWasDrawnFrom(@TempDir Path root) {
-        ByKind<EmbeddedPicture> pictures = new EmbeddedPngs(root).rendered();
-        assertEquals(PngKind.values().length, pictures.read().size(), pictures.read().keySet().toString());
+        PngReadings<EmbeddedPicture> pictures = new EmbeddedPngs(root).rendered();
+        assertEquals(PngKind.values().length, pictures.size(), pictures.toString());
         assertEach(
             Arrays.stream(PngKind.values()), kind -> assertEquals(
                 EmbeddedPngs.hex(kind.colorSamples()), pictures.of(kind).decoded(), kind.name()
@@ -81,7 +78,7 @@ class StoredPngDataTest {
 
     @Test
     void masksOnlyTheTransparentColorOfAColorKeyedPicture(@TempDir Path root) {
-        ByKind<EmbeddedPicture> pictures = new EmbeddedPngs(root).rendered();
+        PngReadings<EmbeddedPicture> pictures = new EmbeddedPngs(root).rendered();
         List<Integer> range = IntStream.of(PngKind.COLOR_KEY.keyRange()).boxed().toList();
         assertEquals(range.toString(), pictures.of(PngKind.COLOR_KEY).key());
         assertEquals("", pictures.of(PngKind.COLOR).key());
@@ -89,7 +86,7 @@ class StoredPngDataTest {
 
     @Test
     void holdsThePixelDataAPictureWithoutTransparentPixelsStores(@TempDir Path root) {
-        ByKind<Long> held = new EmbeddedPngs(root).held();
+        PngReadings<Long> held = new EmbeddedPngs(root).held();
         assertEach(
             unsplit(), kind -> assertEquals(
                 kind.writtenTo(root).storedPixelData().length, held.of(kind), kind.name()
@@ -103,7 +100,7 @@ class StoredPngDataTest {
      */
     @Test
     void holdsTheInflatedRowsOfAPictureWithTransparentPixels(@TempDir Path root) {
-        ByKind<Long> held = new EmbeddedPngs(root).held();
+        PngReadings<Long> held = new EmbeddedPngs(root).held();
         assertEach(
             split(), kind -> assertTrue(
                 held.of(kind) < kind.writtenTo(root).storedPixelData().length, kind.name()
@@ -124,6 +121,6 @@ class StoredPngDataTest {
     }
 
     private static void assertEach(Stream<PngKind> kinds, Consumer<PngKind> assertion) {
-        assertAll(kinds.map(kind -> (Executable) () -> assertion.accept(kind)));
+        assertAll(kinds.map(kind -> () -> assertion.accept(kind)));
     }
 }

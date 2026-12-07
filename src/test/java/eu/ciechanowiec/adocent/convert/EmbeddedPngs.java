@@ -8,7 +8,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HexFormat;
-import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -46,7 +45,7 @@ record EmbeddedPngs(Path root) {
      * @return what the PDF holds for each kind
      */
     @SneakyThrows
-    ByKind<EmbeddedPicture> rendered() {
+    PngReadings<EmbeddedPicture> rendered() {
         ConvertWorkspace workspace = ConvertWorkspace.at(this.root());
         Arrays.stream(PngKind.values()).forEach(kind -> kind.writtenTo(this.root()));
         SafePath input = workspace.written(document());
@@ -56,7 +55,7 @@ record EmbeddedPngs(Path root) {
             workspace.resources("convert:\n  footnotes: " + FootnotePlacement.END.value())
         ).into(this.root().resolve(RENDERED));
         try (PDDocument pdf = Loader.loadPDF(this.root().resolve(RENDERED).toFile())) {
-            return new ByKind<>(
+            return new PngReadings<>(
                 StreamSupport.stream(pdf.getPages().spliterator(), false)
                     .flatMap(EmbeddedPngs::pictures)
                     .collect(Collectors.toMap(EmbeddedPngs::kind, EmbeddedPngs::read, (first, _) -> first))
@@ -71,12 +70,12 @@ record EmbeddedPngs(Path root) {
      * @return the bytes held for each kind
      */
     @SneakyThrows
-    ByKind<Long> held() {
+    PngReadings<Long> held() {
         ConvertWorkspace workspace = ConvertWorkspace.at(this.root());
         Arrays.stream(PngKind.values()).forEach(kind -> kind.writtenTo(this.root()));
         StyledEngine.engine().requiring(workspace.carried("png-retention.rb").value().toString());
         JsonNode held = new ObjectMapper().readTree(Files.readString(this.root().resolve("png-retention.json")));
-        return new ByKind<>(
+        return new PngReadings<>(
             Arrays.stream(PngKind.values())
                 .collect(Collectors.toMap(Function.identity(), kind -> held.get(kind.file()).asLong()))
         );
@@ -143,36 +142,5 @@ record EmbeddedPngs(Path root) {
      */
     static String hex(byte[] bytes) {
         return HEX.formatHex(bytes);
-    }
-
-    /**
-     * What was read for each kind of picture.
-     *
-     * @param <T>  what was read for one kind
-     * @param read what was read, by kind
-     */
-    record ByKind<T>(Map<PngKind, T> read) {
-
-        /**
-         * Gives what was read for one kind.
-         *
-         * @param kind the kind
-         * @return what was read for it
-         */
-        T of(PngKind kind) {
-            return Optional.ofNullable(this.read().get(kind))
-                .orElseThrow(() -> new AssertionError("Nothing was read for the picture of kind " + kind));
-        }
-    }
-
-    /**
-     * What the PDF holds for one picture, its bytes in hexadecimal.
-     *
-     * @param stored  the bytes the stream stores
-     * @param decoded the samples a reader decodes from the stream
-     * @param mask    the samples a reader decodes from the mask of a split picture, or nothing
-     * @param key     the range of each component the picture masks as transparent, or nothing
-     */
-    record EmbeddedPicture(String stored, String decoded, String mask, String key) {
     }
 }
