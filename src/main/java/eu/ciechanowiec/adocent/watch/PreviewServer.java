@@ -8,6 +8,7 @@ import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -99,6 +100,8 @@ final class PreviewServer implements AutoCloseable {
             server.createContext("/", preview::handled);
             server.start();
             return preview;
+        } catch (UnknownHostException exception) {
+            throw new FailedRunException("The runtime refuses the loopback address", exception);
         } catch (IOException exception) {
             throw new FailedRunException("The preview server can't start on the loopback interface", exception);
         }
