@@ -67,7 +67,7 @@ class CommittedImagesTest {
         assertTrue(CommittedImages.named(mapper.getNodeFactory().stringNode(SHA1)));
         assertTrue(CommittedImages.named(mapper.getNodeFactory().stringNode(SHA256)));
         assertFalse(CommittedImages.named(mapper.getNodeFactory().stringNode(SHA1.substring(2))));
-        assertFalse(CommittedImages.named(mapper.getNodeFactory().stringNode(SHA1.concat("00"))));
+        assertFalse(CommittedImages.named(mapper.getNodeFactory().stringNode(String.join("", SHA1, "00"))));
         assertFalse(CommittedImages.named(mapper.getNodeFactory().numberNode(1)));
     }
 
