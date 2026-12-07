@@ -8,6 +8,7 @@ import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.function.IntUnaryOperator;
 import java.util.stream.IntStream;
@@ -25,20 +26,28 @@ import lombok.SneakyThrows;
  */
 enum PngKind {
 
-    COLOR(41, 2, false),
-    GRAY(42, 0, false),
-    DEEP_GRAY(43, 0, false),
-    PALETTE(44, 3, false),
-    COLOR_KEY(45, 2, false),
-    TRANSLUCENT_PALETTE(46, 3, true),
-    COLOR_ALPHA(47, 6, true),
-    GRAY_ALPHA(48, 4, true);
+    COLOR(41, 2, 8, false),
+    GRAY(42, 0, 8, false),
+    DEEP_GRAY(43, 0, 16, false),
+    PALETTE(44, 3, 8, false),
+    COLOR_KEY(45, 2, 8, false),
+    SMALL_PALETTE(49, 3, 4, false),
+    TRANSLUCENT_PALETTE(46, 3, 8, true),
+    TRANSLUCENT_SMALL_PALETTE(51, 3, 4, true),
+    COLOR_ALPHA(47, 6, 8, true),
+    GRAY_ALPHA(48, 4, 8, true);
 
     private static final int HEIGHT = 24;
 
     private static final int BYTE = 0xFF;
 
-    private static final int SHIFT = 8;
+    private static final int BITS = 8;
+
+    private static final int NIBBLE = 4;
+
+    private static final int NIBBLE_MASK = 0xF;
+
+    private static final int PALETTE_TYPE = 3;
 
     private static final int COLUMN_STEP = 7;
 
@@ -58,11 +67,14 @@ enum PngKind {
 
     private final int colorType;
 
+    private final int depth;
+
     private final boolean split;
 
-    PngKind(int width, int colorType, boolean split) {
+    PngKind(int width, int colorType, int depth, boolean split) {
         this.width = width;
         this.colorType = colorType;
+        this.depth = depth;
         this.split = split;
     }
 
@@ -117,29 +129,30 @@ enum PngKind {
     }
 
     /**
-     * Gives the samples a reader decodes from the colors of the picture, pixel after pixel, each sample
-     * in as many bytes as its depth takes, most significant first.
+     * Gives the samples a reader decodes from the colors of the picture, row after row, each sample in as
+     * many bits as its depth takes, most significant first, and each row filled up to a whole byte.
      *
      * @return the samples
      */
     byte[] colorSamples() {
         ByteArrayOutputStream samples = new ByteArrayOutputStream();
-        this.pixels().forEach(
-            pixel -> IntStream.range(0, this.colorBands())
-                .forEach(band -> this.written(samples, this.sample(pixel, band)))
-        );
+        IntStream.range(0, HEIGHT).forEach(row -> samples.writeBytes(this.packedRow(row)));
         return samples.toByteArray();
     }
 
     /**
-     * Gives the samples a reader decodes from the mask of a picture with an alpha channel, one byte for each
-     * pixel.
+     * Gives the samples a reader decodes from the mask of a split picture, one byte for each pixel: the
+     * opacity of the palette entry of the pixel, or the alpha sample of the pixel.
      *
      * @return the samples
      */
     byte[] maskSamples() {
         ByteArrayOutputStream samples = new ByteArrayOutputStream();
-        this.pixels().forEach(pixel -> samples.write(this.sample(pixel, this.colorBands())));
+        this.pixels().forEach(
+            pixel -> samples.write(
+                this.colorType() == PALETTE_TYPE ? alpha(this.sample(pixel, 0)) : this.sample(pixel, this.colorBands())
+            )
+        );
         return samples.toByteArray();
     }
 
@@ -173,14 +186,32 @@ enum PngKind {
         int column = pixel % this.width();
         int row = pixel / this.width();
         int base = (column * COLUMN_STEP + row * ROW_STEP + band * BAND_STEP) % ENTRIES;
-        return this == DEEP_GRAY ? base << SHIFT | (column + row) % ENTRIES : base;
+        return switch (this.depth) {
+            case DEEP -> base << BITS | (column + row) % ENTRIES;
+            case BITS -> base;
+            default -> base % (1 << this.depth);
+        };
     }
 
-    private void written(ByteArrayOutputStream samples, int sample) {
-        if (this == DEEP_GRAY) {
-            samples.write(sample >> SHIFT);
-        }
-        samples.write(sample & BYTE);
+    /*
+     * One row of color samples packed as a reader decodes it, taken apart into nibbles so that samples
+     * of four, eight and sixteen bits pack the same way.
+     */
+    private byte[] packedRow(int row) {
+        int[] nibbles = IntStream.range(row * this.width(), (row + 1) * this.width())
+            .flatMap(pixel -> IntStream.range(0, this.colorBands()).map(band -> this.sample(pixel, band)))
+            .flatMap(this::nibbles)
+            .toArray();
+        int[] whole = Arrays.copyOf(nibbles, nibbles.length + nibbles.length % 2);
+        byte[] packed = new byte[whole.length / 2];
+        IntStream.range(0, packed.length)
+            .forEach(index -> packed[index] = (byte) (whole[2 * index] << NIBBLE | whole[2 * index + 1]));
+        return packed;
+    }
+
+    private IntStream nibbles(int sample) {
+        return IntStream.range(0, this.depth / NIBBLE)
+            .map(index -> sample >> (this.depth - NIBBLE * (index + 1)) & NIBBLE_MASK);
     }
 
     /*
@@ -213,27 +244,29 @@ enum PngKind {
             case COLOR_ALPHA -> ImageTypeSpecifier.createInterleaved(
                 standard, new int[] {0, 1, 2, 3}, DataBuffer.TYPE_BYTE, true, false
             );
-            case GRAY -> ImageTypeSpecifier.createGrayscale(SHIFT, DataBuffer.TYPE_BYTE, false);
+            case GRAY -> ImageTypeSpecifier.createGrayscale(BITS, DataBuffer.TYPE_BYTE, false);
             case DEEP_GRAY -> ImageTypeSpecifier.createGrayscale(DEEP, DataBuffer.TYPE_USHORT, false);
-            case GRAY_ALPHA -> ImageTypeSpecifier.createGrayscale(SHIFT, DataBuffer.TYPE_BYTE, false, false);
-            case PALETTE -> palette(table(_ -> BYTE));
-            case TRANSLUCENT_PALETTE -> palette(table(PngKind::alpha));
+            case GRAY_ALPHA -> ImageTypeSpecifier.createGrayscale(BITS, DataBuffer.TYPE_BYTE, false, false);
+            case PALETTE, SMALL_PALETTE -> palette(this.depth, _ -> BYTE);
+            case TRANSLUCENT_PALETTE, TRANSLUCENT_SMALL_PALETTE -> palette(this.depth, PngKind::alpha);
         };
     }
 
     /*
-     * A palette of colors no gray ramp could stand for, so the writer keeps it a palette.
+     * A palette of an entry for every number the depth can hold, in colors no gray ramp could stand for,
+     * so the writer keeps it a palette.
      */
-    private static ImageTypeSpecifier palette(byte[] alphas) {
+    private static ImageTypeSpecifier palette(int depth, IntUnaryOperator opacity) {
+        int entries = 1 << depth;
         return ImageTypeSpecifier.createIndexed(
-            table(entry -> entry), table(entry -> BYTE - entry), table(entry -> entry * GREEN_STEP % ENTRIES),
-            alphas, SHIFT, DataBuffer.TYPE_BYTE
+            table(entries, entry -> entry), table(entries, entry -> BYTE - entry),
+            table(entries, entry -> entry * GREEN_STEP % ENTRIES), table(entries, opacity), depth, DataBuffer.TYPE_BYTE
         );
     }
 
-    private static byte[] table(IntUnaryOperator entry) {
-        byte[] table = new byte[ENTRIES];
-        IntStream.range(0, ENTRIES).forEach(index -> table[index] = (byte) entry.applyAsInt(index));
+    private static byte[] table(int entries, IntUnaryOperator entry) {
+        byte[] table = new byte[entries];
+        IntStream.range(0, entries).forEach(index -> table[index] = (byte) entry.applyAsInt(index));
         return table;
     }
 

@@ -414,6 +414,7 @@ require_relative 'paragraph-headers'
 require_relative 'markup-parsing'
 require_relative 'glyph-fonts'
 require_relative 'png-pixel-data'
+require_relative 'png-palette-opacity'
 
 # The PDF converter resolves every image it draws through resolve_image_path rather than through
 # Asciidoctor: block and inline images, admonition icons, the cover, the title logo and the page

@@ -51,6 +51,7 @@ final class StagedResources {
         Stream.of(
             THEME, STYLE, "footnote-layout.rb", "footnote-units.rb", "footnote-typography.rb", "paragraph-headers.rb",
             "markup-parsing.rb", "glyph-fonts.rb", "png-pixel-data.rb",
+            "png-palette-opacity.rb",
             FONT, KOREAN, HEBREW,
             REFERENCE
         ), FACES.stream()

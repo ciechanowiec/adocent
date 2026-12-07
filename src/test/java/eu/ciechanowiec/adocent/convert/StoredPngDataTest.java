@@ -57,16 +57,11 @@ class StoredPngDataTest {
         assertEach(split(), kind -> assertNotEquals("", pictures.of(kind).mask(), kind.name()));
     }
 
-    /*
-     * The mask of a palette with transparent entries is left out. The backend reads the opacity of each
-     * pixel from its palette entry before it undoes the filter of its row, so its mask matches the
-     * picture only in rows saved without a filter, whatever this change does.
-     */
     @Test
-    void decodesTheMaskOfAnAlphaChannelToTheOpacityItWasDrawnWith(@TempDir Path root) {
+    void decodesTheMaskOfEveryPictureWithTransparentPixelsToTheOpacityItWasDrawnWith(@TempDir Path root) {
         ByKind<EmbeddedPicture> pictures = new EmbeddedPngs(root).rendered();
         assertEach(
-            split().filter(kind -> kind != PngKind.TRANSLUCENT_PALETTE), kind -> assertEquals(
+            split(), kind -> assertEquals(
                 EmbeddedPngs.hex(kind.maskSamples()), pictures.of(kind).mask(), kind.name()
             )
         );
