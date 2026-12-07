@@ -56,7 +56,7 @@ class OfflineLintIT {
         Outcome initialized = TracedRun.initialized(created(project));
         assertEquals(ExitCode.COMPLETED, initialized.code(), initialized.diagnostics());
         written(project);
-        TracedRun.Traced linted = new TracedRun(workspace).traced(project, "lint", DOCUMENT, "--json");
+        Traced linted = new TracedRun(workspace).traced(project, "lint", DOCUMENT, "--json");
         Outcome outcome = linted.outcome();
         assertNotEquals(ExitCode.FAILED, outcome.code(), outcome.diagnostics());
         assertEquals("", outcome.diagnostics());

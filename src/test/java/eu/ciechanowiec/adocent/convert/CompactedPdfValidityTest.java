@@ -139,11 +139,13 @@ class CompactedPdfValidityTest {
     }
 
     private static List<COSBase> children(COSBase item) {
-        return switch (item) {
-            case COSDictionary dictionary -> List.copyOf(dictionary.getValues());
-            case COSArray array -> List.copyOf(array.toList());
-            case null, default -> List.of();
-        };
+        List<COSBase> children = List.of();
+        if (item instanceof COSDictionary dictionary) {
+            children = List.copyOf(dictionary.getValues());
+        } else if (item instanceof COSArray array) {
+            children = List.copyOf(array.toList());
+        }
+        return children;
     }
 
     private static Optional<String> digested(COSBase item, boolean pictures) {
@@ -159,6 +161,8 @@ class CompactedPdfValidityTest {
             .map(filters -> filters instanceof COSArray array ? List.copyOf(array.toList()) : List.of(filters))
             .orElseGet(List::of)
             .stream()
+            .filter(COSName.class::isInstance)
+            .map(COSName.class::cast)
             .anyMatch(PICTURE_FILTERS::contains);
     }
 

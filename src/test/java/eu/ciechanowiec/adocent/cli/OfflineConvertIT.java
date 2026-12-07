@@ -70,7 +70,7 @@ class OfflineConvertIT {
         Outcome initialized = TracedRun.initialized(created(project));
         assertEquals(ExitCode.COMPLETED, initialized.code(), initialized.diagnostics());
         written(project);
-        TracedRun.Traced converted = new TracedRun(workspace).traced(
+        Traced converted = new TracedRun(workspace).traced(
             project, "convert", DOCUMENT, "--to", "html", "--to", "pdf"
         );
         Outcome outcome = converted.outcome();
@@ -110,7 +110,7 @@ class OfflineConvertIT {
             .replaceFirst("(?m)^:stylesdir: .*$", ":stylesdir: .")
             .replaceFirst("(?m)^:stylesheet: .*$", ":stylesheet: " + secret);
         Files.writeString(project.resolve(DOCUMENT), header + "== Styled\n\nThe page is styled.\n");
-        TracedRun.Traced converted = new TracedRun(workspace).traced(project, "convert", DOCUMENT, "--to", "html");
+        Traced converted = new TracedRun(workspace).traced(project, "convert", DOCUMENT, "--to", "html");
         Outcome outcome = converted.outcome();
         assertEquals(ExitCode.FAILED, outcome.code(), outcome.output());
         assertTrue(outcome.diagnostics().contains("Project path safety rejected"), outcome.diagnostics());

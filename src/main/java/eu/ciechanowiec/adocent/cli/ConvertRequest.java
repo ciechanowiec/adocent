@@ -1,30 +1,21 @@
 package eu.ciechanowiec.adocent.cli;
 
-import eu.ciechanowiec.adocent.config.ConfiguredConversion;
-import eu.ciechanowiec.adocent.config.ConversionProfile;
 import eu.ciechanowiec.adocent.container.ContainerCommand;
 import eu.ciechanowiec.adocent.convert.ConversionRun;
 import eu.ciechanowiec.adocent.convert.OutputFormat;
-import eu.ciechanowiec.adocent.host.ConfigurationFile;
 import eu.ciechanowiec.adocent.host.FailedRunException;
-import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.host.ShownPath;
 import eu.ciechanowiec.adocent.report.ConversionReport;
 import eu.ciechanowiec.adocent.report.Decoration;
 import eu.ciechanowiec.adocent.report.Elapsed;
-import eu.ciechanowiec.adocent.report.ProducedFile;
 import eu.ciechanowiec.adocent.report.Progress;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalLong;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -105,15 +96,17 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
      */
     @Override
     public String presented(String produced, Elapsed elapsed, Decoration decoration) {
-        return new ConversionReport(this.name(), this.written(), elapsed).text(decoration);
+        return new ConversionReport(
+            this.name(), new ConvertedFiles(this.document(), this.shown()).listed(this.ordered().toList()), elapsed
+        ).text(decoration);
     }
 
     /*
      * Only a DOCX export needs a tool the image installs, which is Pandoc. HTML and PDF are produced by
      * libraries the JAR carries, so a request without DOCX is performed where it was asked for. A
-     * request naming DOCX beside other formats crosses whole, so
-     * that one run produces every format in the order the formats are declared and stops at the first
-     * that fails, as a run on either side does.
+     * request naming DOCX beside other formats crosses whole, so that one run produces every format in
+     * the order the formats are declared and stops at the first that fails, as a run on either side
+     * does.
      */
     @Override
     public Optional<ContainerCommand> containerCommand() {
@@ -133,39 +126,6 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
     @Override
     public String label() {
         return "Converting %s into %s".formatted(this.name(), this.labels());
-    }
-
-    /*
-     * The files without a conversion profile come first and those of each profile follow in the order
-     * the configuration file declares the profiles, which is the order the run wrote them in. A
-     * conversion that finished read the configuration file successfully, so reading it again here
-     * names the same profiles.
-     */
-    private List<ProducedFile> written() {
-        Path input = this.document().value();
-        return Stream.concat(Stream.of(""), this.suffixes())
-            .flatMap(suffix -> this.ordered().map(format -> input.resolveSibling(format.filename(input, suffix))))
-            .map(file -> new ProducedFile(this.shown().of(file), sized(file)))
-            .toList();
-    }
-
-    private Stream<String> suffixes() {
-        ProjectRepository repository = ProjectRepository.requiredAt(this.document().value());
-        return new ConfiguredConversion(new ConfigurationFile(repository).parsed()).profiles().stream()
-            .map(ConversionProfile::suffix);
-    }
-
-    /*
-     * A size that cannot be read is left out rather than guessed at. A conversion that finished wrote
-     * every file it names, and one that did not never reaches a report at all, so the only reader
-     * this spares is one whose file was taken away between the conversion and the report.
-     */
-    private static OptionalLong sized(Path file) {
-        try {
-            return OptionalLong.of(Files.size(file));
-        } catch (IOException _) {
-            return OptionalLong.empty();
-        }
     }
 
     private String name() {

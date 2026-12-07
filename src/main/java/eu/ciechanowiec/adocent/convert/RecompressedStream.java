@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
+import lombok.SneakyThrows;
 import org.apache.pdfbox.cos.COSArray;
 import org.apache.pdfbox.cos.COSBase;
 import org.apache.pdfbox.cos.COSName;
@@ -27,9 +28,9 @@ import org.apache.pdfbox.cos.COSStream;
  * approximated rather than what it was given. Metadata is left as well, as is a stream whose data
  * stands in a file of its own rather than in the PDF.
  *
- * @param stream the stream, changed in place
+ * @param object any object of the PDF, changed in place when it is such a stream
  */
-record RecompressedStream(COSStream stream) {
+record RecompressedStream(COSBase object) {
 
     private static final Set<COSName> GENERAL = Set.of(
         COSName.FLATE_DECODE, COSName.FLATE_DECODE_ABBREVIATION,
@@ -39,56 +40,51 @@ record RecompressedStream(COSStream stream) {
     );
 
     /**
-     * Takes an object of a PDF as a stream to deflate again, when it is a stream.
+     * Deflates the stream again, or leaves the object as it was when it is no stream or when deflating
+     * it again would lose anything.
      *
-     * @param object any object of the PDF
-     * @return the stream, or nothing when the object is not one
+     * <p>A stream that cannot be decoded raises the {@link java.io.IOException} the PDF library reports.
      */
-    static Optional<RecompressedStream> of(COSBase object) {
-        return Optional.of(object)
+    void deflated() {
+        Optional.ofNullable(this.object())
             .filter(COSStream.class::isInstance)
             .map(COSStream.class::cast)
-            .map(RecompressedStream::new);
+            .filter(RecompressedStream::recompressible)
+            .ifPresent(RecompressedStream::rewritten);
     }
 
-    /**
-     * Deflates the stream again, or leaves it as it was when that would lose anything.
-     *
-     * @throws IOException when the stream cannot be decoded
-     */
-    void deflated() throws IOException {
-        if (this.recompressible()) {
-            byte[] decoded = this.decoded();
-            Deflater deflater = new Deflater(Deflater.BEST_COMPRESSION);
-            try (OutputStream output = new DeflaterOutputStream(this.stream().createRawOutputStream(), deflater)) {
-                output.write(decoded);
-            } finally {
-                deflater.end();
-            }
-            this.stream().setItem(COSName.FILTER, COSName.FLATE_DECODE);
-            this.stream().removeItem(COSName.DECODE_PARMS);
-            this.stream().removeItem(COSName.DP);
+    @SneakyThrows
+    private static void rewritten(COSStream stream) {
+        byte[] decoded = decoded(stream);
+        Deflater deflater = new Deflater(Deflater.BEST_COMPRESSION);
+        try (OutputStream output = new DeflaterOutputStream(stream.createRawOutputStream(), deflater)) {
+            output.write(decoded);
+        } finally {
+            deflater.end();
         }
+        stream.setItem(COSName.FILTER, COSName.FLATE_DECODE);
+        stream.removeItem(COSName.DECODE_PARMS);
+        stream.removeItem(COSName.DP);
     }
 
-    private byte[] decoded() throws IOException {
-        try (InputStream input = this.stream().createInputStream()) {
+    private static byte[] decoded(COSStream stream) throws IOException {
+        try (InputStream input = stream.createInputStream()) {
             return input.readAllBytes();
         }
     }
 
-    private boolean recompressible() {
-        return !COSName.METADATA.equals(this.stream().getCOSName(COSName.TYPE))
-            && !this.stream().containsKey(COSName.F)
-            && this.filters().filter(GENERAL::containsAll).isPresent();
+    private static boolean recompressible(COSStream stream) {
+        return !COSName.METADATA.equals(stream.getCOSName(COSName.TYPE))
+            && !stream.containsKey(COSName.F)
+            && filters(stream).filter(GENERAL::containsAll).isPresent();
     }
 
     /*
      * The filters the stream is encoded with, in order, none at all for a stream stored as it is, or
      * nothing when an entry names no filter.
      */
-    private Optional<List<COSName>> filters() {
-        return Optional.ofNullable(this.stream().getFilters())
+    private static Optional<List<COSName>> filters(COSStream stream) {
+        return Optional.ofNullable(stream.getFilters())
             .map(RecompressedStream::named)
             .orElseGet(() -> Optional.of(List.of()));
     }

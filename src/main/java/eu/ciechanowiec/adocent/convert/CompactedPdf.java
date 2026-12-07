@@ -120,14 +120,12 @@ record CompactedPdf(Rendering pdf) implements Rendering {
      * The streams are listed in full before any of them is written again, so the cross-reference is not
      * walked while the objects it names change.
      */
-    private static void recompressed(COSDocument structure) throws IOException {
-        List<RecompressedStream> streams = List.copyOf(structure.getXrefTable().keySet()).stream()
+    private static void recompressed(COSDocument structure) {
+        List.copyOf(structure.getXrefTable().keySet()).stream()
             .map(key -> structure.getObjectFromPool(key).getObject())
-            .flatMap(object -> RecompressedStream.of(object).stream())
-            .toList();
-        for (RecompressedStream stream : streams) {
-            stream.deflated();
-        }
+            .map(RecompressedStream::new)
+            .toList()
+            .forEach(RecompressedStream::deflated);
     }
 
     private static void identified(COSDocument structure, byte[] identifier) {
@@ -158,7 +156,9 @@ record CompactedPdf(Rendering pdf) implements Rendering {
                     )
                 );
             }
-            channel.write(ByteBuffer.wrap(stated), 0);
+            if (channel.write(ByteBuffer.wrap(stated), 0) != stated.length) {
+                throw new IOException("the declared version could not be written into the header");
+            }
         }
     }
 
