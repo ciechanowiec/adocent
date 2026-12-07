@@ -8,9 +8,6 @@ import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -39,8 +36,6 @@ import tools.jackson.databind.JsonNode;
  * nothing, because the browser sends that host name with every request the page makes.
  */
 final class PreviewServer implements AutoCloseable {
-
-    private static final byte[] LOOPBACK_BYTES = {127, 0, 0, 1};
 
     private static final String EVENTS = "/_adocent/events";
 
@@ -98,7 +93,7 @@ final class PreviewServer implements AutoCloseable {
      */
     static PreviewServer started(ProjectRepository repository, SafePath document, PreviewEvents events) {
         try {
-            HttpServer server = HttpServer.create(loopback(), 0);
+            HttpServer server = HttpServer.create(new LoopbackAddress(0).socket(), 0);
             PreviewServer preview = new PreviewServer(server, repository, document, events);
             server.setExecutor(preview.handlers);
             server.createContext("/", preview::handled);
@@ -106,18 +101,6 @@ final class PreviewServer implements AutoCloseable {
             return preview;
         } catch (IOException exception) {
             throw new FailedRunException("The preview server can't start on the loopback interface", exception);
-        }
-    }
-
-    /*
-     * The loopback address is written out as its four bytes, which name an address of the right
-     * length, so the address is never looked up and a failure to make it is a broken runtime.
-     */
-    private static InetSocketAddress loopback() {
-        try {
-            return new InetSocketAddress(InetAddress.getByAddress(LOOPBACK_BYTES.clone()), 0);
-        } catch (UnknownHostException exception) {
-            throw new IllegalStateException("The runtime refuses the loopback address", exception);
         }
     }
 
