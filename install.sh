@@ -162,7 +162,7 @@ jar_from_latest_release() {
 }
 
 # The launcher forwards every argument and every stream to the JAR, together with the options of the
-# Java runtime a lint is measured fastest under. It names the JAR and the cache the way the reader's
+# Java runtime each command is measured fastest under. It names the JAR and the cache the way the reader's
 # shell will expand them, so moving a home directory moves all three together.
 #
 # The cache is named only while it is there. A run that names a cache cannot also train one, and the
@@ -173,16 +173,34 @@ launcher_at() {
 #!/bin/sh
 # The adocent launcher, written by the adocent installer.
 #
-# A lint and a rule listing run in this process. The heap stops at 2 GiB rather than at a quarter of
-# the memory of the machine, the compiler stops at its first tier because a run lasts seconds, and
-# JRuby, which the AsciiDoc parser runs on, may read memory through sun.misc.Unsafe without a warning
-# on standard error. The startup cache the installer trained is read while it is there. A Java
-# updated since then cannot use it, and its warnings about that are turned off, so such a run starts
-# the way it would without the cache.
+# A lint, a rule listing and a conversion to HTML or PDF run in this process. The heap stops at 2 GiB
+# rather than at a quarter of the memory of the machine, and JRuby, which the AsciiDoc parser runs on,
+# may read memory through sun.misc.Unsafe without a warning on standard error. The startup cache the
+# installer trained is read while it is there. A Java updated since then cannot use it, and its
+# warnings about that are turned off, so such a run starts the way it would without the cache.
+#
+# The compiler stops at its first tier, whose code runs a little slower and is ready far sooner,
+# because a run lasts seconds. A conversion to PDF is the exception: it sets every line of the
+# document through JRuby on one thread for long enough that the second tier pays for itself, and the
+# PDF of the manual took about a fifth less time with both. The cache loads under either choice.
 #
 # Each run gets a temporary directory of its own, which the run removes as it ends together with
 # whatever the libraries left in it. Java fixes its temporary directory when it starts, so only the
 # command that starts it can choose one.
+tier='-XX:TieredStopAtLevel=1'
+if [ "${1-}" = convert ]; then
+    previous=''
+    for argument in "$@"; do
+        case "${previous}:${argument}" in
+            --to:pdf | -t:pdf | *:--to=pdf | *:-t=pdf | *:-tpdf)
+                tier=''
+                ;;
+            *)
+                ;;
+        esac
+        previous="${argument}"
+    done
+fi
 cache="${HOME}/.local/share/adocent/adocent.aot"
 jar="${HOME}/.local/bin/adocent.jar"
 if [ -f "${cache}" ]; then
@@ -192,7 +210,7 @@ else
 fi
 temporary="$(mktemp -d "${TMPDIR:-/tmp}/adocent.XXXXXX" 2>/dev/null)" &&
     set -- "-Djava.io.tmpdir=${temporary}" "-Dadocent.temporary=${temporary}" "$@"
-exec java -Xmx2g -XX:TieredStopAtLevel=1 --sun-misc-unsafe-memory-access=allow "$@"
+exec java -Xmx2g ${tier:+"${tier}"} --sun-misc-unsafe-memory-access=allow "$@"
 LAUNCHER
     chmod 755 "$1"
 }

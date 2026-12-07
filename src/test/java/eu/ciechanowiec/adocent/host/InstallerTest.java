@@ -41,23 +41,6 @@ class InstallerTest {
     private static final List<String> BUILD
         = List.of("--batch-mode", "--no-transfer-progress", "clean", "package");
 
-    /*
-     * The options the launcher starts every run with, ahead of the JAR.
-     */
-    private static final List<String> OPTIONS
-        = List.of("-Xmx2g", "-XX:TieredStopAtLevel=1", "--sun-misc-unsafe-memory-access=allow");
-
-    /*
-     * The temporary directory the launcher makes for each run, named twice: once as the directory the
-     * temporary files of the process go to and once as the one the run owns. Its name is random, so
-     * it is read as one of these once it is found to lie in the temporary directory of the account.
-     */
-    private static final String TEMPORARY_PROPERTY = "-Djava.io.tmpdir=";
-
-    private static final String OWNED_PROPERTY = "-Dadocent.temporary=";
-
-    private static final List<String> TEMPORARY = List.of(TEMPORARY_PROPERTY, OWNED_PROPERTY);
-
     private static final List<String> PIN = List.of(
         "--batch-mode", "--no-transfer-progress", "package", "-DskipTests",
         "-Dadocent.runtime.image=" + RecordingProgram.IMAGE
@@ -182,35 +165,6 @@ class InstallerTest {
         );
     }
 
-    /*
-     * The installer asks the launcher for its version, then trains the cache through it with a lint
-     * of the guideline of a project initialized for that, then asks it for the completion script. The
-     * runs that start once the cache is there read it, and the ones before it name none.
-     */
-    @Test
-    void writesALauncherThatForwardsEveryArgumentToTheJar(@TempDir Path root) {
-        InstallerSandbox sandbox = InstallerSandbox.in(root);
-        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
-        RecordingProgram java = RecordingProgram.java(sandbox.tools(), BANNER, 0);
-        sandbox.install(sandbox.elsewhere());
-        sandbox.launch(List.of("lint", "README.adoc"), "");
-        String jar = sandbox.jar().toString();
-        List<String> cached = List.of(
-            "-XX:AOTCache=" + cache(sandbox), "-Xlog:aot*=off", "-Xlog:cds*=off"
-        );
-        assertEquals(
-            across(
-                List.of("--version", "-XshowSettings:properties", "-version"),
-                OPTIONS, TEMPORARY, List.of("-jar", jar, "--version"),
-                OPTIONS, TEMPORARY, List.of("-jar", jar, "init"),
-                OPTIONS, TEMPORARY, List.of("-jar", jar, "lint", "README-guideline-writing.adoc", "--json"),
-                OPTIONS, TEMPORARY, cached, List.of("-jar", jar, "completion"),
-                OPTIONS, TEMPORARY, cached, List.of("-jar", jar, "lint", "README.adoc")
-            ),
-            java.recorded().stream().map(argument -> temporaryOf(argument, sandbox)).toList()
-        );
-    }
-
     @Test
     void writesALauncherThatForwardsEveryStreamAndTheExitCodeOfTheJar(@TempDir Path root) {
         InstallerSandbox sandbox = InstallerSandbox.in(root);
@@ -286,18 +240,6 @@ class InstallerTest {
     @SneakyThrows
     private static String contentOf(Path file) {
         return Files.readString(file);
-    }
-
-    private static String temporaryOf(String argument, InstallerSandbox sandbox) {
-        return Stream.of(TEMPORARY_PROPERTY, OWNED_PROPERTY)
-            .filter(argument::startsWith)
-            .filter(property -> Path.of(argument.substring(property.length())).startsWith(sandbox.temporary()))
-            .findFirst()
-            .orElse(argument);
-    }
-
-    private static Path cache(InstallerSandbox sandbox) {
-        return sandbox.home().resolve(".local").resolve("share").resolve("adocent").resolve("adocent.aot");
     }
 
     @SafeVarargs

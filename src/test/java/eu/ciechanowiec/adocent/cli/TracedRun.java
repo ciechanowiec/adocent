@@ -8,6 +8,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import jdk.jfr.consumer.RecordingFile;
 import lombok.SneakyThrows;
@@ -147,10 +149,9 @@ record TracedRun(Path workspace) {
         List<String> command = Stream.of(
             Stream.of(Path.of(System.getProperty("java.home"), "bin", "java").toString()),
             options.stream(),
-            Stream.of(
-                "-Xmx2g", "-XX:TieredStopAtLevel=1", "--sun-misc-unsafe-memory-access=allow", "-jar",
-                ARCHIVE.toString()
-            ),
+            Stream.of("-Xmx2g"),
+            tiers(List.of(arguments)),
+            Stream.of("--sun-misc-unsafe-memory-access=allow", "-jar", ARCHIVE.toString()),
             Stream.of(arguments)
         ).flatMap(part -> part).toList();
         ProcessBuilder builder = new ProcessBuilder(command).directory(directory.toFile());
@@ -161,5 +162,21 @@ record TracedRun(Path workspace) {
         builder.redirectError(diagnostics.toFile());
         int code = builder.start().waitFor();
         return new Outcome(ExitCode.of(code), Files.readString(output), Files.readString(diagnostics));
+    }
+
+    /*
+     * The compiler option the launcher starts a command with: none for a conversion to PDF, which keeps
+     * both tiers, and a stop at the first tier for every other run.
+     */
+    private static Stream<String> tiers(List<String> arguments) {
+        boolean conversion = !arguments.isEmpty() && "convert".equals(arguments.getFirst());
+        boolean pdf = IntStream.range(1, arguments.size()).anyMatch(index -> pdfAt(arguments, index));
+        return conversion && pdf ? Stream.empty() : Stream.of("-XX:TieredStopAtLevel=1");
+    }
+
+    private static boolean pdfAt(List<String> arguments, int index) {
+        boolean attached = Set.of("--to=pdf", "-t=pdf", "-tpdf").contains(arguments.get(index));
+        boolean named = Set.of("--to", "-t").contains(arguments.get(index - 1)) && "pdf".equals(arguments.get(index));
+        return attached || named;
     }
 }
