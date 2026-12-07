@@ -5,12 +5,10 @@ import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.ByteBuffer;
-import java.nio.channels.FileChannel;
+import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -135,29 +133,15 @@ record CompactedPdf(Rendering pdf) implements Rendering {
     }
 
     /*
-     * Writes the declared version over the one the library wrote into the header, when they differ.
+     * Writes the declared version over the one the library wrote into the header, when they differ. The
+     * library opens the file with %PDF- and its version, and both versions take the same number of
+     * bytes, so the declared header takes the place of the written one and moves no offset.
      */
     private static void restated(Path file, float declared) throws IOException {
-        byte[] library = header(Math.max(WRITTEN, declared));
         byte[] stated = header(declared);
-        if (!Arrays.equals(library, stated)) {
-            overwritten(file, library, stated);
-        }
-    }
-
-    private static void overwritten(Path file, byte[] library, byte[] stated) throws IOException {
-        try (FileChannel channel = FileChannel.open(file, StandardOpenOption.READ, StandardOpenOption.WRITE)) {
-            ByteBuffer found = ByteBuffer.allocate(library.length);
-            channel.read(found, 0);
-            if (!Arrays.equals(found.array(), library) || library.length != stated.length) {
-                throw new IOException(
-                    "the written file does not open with the header %s".formatted(
-                        new String(library, StandardCharsets.ISO_8859_1)
-                    )
-                );
-            }
-            if (channel.write(ByteBuffer.wrap(stated), 0) != stated.length) {
-                throw new IOException("the declared version could not be written into the header");
+        if (!Arrays.equals(header(Math.max(WRITTEN, declared)), stated)) {
+            try (RandomAccessFile written = new RandomAccessFile(file.toFile(), "rw")) {
+                written.write(stated);
             }
         }
     }

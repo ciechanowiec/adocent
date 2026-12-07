@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.host.CarriedRubyJars;
 import eu.ciechanowiec.airness.Justification;
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -325,6 +326,7 @@ public record AsciidoctorEngine(Asciidoctor engine) {
     @SneakyThrows
     private static Asciidoctor started() {
         SILENCED.setLevel(Level.OFF);
+        CarriedRubyJars.confined();
         Asciidoctor engine = Asciidoctor.Factory.create();
         String scripts = SCRIPTS.stream()
             .map(script -> new CarriedResource(script).text())

@@ -39,8 +39,8 @@ public final class CarriedRubyJars {
     /**
      * Points the Ruby runtime at the Java libraries the archive carries.
      *
-     * <p>The runtime reads the properties when a Ruby library first asks for a Java library, so the
-     * entry point of the process sets them before anything loads a Ruby library.
+     * <p>The runtime reads the properties when a Ruby library first asks for a Java library, so they are
+     * set each time a Ruby runtime is started, before it loads any Ruby library.
      */
     public static void confined() {
         System.setProperty(HOME, CARRIED);
