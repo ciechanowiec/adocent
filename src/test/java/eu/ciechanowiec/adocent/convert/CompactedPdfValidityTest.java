@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.cos.COSArray;
@@ -139,13 +140,15 @@ class CompactedPdfValidityTest {
     }
 
     private static List<COSBase> children(COSBase item) {
-        List<COSBase> children = List.of();
-        if (item instanceof COSDictionary dictionary) {
-            children = List.copyOf(dictionary.getValues());
-        } else if (item instanceof COSArray array) {
-            children = List.copyOf(array.toList());
-        }
-        return children;
+        Stream<COSBase> entries = Stream.of(item)
+            .filter(COSDictionary.class::isInstance)
+            .map(COSDictionary.class::cast)
+            .flatMap(dictionary -> dictionary.getValues().stream());
+        Stream<COSBase> elements = Stream.of(item)
+            .filter(COSArray.class::isInstance)
+            .map(COSArray.class::cast)
+            .flatMap(array -> List.copyOf(array.toList()).stream());
+        return Stream.concat(entries, elements).toList();
     }
 
     private static Optional<String> digested(COSBase item, boolean pictures) {

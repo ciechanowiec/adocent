@@ -43,10 +43,10 @@ record RecompressedStream(COSBase object) {
      * Deflates the stream again, or leaves the object as it was when it is no stream or when deflating
      * it again would lose anything.
      *
-     * <p>A stream that cannot be decoded raises the {@link java.io.IOException} the PDF library reports.
+     * <p>A stream that cannot be decoded raises the exception the PDF library reports for it.
      */
     void deflated() {
-        Optional.ofNullable(this.object())
+        Optional.of(this.object())
             .filter(COSStream.class::isInstance)
             .map(COSStream.class::cast)
             .filter(RecompressedStream::recompressible)
