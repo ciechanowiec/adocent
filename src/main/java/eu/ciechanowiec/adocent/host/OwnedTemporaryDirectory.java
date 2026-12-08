@@ -7,6 +7,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.Optional;
+import java.util.Properties;
+import java.util.function.Consumer;
 import lombok.experimental.UtilityClass;
 import org.jspecify.annotations.Nullable;
 
@@ -61,17 +63,25 @@ public final class OwnedTemporaryDirectory {
      * to the deletions Java performs after the shutdown hooks, the inner one to go first.
      */
     public static void removedOnExit() {
-        owned(System.getProperty(PROPERTY, ""), System.getProperty(TEMPORARY, "")).ifPresent(
-            OwnedTemporaryDirectory::arranged
+        Properties properties = System.getProperties();
+        owned(properties.getProperty(PROPERTY, ""), properties.getProperty(TEMPORARY, "")).ifPresent(
+            directory -> arranged(directory, properties, Runtime.getRuntime()::addShutdownHook)
         );
     }
 
-    private static void arranged(Path directory) {
+    /**
+     * Arranges the removal of an owned directory with the properties and shutdown hooks it is given.
+     *
+     * @param directory  the owned directory
+     * @param properties the properties the Ruby runtime reads the directory of its own from
+     * @param hooks      what registers the removal as a shutdown hook
+     */
+    static void arranged(Path directory, Properties properties, Consumer<Thread> hooks) {
         Path ruby = unpacked(directory);
-        System.setProperty(RUBY_PROPERTY, ruby.toString());
+        properties.setProperty(RUBY_PROPERTY, ruby.toString());
         directory.toFile().deleteOnExit();
         ruby.toFile().deleteOnExit();
-        Runtime.getRuntime().addShutdownHook(removal(directory));
+        hooks.accept(removal(directory));
     }
 
     /**

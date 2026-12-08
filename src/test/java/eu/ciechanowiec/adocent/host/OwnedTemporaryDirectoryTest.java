@@ -7,8 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Properties;
 import java.util.Set;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
@@ -16,9 +18,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /*
- * The removal a run arranges as it starts is proven by the archive test that lints offline, which
- * starts the archive the way the launcher does and finds the directory gone afterwards. What is read
- * here is the choice of the directory and the removal itself.
+ * That a run started the way the launcher starts it finds the directory gone afterwards is proven by
+ * the archive test that lints offline. What is read here is the choice of the directory, what the
+ * arrangement hands the Ruby runtime and the shutdown hooks, and the removal itself.
  */
 class OwnedTemporaryDirectoryTest {
 
@@ -54,6 +56,30 @@ class OwnedTemporaryDirectoryTest {
         OwnedTemporaryDirectory.removedOnExit();
         assertTrue(Files.isDirectory(Path.of(System.getProperty("java.io.tmpdir"))));
         assertEquals("", System.getProperty(OwnedTemporaryDirectory.RUBY_PROPERTY, ""));
+    }
+
+    /*
+     * The arrangement is given properties and a hook registry of its own, so the process the tests share
+     * keeps its own. The removal reaches the registry unstarted, and running it here leaves only the
+     * directory the Ruby runtime is pointed at.
+     */
+    @Test
+    @SneakyThrows
+    void arrangesTheRemovalForTheShutdownHooksAndPointsTheRubyRuntimeInside(@TempDir Path root) {
+        Path owned = Files.createDirectories(root.resolve("adocent.run"));
+        Path unpacked = Files.createDirectories(OwnedTemporaryDirectory.unpacked(owned));
+        Files.writeString(owned.resolve("adocent-hosts-1.txt"), "");
+        Properties properties = new Properties();
+        List<Thread> hooks = new ArrayList<>();
+        OwnedTemporaryDirectory.arranged(owned, properties, hooks::add);
+        assertEquals(unpacked.toString(), properties.getProperty(OwnedTemporaryDirectory.RUBY_PROPERTY));
+        assertEquals(List.of(Thread.State.NEW), hooks.stream().map(Thread::getState).toList());
+        Thread removal = hooks.getFirst();
+        removal.start();
+        removal.join();
+        try (Stream<Path> left = Files.list(owned)) {
+            assertEquals(List.of(unpacked), left.toList());
+        }
     }
 
     @Test
