@@ -208,7 +208,7 @@ class PreviewWorkerTest {
 
     /*
      * The worker serving requests on a thread of its own, reading them from a real pipe and writing its
-     * answers where the test reads them, the way the host and the worker meet across a container.
+     * answers where the test reads them, the way the host and the worker meet across their pipes.
      */
     private record Served(WorkerProject project, BufferedWriter requests, BlockingQueue<String> answers, Thread serving)
                          implements AutoCloseable {

@@ -20,8 +20,7 @@ import java.util.function.Consumer;
  * <p>The answers are read on a thread of their own, because the answers about lints arrive whenever
  * a lint ends, including while the host waits for the rendering of a later update. A line that holds
  * no answer is passed on as what the other side reported rather than ending the exchange, since the
- * copy of adocent inside the image writes nothing else there and a stray line is a complaint of
- * whatever wrote it.
+ * worker writes nothing else there and a stray line is a complaint of whatever wrote it.
  */
 final class WorkerLink implements AutoCloseable {
 

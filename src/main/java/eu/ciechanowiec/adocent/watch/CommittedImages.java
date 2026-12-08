@@ -14,7 +14,7 @@ import tools.jackson.databind.JsonNode;
  * The images a preview shows as the last commit holds them, each kept under the name of its Git
  * object.
  *
- * <p>The copy of adocent inside the image sends the bytes of an object once, and the host keeps them
+ * <p>The worker sends the bytes of an object once, and the host keeps them
  * for as long as the rendering it shows still names the object. An object the latest rendering no
  * longer names is forgotten, so the host never answers for an image the preview no longer shows.
  *

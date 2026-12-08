@@ -5,10 +5,13 @@ import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.OwnedTemporaryDirectory;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import jdk.jfr.consumer.RecordingFile;
@@ -73,7 +76,7 @@ record TracedRun(Path workspace) {
      * @return how the initialization ended
      */
     static Outcome initialized(Path project) {
-        return ran(project, IsolatedAccount.environment(), List.of(), "init");
+        return ran(project, new Launch(IsolatedAccount.environment(), List.of(), TracedRun::unattended), "init");
     }
 
     /**
@@ -83,23 +86,39 @@ record TracedRun(Path workspace) {
      * @param arguments the command and its arguments
      * @return how the run ended and what it read
      */
-    @SneakyThrows
     Traced traced(Path project, String... arguments) {
+        return this.traced(project, Map.of(), TracedRun::unattended, arguments);
+    }
+
+    /**
+     * Runs the archive in the project with the given arguments and variables, does the given work while
+     * it runs, and records what it read.
+     *
+     * <p>The run is waited for once the work is done, so a run that lasts until it is stopped is
+     * stopped by the work.
+     *
+     * @param project   the directory the run is started in
+     * @param variables the variables the run is started with in addition to its home directory
+     * @param during    the work done while the run is running
+     * @param arguments the command and its arguments
+     * @return how the run ended and what it read
+     */
+    @SneakyThrows
+    Traced traced(Path project, Map<String, String> variables, Consumer<LiveRun> during, String... arguments) {
         Path home = account(Files.createDirectories(this.workspace().resolve("home")));
         Path temporary = Files.createDirectories(this.workspace().resolve("temporary"));
         Path recording = this.workspace().resolve("run.jfr");
         Path settings = Files.writeString(this.workspace().resolve("reads.jfc"), SETTINGS);
-        Outcome outcome = ran(
-            project,
-            Map.of("HOME", home.toString(), "XDG_CONFIG_HOME", home.resolve(".config").toString()),
-            List.of(
-                "-XX:FlightRecorderOptions=repository=" + Files.createDirectories(this.workspace().resolve("jfr")),
-                "-XX:StartFlightRecording=filename=%s,settings=%s".formatted(recording, settings),
-                "-Duser.home=" + home, "-Djava.io.tmpdir=" + temporary,
-                "-D%s=%s".formatted(OwnedTemporaryDirectory.PROPERTY, temporary)
-            ),
-            arguments
+        Map<String, String> environment = new HashMap<>(variables);
+        environment.put("HOME", home.toString());
+        environment.put("XDG_CONFIG_HOME", home.resolve(".config").toString());
+        List<String> options = List.of(
+            "-XX:FlightRecorderOptions=repository=" + Files.createDirectories(this.workspace().resolve("jfr")),
+            "-XX:StartFlightRecording=filename=%s,settings=%s".formatted(recording, settings),
+            "-Duser.home=" + home, "-Djava.io.tmpdir=" + temporary,
+            "-D%s=%s".formatted(OwnedTemporaryDirectory.PROPERTY, temporary)
         );
+        Outcome outcome = ran(project, new Launch(environment, options, during), arguments);
         return new Traced(outcome, read(recording), project, home, temporary);
     }
 
@@ -143,40 +162,57 @@ record TracedRun(Path workspace) {
      * Starts the archive in the given directory the way the launcher starts it.
      */
     @SneakyThrows
-    private static Outcome ran(
-        Path directory, Map<String, String> environment, List<String> options, String... arguments
-    ) {
+    private static Outcome ran(Path directory, Launch launch, String... arguments) {
         List<String> command = Stream.of(
             Stream.of(Path.of(System.getProperty("java.home"), "bin", "java").toString()),
-            options.stream(),
+            launch.options().stream(),
             Stream.of("-Xmx2g"),
             tiers(List.of(arguments)),
             Stream.of("--sun-misc-unsafe-memory-access=allow", "-jar", ARCHIVE.toString()),
             Stream.of(arguments)
         ).flatMap(part -> part).toList();
         ProcessBuilder builder = new ProcessBuilder(command).directory(directory.toFile());
-        builder.environment().putAll(environment);
+        builder.environment().putAll(launch.environment());
         Path output = Files.createTempFile(directory.getParent(), "output", ".txt");
         Path diagnostics = Files.createTempFile(directory.getParent(), "diagnostics", ".txt");
         builder.redirectOutput(output.toFile());
         builder.redirectError(diagnostics.toFile());
-        int code = builder.start().waitFor();
+        Process started = builder.start();
+        launch.during().accept(new LiveRun(started, output));
+        int code = started.waitFor();
         return new Outcome(ExitCode.of(code), Files.readString(output), Files.readString(diagnostics));
     }
 
     /*
-     * The compiler option the launcher starts a command with: none for a conversion to PDF, which keeps
-     * both tiers, and a stop at the first tier for every other run.
+     * The compiler option the launcher starts a command with: none for a preview and for a conversion
+     * to PDF, which keep both tiers, and a stop at the first tier for every other run.
      */
     private static Stream<String> tiers(List<String> arguments) {
-        boolean conversion = !arguments.isEmpty() && "convert".equals(arguments.getFirst());
+        String command = arguments.isEmpty() ? "" : arguments.getFirst();
         boolean pdf = IntStream.range(1, arguments.size()).anyMatch(index -> pdfAt(arguments, index));
-        return conversion && pdf ? Stream.empty() : Stream.of("-XX:TieredStopAtLevel=1");
+        boolean preview = "watch".equals(command);
+        boolean conversionToPdf = "convert".equals(command) && pdf;
+        boolean both = preview || conversionToPdf;
+        return both ? Stream.empty() : Stream.of("-XX:TieredStopAtLevel=1");
     }
 
     private static boolean pdfAt(List<String> arguments, int index) {
         boolean attached = Set.of("--to=pdf", "-t=pdf", "-tpdf").contains(arguments.get(index));
         boolean named = Set.of("--to", "-t").contains(arguments.get(index - 1)) && "pdf".equals(arguments.get(index));
         return attached || named;
+    }
+
+    /*
+     * Leaves a run alone while it runs, so it is only waited for.
+     */
+    private static void unattended(LiveRun running) {
+        Objects.requireNonNull(running);
+    }
+
+    /*
+     * How the archive is started: the variables and the options of the virtual machine it is started
+     * with, and the work done while it runs.
+     */
+    private record Launch(Map<String, String> environment, List<String> options, Consumer<LiveRun> during) {
     }
 }

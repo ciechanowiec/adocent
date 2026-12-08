@@ -27,8 +27,8 @@ record ShownPictures(CommittedImages committed, long update) {
     /**
      * Gives the images as an open preview loads them.
      *
-     * @param pictures every image of the rendering that differs from the last commit, as the copy of
-     *                 adocent inside the image answered them
+     * @param pictures every image of the rendering that differs from the last commit, as the worker
+     *                 answered them
      * @return the images, as an array of objects
      */
     JsonNode of(JsonNode pictures) {

@@ -9,8 +9,9 @@
 # from anywhere else, it installs the adocent JAR of the latest GitHub Release. Either way it needs
 # Java 25 on PATH, which is also what every later run of the installed JAR needs.
 #
-# A source checkout needs Docker as well. A lint and a rule listing run in the installed JAR itself,
-# while a conversion and a preview run inside the runtime image, and no image exists for a checkout
+# A source checkout needs Docker as well. A lint, a rule listing, an HTML or PDF conversion, and a
+# preview run in the installed JAR itself, while a conversion that includes DOCX runs inside the
+# runtime image, and no image exists for a checkout
 # until one is built, so this builds it and pins the installed JAR to the image it built. That is
 # what makes a checkout installable and fully runnable before any release has published an image,
 # and it is why Docker is refused up front here rather than at the first command that needed it.
@@ -173,22 +174,26 @@ launcher_at() {
 #!/bin/sh
 # The adocent launcher, written by the adocent installer.
 #
-# A lint, a rule listing and a conversion to HTML or PDF run in this process. The heap stops at 2 GiB
-# rather than at a quarter of the memory of the machine, and JRuby, which the AsciiDoc parser runs on,
-# may read memory through sun.misc.Unsafe without a warning on standard error. The startup cache the
+# A lint, a rule listing, a conversion to HTML or PDF, and a preview run in this process. The heap
+# stops at 2 GiB rather than at a quarter of the memory of the machine, and JRuby, which the AsciiDoc
+# parser runs on, may read memory through sun.misc.Unsafe without a warning on standard error. The startup cache the
 # installer trained is read while it is there. A Java updated since then cannot use it, and its
 # warnings about that are turned off, so such a run starts the way it would without the cache.
 #
 # The compiler stops at its first tier, whose code runs a little slower and is ready far sooner,
-# because a run lasts seconds. A conversion to PDF is the exception: it sets every line of the
+# because a run lasts seconds. Two runs are the exception. A conversion to PDF sets every line of the
 # document through JRuby on one thread for long enough that the second tier pays for itself, and the
-# PDF of the manual took about a fifth less time with both. The cache loads under either choice.
+# PDF of the manual took about a fifth less time with both. A preview renders and lints the same
+# document again on every saved change for as long as it is watched. The cache loads under either
+# choice.
 #
 # Each run gets a temporary directory of its own, which the run removes as it ends together with
 # whatever the libraries left in it. Java fixes its temporary directory when it starts, so only the
 # command that starts it can choose one.
 tier='-XX:TieredStopAtLevel=1'
-if [ "${1-}" = convert ]; then
+if [ "${1-}" = watch ]; then
+    tier=''
+elif [ "${1-}" = convert ]; then
     previous=''
     for argument in "$@"; do
         case "${previous}:${argument}" in

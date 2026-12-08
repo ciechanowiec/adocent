@@ -1,51 +1,38 @@
 package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.container.ContainerBoundary;
-import eu.ciechanowiec.adocent.container.DockerCommand;
-import eu.ciechanowiec.adocent.container.HostSystem;
-import eu.ciechanowiec.adocent.container.RuntimeImageReference;
-import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.ShownPath;
-import eu.ciechanowiec.adocent.preview.FileDigests;
-import eu.ciechanowiec.adocent.preview.UpdateRequest;
-import eu.ciechanowiec.adocent.preview.WorkerAnswer;
-import eu.ciechanowiec.adocent.preview.WorkerAnswer.Rendered;
 import eu.ciechanowiec.adocent.watch.BrowserOpening;
 import eu.ciechanowiec.adocent.worker.WorkerProject;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.PosixFilePermissions;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BooleanSupplier;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/*
+ * A preview is served and kept current by the run that was asked for it, so the request states no
+ * container command and works on the repository it was run in. The run is stopped here by an
+ * interruption, which it reads as a request to stop, because the signal a person sends would end the
+ * test process along with it.
+ */
 class WatchRequestTest {
 
     private static final String TEXT = "= Preview Title\n\nA paragraph.\n";
 
-    private static final String ENDING = """
-        #!/bin/sh
-        if [ "$1" = version ]; then
-          echo 99.9.9
-          exit 0
-        fi
-        exit 0
-        """;
-
-    private static final BrowserOpening NO_BROWSER = new BrowserOpening(List.of(), "");
+    private static final Duration PATIENCE = Duration.ofSeconds(45);
 
     private final ByteArrayOutputStream produced;
 
@@ -61,43 +48,29 @@ class WatchRequestTest {
     }
 
     @Test
-    void answersTheRequestsOfItsStandardInputInsideTheRuntimeImage(@TempDir Path workspace) {
+    @SneakyThrows
+    void servesThePreviewInThisProcessUntilAskedToStop(@TempDir Path workspace) {
         WorkerProject project = WorkerProject.initialized(workspace, TEXT);
-        String requests = new UpdateRequest(1, FileDigests.read(workspace, List.of(WorkerProject.DOCUMENT))).line()
-            + "\n";
         WatchRequest request = new WatchRequest(
-            project.document(), new ShownPath(workspace),
-            new ByteArrayInputStream(requests.getBytes(StandardCharsets.UTF_8)), NO_BROWSER
-        );
-        ExitCode code = request.performedIn(
-            new ProjectEnvironment(this.streams, workspace, CommandRun.IN_IMAGE, IsolatedAccount.configured())
-        );
-        assertEquals(ExitCode.COMPLETED, code);
-        WorkerAnswer answer = WorkerAnswer.of(
-            this.produced.toString(StandardCharsets.UTF_8).lines().findFirst().orElseThrow()
-        );
-        assertTrue(assertInstanceOf(Rendered.class, answer).html().contains("A paragraph."));
-    }
-
-    /*
-     * A host performs a lint itself, and the preview still starts the image, because only the half
-     * inside it answers the requests the host sends.
-     */
-    @Test
-    void failsOnTheHostWhenTheContainerEndsWithoutBeingAsked(@TempDir Path workspace, @TempDir Path directory) {
-        WorkerProject project = WorkerProject.initialized(workspace, TEXT);
-        ContainerBoundary host = new ContainerBoundary(
-            new RuntimeImageReference("/container/host-reference.txt"), ending(directory), new HostSystem("Mac OS X")
-        );
-        WatchRequest request = new WatchRequest(
-            project.document(), new ShownPath(workspace), InputStream.nullInputStream(), NO_BROWSER
+            project.document(), new ShownPath(workspace), new BrowserOpening(List.of(), "")
         );
         ProjectEnvironment environment = new ProjectEnvironment(
-            this.streams, workspace, host, IsolatedAccount.configured()
+            this.streams, workspace, CommandRun.IN_IMAGE, IsolatedAccount.configured()
         );
-        FailedRunException failed = assertThrows(FailedRunException.class, () -> request.performedIn(environment));
-        assertTrue(String.valueOf(failed.getMessage()).contains("runtime image stopped"), failed.getMessage());
-        assertTrue(this.produced.toString(StandardCharsets.UTF_8).contains("Watching README.adoc"));
+        CompletableFuture<ExitCode> ended = new CompletableFuture<>();
+        Thread running = Thread.ofVirtual().start(() -> ended.complete(request.performedIn(environment)));
+        this.awaited(() -> this.output().contains("Updated in"));
+        running.interrupt();
+        assertEquals(ExitCode.COMPLETED, ended.get());
+        assertTrue(this.output().contains("Stopped watching README.adoc after 1 successful update"), this.output());
+    }
+
+    @Test
+    void isPerformedWhereItWasAskedForWithoutTheRuntimeImage(@TempDir Path workspace) {
+        WorkerProject project = WorkerProject.initialized(workspace, TEXT);
+        WatchRequest request = WatchRequest.of(project.document(), new ShownPath(workspace));
+        assertEquals(Optional.empty(), request.containerCommand());
+        assertTrue(request.worksOnProjectRepository());
     }
 
     @Test
@@ -108,11 +81,15 @@ class WatchRequestTest {
         assertEquals("Watching README.adoc", request.label());
     }
 
-    @SneakyThrows
-    private static DockerCommand ending(Path directory) {
-        Path executable = directory.resolve("docker");
-        Files.writeString(executable, ENDING);
-        Files.setPosixFilePermissions(executable, PosixFilePermissions.fromString("rwx------"));
-        return new DockerCommand(executable.toString());
+    private String output() {
+        return this.produced.toString(StandardCharsets.UTF_8);
+    }
+
+    private void awaited(BooleanSupplier condition) {
+        Instant deadline = Instant.now().plus(PATIENCE);
+        while (!condition.getAsBoolean() && Instant.now().isBefore(deadline)) {
+            Thread.onSpinWait();
+        }
+        assertTrue(condition.getAsBoolean(), this.output());
     }
 }

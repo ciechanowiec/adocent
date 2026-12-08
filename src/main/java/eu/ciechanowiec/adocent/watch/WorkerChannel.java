@@ -3,11 +3,11 @@ package eu.ciechanowiec.adocent.watch;
 import java.io.BufferedReader;
 
 /**
- * The line-by-line connection to the copy of adocent that renders and lints for a preview.
+ * The line-by-line connection to the worker that renders and lints for a preview.
  *
  * <p>Requests go out one line each and answers come back one line each, which is the whole of what
  * the host needs from the other side. Where the other side runs is the business of whoever made the
- * connection: on a host it is a container of the runtime image.
+ * connection: a run of adocent starts it in its own process.
  */
 public interface WorkerChannel extends AutoCloseable {
 

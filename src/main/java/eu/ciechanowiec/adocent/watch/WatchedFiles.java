@@ -30,7 +30,7 @@ import java.util.stream.Stream;
  * the {@code HEAD} file of the Git directory, or names the branch there and the commit in the file of
  * the branch in the common directory, so both files are read. In an ordinary clone both lie in the
  * {@code .git} directory of the root. A linked worktree and a submodule keep them outside the
- * repository, where they are named by their absolute paths, and the other side, which sees only the
+ * repository, where they are named by their absolute paths, and the other side, which reads only the
  * repository, is never asked about them.
  *
  * <p>The state of a file is the digest of its bytes, because a program can change a file while
@@ -108,7 +108,7 @@ final class WatchedFiles {
     }
 
     /**
-     * Keeps the states of the files the other side sees.
+     * Keeps the states of the files the other side reads.
      *
      * @param states the states of every watched file
      * @return the states of the files inside the repository

@@ -12,8 +12,8 @@ import java.util.stream.Collectors;
 /**
  * The states of a set of files of one project repository, read at one moment.
  *
- * <p>The files are named relative to the project repository root, because the host and the copy of
- * adocent inside the runtime image see that root at different places and agree on nothing else. Two
+ * <p>The files are named relative to the project repository root, so a reading says nothing about
+ * where the side that made it found the root. Two
  * readings are the same reading when they name the same files with the same states.
  *
  * @param states the state of each file, by its path relative to the project repository root

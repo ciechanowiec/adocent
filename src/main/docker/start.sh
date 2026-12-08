@@ -32,18 +32,13 @@
 # long report by about a tenth, with the findings the same. An HTML or DOCX conversion of the manual
 # measured a few percent shorter under it as well.
 #
-# Two runs last long enough for the second tier to pay for itself: the PDF conversion, which sets
-# every line of the document through JRuby on one thread, and the preview worker, which renders and
-# lints the same document again on every saved change for as long as it is watched. The PDF of the
-# manual took about a fifth less time with both tiers, so those two runs keep them. The cache still
-# loads under either choice.
+# The PDF conversion lasts long enough for the second tier to pay for itself, because it sets every
+# line of the document through JRuby on one thread. The PDF of the manual took about a fifth less time
+# with both tiers, so that run keeps them. The cache still loads under either choice.
 set -eu
 
 tier='-XX:TieredStopAtLevel=1'
 case "${1-}" in
-    watch)
-        tier=''
-        ;;
     convert)
         previous=''
         for argument in "$@"; do

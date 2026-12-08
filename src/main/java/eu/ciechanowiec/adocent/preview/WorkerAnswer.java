@@ -7,7 +7,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * What the copy of adocent inside the runtime image answers about one update.
+ * What the worker of a preview answers about one update.
  *
  * <p>An update is answered once about its rendering, and a rendered update is answered once more
  * about its lint, unless a newer update replaced its state before the lint began. Every answer names
@@ -42,7 +42,7 @@ public sealed interface WorkerAnswer
     String line();
 
     /**
-     * Reads an answer from the line the copy of adocent inside the image wrote.
+     * Reads an answer from the line the worker wrote.
      *
      * @param line the line holding the answer
      * @return the answer
@@ -153,7 +153,7 @@ public sealed interface WorkerAnswer
     }
 
     /**
-     * The files inside the image didn't come to the states the update named in time.
+     * The files the worker read didn't come to the states the update named in time.
      *
      * @param update the number of the update
      */

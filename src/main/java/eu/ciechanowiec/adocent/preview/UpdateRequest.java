@@ -10,9 +10,9 @@ import tools.jackson.databind.node.ObjectNode;
 /**
  * The host asking for one update of the document, as the watched files stood when it read them.
  *
- * <p>The states travel with the request so the copy of adocent inside the image can tell whether it
- * sees those files the way the host saw them before it renders anything. A view of the repository
- * that lags behind the host would otherwise render a state the host has already left.
+ * <p>The states travel with the request so the worker can tell whether it reads those files the way
+ * the host read them before it renders anything. A file saved again in between would otherwise be
+ * rendered in a state the host hasn't read yet.
  *
  * <p>The request also names the committed objects whose bytes the host already holds, so an answer
  * showing an image as the last commit holds it sends those bytes only once.

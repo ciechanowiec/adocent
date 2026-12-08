@@ -15,8 +15,8 @@ import java.util.HexFormat;
  * The state of one file, written so that two readings of the same bytes agree and of any others don't.
  *
  * <p>The state is the SHA-256 digest of the bytes, or a word saying there are none to digest. Both
- * sides of the exchange read a state the same way, which is what lets the copy of adocent inside the
- * image tell whether it sees the file the host saw.
+ * sides of the exchange read a state the same way, which is what lets the worker tell whether it
+ * reads the file the host read.
  *
  * @param file the file to read
  */

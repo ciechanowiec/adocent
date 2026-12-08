@@ -3,14 +3,9 @@ package eu.ciechanowiec.adocent.watch;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.container.DockerCommand;
-import eu.ciechanowiec.adocent.container.DockerInvocation;
-import eu.ciechanowiec.adocent.container.HostSystem;
-import eu.ciechanowiec.adocent.container.RuntimeImage;
-import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.preview.FileDigests;
 import eu.ciechanowiec.adocent.preview.UpdateRequest;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer;
@@ -19,11 +14,11 @@ import eu.ciechanowiec.adocent.preview.WorkerAnswer.Linted;
 import eu.ciechanowiec.adocent.preview.WorkerAnswer.Rendered;
 import eu.ciechanowiec.adocent.report.StreamConsole;
 import eu.ciechanowiec.adocent.report.Terminal;
+import eu.ciechanowiec.adocent.worker.WorkerProject;
 import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
@@ -40,9 +35,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /*
- * The container side of a preview is a real executable of the test's own, which the operating system
- * starts the way it starts the docker command, so what crosses the channel crossed a real process
- * boundary and no Docker daemon is asked for anything.
+ * The worker of a preview is the real one, run in this process and reached through real pipes, and the
+ * answers it gives only under conditions a test can't arrange on demand are played by a script
+ * reached through the same kind of pipe.
  */
 class WorkerChannelTest {
 
@@ -58,7 +53,15 @@ class WorkerChannelTest {
 
     private static final String BLANK = "\n";
 
+    private static final String TEXT = """
+        = Channel Title
+
+        A paragraph the worker renders.
+        """;
+
     private static final long WAIT_SECONDS = 10;
+
+    private static final Duration ARRIVAL = Duration.ofSeconds(2);
 
     private static final Duration PATIENCE = Duration.ofSeconds(WAIT_SECONDS);
 
@@ -77,94 +80,54 @@ class WorkerChannelTest {
 
     @Test
     @SneakyThrows
-    void startsTheContainerOfTheWatchCommandWithEveryPropertyOfAContainerCommand(
-        @TempDir Path root, @TempDir Path directory
-    ) {
-        ScriptedDocker docker = ScriptedDocker.answering(directory, "");
-        ContainerWorker.started(docker.invocation(), ScriptedDocker.run(root), this.console).close();
-        assertEquals(
-            List.of(
-                "run", "--rm", "--interactive", "--network", "none", "--cap-drop", "ALL",
-                "--mount", "type=bind,\"source=" + root + "\",target=/workspace", "--workdir", "/workspace",
-                ScriptedDocker.IMAGE, "watch", "/workspace/README.adoc"
-            ),
-            Files.readAllLines(docker.arguments())
-        );
-    }
-
-    @Test
-    void passesOnWhatTheContainerReportsWhileItRuns(@TempDir Path root, @TempDir Path directory) {
-        ScriptedDocker docker = ScriptedDocker.answering(directory, "");
-        try (
-            ContainerWorker worker = ContainerWorker.started(
-                docker.invocation(), ScriptedDocker.run(root), this.console
-            )
-        ) {
-            assertTrue(eventually(() -> this.reported.toString(StandardCharsets.UTF_8).contains("a diagnostic")));
-            assertTrue(worker.sent("{}"));
+    void answersEveryRequestUntilTheChannelClosesAndThenEnds(@TempDir Path workspace) {
+        WorkerProject project = WorkerProject.initialized(workspace, TEXT);
+        InProcessWorker worker = started(project);
+        try (worker) {
+            assertTrue(worker.sent(realRequest(project)));
+            String rendered = String.valueOf(worker.answers().readLine());
+            assertTrue(rendered.contains("\"answer\":\"rendered\""), rendered);
+            assertTrue(rendered.contains("A paragraph the worker renders."), rendered);
         }
+        assertFalse(worker.sent(realRequest(project)));
+        assertTrue(drained(worker));
     }
 
     @Test
     @SneakyThrows
-    void carriesEveryRequestToTheContainerUntilTheChannelCloses(@TempDir Path root, @TempDir Path directory) {
-        ScriptedDocker docker = ScriptedDocker.answering(directory, "");
-        ContainerWorker worker = ContainerWorker.started(docker.invocation(), ScriptedDocker.run(root), this.console);
-        try (worker) {
-            assertTrue(worker.sent("first"));
-            assertTrue(worker.sent("second"));
+    void reportsWhatStoppedTheWorkerAndEndsItsAnswers(@TempDir Path workspace) {
+        WorkerProject project = WorkerProject.initialized(workspace, TEXT);
+        try (InProcessWorker worker = started(project)) {
+            assertTrue(worker.sent("not a request"));
+            assertEquals(0, worker.answers().lines().count());
+            assertTrue(eventually(() -> this.reported().contains("The preview worker stopped: ")), this.reported());
         }
-        assertEquals(List.of("first", "second"), Files.readAllLines(docker.requests()));
-        assertFalse(worker.sent("third"));
     }
 
     /*
-     * A container that goes on running after its input closed is ended by the closing itself, and
-     * a closing that was interrupted keeps the interruption for whoever asked for it.
+     * A closing that was interrupted stops waiting for the worker at once, keeps the interruption for
+     * whoever asked for it, and leaves the worker ending on its own.
      */
     @Test
-    void endsAContainerIgnoringItsClosedInputAndKeepsTheInterruption(@TempDir Path root, @TempDir Path directory) {
-        ScriptedDocker docker = ScriptedDocker.stubborn(directory);
-        ContainerWorker worker = ContainerWorker.started(docker.invocation(), ScriptedDocker.run(root), this.console);
-        Path pid = directory.resolve(ScriptedDocker.PID);
+    void keepsTheInterruptionOfTheClosing(@TempDir Path workspace) {
+        WorkerProject project = WorkerProject.initialized(workspace, TEXT);
+        InProcessWorker worker = started(project);
+        Instant started = Instant.now();
         try (worker) {
-            assertTrue(eventually(() -> Files.exists(pid)));
             Thread.currentThread().interrupt();
         }
         assertTrue(Thread.interrupted());
-        assertTrue(eventually(() -> ProcessHandle.of(identifier(pid)).filter(ProcessHandle::isAlive).isEmpty()));
-    }
-
-    @SneakyThrows
-    private static long identifier(Path pid) {
-        return Long.parseLong(Files.readString(pid).strip());
-    }
-
-    @Test
-    void refusesToStartWhenDockerCannotServeTheContainer(@TempDir Path root) {
-        DockerInvocation missing = new DockerInvocation(
-            new DockerCommand("/nonexistent/docker-that-is-not-installed"), new RuntimeImage(ScriptedDocker.IMAGE),
-            new HostSystem("Mac OS X")
-        );
-        FailedRunException refused = assertThrows(
-            FailedRunException.class, () -> ContainerWorker.started(missing, ScriptedDocker.run(root), this.console)
-                .close()
-        );
-        assertTrue(
-            String.valueOf(refused.getMessage()).contains("docker command is not available"), refused.getMessage()
-        );
+        assertTrue(Duration.between(started, Instant.now()).compareTo(PATIENCE) < 0);
+        assertTrue(drained(worker));
     }
 
     @Test
     @SneakyThrows
-    void answersTheRenderingOfTheUpdateItAskedForAndHandsOnTheRest(@TempDir Path root, @TempDir Path directory) {
-        ScriptedDocker docker = ScriptedDocker.answering(directory, RENDERED + LINTED + BLANK + LINT_FAILED + STRAY);
+    void answersTheRenderingOfTheUpdateItAskedForAndHandsOnTheRest() {
         BlockingQueue<WorkerAnswer> lints = new LinkedBlockingQueue<>();
         BlockingQueue<String> strays = new LinkedBlockingQueue<>();
         try (
-            ContainerWorker worker = ContainerWorker.started(
-                docker.invocation(), ScriptedDocker.run(root), this.console
-            );
+            ScriptedWorker worker = ScriptedWorker.answering(RENDERED + LINTED + BLANK + LINT_FAILED + STRAY);
             WorkerLink link = new WorkerLink(worker, new LintAnswers(lints::add, lints::add), strays::add)
         ) {
             Optional<WorkerAnswer> answer = link.rendered(request());
@@ -177,12 +140,9 @@ class WorkerChannelTest {
     }
 
     @Test
-    void answersNothingOnceTheOtherSideEnded(@TempDir Path root, @TempDir Path directory) {
-        ScriptedDocker docker = ScriptedDocker.ending(directory);
+    void answersNothingOnceTheOtherSideEnded() {
         try (
-            ContainerWorker worker = ContainerWorker.started(
-                docker.invocation(), ScriptedDocker.run(root), this.console
-            );
+            ScriptedWorker worker = ScriptedWorker.ending();
             WorkerLink link = new WorkerLink(
                 worker, new LintAnswers(
                     new LinkedBlockingQueue<Linted>()::add, new LinkedBlockingQueue<LintFailed>()::add
@@ -201,12 +161,9 @@ class WorkerChannelTest {
      * request to stop reaches a run whose update the other side never answers.
      */
     @Test
-    void stopsWaitingForAnAnswerWhenReleased(@TempDir Path root, @TempDir Path directory) {
-        ScriptedDocker docker = ScriptedDocker.answering(directory, "");
+    void stopsWaitingForAnAnswerWhenReleased() {
         try (
-            ContainerWorker worker = ContainerWorker.started(
-                docker.invocation(), ScriptedDocker.run(root), this.console
-            );
+            ScriptedWorker worker = ScriptedWorker.answering("");
             WorkerLink link = new WorkerLink(
                 worker, new LintAnswers(
                     new LinkedBlockingQueue<Linted>()::add, new LinkedBlockingQueue<LintFailed>()::add
@@ -223,6 +180,27 @@ class WorkerChannelTest {
     private static void releasedOnceWaiting(WorkerLink link, Thread waiting) {
         eventually(() -> waiting.getState() == Thread.State.WAITING);
         link.released();
+    }
+
+    private InProcessWorker started(WorkerProject project) {
+        return InProcessWorker.started(project.document(), IsolatedAccount.configured(), ARRIVAL, this.console);
+    }
+
+    private static String realRequest(WorkerProject project) {
+        return new UpdateRequest(1, FileDigests.read(project.root(), List.of(WorkerProject.DOCUMENT))).line();
+    }
+
+    /*
+     * Reads the answers to their end, which comes only once the worker has ended, and tells whether
+     * every line left was an answer and the worker then took no further request.
+     */
+    private static boolean drained(InProcessWorker worker) {
+        boolean answered = worker.answers().lines().allMatch(line -> line.startsWith("{\"update\""));
+        return answered && !worker.sent("{}");
+    }
+
+    private String reported() {
+        return this.reported.toString(StandardCharsets.UTF_8);
     }
 
     private static UpdateRequest request() {

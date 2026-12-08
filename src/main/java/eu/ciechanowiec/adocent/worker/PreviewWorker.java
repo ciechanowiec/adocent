@@ -24,15 +24,14 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 
 /**
- * The copy of adocent inside the runtime image, rendering and linting one document for a preview.
+ * The worker of a preview, rendering and linting one document in the process that serves it.
  *
  * <p>Each request names the states the watched files stood in when the host read them. The document
  * is rendered once the files are seen in those states here, and the rendering is answered at once,
  * together with how its source files and the images it shows differ from the last commit.
  * The same state is then put up for linting, and the lint is answered when it ends.
  *
- * <p>The worker reads requests until its standard input closes, which is how the host ends it, and a
- * host that ended without closing it closes it all the same by ending.
+ * <p>The worker reads requests until they close, which is how the host ends it.
  *
  * @param document the document to render and lint
  * @param account  the account whose Git the lint asks about the ignore guarantee, and the rendering

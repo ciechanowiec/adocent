@@ -39,7 +39,7 @@ public final class WatchSession {
     private static final Duration STOP_PATIENCE = Duration.ofSeconds(20);
 
     private static final String UNSEEN
-        = "The runtime image doesn't see the saved files yet, so the next change updates the preview";
+        = "The saved files changed again before the preview read them, so the next change updates the preview";
 
     private final BrowserOpening browser;
 
@@ -113,7 +113,7 @@ public final class WatchSession {
         while (!this.signal.awaited(Duration.ZERO)) {
             this.polled(schedule);
             if (this.link.ended() && !this.signal.awaited(GRACE)) {
-                throw new FailedRunException("The runtime image stopped while watch was running");
+                throw new FailedRunException("The preview worker stopped while watch was running");
             }
             this.signal.awaited(POLL);
         }

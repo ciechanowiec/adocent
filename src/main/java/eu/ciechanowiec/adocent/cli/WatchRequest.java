@@ -1,68 +1,61 @@
 package eu.ciechanowiec.adocent.cli;
 
-import eu.ciechanowiec.adocent.container.ContainerCommand;
-import eu.ciechanowiec.adocent.container.ContainerRun;
-import eu.ciechanowiec.adocent.container.DockerInvocation;
 import eu.ciechanowiec.adocent.container.HostSystem;
-import eu.ciechanowiec.adocent.host.HostAccount;
+import eu.ciechanowiec.adocent.host.GitDirectories;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.host.ShownPath;
 import eu.ciechanowiec.adocent.watch.BrowserOpening;
-import eu.ciechanowiec.adocent.watch.ContainerWorker;
+import eu.ciechanowiec.adocent.watch.InProcessWorker;
 import eu.ciechanowiec.adocent.watch.WatchSession;
 import eu.ciechanowiec.adocent.watch.WatchedDocument;
-import eu.ciechanowiec.adocent.worker.PreviewWorker;
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.List;
-import lombok.SneakyThrows;
 
 /**
  * Show one document in a browser and keep it current while it changes.
  *
- * <p>The request is performed on both sides of the container boundary, as two halves of one run. On
- * the host it starts a container of its own, serves the preview, and keeps it current for as long as
- * the run lasts. Inside the runtime image it is that container, answering the requests its standard
- * input carries. It is therefore never handed over as a container command, because a container
- * command ends before the host reads what it produced, and this one is read while it runs.
- *
- * <p>The half inside the image is the only one that answers those requests, so a run on the host
- * always starts the image, although it could render and lint the document itself.
+ * <p>The request is performed in the run that was asked for it. The run serves the preview and keeps
+ * it current for as long as it lasts, and a worker in the same process renders and lints each update
+ * the way an HTML export and a lint would. Nothing about it needs the runtime image, so it starts no
+ * container.
  *
  * @param document the document to show
  * @param shown    how the report names the document to the person who asked for it
- * @param input    the standard input a run inside the runtime image reads its requests from
  * @param browser  how the host opens the preview address
  */
-public record WatchRequest(SafePath document, ShownPath shown, InputStream input, BrowserOpening browser)
-                          implements CommandRequest {
+public record WatchRequest(SafePath document, ShownPath shown, BrowserOpening browser) implements CommandRequest {
 
     private static final Duration PATIENCE = Duration.ofSeconds(5);
 
     private static final String STOPPING = "adocent-watch-stop";
 
     /**
-     * Creates the request the command line makes, reading the standard input of the process and
-     * opening the browser of the host the process runs on.
+     * Creates the request the command line makes, opening the browser of the host the process runs on.
      *
      * @param document the document to show
      * @param shown    how the report names the document
      * @return the request
      */
     static WatchRequest of(SafePath document, ShownPath shown) {
-        return new WatchRequest(document, shown, System.in, BrowserOpening.of(HostSystem.current()));
+        return new WatchRequest(document, shown, BrowserOpening.of(HostSystem.current()));
     }
 
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
-        environment.crossing().ifPresentOrElse(
-            invocation -> this.watched(invocation, environment),
-            () -> this.served(environment.account(), environment)
-        );
+        ProjectRepository repository = ProjectRepository.requiredAt(this.document().value());
+        GitDirectories git = GitDirectories.of(repository, environment.account().git());
+        try (
+            InProcessWorker channel = InProcessWorker.started(
+                this.document(), environment.account(), PATIENCE, environment.streams()
+            )
+        ) {
+            kept(
+                new WatchSession(
+                    new WatchedDocument(repository, this.document(), this.name(), git), channel, this.browser(),
+                    environment.streams()
+                )
+            );
+        }
         return ExitCode.COMPLETED;
     }
 
@@ -78,26 +71,10 @@ public record WatchRequest(SafePath document, ShownPath shown, InputStream input
 
     /*
      * The run is stopped by a signal, which ends the process once every shutdown hook has finished,
-     * so the hook is what closes the preview and writes the summary. The run closes the container
-     * itself as well, which a run already closed leaves as it is. A run that ends otherwise takes
-     * its hook back, unless the process is already shutting down and the hook is running.
+     * so the hook is what closes the preview and writes the summary. The run closes the worker itself
+     * as well, which a run already closed leaves as it is. A run that ends otherwise takes its hook
+     * back, unless the process is already shutting down and the hook is running.
      */
-    private void watched(DockerInvocation invocation, ProjectEnvironment environment) {
-        ProjectRepository repository = ProjectRepository.requiredAt(this.document().value());
-        ContainerRun run = ContainerRun.of(
-            repository, new ContainerCommand(CommandGrammar.WATCH, List.of(this.document()), List.of()),
-            environment.account().git()
-        );
-        try (ContainerWorker channel = ContainerWorker.started(invocation, run, environment.streams())) {
-            kept(
-                new WatchSession(
-                    new WatchedDocument(repository, this.document(), this.name(), run.git()), channel, this.browser(),
-                    environment.streams()
-                )
-            );
-        }
-    }
-
     private static void kept(WatchSession session) {
         Thread hook = Thread.ofVirtual().name(STOPPING).unstarted(session::stop);
         Runtime.getRuntime().addShutdownHook(hook);
@@ -105,15 +82,6 @@ public record WatchRequest(SafePath document, ShownPath shown, InputStream input
             session.run();
         } finally {
             withdrawn(hook);
-        }
-    }
-
-    @SneakyThrows
-    private void served(HostAccount account, ProjectEnvironment environment) {
-        try (
-            BufferedReader requests = new BufferedReader(new InputStreamReader(this.input(), StandardCharsets.UTF_8))
-        ) {
-            new PreviewWorker(this.document(), account, PATIENCE, environment::write).served(requests);
         }
     }
 

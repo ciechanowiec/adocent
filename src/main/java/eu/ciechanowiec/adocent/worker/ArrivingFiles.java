@@ -9,9 +9,10 @@ import java.util.stream.Stream;
 /**
  * The wait for the files of the project repository to reach the states the host read them in.
  *
- * <p>The container sees the repository through a mount, and a mount may show a file a moment after
- * the host changed it. Rendering before the change arrives would render a state the host has already
- * left, so the files are read again until they match or the patience runs out.
+ * <p>The author may save a file again between the moment the host reads it and the moment the
+ * worker does. Rendering that later state would answer for a state the host hasn't read yet, so the
+ * files are read again until they match or the patience runs out, and a later update renders the
+ * later state.
  *
  * @param root     the project repository root as this side sees it
  * @param patience how long to wait before giving up

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.GitDirectories;
+import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.report.StreamConsole;
 import eu.ciechanowiec.adocent.report.Terminal;
@@ -57,6 +58,8 @@ class WatchSessionTest {
     private static final Duration PATIENCE = Duration.ofSeconds(45);
 
     private static final Duration JOIN_PATIENCE = Duration.ofSeconds(30);
+
+    private static final Duration ARRIVAL = Duration.ofSeconds(2);
 
     private final ByteArrayOutputStream produced;
 
@@ -122,27 +125,26 @@ class WatchSessionTest {
     }
 
     @Test
-    void failsWhenTheRuntimeImageStopsWithoutBeingAsked(@TempDir Path root, @TempDir Path directory) {
-        WatchSession session = this.scripted(root, ScriptedDocker.ending(directory));
+    void failsWhenTheWorkerStopsWithoutBeingAsked(@TempDir Path root) {
+        WatchSession session = this.scripted(root, ScriptedWorker.ending());
         FailedRunException failed = assertThrows(FailedRunException.class, session::run);
-        assertTrue(String.valueOf(failed.getMessage()).contains("runtime image stopped"), failed.getMessage());
+        assertTrue(String.valueOf(failed.getMessage()).contains("preview worker stopped"), failed.getMessage());
         assertTrue(this.output().contains("No browser opened"), this.output());
         assertTrue(this.output().contains("Stopped watching"), this.output());
     }
 
     @Test
-    void reportsAnUpdateWhoseFilesTheRuntimeImageNeverSaw(@TempDir Path root, @TempDir Path directory) {
-        ScriptedDocker docker = ScriptedDocker.answering(directory, "{\"update\":1,\"answer\":\"state-unseen\"}\n");
-        try (Running _ = Running.of(this.scripted(root, docker))) {
-            this.awaited(() -> this.output().contains("doesn't see the saved files yet"));
+    void reportsAnUpdateWhoseFilesTheWorkerNeverSaw(@TempDir Path root) {
+        ScriptedWorker worker = ScriptedWorker.answering("{\"update\":1,\"answer\":\"state-unseen\"}\n");
+        try (Running _ = Running.of(this.scripted(root, worker))) {
+            this.awaited(() -> this.output().contains("changed again before the preview read them"));
         }
         assertTrue(this.output().contains("after 0 successful updates and 1 failed update"), this.output());
     }
 
     @Test
-    void showsNoLintTheClosingOfTheRunInterrupted(@TempDir Path root, @TempDir Path directory) {
-        ScriptedDocker docker = ScriptedDocker.interruptedOnClose(directory);
-        try (Running _ = Running.of(this.scripted(root, docker))) {
+    void showsNoLintTheClosingOfTheRunInterrupted(@TempDir Path root) {
+        try (Running _ = Running.of(this.scripted(root, ScriptedWorker.interruptedOnClose()))) {
             this.awaited(() -> this.updates() == 1);
         }
         assertTrue(this.output().contains("Stopped watching"), this.output());
@@ -153,13 +155,15 @@ class WatchSessionTest {
         ProjectRepository repository = new ProjectRepository(project.root());
         return new WatchSession(
             new WatchedDocument(repository, project.document(), DOCUMENT, GitDirectories.inRoot(project.root())),
-            InProcessWorker.started(project.document()),
+            InProcessWorker.started(project.document(), IsolatedAccount.configured(), ARRIVAL, this.console),
             browser, this.console
         );
     }
 
-    private WatchSession scripted(Path root, ScriptedDocker docker) {
-        ContainerWorker worker = ContainerWorker.started(docker.invocation(), ScriptedDocker.run(root), this.console);
+    @SneakyThrows
+    private WatchSession scripted(Path root, ScriptedWorker worker) {
+        Files.createDirectories(root.resolve(".git"));
+        Files.writeString(root.resolve(DOCUMENT), "= Title\n");
         ProjectRepository repository = new ProjectRepository(root);
         return new WatchSession(
             new WatchedDocument(
