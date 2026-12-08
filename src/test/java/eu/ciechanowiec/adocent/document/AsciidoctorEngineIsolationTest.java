@@ -35,6 +35,8 @@ class AsciidoctorEngineIsolationTest {
 
     private static final Duration PATIENCE = Duration.ofSeconds(20);
 
+    private static final Duration STEADY = Duration.ofMillis(200);
+
     @Test
     @SneakyThrows
     void keepsAParseOutOfAConversionThatPreparesItsDocument(@TempDir Path workspace) {
@@ -64,11 +66,20 @@ class AsciidoctorEngineIsolationTest {
     }
 
     /*
-     * The state a thread settles in, watched until it stops running or the patience runs out.
+     * The state a thread settles in: waiting, once it has been seen waiting without a break for a
+     * while, or whatever state it is in when the patience runs out. A thread can park for a moment on
+     * its way to the engine, as loading a class can make it do, and it is running again before the
+     * while has passed, so such a moment is not taken for the wait.
      */
     private static Thread.State settled(Thread thread) {
         Instant deadline = Instant.now().plus(PATIENCE);
-        while (thread.getState() == Thread.State.RUNNABLE && Instant.now().isBefore(deadline)) {
+        Instant waiting = Instant.now();
+        for (Instant now = waiting; now.isBefore(deadline); now = Instant.now()) {
+            if (thread.getState() != Thread.State.WAITING) {
+                waiting = now;
+            } else if (!now.isBefore(waiting.plus(STEADY))) {
+                return Thread.State.WAITING;
+            }
             Thread.onSpinWait();
         }
         return thread.getState();
