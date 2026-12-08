@@ -10,6 +10,7 @@ import java.nio.file.attribute.PosixFilePermissions;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -52,6 +53,45 @@ class OwnedTemporaryDirectoryTest {
         assertEquals("", System.getProperty(OwnedTemporaryDirectory.PROPERTY, ""));
         OwnedTemporaryDirectory.removedOnExit();
         assertTrue(Files.isDirectory(Path.of(System.getProperty("java.io.tmpdir"))));
+        assertEquals("", System.getProperty(OwnedTemporaryDirectory.RUBY_PROPERTY, ""));
+    }
+
+    @Test
+    void leavesTheRubyRuntimeADirectoryInsideTheOwnedOne(@TempDir Path directory) {
+        assertEquals(directory, OwnedTemporaryDirectory.unpacked(directory).getParent());
+    }
+
+    /*
+     * The Ruby runtime removes its own directory in a shutdown hook that runs at the same time as the
+     * removal and fails if the directory is already gone, so the removal passes over it, and the owned
+     * directory holding it stays until the deletions after the shutdown hooks.
+     */
+    @Test
+    @SneakyThrows
+    void leavesTheDirectoryOfTheRubyRuntimeToTheRubyRuntime(@TempDir Path root) {
+        Path owned = Files.createDirectories(root.resolve("adocent.run"));
+        Path ruby = Files.createDirectories(OwnedTemporaryDirectory.unpacked(owned).resolve("jruby-1"));
+        Path library = Files.writeString(ruby.resolve("jruby1snakeyaml.jar"), "jar");
+        Path loose = Files.writeString(owned.resolve("adocent-hosts-1.txt"), "");
+        OwnedTemporaryDirectory.removed(owned);
+        assertEquals(List.of(true, false), List.of(Files.exists(library), Files.exists(loose)));
+    }
+
+    /*
+     * The directory of the Ruby runtime is all that stays of the owned one, so once the Ruby runtime
+     * has emptied it, the deletions after the shutdown hooks remove both, the inner one first.
+     */
+    @Test
+    @SneakyThrows
+    void leavesNothingButTheDirectoryOfTheRubyRuntime(@TempDir Path root) {
+        Path owned = Files.createDirectories(root.resolve("adocent.run"));
+        Files.createDirectories(owned.resolve("onnxruntime-java1"));
+        Files.writeString(owned.resolve("adocent-hosts-1.txt"), "");
+        Path unpacked = Files.createDirectories(OwnedTemporaryDirectory.unpacked(owned));
+        OwnedTemporaryDirectory.removed(owned);
+        try (Stream<Path> left = Files.list(owned)) {
+            assertEquals(List.of(unpacked), left.toList());
+        }
     }
 
     /*

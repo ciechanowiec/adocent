@@ -25,6 +25,13 @@ import org.jspecify.annotations.Nullable;
  * run owns it. A run that owns its temporary directory removes the whole of it as the process ends,
  * however the run itself ended. A directory is removed only where both properties name it, so a run
  * started any other way never removes a directory it was merely handed.
+ *
+ * <p>The Ruby runtime unpacks the Java libraries it loads from the archive into a directory of its own
+ * and removes that directory in a shutdown hook of its own, which fails when the directory is already
+ * gone as it starts. Shutdown hooks run at the same time, so a run that owns its temporary directory
+ * hands the Ruby runtime a directory of its own inside it and leaves that one to the Ruby runtime.
+ * What the Ruby runtime leaves of it, and the owned directory itself, are removed in the deletions
+ * Java performs once every shutdown hook has finished.
  */
 @UtilityClass
 public final class OwnedTemporaryDirectory {
@@ -34,22 +41,37 @@ public final class OwnedTemporaryDirectory {
      */
     public static final String PROPERTY = "adocent.temporary";
 
+    /**
+     * The system property that names the directory the Ruby runtime unpacks Java libraries under.
+     */
+    public static final String RUBY_PROPERTY = "jruby.ji.nested.jar.tmpdir";
+
     private static final String TEMPORARY = "java.io.tmpdir";
 
-    private static final int PASSES = 3;
+    private static final String RUBY = "ruby";
 
-    private static final Removal REMOVAL = new Removal();
+    private static final int PASSES = 3;
 
     /**
      * Arranges for the temporary directory the run owns to be removed as the process ends.
      *
      * <p>The removal runs as the process shuts down, alongside the other work done then, so it leaves
-     * alone a file that something else has already removed.
+     * alone a file that something else has already removed. The Ruby runtime is pointed at its own
+     * directory inside the owned one before it starts, and that directory and the owned one are given
+     * to the deletions Java performs after the shutdown hooks, the inner one to go first.
      */
     public static void removedOnExit() {
-        removal(System.getProperty(PROPERTY, ""), System.getProperty(TEMPORARY, "")).ifPresent(
-            Runtime.getRuntime()::addShutdownHook
+        owned(System.getProperty(PROPERTY, ""), System.getProperty(TEMPORARY, "")).ifPresent(
+            OwnedTemporaryDirectory::arranged
         );
+    }
+
+    private static void arranged(Path directory) {
+        Path ruby = unpacked(directory);
+        System.setProperty(RUBY_PROPERTY, ruby.toString());
+        directory.toFile().deleteOnExit();
+        ruby.toFile().deleteOnExit();
+        Runtime.getRuntime().addShutdownHook(removal(directory));
     }
 
     /**
@@ -60,9 +82,21 @@ public final class OwnedTemporaryDirectory {
      * @return the thread that removes the owned directory, or an empty result when the run owns none
      */
     static Optional<Thread> removal(String declared, String temporary) {
-        return owned(declared, temporary).map(
-            directory -> Thread.ofVirtual().name("adocent-temporary").unstarted(() -> removed(directory))
-        );
+        return owned(declared, temporary).map(OwnedTemporaryDirectory::removal);
+    }
+
+    private static Thread removal(Path directory) {
+        return Thread.ofVirtual().name("adocent-temporary").unstarted(() -> removed(directory));
+    }
+
+    /**
+     * Gives the directory inside an owned one that the Ruby runtime unpacks Java libraries under.
+     *
+     * @param directory the owned directory
+     * @return the directory left to the Ruby runtime
+     */
+    static Path unpacked(Path directory) {
+        return directory.resolve(RUBY);
     }
 
     /**
@@ -80,21 +114,24 @@ public final class OwnedTemporaryDirectory {
     }
 
     /**
-     * Removes a directory with everything in it, deepest first.
+     * Removes a directory with everything in it, deepest first, apart from the directory left to the
+     * Ruby runtime.
      *
      * <p>The libraries remove files of their own in the same directory while the process shuts down,
      * so a file can be gone by the time it is reached, and one can appear after a directory was
      * read. A file already gone is passed over, and the directory is gone through again while it is
      * still there, a fixed number of times. A file that cannot be removed is left where it is, and so
      * is the directory holding it. The run has ended by the time this is asked, so there is nobody
-     * left to tell.
+     * left to tell. The directory left to the Ruby runtime is passed over with everything in it, and so
+     * the directory holding it stays as well until the deletions after the shutdown hooks.
      *
      * @param directory the directory to remove
      */
     static void removed(Path directory) {
+        Removal removal = new Removal(unpacked(directory));
         for (int pass = 0; pass < PASSES && Files.exists(directory); pass++) {
             try {
-                Files.walkFileTree(directory, REMOVAL);
+                Files.walkFileTree(directory, removal);
             } catch (IOException _) {
                 // The visitor answers every failure itself, so nothing reaches here but a failure to start.
             }
@@ -103,13 +140,19 @@ public final class OwnedTemporaryDirectory {
 
     /**
      * Deletes each file and each directory once it has been gone through, and passes over whatever
-     * cannot be read or deleted.
+     * cannot be read or deleted and the directory another owner removes.
      */
     private static final class Removal implements FileVisitor<Path> {
 
+        private final Path passedOver;
+
+        private Removal(Path passedOver) {
+            this.passedOver = passedOver;
+        }
+
         @Override
         public FileVisitResult preVisitDirectory(Path directory, BasicFileAttributes attributes) {
-            return FileVisitResult.CONTINUE;
+            return directory.equals(this.passedOver) ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
         }
 
         @Override
