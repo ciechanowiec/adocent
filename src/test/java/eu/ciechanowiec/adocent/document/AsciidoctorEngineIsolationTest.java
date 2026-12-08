@@ -75,13 +75,11 @@ class AsciidoctorEngineIsolationTest {
         Instant deadline = Instant.now().plus(PATIENCE);
         Instant waiting = Instant.now();
         for (Instant now = waiting; now.isBefore(deadline); now = Instant.now()) {
-            if (thread.getState() == Thread.State.WAITING) {
-                if (!now.isBefore(waiting.plus(STEADY))) {
-                    return Thread.State.WAITING;
-                }
-            } else {
-                waiting = now;
+            boolean parked = thread.getState() == Thread.State.WAITING;
+            if (parked && !now.isBefore(waiting.plus(STEADY))) {
+                return Thread.State.WAITING;
             }
+            waiting = parked ? waiting : now;
             Thread.onSpinWait();
         }
         return thread.getState();
