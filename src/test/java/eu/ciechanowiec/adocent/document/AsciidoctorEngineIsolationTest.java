@@ -75,14 +75,21 @@ class AsciidoctorEngineIsolationTest {
         Instant deadline = Instant.now().plus(PATIENCE);
         Instant waiting = Instant.now();
         for (Instant now = waiting; now.isBefore(deadline); now = Instant.now()) {
-            boolean parked = thread.getState() == Thread.State.WAITING;
-            if (parked && !now.isBefore(waiting.plus(STEADY))) {
+            waiting = waitingSince(thread, waiting, now);
+            if (!now.isBefore(waiting.plus(STEADY))) {
                 return Thread.State.WAITING;
             }
-            waiting = parked ? waiting : now;
             Thread.onSpinWait();
         }
         return thread.getState();
+    }
+
+    /*
+     * The moment the thread's unbroken wait began: the earlier moment while the thread still waits,
+     * and the present one once it does not, so that a break starts the count again.
+     */
+    private static Instant waitingSince(Thread thread, Instant waiting, Instant now) {
+        return thread.getState() == Thread.State.WAITING ? waiting : now;
     }
 
     /*
