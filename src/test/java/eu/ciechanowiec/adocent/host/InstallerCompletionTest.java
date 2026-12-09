@@ -93,7 +93,7 @@ class InstallerCompletionTest {
         RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertTrue(outcome.completed(), outcome.diagnostics());
-        assertEquals(RELEASE_JAR, Files.readString(sandbox.jar()));
+        assertEquals(RELEASE_JAR, LabelledJar.installedIn(sandbox));
         assertTrue(outcome.output().contains("completion was skipped"), outcome.output());
         assertFalse(Files.exists(completionIn(sandbox)), "an empty script was left behind");
         assertFalse(Files.exists(sandbox.home().resolve(STARTUP)), "a startup file was written");
@@ -109,7 +109,7 @@ class InstallerCompletionTest {
         Path occupied = Files.writeString(directory.resolve("share"), SAID);
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertTrue(outcome.completed(), outcome.diagnostics());
-        assertEquals(RELEASE_JAR, Files.readString(sandbox.jar()));
+        assertEquals(RELEASE_JAR, LabelledJar.installedIn(sandbox));
         assertEquals(SAID, Files.readString(occupied));
         assertTrue(outcome.output().contains("completion was skipped"), outcome.output());
         assertFalse(Files.exists(sandbox.home().resolve(STARTUP)));
@@ -124,7 +124,7 @@ class InstallerCompletionTest {
         Path occupied = Files.createDirectories(sandbox.home().resolve(STARTUP));
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertTrue(outcome.completed(), outcome.diagnostics());
-        assertEquals(RELEASE_JAR, Files.readString(sandbox.jar()));
+        assertEquals(RELEASE_JAR, LabelledJar.installedIn(sandbox));
         assertTrue(Files.isDirectory(occupied));
         assertTrue(outcome.output().contains("no startup file was changed"), outcome.output());
     }
@@ -146,7 +146,7 @@ class InstallerCompletionTest {
         Files.writeString(sed, forwarding.replace("#!/bin/sh\n", "#!/bin/sh\n" + refusal));
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertTrue(outcome.completed(), outcome.diagnostics());
-        assertEquals(RELEASE_JAR, Files.readString(sandbox.jar()));
+        assertEquals(RELEASE_JAR, LabelledJar.installedIn(sandbox));
         assertEquals(original, Files.readString(startup));
         assertTrue(outcome.output().contains("no startup file was changed"), outcome.output());
     }

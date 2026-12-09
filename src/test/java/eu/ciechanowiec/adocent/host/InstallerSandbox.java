@@ -34,7 +34,7 @@ record InstallerSandbox(Path root, String shell) {
     private static final Path INSTALLER = Path.of("install.sh").toAbsolutePath();
 
     private static final List<String> UTILITIES = List.of(
-        "cat", "chmod", "cp", "cut", "grep", "head", "mkdir", "mktemp", "mv", "rm", "sed"
+        "cat", "chmod", "cp", "cut", "grep", "head", "mkdir", "mktemp", "mv", "rm", "sed", "unzip"
     );
 
     /*
@@ -136,14 +136,14 @@ record InstallerSandbox(Path root, String shell) {
     /**
      * Gives a checkout of the adocent source repository that has already built the given JAR.
      *
-     * @param jar what the JAR this checkout has already built holds
+     * @param jar the label of the JAR this checkout has already built
      * @return the directory the reader stands in
      */
     @SneakyThrows
     Path sourceRepositoryHolding(String jar) {
         Path repository = this.sourceRepository();
         Path built = Files.createDirectories(repository.resolve("target")).resolve("adocent.jar");
-        Files.writeString(built, jar);
+        Files.write(built, LabelledJar.carrying(jar));
         return repository;
     }
 

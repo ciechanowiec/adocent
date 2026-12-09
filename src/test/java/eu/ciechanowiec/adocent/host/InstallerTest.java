@@ -54,8 +54,64 @@ class InstallerTest {
         RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertTrue(outcome.completed(), outcome.diagnostics());
-        assertEquals(RELEASE_JAR, Files.readString(sandbox.jar()));
+        assertEquals(RELEASE_JAR, LabelledJar.installedIn(sandbox));
         assertTrue(Files.isExecutable(sandbox.launcher()));
+    }
+
+    @Test
+    void unpacksTheLibrariesTheReleaseJarCarriesBesideIt(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
+        InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
+        assertTrue(outcome.completed(), outcome.diagnostics());
+        assertEquals(RELEASE_JAR, LabelledJar.unpackedIn(sandbox));
+    }
+
+    @Test
+    void unpacksTheLibrariesTheJarOfTheSourceRepositoryCarriesBesideIt(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.docker(sandbox.tools());
+        RecordingProgram.maven(sandbox.tools(), BUILT_JAR);
+        InstallerOutcome outcome = sandbox.install(sandbox.sourceRepository());
+        assertTrue(outcome.completed(), outcome.diagnostics());
+        assertEquals(BUILT_JAR, LabelledJar.unpackedIn(sandbox));
+    }
+
+    /*
+     * A release made before the JAR carried its libraries is still a JAR this script installs. Its
+     * class path names nothing beside it, so the directory the libraries go to is left empty rather
+     * than missing, and the next install replaces it like any other.
+     */
+    @Test
+    @SneakyThrows
+    void leavesTheLibraryDirectoryEmptyForAJarThatCarriesNoLibraries(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.curlHanding(sandbox.tools(), LabelledJar.carryingNothing());
+        InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
+        assertTrue(outcome.completed(), outcome.diagnostics());
+        try (Stream<Path> unpacked = Files.list(LabelledJar.librariesIn(sandbox))) {
+            assertEquals(List.of(), unpacked.toList());
+        }
+    }
+
+    @Test
+    @SneakyThrows
+    void replacesTheLibrariesOfThePriorInstallation(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
+        Files.createDirectories(LabelledJar.librariesIn(sandbox));
+        Files.writeString(LabelledJar.librariesIn(sandbox).resolve("retired.jar"), "a library no longer carried");
+        InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
+        assertTrue(outcome.completed(), outcome.diagnostics());
+        try (Stream<Path> unpacked = Files.list(LabelledJar.librariesIn(sandbox))) {
+            assertEquals(
+                List.of(LabelledJar.LIBRARY), unpacked.map(Path::getFileName).map(Path::toString).toList()
+            );
+        }
     }
 
     /*
@@ -87,7 +143,7 @@ class InstallerTest {
         RecordingProgram.curl(sandbox.tools(), RELEASE_JAR, RecordingProgram.digestOf(RELEASE_JAR));
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertTrue(outcome.output().contains("The downloaded JAR carries the digest the release records"));
-        assertEquals(RELEASE_JAR, Files.readString(sandbox.jar()));
+        assertEquals(RELEASE_JAR, LabelledJar.installedIn(sandbox));
     }
 
     /*
@@ -105,7 +161,7 @@ class InstallerTest {
         InstallerOutcome outcome = sandbox.install(sandbox.sourceRepositoryHolding(BUILT_JAR));
         assertTrue(outcome.completed(), outcome.diagnostics());
         assertEquals(PIN, maven.recorded());
-        assertEquals(BUILT_JAR, Files.readString(sandbox.jar()));
+        assertEquals(BUILT_JAR, LabelledJar.installedIn(sandbox));
     }
 
     @Test
@@ -117,7 +173,7 @@ class InstallerTest {
         RecordingProgram maven = RecordingProgram.maven(sandbox.tools(), BUILT_JAR);
         InstallerOutcome outcome = sandbox.install(sandbox.sourceRepository());
         assertTrue(outcome.completed(), outcome.diagnostics());
-        assertEquals(BUILT_JAR, Files.readString(sandbox.jar()));
+        assertEquals(BUILT_JAR, LabelledJar.installedIn(sandbox));
         assertEquals(Stream.of(BUILD, PIN).flatMap(List::stream).toList(), maven.recorded());
     }
 

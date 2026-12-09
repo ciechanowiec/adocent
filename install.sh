@@ -7,7 +7,11 @@
 #
 # Run from a checkout of the adocent source repository, this installs what that checkout builds. Run
 # from anywhere else, it installs the adocent JAR of the latest GitHub Release. Either way it needs
-# Java 25 on PATH, which is also what every later run of the installed JAR needs.
+# Java 25 on PATH, which is also what every later run of the installed JAR needs, and unzip.
+#
+# The JAR carries the libraries offered only under the GNU Lesser General Public License whole, as
+# archives of their own, and names them on its class path in adocent-lib beside it. This unpacks
+# them there, so that Java reads them as it reads the JAR and the startup cache holds their classes.
 #
 # A source checkout needs Docker as well. A lint, a rule listing, an HTML or PDF conversion, and a
 # preview run in the installed JAR itself, while a conversion that includes DOCX runs inside the
@@ -16,8 +20,8 @@
 # what makes a checkout installable and fully runnable before any release has published an image,
 # and it is why Docker is refused up front here rather than at the first command that needed it.
 #
-# The JAR and the launcher are put in place by rename inside the target directory, so no run ever
-# reads a half-written file, and any failure puts the prior JAR and launcher back exactly as they
+# The JAR, its libraries and the launcher are put in place by rename inside the target directory, so
+# no run ever reads a half-written file, and any failure puts the prior ones back exactly as they
 # were. That holds for an interruption too, which is why the signals a reader sends end the run
 # through the same exit the undoing hangs on. The last step runs what was just installed, which is
 # deliberately late enough that a launcher that cannot run is a failure this script undoes rather
@@ -220,20 +224,35 @@ LAUNCHER
     chmod 755 "$1"
 }
 
-# Builds both files beside where they will live, so that putting them in place is a rename on one
-# filesystem and never a copy that another process could catch halfway through.
+# Unpacks the libraries the JAR carries whole into the directory its class path names them in. Each
+# library is the archive it was published as, so it is written out unchanged. A JAR that carries none,
+# as one released before it carried them does not, is given an empty directory: its class path names
+# nothing there, and the directory is all the same what the next install replaces.
+libraries_from() {
+    mkdir "$2"
+    status=0
+    unzip -q -j "$1" 'adocent-lib/*' -d "$2" || status=$?
+    [ "${status}" -eq 0 ] || [ "${status}" -eq 11 ] ||
+        fail "The libraries the adocent JAR carries could not be unpacked, and unzip ended with ${status}"
+}
+
+# Builds the JAR, its libraries and the launcher beside where they will live, so that putting them in
+# place is a rename on one filesystem and never a copy that another process could catch halfway
+# through.
 stage() {
+    require_tool unzip 'unpack the libraries the adocent JAR carries'
     if [ -f pom.xml ] && [ -f install.sh ] && grep -q '<artifactId>adocent</artifactId>' pom.xml; then
         require_docker
         jar_from_source_repository "${STAGED_JAR}"
     else
         jar_from_latest_release "${STAGED_JAR}"
     fi
+    libraries_from "${STAGED_JAR}" "${STAGED_LIBRARIES}"
     launcher_at "${STAGED_LAUNCHER}"
 }
 
-# Moves the prior pair aside and the staged pair in. Each of the four renames records that it
-# happened, and it records it only after it happened, because undoing is reading those four records
+# Moves the prior installation aside and the staged one in. Each of the six renames records that it
+# happened, and it records it only after it happened, because undoing is reading those six records
 # back. A record set before its rename would have a failed first rename claim a backup that does not
 # exist, and undoing that claim deletes the very files this script exists to keep.
 replace() {
@@ -245,8 +264,14 @@ replace() {
         mv "${LAUNCHER}" "${BACKUP_LAUNCHER}"
         LAUNCHER_BACKED='yes'
     fi
+    if [ -e "${LIBRARIES}" ]; then
+        mv "${LIBRARIES}" "${BACKUP_LIBRARIES}"
+        LIBRARIES_BACKED='yes'
+    fi
     mv "${STAGED_JAR}" "${JAR}"
     JAR_PLACED='yes'
+    mv "${STAGED_LIBRARIES}" "${LIBRARIES}"
+    LIBRARIES_PLACED='yes'
     mv "${STAGED_LAUNCHER}" "${LAUNCHER}"
     LAUNCHER_PLACED='yes'
 }
@@ -259,6 +284,8 @@ replace() {
 restore() {
     [ "${JAR_PLACED}" = 'no' ] || rm -f "${JAR}"
     [ "${JAR_BACKED}" = 'no' ] || mv "${BACKUP_JAR}" "${JAR}"
+    [ "${LIBRARIES_PLACED}" = 'no' ] || rm -rf "${LIBRARIES}"
+    [ "${LIBRARIES_BACKED}" = 'no' ] || mv "${BACKUP_LIBRARIES}" "${LIBRARIES}"
     [ "${LAUNCHER_PLACED}" = 'no' ] || rm -f "${LAUNCHER}"
     [ "${LAUNCHER_BACKED}" = 'no' ] || mv "${BACKUP_LAUNCHER}" "${LAUNCHER}"
 }
@@ -268,13 +295,15 @@ restore() {
 # rather than restored, and reaches the same end by not having started.
 cleanup() {
     if [ "${INSTALLED}" = 'no' ] && {
-        [ "${JAR_BACKED}" = 'yes' ] || [ "${LAUNCHER_BACKED}" = 'yes' ] ||
-            [ "${JAR_PLACED}" = 'yes' ] || [ "${LAUNCHER_PLACED}" = 'yes' ]
+        [ "${JAR_BACKED}" = 'yes' ] || [ "${LIBRARIES_BACKED}" = 'yes' ] ||
+            [ "${LAUNCHER_BACKED}" = 'yes' ] || [ "${JAR_PLACED}" = 'yes' ] ||
+            [ "${LIBRARIES_PLACED}" = 'yes' ] || [ "${LAUNCHER_PLACED}" = 'yes' ]
     }; then
         restore
-        printf '%s\n' 'The prior adocent JAR and launcher were put back.' >&2
+        printf '%s\n' 'The prior adocent JAR, libraries and launcher were put back.' >&2
     fi
     rm -f "${STAGED_JAR}" "${STAGED_LAUNCHER}" "${BACKUP_JAR}" "${BACKUP_LAUNCHER}"
+    rm -rf "${STAGED_LIBRARIES}" "${BACKUP_LIBRARIES}"
     [ ! -e "${STAGED_CACHE}" ] || rm -f "${STAGED_CACHE}"
     [ -z "${STAGED_STARTUP}" ] || rm -f "${STAGED_STARTUP}"
     [ -z "${TRAINING}" ] || rm -rf "${TRAINING}"
@@ -432,10 +461,13 @@ main() {
     [ -n "${HOME:-}" ] || fail 'adocent installs for one account, and HOME names none'
     BIN_DIR="${HOME}/.local/bin"
     JAR="${BIN_DIR}/adocent.jar"
+    LIBRARIES="${BIN_DIR}/adocent-lib"
     LAUNCHER="${BIN_DIR}/adocent"
     STAGED_JAR="${BIN_DIR}/.adocent.jar.staged.$$"
+    STAGED_LIBRARIES="${BIN_DIR}/.adocent-lib.staged.$$"
     STAGED_LAUNCHER="${BIN_DIR}/.adocent.staged.$$"
     BACKUP_JAR="${BIN_DIR}/.adocent.jar.prior.$$"
+    BACKUP_LIBRARIES="${BIN_DIR}/.adocent-lib.prior.$$"
     BACKUP_LAUNCHER="${BIN_DIR}/.adocent.prior.$$"
     SHARE_DIR="${HOME}/.local/share/adocent"
     COMPLETION="${SHARE_DIR}/adocent_completion"
@@ -447,8 +479,10 @@ main() {
     STARTUP=''
     STAGED_STARTUP=''
     JAR_BACKED='no'
+    LIBRARIES_BACKED='no'
     LAUNCHER_BACKED='no'
     JAR_PLACED='no'
+    LIBRARIES_PLACED='no'
     LAUNCHER_PLACED='no'
     INSTALLED='no'
     trap cleanup EXIT

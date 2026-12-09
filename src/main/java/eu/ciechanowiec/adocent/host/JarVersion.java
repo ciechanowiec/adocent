@@ -4,10 +4,10 @@ package eu.ciechanowiec.adocent.host;
  * The adocent version this copy of the JAR was built as.
  *
  * <p>The version is read from a resource the build writes rather than from the archive manifest,
- * because the shaded archive is assembled with a manifest naming only its main class and a copy of
- * adocent unpacked out of its archive would answer nothing at all. Every copy of the JAR carries
- * this resource, including the copy the runtime image holds, so its absence is a broken build rather
- * than a question a run answers.
+ * because the shaded archive is assembled with a manifest naming only its entry point, its class path
+ * and its runtime settings, and a copy of adocent unpacked out of its archive would answer nothing at
+ * all. Every copy of the JAR carries this resource, including the copy the runtime image holds, so its
+ * absence is a broken build rather than a question a run answers.
  *
  * @param resource the absolute path of the version inside the JAR
  */

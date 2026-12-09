@@ -1,6 +1,5 @@
 package eu.ciechanowiec.adocent.host;
 
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
@@ -135,7 +134,7 @@ record RecordingProgram(Path executable, Path recording) {
           esac
         done
         while [ "$#" -gt 1 ]; do
-          if [ "$1" = '--output' ]; then printf '%s' 'CONTENT' > "$2"; fi
+          if [ "$1" = '--output' ]; then cat 'CONTENT' > "$2"; fi
           shift
         done
         """;
@@ -151,7 +150,7 @@ record RecordingProgram(Path executable, Path recording) {
         #!/bin/sh
         printf '%s\\n' "$@" >> RECORDING
         mkdir -p target
-        printf '%s' 'CONTENT' > target/adocent.jar
+        cat 'CONTENT' > target/adocent.jar
         """;
 
     /**
@@ -265,14 +264,14 @@ record RecordingProgram(Path executable, Path recording) {
     }
 
     /**
-     * Writes a curl that answers a download by writing the given content where it was told to.
+     * Writes a curl that answers a download by writing a JAR labelled as given where it was told to.
      *
      * <p>A release publishes the digest of its JAR beside the JAR, so the program answers the digest
      * question with the digest of the very bytes it hands over, which is what a release that built
      * what it published records.
      *
      * @param directory the directory to write the program into
-     * @param content   what the program writes to the path the download names
+     * @param content   the label of the JAR the program writes to the path the download names
      * @return the program, together with the file it writes its arguments to
      */
     static RecordingProgram curl(Path directory, String content) {
@@ -287,36 +286,63 @@ record RecordingProgram(Path executable, Path recording) {
      * published no digest file worth reading.
      *
      * @param directory the directory to write the program into
-     * @param content   what the program writes to the path the download names
+     * @param content   the label of the JAR the program writes to the path the download names
      * @param digest    what the program answers the digest question with
      * @return the program, together with the file it writes its arguments to
      */
     static RecordingProgram curl(Path directory, String content, String digest) {
-        return written(directory, "curl", CURL.replace(DIGEST, digest).replace(CONTENT, content));
+        return curlHanding(directory, LabelledJar.carrying(content), digest);
     }
 
     /**
-     * Gives the digest of the given content, the way the release workflow records it.
-     *
-     * @param content the bytes a download hands over
-     * @return the SHA-256 of those bytes, written in lowercase hexadecimal
-     */
-    @SneakyThrows
-    static String digestOf(String content) {
-        return HexFormat.of().formatHex(
-            MessageDigest.getInstance(SHA_256).digest(content.getBytes(StandardCharsets.UTF_8))
-        );
-    }
-
-    /**
-     * Writes an mvn that answers a build by leaving the given content at the path a build leaves a JAR.
+     * Writes a curl that hands over the given bytes while recording the digest of them.
      *
      * @param directory the directory to write the program into
-     * @param content   what the program writes to {@code target/adocent.jar}
+     * @param content   the bytes the program writes to the path the download names
+     */
+    static void curlHanding(Path directory, byte[] content) {
+        curlHanding(directory, content, digestOf(content));
+    }
+
+    private static RecordingProgram curlHanding(Path directory, byte[] content, String digest) {
+        Path handed = handed(directory, "curl", content);
+        return written(directory, "curl", CURL.replace(DIGEST, digest).replace(CONTENT, handed.toString()));
+    }
+
+    /**
+     * Gives the digest of the JAR labelled as given, the way the release workflow records it.
+     *
+     * @param content the label of the JAR a download hands over
+     * @return the SHA-256 of those bytes, written in lowercase hexadecimal
+     */
+    static String digestOf(String content) {
+        return digestOf(LabelledJar.carrying(content));
+    }
+
+    @SneakyThrows
+    private static String digestOf(byte[] content) {
+        return HexFormat.of().formatHex(MessageDigest.getInstance(SHA_256).digest(content));
+    }
+
+    /**
+     * Writes an mvn that answers a build by leaving a JAR labelled as given at the path a build leaves one.
+     *
+     * @param directory the directory to write the program into
+     * @param content   the label of the JAR the program writes to {@code target/adocent.jar}
      * @return the program, together with the file it writes its arguments to
      */
     static RecordingProgram maven(Path directory, String content) {
-        return written(directory, "mvn", MAVEN.replace(CONTENT, content));
+        Path handed = handed(directory, "mvn", LabelledJar.carrying(content));
+        return written(directory, "mvn", MAVEN.replace(CONTENT, handed.toString()));
+    }
+
+    /*
+     * The JAR a program hands over is written beside it, and the program copies it where it was told,
+     * because a shell script cannot spell the bytes of an archive.
+     */
+    @SneakyThrows
+    private static Path handed(Path directory, String name, byte[] content) {
+        return Files.write(directory.resolve(name + "-hands.jar"), content);
     }
 
     /**

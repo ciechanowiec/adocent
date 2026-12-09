@@ -77,6 +77,7 @@ Verify the evidence and inspect the rendered document before delivery.
 === Requirements
 
 . Install Java feature version `25` and make the `java` command available on `PATH`. Install Git before setting up a xref:#writing-project[writing project]. Install Docker and start its daemon for DOCX xref:#convert-command[conversion]. xref:#lint-command[Linting], xref:#rules-command[rule listing], HTML and PDF conversion, and the xref:#preview[preview] run in the xref:#adocent[installed application] and don't need Docker.
+. The xref:#installer[installer] needs `unzip` on `PATH` to unpack the libraries that the application archive carries.
 . The xref:#installer[installer] supports macOS on Apple Silicon, and Linux and Windows Subsystem for Linux on x64 or arm64 processors. It refuses a Java built for another processor, such as an Intel Java on a Mac, because the text recognition doesn't run there.
 . Source installation also requires Maven `3.10.0` or later. Run these commands to check the tools before installing:
 +
@@ -103,7 +104,7 @@ cd adocent
 ./install.sh
 ----
 . The xref:#installer[installer] uses the local application archive when present and otherwise builds it with Maven. The installer builds the xref:#runtime-image[matching Docker image] and installs a xref:#launcher[launcher] for the current account. No elevated permission is needed.
-. The [[launcher]]_launcher_ is the installed `adocent` command. The launcher and application archive are installed under `$HOME/.local/bin/`. If that directory isn't on `PATH`, follow the export command printed by the xref:#installer[installer]. Verify the installation:
+. The [[launcher]]_launcher_ is the installed `adocent` command. The launcher and application archive are installed under `$HOME/.local/bin/`. If that directory isn't on `PATH`, follow the export command printed by the xref:#installer[installer]. The libraries that the archive carries are unpacked into `$HOME/.local/bin/adocent-lib/`. Verify the installation:
 +
 [source,bash]
 ----
@@ -137,7 +138,7 @@ mvn clean verify
 ----
 . The xref:#installer[installer] trains a startup cache, `$HOME/.local/share/adocent/adocent.aot`, which shortens the start of every command. The training lints a sample document in a temporary project and doesn't read the account's Git settings. A failed training leaves the xref:#adocent[installed application] working without the cache and reports the problem. The cache fits one Java installation, so run the installer again after changing Java.
 . The xref:#installer[installer] sets up shell completion in `$HOME/.local/share/adocent/adocent_completion`. It maintains one marked block in `.zshrc`, `.bashrc`, or `.profile`, according to the account's shell. Open a new shell to use the completion. A completion setup failure leaves the xref:#adocent[verified application] installed and reports the problem.
-. To remove the installation, delete `$HOME/.local/bin/adocent` and `$HOME/.local/bin/adocent.jar`. Delete `$HOME/.local/share/adocent/` and remove the shell-startup block between `+# >>> adocent >>>+` and `+# <<< adocent <<<+`. xref:#writing-project[Writing projects] remain ordinary files and Git repositories.
+. To remove the installation, delete `$HOME/.local/bin/adocent`, `$HOME/.local/bin/adocent.jar`, and `$HOME/.local/bin/adocent-lib/`. Delete `$HOME/.local/share/adocent/` and remove the shell-startup block between `+# >>> adocent >>>+` and `+# <<< adocent <<<+`. xref:#writing-project[Writing projects] remain ordinary files and Git repositories.
 
 [[first-document]]
 == First Document

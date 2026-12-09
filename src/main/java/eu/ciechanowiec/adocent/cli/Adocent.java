@@ -96,15 +96,24 @@ public final class Adocent {
         System.exit(exitCodeOf(args));
     }
 
-    /*
-     * The one step between the argument vector and the exit code that has to reach the streams of the
-     * running process. Keeping it apart from main leaves the call that ends the process, and so cannot
-     * be exercised from a test, as the only statement of main. The lookups of the process are confined
-     * first, because Java fixes where it looks names up before the first lookup and a library may make
-     * one as soon as it is loaded. The temporary directory the launcher made for the run is then
+    /**
+     * Runs one argument vector against the streams of the running process and gives its exit code.
+     *
+     * <p>This is the one step between the argument vector and the exit code that has to reach the streams
+     * of the running process. Keeping it apart from main leaves the call that ends the process, and so
+     * cannot be exercised from a test, as the only statement of main. The lookups of the process are
+     * confined first, because Java fixes where it looks names up before the first lookup and a library
+     * may make one as soon as it is loaded. The temporary directory the launcher made for the run is then
      * arranged to be removed, so whatever the libraries leave in it goes with it.
+     *
+     * <p>{@link Bootstrap} runs it, at times through a class loader other than the one that loaded the
+     * entry point itself, so it is public: a class loaded by another class loader is in another package as
+     * far as the runtime is concerned.
+     *
+     * @param arguments the argument vector as the operating system delivered it
+     * @return the exit code the run produced
      */
-    static int exitCodeOf(String... arguments) {
+    public static int exitCodeOf(String... arguments) {
         ResolvableNames.confined();
         OwnedTemporaryDirectory.removedOnExit();
         ConsoleStreams streams = new ConsoleStreams(System.out, System.err);

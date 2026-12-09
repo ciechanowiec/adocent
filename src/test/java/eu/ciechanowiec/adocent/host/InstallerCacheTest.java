@@ -54,7 +54,7 @@ class InstallerCacheTest {
         assertTrue(outcome.completed(), outcome.diagnostics());
         assertFalse(Files.exists(cache(sandbox)));
         assertTrue(outcome.output().contains("adocent starts without it"), outcome.output());
-        assertEquals(RELEASE_JAR, Files.readString(sandbox.jar()));
+        assertEquals(RELEASE_JAR, LabelledJar.installedIn(sandbox));
     }
 
     private static Path cache(InstallerSandbox sandbox) {

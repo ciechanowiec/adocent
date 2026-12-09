@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.cli;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -7,30 +8,42 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.JarVersion;
 import eu.ciechanowiec.adocent.host.UsageManual;
+import java.io.InputStream;
+import java.net.URI;
+import java.net.URL;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.jar.Attributes;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * The host commands run out of the archive the reader is given.
  *
  * <p>Every other test here runs adocent off the test classpath, which holds the classes and the
- * libraries where the build left them. The archive carries them shaded into one file, so a library it
- * left out, or a resource of which it kept one copy where two libraries carried one each, passes every
- * test and then fails for the reader. Nothing but running the archive tells the two apart.
+ * libraries where the build left them. The archive carries most of them shaded into one file and the
+ * libraries under the Lesser General Public License whole, so a library it left out, or a resource of
+ * which it kept one copy where two libraries carried one each, passes every test and then fails for the
+ * reader. Nothing but running the archive tells the two apart. The archive is run as the build left it,
+ * with those libraries unpacked beside it as the installer unpacks them, and as a copy with nothing
+ * beside it, which unpacks them for itself.
  *
  * <p>The archive also carries a runtime image reference, which no test classpath does, and a copy
  * built outside a release carries one naming no image at all. A host command needs no image and must
@@ -46,6 +59,17 @@ class PackagedJarIT {
     private static final String INITIALIZED = ".adocent";
 
     private static final String NATIVE_LIBRARIES = "/ai/onnxruntime/native";
+
+    private static final String META = "META-INF/";
+
+    /*
+     * The libraries offered only under the Lesser General Public License, which the archive carries
+     * whole and names on its class path.
+     */
+    private static final List<String> CARRIED = List.of(
+        "adocent-lib/languagetool-core.jar", "adocent-lib/language-en.jar", "adocent-lib/language-pl.jar",
+        "adocent-lib/english-pos-dict.jar", "adocent-lib/openregex.jar"
+    );
 
     /*
      * The build states where it wrote the archive rather than this test guessing at it. A guess is a
@@ -117,6 +141,120 @@ class PackagedJarIT {
         assertTrue(outcome.silentOnStandardOutput());
         assertEquals(1, outcome.diagnosticLines());
         assertTrue(outcome.diagnostics().contains(resource), outcome.diagnostics());
+    }
+
+    /*
+     * The grammar engine reads its languages through the modules the archive carries whole, so a lint
+     * in each language reports a finding of the engine whether the modules are unpacked beside the
+     * archive or the archive unpacks them for itself.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        {
+            "notes.adoc, This are a example., LanguageTool.EN_A_VS_AN",
+            "notatki.pl.adoc, Mam ładnego kotaa w domu., LanguageTool.MORFOLOGIK_RULE_PL_PL"
+        }
+    )
+    void checksGrammarInEachLanguageWithTheLibrariesUnpackedBesideIt(
+        String document, String sentence, String rule, @TempDir Path workspace
+    ) {
+        Outcome outcome = linted(ARCHIVE, workspace, document, sentence);
+        assertEquals(ExitCode.ERROR_FINDINGS, outcome.code(), outcome.diagnostics());
+        assertTrue(outcome.output().contains("\"rule\": \"%s\"".formatted(rule)), outcome.output());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        {
+            "notes.adoc, This are a example., LanguageTool.EN_A_VS_AN",
+            "notatki.pl.adoc, Mam ładnego kotaa w domu., LanguageTool.MORFOLOGIK_RULE_PL_PL"
+        }
+    )
+    @SneakyThrows
+    void checksGrammarInEachLanguageFromACopyWithNothingBesideIt(
+        String document, String sentence, String rule, @TempDir Path workspace
+    ) {
+        Path bare = Files.copy(ARCHIVE, Files.createDirectories(workspace.resolve("bare")).resolve("adocent.jar"));
+        Outcome outcome = linted(bare, workspace, document, sentence);
+        assertEquals(ExitCode.ERROR_FINDINGS, outcome.code(), outcome.diagnostics());
+        assertTrue(outcome.output().contains("\"rule\": \"%s\"".formatted(rule)), outcome.output());
+    }
+
+    /*
+     * Whoever receives the archive may replace a library under the Lesser General Public License with a
+     * modified version, which they can do only with the library as it was published. The archive names
+     * each one on its class path and carries it as the very file the build resolved.
+     */
+    @Test
+    @SneakyThrows
+    void carriesEachLibraryUnderTheLesserLicenseAsTheFileTheBuildResolved() {
+        try (JarFile archive = new JarFile(ARCHIVE.toFile())) {
+            String classPath = Optional.ofNullable(archive.getManifest())
+                .map(manifest -> manifest.getMainAttributes().getValue(Attributes.Name.CLASS_PATH)).orElse("");
+            assertEquals(CARRIED, List.of(classPath.split(" ")));
+            for (String library : CARRIED) {
+                assertArrayEquals(Files.readAllBytes(resolved(library)), carried(archive, library), library);
+            }
+        }
+    }
+
+    @SneakyThrows
+    private static byte[] carried(JarFile archive, String library) {
+        try (InputStream carried = archive.getInputStream(archive.getJarEntry(library))) {
+            return carried.readAllBytes();
+        }
+    }
+
+    /*
+     * A library carried whole is carried once: none of its classes or resources is merged into the
+     * archive beside it, apart from a resource adocent writes itself under the same name.
+     */
+    @Test
+    @SneakyThrows
+    void mergesNoEntryOfALibraryItCarriesWhole() {
+        try (JarFile archive = new JarFile(ARCHIVE.toFile())) {
+            List<String> merged = CARRIED.stream().map(PackagedJarIT::resolved).flatMap(PackagedJarIT::entriesOf)
+                .filter(entry -> Optional.ofNullable(archive.getJarEntry(entry)).isPresent())
+                .filter(entry -> !Files.exists(Path.of("target", "classes").resolve(entry)))
+                .toList();
+            assertEquals(List.of(), merged);
+        }
+    }
+
+    /*
+     * The file the build resolved for a library the archive names, read from where the test class path
+     * reads it, which is the same resolution.
+     */
+    /*
+     * Lints one sentence in a project the given archive sets up.
+     */
+    @SneakyThrows
+    private static Outcome linted(Path archive, Path workspace, String document, String sentence) {
+        Path project = Files.createDirectories(workspace.resolve("project"));
+        Outcome initialized = ranArchive(archive, project, IsolatedAccount.environment(), "init");
+        assertEquals(ExitCode.COMPLETED, initialized.code(), initialized.diagnostics());
+        Files.writeString(project.resolve(document), "= Notes%n%n%s%n".formatted(sentence));
+        return ranArchive(archive, project, IsolatedAccount.environment(), "lint", document, "--json");
+    }
+
+    @SneakyThrows
+    private static Path resolved(String library) {
+        String artifact = Path.of(library).getFileName().toString().replace(".jar", "");
+        Pattern versioned = Pattern.compile(Pattern.quote(artifact) + "-\\d[^/]*\\.jar");
+        return Collections.list(ClassLoader.getSystemClassLoader().getResources("META-INF/MANIFEST.MF")).stream()
+            .map(URL::toString).filter(url -> url.startsWith("jar:file:"))
+            .map(url -> Path.of(URI.create(url.substring("jar:".length(), url.indexOf("!/")))))
+            .filter(path -> versioned.matcher(path.getFileName().toString()).matches())
+            .findFirst()
+            .orElseThrow(() -> new FailedRunException("The test class path holds no %s".formatted(artifact)));
+    }
+
+    @SneakyThrows
+    private static Stream<String> entriesOf(Path library) {
+        try (JarFile jar = new JarFile(library.toFile())) {
+            return jar.stream().map(JarEntry::getName).filter(name -> !name.endsWith("/"))
+                .filter(name -> !name.startsWith(META)).toList().stream();
+        }
     }
 
     /*

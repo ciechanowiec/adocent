@@ -22,6 +22,12 @@ record Traced(Outcome outcome, List<Path> read, Path project, Path home, Path te
 
     private static final String HOSTS_FILE = "adocent-hosts-";
 
+    /*
+     * The directory the build unpacks the libraries the archive carries whole into, beside the archive,
+     * where the installer unpacks them too.
+     */
+    private static final Path LIBRARIES = TracedRun.ARCHIVE.resolveSibling("adocent-lib");
+
     Traced {
         read = List.copyOf(read);
     }
@@ -41,7 +47,8 @@ record Traced(Outcome outcome, List<Path> read, Path project, Path home, Path te
     }
 
     /**
-     * Lists what the run read outside the project, the archive, Java and its temporary directory.
+     * Lists what the run read outside the project, the archive and the libraries beside it, Java and its
+     * temporary directory.
      *
      * @return the files, none for a run that read nothing of the machine
      */
@@ -78,7 +85,8 @@ record Traced(Outcome outcome, List<Path> read, Path project, Path home, Path te
 
     private boolean allowed(Path path) {
         List<Path> roots = List.of(
-            this.project(), TracedRun.ARCHIVE, Path.of(System.getProperty("java.home")), processTemporary()
+            this.project(), TracedRun.ARCHIVE, LIBRARIES, Path.of(System.getProperty("java.home")),
+            processTemporary()
         );
         return device(path) || linking(path) || roots.stream().anyMatch(root -> under(path, root));
     }

@@ -15,8 +15,9 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * A lint the archive performs on the host reads nothing outside the repository it lints and looks no
@@ -50,13 +51,21 @@ class OfflineLintIT {
 
     private static final float TOP = 700;
 
-    @Test
-    void lintsWithoutReadingOutsideTheRepositoryOrLookingAnythingUp(@TempDir Path workspace) {
+    /*
+     * The archive is run with the libraries it carries whole unpacked beside it, as the build leaves
+     * them, and as a copy with nothing beside it. The copy unpacks them into its temporary directory,
+     * which it is given inside the workspace, so they are read there and are gone with the directory
+     * once the run has ended.
+     */
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void lintsWithoutReadingOutsideTheRepositoryOrLookingAnythingUp(boolean bare, @TempDir Path workspace) {
+        TracedRun run = bare ? TracedRun.bare(workspace) : new TracedRun(workspace);
         Path project = workspace.resolve("project");
         Outcome initialized = TracedRun.initialized(created(project));
         assertEquals(ExitCode.COMPLETED, initialized.code(), initialized.diagnostics());
         written(project);
-        Traced linted = new TracedRun(workspace).traced(project, "lint", DOCUMENT, "--json");
+        Traced linted = run.traced(project, "lint", DOCUMENT, "--json");
         Outcome outcome = linted.outcome();
         assertNotEquals(ExitCode.FAILED, outcome.code(), outcome.diagnostics());
         assertEquals("", outcome.diagnostics());

@@ -10,7 +10,8 @@
 # rather than a stage of this build, because a container on a network that intercepts TLS cannot reach
 # Maven Central while the host running the build already can. The image copies that one JAR, so it
 # runs the same libraries and the one copy of the models the tests read with, and adds what lies
-# outside Java: the tools a DOCX conversion finishes with.
+# outside Java: the tools a DOCX conversion finishes with. The libraries the JAR carries whole are
+# unpacked beside it, where its class path names them, as the installer unpacks them on a host.
 #
 # That is the build ./install.sh performs, and the tag is how the build is reached rather than what
 # the JAR it installs names. The installer asks docker image inspect for the image ID the tag points
@@ -97,6 +98,18 @@ RUN set -eux; \
     if grep -qx 'container/runtime-image.txt' /tmp/entries.txt; then exit 1; fi; \
     grep -qx 'eu/ciechanowiec/adocent/cli/Adocent.class' /tmp/entries.txt; \
     rm /tmp/entries.txt
+
+# The libraries offered only under the GNU Lesser General Public License travel in the JAR whole,
+# under adocent-lib/, and its manifest names them on the class path relative to the JAR. They are
+# unpacked beside it, where the class loader of the application reads them and the startup cache below
+# holds their classes, and taken out of the JAR, which the image would otherwise carry them in twice.
+# The training lint below reaches the grammar engine, so a library the JAR names and does not carry
+# fails the build there rather than the first run that reaches for it.
+WORKDIR /opt/adocent
+RUN set -eux; \
+    jar --extract --file adocent.jar adocent-lib/; \
+    zip --delete adocent.jar 'adocent-lib/*'; \
+    test -s adocent-lib/languagetool-core.jar
 
 # Every run starts a fresh virtual machine, and most of a short run goes to loading and linking the
 # classes of the parser, the grammar engine and the rules. A training run here lints the writing

@@ -21,16 +21,20 @@ import lombok.SneakyThrows;
  * The packaged archive started the way the launcher starts it, with every file it reads written down.
  *
  * <p>The archive is started with java -jar and the options the launcher passes, and with nothing else on
- * the class path, so what runs is the one file a reader installs. It is given a home directory of its
- * own, holding a Git configuration and the font cache of the PDF library, which a run that read the
+ * the class path, so what runs is the one file a reader installs, with the libraries it carries whole
+ * unpacked beside it as the installer unpacks them. A run can also be made from a copy of the archive
+ * with nothing beside it, which unpacks those libraries into its temporary directory instead. It is
+ * given a home directory of its own, holding a Git configuration and the font cache of the PDF library, which a run
+ * that read the
  * files of its account would read, and a temporary directory of its own, as the launcher gives one.
  * Flight Recorder writes down every file Java reads, and what it wrote down is read back once the run
  * has ended. A file the Ruby runtime opens through its native calls is not among them, so what the
  * Ruby side of a run reads is read from what the run produced instead.
  *
  * @param workspace the directory the run keeps its home, its temporary directory and its record in
+ * @param archive   the archive the run starts
  */
-record TracedRun(Path workspace) {
+record TracedRun(Path workspace, Path archive) {
 
     private static final String JAR_PROPERTY = "adocent.jar";
 
@@ -70,13 +74,37 @@ record TracedRun(Path workspace) {
         """;
 
     /**
+     * Prepares runs of the archive the build wrote, with its libraries unpacked beside it.
+     *
+     * @param workspace the directory the run keeps its home, its temporary directory and its record in
+     */
+    TracedRun(Path workspace) {
+        this(workspace, ARCHIVE);
+    }
+
+    /**
+     * Prepares runs of a copy of the archive with nothing beside it.
+     *
+     * @param workspace the directory the run keeps its home, its temporary directory, its record and the
+     *                  copy in
+     * @return the runs
+     */
+    @SneakyThrows
+    static TracedRun bare(Path workspace) {
+        Path directory = Files.createDirectories(workspace.resolve("bare"));
+        return new TracedRun(workspace, Files.copy(ARCHIVE, directory.resolve(ARCHIVE.getFileName())));
+    }
+
+    /**
      * Sets up a writing project in the given directory, under the Git identity the tests use.
      *
      * @param project the directory to initialize
      * @return how the initialization ended
      */
     static Outcome initialized(Path project) {
-        return ran(project, new Launch(IsolatedAccount.environment(), List.of(), TracedRun::unattended), "init");
+        return new TracedRun(project).ran(
+            project, new Launch(IsolatedAccount.environment(), List.of(), TracedRun::unattended), "init"
+        );
     }
 
     /**
@@ -118,7 +146,7 @@ record TracedRun(Path workspace) {
             "-Duser.home=" + home, "-Djava.io.tmpdir=" + temporary,
             "-D%s=%s".formatted(OwnedTemporaryDirectory.PROPERTY, temporary)
         );
-        Outcome outcome = ran(project, new Launch(environment, options, during), arguments);
+        Outcome outcome = this.ran(project, new Launch(environment, options, during), arguments);
         return new Traced(outcome, read(recording), project, home, temporary);
     }
 
@@ -162,13 +190,13 @@ record TracedRun(Path workspace) {
      * Starts the archive in the given directory the way the launcher starts it.
      */
     @SneakyThrows
-    private static Outcome ran(Path directory, Launch launch, String... arguments) {
+    private Outcome ran(Path directory, Launch launch, String... arguments) {
         List<String> command = Stream.of(
             Stream.of(Path.of(System.getProperty("java.home"), "bin", "java").toString()),
             launch.options().stream(),
             Stream.of("-Xmx2g"),
             tiers(List.of(arguments)),
-            Stream.of("--sun-misc-unsafe-memory-access=allow", "-jar", ARCHIVE.toString()),
+            Stream.of("--sun-misc-unsafe-memory-access=allow", "-jar", this.archive().toString()),
             Stream.of(arguments)
         ).flatMap(part -> part).toList();
         ProcessBuilder builder = new ProcessBuilder(command).directory(directory.toFile());

@@ -728,6 +728,39 @@
             </plugin>
             <plugin>
                 <!--
+                    Copies the libraries offered only under the Lesser General Public License, exactly
+                    as the build resolved them, to target/adocent-lib/ under names without a version,
+                    which are the names the manifest of the JAR gives them. The shade below carries
+                    the copies whole rather than merging their entries. The version comes from the
+                    inherited plugin-version table.
+                -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>adocent-carried-libraries</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <!--
+                            The inherited configuration of the plugin skips it along with the tests,
+                            for the checks it runs. This copy is no check: the installer packages the
+                            JAR with the tests skipped, and the JAR it packages has to carry the
+                            libraries all the same.
+                        -->
+                        <configuration>
+                            <skip>false</skip>
+                            <includeScope>runtime</includeScope>
+                            <includeArtifactIds>languagetool-core,language-en,language-pl,english-pos-dict,openregex</includeArtifactIds>
+                            <stripVersion>true</stripVersion>
+                            <outputDirectory>${project.build.directory}/adocent-lib</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!--
                     The specification requires a self-contained executable JAR, so every library a run
                     reaches travels inside target/adocent.jar: the command grammar, the AsciiDoc parser
                     with JRuby, the grammar engine with its language models, the PDF library with its
@@ -736,6 +769,16 @@
                     libraries keep their own package names, so each one stays the library it was
                     published as. The version comes from the inherited plugin-version table, because
                     the preflight rejects a child-owned version.
+
+                    A library offered only under the GNU Lesser General Public License travels as its
+                    own unmodified archive under adocent-lib/ rather than as entries merged into this
+                    one, so whoever receives the JAR can replace it with a modified version. Those are
+                    the grammar engine, its two language modules, the English tagger dictionary and the
+                    regular expression library the engine reads its rules with. The manifest names them
+                    on the class path, relative to the JAR. The installer and the runtime image unpack
+                    them beside the JAR once, so the class loader of the application reads them and the
+                    startup cache holds their classes. A JAR started with nothing beside it unpacks them
+                    into its temporary directory instead, which is what Bootstrap does.
                 -->
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
@@ -791,12 +834,21 @@
                                     <exclude>*:simpleclient_tracer_otel_agent</exclude>
                                     <exclude>*:vavr</exclude>
                                     <exclude>*:vavr-match</exclude>
+                                    <!--
+                                        The libraries under the Lesser General Public License, which
+                                        the transformers below carry whole under adocent-lib/.
+                                    -->
+                                    <exclude>org.languagetool:languagetool-core</exclude>
+                                    <exclude>org.languagetool:language-en</exclude>
+                                    <exclude>org.languagetool:language-pl</exclude>
+                                    <exclude>org.languagetool:english-pos-dict</exclude>
+                                    <exclude>edu.washington.cs.knowitall:openregex</exclude>
                                 </excludes>
                             </artifactSet>
                             <transformers>
                                 <transformer
                                     implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>eu.ciechanowiec.adocent.cli.Adocent</mainClass>
+                                    <mainClass>eu.ciechanowiec.adocent.cli.Bootstrap</mainClass>
                                     <!--
                                         A shade writes a manifest of its own, and the one it writes says
                                         nothing about the versioned classes it copied in. Three of the
@@ -818,9 +870,18 @@
                                         because it starts the archive by class path rather than as an
                                         executable JAR.
                                     -->
+                                    <!--
+                                        The class path names the libraries carried whole under
+                                        adocent-lib/, at the paths they are unpacked to beside the JAR.
+                                        The class loader of the application follows these entries
+                                        whether the JAR is started with java -jar or named on a class
+                                        path, as the runtime image names it, and passes over an entry
+                                        that names no file.
+                                    -->
                                     <manifestEntries>
                                         <Multi-Release>true</Multi-Release>
                                         <Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access>
+                                        <Class-Path>adocent-lib/languagetool-core.jar adocent-lib/language-en.jar adocent-lib/language-pl.jar adocent-lib/english-pos-dict.jar adocent-lib/openregex.jar</Class-Path>
                                     </manifestEntries>
                                 </transformer>
                                 <!--
@@ -845,15 +906,36 @@
                                     <resource>META-INF/NOTICE</resource>
                                 </transformer>
                                 <!--
-                                    Each language module of the grammar engine names its languages in a
-                                    file of the same name, and the engine finds a language only through
-                                    that file. Kept once, it would find English or Polish and not both.
-                                    The engine reads a key the file repeats as one value per line, so the
-                                    two files are joined rather than either one kept.
+                                    Each library under the Lesser General Public License is carried as
+                                    the very file the build resolved, byte for byte, at the path the
+                                    manifest names. The copy the dependency plugin makes of it at
+                                    prepare-package is what is carried, so it is the version the build
+                                    tested against.
                                 -->
                                 <transformer
-                                    implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
-                                    <resource>META-INF/org/languagetool/language-module.properties</resource>
+                                    implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+                                    <resource>adocent-lib/languagetool-core.jar</resource>
+                                    <file>${project.build.directory}/adocent-lib/languagetool-core.jar</file>
+                                </transformer>
+                                <transformer
+                                    implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+                                    <resource>adocent-lib/language-en.jar</resource>
+                                    <file>${project.build.directory}/adocent-lib/language-en.jar</file>
+                                </transformer>
+                                <transformer
+                                    implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+                                    <resource>adocent-lib/language-pl.jar</resource>
+                                    <file>${project.build.directory}/adocent-lib/language-pl.jar</file>
+                                </transformer>
+                                <transformer
+                                    implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+                                    <resource>adocent-lib/english-pos-dict.jar</resource>
+                                    <file>${project.build.directory}/adocent-lib/english-pos-dict.jar</file>
+                                </transformer>
+                                <transformer
+                                    implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+                                    <resource>adocent-lib/openregex.jar</resource>
+                                    <file>${project.build.directory}/adocent-lib/openregex.jar</file>
                                 </transformer>
                             </transformers>
                             <filters>

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
@@ -23,7 +24,9 @@ class InstallerRefusalTest {
 
     private static final String PRIOR_LAUNCHER = "#!/bin/sh\nthe launcher this account was already running\n";
 
-    private static final String RESTORED = "The prior adocent JAR and launcher were put back.";
+    private static final String PRIOR_LIBRARY = "the library this account was already running";
+
+    private static final String RESTORED = "The prior adocent JAR, libraries and launcher were put back.";
 
     private static final String RECORDED = RecordingProgram.digestOf(RELEASE_JAR);
 
@@ -88,7 +91,7 @@ class InstallerRefusalTest {
             ),
             outcome.diagnostics()
         );
-        assertEquals(PRIOR_JAR, Files.readString(sandbox.jar()));
+        assertEquals(PRIOR_JAR, LabelledJar.installedIn(sandbox));
     }
 
     @Test
@@ -101,7 +104,7 @@ class InstallerRefusalTest {
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertEquals(1, outcome.code());
         assertEquals("The latest GitHub Release records no digest for the adocent JAR\n", outcome.diagnostics());
-        assertEquals(PRIOR_JAR, Files.readString(sandbox.jar()));
+        assertEquals(PRIOR_JAR, LabelledJar.installedIn(sandbox));
     }
 
     /*
@@ -126,7 +129,7 @@ class InstallerRefusalTest {
             outcome.diagnostics()
         );
         assertEquals(List.of(), maven.recorded());
-        assertEquals(PRIOR_JAR, Files.readString(sandbox.jar()));
+        assertEquals(PRIOR_JAR, LabelledJar.installedIn(sandbox));
     }
 
     @Test
@@ -144,7 +147,7 @@ class InstallerRefusalTest {
             outcome.diagnostics()
         );
         assertEquals(List.of(), maven.recorded());
-        assertEquals(PRIOR_JAR, Files.readString(sandbox.jar()));
+        assertEquals(PRIOR_JAR, LabelledJar.installedIn(sandbox));
     }
 
     /*
@@ -167,7 +170,7 @@ class InstallerRefusalTest {
             ),
             outcome.diagnostics()
         );
-        assertEquals(PRIOR_JAR, Files.readString(sandbox.jar()));
+        assertEquals(PRIOR_JAR, LabelledJar.installedIn(sandbox));
         assertEquals(PRIOR_LAUNCHER, Files.readString(sandbox.launcher()));
     }
 
@@ -180,7 +183,7 @@ class InstallerRefusalTest {
         priorInstallation(sandbox);
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertFalse(outcome.diagnostics().contains(RESTORED), outcome.diagnostics());
-        assertEquals(PRIOR_JAR, Files.readString(sandbox.jar()));
+        assertEquals(PRIOR_JAR, LabelledJar.installedIn(sandbox));
         assertEquals(PRIOR_LAUNCHER, Files.readString(sandbox.launcher()));
     }
 
@@ -194,8 +197,52 @@ class InstallerRefusalTest {
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertEquals(1, outcome.code());
         assertTrue(outcome.diagnostics().contains(RESTORED), outcome.diagnostics());
-        assertEquals(PRIOR_JAR, Files.readString(sandbox.jar()));
+        assertEquals(PRIOR_JAR, LabelledJar.installedIn(sandbox));
         assertEquals(PRIOR_LAUNCHER, Files.readString(sandbox.launcher()));
+    }
+
+    @Test
+    void putsThePriorLibrariesBackWhenTheInstalledLauncherDoesNotRun(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 1);
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
+        priorInstallation(sandbox);
+        sandbox.install(sandbox.elsewhere());
+        assertEquals(PRIOR_LIBRARY, LabelledJar.unpackedIn(sandbox));
+    }
+
+    @Test
+    @SneakyThrows
+    void refusesWhenNothingOnPathCanUnpackTheLibrariesTheJarCarries(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
+        Files.delete(sandbox.tools().resolve("unzip"));
+        priorInstallation(sandbox);
+        InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
+        assertEquals(1, outcome.code());
+        assertEquals(
+            "adocent needs unzip to unpack the libraries the adocent JAR carries, and it is not on PATH\n",
+            outcome.diagnostics()
+        );
+        assertEquals(PRIOR_JAR, LabelledJar.installedIn(sandbox));
+        assertEquals(PRIOR_LIBRARY, LabelledJar.unpackedIn(sandbox));
+    }
+
+    @Test
+    void refusesADownloadedFileThatHoldsNoLibrariesItCouldUnpack(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.curlHanding(sandbox.tools(), "no archive at all".getBytes(StandardCharsets.UTF_8));
+        priorInstallation(sandbox);
+        InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
+        assertEquals(1, outcome.code());
+        assertTrue(
+            outcome.diagnostics().contains("The libraries the adocent JAR carries could not be unpacked"),
+            outcome.diagnostics()
+        );
+        assertEquals(PRIOR_JAR, LabelledJar.installedIn(sandbox));
+        assertEquals(PRIOR_LIBRARY, LabelledJar.unpackedIn(sandbox));
     }
 
     @Test
@@ -208,7 +255,7 @@ class InstallerRefusalTest {
         sandbox.install(sandbox.elsewhere());
         try (Stream<Path> left = Files.list(sandbox.binDirectory())) {
             assertEquals(
-                List.of("adocent", "adocent.jar"),
+                List.of("adocent", "adocent-lib", "adocent.jar"),
                 left.map(Path::getFileName).map(Path::toString).sorted().toList()
             );
         }
@@ -231,7 +278,7 @@ class InstallerRefusalTest {
         RecordingProgram.refusedMove(sandbox.tools());
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertEquals(1, outcome.code());
-        assertEquals(PRIOR_JAR, Files.readString(sandbox.jar()));
+        assertEquals(PRIOR_JAR, LabelledJar.installedIn(sandbox));
         assertEquals(PRIOR_LAUNCHER, Files.readString(sandbox.launcher()));
     }
 
@@ -243,13 +290,15 @@ class InstallerRefusalTest {
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertEquals(1, outcome.code());
         assertFalse(Files.exists(sandbox.jar()));
+        assertFalse(Files.exists(LabelledJar.librariesIn(sandbox)));
         assertFalse(Files.exists(sandbox.launcher()));
     }
 
     @SneakyThrows
     private static void priorInstallation(InstallerSandbox sandbox) {
-        Files.createDirectories(sandbox.binDirectory());
-        Files.writeString(sandbox.jar(), PRIOR_JAR);
+        Files.createDirectories(LabelledJar.librariesIn(sandbox));
+        Files.write(sandbox.jar(), LabelledJar.carrying(PRIOR_JAR));
+        Files.writeString(LabelledJar.librariesIn(sandbox).resolve(LabelledJar.LIBRARY), PRIOR_LIBRARY);
         Files.writeString(sandbox.launcher(), PRIOR_LAUNCHER);
         Files.setPosixFilePermissions(sandbox.launcher(), PosixFilePermissions.fromString("rwxr-xr-x"));
     }
