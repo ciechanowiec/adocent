@@ -11,7 +11,8 @@ import org.w3c.dom.Element;
  *
  * <p>A section, and every element that stands in the place of one, is read as its heading followed
  * by what it holds, so the document reads as one sequence of headings and blocks whatever the
- * sections are nested in. The heading takes the level the section stands at. A part stands outside
+ * sections are nested in. The heading takes the level the section stands at, as the outline of the
+ * reading counts it. A part stands outside
  * that count, at level zero, so the chapters it holds stand where they would without it. The
  * elements that only frame matter, such as a colophon, a dedication or the introduction of a part,
  * are read as what they hold, without their titles.
@@ -46,8 +47,11 @@ final class SectionElements {
     }
 
     private static List<Block> section(Element element, Reading reading) {
-        Heading heading = new Heading(reading.depth() + 1, Nodes.identity(element), title(element, reading));
-        return headed(heading, element, reading.deeper());
+        int level = reading.outline().entered();
+        Heading heading = new Heading(Outline.heading(level), Nodes.identity(element), title(element, reading));
+        List<Block> blocks = headed(heading, element, reading);
+        reading.outline().left(level);
+        return blocks;
     }
 
     private static List<Block> part(Element element, Reading reading) {

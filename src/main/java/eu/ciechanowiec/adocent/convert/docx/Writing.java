@@ -11,7 +11,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * The writing of one document: what is numbered, registered and remembered across all its blocks.
  *
- * <p>Bookmarks, notes and relationships are numbered from one counter, in the order they are asked
+ * <p>Lists are numbered on their own, in the order they are written. Bookmarks, notes and
+ * relationships are numbered from one counter, in the order they are asked
  * for, starting above every relationship the reference document numbers. Whether the next paragraph
  * of body text opens a passage is remembered here too, because a heading or a block that is not a
  * paragraph opens one and the first paragraph after it closes it again, wherever both are written.
@@ -29,6 +30,8 @@ final class Writing {
 
     private final Notes notes;
 
+    private final ListNumbers lists;
+
     private final SortedMap<String, Integer> hyperlinks;
 
     private final Path directory;
@@ -45,6 +48,7 @@ final class Writing {
         this.opening = new AtomicBoolean(true);
         this.tabulating = new AtomicBoolean(false);
         this.notes = new Notes();
+        this.lists = new ListNumbers();
         this.hyperlinks = new TreeMap<>();
         this.directory = directory;
     }
@@ -84,6 +88,15 @@ final class Writing {
      */
     Notes notes() {
         return this.notes;
+    }
+
+    /**
+     * Gives the lists written so far.
+     *
+     * @return the lists of the document
+     */
+    ListNumbers lists() {
+        return this.lists;
     }
 
     /**

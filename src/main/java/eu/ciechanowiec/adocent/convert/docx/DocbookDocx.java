@@ -32,7 +32,9 @@ public record DocbookDocx(Path reference, String languageTag, String contents) {
      */
     public void written(String docbook, Path directory, Path target) {
         DocbookDocument document = new DocumentReading(
-            XmlTree.root(docbook.getBytes(StandardCharsets.UTF_8), "DocBook the DOCX writer converts")
+            XmlTree.root(
+                TabStops.expanded(docbook).getBytes(StandardCharsets.UTF_8), "DocBook the DOCX writer converts"
+            )
         ).document();
         WordParts parts = new WordParts(
             ReferencePackage.read(this.reference()), ReferencePackage.bundled(),

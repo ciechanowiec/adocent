@@ -82,14 +82,18 @@ record TableColumns(List<Optional<String>> alignments, List<Double> widths) {
     }
 
     /**
-     * Writes the width of the table, and its fixed layout when the widths of its columns are known.
+     * Writes the width of the table, then the indentation it is given, and its fixed layout when the
+     * widths of its columns are known.
      *
+     * @param indentation the elements of the table properties that indent the table, empty when it is
+     *                    not indented
      * @return the elements of the table properties
      */
-    String width() {
+    String width(String indentation) {
         double total = this.widths().stream().reduce(0.0, Double::sum);
-        return this.measured() ? "<w:tblW w:type=\"pct\" w:w=\"%d\" /><w:tblLayout w:type=\"fixed\" />"
-            .formatted((long) Math.rint(WHOLE * total)) : "<w:tblW w:type=\"auto\" w:w=\"0\" />";
+        return this.measured() ? "<w:tblW w:type=\"pct\" w:w=\"%d\" />%s<w:tblLayout w:type=\"fixed\" />"
+            .formatted((long) Math.rint(WHOLE * total), indentation)
+            : "<w:tblW w:type=\"auto\" w:w=\"0\" />" + indentation;
     }
 
     /**

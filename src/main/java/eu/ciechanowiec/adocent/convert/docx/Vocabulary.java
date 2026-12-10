@@ -33,8 +33,19 @@ record Vocabulary(Map<String, BlockElement> blocks, Map<String, InlineElement> i
      */
     static Vocabulary docbook() {
         return new Vocabulary(
-            joined(List.of(SectionElements.blocks(), ProseElements.blocks(), TableElements.blocks())),
-            joined(List.of(PhraseElements.inlines(), ReferenceElements.inlines(), InterfaceElements.inlines()))
+            joined(
+                List.of(
+                    SectionElements.blocks(), ProseElements.blocks(), TableElements.blocks(), ListElements.blocks(),
+                    DefinitionElements.blocks(), QuotationElements.blocks(), BoxElements.blocks(),
+                    BibliographyElements.blocks(), HtmlElements.blocks()
+                )
+            ),
+            joined(
+                List.of(
+                    PhraseElements.inlines(), ReferenceElements.inlines(), InterfaceElements.inlines(),
+                    QuotationElements.inlines(), BibliographyElements.inlines()
+                )
+            )
         );
     }
 

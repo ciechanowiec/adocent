@@ -1,0 +1,78 @@
+package eu.ciechanowiec.adocent.convert.docx;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import lombok.experimental.UtilityClass;
+import org.w3c.dom.Element;
+
+/**
+ * The readings of the DocBook elements of lists of definitions, and of questions and answers.
+ *
+ * <p>The terms an entry defines are read as one piece of running text, each trimmed, joined by a
+ * semicolon and a space. A list of definitions carries neither its title nor its identifier, and
+ * neither does an entry. A set of questions and answers is read as the blocks of its questions and
+ * answers, one after another, a question opening with a strong Q and a colon and an answer with a
+ * strong A and a colon where it opens with a paragraph. A set carries neither its title nor its
+ * identifier.
+ */
+@UtilityClass
+final class DefinitionElements {
+
+    private static final String TERM = "term";
+
+    private static final String QUESTION = "question";
+
+    private static final Inlines SEPARATOR = new Inlines(List.of(new Characters(";"), new Space()));
+
+    /**
+     * Gives the readings of the family.
+     *
+     * @return the readings, under the local names of their elements
+     */
+    static Map<String, BlockElement> blocks() {
+        return Map.ofEntries(
+            Map.entry("variablelist", DefinitionElements::definitions),
+            Map.entry("qandaset", DefinitionElements::questions)
+        );
+    }
+
+    private static List<Block> definitions(Element element, Reading reading) {
+        List<DefinitionEntry> entries = Members.of(element, Set.of("varlistentry")).stream()
+            .map(entry -> entry(entry, reading)).toList();
+        return List.of(new DefinitionList(entries));
+    }
+
+    private static DefinitionEntry entry(Element entry, Reading reading) {
+        Inlines term = Inlines.empty();
+        List<Block> definition = new ArrayList<>();
+        for (Element member : Members.of(entry, Set.of(TERM, "listitem"))) {
+            if (TERM.equals(member.getLocalName())) {
+                Inlines read = reading.inlines(member).trimmed();
+                term = term.isEmpty() ? read : term.plus(SEPARATOR).plus(read);
+            } else {
+                definition.addAll(reading.blocks(member));
+            }
+        }
+        return new DefinitionEntry(term, definition);
+    }
+
+    private static List<Block> questions(Element element, Reading reading) {
+        return Members.of(element, Set.of("qandaentry")).stream()
+            .flatMap(entry -> Members.of(entry, Set.of(QUESTION, "answer")).stream())
+            .flatMap(member -> labelled(member, reading).stream()).toList();
+    }
+
+    private static List<Block> labelled(Element member, Reading reading) {
+        List<Block> blocks = new ArrayList<>(reading.blocks(member));
+        if (!blocks.isEmpty() && blocks.getFirst() instanceof Paragraph paragraph) {
+            String label = QUESTION.equals(member.getLocalName()) ? "Q:" : "A:";
+            Inlines opening = new Inlines(
+                List.of(new Formatted(Formatting.STRONG, TextTokens.of(label)), new Characters(Space.TEXT))
+            );
+            blocks.set(0, paragraph.opened(opening));
+        }
+        return blocks;
+    }
+}

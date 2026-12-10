@@ -54,6 +54,25 @@ record Body(Writing writing, List<String> output, ParagraphLook look) {
     }
 
     /**
+     * Gives the same body, with its paragraphs numbered by a list item.
+     *
+     * @param item the numbering of the item
+     * @return the body numbering its paragraphs by that item
+     */
+    Body numbered(ItemNumbering item) {
+        return new Body(this.writing(), this.output(), this.look().numbered(item));
+    }
+
+    /**
+     * Gives the same body, taken out of the list item around it.
+     *
+     * @return the body numbering its paragraphs by no item
+     */
+    Body unnumbered() {
+        return new Body(this.writing(), this.output(), this.look().unnumbered());
+    }
+
+    /**
      * Writes blocks, one after another, with an empty paragraph between two tables that meet, which
      * a word processor would otherwise join into one table.
      *

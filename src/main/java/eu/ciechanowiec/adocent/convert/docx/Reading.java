@@ -19,10 +19,12 @@ import org.w3c.dom.Text;
  *
  * @param vocabulary the readings of the elements
  * @param targets    the identified elements of the document
- * @param depth      how many sections the place stands inside
+ * @param outline    how far in among the sections the reading stands, shared by every place of it
  * @param quotes     how many quotations the place stands inside
+ * @param verbatim   whether the text of the place is read as it stands, line by line, rather than as
+ *                   running text whose spaces a reader may break lines at
  */
-record Reading(Vocabulary vocabulary, Targets targets, int depth, int quotes) {
+record Reading(Vocabulary vocabulary, Targets targets, Outline outline, int quotes, boolean verbatim) {
 
     private static final String TITLE = "title";
 
@@ -34,16 +36,7 @@ record Reading(Vocabulary vocabulary, Targets targets, int depth, int quotes) {
      * @return the reading of the document
      */
     static Reading of(Vocabulary vocabulary, Targets targets) {
-        return new Reading(vocabulary, targets, 0, 0);
-    }
-
-    /**
-     * Gives the reading one section further in.
-     *
-     * @return the reading inside a section
-     */
-    Reading deeper() {
-        return new Reading(this.vocabulary(), this.targets(), this.depth() + 1, this.quotes());
+        return new Reading(vocabulary, targets, new Outline(), 0, false);
     }
 
     /**
@@ -52,7 +45,16 @@ record Reading(Vocabulary vocabulary, Targets targets, int depth, int quotes) {
      * @return the reading inside a quotation
      */
     Reading quoted() {
-        return new Reading(this.vocabulary(), this.targets(), this.depth(), this.quotes() + 1);
+        return new Reading(this.vocabulary(), this.targets(), this.outline(), this.quotes() + 1, this.verbatim());
+    }
+
+    /**
+     * Gives the reading that reads text as it stands, such as the lines of a verse.
+     *
+     * @return the reading of text as it stands
+     */
+    Reading literal() {
+        return new Reading(this.vocabulary(), this.targets(), this.outline(), this.quotes(), true);
     }
 
     /**
@@ -107,7 +109,7 @@ record Reading(Vocabulary vocabulary, Targets targets, int depth, int quotes) {
         return switch (node) {
             case Element element -> this.vocabulary().inline(element.getLocalName())
                 .orElseThrow(() -> unsupported(element, parent)).inlines(element, this);
-            case Text text -> TextTokens.of(text.getData());
+            case Text text -> this.verbatim() ? VerbatimText.of(text.getData()) : TextTokens.of(text.getData());
             case ProcessingInstruction instruction when Instructions.broken(instruction) -> Inlines.of(new LineBreak());
             case ProcessingInstruction instruction when Instructions.passed(instruction) -> Inlines.empty();
             case null, default -> throw unexpected(node, parent);

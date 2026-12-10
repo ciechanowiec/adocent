@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
+import java.util.Optional;
 import lombok.experimental.UtilityClass;
 
 /**
@@ -9,8 +8,9 @@ import lombok.experimental.UtilityClass;
  *
  * <p>Every document carries one list without a visible marker, number one thousand, whose nine
  * levels indent by half an inch each and hang by a quarter. A paragraph continuing a list item is
- * numbered by it, so its text lines up with the item without a marker of its own. The numbering
- * definitions of the reference document are not carried.
+ * numbered by it, so its text lines up with the item without a marker of its own. The definitions of
+ * the lists of the document follow it, and the numbering of each list follows the numbering of the
+ * list without a visible marker. The numbering definitions of the reference document are not carried.
  */
 @UtilityClass
 final class NumberingPart {
@@ -20,32 +20,21 @@ final class NumberingPart {
      */
     static final int UNMARKED = 1000;
 
-    private static final int DEFINITION = 990;
-
-    private static final int LEVELS = 9;
-
-    private static final int INDENT = 720;
-
-    private static final int HANGING = 360;
+    private static final String DEFINITION = "990";
 
     /**
      * Writes the numbering part.
      *
+     * @param lists the lists of the document
      * @return its markup
      */
-    static String markup() {
-        String levels = IntStream.range(0, LEVELS).mapToObj(NumberingPart::level).collect(Collectors.joining());
+    static String markup(ListNumbers lists) {
+        String unmarked = NumberingDefinition.markup(
+            DEFINITION, level -> new MarkerLevel(level, Optional.empty(), "bullet", " ", Optional.empty())
+        );
         return WordNamespaces.DECLARATION + "<w:numbering xmlns:w=\"" + WordNamespaces.MAIN + "\""
-            + " xmlns:w14=\"http://schemas.microsoft.com/office/word/2010/wordml\">"
-            + "<w:abstractNum w:abstractNumId=\"%d\"><w:nsid w:val=\"0000A%d\" />".formatted(DEFINITION, DEFINITION)
-            + "<w:multiLevelType w:val=\"multilevel\" />" + levels + "</w:abstractNum>"
-            + "<w:num w:numId=\"%d\"><w:abstractNumId w:val=\"%d\" /></w:num>".formatted(UNMARKED, DEFINITION)
-            + "</w:numbering>";
-    }
-
-    private static String level(int level) {
-        return ("<w:lvl w:ilvl=\"%d\"><w:numFmt w:val=\"bullet\" /><w:lvlText w:val=\" \" /><w:lvlJc w:val=\"left\" />"
-            + "<w:pPr><w:ind w:left=\"%d\" w:hanging=\"%d\" /></w:pPr></w:lvl>")
-            .formatted(level, INDENT * (level + 1), HANGING);
+            + " xmlns:w14=\"http://schemas.microsoft.com/office/word/2010/wordml\">" + unmarked + lists.definitions()
+            + "<w:num w:numId=\"%d\"><w:abstractNumId w:val=\"%s\" /></w:num>".formatted(UNMARKED, DEFINITION)
+            + lists.instances() + "</w:numbering>";
     }
 }

@@ -11,7 +11,9 @@ import java.util.Optional;
  * a table or a list, and the table carries its text as its description too. The table names its
  * style, its width and how it is laid out, and its cells are written as paragraphs inside a table.
  * A table with an identifier is written inside the bookmark of that identifier, around its caption
- * as well.
+ * as well. A table standing in a list item is indented as far as the text of the item, carries the
+ * marker of the item in the place of a paragraph, and takes its caption and its cells out of the
+ * item, so that none of them is numbered.
  *
  * @param identity the identifier of the table, or nothing when it carries none
  * @param caption  the caption of the table, empty when it has none
@@ -41,7 +43,10 @@ record Table(Optional<String> identity, Inlines caption, String style, TableGrid
         return this.caption().text() + this.grid().text();
     }
 
-    private void framed(Body body) {
+    private void framed(Body around) {
+        Optional<ItemNumbering> item = around.look().item();
+        item.ifPresent(ItemNumbering::passed);
+        Body body = around.unnumbered();
         body.writing().passageOpened();
         if (!this.caption().isEmpty()) {
             new Paragraph(this.caption(), true).written(body.styled(CAPTION));
@@ -49,13 +54,17 @@ record Table(Optional<String> identity, Inlines caption, String style, TableGrid
         body.writing().tableOpened();
         String rows = this.grid().rows(body);
         body.writing().tableClosed();
-        body.element("<w:tbl>" + this.properties() + this.grid().columns().grid() + rows + "</w:tbl>");
+        body.element("<w:tbl>" + this.properties(item) + this.grid().columns().grid() + rows + "</w:tbl>");
     }
 
-    private String properties() {
+    private String properties(Optional<ItemNumbering> item) {
         String described = this.caption().text();
+        String indentation = item.map(
+            numbering -> "<w:jc w:val=\"left\" /><w:tblInd w:w=\"%d\" w:type=\"dxa\" />"
+                .formatted(MarkerLevel.indent(numbering.level()))
+        ).orElse("");
         return "<w:tblPr><w:tblStyle w:val=\"%s\" />".formatted(XmlText.escaped(this.style()))
-            + this.grid().columns().width() + this.grid().look()
+            + this.grid().columns().width(indentation) + this.grid().look()
             + (described.isEmpty() ? "" : "<w:tblCaption w:val=\"%s\" />".formatted(XmlText.escaped(described)))
             + "</w:tblPr>";
     }

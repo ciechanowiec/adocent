@@ -10,15 +10,17 @@ import java.util.Optional;
  * <p>A block such as a block quotation or a footnote sets the paragraphs inside it in a style of its
  * own, and the innermost style is the one written. A paragraph that stands inside no such block is
  * written in a body text style instead, chosen by where it stands. Inside a list or a table, a
- * paragraph without paragraph semantics is set compact. A block such as a table cell may set a
- * property beyond the style, such as an alignment, and every such property is written after the
- * style, the innermost first.
+ * paragraph without paragraph semantics is set compact. Inside a list item, every paragraph is
+ * numbered by the item as well, whatever other block it stands in there, written right after the
+ * style. A block such as a table cell may set a property beyond the style, such as an alignment, and
+ * every such property is written after the style and the numbering, the innermost first.
  *
  * @param style       the paragraph style, or nothing when the paragraphs stand inside no styled block
  * @param compact     whether paragraphs without paragraph semantics are set compact
  * @param adjustments the elements of the paragraph properties beyond the style, the innermost first
+ * @param item        the numbering of the list item the paragraphs stand in, or nothing outside lists
  */
-record ParagraphLook(Optional<String> style, boolean compact, List<String> adjustments) {
+record ParagraphLook(Optional<String> style, boolean compact, List<String> adjustments, Optional<ItemNumbering> item) {
 
     /**
      * Copies the adjustments so that the look holds what it was given and nothing reaches them after.
@@ -28,13 +30,13 @@ record ParagraphLook(Optional<String> style, boolean compact, List<String> adjus
     }
 
     /**
-     * Gives the look of paragraphs that set no property beyond their style.
+     * Gives the look of paragraphs that set no property beyond their style and stand in no list item.
      *
      * @param style   the paragraph style, or nothing when the paragraphs stand inside no styled block
      * @param compact whether paragraphs without paragraph semantics are set compact
      */
     ParagraphLook(Optional<String> style, boolean compact) {
-        this(style, compact, List.of());
+        this(style, compact, List.of(), Optional.empty());
     }
 
     /**
@@ -53,7 +55,7 @@ record ParagraphLook(Optional<String> style, boolean compact, List<String> adjus
      * @return the look of the paragraphs in that style
      */
     ParagraphLook styled(String inner) {
-        return new ParagraphLook(Optional.of(inner), this.compact(), this.adjustments());
+        return new ParagraphLook(Optional.of(inner), this.compact(), this.adjustments(), this.item());
     }
 
     /**
@@ -65,17 +67,47 @@ record ParagraphLook(Optional<String> style, boolean compact, List<String> adjus
     ParagraphLook adjusted(String inner) {
         List<String> adjusted = new ArrayList<>(this.adjustments());
         adjusted.addFirst(inner);
-        return new ParagraphLook(this.style(), this.compact(), adjusted);
+        return new ParagraphLook(this.style(), this.compact(), adjusted, this.item());
     }
 
     /**
-     * Writes the paragraph properties the look consists of.
+     * Numbers the paragraphs by a list item, in the place of any item around it, and sets them
+     * compact.
+     *
+     * @param numbering the numbering of the item
+     * @return the look of the paragraphs of the item
+     */
+    ParagraphLook numbered(ItemNumbering numbering) {
+        return new ParagraphLook(this.style(), true, this.adjustments(), Optional.of(numbering));
+    }
+
+    /**
+     * Takes the paragraphs out of the list item around them, as the cells of a table are.
+     *
+     * @return the look of the paragraphs, numbered by no item
+     */
+    ParagraphLook unnumbered() {
+        return new ParagraphLook(this.style(), this.compact(), this.adjustments(), Optional.empty());
+    }
+
+    /**
+     * Gives how many lists a list written here stands inside.
+     *
+     * @return the level of a list written here
+     */
+    int level() {
+        return this.item().map(numbering -> numbering.level() + 1).orElse(0);
+    }
+
+    /**
+     * Writes the paragraph properties the look consists of, numbering the paragraph by its list item.
      *
      * @return the elements of the paragraph properties, empty when the look sets nothing
      */
     List<String> properties() {
         List<String> properties = new ArrayList<>();
         this.style().ifPresent(name -> properties.add(ParagraphStyle.markup(name)));
+        this.item().map(ItemNumbering::markup).ifPresent(properties::add);
         properties.addAll(this.adjustments());
         return properties;
     }

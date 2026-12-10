@@ -50,7 +50,7 @@ record WordParts(
         );
         put(parts, "word/_rels/document.xml.rels", relationships.document());
         put(parts, "word/_rels/footnotes.xml.rels", relationships.notes());
-        put(parts, "word/numbering.xml", NumberingPart.markup());
+        put(parts, "word/numbering.xml", NumberingPart.markup(writing.lists()));
         put(parts, "word/styles.xml", new StylesPart(this.markup("word/styles.xml"), this.language().tag()).markup());
         put(parts, "word/footnotes.xml", NotePart.footnotes(writing.notes().markup()));
         put(parts, "word/comments.xml", NotePart.comments());

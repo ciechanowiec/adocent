@@ -30,7 +30,7 @@ record Footnote(List<Block> blocks) implements Inline {
     public void written(Runs runs) {
         Writing writing = runs.body().writing();
         int number = writing.identity();
-        writing.notes().written(number, this.blocks(), writing);
+        writing.notes().written(number, this.blocks(), writing, runs.body().look().compact());
         runs.markup(
             "<w:r><w:rPr><w:rStyle w:val=\"%s\" /></w:rPr><w:footnoteReference w:id=\"%d\" /></w:r>"
                 .formatted(STYLE, number)
