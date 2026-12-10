@@ -25,10 +25,11 @@ import org.junit.jupiter.params.provider.ValueSource;
  * a numbered paragraph, as a paragraph attached by a list continuation, as an unordered list item, as
  * an admonition, and inside an example block. Accepted paragraphs hold the word inside the paragraph,
  * in lowercase as a genuine-list item, in a table cell, inside a quotation, after a parenthesis, in a
- * block title, a verse, a quote block and a listing, and a longer word that only begins with a listed
- * one. The English so far, so many, so much, so long as, because, so-called and nor'easter, and the
- * Polish initial A., the numeral I., the label A), the size A4 and the clauses opening with aby, żeby
- * and ponieważ are the native cases of each language. A word listed for the other language is not
+ * block title, a verse, a quote block and a listing, a longer word that only begins with a listed
+ * one, and a paragraph whose first line holds no letter. The English so far, so many, so much, so
+ * long as, because, so-called and nor'easter, and the Polish initial A., the numeral I., the label
+ * A), the size A4 and the clauses opening with aby, żeby and ponieważ are the native cases of each language. A word
+ * listed for the other language is not
  * read, so the English article A and the pronoun I stay unreported.
  *
  * <p>Every reported opening carries the message that the paragraph is tied to the one before it,
@@ -107,7 +108,8 @@ class ConjunctionOpeningTest {
             "Nor'easters close the harbor in winter.",
             "The list names every record so that readers can check the source.",
             "To let readers check the source, the list names every record.",
-            "A deposit is money paid at the start.\n\nI signed the form."
+            "A deposit is money paid at the start.\n\nI signed the form.",
+            "The hall opens daily.\n\n10:00 - 22:00"
         }
     )
     void leavesOtherEnglishParagraphsAlone(String body) {
@@ -137,7 +139,8 @@ class ConjunctionOpeningTest {
             "Żeby wejść do sali, pokaż bilet.",
             "Ponieważ sala jest zajęta, spotkanie odbędzie się w sali 4.",
             "Lista podaje każdy rekord, aby czytelnik mógł sprawdzić źródło.",
-            "But to angielskie słowo.\n\nAnd również nim jest."
+            "But to angielskie słowo.\n\nAnd również nim jest.",
+            "Sala jest otwarta codziennie.\n\n10:00 - 22:00"
         }
     )
     void leavesOtherPolishParagraphsAlone(String body) {

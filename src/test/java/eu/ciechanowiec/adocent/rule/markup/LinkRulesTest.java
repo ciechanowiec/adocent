@@ -35,8 +35,9 @@ class LinkRulesTest {
     private static final String EMPTY = "Link with empty text displays its bare address, which states nothing about "
         + "what stands at the other end of it";
 
-    private static final String HOLLOW_HERE = "Link text 'here' names no claim, where the link text is the phrase the "
-        + "source substantiates";
+    private static final String HOLLOW_HERE = "Link text 'here' names neither a concept nor a claim, where the link "
+        + "text is the name of the concept that the linked page describes or the phrase that the linked source "
+        + "supports";
 
     @ParameterizedTest
     @ValueSource(
@@ -139,7 +140,10 @@ class LinkRulesTest {
     void rejectsHollowTextWrappedAcrossLines(@TempDir Path root) {
         String prose = "The vendor documents the limit on https://example.com/limits[this\npage^].";
         assertEquals(
-            List.of("Link text 'this page' names no claim, where the link text is the phrase the source substantiates"),
+            List.of(
+                "Link text 'this page' names neither a concept nor a claim, where the link text is the name of the "
+                    + "concept that the linked page describes or the phrase that the linked source supports"
+            ),
             messages(root, prose, Language.ENGLISH)
         );
     }

@@ -15,15 +15,16 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Rejects a bare address, and link text that names no claim.
+ * Rejects a bare address, and link text that names neither a concept nor a claim.
  *
- * <p>The link text is the phrase the source substantiates, so the sentence keeps its meaning when
- * the markup is stripped from it. A bare address states nothing about what stands at the other end,
- * and neither does a link with empty text, which Asciidoctor displays as its address. A word like
- * "here" states less than nothing: it asks the reader to follow the link to find out what the
- * sentence was saying. The text is compared as a reader sees it, without emphasis marks, the caret or
- * line breaks. The {@code xref} macro is not held to this, because its empty brackets are the correct
- * form and inherit the title of the target.
+ * <p>The link text is the name of the concept that the linked page describes or the phrase that the
+ * linked source supports, so the sentence keeps its meaning when the markup is stripped from it. A
+ * bare address states nothing about what stands at the other end, and neither does a link with
+ * empty text, which Asciidoctor displays as its address. A word like "here" states less than
+ * nothing: it asks the reader to follow the link to find out what the sentence was saying. The text
+ * is compared as a reader sees it, without emphasis marks, the caret or line breaks. The
+ * {@code xref} macro is not held to this, because its empty brackets are the correct form and
+ * inherit the title of the target.
  */
 record LinkText() implements BuiltInCheck {
 

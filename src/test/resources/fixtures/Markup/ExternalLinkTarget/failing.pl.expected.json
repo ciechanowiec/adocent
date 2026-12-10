@@ -2,7 +2,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.ExternalLinkTarget",
-    "message": "Łącze prowadzące poza dokument nie kończy tekstu znakiem '^', który otwiera osobną kartę, więc czytelnik po kliknięciu traci miejsce w dokumencie",
+    "message": "Łącze prowadzące poza dokument nie kończy tekstu znakiem '^', który żąda osobnego kontekstu przeglądania, więc czytelnik po kliknięciu traci miejsce w dokumencie",
     "line": 3,
     "column": 18,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.ExternalLinkTarget",
-    "message": "Łącze prowadzące poza dokument nie kończy tekstu znakiem '^', który otwiera osobną kartę, więc czytelnik po kliknięciu traci miejsce w dokumencie",
+    "message": "Łącze prowadzące poza dokument nie kończy tekstu znakiem '^', który żąda osobnego kontekstu przeglądania, więc czytelnik po kliknięciu traci miejsce w dokumencie",
     "line": 4,
     "column": 22,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.ExternalLinkTarget",
-    "message": "Łącze prowadzące poza dokument nie kończy tekstu znakiem '^', który otwiera osobną kartę, więc czytelnik po kliknięciu traci miejsce w dokumencie",
+    "message": "Łącze prowadzące poza dokument nie kończy tekstu znakiem '^', który żąda osobnego kontekstu przeglądania, więc czytelnik po kliknięciu traci miejsce w dokumencie",
     "line": 5,
     "column": 16,
     "severity": "error"

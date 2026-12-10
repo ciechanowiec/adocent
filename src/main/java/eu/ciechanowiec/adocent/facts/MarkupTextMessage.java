@@ -31,7 +31,7 @@ public enum MarkupTextMessage implements FindingWording {
     LITERAL_FOOTNOTE("message.markup.unrenderedFootnote.literal"),
 
     /**
-     * Link text that names no claim.
+     * Link text that names neither a concept nor a claim.
      */
     HOLLOW_LINK("message.markup.linkText.hollow"),
 

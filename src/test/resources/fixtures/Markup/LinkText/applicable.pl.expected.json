@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.LinkText",
-    "message": "Tekst łącza 'tutaj' nie nazywa żadnego twierdzenia; tekstem łącza jest fraza, którą źródło uzasadnia",
+    "message": "Tekst łącza 'tutaj' nie nazywa ani pojęcia, ani twierdzenia, a tekstem łącza jest nazwa pojęcia opisanego na wskazanej stronie albo fraza, którą wskazane źródło uzasadnia",
     "line": 9,
     "column": 33,
     "severity": "error"

@@ -1470,8 +1470,8 @@
       "pl": "Zamknij deklarację kotwicy znakami ']]' w tym samym wierszu"
     },
     "message.markup.anchorFormat.placement": {
-      "en": "Place a section anchor alone directly above its heading, a table, figure, or titled literal/listing block anchor within its attached metadata, or an ordinary anchor directly on its text",
-      "pl": "Umieść kotwicę sekcji w osobnym wierszu bezpośrednio nad nagłówkiem, kotwicę tabeli, rysunku albo bloku dosłownego lub listingu z tytułem w jego metadanych, a zwykłą kotwicę bezpośrednio przy tekście"
+      "en": "Place a section anchor alone directly above its heading, the anchor of a table, a figure, or a block of code or other verbatim text that has a title within the attached metadata of that element, or an ordinary anchor directly on its text",
+      "pl": "Umieść kotwicę sekcji w osobnym wierszu bezpośrednio nad nagłówkiem, kotwicę tabeli, rysunku albo bloku kodu lub innego tekstu dosłownego z tytułem w metadanych tego elementu, a zwykłą kotwicę bezpośrednio przy tekście"
     },
     "message.markup.anchorFormat.reftext": {
       "en": "Reference labels belong only in bibliography entry anchors; remove the reftext attribute",
@@ -1554,8 +1554,8 @@
       "pl": "Renderer zostawił makro przypisu dosłownie w wyrenderowanym tekście; przyczyną jest ogranicznik śródtekstowy otwarty wcześniej w akapicie i niezamknięty"
     },
     "message.markup.linkText.hollow": {
-      "en": "Link text '%s' names no claim, where the link text is the phrase the source substantiates",
-      "pl": "Tekst łącza '%s' nie nazywa żadnego twierdzenia; tekstem łącza jest fraza, którą źródło uzasadnia"
+      "en": "Link text '%s' names neither a concept nor a claim, where the link text is the name of the concept that the linked page describes or the phrase that the linked source supports",
+      "pl": "Tekst łącza '%s' nie nazywa ani pojęcia, ani twierdzenia, a tekstem łącza jest nazwa pojęcia opisanego na wskazanej stronie albo fraza, którą wskazane źródło uzasadnia"
     },
     "message.markup.linkText.empty": {
       "en": "Link with empty text displays its bare address, which states nothing about what stands at the other end of it",
@@ -1567,7 +1567,7 @@
     },
     "message.markup.externalLinkTarget.caret": {
       "en": "Link leading away from the document ends its text without the caret that requests a separate browsing context, so following it costs the reader their place in the document",
-      "pl": "Łącze prowadzące poza dokument nie kończy tekstu znakiem '^', który otwiera osobną kartę, więc czytelnik po kliknięciu traci miejsce w dokumencie"
+      "pl": "Łącze prowadzące poza dokument nie kończy tekstu znakiem '^', który żąda osobnego kontekstu przeglądania, więc czytelnik po kliknięciu traci miejsce w dokumencie"
     },
     "message.markup.altText.missing": {
       "en": "Image carries no alt text stating what the figure shows",

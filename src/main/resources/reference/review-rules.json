@@ -279,37 +279,10 @@
     },
     {
       "en": [
-        "source-class"
+        "source-identity"
       ],
       "pl": [
-        "klasa-zrodla"
-      ],
-      "reason": "Outside the default review. Built-in lint rules check parts of it."
-    },
-    {
-      "en": [
-        "general-source-types"
-      ],
-      "pl": [
-        "typy-ogolne"
-      ],
-      "reason": "Outside the default review."
-    },
-    {
-      "en": [
-        "legal-source-types"
-      ],
-      "pl": [
-        "typy-zrodel-prawa"
-      ],
-      "reason": "Outside the default review."
-    },
-    {
-      "en": [
-        "source-status"
-      ],
-      "pl": [
-        "status-zrodla"
+        "tozsamosc-zrodla"
       ],
       "reason": "Outside the default review. Built-in lint rules check parts of it."
     },
@@ -756,6 +729,15 @@
     },
     {
       "en": [
+        "anchor-placement"
+      ],
+      "pl": [
+        "umiejscowienie-kotwic"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
         "internal-references-with-xref"
       ],
       "pl": [
@@ -778,15 +760,6 @@
       ],
       "pl": [
         "przypisy-zrodlowe"
-      ],
-      "reason": "Outside the default review. Built-in lint rules check parts of it."
-    },
-    {
-      "en": [
-        "footnote-punctuation"
-      ],
-      "pl": [
-        "interpunkcja-przypisow"
       ],
       "reason": "Outside the default review. Built-in lint rules check parts of it."
     },
