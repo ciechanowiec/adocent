@@ -30,14 +30,14 @@ import java.util.concurrent.TimeoutException;
  */
 public record ExternalCall(Process started, Duration patience) {
 
-    /**
+    /*
      * How long adocent waits for a tool of its own.
      *
-     * <p>Long enough that no tool doing its work is cut off: the slowest thing asked of one here is
+     * Long enough that no tool doing its work is cut off: the slowest thing asked of one here is
      * recognizing the text of a scanned page, which is measured in seconds. What is cut off at this
      * length is a call that stopped making progress rather than a call still making it.
      */
-    public static final Duration PATIENCE = Duration.ofMinutes(5);
+    private static final Duration PATIENCE = Duration.ofMinutes(5);
 
     /**
      * Takes on a started call, waited for as long as adocent waits for a tool of its own.

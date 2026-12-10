@@ -15,7 +15,6 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import lombok.SneakyThrows;
@@ -23,10 +22,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /*
- * A preview is served and kept current by the run that was asked for it, so the request states no
- * container command and works on the repository it was run in. The run is stopped here by an
- * interruption, which it reads as a request to stop, because the signal a person sends would end the
- * test process along with it.
+ * A preview is served and kept current by the run that was asked for it, and the request works on the
+ * repository it was run in. The run is stopped here by an interruption, which it reads as a request to
+ * stop, because the signal a person sends would end the test process along with it.
  */
 class WatchRequestTest {
 
@@ -55,7 +53,7 @@ class WatchRequestTest {
             project.document(), new ShownPath(workspace), new BrowserOpening(List.of(), "")
         );
         ProjectEnvironment environment = new ProjectEnvironment(
-            this.streams, workspace, CommandRun.IN_IMAGE, IsolatedAccount.configured()
+            this.streams, workspace, IsolatedAccount.configured()
         );
         CompletableFuture<ExitCode> ended = new CompletableFuture<>();
         Thread running = Thread.ofVirtual().start(() -> ended.complete(request.performedIn(environment)));
@@ -66,10 +64,9 @@ class WatchRequestTest {
     }
 
     @Test
-    void isPerformedWhereItWasAskedForWithoutTheRuntimeImage(@TempDir Path workspace) {
+    void worksOnTheRepositoryItWasRunIn(@TempDir Path workspace) {
         WorkerProject project = WorkerProject.initialized(workspace, TEXT);
         WatchRequest request = WatchRequest.of(project.document(), new ShownPath(workspace));
-        assertEquals(Optional.empty(), request.containerCommand());
         assertTrue(request.worksOnProjectRepository());
     }
 

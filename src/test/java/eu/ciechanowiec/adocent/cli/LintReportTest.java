@@ -55,8 +55,7 @@ class LintReportTest {
     }
 
     /*
-     * A lint is performed by the process the person started rather than by the runtime image, and a
-     * person watching it is still shown what it waits on. The line is taken back before the report is
+     * A person watching a lint is shown what it waits on. The line is taken back before the report is
      * written, so the report carries none of it.
      */
     @Test

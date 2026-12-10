@@ -37,18 +37,15 @@ import org.junit.jupiter.api.io.TempDir;
  * An HTML, PDF and DOCX conversion the archive performs reads nothing outside the repository it
  * converts in and looks no name up anywhere but in the hosts file the process names.
  *
- * <p>The archive is started as {@link TracedRun} starts it, the way the launcher does. It carries a
- * runtime image reference, so it could start a container, and the conversion is performed in the
- * process all the same, because neither format needs a tool the image installs. The document shows an
- * SVG picture whose text names families a machine commonly has installed, so a PDF backend that
- * looked for fonts on the machine would read them, and a PNG and a JPEG picture, so the recompression
- * that finishes the PDF has pictures of both kinds to write again. It writes nothing to standard
- * error, and the temporary directory it is given is gone once the run has ended.
+ * <p>The archive is started as {@link TracedRun} starts it, the way the launcher does. The document
+ * shows an SVG picture whose text names families a machine commonly has installed, so a PDF backend
+ * that looked for fonts on the machine would read them, and a PNG and a JPEG picture, so the
+ * recompression that finishes the PDF has pictures of both kinds to write again. It writes nothing to
+ * standard error, and the temporary directory it is given is gone once the run has ended.
  *
- * <p>A DOCX conversion is one a copy carrying a reference hands to the runtime image, so it is traced
- * from a copy of the archive carrying none, which is the copy the image runs. The DOCX writer runs in
- * that process, reads the pictures from the repository and highlights code with the Rouge the archive
- * carries, so the copy, its temporary directory and the repository are all a DOCX conversion reads.
+ * <p>A DOCX conversion runs in the same process. Its writer reads the pictures from the repository and
+ * highlights code with the Rouge the archive carries, so the archive, its temporary directory and the
+ * repository are all a DOCX conversion reads.
  *
  * <p>Flight Recorder sees the files Java reads and not the ones the Ruby runtime reads through its
  * native calls, which is how the PDF backend opens a font file. That the PDF reads no installed font
@@ -110,7 +107,7 @@ class OfflineConvertIT {
         Outcome initialized = TracedRun.initialized(created(project));
         assertEquals(ExitCode.COMPLETED, initialized.code(), initialized.diagnostics());
         written(project);
-        Traced converted = TracedRun.inImage(workspace).traced(project, "convert", DOCUMENT, "--to", "docx");
+        Traced converted = new TracedRun(workspace).traced(project, "convert", DOCUMENT, "--to", "docx");
         Outcome outcome = converted.outcome();
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
         assertEquals("", outcome.diagnostics());

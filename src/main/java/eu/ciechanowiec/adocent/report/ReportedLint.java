@@ -9,8 +9,7 @@ import tools.jackson.databind.JsonNode;
  * One lint run read back from what it answered with: what it found, and what it read and ran.
  *
  * <p>The fields are the fields of the answer and carry no more than the answer does, so the report
- * says exactly what a reader parsing the same answer would find. A run read this way is the same run
- * whether the lint ran on this machine or inside the runtime image.
+ * says exactly what a reader parsing the same answer would find.
  *
  * @param findings the findings of the run, in the order it wrote them
  * @param context  what the run read and ran

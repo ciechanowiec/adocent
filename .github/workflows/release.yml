@@ -1,14 +1,9 @@
 # The publication the project owner fires by hand, and the only thing that publishes adocent.
 #
-# One run pushes the runtime image for both platforms, and then builds the JAR that names exactly what
-# was pushed. That half of the order cannot be reversed: a JAR names its image by the digest of the
-# image index, and no index exists until a push reports one.
-#
-# Everything that can be done before the push is done before it. A pushed image is the one thing this
-# workflow cannot take back, because a retry builds a different index and so reports a different
-# digest, and an image nothing names is an image nobody can reach or remove from a reader's pull. The
-# tag is therefore created first: it is the same tag on a retry, so a run that stops between the two
-# is resumed by running it again rather than by cleaning up after it.
+# One run verifies the commit, tags it, and publishes the JAR that verification built, with its
+# digest and an attestation, as a GitHub Release. The tag is created before anything is published:
+# it is the same tag on a retry, so a run that stops on the way is resumed by running it again rather
+# than by cleaning up after it.
 name: 'Publish release'
 
 on:
@@ -24,12 +19,10 @@ on:
         default: false
         type: boolean
 
-# The runtime image goes to the GitHub Packages registry and the JAR to a GitHub Release, and each is
-# attested as having been built by this run of this workflow. Nothing else is written anywhere, and
-# the Verify workflow keeps reading alone.
+# The JAR goes to a GitHub Release and is attested as having been built by this run of this
+# workflow. Nothing else is written anywhere, and the Verify workflow keeps reading alone.
 permissions:
   contents: write
-  packages: write
   id-token: write
   attestations: write
 
@@ -37,12 +30,9 @@ concurrency:
   group: 'adocent-release'
   cancel-in-progress: false
 
-env:
-  IMAGE: 'ghcr.io/ciechanowiec/adocent'
-
 jobs:
   release:
-    name: 'Publish the runtime image and the JAR that names it'
+    name: 'Publish the JAR'
     runs-on: ubuntu-26.04
     timeout-minutes: 180
     steps:
@@ -96,24 +86,19 @@ jobs:
             exit 1
           fi
 
-      - name: 'Install the tools the runtime image carries'
-        uses: ./.github/actions/install-runtime-tools
-
       - name: 'Install the pinned report browser'
         uses: ./.github/actions/install-report-browser
 
       - name: 'Run Extended verification'
-        # GitHub-hosted Ubuntu runners supply Docker for the Airness Gitleaks and Qodana checks.
+        # GitHub-hosted Ubuntu runners supply Docker for the Airness Gitleaks and Qodana checks. The
+        # JAR this leaves in target/ is the one the tests ran over, and the one this run publishes.
         run: mvn --batch-mode --no-transfer-progress clean verify -Pextended
-
-      - name: 'Build the JAR the runtime image carries'
-        run: mvn --batch-mode --no-transfer-progress clean package
 
       - name: 'Create and push the release tag'
         id: release_tag
         # The tag names the commit and nothing else, so a rerun of this workflow on the same commit
         # creates the same tag and finds it already there. That is what makes it the safe thing to do
-        # first, ahead of the image push, which no rerun can repeat.
+        # first, ahead of the release it is published under.
         env:
           RELEASE_VERSION: ${{ inputs.release_version }}
         run: |
@@ -132,55 +117,6 @@ jobs:
           git tag --annotate "$RELEASE_VERSION" --message "Release $RELEASE_VERSION"
           git push origin "refs/tags/$RELEASE_VERSION"
 
-      - name: 'Set up QEMU'
-        uses: docker/setup-qemu-action@96fe6ef7f33517b61c61be40b68a1882f3264fb8 # v4.2.0
-
-      - name: 'Set up Buildx'
-        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
-
-      - name: 'Sign in to the GitHub Packages registry'
-        env:
-          REGISTRY_TOKEN: ${{ github.token }}
-        run: printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-
-      - name: 'Publish the runtime image for both platforms'
-        id: image
-        env:
-          RELEASE_VERSION: ${{ inputs.release_version }}
-        run: |
-          set -eu
-          docker buildx build \
-            --platform linux/amd64,linux/arm64 \
-            --tag "$IMAGE:$RELEASE_VERSION" \
-            --metadata-file target/image-push.json \
-            --push .
-          digest="$(jq --raw-output '."containerimage.digest"' target/image-push.json)"
-          case "$digest" in
-            sha256:*) ;;
-            *)
-              echo 'The push reported no digest for the image index.' >&2
-              exit 1
-              ;;
-          esac
-          echo "digest=$digest" >> "$GITHUB_OUTPUT"
-
-      - name: 'Build the JAR that names the published image by its digest'
-        env:
-          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
-        run: |
-          set -eu
-          mvn --batch-mode --no-transfer-progress clean package \
-            "-Dadocent.runtime.image=$IMAGE@$IMAGE_DIGEST"
-          # The JAR names the image it starts once, in a resource the build writes the reference
-          # into. Nothing else in this workflow reads that resource, so a regression in how it is
-          # written ships a release whose every container command is dead and passes every gate on
-          # the way. What was packaged is therefore read back and held against what was pushed.
-          carried="$(unzip -p target/adocent.jar container/runtime-image.txt | tr -d '[:space:]')"
-          if [ "$carried" != "$IMAGE@$IMAGE_DIGEST" ]; then
-            echo "The packaged JAR names $carried, and $IMAGE@$IMAGE_DIGEST was published." >&2
-            exit 1
-          fi
-
       - name: 'Record the digest of the JAR the installer downloads'
         # The installer holds what it downloaded against this record before installing anything, so
         # the record is written from the very bytes that are uploaded, by the run that produced them.
@@ -198,15 +134,6 @@ jobs:
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: 'target/adocent.jar'
-
-      - name: 'Attest that this run built the runtime image'
-        # The attestation is pushed beside the image it is about, because a container command reaches
-        # the image through a registry and never through the GitHub Release the JAR comes from.
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-name: ${{ env.IMAGE }}
-          subject-digest: ${{ steps.image.outputs.digest }}
-          push-to-registry: true
 
       - name: 'Create the GitHub Release the installer downloads from'
         env:

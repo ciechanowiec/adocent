@@ -1,10 +1,5 @@
 package eu.ciechanowiec.adocent.cli;
 
-import eu.ciechanowiec.adocent.container.ContainerCommand;
-import eu.ciechanowiec.adocent.report.Decoration;
-import eu.ciechanowiec.adocent.report.Elapsed;
-import java.util.Optional;
-
 /**
  * What the person who ran adocent asked for, stated without reference to how they wrote it.
  *
@@ -12,16 +7,6 @@ import java.util.Optional;
  * arguments a request carries are already resolved: a path arrived through Git repository discovery
  * and project path safety before the request existed, so a request that exists is a request adocent
  * is allowed to act on.
- *
- * <p>A request states in one place whether it belongs inside the runtime image. Performing it and
- * stating it as a container command are two views of the same request, which is what lets a host run
- * hand it over unchanged and a run inside the image perform it.
- *
- * <p>A request also states how what it produced is shown. Performing a request produces a machine
- * answer, and showing that answer to a person is a second step, so the same request shows the answer
- * of a run it performed itself and the answer of a run the runtime image performed for it. That is
- * what lets the report be decided on the host, which is the only side of the boundary that can know
- * whether a person is reading.
  */
 public sealed interface CommandRequest
     permits InitRequest, LintRequest, ConvertRequest, WatchRequest, RulesRequest, CompletionRequest, UsageRequest {
@@ -42,19 +27,6 @@ public sealed interface CommandRequest
     ExitCode performedIn(ProjectEnvironment environment);
 
     /**
-     * States this request the way the copy of adocent inside the runtime image receives it.
-     *
-     * <p>Only a request that needs a tool the image installs states one. Every library and model a run
-     * reaches travels in the JAR, so every other request is performed by the run that was asked for it.
-     *
-     * @return the container command this request becomes, or an empty result when the command is
-     *         performed where it was asked for
-     */
-    default Optional<ContainerCommand> containerCommand() {
-        return Optional.empty();
-    }
-
-    /**
      * States whether the request works on the project repository it was run in.
      *
      * <p>A request that does is asked about the state of the repository root before it is performed. A
@@ -66,21 +38,6 @@ public sealed interface CommandRequest
      */
     default boolean worksOnProjectRepository() {
         return true;
-    }
-
-    /**
-     * Shows what the request produced to the person who asked for it.
-     *
-     * <p>A request that produces text a person reads as it stands shows it unchanged, which is what
-     * this answers with unless a request states otherwise.
-     *
-     * @param produced   the machine answer the request produced
-     * @param elapsed    how long the run took
-     * @param decoration how the stream the answer goes to is written
-     * @return what to write to standard output, or nothing at all when there is nothing to show
-     */
-    default String presented(String produced, Elapsed elapsed, Decoration decoration) {
-        return produced;
     }
 
     /**

@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
  * <p>A PDF may name a font it leaves out. The library then looks for that font among the fonts
  * installed on the machine, and to find them reads every font file in the font folders of the system
  * and of the account, and keeps what it read in a file in the home directory. The installed fonts
- * differ from one machine to another and from those of the runtime image, so the pages a run renders,
+ * differ from one machine to another, so the pages a run renders,
  * and the text it recognizes in them, would differ with the machine, and the run would read files of
  * the account outside the repository. Every font a PDF leaves out is therefore drawn with Liberation
  * Sans, which the library carries for a font it finds nowhere and falls back to on a machine with no

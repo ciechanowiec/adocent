@@ -32,38 +32,3 @@ log/
 # inside their verified output directory instead.
 node_modules/
 # END AIRNESS MANAGED: node
-
-# The build reads nothing of this repository but the JAR and the start script the COPY
-# instructions name, so nothing else is handed to the daemon. Withholding everything and naming back
-# what is copied is what keeps the context that size as the repository grows: the complete history
-# of a clone, the sources, the documents and the rest of the build directory are together several
-# times what the build reads, and a file added tomorrow is withheld by the same rule rather than by
-# an amendment to it. A COPY of something not named here fails the build, which is how the omission
-# is found.
-*
-!target/adocent.jar
-!src/main/docker/start.sh
-
-# What is never handed to a build even where the rule above is relaxed. Every pattern below withholds
-# a file, because a pattern naming one back would hand it to a build instead.
-
-# Environment and credentials
-.env
-.env.*
-*.pem
-
-# IDE and editors
-*.iml
-.idea/
-.vscode/
-.fleet/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Logs
-*.log*
-*.logs*
-logs/
-log/

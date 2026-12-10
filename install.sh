@@ -12,13 +12,7 @@
 # The JAR carries the libraries offered only under the GNU Lesser General Public License whole, as
 # archives of their own, and names them on its class path in adocent-lib beside it. This unpacks
 # them there, so that Java reads them as it reads the JAR and the startup cache holds their classes.
-#
-# A source checkout needs Docker as well. A lint, a rule listing, an HTML or PDF conversion, and a
-# preview run in the installed JAR itself, while a conversion that includes DOCX runs inside the
-# runtime image, and no image exists for a checkout
-# until one is built, so this builds it and pins the installed JAR to the image it built. That is
-# what makes a checkout installable and fully runnable before any release has published an image,
-# and it is why Docker is refused up front here rather than at the first command that needed it.
+# Every command runs in the installed JAR itself, so nothing else is installed.
 #
 # The JAR, its libraries and the launcher are put in place by rename inside the target directory, so
 # no run ever reads a half-written file, and any failure puts the prior ones back exactly as they
@@ -48,7 +42,6 @@ set -eu
 REQUIRED_JAVA='25'
 RELEASE_JAR_URL='https://github.com/ciechanowiec/adocent/releases/latest/download/adocent.jar'
 RELEASE_DIGEST_URL='https://github.com/ciechanowiec/adocent/releases/latest/download/adocent.jar.sha256'
-LOCAL_IMAGE_TAG='ghcr.io/ciechanowiec/adocent:local'
 
 report() {
     printf '%s\n' "$1"
@@ -98,39 +91,14 @@ require_tool() {
     command -v "$1" >/dev/null 2>&1 || fail "adocent needs $1 to $2, and it is not on PATH"
 }
 
-# Refuses an unreachable Docker before anything is read or written, the way an unusable Java is
-# refused. Asking the daemon rather than the executable is what answers all three of the questions a
-# build has of it: that docker is installed, that a daemon is running, and that this account may
-# reach the socket.
-require_docker() {
-    require_tool docker 'build the runtime image this source repository installs against'
-    docker info >/dev/null 2>&1 ||
-        fail 'adocent needs a running Docker daemon this account may reach, and reached none'
-    report 'A Docker daemon is reachable'
-}
-
-# The image carries the JAR, and the JAR names the image, which is one order rather than a circle:
-# the copy the image carries has the reference stripped from it by the Dockerfile, so the JAR built
-# first and the JAR installed last differ in nothing but the one resource that names the image. That
-# is why the second build skips the tests the first already ran over the same sources, and why what
-# proves the installed pair is running it, which verify() does a few lines later.
-#
-# The image is built on every run rather than reused. What a run reuses is the layers, which Docker
-# caches, so the installed JAR always names an image built from the sources beside it and a repeat
-# install still costs seconds.
+# A checkout that has already built its JAR is installed from that JAR, and one that has not is built
+# first. Running the installed JAR is what proves it, which verify() does a few lines later.
 jar_from_source_repository() {
-    require_tool mvn 'build the adocent JAR from this source repository'
     if [ ! -f target/adocent.jar ]; then
+        require_tool mvn 'build the adocent JAR from this source repository'
         report 'Building target/adocent.jar'
         mvn --batch-mode --no-transfer-progress clean package
     fi
-    report 'Building the runtime image this source repository installs against'
-    docker build --tag "${LOCAL_IMAGE_TAG}" .
-    image="$(docker image inspect --format '{{.Id}}' "${LOCAL_IMAGE_TAG}")"
-    printf '%s' "${image}" | grep -Eq '^sha256:[0-9a-f]{64}$' ||
-        fail "Docker reported ${image} for the runtime image it built, which names no image"
-    report "Pinning the JAR to the runtime image ${image}"
-    mvn --batch-mode --no-transfer-progress package -DskipTests "-Dadocent.runtime.image=${image}"
     report 'Installing the JAR this source repository builds'
     cp target/adocent.jar "$1"
 }
@@ -178,10 +146,10 @@ launcher_at() {
 #!/bin/sh
 # The adocent launcher, written by the adocent installer.
 #
-# A lint, a rule listing, a conversion to HTML or PDF, and a preview run in this process. The heap
-# stops at 2 GiB rather than at a quarter of the memory of the machine, and JRuby, which the AsciiDoc
-# parser runs on, may read memory through sun.misc.Unsafe without a warning on standard error. The startup cache the
-# installer trained is read while it is there. A Java updated since then cannot use it, and its
+# Every command runs in this process. The heap stops at 2 GiB rather than at a quarter of the memory
+# of the machine, and JRuby, which the AsciiDoc parser runs on, may read memory through
+# sun.misc.Unsafe without a warning on standard error. The startup cache the installer trained is
+# read while it is there. A Java updated since then cannot use it, and its
 # warnings about that are turned off, so such a run starts the way it would without the cache.
 #
 # The compiler stops at its first tier, whose code runs a little slower and is ready far sooner,
@@ -242,7 +210,6 @@ libraries_from() {
 stage() {
     require_tool unzip 'unpack the libraries the adocent JAR carries'
     if [ -f pom.xml ] && [ -f install.sh ] && grep -q '<artifactId>adocent</artifactId>' pom.xml; then
-        require_docker
         jar_from_source_repository "${STAGED_JAR}"
     else
         jar_from_latest_release "${STAGED_JAR}"
@@ -311,17 +278,10 @@ cleanup() {
 
 # Asks the launcher that was just installed for the version it reports. A launcher that cannot start
 # the JAR fails here, while the prior pair is still one rename away.
-#
-# That report names the runtime image on a second line, and names nothing where the JAR carries no
-# image it could start. Counting the lines therefore reads the whole of what was just installed: the
-# launcher starts, the JAR answers, and the image the JAR would cross into is one it has.
 verify() {
     report 'Verifying the installation'
     reported="$("${LAUNCHER}" --version)" || fail 'The installed adocent launcher did not run'
-    named="$(printf '%s\n' "${reported}" | sed -n '2p')"
-    [ -n "${named}" ] ||
-        fail 'The installed adocent JAR names no runtime image and can run no container command'
-    report "The installed adocent runs the runtime image ${named}"
+    report "The installed adocent reports version ${reported}"
 }
 
 # The startup cache holds the classes a lint loads, already read and linked, so a run starts without
@@ -330,8 +290,8 @@ verify() {
 # because it fits no longer and because a launcher that finds a cache names it, and a run naming a
 # cache trains none.
 #
-# The training run is a lint of the writing guideline in a project initialized for it, the run the
-# runtime image trains its own cache with. It reads no configuration of this account: the project is
+# The training run is a lint of the writing guideline in a project initialized for it. It reads no
+# configuration of this account: the project is
 # a fresh directory of its own, and Git is started with no configuration of the machine or the
 # account and with an identity of its own, so no hook, signing key or ignore rule of the reader's
 # takes part. A finding is what that lint is expected to answer with, so its exit code 1 counts as

@@ -68,7 +68,7 @@ class YamlTextTest {
 
     /*
      * A configuration saved by a Windows editor in its Central European code page used to stop the
-     * run with a bare "Reading ... failed" that named the path inside the container and dropped why.
+     * run with a bare "Reading ... failed" that named the path and dropped why.
      */
     @Test
     @SneakyThrows

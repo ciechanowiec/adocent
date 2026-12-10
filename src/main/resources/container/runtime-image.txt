@@ -1,1 +1,0 @@
-${adocent.runtime.image}

@@ -7,8 +7,7 @@ import tools.jackson.databind.JsonNode;
  * One finding of a lint run, read back from what the run answered with.
  *
  * <p>The fields are the fields of the answer and carry no more than the answer does, so the report
- * says exactly what a reader parsing the same answer would find. A finding read this way is the same
- * finding whether the lint ran on this machine or inside the runtime image.
+ * says exactly what a reader parsing the same answer would find.
  *
  * @param path     the path of the file the finding was raised against
  * @param rule     the complete rule ID of the rule that raised the finding

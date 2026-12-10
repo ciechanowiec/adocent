@@ -36,15 +36,8 @@ class InstallerTest {
 
     private static final List<String> UNREAD = List.of(".bashrc", ".zshrc");
 
-    private static final String LOCAL_TAG = "ghcr.io/ciechanowiec/adocent:local";
-
     private static final List<String> BUILD
         = List.of("--batch-mode", "--no-transfer-progress", "clean", "package");
-
-    private static final List<String> PIN = List.of(
-        "--batch-mode", "--no-transfer-progress", "package", "-DskipTests",
-        "-Dadocent.runtime.image=" + RecordingProgram.IMAGE
-    );
 
     @Test
     @SneakyThrows
@@ -72,7 +65,6 @@ class InstallerTest {
     void unpacksTheLibrariesTheJarOfTheSourceRepositoryCarriesBesideIt(@TempDir Path root) {
         InstallerSandbox sandbox = InstallerSandbox.in(root);
         RecordingProgram.java(sandbox.tools(), BANNER, 0);
-        RecordingProgram.docker(sandbox.tools());
         RecordingProgram.maven(sandbox.tools(), BUILT_JAR);
         InstallerOutcome outcome = sandbox.install(sandbox.sourceRepository());
         assertTrue(outcome.completed(), outcome.diagnostics());
@@ -147,20 +139,18 @@ class InstallerTest {
     }
 
     /*
-     * A checkout that has already built a JAR is not made to build it again. The two Maven runs that
-     * remain are no rebuild of it: they resolve the libraries the image carries and pin the JAR to the
-     * image that was built from them, which every source install does whether or not it built the JAR.
+     * A checkout that has already built a JAR is not made to build it again, so Maven is not asked for
+     * anything.
      */
     @Test
     @SneakyThrows
     void installsTheJarTheSourceRepositoryAlreadyBuilt(@TempDir Path root) {
         InstallerSandbox sandbox = InstallerSandbox.in(root);
         RecordingProgram.java(sandbox.tools(), BANNER, 0);
-        RecordingProgram.docker(sandbox.tools());
         RecordingProgram maven = RecordingProgram.maven(sandbox.tools(), BUILT_JAR);
         InstallerOutcome outcome = sandbox.install(sandbox.sourceRepositoryHolding(BUILT_JAR));
         assertTrue(outcome.completed(), outcome.diagnostics());
-        assertEquals(PIN, maven.recorded());
+        assertEquals(List.of(), maven.recorded());
         assertEquals(BUILT_JAR, LabelledJar.installedIn(sandbox));
     }
 
@@ -169,54 +159,27 @@ class InstallerTest {
     void buildsTheJarWhenTheSourceRepositoryHasNotBuiltOneYet(@TempDir Path root) {
         InstallerSandbox sandbox = InstallerSandbox.in(root);
         RecordingProgram.java(sandbox.tools(), BANNER, 0);
-        RecordingProgram.docker(sandbox.tools());
         RecordingProgram maven = RecordingProgram.maven(sandbox.tools(), BUILT_JAR);
         InstallerOutcome outcome = sandbox.install(sandbox.sourceRepository());
         assertTrue(outcome.completed(), outcome.diagnostics());
         assertEquals(BUILT_JAR, LabelledJar.installedIn(sandbox));
-        assertEquals(Stream.of(BUILD, PIN).flatMap(List::stream).toList(), maven.recorded());
-    }
-
-    /*
-     * The image is what a source install exists to produce, so what docker was asked is read whole. A
-     * daemon is asked to answer before anything is built, the image is built from the checkout the
-     * reader stands in, and the identity the JAR is then pinned to is read back from the image that
-     * build left rather than taken from the tag the build was reached by.
-     */
-    @Test
-    @SneakyThrows
-    void buildsTheRuntimeImageOfTheCheckoutAndPinsTheInstalledJarToIt(@TempDir Path root) {
-        InstallerSandbox sandbox = InstallerSandbox.in(root);
-        RecordingProgram.java(sandbox.tools(), BANNER, 0);
-        RecordingProgram docker = RecordingProgram.docker(sandbox.tools());
-        RecordingProgram maven = RecordingProgram.maven(sandbox.tools(), BUILT_JAR);
-        InstallerOutcome outcome = sandbox.install(sandbox.sourceRepositoryHolding(BUILT_JAR));
-        assertTrue(outcome.completed(), outcome.diagnostics());
-        assertEquals(
-            List.of(
-                "info",
-                "build", "--tag", LOCAL_TAG, ".",
-                "image", "inspect", "--format", "{{.Id}}", LOCAL_TAG
-            ),
-            docker.recorded()
-        );
-        assertTrue(maven.recorded().contains("-Dadocent.runtime.image=" + RecordingProgram.IMAGE));
+        assertEquals(BUILD, maven.recorded());
     }
 
     /*
      * The last thing an install does is run what it installed, and what that run answers with is the
-     * version and the image the installed JAR would cross into. Reading both back reads the whole
-     * chain: the launcher starts, the JAR answers, and the image it names is one it carries.
+     * version of the installed JAR. Reading it back reads the whole chain: the launcher starts and the
+     * JAR answers.
      */
     @Test
-    void reportsTheRuntimeImageTheInstalledJarAnswersWith(@TempDir Path root) {
+    void reportsTheVersionTheInstalledJarAnswersWith(@TempDir Path root) {
         InstallerSandbox sandbox = InstallerSandbox.in(root);
         RecordingProgram.java(sandbox.tools(), BANNER, 0);
         RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertTrue(outcome.completed(), outcome.diagnostics());
         assertTrue(
-            outcome.output().contains("The installed adocent runs the runtime image " + RecordingProgram.IMAGE),
+            outcome.output().contains("The installed adocent reports version " + RecordingProgram.VERSION),
             outcome.output()
         );
     }

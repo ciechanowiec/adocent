@@ -10,10 +10,9 @@ import tools.jackson.databind.ObjectMapper;
 /**
  * The machine answer of a command, read back so that a person can be shown it.
  *
- * <p>A command answers in JSON whether it ran where it stands or inside the runtime image, and the
- * report is a rendering of that answer rather than a second thing the command produces. Reading the
- * answer back is what lets the host draw the report of a run it did not perform, and what keeps the
- * two forms of one run from drifting apart.
+ * <p>A command answers in JSON, and the report is a rendering of that answer rather than a second
+ * thing the command produces. Reading the answer back is what keeps the two forms of one run from
+ * drifting apart.
  *
  * <p>An answer that cannot be read stops the run. Nothing here guesses at a shape it was not given,
  * because a report drawn from half an answer would state as complete what nothing established.

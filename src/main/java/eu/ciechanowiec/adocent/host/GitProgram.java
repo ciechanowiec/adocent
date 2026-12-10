@@ -13,12 +13,11 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Git as the side of the container boundary a run is on offers it.
+ * Git as the account a run works for offers it.
  *
- * <p>The initialization command is the one that calls Git on the host, because creating a repository and
- * committing to it are done under the identity of the person at the host, and the runtime image is
- * given neither their identity nor their home directory. Inside the image the same program answers
- * the preflight of a lint run and the committed-source evidence its rules read.
+ * <p>The initialization command creates a repository and commits to it under the identity of the
+ * person running it. The same program answers the preflight of a lint run and the committed-source
+ * evidence its rules read.
  *
  * <p>What a call reports on standard error is written to a file rather than read from a pipe, so a
  * program Git starts on its own behalf and that keeps the stream open, such as a signing agent, does
@@ -88,9 +87,7 @@ public record GitProgram(String program, Map<String, String> environment) {
      * their bytes, so a run that read it would reach verdicts that differ from one account to another,
      * and would read files of the account that lie outside the repository. Git is therefore told to
      * read neither the configuration of the machine nor that of the account, and neither of the files
-     * an account keeps its ignored paths and attributes in by default. The runtime image tells Git
-     * through the environment it starts adocent in that the repository it is handed may be read,
-     * which is the one setting a run inside the image needs that the repository cannot state itself.
+     * an account keeps its ignored paths and attributes in by default.
      *
      * @return the program with the variables of a document run set over this program's own
      */

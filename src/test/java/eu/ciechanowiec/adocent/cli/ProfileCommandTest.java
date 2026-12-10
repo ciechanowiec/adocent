@@ -109,7 +109,7 @@ class ProfileCommandTest {
         Files.writeString(root.resolve("document-external.html"), "<html></html>");
         String report = ConvertRequest.of(
             new ProjectRepository(root).required(file), List.of("html"), new ShownPath(root)
-        ).presented("", new Elapsed(Duration.ofSeconds(1)), new Decoration(false));
+        ).reported(new Elapsed(Duration.ofSeconds(1)), new Decoration(false));
         assertTrue(report.contains("document.html"), report);
         assertTrue(report.contains("document-external.html"), report);
         assertTrue(report.contains("2 output files"), report);

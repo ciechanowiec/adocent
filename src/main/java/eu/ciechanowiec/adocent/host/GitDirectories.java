@@ -17,11 +17,11 @@ import java.util.stream.IntStream;
  * holding its {@code HEAD} and index, and the common directory, holding the objects and branches
  * every work tree of the repository shares.
  *
- * <p>The common directory is shown to a container, so what a {@code .git} file names is trusted only
- * in the two layouts Git itself writes, and both directories are named by their real paths, so
- * nothing handed on can be redirected by a symbolic link afterwards. A {@code .git} file in a
- * downloaded project could otherwise name any repository of the account, or a home directory kept
- * under version control, and have it mounted.
+ * <p>The preview reads files in both directories, outside the repository it shows, so what a
+ * {@code .git} file names is trusted only in the two layouts Git itself writes, and both directories
+ * are named by their real paths, so nothing read later can be redirected by a symbolic link. A
+ * {@code .git} file in a downloaded project could otherwise name any repository of the account, or a
+ * home directory kept under version control, and have the preview read it.
  *
  * <ul>
  * <li>A linked worktree has its Git directory at {@code worktrees/<name>} of a common directory
@@ -31,8 +31,8 @@ import java.util.stream.IntStream;
  * of a superproject holding this root, and its {@code core.worktree} names this root.</li>
  * </ul>
  *
- * <p>Neither may hold the root, because then the container would see a work tree, read-only or not,
- * beside the one it was started for.
+ * <p>Neither may hold the root, because then the directories would hold a work tree beside the one
+ * the run was started for.
  *
  * @param git    the Git directory of the work tree
  * @param common the common directory, which holds the Git directory
@@ -82,25 +82,6 @@ public record GitDirectories(Path git, Path common) {
     public static GitDirectories inRoot(Path root) {
         Path marker = root.resolve(MARKER);
         return new GitDirectories(marker, marker);
-    }
-
-    /**
-     * Tells whether the data lies outside the {@code .git} directory of the repository root.
-     *
-     * @param root the project repository root
-     * @return whether a container seeing only the root would see no Git data at all
-     */
-    public boolean apartFrom(Path root) {
-        return !this.git().equals(root.resolve(MARKER));
-    }
-
-    /**
-     * Names the Git directory relative to the common one.
-     *
-     * @return the path from the common directory down to the Git directory, empty when they are one
-     */
-    public Path withinCommon() {
-        return this.common().relativize(this.git());
     }
 
     /*
@@ -195,7 +176,7 @@ public record GitDirectories(Path git, Path common) {
 
     private FailedRunException refused(Path root, String where) {
         return new FailedRunException(
-            "The .git file of %s names Git data at %s %s, so adocent won't show it to the container".formatted(
+            "The .git file of %s names Git data at %s %s, so adocent won't read it".formatted(
                 root, this.git(), where
             )
         );

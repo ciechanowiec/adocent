@@ -49,8 +49,7 @@ public record LintRequest(SafePath document, boolean json, ShownPath shown) impl
         }
     }
 
-    @Override
-    public String presented(String produced, Elapsed elapsed, Decoration decoration) {
+    private String presented(String produced, Elapsed elapsed, Decoration decoration) {
         return this.json()
             ? produced
             : new FindingsReport(ReportedLint.of(produced), this.name(), elapsed).text(decoration);

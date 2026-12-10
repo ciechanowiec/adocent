@@ -14,10 +14,9 @@ import lombok.SneakyThrows;
  * Each one is a program of its own that the operating system starts, so the arguments it writes down
  * are the arguments that really crossed the process boundary and the exit code it returns is one that
  * really traveled back across it. Standing a recorded program in for java, curl, and mvn is what
- * lets a test drive the installer over a Java version this machine does not have, over a GitHub
- * Release that is not published, and over a Docker daemon this machine need not be running, without
- * reaching a network and without the installer knowing that anything about its surroundings was
- * arranged.
+ * lets a test drive the installer over a Java version this machine does not have and over a GitHub
+ * Release that is not published, without reaching a network and without the installer knowing that
+ * anything about its surroundings was arranged.
  */
 record RecordingProgram(Path executable, Path recording) {
 
@@ -27,14 +26,9 @@ record RecordingProgram(Path executable, Path recording) {
     static final String COMPLAINT = "the JAR wrote this to standard error";
 
     /**
-     * The version the stood-in JAR reports, on the first line of its answer to a version question.
+     * The version the stood-in JAR reports as its answer to a version question.
      */
     static final String VERSION = "0.0.1-SNAPSHOT";
-
-    /**
-     * The runtime image a stood-in docker builds, and the one the stood-in JAR reports carrying.
-     */
-    static final String IMAGE = "sha256:" + "0123456789abcdef".repeat(4);
 
     private static final String RECORDING = "RECORDING";
 
@@ -43,8 +37,6 @@ record RecordingProgram(Path executable, Path recording) {
     private static final String DIGEST = "DIGEST";
 
     private static final String SHA_256 = "SHA-256";
-
-    private static final String IMAGE_PLACEHOLDER = "IMAGE";
 
     private static final String SCRIPT_PLACEHOLDER = "SCRIPT";
 
@@ -83,7 +75,6 @@ record RecordingProgram(Path executable, Path recording) {
         [ "$#" -lt 2 ] || shift 2
         if [ "${1:-}" = '--version' ]; then
           printf '%s\\n' 'VERSION'
-          [ -z 'IMAGE' ] || printf '%s\\n' 'IMAGE'
           exit CODE
         fi
         if [ "${1:-}" = 'completion' ]; then
@@ -109,21 +100,6 @@ record RecordingProgram(Path executable, Path recording) {
         case "${JAVA_TOOL_OPTIONS:-}" in
           *-XX:AOTCacheOutput=*) printf '%s' 'cache' > "${JAVA_TOOL_OPTIONS##*-XX:AOTCacheOutput=}" ;;
         esac""";
-
-    private static final String DOCKER = """
-        #!/bin/sh
-        printf '%s\\n' "$@" >> RECORDING
-        if [ "$1" = 'image' ]; then
-          printf '%s\\n' 'IMAGE'
-        fi
-        """;
-
-    private static final String UNREACHABLE_DAEMON = """
-        #!/bin/sh
-        printf '%s\\n' "$@" >> RECORDING
-        printf '%s\\n' 'docker: cannot connect to the Docker daemon' >&2
-        exit 1
-        """;
 
     private static final String CURL = """
         #!/bin/sh
@@ -154,7 +130,12 @@ record RecordingProgram(Path executable, Path recording) {
         """;
 
     /**
-     * Writes a java whose JAR names the runtime image a stood-in docker builds.
+     * Writes a java that opens its version banner as given and ends a JAR with the given exit code.
+     *
+     * <p>The JAR is asked two different questions here and answers each one the way adocent answers
+     * it. A version question is answered with the version, which is what the installer reports.
+     * Anything else is answered the way the installed JAR answers the launcher: standard input is
+     * copied to standard output, a line is written to standard error, and the given code is returned.
      *
      * @param directory the directory to write the program into
      * @param banner    the first line the program answers a version question with
@@ -162,27 +143,7 @@ record RecordingProgram(Path executable, Path recording) {
      * @return the program, together with the file it writes its arguments to
      */
     static RecordingProgram java(Path directory, String banner, int code) {
-        return java(directory, banner, code, IMAGE);
-    }
-
-    /**
-     * Writes a java that opens its version banner as given and ends a JAR with the given exit code.
-     *
-     * <p>The JAR is asked two different questions here and answers each one the way adocent answers
-     * it. A version question is answered with the version and, where the JAR carries an image it could
-     * start, the reference to that image on a second line, which is what the installer counts the
-     * lines of. Anything else is answered the way the installed JAR answers the launcher: standard
-     * input is copied to standard output, a line is written to standard error, and the given code is
-     * returned.
-     *
-     * @param directory the directory to write the program into
-     * @param banner    the first line the program answers a version question with
-     * @param code      the exit code the program returns for anything but its own version question
-     * @param image     the runtime image the JAR reports carrying, or nothing where it carries none
-     * @return the program, together with the file it writes its arguments to
-     */
-    static RecordingProgram java(Path directory, String banner, int code, String image) {
-        return written(directory, "java", answering(banner, code, image, SCRIPT).replace(TRAINING_PLACEHOLDER, TRAINS));
+        return written(directory, "java", answering(banner, code, SCRIPT).replace(TRAINING_PLACEHOLDER, TRAINS));
     }
 
     /**
@@ -196,7 +157,7 @@ record RecordingProgram(Path executable, Path recording) {
      * @param banner    the first line the program answers a version question with
      */
     static void javaTrainingNoCache(Path directory, String banner) {
-        written(directory, "java", answering(banner, 0, IMAGE, SCRIPT).replace(TRAINING_PLACEHOLDER, ""));
+        written(directory, "java", answering(banner, 0, SCRIPT).replace(TRAINING_PLACEHOLDER, ""));
     }
 
     /**
@@ -210,7 +171,7 @@ record RecordingProgram(Path executable, Path recording) {
      * @param banner    the first line the program answers a version question with
      */
     static void javaWritingNoCompletionScript(Path directory, String banner) {
-        written(directory, "java", answering(banner, 0, IMAGE, "").replace(TRAINING_PLACEHOLDER, TRAINS));
+        written(directory, "java", answering(banner, 0, "").replace(TRAINING_PLACEHOLDER, TRAINS));
     }
 
     /**
@@ -224,43 +185,18 @@ record RecordingProgram(Path executable, Path recording) {
     static void javaOn(Path directory, String banner, String system, String processor) {
         written(
             directory, "java",
-            answering(banner, 0, IMAGE, SCRIPT).replace(LINUX, "os.name = " + system)
+            answering(banner, 0, SCRIPT).replace(LINUX, "os.name = " + system)
                 .replace(X64, "os.arch = " + processor)
                 .replace(TRAINING_PLACEHOLDER, TRAINS)
         );
     }
 
-    private static String answering(String banner, int code, String image, String script) {
+    private static String answering(String banner, int code, String script) {
         return JAVA.replace("SYSTEM", LINUX).replace("PROCESSOR", X64).replace("BANNER", banner)
             .replace("COMPLAINT", COMPLAINT)
             .replace("VERSION", VERSION)
-            .replace(IMAGE_PLACEHOLDER, image)
             .replace(SCRIPT_PLACEHOLDER, script)
             .replace("CODE", String.valueOf(code));
-    }
-
-    /**
-     * Writes a docker that answers for a reachable daemon and builds the runtime image of these tests.
-     *
-     * <p>What the installer asks docker is whether a daemon answers, then to build the image, then for
-     * the identity of the image it built. The last of the three is the one that matters to what gets
-     * installed, because the JAR is pinned to whatever it reports.
-     *
-     * @param directory the directory to write the program into
-     * @return the program, together with the file it writes its arguments to
-     */
-    static RecordingProgram docker(Path directory) {
-        return written(directory, "docker", DOCKER.replace(IMAGE_PLACEHOLDER, IMAGE));
-    }
-
-    /**
-     * Writes a docker that is installed and reaches no daemon, which is what a stopped Docker looks
-     * like to an account that has the command.
-     *
-     * @param directory the directory to write the program into
-     */
-    static void unreachableDaemon(Path directory) {
-        written(directory, "docker", UNREACHABLE_DAEMON);
     }
 
     /**

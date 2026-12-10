@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.container.HostSystem;
+import eu.ciechanowiec.adocent.host.HostSystem;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;

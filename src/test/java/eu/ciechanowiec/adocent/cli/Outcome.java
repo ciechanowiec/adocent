@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
+import java.util.Arrays;
+
 /**
  * What one run of a command left behind.
  *
@@ -8,6 +10,26 @@ package eu.ciechanowiec.adocent.cli;
  * @param diagnostics everything the run wrote to its diagnostics
  */
 public record Outcome(ExitCode code, String output, String diagnostics) {
+
+    /**
+     * Reads what a process of the archive left behind, with the exit code the operating system reported.
+     *
+     * <p>A code no value of the scheme carries did not come from adocent: the runtime ended the process
+     * on its own, as it does for one killed for running out of memory. Such a run did not finish, so it
+     * is read as the failure exit code.
+     *
+     * @param code        the exit code the process ended with
+     * @param output      everything the process wrote to its standard output
+     * @param diagnostics everything the process wrote to its standard error
+     * @return what the run left behind
+     */
+    static Outcome exited(int code, String output, String diagnostics) {
+        ExitCode read = Arrays.stream(ExitCode.values())
+            .filter(candidate -> candidate.code() == code)
+            .findFirst()
+            .orElse(ExitCode.FAILED);
+        return new Outcome(read, output, diagnostics);
+    }
 
     boolean silentOnStandardOutput() {
         return this.output().isEmpty();

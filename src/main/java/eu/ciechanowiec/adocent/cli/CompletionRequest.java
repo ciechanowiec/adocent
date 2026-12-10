@@ -37,9 +37,7 @@ public record CompletionRequest() implements CommandRequest {
 
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
-        environment.write(
-            this.presented(script(), environment.elapsed(), environment.decoration())
-        );
+        environment.write(script());
         return ExitCode.COMPLETED;
     }
 

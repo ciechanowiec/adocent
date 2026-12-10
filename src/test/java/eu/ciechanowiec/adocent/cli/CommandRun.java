@@ -1,7 +1,5 @@
 package eu.ciechanowiec.adocent.cli;
 
-import eu.ciechanowiec.adocent.container.ContainerBoundary;
-import eu.ciechanowiec.adocent.container.RuntimeImageReference;
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.JarVersion;
 import java.io.ByteArrayOutputStream;
@@ -15,23 +13,9 @@ import java.nio.file.Path;
 /**
  * One working directory, run against by the commands the way the command line runs them.
  *
- * <p>A run made with no boundary of its own sits inside the runtime image, which is where a container
- * command is performed. Its copy of adocent carries no image reference, exactly as the copy the image
- * carries does not, so it performs the command here rather than handing it to a Docker daemon, and no
- * test that uses it asks for one.
- *
  * @param workingDirectory the directory the commands are run in
- * @param boundary         the side of the container boundary the run is on
  */
-public record CommandRun(Path workingDirectory, ContainerBoundary boundary) {
-
-    /**
-     * The side of the container boundary a copy of adocent inside the runtime image is on. The
-     * reference it names is absent, which is what that copy reads.
-     */
-    public static final ContainerBoundary IN_IMAGE = new ContainerBoundary(
-        new RuntimeImageReference("/container/no-such-reference.txt")
-    );
+public record CommandRun(Path workingDirectory) {
 
     /*
      * Turns the required document fragment rules off, for a test whose document is a fragment of
@@ -58,22 +42,13 @@ public record CommandRun(Path workingDirectory, ContainerBoundary boundary) {
     private static final String TITLE = "= Title\n";
 
     /**
-     * Gives a run over a working directory from inside the runtime image.
-     *
-     * @param workingDirectory the directory the commands are run in
-     */
-    public CommandRun(Path workingDirectory) {
-        this(workingDirectory, IN_IMAGE);
-    }
-
-    /**
      * Makes a directory a Git repository with no commit and gives a run over it.
      *
      * <p>The repository is created first, so that an initialization performed afterwards synchronizes
      * an existing repository rather than setting a new project up with a template of its own.
      *
      * @param directory the directory that becomes the repository root
-     * @return the run over that repository, from inside the runtime image
+     * @return the run over that repository
      */
     public static CommandRun inRepositoryAt(Path directory) {
         IsolatedAccount.repositoryAt(directory);
@@ -153,7 +128,7 @@ public record CommandRun(Path workingDirectory, ContainerBoundary boundary) {
             new PrintStream(reported, true, StandardCharsets.UTF_8),
             watched
         );
-        ExitCode code = new Adocent(streams, this.workingDirectory(), this.boundary(), IsolatedAccount.configured())
+        ExitCode code = new Adocent(streams, this.workingDirectory(), IsolatedAccount.configured())
             .execute(arguments);
         return new Outcome(
             code,

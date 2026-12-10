@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.host;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -27,8 +26,6 @@ class GitDirectoriesTest {
         Files.createDirectory(root.resolve(MARKER));
         GitDirectories directories = GitDirectories.of(new ProjectRepository(root), ABSENT_GIT);
         assertEquals(new GitDirectories(root.resolve(MARKER), root.resolve(MARKER)), directories);
-        assertFalse(directories.apartFrom(root));
-        assertEquals(Path.of(""), directories.withinCommon());
     }
 
     @Test
@@ -42,8 +39,6 @@ class GitDirectoriesTest {
         assertEquals(
             new GitDirectories(common.resolve("worktrees").resolve(SeparatedRepositories.WORKTREE), common), directories
         );
-        assertTrue(directories.apartFrom(linked));
-        assertEquals(Path.of("worktrees", SeparatedRepositories.WORKTREE), directories.withinCommon());
     }
 
     @Test
@@ -56,8 +51,6 @@ class GitDirectoriesTest {
         Path own = workspace.resolve("superproject").resolve(MARKER).resolve("modules")
             .resolve(SeparatedRepositories.SUBMODULE).toRealPath();
         assertEquals(new GitDirectories(own, own), directories);
-        assertTrue(directories.apartFrom(submodule));
-        assertEquals(Path.of(""), directories.withinCommon());
     }
 
     @Test
@@ -108,7 +101,7 @@ class GitDirectoriesTest {
 
     /*
      * A .git file shipped inside a downloaded project could name any repository of the account, which
-     * would then be mounted into the container beside the project.
+     * the preview would then read beside the project.
      */
     @Test
     @SneakyThrows

@@ -29,24 +29,23 @@ import org.junit.jupiter.api.io.TempDir;
  *
  * <p>The archive is started as {@link TracedRun} starts it, the way the launcher does, and the preview
  * is rendered and linted by a worker in the same process, so one record covers both. The run finds Git
- * on its search path and nothing else there: no program that opens a browser, and no Docker, so a
- * preview that tried to start a container could not. The page is read from the address the run
- * prints, once the first update has rendered and its lint has ended, and the run is then stopped the
- * way a person stops it from the terminal, which lets it write its summary and remove its temporary
- * directory.
+ * on its search path and nothing else there, so no program that opens a browser. The page is read
+ * from the address the run prints, once the first update has rendered and its lint has ended, and the
+ * run is then stopped the way a person stops it from the terminal, which lets it write its summary and
+ * remove its temporary directory.
  */
 class OfflineWatchIT {
 
     private static final String DOCUMENT = "README.adoc";
 
-    private static final String WATCHED = "The watched paragraph is rendered without a container.";
+    private static final String WATCHED = "The watched paragraph is rendered in the process.";
 
     private static final Pattern ADDRESS = Pattern.compile("open (http://\\S+/) in one");
 
     private static final Duration PATIENCE = Duration.ofMinutes(2);
 
     @Test
-    void servesThePreviewWithoutAContainerOrReadingOutsideTheRepository(
+    void servesThePreviewWithoutReadingOutsideTheRepository(
         @TempDir Path workspace, @TempDir Path tools
     ) {
         Path project = workspace.resolve("project");

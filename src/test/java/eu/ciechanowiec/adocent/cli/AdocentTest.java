@@ -195,8 +195,7 @@ class AdocentTest {
                 new PrintStream(reported, true, StandardCharsets.UTF_8),
                 false
             ),
-            workspace,
-            CommandRun.IN_IMAGE
+            workspace
         ).execute("completion");
         return new Outcome(code, "", reported.toString(StandardCharsets.UTF_8));
     }

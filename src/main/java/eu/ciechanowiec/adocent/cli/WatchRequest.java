@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
-import eu.ciechanowiec.adocent.container.HostSystem;
 import eu.ciechanowiec.adocent.host.GitDirectories;
+import eu.ciechanowiec.adocent.host.HostSystem;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.host.ShownPath;
@@ -16,8 +16,7 @@ import java.time.Duration;
  *
  * <p>The request is performed in the run that was asked for it. The run serves the preview and keeps
  * it current for as long as it lasts, and a worker in the same process renders and lints each update
- * the way an HTML export and a lint would. Nothing about it needs the runtime image, so it starts no
- * container.
+ * the way an HTML export and a lint would.
  *
  * @param document the document to show
  * @param shown    how the report names the document to the person who asked for it

@@ -25,9 +25,9 @@ import java.util.stream.Stream;
  * adocent as a file they can replace, so the archive carries each such library as the unmodified
  * archive it was published as, and its manifest names each one on the class path at the path it holds
  * inside the archive. The class loader of the application reads those paths relative to the archive on
- * disk and cannot read an archive inside another one. The installer and the runtime image therefore
- * unpack the carried libraries beside the archive once, where the class loader of the application finds
- * them and the startup cache holds their classes.
+ * disk and cannot read an archive inside another one. The installer therefore unpacks the carried
+ * libraries beside the archive once, where the class loader of the application finds them and the
+ * startup cache holds their classes.
  *
  * <p>An archive started with nothing beside it unpacks them into a directory of its own instead, and
  * starts adocent in a class loader of its own that reads the archive and the unpacked libraries

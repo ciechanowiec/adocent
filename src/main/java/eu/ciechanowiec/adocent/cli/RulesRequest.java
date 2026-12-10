@@ -44,8 +44,7 @@ public record RulesRequest(boolean json) implements CommandRequest {
         }
     }
 
-    @Override
-    public String presented(String produced, Elapsed elapsed, Decoration decoration) {
+    private String presented(String produced, Elapsed elapsed, Decoration decoration) {
         return this.json()
             ? produced
             : new RegistryReport(ReportedRule.listedIn(produced), elapsed).text(decoration);

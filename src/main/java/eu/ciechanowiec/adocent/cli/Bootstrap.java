@@ -15,8 +15,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The entry point the archive names, which starts adocent with the libraries the archive carries whole.
  *
- * <p>Where the carried libraries are unpacked beside the archive, as the installer and the runtime image
- * leave them, the class loader of the application already reads them and adocent is started in it.
+ * <p>Where the carried libraries are unpacked beside the archive, as the installer leaves them, the
+ * class loader of the application already reads them and adocent is started in it.
  * Anywhere else, they are unpacked into a directory of their own among the temporary files of the
  * process, and adocent is started in a class loader that reads them, as {@link CarriedLibraries}
  * explains. A run started from compiled classes rather than from the archive reads every library from

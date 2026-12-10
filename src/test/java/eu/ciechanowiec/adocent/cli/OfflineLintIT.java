@@ -24,11 +24,9 @@ import org.junit.jupiter.params.provider.ValueSource;
  * name up anywhere but in the hosts file the process names.
  *
  * <p>The archive is started as {@link TracedRun} starts it, the way the launcher does, so the lint is
- * performed by the one file a reader installs. It is performed in the process rather than handed to a
- * container, since the host this runs on is one the model runtime is built for, and it writes nothing
- * to standard error, so the archive grants what its libraries ask of the runtime. The temporary
- * directory it is given is gone once the run has ended, with the native library the model runtime
- * unpacked into it.
+ * performed by the one file a reader installs. It writes nothing to standard error, so the archive
+ * grants what its libraries ask of the runtime. The temporary directory it is given is gone once the
+ * run has ended, with the native library the model runtime unpacked into it.
  *
  * <p>The project
  * cites a PDF with a text layer set in a font the PDF leaves out, which makes the PDF library choose a

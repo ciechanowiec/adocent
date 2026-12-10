@@ -76,7 +76,7 @@ Verify the evidence and inspect the rendered document before delivery.
 [[requirements]]
 === Requirements
 
-. Install Java feature version `25` and make the `java` command available on `PATH`. Install Git before setting up a xref:#writing-project[writing project]. Install Docker and start its daemon for DOCX xref:#convert-command[conversion]. xref:#lint-command[Linting], xref:#rules-command[rule listing], HTML and PDF conversion, and the xref:#preview[preview] run in the xref:#adocent[installed application] and don't need Docker.
+. Install Java feature version `25` and make the `java` command available on `PATH`. Install Git before setting up a xref:#writing-project[writing project]. xref:#lint-command[Linting], xref:#rules-command[rule listing], xref:#convert-command[conversion] to every format, and the xref:#preview[preview] run in the xref:#adocent[installed application].
 . The xref:#installer[installer] needs `unzip` on `PATH` to unpack the libraries that the application archive carries.
 . The xref:#installer[installer] supports macOS on Apple Silicon, and Linux and Windows Subsystem for Linux on x64 or arm64 processors. It refuses a Java built for another processor, such as an Intel Java on a Mac, because the text recognition doesn't run there.
 . Source installation also requires Maven `3.10.0` or later. Run these commands to check the tools before installing:
@@ -86,11 +86,8 @@ Verify the evidence and inspect the rendered document before delivery.
 java -version
 mvn --version
 git --version
-docker info
 ----
-. The account running Docker must be able to access its daemon. On macOS or Windows with Docker Desktop, start Docker Desktop before running a command that needs a container. Allow Docker to read the directory with the xref:#writing-project[writing project].
-. A repository created with `git worktree add` or `git submodule add` keeps its Git data in the `.git` directory of another repository. A container reads that data without changing it, so allow Docker to read that directory as well.
-. A [[runtime-image]]_runtime image_ is the Docker image in which DOCX xref:#convert-command[conversion] runs for the xref:#adocent[installed application] version. Keep xref:#included-file[included files], images, and xref:#archived-source[archived sources] inside the xref:#writing-project[writing project's] Git repository. The section xref:#paths[] explains the path restrictions.
+. Keep xref:#included-file[included files], images, and xref:#archived-source[archived sources] inside the xref:#writing-project[writing project's] Git repository. The section xref:#paths[] explains the path restrictions.
 
 [[source-installation]]
 === Source Installation
@@ -103,7 +100,7 @@ git clone https://github.com/ciechanowiec/adocent.git
 cd adocent
 ./install.sh
 ----
-. The xref:#installer[installer] uses the local application archive when present and otherwise builds it with Maven. The installer builds the xref:#runtime-image[matching Docker image] and installs a xref:#launcher[launcher] for the current account. No elevated permission is needed.
+. The xref:#installer[installer] uses the local application archive when present and otherwise builds it with Maven. The installer then sets up a xref:#launcher[launcher] for the current account. No elevated permission is needed.
 . The [[launcher]]_launcher_ is the installed `adocent` command. The launcher and application archive are installed under `$HOME/.local/bin/`. If that directory isn't on `PATH`, follow the export command printed by the xref:#installer[installer]. The libraries that the archive carries are unpacked into `$HOME/.local/bin/adocent-lib/`. Verify the installation:
 +
 [source,bash]
@@ -111,7 +108,7 @@ cd adocent
 adocent --version
 adocent --help
 ----
-. [[version-report]]The version command reports xref:#adocent[the application] version and its xref:#runtime-image[matching image] reference. The image installed from source must remain in the local Docker image store. If that image is removed, run the xref:#installer[source installer] again.
+. [[version-report]]The version command reports xref:#adocent[the application] version.
 
 [[release-installation]]
 === Release Installation
@@ -122,7 +119,7 @@ adocent --help
 ----
 curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/ciechanowiec/adocent/main/install.sh | sh
 ----
-. The xref:#installer[installer] downloads the latest release and verifies the archive against its published checksum before installing it. A failure during download, build, or application replacement preserves the previously installed xref:#launcher[launcher] and archive. The xref:#runtime-image[matching released image] is obtained through Docker when needed.
+. The xref:#installer[installer] downloads the latest release and verifies the archive against its published checksum before installing it. A failure during download, build, or application replacement preserves the previously installed xref:#launcher[launcher] and archive.
 
 [[updates-and-removal]]
 === Updates and Removal
@@ -211,7 +208,7 @@ adocent watch README.adoc
 adocent convert README.adoc --to html --to pdf --to docx
 ----
 . The outputs appear beside the input file. Open each xref:#output-format[format] intended for delivery and check its layout, links, figures, code, and notes. xref:#convert-command[Conversion] doesn't perform a xref:#lint-command[lint] run. The section xref:#preview-and-export[] explains output behavior and customization.
-. HTML and PDF exports run in the xref:#adocent[installed application]. DOCX export needs Pandoc, which the xref:#runtime-image[runtime image] provides. A request that includes DOCX therefore runs in the image as a whole, including its other formats.
+. The xref:#adocent[installed application] writes every format, DOCX included.
 
 [[project-files]]
 == Project Files
@@ -317,9 +314,9 @@ Run guideline-review on the full README.adoc
 
 . Input documents and all paths that xref:#adocent[the application] reads or writes must stay inside the xref:#writing-project[writing project's] Git repository. [[symbolic-link-rejection]]Symbolic links are rejected. A configured path is relative to the xref:#project-root[repository root], while an AsciiDoc xref:#included-file[include] is resolved from the file that contains it.
 . The rule covers files that attributes name, such as a style sheet, `docinfo` files, image icons, and PDF cover and background images. An attribute that names a web address stays a link, because xref:#convert-command[conversion] doesn't fetch remote files.
-. xref:#lint-command[Lint] and HTML and PDF xref:#convert-command[conversion] work offline. They open no network connection and look up no host name. The xref:#preview[preview] looks up no host name either and accepts connections only on the local loopback address.
+. xref:#lint-command[Lint] and xref:#convert-command[conversion] to every format work offline. They open no network connection and look up no host name. The xref:#preview[preview] looks up no host name either and accepts connections only on the local loopback address.
 . Apart from the xref:#adocent[installed application], Java, the operating system's library settings, and temporary files they write themselves, these commands and the xref:#preview[preview] read no file outside the xref:#writing-project[writing project's] Git repository. Your own Git configuration and installed fonts therefore don't change findings, exports, or the preview.
-. xref:#lint-command[Lint] and the xref:#preview[preview] read each xref:#archived-source[archived source] under your account, without a container. A source crafted to exploit a defect in a bundled library would run with your account's access, so archive sources only from publishers you trust.
+. xref:#lint-command[Lint] and the xref:#preview[preview] read each xref:#archived-source[archived source] under your account. A source crafted to exploit a defect in a bundled library would run with your account's access, so archive sources only from publishers you trust.
 . An [[included-file]]_included file_ supplies content incorporated into an input through an AsciiDoc include. Use local includes to divide a document into files. The included content forms part of the same document and keeps its original source locations in xref:#finding[findings]. For example, this source includes a local section:
 +
 [source,asciidoc]
@@ -336,7 +333,7 @@ Run guideline-review on the full README.adoc
 [[command-reference]]
 === Command Reference
 
-. Run project commands from the xref:#writing-project[writing project], using a path to the document when the command requires one. Each public command accepts xref:#command-catalog[`--help`] or `-h`. Help, the xref:#version-report[root version option], and xref:#usage-command[`usage`] work without Docker.
+. Run project commands from the xref:#writing-project[writing project], using a path to the document when the command requires one. Each public command accepts xref:#command-catalog[`--help`] or `-h`.
 . The xref:#command-catalog[command catalog] defines accepted invocations, options, arguments, formats, and exit meanings. The `completion` invocation is available for shell setup and is hidden from the public command listing. Option names in each command refer to the declarations in `options`:
 +
 .Command catalog
@@ -366,7 +363,7 @@ adocent convert --help
 ----
 adocent usage > /tmp/adocent-usage.adoc
 ----
-. The command reads the manual and references supplied with the installed application. It works offline without Git, Docker, or an initialized xref:#writing-project[writing project]. Local documents and xref:#configuration-file[project settings] don't change its output. The manual remains in English regardless of the selected writing guidelines.
+. The command reads the manual and references supplied with the installed application. It works offline without Git or an initialized xref:#writing-project[writing project]. Local documents and xref:#configuration-file[project settings] don't change its output. The manual remains in English regardless of the selected writing guidelines.
 . The command accepts no document path. Use `adocent usage --help` for its syntax. An unavailable bundled reference or an unsupported include stops the command with an xref:#operational-failure[operational failure] before it writes any manual text.
 
 [[results]]
@@ -1299,8 +1296,7 @@ Internal prices apply until the end of the quarter.
 [[troubleshooting]]
 == Troubleshooting
 
-. If the shell can't find xref:#launcher[`adocent`], check `$HOME/.local/bin/` and `PATH`. If Java has the wrong feature version, select Java `25` before reinstalling or invoking the launcher. Use xref:#command-catalog[`adocent --help`] to check the launcher without starting Docker.
-. If a command can't start Docker, check `docker info`, daemon availability, directory sharing, and socket permissions. If the matching xref:#runtime-image[locally built image] has been removed, repeat source installation. The image reference is reported by xref:#version-report[`adocent --version`].
+. If the shell can't find xref:#launcher[`adocent`], check `$HOME/.local/bin/` and `PATH`. If Java has the wrong feature version, select Java `25` before reinstalling or invoking the launcher. Use xref:#command-catalog[`adocent --help`] to check the launcher.
 . If a xref:#controlled-file[controlled file] is missing or changed, or Git fails to ignore a required path, run xref:#initialization[`adocent init`]. Review any named nested `.gitignore` conflict. Restore xref:#project-vocabulary[`.adocent/vocabulary.txt`] or let `init` create an empty file if the vocabulary file is missing.
 . If xref:#lint-command[lint] rejects the xref:#project-structure[project structure], restore the required file or directory type. Run xref:#initialization[`adocent init`] to recreate missing paths. Remove an extra entry or move it to a resource directory that allows it. This includes an obsolete `.adocent/adocent.schema.json` from an earlier version. `init` leaves such files untouched.
 . If xref:#configuration-file[configuration] validation fails, correct the exact key or value named by the diagnostic. Check the xref:#configured-version[version], indentation, xref:#configuration-schema[schema], xref:#rule-id[rule ID], and language applicability. Repeating xref:#initialization[`init`] preserves the configuration and therefore won't repair a mistaken setting inside it.

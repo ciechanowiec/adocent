@@ -6,9 +6,8 @@
  * draws the progress of a command that takes long enough to look stopped. Nothing here knows what a
  * command does or how it was written on the command line.
  *
- * <p>The package holds no rule, no document, and no container. It reads the JSON a command already
- * wrote and the severities that JSON names, which is why it can render the answer of a run performed
- * inside the runtime image just as well as the answer of a run performed where it stands.
+ * <p>The package holds no rule and no document. It reads the JSON a command already wrote and the
+ * severities that JSON names.
  */
 @NullMarked
 package eu.ciechanowiec.adocent.report;

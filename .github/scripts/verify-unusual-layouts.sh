@@ -2,30 +2,20 @@
 # Runs the commands of the adocent JAR this checkout builds over repositories whose layout a command
 # once failed on.
 #
-# The Maven tests stand a scripted program in for docker, because nothing adocent contributes to its
-# own verification may require a running Docker daemon. What such a program can't show is whether
-# the real Docker and the real Git inside the runtime image accept what adocent hands them. This
-# script shows that, for a repository whose path holds a colon, one whose path holds a comma and a
-# space, a linked Git worktree, and a Git submodule. Each of them is linted, has its rules listed and
-# is converted to HTML and PDF, which the JAR performs on the host, and is converted to DOCX, which it
-# hands to the runtime image.
-# A run that ends in an operational failure fails the script.
+# The Maven tests run adocent over repositories they make at ordinary paths. This script runs the
+# packaged JAR the way a reader runs it, with the Git of the machine, for a repository whose path
+# holds a colon, one whose path holds a comma and a space, a linked Git worktree, and a Git
+# submodule. Each of them is linted, has its rules listed, and is converted to HTML, PDF and DOCX. A
+# run that ends in an operational failure fails the script.
 #
-# Build the runtime image from this checkout first, then run the script from anywhere:
+# Build the JAR from this checkout first, then run the script from anywhere:
 #
 #   mvn clean package
-#   docker build --tag adocent:verify .
-#   .github/scripts/verify-unusual-layouts.sh adocent:verify
-#
-# The JAR is pinned the way ./install.sh pins it, to the ID the local image store gives the image, so
-# no registry is asked about it. Pinning repackages target/adocent.jar without running the tests,
-# which the build of the image already ran over the same sources.
+#   .github/scripts/verify-unusual-layouts.sh
 #
 # The repositories are made under target/unusual-layouts/ of the checkout and left there for reading.
-# Docker Desktop and Colima share the home directory with their virtual machine, and not the system
-# temporary directory, so a repository made there could not be mounted. The Git configuration of the
-# account is replaced by one written there, so no signing key, hook or template of the account takes
-# part in a commit made here.
+# The Git configuration of the account is replaced by one written there, so no signing key, hook or
+# template of the account takes part in a commit made here.
 
 set -euo pipefail
 
@@ -38,16 +28,10 @@ fail() {
     exit 1
 }
 
-# Pins the JAR to the image the given tag names, and copies it beside the repositories, so the
-# rebuild of target/ by anything else leaves the JAR under test as it was.
-pinned_jar() {
-    local image
-    image="$(docker image inspect --format '{{.Id}}' "$1")" ||
-        fail "Docker knows no image tagged $1. Build it first: docker build --tag $1 ."
-    [[ "${image}" =~ ^sha256:[0-9a-f]{64}$ ]] ||
-        fail "Docker reported ${image} for the image tagged $1, which names no image"
-    report "Pinning the JAR to the runtime image ${image}"
-    mvn --batch-mode --no-transfer-progress --quiet package -DskipTests "-Dadocent.runtime.image=${image}"
+# Copies the JAR beside the repositories, so a rebuild of target/ by anything else leaves the JAR
+# under test as it was.
+copied_jar() {
+    [[ -s target/adocent.jar ]] || fail 'No target/adocent.jar was built. Build it first: mvn clean package'
     cp target/adocent.jar "${JAR}"
 }
 
@@ -82,8 +66,7 @@ project() {
 
 # Lints the document, lists the rules and converts the document. Lint answers 1 when it finds an
 # error, which is a completed assessment, and anything above that is a run that could not assess the
-# document. A conversion to DOCX is the command that crosses into the runtime image, so it is what
-# puts the layout in front of the real Docker and of the Git inside the image.
+# document.
 assessed() {
     local status=0
     (cd "$2" && java -jar "${JAR}" lint README.adoc --json > "${WORK}/answer.json" 2> "${WORK}/diagnostic.txt") ||
@@ -96,8 +79,7 @@ assessed() {
         cat "${WORK}/diagnostic.txt" >&2
         fail "Listing the rules of ${1} failed"
     }
-    converted "$1" "$2" html pdf
-    converted "$1" "$2" docx
+    converted "$1" "$2" html pdf docx
     report "Lint, rules and conversion completed in ${1}"
 }
 
@@ -150,13 +132,13 @@ submodule() {
 }
 
 main() {
-    [[ "$#" -eq 1 ]] || fail "Usage: $0 <tag of the runtime image built from this checkout>"
+    [[ "$#" -eq 0 ]] || fail "Usage: $0"
     cd "$(dirname "$0")/../.."
     WORK="${PWD}/target/unusual-layouts"
     JAR="${WORK}/adocent.jar"
     rm -rf "${WORK}"
     mkdir -p "${WORK}"
-    pinned_jar "$1"
+    copied_jar
     isolated_git
     colon
     comma

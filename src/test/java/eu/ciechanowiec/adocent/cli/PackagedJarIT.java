@@ -44,11 +44,6 @@ import org.junit.jupiter.params.provider.ValueSource;
  * reader. Nothing but running the archive tells the two apart. The archive is run as the build left it,
  * with those libraries unpacked beside it as the installer unpacks them, and as a copy with nothing
  * beside it, which unpacks them for itself.
- *
- * <p>The archive also carries a runtime image reference, which no test classpath does, and a copy
- * built outside a release carries one naming no image at all. A host command needs no image and must
- * run regardless of what the reference says, so what is read here is the copy the build just wrote,
- * in the state the build left it.
  */
 class PackagedJarIT {
 
@@ -119,7 +114,7 @@ class PackagedJarIT {
     }
 
     @Test
-    void writesTheCompleteBundledManualWithoutGitOrDocker(@TempDir Path workspace) {
+    void writesTheCompleteBundledManualWithoutGit(@TempDir Path workspace) {
         Outcome outcome = ranArchive(
             ARCHIVE, workspace, Map.of("PATH", workspace.resolve("no-programs").toString()), "usage"
         );
@@ -313,7 +308,7 @@ class PackagedJarIT {
         builder.redirectOutput(output.toFile());
         builder.redirectError(diagnostics.toFile());
         int code = builder.start().waitFor();
-        return new Outcome(ExitCode.of(code), Files.readString(output), Files.readString(diagnostics));
+        return Outcome.exited(code, Files.readString(output), Files.readString(diagnostics));
     }
 
     private static List<String> invocation(Path archive, String... arguments) {

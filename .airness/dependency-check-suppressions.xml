@@ -39,7 +39,7 @@
             every JLine artifact rather than the module the advisory names.
 
             Mitigation: jline 2.14.6 is present only as a file inside jruby-stdlib, which AsciidoctorJ
-            loads to render documents in the offline conversion container, and no adocent code path
+            loads to render documents offline in the launcher's process, and no adocent code path
             opens a JLine console or a Telnet connection. The entry is removed once AsciidoctorJ pins a
             JRuby release whose standard library no longer carries jline 2.14.6, or once
             Dependency-Check stops matching this coordinate to the advisory.
@@ -55,7 +55,7 @@
             reason: that module belongs to the 3.x line and the archive here carries no telnet class.
 
             Mitigation: jline 2.14.6 is present only as a file inside jruby-stdlib, which AsciidoctorJ
-            loads to render documents in the offline conversion container, and no adocent code path
+            loads to render documents offline in the launcher's process, and no adocent code path
             opens a JLine console or a Telnet connection. The entry is removed once AsciidoctorJ pins a
             JRuby release whose standard library no longer carries jline 2.14.6, or once
             Dependency-Check stops matching this coordinate to the advisory.
@@ -72,7 +72,7 @@
             project neither declares nor resolves jline-groovy.
 
             Mitigation: jline 2.14.6 is present only as a file inside jruby-stdlib, which AsciidoctorJ
-            loads to render documents in the offline conversion container, and no adocent code path
+            loads to render documents offline in the launcher's process, and no adocent code path
             loads a Groovy engine or a JLine console. The entry is removed once AsciidoctorJ pins a
             JRuby release whose standard library no longer carries jline 2.14.6, or once
             Dependency-Check stops matching this coordinate to the advisory.
@@ -89,7 +89,7 @@
             through, and carries no resource detector, no host_id package and no call to kenv.
 
             Mitigation: LanguageTool loads opentelemetry-api through TelemetryProvider while it lints
-            inside the offline container, and the interfaces it declares are the only part of it that
+            offline in the launcher's process, and the interfaces it declares are the only part of it that
             runs. No OpenTelemetry SDK is resolved, so GlobalOpenTelemetry falls back to the no-op
             implementation, which records and sends nothing. The entry is removed once Dependency-Check
             maps the Java library apart from the Go and JavaScript implementations, or once LanguageTool
@@ -105,7 +105,7 @@
             the Java library: it declares constants and executes no command at all.
 
             Mitigation: LanguageTool loads opentelemetry-semconv through TelemetryProvider while it
-            lints inside the offline container, and the constants it declares are the only part of it
+            lints offline in the launcher's process, and the constants it declares are the only part of it
             that is read. No OpenTelemetry SDK is resolved, so GlobalOpenTelemetry falls back to the
             no-op implementation, which records and sends nothing. The entry is removed once
             Dependency-Check maps the Java library apart from the Go and JavaScript implementations, or
@@ -122,7 +122,7 @@
             kind, so nothing in it opens a connection to a collector.
 
             Mitigation: LanguageTool loads opentelemetry-api through TelemetryProvider while it lints
-            inside the offline container, and the interfaces it declares are the only part of it that
+            offline in the launcher's process, and the interfaces it declares are the only part of it that
             runs. No OpenTelemetry SDK is resolved, so GlobalOpenTelemetry falls back to the no-op
             implementation, which records and sends nothing. The entry is removed once Dependency-Check
             maps the Java library apart from the Go and JavaScript implementations, or once LanguageTool
@@ -137,7 +137,7 @@
             The attribute-name catalogue names what an exporter would send and exports nothing itself.
 
             Mitigation: LanguageTool loads opentelemetry-semconv through TelemetryProvider while it
-            lints inside the offline container, and the constants it declares are the only part of it
+            lints offline in the launcher's process, and the constants it declares are the only part of it
             that is read. No OpenTelemetry SDK is resolved, so GlobalOpenTelemetry falls back to the
             no-op implementation, which records and sends nothing. The entry is removed once
             Dependency-Check maps the Java library apart from the Go and JavaScript implementations, or
@@ -156,7 +156,7 @@
             changing the library LanguageTool runs against for no security reason.
 
             Mitigation: LanguageTool loads opentelemetry-api through TelemetryProvider while it lints
-            inside the offline container, and the interfaces it declares are the only part of it that
+            offline in the launcher's process, and the interfaces it declares are the only part of it that
             runs. No OpenTelemetry SDK is resolved, so GlobalOpenTelemetry falls back to the no-op
             implementation, which records and sends nothing. The entry is removed once Dependency-Check
             maps the Java library apart from the Go and JavaScript implementations, or once LanguageTool
@@ -171,7 +171,7 @@
             answered by no release the Java library has published, exactly as for opentelemetry-api.
 
             Mitigation: LanguageTool loads opentelemetry-semconv through TelemetryProvider while it
-            lints inside the offline container, and the constants it declares are the only part of it
+            lints offline in the launcher's process, and the constants it declares are the only part of it
             that is read. No OpenTelemetry SDK is resolved, so GlobalOpenTelemetry falls back to the
             no-op implementation, which records and sends nothing. The entry is removed once
             Dependency-Check maps the Java library apart from the Go and JavaScript implementations, or
@@ -188,7 +188,7 @@
             has no sdk/resource package to hold that file.
 
             Mitigation: LanguageTool loads opentelemetry-semconv through TelemetryProvider while it
-            lints inside the offline container, and the constants it declares are the only part of it
+            lints offline in the launcher's process, and the constants it declares are the only part of it
             that is read. No OpenTelemetry SDK is resolved, so GlobalOpenTelemetry falls back to the
             no-op implementation, which records and sends nothing. The entry is removed once
             Dependency-Check maps the Java library apart from the Go and JavaScript implementations, or
@@ -205,7 +205,7 @@
             header.
 
             Mitigation: LanguageTool loads opentelemetry-semconv through TelemetryProvider while it
-            lints inside the offline container, and the constants it declares are the only part of it
+            lints offline in the launcher's process, and the constants it declares are the only part of it
             that is read. No OpenTelemetry SDK is resolved, so GlobalOpenTelemetry falls back to the
             no-op implementation, which records and sends nothing. The entry is removed once
             Dependency-Check maps the Java library apart from the Go and JavaScript implementations, or
@@ -221,7 +221,7 @@
             made inside, and executes no command.
 
             Mitigation: LanguageTool loads opentelemetry-context through TelemetryProvider while it
-            lints inside the offline container, and the call scope it carries is the only part of it
+            lints offline in the launcher's process, and the call scope it carries is the only part of it
             that runs. No OpenTelemetry SDK is resolved, so GlobalOpenTelemetry falls back to the no-op
             implementation, which records and sends nothing. The entry is removed once Dependency-Check
             maps the Java library apart from the Go and JavaScript implementations, or once LanguageTool
@@ -236,7 +236,7 @@
             call scope sends nothing anywhere, so there is no exporter here to read a response body.
 
             Mitigation: LanguageTool loads opentelemetry-context through TelemetryProvider while it
-            lints inside the offline container, and the call scope it carries is the only part of it
+            lints offline in the launcher's process, and the call scope it carries is the only part of it
             that runs. No OpenTelemetry SDK is resolved, so GlobalOpenTelemetry falls back to the no-op
             implementation, which records and sends nothing. The entry is removed once Dependency-Check
             maps the Java library apart from the Go and JavaScript implementations, or once LanguageTool
@@ -251,7 +251,7 @@
             answered by no release the Java library has published, exactly as for opentelemetry-api.
 
             Mitigation: LanguageTool loads opentelemetry-context through TelemetryProvider while it
-            lints inside the offline container, and the call scope it carries is the only part of it
+            lints offline in the launcher's process, and the call scope it carries is the only part of it
             that runs. No OpenTelemetry SDK is resolved, so GlobalOpenTelemetry falls back to the no-op
             implementation, which records and sends nothing. The entry is removed once Dependency-Check
             maps the Java library apart from the Go and JavaScript implementations, or once LanguageTool

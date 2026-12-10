@@ -14,7 +14,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 /**
  * A tag selection read the way Asciidoctor 2.0.26 reads it, one included file at a time.
  *
- * <p>Every expectation below is what the native reader of the runtime image produced for the same
+ * <p>Every expectation below is what the native Asciidoctor reader produced for the same
  * file and directive, recorded in the B27c native probes. The lines are what the document holds and
  * the complaints are what Asciidoctor warns about, so a selection that drifts from either shows a
  * reader something other than what adocent checked, or checks an empty snippet in silence.

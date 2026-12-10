@@ -43,14 +43,6 @@
 
     <properties>
         <!--
-            The immutable reference to the runtime image, compiled into the JAR the installer writes to
-            the host. The digest is a placeholder until the first release publishes the image, and the
-            release replaces it with the digest of the published OCI image index. Neither the
-            configuration file nor an environment variable can override it, because the only copy a run
-            reads is the resource this property is filtered into.
-        -->
-        <adocent.runtime.image>ghcr.io/ciechanowiec/adocent@sha256:0000000000000000000000000000000000000000000000000000000000000000</adocent.runtime.image>
-        <!--
             The watch preview's scripts and stylesheet, written in TypeScript and checked by the node gates.
             The build compiles them into the archive beside the page that loads them.
         -->
@@ -564,8 +556,8 @@
                 </includes>
             </resource>
             <!--
-                Only what the build itself states is filtered: the runtime image reference, the version
-                this JAR was built as, and the version the configuration file declares. Every other
+                Only what the build itself states is filtered: the version this JAR was built as, and
+                the version the configuration file declares. Every other
                 resource is copied byte for byte, because a controlled initialization resource is
                 compared byte for byte against the file it was written to and a filtered copy of one
                 would never match. The configuration file is an initialized one, which nothing compares
@@ -576,7 +568,6 @@
                 <directory>src/main/resources</directory>
                 <filtering>false</filtering>
                 <excludes>
-                    <exclude>container/runtime-image.txt</exclude>
                     <exclude>host/jar-version.txt</exclude>
                     <exclude>initialization/.adocent/adocent.yaml</exclude>
                 </excludes>
@@ -611,7 +602,6 @@
                 <directory>src/main/resources</directory>
                 <filtering>true</filtering>
                 <includes>
-                    <include>container/runtime-image.txt</include>
                     <include>host/jar-version.txt</include>
                     <include>initialization/.adocent/adocent.yaml</include>
                 </includes>
@@ -697,8 +687,8 @@
                     <!--
                         The libraries the JAR carries use native loading and the supported
                         compatibility access to sun.misc.Unsafe. Java 25 reports either use unless the
-                        process grants it explicitly. The launcher and the image entry point carry the
-                        same two grants, so tests exercise those libraries under the runtime contract
+                        process grants it explicitly. The manifest and the launcher carry the same
+                        two grants, so tests exercise those libraries under the runtime contract
                         without writing dependency warnings around their own output. Late evaluation
                         keeps the JaCoCo agent that the inherited harness adds to argLine.
                     -->
@@ -745,9 +735,8 @@
                         </goals>
                         <!--
                             The inherited configuration of the plugin skips it along with the tests,
-                            for the checks it runs. This copy is no check: the installer packages the
-                            JAR with the tests skipped, and the JAR it packages has to carry the
-                            libraries all the same.
+                            for the checks it runs. This copy is no check: a JAR packaged with the
+                            tests skipped has to carry the libraries all the same.
                         -->
                         <configuration>
                             <skip>false</skip>
@@ -764,21 +753,21 @@
                     The specification requires a self-contained executable JAR, so every library a run
                     reaches travels inside target/adocent.jar: the command grammar, the AsciiDoc parser
                     with JRuby, the grammar engine with its language models, the PDF library with its
-                    decoders, and the runtime of the recognition models. A lint and a rule listing need
-                    nothing but this JAR and Java, and the runtime image starts this same JAR. The
-                    libraries keep their own package names, so each one stays the library it was
-                    published as. The version comes from the inherited plugin-version table, because
-                    the preflight rejects a child-owned version.
+                    decoders, and the runtime of the recognition models. A lint, a rule listing, a
+                    conversion and the preview need nothing but this JAR and Java. The libraries keep
+                    their own package names, so each one stays the library it was published as. The
+                    version comes from the inherited plugin-version table, because the preflight
+                    rejects a child-owned version.
 
                     A library offered only under the GNU Lesser General Public License travels as its
                     own unmodified archive under adocent-lib/ rather than as entries merged into this
                     one, so whoever receives the JAR can replace it with a modified version. Those are
                     the grammar engine, its two language modules, the English tagger dictionary and the
                     regular expression library the engine reads its rules with. The manifest names them
-                    on the class path, relative to the JAR. The installer and the runtime image unpack
-                    them beside the JAR once, so the class loader of the application reads them and the
-                    startup cache holds their classes. A JAR started with nothing beside it unpacks them
-                    into its temporary directory instead, which is what Bootstrap does.
+                    on the class path, relative to the JAR. The installer unpacks them beside the JAR
+                    once, so the class loader of the application reads them and the startup cache
+                    holds their classes. A JAR started with nothing beside it unpacks them into its
+                    temporary directory instead, which is what Bootstrap does.
                 -->
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
@@ -865,18 +854,14 @@
                                         native libraries of JRuby and of the model runtime, all of them
                                         restricted calls. Undeclared, the runtime writes lines of its
                                         own to standard error before the run has said anything, which
-                                        would break the rule that a run reports one diagnostic. The
-                                        runtime image passes the same permission on its command line,
-                                        because it starts the archive by class path rather than as an
-                                        executable JAR.
+                                        would break the rule that a run reports one diagnostic.
                                     -->
                                     <!--
                                         The class path names the libraries carried whole under
                                         adocent-lib/, at the paths they are unpacked to beside the JAR.
                                         The class loader of the application follows these entries
                                         whether the JAR is started with java -jar or named on a class
-                                        path, as the runtime image names it, and passes over an entry
-                                        that names no file.
+                                        path, and passes over an entry that names no file.
                                     -->
                                     <manifestEntries>
                                         <Multi-Release>true</Multi-Release>

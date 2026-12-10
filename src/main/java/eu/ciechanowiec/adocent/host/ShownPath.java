@@ -9,10 +9,6 @@ import java.nio.file.Path;
  * is how the author wrote it and how the shell beside them names it. Any other path is written in
  * full, because a relative path climbing out of the directory reads worse than the path itself.
  *
- * <p>Inside the runtime image the directory the run was started in is the project repository root,
- * so a path the container writes reads relative to the repository, the way findings already name
- * their files.
- *
  * @param directory the directory paths are written relative to, absolute and normalized
  */
 public record ShownPath(Path directory) {

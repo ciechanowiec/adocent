@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.watch;
 
-import eu.ciechanowiec.adocent.container.HostSystem;
+import eu.ciechanowiec.adocent.host.HostSystem;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;

@@ -19,9 +19,9 @@ import java.util.stream.Stream;
  * fixture proving that nothing can be read out of a source needs a source nothing can be read out
  * of, and a blank page is the plainest one.
  *
- * <p>One suffix of the table is missing on purpose. No writer of the runtime image writes the WEBP
- * format, so a file of that suffix is carried in the test resources instead, encoded as text, and
- * is decoded there rather than made here.
+ * <p>One suffix of the table is missing on purpose. No writer the Java runtime carries writes the
+ * WEBP format, so a file of that suffix is carried in the test resources instead, encoded as text,
+ * and is decoded there rather than made here.
  *
  * @param suffixes the suffixes this kind is written under, separated by spaces
  * @param making   what writes a file of this kind under a given name

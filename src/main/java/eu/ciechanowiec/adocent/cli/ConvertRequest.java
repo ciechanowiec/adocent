@@ -1,6 +1,5 @@
 package eu.ciechanowiec.adocent.cli;
 
-import eu.ciechanowiec.adocent.container.ContainerCommand;
 import eu.ciechanowiec.adocent.convert.ConversionRun;
 import eu.ciechanowiec.adocent.convert.OutputFormat;
 import eu.ciechanowiec.adocent.host.FailedRunException;
@@ -14,8 +13,6 @@ import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumSet;
-import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -23,10 +20,8 @@ import java.util.stream.Stream;
 /**
  * Turn one document into every requested output format.
  *
- * <p>What a conversion produces are files rather than text, so it answers with nothing at all and the
- * report is written from the files themselves. That is also why the report is written on the side of
- * the container boundary the files can be read from as the person sees them, which is the host, both
- * when the host performed the conversion and when it handed a DOCX conversion to the image.
+ * <p>What a conversion produces are files rather than text, so the report is written from the files
+ * themselves, once every requested format has been written in one run.
  *
  * @param document the document to convert
  * @param formats  the requested output formats, each named at most once
@@ -64,23 +59,17 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
         return Set.copyOf(this.formats);
     }
 
-    /*
-     * A conversion performed where it was asked for draws its report as soon as the files are written.
-     * Inside the image the report goes into the answer the container hands back, which the host
-     * discards for a report of its own drawn from the same files.
-     */
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
         this.converted(environment);
-        environment.write(this.presented("", environment.elapsed(), environment.decoration()));
+        environment.write(this.reported(environment.elapsed(), environment.decoration()));
         return ExitCode.COMPLETED;
     }
 
     /*
-     * The conversion is drawn over by the progress of the run, as it is while the runtime image performs
-     * it. The progress is taken back before the report is written, so the report starts on a line of
-     * its own, and a conversion that stops the run takes it back as well, so its diagnostic is never
-     * drawn over.
+     * The conversion is drawn over by the progress of the run. The progress is taken back before the
+     * report is written, so the report starts on a line of its own, and a conversion that stops the run
+     * takes it back as well, so its diagnostic is never drawn over.
      */
     private void converted(ProjectEnvironment environment) {
         try (Progress _ = environment.progress(this.label())) {
@@ -90,32 +79,13 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
     }
 
     /*
-     * The answer of a conversion is discarded rather than read, because a conversion has none. What
-     * the report is written from are the files the run wrote, named the way the specification names
-     * them and measured where they can be measured.
+     * The report is written from the files the run wrote, named the way the specification names them
+     * and measured where they can be measured.
      */
-    @Override
-    public String presented(String produced, Elapsed elapsed, Decoration decoration) {
+    String reported(Elapsed elapsed, Decoration decoration) {
         return new ConversionReport(
             this.name(), new ConvertedFiles(this.document(), this.shown()).listed(this.ordered().toList()), elapsed
         ).text(decoration);
-    }
-
-    /*
-     * A DOCX export is the one the runtime image performs. HTML and PDF are produced by libraries
-     * the JAR carries, so a request without DOCX is performed where it was asked for. A
-     * request naming DOCX beside other formats crosses whole, so that one run produces every format in
-     * the order the formats are declared and stops at the first that fails, as a run on either side
-     * does.
-     */
-    @Override
-    public Optional<ContainerCommand> containerCommand() {
-        if (!this.formats().contains(OutputFormat.DOCX)) {
-            return Optional.empty();
-        }
-        return Optional.of(
-            new ContainerCommand(CommandGrammar.CONVERT, List.of(this.document()), this.requested())
-        );
     }
 
     @Override
@@ -142,11 +112,5 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
      */
     private Stream<OutputFormat> ordered() {
         return this.formats().stream().sorted(Comparator.comparing(OutputFormat::label));
-    }
-
-    private List<String> requested() {
-        return this.ordered()
-            .flatMap(format -> Stream.of(CommandGrammar.FORMAT_OPTION, format.label()))
-            .toList();
     }
 }

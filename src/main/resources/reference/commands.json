@@ -100,7 +100,7 @@
         "--version"
       ],
       "kind": "version",
-      "description": "Show the version and the matching runtime image reference, and exit."
+      "description": "Show the version and exit."
     },
     "json": {
       "names": [
