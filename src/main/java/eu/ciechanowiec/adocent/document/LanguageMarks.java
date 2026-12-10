@@ -43,6 +43,8 @@ public record LanguageMarks(DocumentSource source) {
 
     private static final Pattern VERBATIM = Pattern.compile("-{4,}|\\.{4,}|\\+{4,}");
 
+    private static final String CONTINUATION = "+";
+
     private static final int CODE = 1;
 
     /**
@@ -134,8 +136,17 @@ public record LanguageMarks(DocumentSource source) {
         }
     }
 
+    /*
+     * A delimited block ends at its own closing delimiter. A paragraph ends at a blank line, at a list
+     * continuation, and at a delimiter line, which closes the block that encloses the paragraph, such
+     * as the example block a marked paragraph is the only content of.
+     */
     private static boolean ended(String text, boolean fenced, String delimiter) {
-        return fenced ? text.equals(delimiter) : text.isEmpty();
+        if (fenced) {
+            return text.equals(delimiter);
+        }
+        return text.isEmpty() || CONTINUATION.equals(text) || FENCE.matcher(text).matches()
+            || VERBATIM.matcher(text).matches();
     }
 
     /*

@@ -22,6 +22,10 @@ class LanguageMarksTest {
 
     private static final String POLISH = "pl";
 
+    private static final String ENGLISH = "en";
+
+    private static final String POLISH_ROLE = "[.lang-pl]";
+
     @Test
     void keepsOnlyTheContentOfSpansMarkedWithTheLanguage() {
         DocumentSource source = source("The header reads [.lang-pl]#Terminy płatności# and [.lang-de]_Zahlung_.");
@@ -50,7 +54,7 @@ class LanguageMarksTest {
     @Test
     void marksEveryLineOfABlockWithALanguageRole() {
         DocumentSource source = source(
-            "Intro.", "", "[.lang-pl]", "____", "Najemca płaci czynsz.", "Termin mija jutro.", "____", "", "Outro."
+            "Intro.", "", POLISH_ROLE, "____", "Najemca płaci czynsz.", "Termin mija jutro.", "____", "", "Outro."
         );
         Map<Integer, String> blocks = new LanguageMarks(source).blocks();
         assertEquals(Map.of(5, POLISH, 6, POLISH), blocks);
@@ -58,14 +62,39 @@ class LanguageMarksTest {
 
     @Test
     void marksAParagraphWithALanguageRoleUpToItsEnd() {
-        DocumentSource source = source("[.lang-pl]", "Najemca płaci czynsz.", "Termin mija jutro.", "", "Outro.");
+        DocumentSource source = source(POLISH_ROLE, "Najemca płaci czynsz.", "Termin mija jutro.", "", "Outro.");
         assertEquals(Map.of(2, POLISH, 3, POLISH), new LanguageMarks(source).blocks());
+    }
+
+    @Test
+    void endsAMarkedParagraphAtTheDelimiterOfItsEnclosingBlock() {
+        DocumentSource source = source(
+            ". Pierwszy akapit.", "+", "[.bad-example]", "====", "[.lang-en]", "The chairman opens the meeting.",
+            "====", ". Drugi akapit opisuje imiona."
+        );
+        assertEquals(Map.of(6, ENGLISH), new LanguageMarks(source).blocks());
+    }
+
+    @Test
+    void endsAMarkedParagraphAtAListContinuation() {
+        DocumentSource source = source(
+            ". Pierwszy akapit.", "+", "[.lang-en]", "The chair opens the meeting.", "+", "Drugi akapit."
+        );
+        assertEquals(Map.of(4, ENGLISH), new LanguageMarks(source).blocks());
+    }
+
+    @Test
+    void endsAMarkedParagraphAtTheDelimiterOfAnEnclosingSidebar() {
+        DocumentSource source = source(
+            "****", POLISH_ROLE, "Najemca płaci czynsz.", "Termin mija jutro.", "****", "The tenant pays."
+        );
+        assertEquals(Map.of(3, POLISH, 4, POLISH), new LanguageMarks(source).blocks());
     }
 
     @Test
     void keepsDelimitedBlockOwnershipAcrossCommentsAndAttributes() {
         DocumentSource source = source(
-            "[.lang-pl]", "// A comment.", ".Opis", "[role=example]", "====",
+            POLISH_ROLE, "// A comment.", ".Opis", "[role=example]", "====",
             "Pierwszy akapit.", "", "Drugi akapit.", "====", "Outside."
         );
         Map<Integer, String> blocks = new LanguageMarks(source).blocks();
@@ -77,7 +106,7 @@ class LanguageMarksTest {
     @Test
     void leavesCommentsAndAttributesOutOfMarkedWording() {
         DocumentSource source = source(
-            "[.lang-pl]", "  // adocent-disable-next-line English.AmericanSpelling",
+            POLISH_ROLE, "  // adocent-disable-next-line English.AmericanSpelling",
             "Najemca płaci czynsz.", "", ":attribute: wpis"
         );
         List<SourceLine> kept = new LanguageMarks(source).in(POLISH, UnaryOperator.identity());
@@ -88,7 +117,7 @@ class LanguageMarksTest {
     @Test
     void doesNotExtendALanguageRolePastAVerbatimBlock() {
         DocumentSource source = source(
-            "[.lang-pl]", "[source,text]", "----", "not prose", "----", "Unmarked prose."
+            POLISH_ROLE, "[source,text]", "----", "not prose", "----", "Unmarked prose."
         );
         assertFalse(new LanguageMarks(source).blocks().containsKey(6));
     }
@@ -96,7 +125,7 @@ class LanguageMarksTest {
     @Test
     void hidesMarkedWordingFromTheWordingOfTheDocument() {
         DocumentSource source = source(
-            "The header reads [.lang-pl]#Terminy płatności#.", "[.lang-pl]", "Najemca płaci."
+            "The header reads [.lang-pl]#Terminy płatności#.", POLISH_ROLE, "Najemca płaci."
         );
         DocumentSource masked = new AuthorWording(source).masked();
         assertFalse(masked.at(1).text().contains("płatności"));
