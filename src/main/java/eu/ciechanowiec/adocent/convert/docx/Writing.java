@@ -15,12 +15,17 @@ import java.util.concurrent.atomic.AtomicInteger;
  * for, starting above every relationship the reference document numbers. Whether the next paragraph
  * of body text opens a passage is remembered here too, because a heading or a block that is not a
  * paragraph opens one and the first paragraph after it closes it again, wherever both are written.
+ * Whether the paragraphs written next stand inside a table is remembered here as well, and the end
+ * of any table clears it, even the end of a table nested in the cell of another, so the plain
+ * paragraphs written after a nested table in the same outer table are no longer set compact.
  */
 final class Writing {
 
     private final AtomicInteger counter;
 
     private final AtomicBoolean opening;
+
+    private final AtomicBoolean tabulating;
 
     private final Notes notes;
 
@@ -38,6 +43,7 @@ final class Writing {
     Writing(int numbered, Path directory) {
         this.counter = new AtomicInteger(numbered);
         this.opening = new AtomicBoolean(true);
+        this.tabulating = new AtomicBoolean(false);
         this.notes = new Notes();
         this.hyperlinks = new TreeMap<>();
         this.directory = directory;
@@ -111,5 +117,28 @@ final class Writing {
      */
     void paragraphWritten() {
         this.opening.set(false);
+    }
+
+    /**
+     * Tells whether the paragraphs written next stand inside a table.
+     *
+     * @return whether they stand inside one
+     */
+    boolean tabulating() {
+        return this.tabulating.get();
+    }
+
+    /**
+     * Remembers that the cells of a table are written next.
+     */
+    void tableOpened() {
+        this.tabulating.set(true);
+    }
+
+    /**
+     * Remembers that a table was written, so the paragraphs written next stand inside none.
+     */
+    void tableClosed() {
+        this.tabulating.set(false);
     }
 }

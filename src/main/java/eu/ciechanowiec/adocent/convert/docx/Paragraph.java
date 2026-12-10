@@ -11,6 +11,7 @@ import java.util.List;
  * is not a paragraph is set in the first paragraph style, and every other one in the body text style.
  * A plain paragraph is a paragraph without paragraph semantics, such as the title of a formal
  * paragraph, and differs from a paragraph only inside a list or a table, where it is set compact.
+ * Whether a paragraph stands inside a table is what the writing of the document remembers.
  *
  * @param content the running text of the paragraph
  * @param plain   whether the paragraph carries no paragraph semantics
@@ -20,8 +21,8 @@ record Paragraph(Inlines content, boolean plain) implements Block {
     @Override
     public void written(Body body) {
         boolean opening = body.writing().opening();
-        ParagraphLook look = this.plain() && body.look().compact()
-            ? body.look().styled(ParagraphStyle.COMPACT) : body.look();
+        boolean compact = body.look().compact() || body.writing().tabulating();
+        ParagraphLook look = this.plain() && compact ? body.look().styled(ParagraphStyle.COMPACT) : body.look();
         List<String> properties = look.properties();
         String written = properties.isEmpty() ? bodyText(opening)
             : "<w:pPr>" + String.join("", properties) + "</w:pPr>";

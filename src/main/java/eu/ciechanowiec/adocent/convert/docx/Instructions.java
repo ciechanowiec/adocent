@@ -12,8 +12,9 @@ import org.w3c.dom.Text;
  *
  * <p>The line break is the one instruction that stands for something in the document. The others
  * mark the table of contents, section numbering, thematic breaks and page breaks, which the
- * conversion writes by other means, so they are passed over. Any other instruction is one the
- * writer does not know.
+ * conversion writes by other means, or hint at how a DocBook stylesheet lays out a table, which a
+ * word processor decides for itself, so they are passed over. The one hint the writer does read, the
+ * width of a table, the table reads for itself. Any other instruction is one the writer does not know.
  */
 @UtilityClass
 final class Instructions {
@@ -21,7 +22,7 @@ final class Instructions {
     private static final String BREAK = "asciidoc-br";
 
     private static final Set<String> PASSED = Set.of(
-        "asciidoc-toc", "asciidoc-numbered", "asciidoc-hr", "asciidoc-pagebreak"
+        "asciidoc-toc", "asciidoc-numbered", "asciidoc-hr", "asciidoc-pagebreak", "dbfo", "dbhtml"
     );
 
     /**

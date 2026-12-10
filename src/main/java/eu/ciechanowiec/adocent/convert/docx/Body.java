@@ -44,11 +44,27 @@ record Body(Writing writing, List<String> output, ParagraphLook look) {
     }
 
     /**
-     * Writes blocks, one after another.
+     * Gives the same body, with one more paragraph property beyond the style, such as an alignment.
+     *
+     * @param property the element of the paragraph properties
+     * @return the body writing its paragraphs with that property, written before the ones around it
+     */
+    Body adjusted(String property) {
+        return new Body(this.writing(), this.output(), this.look().adjusted(property));
+    }
+
+    /**
+     * Writes blocks, one after another, with an empty paragraph between two tables that meet, which
+     * a word processor would otherwise join into one table.
      *
      * @param blocks the blocks
      */
     void written(List<Block> blocks) {
-        blocks.forEach(block -> block.written(this));
+        for (int index = 0; index < blocks.size(); index++) {
+            if (index > 0 && blocks.get(index - 1) instanceof Table && blocks.get(index) instanceof Table) {
+                this.element(Table.SEPARATOR);
+            }
+            blocks.get(index).written(this);
+        }
     }
 }
