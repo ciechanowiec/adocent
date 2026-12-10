@@ -1,0 +1,46 @@
+# Lexes code and reads the styles of a theme with the Rouge adapter that highlights the code of a page,
+# for the DOCX writer, which sets code outside any rendering. The code is lexed by the lexer a page picks
+# for its language, and a language the page would set as plain text is told nothing. A theme the page
+# does not know is read as the theme the page falls back to. The request comes from the Java side,
+# handed over as a document attribute, and so do the answers. The runtime is shared, so a parse
+# carrying no request is read as it always is.
+class AdocentRougeLexing < Asciidoctor::Extensions::Treeprocessor
+  def process(document)
+    lexing = document.attr 'adocent-code-lexing'
+    reading = document.attr 'adocent-theme-reading'
+    lexed document, lexing unless lexing.nil?
+    themed document, reading unless reading.nil?
+    document
+  end
+
+  def lexed(document, lexing)
+    adapter = highlighter document
+    code = lexing.code
+    lexer = adapter.create_lexer document, code, lexing.language, {}
+    return if lexer.is_a? ::Rouge::Lexers::PlainText
+
+    lexer.lex(code) { |token, text| lexing.tokens.accept token.qualname, text }
+  end
+
+  def themed(document, reading)
+    highlighter document
+    theme = ::Rouge::Theme.find(reading.theme) || ::Rouge::Theme.find(adapter_default)
+    reading.tokens.each do |name|
+      token = ::Rouge::Token[name]
+      raise %(Rouge knows no token #{name}) if token.nil?
+
+      reading.rules.accept name, theme.get_style(token).rendered_rules.to_a.join(';')
+    end
+  end
+
+  def highlighter(document)
+    adapter = document.syntax_highlighter
+    raise 'The Rouge highlighter is unavailable' unless adapter && adapter.name == 'rouge' && adapter.highlight?
+
+    adapter
+  end
+
+  def adapter_default
+    Asciidoctor::SyntaxHighlighter::RougeAdapter::DEFAULT_STYLE
+  end
+end

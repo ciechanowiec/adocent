@@ -34,23 +34,37 @@ final class Writing {
 
     private final SortedMap<String, Integer> hyperlinks;
 
-    private final Path directory;
+    private final Resources resources;
 
     /**
-     * Starts the writing of one document.
+     * Starts the writing of one document whose reference document sets no width of the text and whose
+     * pictures are read from its own directory alone.
      *
      * @param numbered  the highest number the reference document and the parts every document carries
      *                  already take
      * @param directory the directory the resources the document points at are resolved against
      */
     Writing(int numbered, Path directory) {
+        this(numbered, PictureFiles.confined(directory), TextWidth.UNSET);
+    }
+
+    /**
+     * Starts the writing of one document.
+     *
+     * @param numbered the highest number the reference document and the parts every document carries
+     *                 already take
+     * @param files    the files the pictures of the document are read from, which resolve the
+     *                 resources the document points at against its directory
+     * @param width    the width of the text, which no picture is drawn wider than
+     */
+    Writing(int numbered, PictureFiles files, TextWidth width) {
         this.counter = new AtomicInteger(numbered);
         this.opening = new AtomicBoolean(true);
         this.tabulating = new AtomicBoolean(false);
         this.notes = new Notes();
         this.lists = new ListNumbers();
         this.hyperlinks = new TreeMap<>();
-        this.directory = directory;
+        this.resources = new Resources(new Pictures(files, width), Highlighting.carried());
     }
 
     /**
@@ -100,12 +114,21 @@ final class Writing {
     }
 
     /**
-     * Gives the directory the resources the document points at are resolved against.
+     * Gives the pictures the document embeds.
      *
-     * @return the directory of the document
+     * @return the pictures of the document
      */
-    Path directory() {
-        return this.directory;
+    Pictures pictures() {
+        return this.resources.pictures();
+    }
+
+    /**
+     * Gives the highlighting the code of the document is split into tokens with.
+     *
+     * @return the highlighting
+     */
+    Highlighting highlighting() {
+        return this.resources.highlighting();
     }
 
     /**

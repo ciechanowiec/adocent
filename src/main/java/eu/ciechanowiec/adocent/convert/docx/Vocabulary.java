@@ -37,13 +37,15 @@ record Vocabulary(Map<String, BlockElement> blocks, Map<String, InlineElement> i
                 List.of(
                     SectionElements.blocks(), ProseElements.blocks(), TableElements.blocks(), ListElements.blocks(),
                     DefinitionElements.blocks(), QuotationElements.blocks(), BoxElements.blocks(),
-                    BibliographyElements.blocks(), HtmlElements.blocks()
+                    BibliographyElements.blocks(), HtmlElements.blocks(), CodeElements.blocks(),
+                    EquationElements.blocks(), PictureElements.blocks()
                 )
             ),
             joined(
                 List.of(
                     PhraseElements.inlines(), ReferenceElements.inlines(), InterfaceElements.inlines(),
-                    QuotationElements.inlines(), BibliographyElements.inlines()
+                    QuotationElements.inlines(), BibliographyElements.inlines(), HtmlElements.inlines(),
+                    EquationElements.inlines(), PictureElements.inlines()
                 )
             )
         );

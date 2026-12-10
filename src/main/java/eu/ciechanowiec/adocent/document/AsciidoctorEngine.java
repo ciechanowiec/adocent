@@ -106,7 +106,8 @@ public record AsciidoctorEngine(Asciidoctor engine) {
      * <p>The handler is registered for the length of the parse and taken off again after it, however
      * the parse turns out, because the engine is shared and a complaint belongs to the parse that
      * raised it. A handler left on by a parse that failed would go on collecting the complaints of
-     * every later parse into the collection of the one that ended.
+     * every later parse into the collection of the one that ended. A parse carrying a request to lex
+     * code or to read a theme, as {@link Rouge} hands one over, is answered along the way.
      *
      * @param text    the sources to parse
      * @param options how to parse them
@@ -281,14 +282,17 @@ public record AsciidoctorEngine(Asciidoctor engine) {
         byte[] languages = new CarriedResource("/embedded/reading/code-languages.rb").bytes();
         byte[] titles = new CarriedResource("/embedded/reading/block-titles.rb").bytes();
         byte[] errors = new CarriedResource("/embedded/reading/highlight-errors.rb").bytes();
+        byte[] lexing = new CarriedResource("/embedded/reading/rouge-lexing.rb").bytes();
         try (
             ByteArrayInputStream languageSource = new ByteArrayInputStream(languages);
             ByteArrayInputStream titleSource = new ByteArrayInputStream(titles);
-            ByteArrayInputStream errorSource = new ByteArrayInputStream(errors)
+            ByteArrayInputStream errorSource = new ByteArrayInputStream(errors);
+            ByteArrayInputStream lexingSource = new ByteArrayInputStream(lexing)
         ) {
             ExtensionGroup group = this.engine.createGroup().loadRubyClass(languageSource).loadRubyClass(titleSource)
-                .loadRubyClass(errorSource).rubyTreeprocessor("AdocentCodeLanguages")
-                .rubyTreeprocessor("AdocentBlockTitles").rubyTreeprocessor("AdocentHighlightErrors");
+                .loadRubyClass(errorSource).loadRubyClass(lexingSource).rubyTreeprocessor("AdocentCodeLanguages")
+                .rubyTreeprocessor("AdocentBlockTitles").rubyTreeprocessor("AdocentHighlightErrors")
+                .rubyTreeprocessor("AdocentRougeLexing");
             group.register();
             return group;
         }

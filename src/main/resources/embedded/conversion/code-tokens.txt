@@ -1,0 +1,47 @@
+# The character styles the tokens of highlighted code are set in, one style a line: the identifier of
+# the style, the Rouge token type whose style in the theme of the code the character style takes, and
+# every other token type set in it. A token type named nowhere is set in the style of the nearest type
+# above it in the Rouge hierarchy that is named, and one with no named type above it in NormalTok. The
+# styles bear the names word processors already know for these kinds of token, and the kinds with no
+# such name, which a theme still sets apart, bear names made the same way. A converted document carries
+# the styles in this order.
+KeywordTok Keyword Keyword.Constant Keyword.Declaration Keyword.Pseudo Keyword.Variable Literal.String.Affix
+ControlFlowTok Keyword.Reserved
+ImportTok Keyword.Namespace
+DataTypeTok Keyword.Type Name.Class
+DecValTok Literal.Number
+BaseNTok Literal.Number.Hex Literal.Number.Oct Literal.Number.Bin
+FloatTok Literal.Number.Float
+CharTok Literal.String.Char
+SpecialCharTok Literal.String.Escape
+StringTok Literal.String
+VerbatimStringTok Literal.String.Backtick Literal.String.Heredoc
+SpecialStringTok Literal.String.Regex
+SymbolTok Literal.String.Symbol
+DocumentationTok Literal.String.Doc
+CommentTok Comment
+CommentVarTok Comment.Special
+PreprocessorTok Comment.Preproc
+AnnotationTok Name.Decorator
+OtherTok Other
+FunctionTok Name.Function Name.Exception Name.Label
+VariableTok Name.Variable
+ConstantTok Name.Constant
+AttributeTok Name.Attribute
+BuiltInTok Name.Builtin
+BuiltInPseudoTok Name.Builtin.Pseudo
+ExtensionTok Name.Namespace
+TagTok Name.Tag
+EntityTok Name.Entity
+OperatorTok Operator
+ErrorTok Error
+AlertTok Generic.Error Generic.Traceback
+DeletedTok Generic.Deleted
+InsertedTok Generic.Inserted
+EmphTok Generic.Emph
+StrongTok Generic.Strong
+HeadingTok Generic.Heading
+SubheadingTok Generic.Subheading
+OutputTok Generic.Output
+PromptTok Generic.Prompt
+NormalTok Text

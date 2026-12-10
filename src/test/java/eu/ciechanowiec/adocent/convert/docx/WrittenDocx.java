@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
 import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -67,7 +68,8 @@ record WrittenDocx(Map<String, byte[]> parts) {
      */
     static WrittenDocx of(Path root, String docbook, String language, Path reference) {
         Path target = root.resolve("written.docx");
-        new DocbookDocx(reference, language, "Contents").written(docbook, root, target);
+        new DocbookDocx(reference, language, "Contents", DocbookDocx.DEFAULT_THEME, new ProjectRepository(root))
+            .written(docbook, root, target);
         return read(target);
     }
 

@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.w3c.dom.Element;
@@ -13,10 +14,18 @@ import org.w3c.dom.Element;
  *
  * @param styles   the styles part of the reference document
  * @param language the tag of the language the document is written in
+ * @param tokens   the character styles of the tokens of highlighted code, one style each
  */
-record StylesPart(Element styles, String language) {
+record StylesPart(Element styles, String language, List<String> tokens) {
 
     private static final String ID = "styleId";
+
+    /**
+     * Copies the token styles so that the part holds what it was given and nothing reaches them after.
+     */
+    StylesPart {
+        tokens = List.copyOf(tokens);
+    }
 
     /**
      * Writes the styles part.
@@ -32,7 +41,7 @@ record StylesPart(Element styles, String language) {
             .map(style -> style.getAttributeNS(WordNamespaces.MAIN, ID)).collect(Collectors.toSet());
         String written = PartMarkup.compact(this.styles());
         int closing = written.lastIndexOf("</");
-        return WordNamespaces.DECLARATION + written.substring(0, closing) + CodeStyles.missing(defined)
+        return WordNamespaces.DECLARATION + written.substring(0, closing) + CodeStyles.missing(defined, this.tokens())
             + written.substring(closing);
     }
 }

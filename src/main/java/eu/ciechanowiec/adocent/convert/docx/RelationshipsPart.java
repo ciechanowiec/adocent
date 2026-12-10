@@ -11,14 +11,18 @@ import java.util.stream.IntStream;
  *
  * <p>The parts every document carries are related to the document under the numbers just above the
  * highest number the reference document takes, the numbering part under the highest of them. The
- * headers and footers of the reference document keep the relationships it gives them. Every address
- * linked to is related to the document and to its notes alike, ordered by the address.
+ * headers and footers of the reference document keep the relationships it gives them. The pictures
+ * the document embeds are related to the document alone, after them. Every address linked to is
+ * related to the document and to its notes alike, ordered by the address.
  *
  * @param numbered   the highest number the reference document takes
  * @param carried    the relationships of the headers and footers of the reference document
+ * @param pictures   the relationships of the pictures the document embeds
  * @param hyperlinks every address linked to, with the number of its relationship
  */
-record RelationshipsPart(int numbered, List<String> carried, SequencedMap<String, Integer> hyperlinks) {
+record RelationshipsPart(
+    int numbered, List<String> carried, List<String> pictures, SequencedMap<String, Integer> hyperlinks
+) {
 
     /**
      * How many parts every document carries a relationship to, which the numbers of its other
@@ -40,6 +44,7 @@ record RelationshipsPart(int numbered, List<String> carried, SequencedMap<String
      */
     RelationshipsPart {
         carried = List.copyOf(carried);
+        pictures = List.copyOf(pictures);
     }
 
     /**
@@ -69,8 +74,8 @@ record RelationshipsPart(int numbered, List<String> carried, SequencedMap<String
     String document() {
         String parts = IntStream.range(0, PARTS.size()).map(index -> PARTS.size() - 1 - index)
             .mapToObj(this::part).collect(Collectors.joining());
-        return WordNamespaces.DECLARATION + OPENING + ">" + parts + String.join("", this.carried()) + this.links()
-            + CLOSING;
+        return WordNamespaces.DECLARATION + OPENING + ">" + parts + String.join("", this.carried())
+            + String.join("", this.pictures()) + this.links() + CLOSING;
     }
 
     /**

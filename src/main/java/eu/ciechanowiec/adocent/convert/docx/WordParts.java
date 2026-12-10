@@ -2,10 +2,11 @@ package eu.ciechanowiec.adocent.convert.docx;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Optional;
 import java.util.SequencedMap;
+import java.util.stream.Stream;
 import org.w3c.dom.Element;
 
 /**
@@ -30,31 +31,39 @@ record WordParts(
     /**
      * Writes the parts of one document.
      *
-     * @param document  the document
-     * @param directory the directory the resources the document points at are resolved against
+     * <p>The pictures the document embeds are carried after its settings, and typed and related to
+     * after the parts it carries from the reference document.
+     *
+     * @param document the document
+     * @param files    the files the pictures of the document are read from
+     * @param theme    the theme the code of the document is highlighted in
      * @return the bytes of every part, under its name, in the order the archive lists them
      */
-    SequencedMap<String, byte[]> written(DocbookDocument document, Path directory) {
+    SequencedMap<String, byte[]> written(DocbookDocument document, PictureFiles files, CodeTheme theme) {
         CarriedParts carried = new CarriedParts(this.reference(), this.bundled());
-        Writing writing = new Writing(carried.numbered() + RelationshipsPart.CARRIED, directory);
-        String body = new DocumentPart(document, this.layout(), this.contents(), this.language()).markup(writing);
+        Element layout = this.layout();
+        Writing writing = new Writing(carried.numbered() + RelationshipsPart.CARRIED, files, TextWidth.of(layout));
+        String body = new DocumentPart(document, layout, this.contents(), this.language()).markup(writing);
+        SequencedMap<String, byte[]> pictures = writing.pictures().parts();
         SequencedMap<String, byte[]> parts = new LinkedHashMap<>();
-        put(
-            parts, "[Content_Types].xml",
-            new ContentTypesPart(carried.headers(), carried.footers(), carried.media()).markup()
-        );
+        List<String> media = Stream.concat(carried.media().stream(), pictures.sequencedKeySet().stream()).toList();
+        put(parts, "[Content_Types].xml", new ContentTypesPart(carried.headers(), carried.footers(), media).markup());
         put(parts, "_rels/.rels", RelationshipsPart.packaged());
         put(parts, "word/document.xml", body);
         RelationshipsPart relationships = new RelationshipsPart(
-            carried.numbered(), carried.relationships(), writing.hyperlinks()
+            carried.numbered(), carried.relationships(), writing.pictures().relationships(), writing.hyperlinks()
         );
         put(parts, "word/_rels/document.xml.rels", relationships.document());
         put(parts, "word/_rels/footnotes.xml.rels", relationships.notes());
         put(parts, "word/numbering.xml", NumberingPart.markup(writing.lists()));
-        put(parts, "word/styles.xml", new StylesPart(this.markup("word/styles.xml"), this.language().tag()).markup());
+        StylesPart styles = new StylesPart(
+            this.markup("word/styles.xml"), this.language().tag(), theme.styles(writing.highlighting())
+        );
+        put(parts, "word/styles.xml", styles.markup());
         put(parts, "word/footnotes.xml", NotePart.footnotes(writing.notes().markup()));
         put(parts, "word/comments.xml", NotePart.comments());
         this.described(parts, document.head());
+        parts.putAll(pictures);
         parts.putAll(carried.parts());
         return parts;
     }

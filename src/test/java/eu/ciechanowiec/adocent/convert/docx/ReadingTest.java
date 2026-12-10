@@ -21,8 +21,8 @@ class ReadingTest {
     @Test
     void refusesAnElementWithoutAReadingNamingItAndWhereItStands(@TempDir Path root) {
         assertEquals(
-            "The DOCX writer cannot convert the DocBook element <b> inside <simpara>",
-            refusal(root, "<simpara>a <b>raw</b></simpara>")
+            "The DOCX writer cannot convert the DocBook element <bogus> inside <simpara>",
+            refusal(root, "<simpara>a <bogus>raw</bogus></simpara>")
         );
     }
 
