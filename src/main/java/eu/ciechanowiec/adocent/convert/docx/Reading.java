@@ -1,0 +1,166 @@
+package eu.ciechanowiec.adocent.convert.docx;
+
+import eu.ciechanowiec.adocent.host.FailedRunException;
+import java.util.ArrayList;
+import java.util.List;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.ProcessingInstruction;
+import org.w3c.dom.Text;
+
+/**
+ * The reading of one DocBook document, at one place in it.
+ *
+ * <p>Every element is read through the vocabulary, and an element the vocabulary has no reading for
+ * stops the conversion with an error naming it, rather than being dropped. A title is never read as
+ * a block of its own, because the element it titles reads it. Between blocks, nothing but whitespace
+ * may stand as text, and the only processing instructions read are the line break, which stands in running text,
+ * and the ones that mark what the conversion already took care of, which are passed over.
+ *
+ * @param vocabulary the readings of the elements
+ * @param targets    the identified elements of the document
+ * @param depth      how many sections the place stands inside
+ * @param quotes     how many quotations the place stands inside
+ */
+record Reading(Vocabulary vocabulary, Targets targets, int depth, int quotes) {
+
+    private static final String TITLE = "title";
+
+    /**
+     * Starts the reading of a document at its root.
+     *
+     * @param vocabulary the readings of the elements
+     * @param targets    the identified elements of the document
+     * @return the reading of the document
+     */
+    static Reading of(Vocabulary vocabulary, Targets targets) {
+        return new Reading(vocabulary, targets, 0, 0);
+    }
+
+    /**
+     * Gives the reading one section further in.
+     *
+     * @return the reading inside a section
+     */
+    Reading deeper() {
+        return new Reading(this.vocabulary(), this.targets(), this.depth() + 1, this.quotes());
+    }
+
+    /**
+     * Gives the reading one quotation further in.
+     *
+     * @return the reading inside a quotation
+     */
+    Reading quoted() {
+        return new Reading(this.vocabulary(), this.targets(), this.depth(), this.quotes() + 1);
+    }
+
+    /**
+     * Reads every node an element holds as blocks, except its title.
+     *
+     * @param parent the element
+     * @return the blocks
+     */
+    List<Block> blocks(Element parent) {
+        List<Block> blocks = new ArrayList<>();
+        Nodes.children(parent).forEach(node -> blocks.addAll(this.block(node, parent)));
+        return blocks;
+    }
+
+    /**
+     * Reads one node standing between blocks.
+     *
+     * @param node   the node
+     * @param parent the element holding it
+     * @return the blocks it stands for
+     */
+    List<Block> block(Node node, Element parent) {
+        return switch (node) {
+            case Element element when TITLE.equals(element.getLocalName()) -> List.of();
+            case Element element -> this.vocabulary().block(element.getLocalName())
+                .orElseThrow(() -> unsupported(element, parent)).blocks(element, this);
+            case Text text when text.getData().isBlank() -> List.of();
+            case ProcessingInstruction instruction when Instructions.passed(instruction) -> List.of();
+            case null, default -> throw unexpected(node, parent);
+        };
+    }
+
+    /**
+     * Reads every node an element holds as running text.
+     *
+     * @param parent the element
+     * @return the running text
+     */
+    Inlines inlines(Element parent) {
+        return Nodes.children(parent).stream().map(node -> this.inline(node, parent))
+            .reduce(Inlines.empty(), Inlines::plus);
+    }
+
+    /**
+     * Reads one node standing in running text.
+     *
+     * @param node   the node
+     * @param parent the element holding it
+     * @return the running text it stands for
+     */
+    Inlines inline(Node node, Element parent) {
+        return switch (node) {
+            case Element element -> this.vocabulary().inline(element.getLocalName())
+                .orElseThrow(() -> unsupported(element, parent)).inlines(element, this);
+            case Text text -> TextTokens.of(text.getData());
+            case ProcessingInstruction instruction when Instructions.broken(instruction) -> Inlines.of(new LineBreak());
+            case ProcessingInstruction instruction when Instructions.passed(instruction) -> Inlines.empty();
+            case null, default -> throw unexpected(node, parent);
+        };
+    }
+
+    /**
+     * Reads an element whose running text may hold blocks, as a paragraph does.
+     *
+     * <p>Each stretch of running text between the blocks is a paragraph of its own, and a stretch that
+     * holds nothing once trimmed is no paragraph at all.
+     *
+     * @param parent the element
+     * @return the paragraphs and blocks it holds, in order
+     */
+    List<Block> paragraphs(Element parent) {
+        List<Block> blocks = new ArrayList<>();
+        List<Node> pending = new ArrayList<>();
+        for (Node node : Nodes.children(parent)) {
+            if (this.standsApart(node)) {
+                blocks.addAll(this.paragraph(pending, parent));
+                pending.clear();
+                blocks.addAll(this.block(node, parent));
+            } else {
+                pending.add(node);
+            }
+        }
+        blocks.addAll(this.paragraph(pending, parent));
+        return blocks;
+    }
+
+    private boolean standsApart(Node node) {
+        return node instanceof Element element && this.vocabulary().block(element.getLocalName()).isPresent()
+            && this.vocabulary().inline(element.getLocalName()).isEmpty();
+    }
+
+    private List<Block> paragraph(List<Node> nodes, Element parent) {
+        Inlines content = nodes.stream().map(node -> this.inline(node, parent))
+            .reduce(Inlines.empty(), Inlines::plus).trimmed();
+        return content.isEmpty() ? List.of() : List.of(new Paragraph(content, false));
+    }
+
+    private static FailedRunException unsupported(Element element, Element parent) {
+        return new FailedRunException(
+            "The DOCX writer cannot convert the DocBook element <%s> inside <%s>"
+                .formatted(element.getLocalName(), parent.getLocalName())
+        );
+    }
+
+    private static FailedRunException unexpected(Node node, Element parent) {
+        return new FailedRunException(
+            "The DOCX writer cannot convert the DocBook %s inside <%s>"
+                .formatted(Instructions.described(node), parent.getLocalName())
+        );
+    }
+}
