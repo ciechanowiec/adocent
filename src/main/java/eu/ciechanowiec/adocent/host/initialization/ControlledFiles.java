@@ -39,8 +39,7 @@ public record ControlledFiles(Path workingDirectory) {
         Path target = repository.required(repository.root().resolve(relative)).value();
         if (Files.exists(target)) {
             throw new FailedRunException(
-                "The configuration setting guidelines forbids %s. Run 'adocent init' to remove it"
-                    .formatted(relative)
+                "The configuration setting guidelines forbids %s. Run 'adocent init' to remove it".formatted(relative)
             );
         }
     }

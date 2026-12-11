@@ -213,7 +213,6 @@ record OxfordComma() implements BuiltInCheck {
     }
 
     private static String said(String conjunction) {
-        return "Series before '%s' is missing the comma that separates its last two items"
-            .formatted(conjunction);
+        return "Series before '%s' is missing the comma that separates its last two items".formatted(conjunction);
     }
 }

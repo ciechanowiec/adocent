@@ -160,8 +160,7 @@ class ConversionResourcesTest {
     void refusesACarriedResourceItCannotWriteWhereItWasSent(@TempDir Path root) {
         Path blocked = Files.writeString(root.resolve("occupied"), KEPT);
         assertEquals(
-            "The conversion resource %s cannot be written to %s"
-                .formatted(CARRIED, blocked.resolve(CARRIED)),
+            "The conversion resource %s cannot be written to %s".formatted(CARRIED, blocked.resolve(CARRIED)),
             assertThrows(
                 FailedRunException.class, () -> new StagedFile(CARRIED).writtenTo(blocked)
             ).getMessage()

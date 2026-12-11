@@ -64,8 +64,7 @@ record NumericCountWording(CharSequence text, boolean decimalComma) {
         Pattern.compile("(?U)\\b\\p{N}{1,3}(?:[, \\x{00A0}\\x{202F}]\\p{N}{3})+\\.\\p{N}+\\b"),
         Pattern.compile("(?U)\\b\\p{L}[\\p{L}\\p{N}_]*-\\p{N}+(?:-[\\p{L}\\p{N}_]+)*\\b"),
         Pattern.compile(
-            "(?U)\\b(?:\\p{N}{1,2}\\s+)?%s(?:\\s+\\p{N}{1,2},?)?\\s+\\p{N}{4}\\b"
-                .formatted(MONTH)
+            "(?U)\\b(?:\\p{N}{1,2}\\s+)?%s(?:\\s+\\p{N}{1,2},?)?\\s+\\p{N}{4}\\b".formatted(MONTH)
         )
     );
 

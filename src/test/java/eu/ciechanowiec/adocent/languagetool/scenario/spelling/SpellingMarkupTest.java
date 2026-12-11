@@ -46,8 +46,7 @@ class SpellingMarkupTest {
         List<LanguageToolFinding> raised = new LanguageToolCheck(
             parsed(
                 workspace,
-                "= Title%n%nThe %sfootnote:evidence[The supporting evidence.] was reviewed.%n"
-                    .formatted(MISSPELLED)
+                "= Title%n%nThe %sfootnote:evidence[The supporting evidence.] was reviewed.%n".formatted(MISSPELLED)
             ),
             NOTHING
         ).raised();
@@ -59,8 +58,7 @@ class SpellingMarkupTest {
         List<LanguageToolFinding> raised = new LanguageToolCheck(
             parsed(
                 workspace,
-                "= Title%n%nThe %sfootnote:evidence[The supporting evidence.] was reviewed.%n"
-                    .formatted(MISSPELLED)
+                "= Title%n%nThe %sfootnote:evidence[The supporting evidence.] was reviewed.%n".formatted(MISSPELLED)
             ),
             new Vocabulary(Set.of(MISSPELLED))
         ).raised();

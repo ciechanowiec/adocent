@@ -230,8 +230,7 @@ class DefinitionUseTest {
     void preservesAmbiguousOpeningCapitalsWithoutRelaxingEstablishedNames(
         String written, String shown, int expected, @TempDir Path root
     ) {
-        String body = "[[term]]_%s_ is a description of the concept.%n%nRead xref:#term[%s]."
-            .formatted(written, shown);
+        String body = "[[term]]_%s_ is a description of the concept.%n%nRead xref:#term[%s].".formatted(written, shown);
         assertEquals(expected, new DefinitionUse(EMPTY).findings(parsed(root, body, Language.ENGLISH)).size());
     }
 

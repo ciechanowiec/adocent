@@ -180,8 +180,7 @@ public record Initialization(Path workingDirectory, HostAccount account) {
             boolean occupied = Files.exists(directory) && !Files.isDirectory(directory);
             if (occupied) {
                 throw new FailedRunException(
-                    "%s has to be a directory, but another file type occupies the path"
-                        .formatted(directory)
+                    "%s has to be a directory, but another file type occupies the path".formatted(directory)
                 );
             }
         }
@@ -202,8 +201,7 @@ public record Initialization(Path workingDirectory, HostAccount account) {
             boolean occupied = Files.exists(target) && !Files.isRegularFile(target);
             if (occupied) {
                 throw new FailedRunException(
-                    "%s has to be a regular file, but a directory or a special file occupies the path"
-                        .formatted(target)
+                    "%s has to be a regular file, but a directory or a special file occupies the path".formatted(target)
                 );
             }
         }

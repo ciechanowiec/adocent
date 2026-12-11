@@ -115,8 +115,7 @@ record JsonAnswer(JsonNode root) {
             .findFirst()
             .orElseThrow(
                 () -> new FailedRunException(
-                    "The answer of the run names the severity %s, which adocent never writes"
-                        .formatted(label)
+                    "The answer of the run names the severity %s, which adocent never writes".formatted(label)
                 )
             );
     }

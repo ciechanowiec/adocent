@@ -76,8 +76,7 @@ public record YamlText(String text) {
     private static Object single(List<Object> documents) {
         if (documents.size() != 1) {
             throw new FailedRunException(
-                "The configuration file has to hold exactly one YAML document, but holds %d"
-                    .formatted(documents.size())
+                "The configuration file has to hold exactly one YAML document, but holds %d".formatted(documents.size())
             );
         }
         return documents.getFirst();

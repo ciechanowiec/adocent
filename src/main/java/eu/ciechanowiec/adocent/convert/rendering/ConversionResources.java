@@ -124,8 +124,7 @@ public record ConversionResources(
             .filter(file -> file.getFileName().toString().endsWith(THEME_SUFFIX))
             .orElseThrow(
                 () -> new FailedRunException(
-                    "The configured PDF theme %s has to be named with a %s suffix"
-                        .formatted(theme, THEME_SUFFIX)
+                    "The configured PDF theme %s has to be named with a %s suffix".formatted(theme, THEME_SUFFIX)
                 )
             );
     }

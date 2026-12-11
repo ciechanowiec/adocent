@@ -69,8 +69,7 @@ final class SuppressionRanges {
     void closing(String rule, int line) {
         int opened = Optional.ofNullable(this.open.remove(rule)).orElseThrow(
             () -> new FailedRunException(
-                "The directive at %s:%d enables %s, which no open range disables"
-                    .formatted(this.path, line, rule)
+                "The directive at %s:%d enables %s, which no open range disables".formatted(this.path, line, rule)
             )
         );
         this.covered.add(new CoveredLines(rule, this.path, opened + 1, line - 1));

@@ -124,8 +124,7 @@ class EffectiveConfigurationTest {
 
     @Test
     void treatsASettingsMappingAsSwitchingTheRuleOn() {
-        String written = "rules:%n  Readability.SentenceLength:%n    maxWords: %d%n"
-            .formatted(CONFIGURED_WORDS);
+        String written = "rules:%n  Readability.SentenceLength:%n    maxWords: %d%n".formatted(CONFIGURED_WORDS);
         EffectiveConfiguration english = of(written, Language.ENGLISH);
         assertTrue(english.enabled(SENTENCE_LENGTH));
         assertEquals(Optional.of(CONFIGURED_WORDS), english.setting(SENTENCE_LENGTH));

@@ -24,8 +24,7 @@ class MarkedPunctuationTest {
         assertEquals(
             0,
             new EnglishFindings(workspace, SPACING).count(
-                "|===%n|_K_ |_Subtotal, group K,_ the build artifacts of the project%n|==="
-                    .formatted()
+                "|===%n|_K_ |_Subtotal, group K,_ the build artifacts of the project%n|===".formatted()
             )
         );
     }

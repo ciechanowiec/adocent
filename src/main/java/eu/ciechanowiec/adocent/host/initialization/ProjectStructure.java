@@ -92,8 +92,7 @@ record ProjectStructure(ProjectRepository repository) {
 
     private static FailedRunException missing(String relative, String kind) {
         return new FailedRunException(
-            "The project layout requires %s to be a %s. Restore that path. Run 'adocent init'"
-                .formatted(relative, kind)
+            "The project layout requires %s to be a %s. Restore that path. Run 'adocent init'".formatted(relative, kind)
         );
     }
 }

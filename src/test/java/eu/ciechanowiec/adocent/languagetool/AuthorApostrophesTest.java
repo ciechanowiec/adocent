@@ -40,15 +40,13 @@ class AuthorApostrophesTest {
      */
     @Test
     void ignoresATypographicApostropheInsideMonospacedText(@TempDir Path workspace) {
-        String prose = "The vendor doesn't change it, and the log reads `it doesn%st change`."
-            .formatted(typographic());
+        String prose = "The vendor doesn't change it, and the log reads `it doesn%st change`.".formatted(typographic());
         assertEquals(0, findings(workspace, prose));
     }
 
     @Test
     void raisesBothStylesWhenAuthorWordingMixesThem(@TempDir Path workspace) {
-        String prose = "The vendor doesn't change it because it isn%st ready."
-            .formatted(typographic());
+        String prose = "The vendor doesn't change it because it isn%st ready.".formatted(typographic());
         assertEquals(2, findings(workspace, prose));
     }
 
