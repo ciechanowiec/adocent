@@ -102,8 +102,8 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
     }
 
     /*
-     * Only a DOCX export needs a tool the image installs, which is Pandoc. HTML and PDF are produced by
-     * libraries the JAR carries, so a request without DOCX is performed where it was asked for. A
+     * A DOCX export is the one the runtime image performs. HTML and PDF are produced by libraries
+     * the JAR carries, so a request without DOCX is performed where it was asked for. A
      * request naming DOCX beside other formats crosses whole, so that one run produces every format in
      * the order the formats are declared and stops at the first that fails, as a run on either side
      * does.

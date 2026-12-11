@@ -26,7 +26,7 @@ class WordNotesTest {
 
     @Test
     void movesTheNotePartAndItsRelationshipsTogether(@TempDir Path root) {
-        Path target = ConvertWorkspace.at(root).carried("pandoc.docx").value();
+        Path target = ConversionFixture.skeleton(root);
         new DocxFormatting(target).applied();
         DocxArchive original = DocxArchive.read(target);
         DocxArchive result = new WordNotes(FootnotePlacement.END).applied(original);
@@ -49,7 +49,7 @@ class WordNotesTest {
 
     @Test
     void pinsFloatingPlacementAndContinuousNumbering(@TempDir Path root) {
-        DocxArchive original = DocxArchive.read(ConvertWorkspace.at(root).carried("pandoc.docx").value());
+        DocxArchive original = DocxArchive.read(ConversionFixture.skeleton(root));
         DocxArchive result = new WordNotes(FootnotePlacement.FLOATING).applied(original);
         assertEquals(original.text(FOOTNOTES), result.text(FOOTNOTES));
         assertTrue(result.text(DOCUMENT).contains("w:val=\"pageBottom\""));
@@ -58,7 +58,7 @@ class WordNotesTest {
 
     @Test
     void doesNotReplaceExistingEndnoteBodies(@TempDir Path root) {
-        DocxArchive original = DocxArchive.read(ConvertWorkspace.at(root).carried("pandoc.docx").value())
+        DocxArchive original = DocxArchive.read(ConversionFixture.skeleton(root))
             .with(ENDNOTES, "<w:endnotes><w:endnote w:id=\"7\">Existing body</w:endnote></w:endnotes>");
         assertThrows(FailedRunException.class, () -> new WordNotes(FootnotePlacement.END).applied(original));
     }

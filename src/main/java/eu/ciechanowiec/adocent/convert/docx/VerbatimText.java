@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import lombok.experimental.UtilityClass;
 
@@ -27,16 +28,18 @@ final class VerbatimText {
      * @return the lines of the text, with a line break between every two
      */
     static Inlines of(String text) {
-        List<Inline> items = new ArrayList<>();
         String[] lines = text.split(LINE_END, -1);
-        for (int index = 0; index < lines.length; index++) {
-            if (index > 0) {
+        List<Inline> items = new ArrayList<>(characters(lines[0]));
+        Arrays.stream(lines, 1, lines.length).forEach(
+            line -> {
                 items.add(new LineEnd());
+                items.addAll(characters(line));
             }
-            if (!lines[index].isEmpty()) {
-                items.add(new Characters(lines[index].replace(SPACE, NO_BREAK)));
-            }
-        }
+        );
         return new Inlines(items);
+    }
+
+    private static List<Inline> characters(String line) {
+        return line.isEmpty() ? List.of() : List.of(new Characters(line.replace(SPACE, NO_BREAK)));
     }
 }

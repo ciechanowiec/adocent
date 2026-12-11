@@ -83,8 +83,15 @@ final class Pictures {
      */
     SequencedMap<String, byte[]> parts() {
         SequencedMap<String, byte[]> parts = new LinkedHashMap<>();
-        this.media.forEach((name, medium) -> parts.put(WORD + medium.target(), this.contents.get(name).clone()));
+        this.media.forEach((name, medium) -> parts.put(WORD + medium.target(), this.bytes(name)));
         return parts;
+    }
+
+    /*
+     * A picture is embedded together with its bytes, so every embedded picture has them.
+     */
+    private byte[] bytes(String name) {
+        return Optional.ofNullable(this.contents.get(name)).orElseThrow().clone();
     }
 
     /**

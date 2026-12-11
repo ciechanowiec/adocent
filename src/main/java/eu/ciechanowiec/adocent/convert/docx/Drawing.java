@@ -15,24 +15,6 @@ package eu.ciechanowiec.adocent.convert.docx;
  */
 record Drawing(Medium medium, PictureExtent extent, int frame, int shape) {
 
-    private static final String FILL = """
-        <a:blip><a:extLst><a:ext uri="{28A0092B-C50C-407E-A947-70E740481C1C}">\
-        <a14:useLocalDpi xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" val="0" /></a:ext>\
-        <a:ext uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}">\
-        <asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="rId%d" />\
-        </a:ext></a:extLst></a:blip>""";
-
-    private static final String RUN = """
-        <w:r><w:drawing><wp:inline><wp:extent cx="%1$d" cy="%2$d" />\
-        <wp:effectExtent b="0" l="0" r="0" t="0" /><wp:docPr descr="%3$s" title="" id="%4$d" name="Picture" />\
-        <a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic>\
-        <pic:nvPicPr><pic:cNvPr descr="%5$s" id="%6$d" name="Picture" /><pic:cNvPicPr>\
-        <a:picLocks noChangeArrowheads="1" noChangeAspect="1" /></pic:cNvPicPr></pic:nvPicPr><pic:blipFill>%7$s\
-        <a:stretch><a:fillRect /></a:stretch></pic:blipFill><pic:spPr bwMode="auto"><a:xfrm><a:off x="0" y="0" />\
-        <a:ext cx="%1$d" cy="%2$d" /></a:xfrm><a:prstGeom prst="rect"><a:avLst /></a:prstGeom><a:noFill />\
-        <a:ln w="9525"><a:noFill /><a:headEnd /><a:tailEnd /></a:ln></pic:spPr></pic:pic></a:graphicData>\
-        </a:graphic></wp:inline></w:drawing></w:r>""";
-
     /**
      * Writes the run.
      *
@@ -42,11 +24,32 @@ record Drawing(Medium medium, PictureExtent extent, int frame, int shape) {
      */
     String markup(String alternative, String name) {
         int number = this.medium().number();
-        String fill = this.medium().format().vector() ? FILL.formatted(number)
+        String fill = this.medium().format().vector() ? vector(number)
             : "<a:blip r:embed=\"rId%d\" />".formatted(number);
-        return RUN.formatted(
+        return """
+            <w:r><w:drawing><wp:inline><wp:extent cx="%1$d" cy="%2$d" />\
+            <wp:effectExtent b="0" l="0" r="0" t="0" /><wp:docPr descr="%3$s" title="" id="%4$d" name="Picture" />\
+            <a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic>\
+            <pic:nvPicPr><pic:cNvPr descr="%5$s" id="%6$d" name="Picture" /><pic:cNvPicPr>\
+            <a:picLocks noChangeArrowheads="1" noChangeAspect="1" /></pic:cNvPicPr></pic:nvPicPr><pic:blipFill>%7$s\
+            <a:stretch><a:fillRect /></a:stretch></pic:blipFill><pic:spPr bwMode="auto"><a:xfrm><a:off x="0" y="0" />\
+            <a:ext cx="%1$d" cy="%2$d" /></a:xfrm><a:prstGeom prst="rect"><a:avLst /></a:prstGeom><a:noFill />\
+            <a:ln w="9525"><a:noFill /><a:headEnd /><a:tailEnd /></a:ln></pic:spPr></pic:pic></a:graphicData>\
+            </a:graphic></wp:inline></w:drawing></w:r>""".formatted(
             this.extent().width(), this.extent().height(), XmlText.escaped(alternative), this.frame(),
             XmlText.escaped(name), this.shape(), fill
         );
+    }
+
+    /*
+     * Draws a vector picture from its part by the extension a word processor reads SVG pictures with.
+     */
+    private static String vector(int number) {
+        return """
+            <a:blip><a:extLst><a:ext uri="{28A0092B-C50C-407E-A947-70E740481C1C}">\
+            <a14:useLocalDpi xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" val="0" /></a:ext>\
+            <a:ext uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}">\
+            <asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="rId%d" />\
+            </a:ext></a:extLst></a:blip>""".formatted(number);
     }
 }

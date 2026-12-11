@@ -3,8 +3,8 @@
 :!toc:
 :!sectnums:
 
-// The accompanying archive records Pandoc 3.10 output from Asciidoctor 2.0.26
-// DocBook after code-links.xsl normalization. It contains only synthetic content.
+// The DOCX writer reads this document as Asciidoctor DocBook after code-links.xsl
+// normalization. It contains only synthetic content.
 
 == Examples
 

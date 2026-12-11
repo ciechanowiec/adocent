@@ -52,7 +52,7 @@ class HeadTest {
             written.text("docProps/core.xml")
                 .contains("<dc:creator>Herman Ciechanowiec herman@ciechanowiec.eu; Anna</dc:creator>")
         );
-        assertEquals(2, written.text(DOCUMENT).split("w:val=\"Author\"").length - 1);
+        assertEquals(2, written.text(DOCUMENT).split("w:val=\"Author\"", -1).length - 1);
     }
 
     @Test

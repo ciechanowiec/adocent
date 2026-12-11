@@ -1,10 +1,12 @@
 package eu.ciechanowiec.adocent.convert;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.config.FootnotePlacement;
+import eu.ciechanowiec.adocent.host.CarriedResource;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -19,10 +22,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 /**
- * What the formatting of a DOCX makes of a rendering Pandoc wrote.
+ * What the formatting of a DOCX makes of the archive the DOCX writer wrote.
  *
- * <p>Two archives kept beside this test settle what the formatting owes: one is what Pandoc rendered
- * from the fixture document, the other is the formatted document that rendering is due to become.
+ * <p>The archive the writer writes from the fixture document and the archive kept beside this test
+ * settle what the formatting owes: the second is the formatted document the first is due to become.
  * Formatting the first has to give the second, part for part and byte for byte.
  *
  * <p>The fixture document is written so the rendering carries something for every correction the
@@ -33,54 +36,83 @@ import org.junit.jupiter.params.provider.EnumSource;
  */
 class DocxFormattingTest {
 
-    private static final String RENDERED = "pandoc.docx";
-
     private static final String FORMATTED = "formatted.docx";
+
+    private static final String DOCUMENT = "word/document.xml";
+
+    private static final String FONTS = "word/fonts/";
+
+    private static final String REFERENCE = "/embedded/conversion/reference.docx";
 
     @Test
     void formatsTheRenderingIntoTheExpectedArchive(@TempDir Path root) {
-        ConvertWorkspace workspace = ConvertWorkspace.at(root);
-        Path formatted = workspace.carried(RENDERED).value();
-        ArchiveParts expected = new ArchiveParts(workspace.carried(FORMATTED).value());
+        Path formatted = ConversionFixture.skeleton(root);
+        ArchiveParts expected = new ArchiveParts(ConvertWorkspace.at(root).carried(FORMATTED).value());
         new DocxFormatting(formatted).applied();
         assertEquals(List.of(), expected.differingFrom(new ArchiveParts(formatted)));
     }
 
     @Test
     void carriesEveryPartTheExpectedArchiveCarries(@TempDir Path root) {
-        ConvertWorkspace workspace = ConvertWorkspace.at(root);
-        Path formatted = workspace.carried(RENDERED).value();
-        ArchiveParts expected = new ArchiveParts(workspace.carried(FORMATTED).value());
+        Path formatted = ConversionFixture.skeleton(root);
+        ArchiveParts expected = new ArchiveParts(ConvertWorkspace.at(root).carried(FORMATTED).value());
         new DocxFormatting(formatted).applied();
-        assertEquals(expected.all().keySet(), new ArchiveParts(formatted).all().keySet());
+        // The expected archive leaves out the embedded fonts, which the next test holds to the reference.
+        assertEquals(expected.all().keySet(), withoutFonts(new ArchiveParts(formatted).all()).keySet());
     }
 
     @Test
     @SneakyThrows
-    void fitsActualPandocBlocksOnThePageAndInACellWithOnlyGridWidths(@TempDir Path root) {
-        ConvertWorkspace workspace = ConvertWorkspace.at(root);
-        Path target = workspace.carried(RENDERED).value();
-        String original = Files.readString(workspace.carried("wide-blocks-pandoc.xml").value());
-        DocxArchive.read(target).with("word/document.xml", original).writtenTo(target);
-        new DocxFormatting(target).applied();
-        String written = DocxArchive.read(target).text("word/document.xml");
-        String diagram = containing(written, "p", "instruction followed");
-        String cell = containing(written, "p", "A diagram inside a table cell");
-        String narrow = containing(written, "p", "| short |");
-        // Every block stands in a box of its own, so each is fitted to the cell rather than to the
-        // column it was written in, and the diagram loses the half point the padding of the box costs.
-        assertTrue(diagram.contains("<w:sz w:val=\"18\" />"), diagram);
-        assertTrue(cell.contains("<w:sz w:val=\"16\" />"), cell);
-        assertFalse(narrow.contains("<w:sz"), narrow);
-        assertEquals(text(original), text(written));
-        // A box closes with a line of its own, which says nothing, so the blocks are read for what
-        // they say rather than for how many paragraphs they are written as.
-        assertEquals(spoken(original), spoken(written));
+    void embedsTheFontsOfTheCarriedReferenceDocumentUnchanged(@TempDir Path root) {
+        Path formatted = ConversionFixture.skeleton(root);
+        new DocxFormatting(formatted).applied();
+        Path reference = Files.write(root.resolve("carried-reference.docx"), new CarriedResource(REFERENCE).bytes());
+        Map<String, byte[]> carried = fonts(new ArchiveParts(reference).all());
+        Map<String, byte[]> embedded = fonts(new ArchiveParts(formatted).all());
+        assertFalse(carried.isEmpty());
+        assertEquals(carried.keySet(), embedded.keySet());
+        carried.forEach((name, bytes) -> assertArrayEquals(bytes, embedded.get(name), name));
+    }
+
+    private static Map<String, byte[]> withoutFonts(Map<String, byte[]> parts) {
+        return parts.entrySet()
+            .stream()
+            .filter(part -> !part.getKey().startsWith(FONTS))
+            .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    private static Map<String, byte[]> fonts(Map<String, byte[]> parts) {
+        return parts.entrySet()
+            .stream()
+            .filter(part -> part.getKey().startsWith(FONTS))
+            .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     @Test
-    void formatsActualPandocSourceRowsAtSmallerSizeWithMonospacedLiterals(@TempDir Path root) {
-        Path formatted = ConvertWorkspace.at(root).carried("source-record-pandoc.docx").value();
+    void fitsWriterBlocksOnThePageAndInACellWithOnlyGridWidths(@TempDir Path root) {
+        ConversionFixture fixture = new ConversionFixture(root, "wide-blocks");
+        Path target = fixture.archive();
+        String original = DocxArchive.read(target).text(DOCUMENT);
+        fixture.intermediate().formatting(target).applied();
+        String written = DocxArchive.read(target).text(DOCUMENT);
+        assertEquals(text(ConversionFixture.body(original)), text(ConversionFixture.body(written)));
+        // A box closes with a line of its own, which says nothing, so the blocks are read for what
+        // they say rather than for how many paragraphs they are written as.
+        assertEquals(spoken(ConversionFixture.body(original)), spoken(ConversionFixture.body(written)));
+        String diagram = containing(written, "p", "instruction followed");
+        String cell = containing(written, "p", "A diagram inside a table cell");
+        String narrow = containing(written, "p", "| short |");
+        // Every block stands in a box of its own, so each is fitted to the cell of its box rather than
+        // to the column it was written in, at the advance of the code font of the carried reference.
+        assertTrue(diagram.contains("<w:sz w:val=\"17\" />"), diagram);
+        assertTrue(cell.contains("<w:sz w:val=\"15\" />"), cell);
+        assertFalse(narrow.contains("<w:sz"), narrow);
+    }
+
+    @Test
+    void formatsWriterSourceRowsAtSmallerSizeWithMonospacedLiterals(@TempDir Path root) {
+        ConvertWorkspace.at(root).sourceRecord();
+        Path formatted = new ConversionFixture(root, "source-record").archive();
         new DocxFormatting(formatted).applied();
         Map<String, byte[]> parts = new ArchiveParts(formatted).all();
         String document = xml(parts, "document");
@@ -104,7 +136,9 @@ class DocxFormattingTest {
         assertLiteral(metadata, "d60bbe80dfe546f858196df9fd6c6afad3871be37139d61c1c1e67cf2b9c7e87");
         String styles = xml(parts, "styles");
         String verbatim = containing(styles, "style", "w:styleId=\"VerbatimChar\"");
-        assertTrue(verbatim.contains("<w:rFonts w:ascii=\"Consolas\" w:hAnsi=\"Consolas\" />"), verbatim);
+        assertTrue(
+            verbatim.contains("<w:rFonts w:ascii=\"Source Code Pro\" w:hAnsi=\"Source Code Pro\" />"), verbatim
+        );
         assertBodySize(document, styles);
         String ordinary = containing(document, "tbl", "Plain definition");
         assertEquals(2, elements(ordinary, "tc").size());
@@ -121,7 +155,7 @@ class DocxFormattingTest {
     void retainsSuperscriptsAndLiteralQuotationContentWhenFinishingNotes(
         FootnotePlacement placement, @TempDir Path root
     ) {
-        Path target = ConvertWorkspace.at(root).carried(RENDERED).value();
+        Path target = ConversionFixture.skeleton(root);
         DocxArchive original = DocxArchive.read(target);
         String quote = """
             <w:p><w:r><w:t xml:space="preserve">Legal note art. 21</w:t></w:r>
@@ -156,7 +190,7 @@ class DocxFormattingTest {
         assertFalse(first.contains("<w:sz"), first);
         assertFalse(inherited.contains("<w:sz"), inherited);
         assertFalse(containing(styles, "style", "w:styleId=\"Normal\"").contains("<w:sz"), styles);
-        assertTrue(containing(styles, "docDefaults", "w:sz").contains("<w:sz w:val=\"24\" />"), styles);
+        assertTrue(containing(styles, "docDefaults", "w:sz").contains("<w:sz w:val=\"22\" />"), styles);
     }
 
     private static void assertLiteral(String metadata, String literal) {

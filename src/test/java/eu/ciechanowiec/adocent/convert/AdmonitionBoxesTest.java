@@ -18,7 +18,7 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 
 /**
- * Real Pandoc output in which every admonition opens with its coloured label beside a rule of its colour.
+ * Writer output in which every admonition opens with its coloured label beside a rule of its colour.
  */
 class AdmonitionBoxesTest {
 

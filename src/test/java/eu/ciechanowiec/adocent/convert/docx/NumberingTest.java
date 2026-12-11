@@ -105,7 +105,7 @@ class NumberingTest {
     }
 
     private static String list(String opening) {
-        String name = opening.split(" ")[0];
+        String name = opening.split(" ", -1)[0];
         return "<%s><listitem><simpara>a</simpara></listitem></%s>".formatted(opening, name);
     }
 

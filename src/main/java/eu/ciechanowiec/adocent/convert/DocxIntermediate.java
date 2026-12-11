@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.convert;
 import java.nio.file.Path;
 
 /**
- * The DocBook a DOCX conversion hands Pandoc, together with the marks the written document is
+ * The DocBook a DOCX conversion hands the DOCX writer, together with the marks the written document is
  * corrected by.
  *
  * <p>The labels of blocks are marked before the breaks and the boxed blocks are, because marking a

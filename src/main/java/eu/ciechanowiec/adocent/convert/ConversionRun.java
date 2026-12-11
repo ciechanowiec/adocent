@@ -32,11 +32,10 @@ import java.util.Map;
  * afresh with its attributes set, because the conditionals those attributes decide shape the model
  * the export is prepared from as much as the page it is rendered to.
  *
- * @param rules  the rules and configuration of the project repository
- * @param input  the document to convert
- * @param pandoc the Pandoc executable a DOCX conversion calls
+ * @param rules the rules and configuration of the project repository
+ * @param input the document to convert
  */
-public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand pandoc) {
+public record ConversionRun(ProjectRuleSet rules, SafePath input) {
 
     private static final String REPOSITORY = "adocent-repository";
 
@@ -49,16 +48,6 @@ public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand 
      * repository, where the path check would refuse it.
      */
     private static final String UNCOPIED = "copycss!";
-
-    /**
-     * Establishes the run over a repository whose rule set is already known.
-     *
-     * @param rules the rules and configuration of the project repository
-     * @param input the document to convert
-     */
-    public ConversionRun(ProjectRuleSet rules, SafePath input) {
-        this(rules, input, new PandocCommand());
-    }
 
     /**
      * Produces every requested format without a conversion profile and under each declared profile.
@@ -114,7 +103,6 @@ public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand 
         return new Renderings(
             new SourceDocument(this.input(), parsed.document().language(), this.guarded(attributes)),
             parsed,
-            this.pandoc(),
             resources
         );
     }

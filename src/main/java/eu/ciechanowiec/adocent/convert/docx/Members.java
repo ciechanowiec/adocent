@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.convert.docx;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import lombok.experimental.UtilityClass;
 import org.w3c.dom.Element;
@@ -33,17 +34,27 @@ final class Members {
     static List<Element> of(Element parent, Set<String> names) {
         List<Element> members = new ArrayList<>();
         for (Node node : Nodes.children(parent)) {
-            if (node instanceof Element element && names.contains(element.getLocalName())) {
-                members.add(element);
-            } else if (!passed(node)) {
-                throw new FailedRunException(
-                    "The DOCX writer cannot convert the DocBook %s inside <%s>".formatted(
-                        described(node), parent.getLocalName()
-                    )
-                );
-            }
+            member(parent, names, node).ifPresent(members::add);
         }
         return members;
+    }
+
+    /*
+     * Reads one node of the element as a member, as nothing when it may stand between members, or
+     * refuses it.
+     */
+    private static Optional<Element> member(Element parent, Set<String> names, Node node) {
+        if (node instanceof Element element && names.contains(element.getLocalName())) {
+            return Optional.of(element);
+        }
+        if (passed(node)) {
+            return Optional.empty();
+        }
+        throw new FailedRunException(
+            "The DOCX writer cannot convert the DocBook %s inside <%s>".formatted(
+                described(node), parent.getLocalName()
+            )
+        );
     }
 
     private static boolean passed(Node node) {

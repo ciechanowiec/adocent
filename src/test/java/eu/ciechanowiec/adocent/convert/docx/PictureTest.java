@@ -63,7 +63,7 @@ class PictureTest {
                 + "</inlinemediaobject> and <inlinemediaobject><imageobject><imagedata fileref=\"a.png\"/>"
                 + "</imageobject></inlinemediaobject></simpara>"
         );
-        assertEquals(1, written.text("word/_rels/document.xml.rels").split("/image\"").length - 1);
+        assertEquals(1, written.text("word/_rels/document.xml.rels").split("/image\"", -1).length - 1);
         assertTrue(
             written.text("word/_rels/document.xml.rels").contains(
                 "<Relationship Type=\"%s/image\" Id=\"rId49\" Target=\"media/rId49.png\" />".formatted(TYPES)
@@ -272,7 +272,7 @@ class PictureTest {
      * @return the figure
      */
     static String figure(String element, String title, String name, String alternative) {
-        String closing = element.split(" ")[0];
+        String closing = element.split(" ", -1)[0];
         return "<%s>%s<mediaobject><imageobject><imagedata fileref=\"%s\"/></imageobject><textobject><phrase>%s"
             .formatted(element, title, name, alternative) + "</phrase></textobject></mediaobject></%s>".formatted(
                 closing
@@ -304,9 +304,11 @@ class PictureTest {
      * @return the message of the refusal
      */
     static String refusal(Path root, String name) {
-        return assertThrows(
-            FailedRunException.class, () -> WrittenDocx.article(root, figure(INFORMAL, "", name, "P"))
-        ).getMessage();
+        return String.valueOf(
+            assertThrows(
+                FailedRunException.class, () -> WrittenDocx.article(root, figure(INFORMAL, "", name, "P"))
+            ).getMessage()
+        );
     }
 
     /**

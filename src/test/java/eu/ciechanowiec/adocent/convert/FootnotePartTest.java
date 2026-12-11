@@ -7,9 +7,9 @@ import org.junit.jupiter.api.Test;
 /**
  * What the footnote corrections do to the notes the converter can write and the fixture cannot.
  *
- * <p>The differential fixture is converted by Pandoc, which writes one canonical shape of a note: a
- * single paragraph opening with a reference mark and a tab. The corrections are written for the
- * shapes a document can reach around that one, and those are met here instead: a note the converter
+ * <p>The differential fixture is converted by the DOCX writer, which writes one canonical shape of a
+ * note: a single paragraph opening with a reference mark and a tab. The corrections are written for
+ * the shapes a document can reach around that one, and those are met here instead: a note the converter
  * separated with a space of its own, a note whose body runs over a second paragraph, and a
  * placeholder the writer italicized so that the reader would fill it in.
  */

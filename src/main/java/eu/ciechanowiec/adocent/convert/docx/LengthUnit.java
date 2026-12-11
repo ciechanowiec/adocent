@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
 import java.util.Arrays;
-import java.util.function.DoubleUnaryOperator;
 import lombok.experimental.UtilityClass;
 
 /**
@@ -16,55 +15,106 @@ enum LengthUnit {
     /**
      * Pixels of a screen.
      */
-    PX("px", amount -> Math.floor(amount) / Inch.PIXELS),
+    PX("px") {
+
+        @Override
+        double inches(double amount) {
+            return Math.floor(amount) / Inch.PIXELS;
+        }
+    },
 
     /**
      * Inches.
      */
-    IN("in", amount -> amount),
+    IN("in") {
+
+        @Override
+        double inches(double amount) {
+            return amount;
+        }
+    },
 
     /**
      * Inches, spelled out.
      */
-    INCH("inch", amount -> amount),
+    INCH("inch") {
+
+        @Override
+        double inches(double amount) {
+            return amount;
+        }
+    },
 
     /**
      * Centimetres.
      */
-    CM("cm", amount -> amount * Inch.CENTIMETRE),
+    CM("cm") {
+
+        @Override
+        double inches(double amount) {
+            return amount * Inch.CENTIMETRE;
+        }
+    },
 
     /**
      * Millimetres.
      */
-    MM("mm", amount -> amount * Inch.MILLIMETRE),
+    MM("mm") {
+
+        @Override
+        double inches(double amount) {
+            return amount * Inch.MILLIMETRE;
+        }
+    },
 
     /**
      * Points, of which an inch holds seventy-two.
      */
-    PT("pt", amount -> amount / Inch.POINTS),
+    PT("pt") {
+
+        @Override
+        double inches(double amount) {
+            return amount / Inch.POINTS;
+        }
+    },
 
     /**
      * Picas, of which an inch holds six.
      */
-    PC("pc", amount -> amount / Inch.PICAS),
+    PC("pc") {
+
+        @Override
+        double inches(double amount) {
+            return amount / Inch.PICAS;
+        }
+    },
 
     /**
      * Ems.
      */
-    EM("em", amount -> amount * Inch.EM_ELEVENTHS / Inch.EM_PARTS),
+    EM("em") {
+
+        @Override
+        double inches(double amount) {
+            return amount * Inch.EM_ELEVENTHS / Inch.EM_PARTS;
+        }
+    },
 
     /**
      * A percentage of the width of the text.
      */
-    PERCENT("%", _ -> 0);
+    PERCENT("%") {
+
+        @Override
+        double inches(double amount) {
+            return 0;
+        }
+    };
 
     private final String name;
 
-    private final DoubleUnaryOperator inches;
-
-    LengthUnit(String name, DoubleUnaryOperator inches) {
+    LengthUnit(String name) {
         this.name = name;
-        this.inches = inches;
     }
 
     /**
@@ -83,9 +133,7 @@ enum LengthUnit {
      * @param amount the amount
      * @return the inches
      */
-    double inches(double amount) {
-        return this.inches.applyAsDouble(amount);
-    }
+    abstract double inches(double amount);
 
     /**
      * How the units measure against an inch. A centimetre and a millimetre are taken to ten
@@ -96,9 +144,9 @@ enum LengthUnit {
 
         private static final double PIXELS = 96;
 
-        private static final double CENTIMETRE = 0.3937007874;
+        private static final double CENTIMETRE = 0.393_700_787_4;
 
-        private static final double MILLIMETRE = 0.03937007874;
+        private static final double MILLIMETRE = 0.039_370_078_74;
 
         private static final double POINTS = 72;
 

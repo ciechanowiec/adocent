@@ -50,7 +50,7 @@ class RougeTest {
         rouge.themed(new ThemeReading("github", List.of("Comment"), known::put));
         rouge.themed(new ThemeReading("nosuchtheme", List.of("Comment"), unknown::put));
         assertEquals(known, unknown);
-        assertTrue(known.get("Comment").contains("font-style: italic"), known.toString());
+        assertTrue(String.valueOf(known.get("Comment")).contains("font-style: italic"), known.toString());
     }
 
     private static List<String> tokens(String language, String code) {

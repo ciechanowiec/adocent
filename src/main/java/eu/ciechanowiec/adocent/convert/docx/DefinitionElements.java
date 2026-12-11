@@ -48,14 +48,22 @@ final class DefinitionElements {
         Inlines term = Inlines.empty();
         List<Block> definition = new ArrayList<>();
         for (Element member : Members.of(entry, Set.of(TERM, "listitem"))) {
-            if (TERM.equals(member.getLocalName())) {
-                Inlines read = reading.inlines(member).trimmed();
-                term = term.isEmpty() ? read : term.plus(SEPARATOR).plus(read);
-            } else {
-                definition.addAll(reading.blocks(member));
-            }
+            term = read(member, reading, term, definition);
         }
         return new DefinitionEntry(term, definition);
+    }
+
+    /*
+     * Reads one member of an entry in its turn: a term is joined to the terms read before it, and a
+     * definition adds its blocks to the definition.
+     */
+    private static Inlines read(Element member, Reading reading, Inlines term, List<Block> definition) {
+        if (!TERM.equals(member.getLocalName())) {
+            definition.addAll(reading.blocks(member));
+            return term;
+        }
+        Inlines read = reading.inlines(member).trimmed();
+        return term.isEmpty() ? read : term.plus(SEPARATOR).plus(read);
     }
 
     private static List<Block> questions(Element element, Reading reading) {

@@ -75,20 +75,17 @@ final class JpegSize {
      * @throws IllegalArgumentException when the picture states no frame before its scan
      */
     static PictureSize of(PictureBytes read) {
-        Optional<PictureSize> frame = Optional.empty();
-        Optional<Density> jfif = Optional.empty();
-        Optional<Density> exif = Optional.empty();
+        Segments segments = new Segments(Optional.empty(), Optional.empty(), Optional.empty());
         int offset = FIRST_SEGMENT;
         while (read.unsigned(offset) == MARKER && read.unsigned(offset + 1) != SCAN) {
-            int kind = read.unsigned(offset + 1);
-            int data = offset + SEGMENT_DATA;
-            frame = frame.or(() -> frameOf(read, kind, data));
-            jfif = kind == JFIF && read.holds(data, "JFIF\0") ? jfif.or(() -> densityOf(read, data)) : jfif;
-            exif = kind == EXIF && read.holds(data, "Exif\0\0") ? exif.or(() -> ExifDensity.of(read, data)) : exif;
+            segments = segments.read(read, read.unsigned(offset + 1), offset + SEGMENT_DATA);
             offset += SEGMENT_LENGTH + read.pair(offset + SEGMENT_LENGTH);
         }
-        PictureSize found = frame.orElseThrow(() -> new IllegalArgumentException("no JPEG frame states its size"));
-        return new PictureSize(found.width(), found.height(), exif.orElse(jfif.orElse(Density.UNSTATED)));
+        PictureSize found = segments.frame()
+            .orElseThrow(() -> new IllegalArgumentException("no JPEG frame states its size"));
+        return new PictureSize(
+            found.width(), found.height(), segments.exif().orElse(segments.jfif().orElse(Density.UNSTATED))
+        );
     }
 
     private static Optional<PictureSize> frameOf(PictureBytes read, int kind, int data) {
@@ -113,5 +110,20 @@ final class JpegSize {
 
     private static int dpi(int density, int units) {
         return units == INCH ? density : (int) Math.floor(density * CENTIMETRES_TO_THE_INCH);
+    }
+
+    /*
+     * What the segments read so far state: the first frame, and the first density of each kind.
+     */
+    private record Segments(Optional<PictureSize> frame, Optional<Density> jfif, Optional<Density> exif) {
+
+        Segments read(PictureBytes read, int kind, int data) {
+            return new Segments(
+                this.frame().or(() -> frameOf(read, kind, data)),
+                kind == JFIF && read.holds(data, "JFIF\0") ? this.jfif().or(() -> densityOf(read, data)) : this.jfif(),
+                kind == EXIF && read.holds(data, "Exif\0\0") ? this.exif().or(() -> ExifDensity.of(read, data))
+                    : this.exif()
+            );
+        }
     }
 }

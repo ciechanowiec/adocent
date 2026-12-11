@@ -1,0 +1,40 @@
+= DOCX block fitting
+:revdate: 2026-09-28
+
+. The diagram keeps its original columns within the page.
++
+.Writing request
+----
+                           +-----------------------+
+                           | writing request       |
+                           +-----------+-----------+
+                                       |
+            +--------------------------+--------------------------+
+            |                          |                          |
+            v                          v                          v
++-----------+-----------+  +-----------+-----------+  +-----------+-----------+
+| instruction followed  |  | information reported  |  | conclusion derived    |
+| not stated as a claim |  | reported claim        |  | inferred claim        |
+| no citation           |  | cite writing request  |  | cite writing request  |
+|                       |  |                       |  | mark as an inference  |
++-----------------------+  +-----------------------+  +-----------------------+
+----
+
+A short block keeps its original font size.
+
+----
++-------+
+| short |
++-------+
+----
+
+[cols="a,1"]
+|===
+|
+----
++-------------------------------------------+
+\| A diagram inside a table cell             \|
++-------------------------------------------+
+----
+|The cell supplies the available width.
+|===

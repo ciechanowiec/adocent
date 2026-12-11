@@ -44,14 +44,16 @@ record MarkerLevel(int level, Optional<Integer> start, String format, String tex
      */
     String markup() {
         return "<w:lvl w:ilvl=\"%d\">".formatted(this.level())
-            + this.start().map(value -> "<w:start w:val=\"%d\" />".formatted(value)).orElse("")
+            + this.start().map("<w:start w:val=\"%d\" />"::formatted).orElse("")
             + "<w:numFmt w:val=\"%s\" /><w:lvlText w:val=\"%s\" /><w:lvlJc w:val=\"left\" />"
                 .formatted(this.format(), XmlText.escaped(this.text()))
             + "<w:pPr><w:ind w:left=\"%d\" w:hanging=\"%d\" /></w:pPr>".formatted(indent(this.level()), HANGING)
-            + this.font().map(
-                name -> "<w:rPr><w:rFonts w:ascii=\"%1$s\" w:hAnsi=\"%1$s\" w:cs=\"%1$s\" w:hint=\"default\" /></w:rPr>"
-                    .formatted(name)
-            ).orElse("")
+            + this.font().map(MarkerLevel::fonts).orElse("")
             + "</w:lvl>";
+    }
+
+    private static String fonts(String name) {
+        return "<w:rPr><w:rFonts w:ascii=\"%1$s\" w:hAnsi=\"%1$s\" w:cs=\"%1$s\" w:hint=\"default\" /></w:rPr>"
+            .formatted(name);
     }
 }

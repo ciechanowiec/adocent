@@ -31,6 +31,10 @@ final class PngSize {
 
     private static final int IN_METRES = 1;
 
+    private static final String PIXELS = "IDAT";
+
+    private static final String PHYSICAL = "pHYs";
+
     /*
      * An inch is 254 ten-thousandths of a metre.
      */
@@ -48,15 +52,30 @@ final class PngSize {
         int width = Math.toIntExact(read.quad(WIDTH));
         int height = Math.toIntExact(read.quad(HEIGHT));
         int offset = FIRST_CHUNK;
-        while (offset + CHUNK_DATA <= read.length() && !read.holds(offset + CHUNK_TYPE, "IDAT")) {
-            if (read.holds(offset + CHUNK_TYPE, "pHYs") && read.unsigned(offset + CHUNK_DATA + UNIT) == IN_METRES) {
-                int data = offset + CHUNK_DATA;
-                Density density = new Density(dpi(read.quad(data)), dpi(read.quad(data + VERTICAL)));
-                return new PictureSize(width, height, density);
-            }
+        while (chunked(read, offset) && !stated(read, offset)) {
             offset += CHUNK_FRAME + Math.toIntExact(read.quad(offset));
         }
-        return new PictureSize(width, height, Density.UNSTATED);
+        return new PictureSize(
+            width, height, chunked(read, offset) ? density(read, offset + CHUNK_DATA) : Density.UNSTATED
+        );
+    }
+
+    /*
+     * Whether a chunk standing before the data of the picture starts at the offset.
+     */
+    private static boolean chunked(PictureBytes read, int offset) {
+        return offset + CHUNK_DATA <= read.length() && !read.holds(offset + CHUNK_TYPE, PIXELS);
+    }
+
+    /*
+     * Whether the chunk at the offset states the density of the picture in dots to the metre.
+     */
+    private static boolean stated(PictureBytes read, int offset) {
+        return read.holds(offset + CHUNK_TYPE, PHYSICAL) && read.unsigned(offset + CHUNK_DATA + UNIT) == IN_METRES;
+    }
+
+    private static Density density(PictureBytes read, int data) {
+        return new Density(dpi(read.quad(data)), dpi(read.quad(data + VERTICAL)));
     }
 
     private static int dpi(long perMetre) {

@@ -2,8 +2,8 @@ package eu.ciechanowiec.adocent.convert.docx;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /**
  * The kind of picture a file is, as its name tells it.
@@ -17,33 +17,37 @@ enum PictureFormat {
     /**
      * A PNG picture.
      */
-    PNG("image/png", "png", List.of("png")),
+    PNG("image/png", "png", "png"),
 
     /**
      * A JPEG picture.
      */
-    JPEG("image/jpeg", "jpg", List.of("jpg", "jpeg")),
+    JPEG("image/jpeg", "jpg", "jpg|jpeg"),
 
     /**
      * A GIF picture.
      */
-    GIF("image/gif", "gif", List.of("gif")),
+    GIF("image/gif", "gif", "gif"),
 
     /**
      * An SVG picture.
      */
-    SVG("image/svg+xml", "svg", List.of("svg"));
+    SVG("image/svg+xml", "svg", "svg");
 
     private final String type;
 
     private final String extension;
 
-    private final List<String> names;
+    private final Pattern names;
 
-    PictureFormat(String type, String extension, List<String> names) {
+    /*
+     * The names are the extensions a name of the kind may end in, as alternatives of one pattern, so
+     * that the kind holds nothing that could change.
+     */
+    PictureFormat(String type, String extension, String names) {
         this.type = type;
         this.extension = extension;
-        this.names = names;
+        this.names = Pattern.compile(names);
     }
 
     /**
@@ -55,11 +59,14 @@ enum PictureFormat {
      */
     static PictureFormat named(String name) {
         String extension = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
-        return Arrays.stream(values()).filter(format -> format.names.contains(extension)).findFirst().orElseThrow(
-            () -> new FailedRunException(
-                "The DOCX writer cannot embed the picture %s, which is no PNG, JPEG, GIF or SVG file".formatted(name)
-            )
-        );
+        return Arrays.stream(values()).filter(format -> format.names.matcher(extension).matches()).findFirst()
+            .orElseThrow(
+                () -> new FailedRunException(
+                    "The DOCX writer cannot embed the picture %s, which is no PNG, JPEG, GIF or SVG file".formatted(
+                        name
+                    )
+                )
+            );
     }
 
     /**

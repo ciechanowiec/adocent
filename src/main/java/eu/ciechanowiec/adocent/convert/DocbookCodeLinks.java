@@ -13,9 +13,9 @@ import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.stream.StreamSource;
 
 /**
- * Code links in the nesting order Pandoc preserves.
+ * Code links in the nesting order the DOCX writer preserves.
  *
- * <p>Pandoc reads a literal as plain text and discards links nested inside it. Moving the literal
+ * <p>The DOCX writer reads a literal as plain text and discards links nested inside it. Moving the literal
  * formatting down to text nodes leaves each link outside its code while retaining text, emphasis,
  * destinations and the unlinked pieces of a partly linked literal.
  *
@@ -46,8 +46,8 @@ record DocbookCodeLinks(String text) {
     }
 
     /*
-     * Only the affected inline fragment is parsed. DocBook elsewhere can carry named entities
-     * Pandoc accepts without a DTD. Normalizing a code link leaves those other blocks untouched.
+     * Only the affected inline fragment is parsed. DocBook elsewhere can carry named entities,
+     * which a parser without a DTD refuses. Normalizing a code link leaves those other blocks untouched.
      */
     private static String transformed(String fragment) {
         try {

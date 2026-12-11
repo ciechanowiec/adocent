@@ -35,8 +35,6 @@ class ConversionProfileTest {
 
     private static final String PICTURE = "picture.png";
 
-    private static final String RENDERED = "pandoc.docx";
-
     private static final String EXTERNAL = "External text.";
 
     private static final String INTERNAL = "Internal text.";
@@ -77,13 +75,9 @@ class ConversionProfileTest {
         """;
 
     @Test
-    void writesTheOutputsWithoutAProfileAndOfEveryProfileForEveryFormat(@TempDir Path root, @TempDir Path aside) {
+    void writesTheOutputsWithoutAProfileAndOfEveryProfileForEveryFormat(@TempDir Path root) {
         SafePath document = fixture(root, PROFILES);
-        RecordingPandoc pandoc = RecordingPandoc.answering(
-            aside, ConvertWorkspace.copied(RENDERED, aside.resolve(RENDERED))
-        );
-        new ConversionRun(ProjectRuleSet.of(root), document, pandoc.command())
-            .produced(EnumSet.allOf(OutputFormat.class));
+        new ConversionRun(ProjectRuleSet.of(root), document).produced(EnumSet.allOf(OutputFormat.class));
         assertEquals(
             List.of(
                 "fixture-external.docx", "fixture-external.html", "fixture-external.pdf", "fixture-print.docx",

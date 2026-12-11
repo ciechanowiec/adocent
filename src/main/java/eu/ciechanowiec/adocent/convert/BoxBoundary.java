@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.convert;
 
 /**
- * Private bookmarks that carry the boundaries of a boxed block through Pandoc without visible marker text.
+ * Private bookmarks that carry the boundaries of a boxed block through the DOCX writer without visible marker text.
  *
  * @param identity the collision-free bookmark stem
  * @param look     the appearance the source block declares

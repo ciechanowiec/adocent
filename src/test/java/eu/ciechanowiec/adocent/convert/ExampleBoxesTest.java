@@ -16,7 +16,7 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 
 /**
- * Real Pandoc output retains its content while recognized examples acquire editable enclosures.
+ * What the DOCX writer wrote retains its content while recognized examples acquire editable enclosures.
  */
 class ExampleBoxesTest {
 
@@ -66,7 +66,11 @@ class ExampleBoxesTest {
         DocxArchive original = DocxArchive.read(path);
         new ConversionFixture(root).intermediate().formatting(path).applied();
         DocxArchive written = DocxArchive.read(path);
-        assertEquals(text(original.text(DOCUMENT)), text(written.text(DOCUMENT)));
+        // The table of contents is filled with an entry for every heading, so the words are compared
+        // outside it.
+        assertEquals(
+            text(ConversionFixture.body(original.text(DOCUMENT))), text(ConversionFixture.body(written.text(DOCUMENT)))
+        );
         assertEquals(original.text(RELATIONSHIPS), written.text(RELATIONSHIPS));
         // A footnote is separated from its own number by a tab rather than by the space the
         // converter writes, so the words of the note are compared across that one substitution.

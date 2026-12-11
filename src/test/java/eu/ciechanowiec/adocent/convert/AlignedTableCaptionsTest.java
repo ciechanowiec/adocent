@@ -4,10 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.regex.MatchResult;
-import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -18,8 +16,6 @@ class AlignedTableCaptionsTest {
 
     private static final String DOCUMENT = "word/document.xml";
 
-    private static final String NUMBERING = "word/numbering.xml";
-
     private static final String CAPTION = "<w:p><w:pPr><w:pStyle w:val=\"Caption\" /></w:pPr>"
         + "<w:r><w:rPr><w:i /></w:rPr><w:t>Service inventory</w:t></w:r></w:p>";
 
@@ -28,17 +24,14 @@ class AlignedTableCaptionsTest {
         + "<w:tr><w:tc><w:tcPr /><w:p><w:r><w:t>Host</w:t></w:r></w:p></w:tc></w:tr></w:tbl>";
 
     @Test
-    @SneakyThrows
-    void formatsAnActualPandocTableCaptionAndRetainsTheListContinuation(@TempDir Path root) {
-        ConvertWorkspace workspace = ConvertWorkspace.at(root);
-        Path target = workspace.carried("pandoc.docx").value();
-        // Pandoc 3.10 wrote these parts from a titled DocBook table inside an ordered list,
-        // after EmphasizedBlockLabels marked its title. The continuation follows that table.
-        String original = Files.readString(workspace.carried("table-caption-pandoc.xml").value());
-        String numbering = Files.readString(workspace.carried("table-caption-numbering.xml").value());
-        DocxArchive.read(target).with(DOCUMENT, original).with(NUMBERING, numbering).writtenTo(target);
+    void formatsAWriterTableCaptionAndRetainsTheListContinuation(@TempDir Path root) {
+        // The writer writes these parts from a titled DocBook table inside an ordered list, after
+        // EmphasizedBlockLabels marked its title. The continuation follows that table.
+        Path target = new ConversionFixture(root, "table-caption").archive();
+        String original = DocxArchive.read(target).text(DOCUMENT);
         new DocxFormatting(target).applied();
         String written = DocxArchive.read(target).text(DOCUMENT);
+        assertEquals(WordRun.text(ConversionFixture.body(original)), WordRun.text(ConversionFixture.body(written)));
         String caption = paragraph(written, "Service inventory");
         assertTrue(caption.contains("<w:pStyle w:val=\"TableCaption\" />"), caption);
         assertTrue(caption.contains("<w:ind w:left=\"720\" />"), caption);
@@ -48,7 +41,6 @@ class AlignedTableCaptionsTest {
         String continuation = paragraph(written, "Additional service information.");
         assertTrue(continuation.contains("<w:ind w:left=\"540\" />"), continuation);
         assertFalse(continuation.contains("<w:numPr>"), continuation);
-        assertEquals(WordRun.text(original), WordRun.text(written));
     }
 
     private static String paragraph(String xml, String text) {

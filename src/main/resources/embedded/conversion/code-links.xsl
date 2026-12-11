@@ -28,7 +28,7 @@
         </xsl:call-template>
     </xsl:template>
 
-    <!-- Pandoc trims literal boundaries. Keep separating spaces outside the
+    <!-- The DOCX writer trims literal boundaries. Keep separating spaces outside the
          split literals so that preserving a link cannot join adjacent words. -->
     <xsl:template name="code-text">
         <xsl:param name="text"/>

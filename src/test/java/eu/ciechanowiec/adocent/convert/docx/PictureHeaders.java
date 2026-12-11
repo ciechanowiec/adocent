@@ -122,6 +122,32 @@ record PictureHeaders(Path directory) {
         if (exif.length > 0) {
             bytes.write(segment(EXIF, exif));
         }
+        return this.framed(name, size, bytes);
+    }
+
+    /**
+     * Writes a JPEG picture whose application segments of the JFIF and the Exif kind carry other data,
+     * as an extension of JFIF and XMP metadata do.
+     *
+     * @param name the name of the file
+     * @param size the width and the height, in pixels
+     * @return the file
+     */
+    @SneakyThrows
+    Path foreignJpeg(String name, int... size) {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        bytes.write(JPEG);
+        bytes.write(segment(JFIF, "JFXX\0\u0010".getBytes(StandardCharsets.US_ASCII)));
+        bytes.write(segment(EXIF, "http://ns.adobe.com/xap/1.0/\0".getBytes(StandardCharsets.US_ASCII)));
+        return this.framed(name, size, bytes);
+    }
+
+    /*
+     * Closes the segments written so far with a table, a frame stating the size and the start of the
+     * scan, and writes the picture.
+     */
+    @SneakyThrows
+    private Path framed(String name, int[] size, ByteArrayOutputStream bytes) {
         bytes.write(segment(HUFFMAN_TABLES, new byte[] {0}));
         ByteBuffer frame = ByteBuffer.allocate(FRAME_LENGTH).put((byte) Byte.SIZE).putShort((short) size[1])
             .putShort((short) size[0]).put((byte) 1);
@@ -155,7 +181,7 @@ record PictureHeaders(Path directory) {
      * @param unit       the resolution unit, two for the inch, or none
      * @return the Exif data
      */
-    static byte[] exif(ByteOrder order, int[] resolution, int[] unit) {
+    static byte[] exif(ByteOrder order, int[] resolution, int... unit) {
         int entries = 2 + unit.length;
         int data = Long.BYTES + Short.BYTES + ENTRY * entries + Integer.BYTES;
         ByteBuffer tiff = ByteBuffer.allocate(data + RATIONALS).order(order);

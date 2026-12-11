@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -25,6 +26,8 @@ record CodeBlock(String code, Optional<String> language) implements Block {
     static final String STYLE = "SourceCode";
 
     private static final String LINE_END = "\n";
+
+    private static final LineBreak BREAK = new LineBreak();
 
     private static final Pattern OPENING_AND_CLOSING = Pattern.compile("\\A\\n+|\\n+\\z");
 
@@ -57,13 +60,18 @@ record CodeBlock(String code, Optional<String> language) implements Block {
      */
     private static void lines(Runs runs, String style, String text) {
         String[] pieces = text.split(LINE_END, -1);
-        for (int index = 0; index < pieces.length; index++) {
-            if (index > 0) {
-                new LineBreak().written(runs);
+        piece(runs, style, pieces[0]);
+        Arrays.stream(pieces, 1, pieces.length).forEach(
+            piece -> {
+                BREAK.written(runs);
+                piece(runs, style, piece);
             }
-            if (!pieces[index].isEmpty()) {
-                runs.styled(style).text(pieces[index]);
-            }
+        );
+    }
+
+    private static void piece(Runs runs, String style, String piece) {
+        if (!piece.isEmpty()) {
+            runs.styled(style).text(piece);
         }
     }
 }

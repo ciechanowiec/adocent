@@ -129,11 +129,11 @@ class RowPlacementTest {
     private static List<List<String>> rows(Path root, String rows) {
         String markup = "<informaltable>" + COLUMNS + rows + "</tbody></tgroup></informaltable>";
         String table = WrittenDocx.article(root, markup).body().strip();
-        return Stream.of(table.split("<w:tr>")).skip(1).map(RowPlacementTest::cells).toList();
+        return Stream.of(table.split("<w:tr>", -1)).skip(1).map(RowPlacementTest::cells).toList();
     }
 
     private static List<String> cells(String row) {
-        return Stream.of(row.split("<w:tc>")).skip(1).map(cell -> properties(cell) + ":" + text(cell)).toList();
+        return Stream.of(row.split("<w:tc>", -1)).skip(1).map(cell -> properties(cell) + ":" + text(cell)).toList();
     }
 
     private static String properties(String cell) {

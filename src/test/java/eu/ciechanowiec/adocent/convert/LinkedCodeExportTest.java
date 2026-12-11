@@ -16,7 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 import tools.jackson.databind.JsonNode;
 
 /**
- * The synthetic source exercises real Pandoc output and painted PDF frames in both nesting orders.
+ * The synthetic source exercises real writer output and painted PDF frames in both nesting orders.
  */
 class LinkedCodeExportTest {
 
@@ -53,7 +53,7 @@ class LinkedCodeExportTest {
     private static final List<Integer> PALE = List.of(180, 193, 212);
 
     @Test
-    void formatsActualPandocLinksAndPreservesTheirDestinations(@TempDir Path root) {
+    void formatsWriterLinksAndPreservesTheirDestinations(@TempDir Path root) {
         ConversionFixture fixture = new ConversionFixture(root, "linked-code");
         DocxArchive original = DocxArchive.read(fixture.archive());
         DocxArchive formatted = fixture.formatted();

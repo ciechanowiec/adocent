@@ -15,9 +15,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 /**
  * The conversion command run over the specification of this project.
  *
- * <p>Two of the three formats are produced inside this process and are read here. The third leaves
- * the process for Pandoc, so it is read where the run can be given a Pandoc that answers without a
- * host installation, in {@code SpecificationDocxTest} beside the conversion it belongs to.
+ * <p>The run is made as the copy inside the runtime image makes it, so all three formats are produced
+ * inside this process, the DOCX by the writer adocent carries, and each is read here. What the DOCX
+ * of the specification holds is read in {@code SpecificationDocxTest} beside the conversion it
+ * belongs to.
  */
 class SpecificationConversionTest {
 
@@ -32,7 +33,7 @@ class SpecificationConversionTest {
      * successful export rather than rendering speed, so each format gets six minutes.
      */
     @ParameterizedTest
-    @ValueSource(strings = {"html", "pdf"})
+    @ValueSource(strings = {"html", "pdf", "docx"})
     @Timeout(value = 6, unit = TimeUnit.MINUTES)
     @SneakyThrows
     void producesTheRequestedOutputBesideTheSpecification(String format, @TempDir Path workspace) {

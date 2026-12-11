@@ -14,7 +14,7 @@
  *
  * <p>The JAR carries every library and model a run reaches, so a lint, a rule listing, an HTML or PDF
  * conversion, and the preview are performed by the run that was asked for them. Only a conversion
- * that includes DOCX, which finishes with Pandoc, crosses.
+ * that includes DOCX crosses.
  */
 @NullMarked
 package eu.ciechanowiec.adocent.container;

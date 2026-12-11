@@ -25,6 +25,10 @@ final class QuotationElements {
 
     private static final String ATTRIBUTION = "attribution";
 
+    private static final String CLASS = "class";
+
+    private static final String MONOSPACED = "monospaced";
+
     private static final char DASH = 0x2014;
 
     private static final Pattern ENDS = Pattern.compile("\\A\\n+|\\n+\\z");
@@ -71,7 +75,7 @@ final class QuotationElements {
     }
 
     private static List<Block> layout(Element element, Reading reading) {
-        if (Nodes.attribute(element, "class").filter("monospaced"::equals).isPresent()) {
+        if (Nodes.attribute(element, CLASS).filter(MONOSPACED::equals).isPresent()) {
             String text = ENDS.matcher(element.getTextContent()).replaceAll("");
             return List.of(new MonospacedLayout(Nodes.identity(element), Arrays.asList(text.split("\n", -1))));
         }

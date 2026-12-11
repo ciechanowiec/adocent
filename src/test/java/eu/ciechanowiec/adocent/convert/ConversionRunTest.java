@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.JarVersion;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import java.io.IOException;
@@ -22,10 +23,8 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * What a conversion of one document into several formats leaves behind it.
  *
- * <p>Every stage adocent owns runs for real here. The one thing standing in for a program adocent
- * does not carry is Pandoc, whose place is taken by a recording executable that answers with a
- * rendering the real Pandoc produced from this same document, so the formatting of the DOCX still
- * runs over what Pandoc really writes.
+ * <p>Every stage runs for real here, the DOCX writer among them, so the formatting of the DOCX runs
+ * over what the writer really writes.
  *
  * <p>The document is the fixture kept beside the tests, which cites a source, reuses a citation,
  * shows a picture and closes with a bibliography, so a run over it reads every part of the pipeline
@@ -37,84 +36,116 @@ class ConversionRunTest {
 
     private static final String PICTURE = "picture.png";
 
-    private static final String RENDERED = "pandoc.docx";
-
     private static final String STALE = "what an earlier run wrote";
 
-    private static final String REFERENCE = "--reference-doc=";
+    private static final String WRITTEN = "fixture.docx";
+
+    private static final String BROKEN = """
+        convert:
+          docx:
+            referenceDocument: broken.docx
+        """;
 
     private static final Map<OutputFormat, String> OPENINGS = Map.of(
         OutputFormat.HTML, "<!DOCTYPE html>", OutputFormat.PDF, "%PDF", OutputFormat.DOCX, "PK"
     );
 
     @Test
-    void writesOneReadableFileForEveryFormatItIsAsked(@TempDir Path root, @TempDir Path aside) {
-        run(root, RecordingPandoc.answering(aside, rendering(aside)))
-            .produced(EnumSet.allOf(OutputFormat.class));
-        assertEquals(List.of("fixture.html", "fixture.pdf", "fixture.docx"), readable(root));
+    void writesOneReadableFileForEveryFormatItIsAsked(@TempDir Path root) {
+        run(root).produced(EnumSet.allOf(OutputFormat.class));
+        assertEquals(List.of("fixture.html", "fixture.pdf", WRITTEN), readable(root));
     }
 
     @Test
-    void finishesThePdfWithTheRecompressionIntoObjectStreams(@TempDir Path root, @TempDir Path aside) {
-        run(root, RecordingPandoc.answering(aside, rendering(aside))).produced(EnumSet.of(OutputFormat.PDF));
+    void finishesThePdfWithTheRecompressionIntoObjectStreams(@TempDir Path root) {
+        run(root).produced(EnumSet.of(OutputFormat.PDF));
         String written = read(root.resolve("fixture.pdf"));
         assertTrue(written.startsWith("%PDF-1.5"), written.substring(0, "%PDF-1.5".length()));
         assertTrue(written.contains("/ObjStm"));
     }
 
+    /*
+     * The DOCX fails for a real reason: the configured reference document is no DOCX archive. The
+     * HTML is declared first, so it is replaced before the DOCX stops the run.
+     */
     @Test
-    void keepsTheFileOfARefusedFormatAndReplacesTheFileOfOneThatFinished(
-        @TempDir Path root, @TempDir Path aside
-    ) {
-        ConversionRun run = run(root, RecordingPandoc.refusing(aside, "no such reference"));
+    void keepsTheFileOfARefusedFormatAndReplacesTheFileOfOneThatFinished(@TempDir Path root) {
+        configured(root, BROKEN);
+        written(root.resolve("broken.docx"));
+        ConversionRun run = run(root);
         written(root.resolve("fixture.html"));
-        written(root.resolve("fixture.docx"));
+        written(root.resolve(WRITTEN));
         assertThrows(
             FailedRunException.class,
             () -> run.produced(List.of(OutputFormat.DOCX, OutputFormat.HTML))
         );
-        assertEquals(List.of("fixture.docx"), untouched(root));
+        assertEquals(List.of(WRITTEN), untouched(root));
+    }
+
+    @Test
+    void leavesNoScratchFileBesideARefusedDocx(@TempDir Path root) {
+        configured(root, BROKEN);
+        written(root.resolve("broken.docx"));
+        ConversionRun run = run(root);
+        assertThrows(FailedRunException.class, () -> run.produced(EnumSet.of(OutputFormat.DOCX)));
+        try (Stream<Path> listed = Files.list(root)) {
+            assertEquals(
+                List.of(), listed.map(path -> path.getFileName().toString()).filter(name -> name.endsWith(".part"))
+                    .toList()
+            );
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
     }
 
     @Test
     void writesTheSameArchiveEveryTimeItConvertsTheSameDocument(@TempDir Path root, @TempDir Path aside) {
-        ConversionRun run = run(root, RecordingPandoc.answering(aside, rendering(aside)));
+        ConversionRun run = run(root);
         run.produced(EnumSet.of(OutputFormat.DOCX));
-        ArchiveParts first = new ArchiveParts(moved(root.resolve("fixture.docx"), aside.resolve("first.docx")));
+        ArchiveParts first = new ArchiveParts(moved(root.resolve(WRITTEN), aside.resolve("first.docx")));
         run.produced(EnumSet.of(OutputFormat.DOCX));
-        assertEquals(List.of(), first.differingFrom(new ArchiveParts(root.resolve("fixture.docx"))));
+        ArchiveParts second = new ArchiveParts(root.resolve(WRITTEN));
+        assertEquals(List.of(), first.differingFrom(second));
+        assertEquals(first.all().keySet(), second.all().keySet());
     }
 
     @Test
-    void asksPandocToReadDocbookAndWriteDocx(@TempDir Path root, @TempDir Path aside) {
-        RecordingPandoc pandoc = RecordingPandoc.answering(aside, rendering(aside));
-        run(root, pandoc).produced(EnumSet.of(OutputFormat.DOCX));
-        assertEquals(List.of("--from", "docbook", "--to", "docx"), pandoc.recorded().subList(0, 4));
-    }
-
-    @Test
-    void asksPandocToStyleTheArchiveAfterTheCarriedReferenceDocument(@TempDir Path root, @TempDir Path aside) {
-        RecordingPandoc pandoc = RecordingPandoc.answering(aside, rendering(aside));
-        run(root, pandoc).produced(EnumSet.of(OutputFormat.DOCX));
-        assertEquals(
-            List.of("reference.docx"),
-            pandoc.recorded()
-                .stream()
-                .filter(argument -> argument.startsWith(REFERENCE))
-                .map(argument -> argument.substring(argument.lastIndexOf('/') + 1))
-                .toList()
+    void writesAWordDocumentOutOfTheDocbook(@TempDir Path root) {
+        run(root).produced(EnumSet.of(OutputFormat.DOCX));
+        DocxArchive archive = DocxArchive.read(root.resolve(WRITTEN));
+        assertTrue(
+            archive.text("[Content_Types].xml").contains("wordprocessingml.document.main+xml"),
+            archive.text("[Content_Types].xml")
         );
+        assertTrue(WordRun.text(archive.text("word/document.xml")).contains("The heading above this paragraph"));
     }
 
-    private static ConversionRun run(Path root, RecordingPandoc pandoc) {
+    @Test
+    void stylesTheArchiveAfterTheCarriedReferenceDocument(@TempDir Path root) {
+        run(root).produced(EnumSet.of(OutputFormat.DOCX));
+        DocxArchive written = DocxArchive.read(root.resolve(WRITTEN));
+        DocxArchive carried = DocxArchive.read(StagedResources.reference());
+        assertEquals(carried.text("word/theme/theme1.xml"), written.text("word/theme/theme1.xml"));
+        assertEquals(carried.text("word/fontTable.xml"), written.text("word/fontTable.xml"));
+        assertTrue(written.text("word/styles.xml").contains("w:styleId=\"TableCaption\""));
+    }
+
+    private static ConversionRun run(Path root) {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
         workspace.carried(PICTURE);
         SafePath document = workspace.carried(DOCUMENT);
-        return new ConversionRun(ProjectRuleSet.of(root), document, pandoc.command());
+        return new ConversionRun(ProjectRuleSet.of(root), document);
     }
 
-    private static Path rendering(Path aside) {
-        return ConvertWorkspace.copied(RENDERED, aside.resolve(RENDERED));
+    private static void configured(Path root, String yaml) {
+        ConvertWorkspace.at(root);
+        try {
+            Files.writeString(
+                root.resolve(".adocent/adocent.yaml"), "version: " + new JarVersion().reported() + "\n" + yaml
+            );
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
     }
 
     /*

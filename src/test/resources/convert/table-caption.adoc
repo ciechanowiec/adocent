@@ -1,0 +1,15 @@
+= Table caption
+
+. The services are listed below:
++
+.Service inventory
+[options="header"]
+|===
+|Service |Location
+
+|`sample-service`
+|`/sample/*`
+|===
++
+Additional service information.
+. The services have separate owners.

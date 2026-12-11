@@ -21,8 +21,8 @@ import java.util.List;
  * correction to an absent part is not an error.
  *
  * @param target the archive to correct in place
- * @param boxes  the boundaries of the boxed blocks, retained through Pandoc
- * @param breaks the page breaks and thematic breaks, retained through Pandoc
+ * @param boxes  the boundaries of the boxed blocks, retained through the DOCX writer
+ * @param breaks the page breaks and thematic breaks, retained through the DOCX writer
  */
 record DocxFormatting(Path target, List<BoxBoundary> boxes, MarkedBreaks breaks) {
 

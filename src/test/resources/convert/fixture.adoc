@@ -1,5 +1,6 @@
 = Fixture Document
 Someone Somebody <someone@example.com>
+:revdate: 2026-08-27
 :doctype: book
 :toc: left
 :toclevels: 3

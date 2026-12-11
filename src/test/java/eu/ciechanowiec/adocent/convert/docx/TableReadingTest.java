@@ -84,7 +84,7 @@ class TableReadingTest {
             root, "<informaltable><tgroup cols=\"1\"><thead><row><entry>1</entry><entry>2</entry><entry>3</entry>"
                 + "<entry>4</entry></row></thead>" + ROW + "</tgroup></informaltable>"
         );
-        assertEquals(4, grid(table).split("/>").length);
+        assertEquals(4, grid(table).split("/>", -1).length - 1);
     }
 
     @Test

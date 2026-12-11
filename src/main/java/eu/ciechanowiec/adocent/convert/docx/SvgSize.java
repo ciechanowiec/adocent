@@ -33,6 +33,8 @@ final class SvgSize {
 
     private static final int BOX_HEIGHT = 3;
 
+    private static final String ROOT = "svg";
+
     /**
      * Reads the size of an SVG picture.
      *
@@ -42,17 +44,7 @@ final class SvgSize {
      */
     static PictureSize of(byte[] bytes) {
         try {
-            XMLInputFactory factory = XMLInputFactory.newDefaultFactory();
-            factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
-            factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
-            XMLStreamReader reader = factory.createXMLStreamReader(new ByteArrayInputStream(bytes));
-            int event = reader.getEventType();
-            while (event != XMLStreamConstants.START_ELEMENT && reader.hasNext()) {
-                event = reader.next();
-            }
-            if (event != XMLStreamConstants.START_ELEMENT || !"svg".equals(reader.getLocalName())) {
-                throw new IllegalArgumentException("its root is no <svg>");
-            }
+            XMLStreamReader reader = rooted(bytes);
             Optional<List<Integer>> box = attribute(reader, "viewBox").flatMap(SvgSize::box);
             Optional<Integer> width = attribute(reader, "width").flatMap(SvgSize::length)
                 .or(() -> box.map(numbers -> numbers.get(BOX_WIDTH)));
@@ -63,6 +55,24 @@ final class SvgSize {
         } catch (XMLStreamException exception) {
             throw new IllegalArgumentException(exception.getMessage(), exception);
         }
+    }
+
+    /*
+     * Reads the picture up to its root, which has to be an SVG element.
+     */
+    private static XMLStreamReader rooted(byte[] bytes) throws XMLStreamException {
+        XMLInputFactory factory = XMLInputFactory.newDefaultFactory();
+        factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
+        factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
+        XMLStreamReader reader = factory.createXMLStreamReader(new ByteArrayInputStream(bytes));
+        int event = reader.getEventType();
+        while (event != XMLStreamConstants.START_ELEMENT && reader.hasNext()) {
+            event = reader.next();
+        }
+        if (event != XMLStreamConstants.START_ELEMENT || !ROOT.equals(reader.getLocalName())) {
+            throw new IllegalArgumentException("its root is no <svg>");
+        }
+        return reader;
     }
 
     private static Optional<String> attribute(XMLStreamReader reader, String name) {

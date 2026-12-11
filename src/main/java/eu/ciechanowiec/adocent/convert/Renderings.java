@@ -1,8 +1,10 @@
 package eu.ciechanowiec.adocent.convert;
 
 import eu.ciechanowiec.adocent.config.FootnotePlacement;
+import eu.ciechanowiec.adocent.convert.docx.DocbookDocx;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
+import java.util.Optional;
 import org.asciidoctor.extension.Treeprocessor;
 
 /**
@@ -15,13 +17,11 @@ import org.asciidoctor.extension.Treeprocessor;
  *
  * @param source    the document to convert, which names the directory a converter is called in
  * @param parsed    the parsed document a route that cannot read AsciiDoc is fed from
- * @param pandoc    the Pandoc executable a DOCX conversion calls
  * @param resources the themes, fonts and reference documents the run is styled by
  */
-record Renderings(
-    SourceDocument source, ParsedDocument parsed, PandocCommand pandoc,
-    ConversionResources resources
-) {
+record Renderings(SourceDocument source, ParsedDocument parsed, ConversionResources resources) {
+
+    private static final String CODE_THEME = "rouge-style";
 
     /**
      * Chooses the conversion that produces one format.
@@ -58,18 +58,28 @@ record Renderings(
         return new HtmlConversion(this.source(), marks);
     }
 
-    /*
-     * The DOCX route, which makes citation labels and reuse bodies explicit before DocBook conversion.
+    /**
+     * Chooses the DOCX route, which makes citation labels and reuse bodies explicit before DocBook
+     * conversion. Its code is highlighted in the Rouge theme the document resolves, as a rendered page
+     * of it is, or in the theme a rendered page falls back to where the document names none.
+     *
+     * @return the conversion producing the DOCX, which has not been run yet
      */
-    private Rendering docx() {
+    DocxConversion docx() {
         return new DocxConversion(
             new SourceDocument(
                 this.source().path(), this.parsed().document().language(), this.source().attributes()
             ),
             this.tree(true, this.floating()),
-            this.pandoc(),
+            this.theme(),
             this.resources()
         );
+    }
+
+    private String theme() {
+        return Optional.of(this.parsed().document().reading().attributes().getOrDefault(CODE_THEME, ""))
+            .filter(name -> !name.isBlank())
+            .orElse(DocbookDocx.DEFAULT_THEME);
     }
 
     private boolean floating() {

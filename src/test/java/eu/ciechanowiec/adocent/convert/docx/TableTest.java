@@ -67,7 +67,7 @@ class TableTest {
             "<w:p><w:pPr><w:pStyle w:val=\"TableCaption\" /></w:pPr>" + text("The") + text(" ")
                 + "<w:r><w:rPr><w:i /><w:iCs /></w:rPr><w:t xml:space=\"preserve\">&quot;best&quot;</w:t></w:r>"
                 + text(" ") + text("one") + "</w:p>",
-            lines.get(0)
+            lines.getFirst()
         );
         assertTrue(lines.get(1).contains(LOOK + "<w:tblCaption w:val=\"The &quot;best&quot; one\" /></w:tblPr>"));
     }
@@ -88,7 +88,7 @@ class TableTest {
                 .body()
         );
         assertEquals(4, lines.size());
-        assertEquals("<w:bookmarkStart w:id=\"49\" w:name=\"t\" />", lines.get(0));
+        assertEquals("<w:bookmarkStart w:id=\"49\" w:name=\"t\" />", lines.getFirst());
         assertTrue(lines.get(1).contains("TableCaption"), lines.get(1));
         assertTrue(lines.get(2).startsWith("<w:tbl>"), lines.get(2));
         assertEquals("<w:bookmarkEnd w:id=\"49\" />", lines.get(3));

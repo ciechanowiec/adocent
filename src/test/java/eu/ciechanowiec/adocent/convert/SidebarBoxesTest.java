@@ -15,7 +15,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.w3c.dom.Element;
 
 /**
- * Real Pandoc output in which every sidebar stands in a thin unfilled box with its title inside it.
+ * Writer output in which every sidebar stands in a thin unfilled box with its title inside it.
  */
 class SidebarBoxesTest {
 

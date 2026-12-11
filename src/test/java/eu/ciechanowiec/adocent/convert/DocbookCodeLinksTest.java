@@ -9,7 +9,7 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import org.junit.jupiter.api.Test;
 
 /**
- * Nested link formatting reaches Pandoc as code inside a link, including mixed content.
+ * Nested link formatting reaches the DOCX writer as code inside a link, including mixed content.
  */
 class DocbookCodeLinksTest {
 

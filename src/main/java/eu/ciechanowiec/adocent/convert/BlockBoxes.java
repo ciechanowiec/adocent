@@ -41,7 +41,7 @@ record BlockBoxes(List<BoxBoundary> boundaries, NumberingLevels levels) implemen
 
     private static final String PARAGRAPH_OPENING = "<w:p";
 
-    private static final String LOST = "Pandoc did not retain a required DOCX box boundary";
+    private static final String LOST = "The DOCX writer did not retain a required DOCX box boundary";
 
     BlockBoxes {
         boundaries = List.copyOf(boundaries);
@@ -237,14 +237,14 @@ record BlockBoxes(List<BoxBoundary> boundaries, NumberingLevels levels) implemen
     }
 
     /*
-     * The document as Pandoc wrote it, the areas measured in it, and the final part written so far.
+     * The document as the DOCX writer wrote it, the areas measured in it, and the final part written so far.
      */
     private record Pass(String xml, Map<String, CodeBlockArea> original, StringBuilder done) {
     }
 
     /*
      * The document still being enclosed and where its unwritten rest starts, with where the enclosing
-     * block closes and opens in the document as Pandoc wrote it.
+     * block closes and opens in the document as the DOCX writer wrote it.
      */
     private record Progress(String source, int from, int enclosingEnd, int opened) {
     }

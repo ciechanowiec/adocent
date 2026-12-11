@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * Page breaks and thematic breaks, carried through Pandoc as private bookmarks and written back as
+ * Page breaks and thematic breaks, carried through the DOCX writer as private bookmarks and written back as
  * the breaks a word processor draws itself.
  *
  * <p>The DocBook renderer writes a page break and a thematic break as processing instructions, each

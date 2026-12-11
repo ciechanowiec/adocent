@@ -34,7 +34,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * An HTML and PDF conversion the archive performs on the host reads nothing outside the repository it
+ * An HTML, PDF and DOCX conversion the archive performs reads nothing outside the repository it
  * converts in and looks no name up anywhere but in the hosts file the process names.
  *
  * <p>The archive is started as {@link TracedRun} starts it, the way the launcher does. It carries a
@@ -44,6 +44,11 @@ import org.junit.jupiter.api.io.TempDir;
  * looked for fonts on the machine would read them, and a PNG and a JPEG picture, so the recompression
  * that finishes the PDF has pictures of both kinds to write again. It writes nothing to standard
  * error, and the temporary directory it is given is gone once the run has ended.
+ *
+ * <p>A DOCX conversion is one a copy carrying a reference hands to the runtime image, so it is traced
+ * from a copy of the archive carrying none, which is the copy the image runs. The DOCX writer runs in
+ * that process, reads the pictures from the repository and highlights code with the Rouge the archive
+ * carries, so the copy, its temporary directory and the repository are all a DOCX conversion reads.
  *
  * <p>Flight Recorder sees the files Java reads and not the ones the Ruby runtime reads through its
  * native calls, which is how the PDF backend opens a font file. That the PDF reads no installed font
@@ -57,6 +62,11 @@ class OfflineConvertIT {
     private static final int WIDTH = 96;
 
     private static final int HEIGHT = 48;
+
+    /*
+     * The SVG, the PNG and the JPEG picture the document shows.
+     */
+    private static final long PICTURES = 3;
 
     /*
      * The tag a PDF writer puts before the name of a font it embeds only a subset of.
@@ -93,6 +103,29 @@ class OfflineConvertIT {
         assertEquals(List.of(), converted.left());
     }
 
+    @Test
+    @SneakyThrows
+    void convertsToDocxWithoutReadingOutsideTheRepositoryOrLookingAnythingUp(@TempDir Path workspace) {
+        Path project = workspace.resolve("project");
+        Outcome initialized = TracedRun.initialized(created(project));
+        assertEquals(ExitCode.COMPLETED, initialized.code(), initialized.diagnostics());
+        written(project);
+        Traced converted = TracedRun.inImage(workspace).traced(project, "convert", DOCUMENT, "--to", "docx");
+        Outcome outcome = converted.outcome();
+        assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
+        assertEquals("", outcome.diagnostics());
+        assertTrue(outcome.output().contains("offline.docx"), outcome.output());
+        try (ZipFile archive = new ZipFile(project.resolve("offline.docx").toFile())) {
+            assertTrue(part(archive, "word/document.xml").contains("The box below is labelled."));
+            assertTrue(part(archive, "word/footnotes.xml").contains("The label is drawn for this test."));
+            assertEquals(PICTURES, archive.stream().filter(entry -> entry.getName().startsWith("word/media/")).count());
+        }
+        assertEquals(List.of(), converted.readInHome());
+        assertEquals(List.of(), converted.readOutside());
+        assertTrue(converted.readItsHostsFile());
+        assertEquals(List.of(), converted.left());
+    }
+
     /*
      * A document that names a stylesheet outside the repository and asks for it to be read into the
      * page is refused before anything is read, and no page is written.
@@ -116,6 +149,13 @@ class OfflineConvertIT {
         assertTrue(outcome.diagnostics().contains("Project path safety rejected"), outcome.diagnostics());
         assertFalse(Files.exists(project.resolve("offline.html")));
         assertEquals(List.of(), converted.read().stream().filter(secret::equals).toList());
+    }
+
+    @SneakyThrows
+    private static String part(ZipFile archive, String name) {
+        try (InputStream input = archive.getInputStream(archive.getEntry(name))) {
+            return new String(input.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 
     @SneakyThrows

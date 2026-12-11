@@ -2,7 +2,9 @@ package eu.ciechanowiec.adocent.convert;
 
 import eu.ciechanowiec.adocent.document.DocumentLanguage;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.RenderLabel;
 import eu.ciechanowiec.adocent.host.SafePath;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.io.File;
 import java.util.Map;
 
@@ -57,6 +59,15 @@ record SourceDocument(SafePath path, Language language, Map<String, String> attr
             case ENGLISH -> "en-US";
             case POLISH -> "pl-PL";
         };
+    }
+
+    /**
+     * Gives the title of the table of contents the DOCX writer opens the document with.
+     *
+     * @return the title in the language of the document
+     */
+    String contents() {
+        return WordingCatalog.carried().text(RenderLabel.RENDER_TOC_TITLE, this.language());
     }
 
     File file() {

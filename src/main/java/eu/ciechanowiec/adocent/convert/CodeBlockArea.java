@@ -20,7 +20,7 @@ import org.xml.sax.SAXException;
  *
  * <p>A cell width includes its margins. Reading the nearest cell and its own table keeps a block
  * inside a nested table measured against that cell rather than against the page or an outer cell.
- * Pandoc can put widths in the table grid alone. Grid spans and omitted leading columns identify
+ * The DOCX writer can put widths in the table grid alone. Grid spans and omitted leading columns identify
  * the share of that grid a cell owns. A cell with neither width nor grid is left to office layout.
  *
  * @param paragraph the paragraph whose containing area is measured

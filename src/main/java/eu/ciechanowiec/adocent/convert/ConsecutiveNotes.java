@@ -11,7 +11,7 @@ import lombok.experimental.UtilityClass;
 /**
  * Note identifiers renumbered consecutively without changing a note's content, placement or number.
  *
- * <p>Pandoc draws note identifiers from a counter it shares with other markup, so a converted document
+ * <p>The DOCX writer draws note identifiers from a counter it shares with other markup, so a converted document
  * identifies its notes as 50, 52, 54 and so on, where Word itself counts them up from just past its
  * separators. The identifiers follow the order in which the body references the notes, a note nothing
  * references keeps its place after them, and the separators keep theirs. Sparse identifiers are also

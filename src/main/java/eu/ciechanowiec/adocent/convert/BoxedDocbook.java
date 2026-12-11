@@ -15,8 +15,8 @@ import java.util.regex.Pattern;
  * outside them.
  *
  * <p>Asciidoctor writes a fixed shape for example, admonition and sidebar elements. Reading only those
- * delimiters preserves everything else byte for byte, including named entities Pandoc accepts without
- * an XML DTD. Comment and CDATA tokens are consumed whole so displayed markup cannot introduce a
+ * delimiters preserves everything else byte for byte, including any named entity, which a parser without
+ * an XML DTD refuses. Comment and CDATA tokens are consumed whole so displayed markup cannot introduce a
  * boundary. Each open element is stacked, including unmarked examples, to retain nesting without
  * inspecting captions.
  *
@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
  * carries it in, which every admonition rendered for this route carries, and the role is taken off
  * again.
  *
- * @param text       the intermediate document Pandoc reads
+ * @param text       the intermediate document the DOCX writer reads
  * @param boundaries the marked blocks, in document order
  */
 record BoxedDocbook(String text, List<BoxBoundary> boundaries) {

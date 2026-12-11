@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
+import java.util.stream.Stream;
 import lombok.SneakyThrows;
 
 /*
@@ -11,8 +12,10 @@ import lombok.SneakyThrows;
  *
  * The document is the real one and the configuration is the real one, because what the end-to-end
  * reading is about is a conversion of a document of real length under the settings this repository
- * actually converts it under. Only those two are staged: a conversion reads the configuration file
- * for the fragments and resources it is styled by, and reads nothing else of a project repository.
+ * actually converts it under. The catalogs the specification includes are staged beside it, under
+ * the paths it includes them from, because a conversion reads them into the document. Nothing else
+ * is staged: a conversion reads the configuration file for the fragments and resources it is styled
+ * by, and reads nothing else of a project repository.
  */
 record SpecificationWorkspace(ConvertWorkspace repository) {
 
@@ -22,8 +25,11 @@ record SpecificationWorkspace(ConvertWorkspace repository) {
 
     private static final String OUTPUT = "README.docx";
 
+    private static final Path INCLUDED = Path.of("src", "main", "resources", "reference");
+
     /**
-     * Stages the specification and the configuration of this repository in a directory.
+     * Stages the specification, the catalogs it includes and the configuration of this repository in
+     * a directory.
      *
      * @param root the directory to stage them in
      * @return the workspace the conversion is run in
@@ -33,22 +39,26 @@ record SpecificationWorkspace(ConvertWorkspace repository) {
         Path configuration = root.resolve(CONFIGURATION);
         Files.createDirectories(configuration.getParent());
         Files.copy(CONFIGURATION, configuration);
+        Path included = Files.createDirectories(root.resolve(INCLUDED));
+        try (Stream<Path> catalogs = Files.list(INCLUDED)) {
+            for (Path catalog : catalogs.filter(Files::isRegularFile).toList()) {
+                Files.copy(catalog, included.resolve(catalog.getFileName()));
+            }
+        }
         return new SpecificationWorkspace(ConvertWorkspace.at(root));
     }
 
     /**
-     * Converts the specification into DOCX, calling the given program where Pandoc is called.
+     * Converts the specification into DOCX.
      *
-     * @param pandoc the executable adocent calls in the place of the Pandoc command
      * @return the file the conversion wrote beside the specification
      */
     @SneakyThrows
-    Path docx(RecordingPandoc pandoc) {
+    Path docx() {
         Path root = this.repository().root();
         new ConversionRun(
             ProjectRuleSet.of(root),
-            this.repository().written(SPECIFICATION, Files.readString(Path.of(SPECIFICATION))),
-            pandoc.command()
+            this.repository().written(SPECIFICATION, Files.readString(Path.of(SPECIFICATION)))
         ).produced(Set.of(OutputFormat.DOCX));
         return root.resolve(OUTPUT);
     }

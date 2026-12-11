@@ -19,11 +19,6 @@ import java.util.Optional;
  */
 record Figure(Picture picture, Optional<Inlines> caption) implements Block {
 
-    private static final String TABLE = """
-        <w:tbl><w:tblPr><w:tblStyle w:val="FigureTable" /><w:tblW w:type="auto" w:w="0" /><w:jc w:val="center" />\
-        <w:tblLook w:firstRow="0" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" /></w:tblPr><w:tblGrid>\
-        <w:gridCol w:w="7920" /></w:tblGrid><w:tr><w:tc><w:tcPr />%s</w:tc></w:tr></w:tbl>""";
-
     private static final String CENTRED = "<w:jc w:val=\"center\" />";
 
     @Override
@@ -58,7 +53,13 @@ record Figure(Picture picture, Optional<Inlines> caption) implements Block {
         ParagraphLook look = body.look().styled(ParagraphStyle.COMPACT).adjusted(CENTRED);
         String cell = "<w:p><w:pPr>" + String.join("", look.properties()) + "</w:pPr>"
             + Runs.of(body, this.picture().alternative()) + "</w:p>";
-        body.element(TABLE.formatted(cell));
+        body.element(
+            """
+                <w:tbl><w:tblPr><w:tblStyle w:val="FigureTable" /><w:tblW w:type="auto" w:w="0" />\
+                <w:jc w:val="center" /><w:tblLook w:firstRow="0" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" />\
+                </w:tblPr><w:tblGrid><w:gridCol w:w="7920" /></w:tblGrid><w:tr><w:tc><w:tcPr />%s</w:tc></w:tr>\
+                </w:tbl>""".formatted(cell)
+        );
         body.writing().paragraphWritten();
         this.caption().ifPresent(title -> paragraph(body, "ImageCaption", title));
     }

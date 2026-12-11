@@ -26,9 +26,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  * needs a Docker daemon: the run that reads a carried reference and hands the command over is the
  * whole of what is under reading.
  *
- * A conversion that includes DOCX is the one command handed over, because it finishes with Pandoc,
- * which only the image installs. Every other command, an HTML or PDF conversion among them, is
- * performed by the run on the host, which carries what it needs.
+ * A conversion that includes DOCX is the one command handed over. Every other command, an HTML or
+ * PDF conversion among them, is performed by the run on the host, which carries what it needs.
  */
 class ContainerDispatchTest {
 

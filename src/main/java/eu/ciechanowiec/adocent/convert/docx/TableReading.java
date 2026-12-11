@@ -98,14 +98,18 @@ record TableReading(Reading reading) {
      */
     private List<Element> parts(Element parent, Set<String> names) {
         for (Node node : Nodes.children(parent)) {
-            if (node instanceof Element element && !names.contains(element.getLocalName())) {
-                throw Reading.unsupported(element, parent);
-            }
-            if (!(node instanceof Element)) {
-                this.reading().block(node, parent);
-            }
+            this.part(node, parent, names);
         }
         return Nodes.elements(parent);
+    }
+
+    private void part(Node node, Element parent, Set<String> names) {
+        if (node instanceof Element element && !names.contains(element.getLocalName())) {
+            throw Reading.unsupported(element, parent);
+        }
+        if (!(node instanceof Element)) {
+            this.reading().block(node, parent);
+        }
     }
 
     private static Stream<Element> named(List<Element> elements, String name) {

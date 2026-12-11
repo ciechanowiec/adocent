@@ -35,6 +35,12 @@ class FittedCodeBlocksTest {
 
     private static final int DIAGRAM_COLUMNS = 79;
 
+    /*
+     * A line nine points of the code font fit in the column of a list continuation and only eight
+     * and a half fit in the box the block is written into.
+     */
+    private static final int BOXED_COLUMNS = 77;
+
     private static final int EXCESSIVE_COLUMNS = 160;
 
     private static final int CELL_COLUMNS = 60;
@@ -242,17 +248,18 @@ class FittedCodeBlocksTest {
     }
 
     @Test
-    @SneakyThrows
     void appliesFittingThroughTheArchiveFormattingPipeline(@TempDir Path root) {
-        Path path = ConvertWorkspace.at(root).carried("pandoc.docx").value();
-        String block = paragraph(CHARACTER_TEXT.repeat(DIAGRAM_COLUMNS) + LAST_LINE, "<w:ind w:left=\"540\" />");
+        Path path = ConversionFixture.skeleton(root);
+        String block = paragraph(CHARACTER_TEXT.repeat(BOXED_COLUMNS) + LAST_LINE, "<w:ind w:left=\"540\" />");
         DocxArchive original = DocxArchive.read(path).with("word/document.xml", document(block));
         original.writtenTo(path);
         new DocxFormatting(path).applied();
         DocxArchive fitted = DocxArchive.read(path);
         // The pipeline writes a block into a box before it fits one, so the block is fitted to
-        // the cell of that box rather than to the column it was written in.
-        assertEquals(List.of("18", "18"), sizes(fitted.text("word/document.xml")));
+        // the cell of that box rather than to the column it was written in, and loses the half point
+        // the padding of the box costs: the column would take nine points of the code font of the
+        // carried reference.
+        assertEquals(List.of("17", "17"), sizes(fitted.text("word/document.xml")));
         assertEquals(original.text("word/fontTable.xml"), fitted.text("word/fontTable.xml"));
     }
 }

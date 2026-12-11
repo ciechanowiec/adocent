@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.convert;
 
+import eu.ciechanowiec.adocent.convert.docx.DocbookDocx;
 import java.nio.file.Path;
 import org.asciidoctor.extension.Treeprocessor;
 
@@ -12,16 +13,21 @@ import org.asciidoctor.extension.Treeprocessor;
  * into the document the project publishes. The legs run in that order, because each of them reads
  * what the leg before it wrote.
  *
+ * <p>The DOCX is written in the language of the document, under the localized title of its table of
+ * contents, with its code highlighted in the Rouge theme a rendered page of it uses. Pictures are read
+ * from inside the project repository alone, against the directory of the document, because a DocBook
+ * document points at them by paths relative to that directory.
+ *
  * <p>The rendered DocBook is closed with a line break, because a document rendered through the library
  * ends without the one the command line writes and the difference would otherwise reach the output.
  *
- * @param document    the document to convert, which names the directory the writer is called in
+ * @param document    the document to convert, which names the directory pictures are resolved against
  * @param preparation the native section and citation preparation for the DocBook route
- * @param command     the Pandoc executable to call
- * @param resources   the reference document and note placement
+ * @param theme       the name of the Rouge theme the code of the document is highlighted in
+ * @param resources   the reference document, the project repository and note placement
  */
 record DocxConversion(
-    SourceDocument document, Treeprocessor preparation, PandocCommand command, ConversionResources resources
+    SourceDocument document, Treeprocessor preparation, String theme, ConversionResources resources
 )
                      implements Rendering {
 
@@ -29,12 +35,34 @@ record DocxConversion(
 
     @Override
     public void into(Path target) {
-        DocxIntermediate intermediate = DocxIntermediate.of(
-            new DocbookText(this.document(), new AdmonitionLabels(this.preparation())).rendered() + CLOSING
-        );
-        new PandocRun(this.command(), this.document())
-            .converted(intermediate.text(), this.resources().reference(), target);
+        DocxIntermediate intermediate = this.written(target);
         intermediate.formatting(target).applied();
         new WordNotes(this.resources().configured().footnotes()).applied(target);
+    }
+
+    /**
+     * Writes the DOCX the writer makes of the document, before any correction is applied to it.
+     *
+     * @param target the file to write the DOCX to
+     * @return the intermediate the DOCX was written from, whose marks the corrections are read against
+     */
+    DocxIntermediate written(Path target) {
+        DocxIntermediate intermediate = this.intermediate();
+        new DocbookDocx(
+            this.resources().reference(), this.document().languageTag(), this.document().contents(),
+            this.theme(), this.resources().repository()
+        ).written(intermediate.text(), this.document().directory().toPath(), target);
+        return intermediate;
+    }
+
+    /**
+     * Renders the document as the marked DocBook the writer reads.
+     *
+     * @return the intermediate, together with the marks the written document is corrected by
+     */
+    DocxIntermediate intermediate() {
+        return DocxIntermediate.of(
+            new DocbookText(this.document(), new AdmonitionLabels(this.preparation())).rendered() + CLOSING
+        );
     }
 }

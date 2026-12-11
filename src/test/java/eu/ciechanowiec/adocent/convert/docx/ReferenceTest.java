@@ -71,7 +71,7 @@ class ReferenceTest {
                     + "<w:style w:type=\"paragraph\" w:customStyle=\"1\" w:styleId=\"SourceCode\">"
             ), styles
         );
-        assertEquals(1, styles.split("KeywordTok\"").length - 1, styles);
+        assertEquals(1, styles.split("KeywordTok\"", -1).length - 1, styles);
         assertFalse(styles.contains("w:lang"), styles);
     }
 

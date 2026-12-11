@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.cli;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.OwnedTemporaryDirectory;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -14,6 +15,9 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+import java.util.zip.ZipOutputStream;
 import jdk.jfr.consumer.RecordingFile;
 import lombok.SneakyThrows;
 
@@ -63,6 +67,12 @@ record TracedRun(Path workspace, Path archive) {
         "org/bouncycastle/bcutil-jdk18on/1.79/bcutil-jdk18on-1.79.jar"
     );
 
+    /*
+     * The runtime image reference a copy of the archive on the host carries and the copy inside the
+     * image does not.
+     */
+    private static final String REFERENCE = "container/runtime-image.txt";
+
     private static final String SETTINGS = """
         <?xml version="1.0" encoding="UTF-8"?>
         <configuration version="2.0">
@@ -93,6 +103,30 @@ record TracedRun(Path workspace, Path archive) {
     static TracedRun bare(Path workspace) {
         Path directory = Files.createDirectories(workspace.resolve("bare"));
         return new TracedRun(workspace, Files.copy(ARCHIVE, directory.resolve(ARCHIVE.getFileName())));
+    }
+
+    /**
+     * Prepares runs of a copy of the archive that carries no runtime image reference, with nothing
+     * beside it.
+     *
+     * <p>The copy the runtime image carries is such a copy, so a run of this one performs every command
+     * where it is, a DOCX conversion among them, which a copy carrying a reference hands to the image.
+     *
+     * @param workspace the directory the run keeps its home, its temporary directory, its record and the
+     *                  copy in
+     * @return the runs
+     */
+    @SneakyThrows
+    static TracedRun inImage(Path workspace) {
+        Path copy = Files.createDirectories(workspace.resolve("image")).resolve(ARCHIVE.getFileName());
+        try (
+            ZipFile archive = new ZipFile(ARCHIVE.toFile());
+            ZipOutputStream written = new ZipOutputStream(Files.newOutputStream(copy))
+        ) {
+            archive.stream().filter(entry -> !REFERENCE.equals(entry.getName()))
+                .forEach(entry -> copied(archive, entry, written));
+        }
+        return new TracedRun(workspace, copy);
     }
 
     /**
@@ -228,6 +262,22 @@ record TracedRun(Path workspace, Path archive) {
         boolean attached = Set.of("--to=pdf", "-t=pdf", "-tpdf").contains(arguments.get(index));
         boolean named = Set.of("--to", "-t").contains(arguments.get(index - 1)) && "pdf".equals(arguments.get(index));
         return attached || named;
+    }
+
+    /*
+     * Writes one entry of the archive into the copy as it stands, stored or compressed as it was. The
+     * size it takes compressed is left for the copy to work out, since compressing again need not give
+     * the same bytes.
+     */
+    @SneakyThrows
+    private static void copied(ZipFile archive, ZipEntry entry, ZipOutputStream written) {
+        ZipEntry kept = new ZipEntry(entry);
+        kept.setCompressedSize(-1);
+        written.putNextEntry(kept);
+        try (InputStream input = archive.getInputStream(entry)) {
+            input.transferTo(written);
+        }
+        written.closeEntry();
     }
 
     /*

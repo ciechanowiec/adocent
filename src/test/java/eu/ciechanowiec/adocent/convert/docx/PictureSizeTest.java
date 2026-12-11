@@ -139,6 +139,14 @@ class PictureSizeTest {
     }
 
     @Test
+    void readsNoDensityFromApplicationSegmentsCarryingNeitherJfifNorExif(@TempDir Path root) {
+        assertEquals(
+            new PictureSize(SIZE[0], SIZE[1], Density.UNSTATED),
+            size(new PictureHeaders(root).foreignJpeg("foreign.jpg", SIZE))
+        );
+    }
+
+    @Test
     void readsNoDensityFromExifDataInAnotherUnitOrNotStatedInWholeDots(@TempDir Path root) {
         PictureHeaders files = new PictureHeaders(root);
         byte[] centimetres = PictureHeaders.exif(ByteOrder.BIG_ENDIAN, WHOLE, CENTIMETRES);
@@ -203,9 +211,9 @@ class PictureSizeTest {
             FailedRunException.class, () -> PictureSize.of("<html/>".getBytes(StandardCharsets.UTF_8), "b.svg")
         );
         FailedRunException empty = assertThrows(FailedRunException.class, () -> PictureSize.of(NO_EXIF, "c.svg"));
-        assertTrue(text.getMessage().startsWith("The picture a.png " + REFUSED), text.getMessage());
+        assertTrue(String.valueOf(text.getMessage()).startsWith("The picture a.png " + REFUSED), text.getMessage());
         assertEquals("The picture b.svg " + REFUSED + "its root is no <svg>", html.getMessage());
-        assertTrue(empty.getMessage().startsWith("The picture c.svg " + REFUSED), empty.getMessage());
+        assertTrue(String.valueOf(empty.getMessage()).startsWith("The picture c.svg " + REFUSED), empty.getMessage());
     }
 
     @Test
