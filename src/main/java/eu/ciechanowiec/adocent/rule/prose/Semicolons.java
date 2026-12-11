@@ -8,7 +8,7 @@ import eu.ciechanowiec.adocent.facts.message.ProseSentenceMessage;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.source.AuthoredCharacters;
-import eu.ciechanowiec.adocent.rule.structure.ListItemEnds;
+import eu.ciechanowiec.adocent.rule.structure.list.ListItemEnds;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;

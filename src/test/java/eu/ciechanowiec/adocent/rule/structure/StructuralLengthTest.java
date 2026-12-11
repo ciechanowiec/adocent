@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.message.StructureHeadingMessage;
+import eu.ciechanowiec.adocent.rule.structure.heading.HeadingLength;
+import eu.ciechanowiec.adocent.rule.structure.reading.StructureWorkspace;
+import eu.ciechanowiec.adocent.rule.structure.section.SectionBodyLength;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Path;
 import java.text.Normalizer;

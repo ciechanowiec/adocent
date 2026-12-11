@@ -2,6 +2,10 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.structure.fragment.FragmentChecks;
+import eu.ciechanowiec.adocent.rule.structure.heading.HeadingChecks;
+import eu.ciechanowiec.adocent.rule.structure.list.ListChecks;
+import eu.ciechanowiec.adocent.rule.structure.section.SectionChecks;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.stream.Stream;
