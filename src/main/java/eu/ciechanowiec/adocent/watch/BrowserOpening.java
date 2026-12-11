@@ -55,14 +55,15 @@ public record BrowserOpening(List<String> launchers, String searchPath) {
      * Opens an address.
      *
      * @param address the address to open
-     * @return whether a launcher was found and opened the address
+     * @return nothing when a launcher was found and opened the address, and otherwise the last line the
+     *         launcher wrote on its error output, which is blank when it wrote none or none was found
      */
-    boolean opened(String address) {
+    Optional<String> unopened(String address) {
         return this.launchers().stream()
             .flatMap(launcher -> this.found(launcher).stream())
             .findFirst()
             .map(launcher -> ran(launcher, address))
-            .orElse(false);
+            .orElse(Optional.of(""));
     }
 
     private Optional<Path> found(String launcher) {
@@ -73,21 +74,55 @@ public record BrowserOpening(List<String> launchers, String searchPath) {
             .findFirst();
     }
 
-    private static boolean ran(Path launcher, String address) {
-        return started(launcher, address).map(BrowserOpening::succeeded).orElse(false);
+    /*
+     * The error output goes to a file rather than a pipe, because the browser a launcher starts can
+     * inherit it and outlive the run, and a pipe nobody drains any longer would stop that browser. A
+     * launcher that cannot be started, or whose output cannot be read, said nothing that can be kept.
+     */
+    private static Optional<String> ran(Path launcher, String address) {
+        return temporary().map(errors -> heard(launcher, address, errors)).orElse(Optional.of(""));
     }
 
-    private static Optional<Process> started(Path launcher, String address) {
+    private static Optional<String> heard(Path launcher, String address, Path errors) {
         try {
-            return Optional.of(
-                new ProcessBuilder(launcher.toString(), address)
-                    .redirectInput(ProcessBuilder.Redirect.from(new File(NO_INPUT)))
-                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-                    .redirectError(ProcessBuilder.Redirect.DISCARD)
-                    .start()
-            );
+            Process process = new ProcessBuilder(launcher.toString(), address)
+                .redirectInput(ProcessBuilder.Redirect.from(new File(NO_INPUT)))
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .redirectError(errors.toFile())
+                .start();
+            return succeeded(process) ? Optional.empty() : Optional.of(lastLine(Files.readAllLines(errors)));
+        } catch (IOException _) {
+            return Optional.of("");
+        } finally {
+            deleted(errors);
+        }
+    }
+
+    private static Optional<Path> temporary() {
+        try {
+            return Optional.of(Files.createTempFile("adocent-browser-", ".txt"));
         } catch (IOException _) {
             return Optional.empty();
+        }
+    }
+
+    private static String lastLine(List<String> said) {
+        return said.reversed().stream()
+            .map(String::strip)
+            .filter(line -> !line.isEmpty())
+            .findFirst()
+            .orElse("");
+    }
+
+    /*
+     * The file only ever held what one launcher said, and that is already read, so a file that cannot
+     * be removed says nothing more.
+     */
+    private static void deleted(Path errors) {
+        try {
+            Files.deleteIfExists(errors);
+        } catch (IOException _) {
+            // What the launcher said is already read.
         }
     }
 

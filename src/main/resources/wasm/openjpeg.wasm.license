@@ -1,0 +1,6 @@
+SPDX-FileCopyrightText: 2002-2014 Universite catholique de Louvain (UCL), Belgium; Professor Benoit Macq; Antonin Descampe; Francois-Olivier Devaux; Herve Drolon, FreeImage Team; Yannick Verschueren; David Janssens; Centre National d'Etudes Spatiales (CNES), France; CS Systemes d'Information, France (OpenJPEG 2.5.4)
+SPDX-FileCopyrightText: The wasi-libc contributors (wasi-libc 574b88da4815)
+SPDX-FileCopyrightText: 2005-2020 Rich Felker, et al. (musl, part of wasi-libc)
+SPDX-FileCopyrightText: 2015-2017 Nuxi (https://nuxi.nl/) and contributors (cloudlibc, part of wasi-libc)
+SPDX-FileCopyrightText: Doug Lea (dlmalloc, part of wasi-libc, dedicated to the public domain)
+SPDX-License-Identifier: BSD-2-Clause AND MIT AND CC0-1.0

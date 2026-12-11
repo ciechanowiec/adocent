@@ -33,7 +33,20 @@ class WatchReportTest {
 
     @Test
     void asksTheReaderToOpenTheAddressWhenNoBrowserOpenedIt() {
-        assertEquals("No browser opened, so open http://127.0.0.1:53817/ in one", REPORT.unopened(ADDRESS, PLAIN));
+        assertEquals("No browser opened, so open http://127.0.0.1:53817/ in one", REPORT.unopened(ADDRESS, "", PLAIN));
+    }
+
+    @Test
+    void addsWhatTheLauncherSaidWhenNoBrowserOpenedTheAddress() {
+        assertEquals(
+            "No browser opened, so open http://127.0.0.1:53817/ in one (xdg-open: no method available)",
+            REPORT.unopened(ADDRESS, "xdg-open: no method available", PLAIN)
+        );
+    }
+
+    @Test
+    void addsNothingForALauncherThatSaidOnlySpace() {
+        assertEquals("No browser opened, so open http://127.0.0.1:53817/ in one", REPORT.unopened(ADDRESS, " ", PLAIN));
     }
 
     @Test

@@ -182,7 +182,7 @@ class GitByteEvidenceTest {
         List<String> command = Stream.concat(
             Stream.of("git", "-C", root.toString()), Stream.of(arguments)
         ).toList();
-        Process process = new ProcessBuilder(command).redirectError(ProcessBuilder.Redirect.DISCARD).start();
+        Process process = new ProcessBuilder(command).redirectError(ProcessBuilder.Redirect.INHERIT).start();
         byte[] bytes = process.getInputStream().readAllBytes();
         assertEquals(0, process.waitFor());
         return new String(bytes, StandardCharsets.UTF_8);

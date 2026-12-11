@@ -54,11 +54,14 @@ public record WatchReport(String document) {
      * Writes that no browser opened the preview.
      *
      * @param address    the preview address
+     * @param said       the last line the launcher wrote on its error output, blank when it wrote none
      * @param decoration how standard output is written
-     * @return the line asking the reader to open the address
+     * @return the line asking the reader to open the address, with what the launcher said after it
      */
-    public String unopened(String address, Decoration decoration) {
-        return decoration.warned() + decoration.yellow("No browser opened, so open %s in one".formatted(address));
+    public String unopened(String address, String said, Decoration decoration) {
+        String reason = said.isBlank() ? "" : " (%s)".formatted(said);
+        return decoration.warned() + decoration.yellow("No browser opened, so open %s in one".formatted(address))
+            + reason;
     }
 
     /**

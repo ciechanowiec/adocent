@@ -48,7 +48,9 @@ class InitializationResourceTest {
     void storesTheFilesThatGovernTheirDirectoryUnderAnotherName() {
         assertTrue(new CarriedResource("/initialization/.gitattributes").textIfCarried().isEmpty());
         assertTrue(new CarriedResource("/initialization/.editorconfig").textIfCarried().isEmpty());
-        assertEquals("* text=auto eol=lf\n", new CarriedResource("/initialization/.gitattributes.asset").text());
+        String attributes = new CarriedResource("/initialization/.gitattributes.asset").text();
+        assertTrue(attributes.startsWith("* text=auto eol=lf\n"), attributes);
+        assertTrue(attributes.endsWith("\n*.pdf binary\n"), attributes);
     }
 
     /*

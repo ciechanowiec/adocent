@@ -77,7 +77,8 @@ class InitializationTest {
         Files.writeString(workspace.resolve(GITATTRIBUTES), HAND_EDIT);
         new Initialization(workspace, ACCOUNT).performed();
         assertNotEquals(HAND_EDIT, Files.readString(workspace.resolve(GUIDELINE)));
-        assertEquals("* text=auto eol=lf\n", Files.readString(workspace.resolve(GITATTRIBUTES)));
+        String carried = new CarriedResource("/initialization/.gitattributes.asset").text();
+        assertEquals(carried, Files.readString(workspace.resolve(GITATTRIBUTES)));
     }
 
     @Test

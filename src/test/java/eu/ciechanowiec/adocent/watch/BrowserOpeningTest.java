@@ -1,8 +1,6 @@
 package eu.ciechanowiec.adocent.watch;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.HostSystem;
 import java.io.File;
@@ -10,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.List;
+import java.util.Optional;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -39,19 +38,38 @@ class BrowserOpeningTest {
         Path recording = directory.resolve("recording.txt");
         launcher(directory, "printf '%s\\n' \"$@\" > " + recording + "\nexit 0");
         String searchPath = empty + File.pathSeparator + File.pathSeparator + directory;
-        assertTrue(new BrowserOpening(List.of("wslview", "xdg-open"), searchPath).opened(ADDRESS));
+        assertEquals(
+            Optional.empty(), new BrowserOpening(List.of("wslview", "xdg-open"), searchPath).unopened(ADDRESS)
+        );
         assertEquals(ADDRESS + "\n", Files.readString(recording));
     }
 
     @Test
     void opensNothingWhenNoLauncherIsFound(@TempDir Path empty) {
-        assertFalse(new BrowserOpening(List.of("wslview", "xdg-open"), empty.toString()).opened(ADDRESS));
+        assertEquals(
+            Optional.of(""), new BrowserOpening(List.of("wslview", "xdg-open"), empty.toString()).unopened(ADDRESS)
+        );
     }
 
     @Test
     void readsALauncherThatFailedAsNoBrowserOpening(@TempDir Path directory) {
         launcher(directory, "exit 3");
-        assertFalse(new BrowserOpening(List.of("xdg-open"), directory.toString()).opened(ADDRESS));
+        assertEquals(Optional.of(""), new BrowserOpening(List.of("xdg-open"), directory.toString()).unopened(ADDRESS));
+    }
+
+    @Test
+    void keepsTheLastLineAFailedLauncherSaid(@TempDir Path directory) {
+        launcher(directory, "echo 'looking for a browser' >&2\necho 'no method available' >&2\necho >&2\nexit 3");
+        assertEquals(
+            Optional.of("no method available"),
+            new BrowserOpening(List.of("xdg-open"), directory.toString()).unopened(ADDRESS)
+        );
+    }
+
+    @Test
+    void keepsNothingALauncherThatOpenedSaid(@TempDir Path directory) {
+        launcher(directory, "echo 'opening in the running browser' >&2\nexit 0");
+        assertEquals(Optional.empty(), new BrowserOpening(List.of("xdg-open"), directory.toString()).unopened(ADDRESS));
     }
 
     @SneakyThrows

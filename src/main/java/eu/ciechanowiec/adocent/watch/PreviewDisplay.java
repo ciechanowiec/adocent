@@ -76,9 +76,9 @@ final class PreviewDisplay {
      */
     void opened(BrowserOpening browser) {
         this.activity.write(this.report.opened(this.address(), this.console.decoration()));
-        if (!browser.opened(this.address())) {
-            this.activity.write(this.report.unopened(this.address(), this.console.decoration()));
-        }
+        browser.unopened(this.address()).ifPresent(
+            said -> this.activity.write(this.report.unopened(this.address(), said, this.console.decoration()))
+        );
     }
 
     void updating() {

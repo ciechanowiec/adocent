@@ -40,10 +40,15 @@ old integrity, hence the fresh cache. A workspace keeps one lockfile, at its roo
 With --refresh-with it serves nothing: it runs that refresh itself, with the given pnpm, found on the search path
 when it is a bare name, once a registry this helper started serves the tarballs and the .npmrc routes their scope
 to it. It refreshes a lock that is stale, or that a merge left with conflict markers, which pnpm resolves, and
-leaves any other lock as it is. Having refreshed one, it exits with an error, so a build that binds it before its
+leaves any other lock as it is. A lock is stale there too when the dependencies an importer's package.json names
+differ from the specifiers the lockfile records for it, as after a dependency is added, removed, given another
+version or moved to another kind, such as from devDependencies to dependencies, which a frozen install refuses just the same. Having refreshed one, it exits with an error, so a build that binds it before its
 frozen install stops rather than going on with a tracked file it rewrote; the next build runs on the refreshed
 lock. Under a CI variable that is set and is not false or 0, it refreshes nothing and fails as the check above
-does, so a branch whose committed lock is stale fails there.
+does, so a branch whose committed lock is stale fails there. Under an AIRNESS_LOCK_REFRESH_SKIP variable that is set
+and is not false or 0, as the format profile of the Java parent sets it for every exec execution, it names a stale
+lock, refreshes nothing and lets the build go on: a run that only formats rewrites no tracked lock, and the next
+ordinary build refreshes it.
 
 With --port it binds that port and fails when the port is taken. With --port-file it binds a free port and
 writes it into the file once it serves. It stops when the process that started it is gone, so an interrupted
@@ -112,10 +117,14 @@ def unquoted(value):
     return value
 
 
-# The specifier pnpm-lock.yaml records for each dependency of each importer, keyed by the importer's path relative
-# to the lockfile and then by the dependency's name, read from its importers section, as in:
+# The kinds of dependency pnpm locks for an importer, each a section of its package.json and of its lockfile entry.
+LOCKED_KINDS = ('dependencies', 'devDependencies', 'optionalDependencies')
+
+
+# The kind and specifier pnpm-lock.yaml records for each dependency of each importer, keyed by the importer's path
+# relative to the lockfile and then by the dependency's name, read from its importers section, as in:
 #   importers:\n\n  .:\n    devDependencies:\n      '@airness/node':\n        specifier: 1.0.9
-def locked_specifiers(lockfile):
+def locked_entries(lockfile):
     if not os.path.isfile(lockfile):
         return {}
     with open(lockfile, encoding='utf-8') as stream:
@@ -123,8 +132,8 @@ def locked_specifiers(lockfile):
     section = re.search(r'^importers:\n(.*?)(?=^\S|\Z)', text, re.MULTILINE | re.DOTALL)
     if section is None:
         return {}
-    specifiers = {}
-    importer = dependency = None
+    entries = {}
+    importer = kind = dependency = None
     for line in section.group(1).splitlines():
         content = line.strip()
         if not content:
@@ -132,15 +141,24 @@ def locked_specifiers(lockfile):
         indent = len(line) - len(line.lstrip(' '))
         if indent == 2:
             importer = unquoted(content.removesuffix(':'))
-            dependency = None
-            specifiers.setdefault(importer, {})
+            kind = dependency = None
+            entries.setdefault(importer, {})
         elif indent == 4:
+            kind = content.removesuffix(':') if content.removesuffix(':') in LOCKED_KINDS else None
             dependency = None
-        elif indent == 6 and importer is not None:
+        elif indent == 6 and importer is not None and kind is not None:
             dependency = unquoted(content.removesuffix(':'))
         elif indent == 8 and dependency is not None and content.startswith('specifier: '):
-            specifiers[importer][dependency] = unquoted(content.removeprefix('specifier: '))
-    return specifiers
+            entries[importer][dependency] = (kind, unquoted(content.removeprefix('specifier: ')))
+    return entries
+
+
+# The specifier pnpm-lock.yaml records for each dependency of each importer, whatever its kind.
+def locked_specifiers(lockfile):
+    return {
+        importer: {name: specifier for name, (_, specifier) in dependencies.items()}
+        for importer, dependencies in locked_entries(lockfile).items()
+    }
 
 
 # Whether the package.json of the importer at the path given, relative to the lockfile's directory, asks for the
@@ -151,8 +169,7 @@ def asks_for(lockfile, importer, name, version):
         return False
     with open(path, encoding='utf-8') as stream:
         manifest = json.load(stream)
-    kinds = ('dependencies', 'devDependencies', 'optionalDependencies')
-    return any(isinstance(manifest.get(kind), dict) and manifest[kind].get(name) == version for kind in kinds)
+    return any(isinstance(manifest.get(kind), dict) and manifest[kind].get(name) == version for kind in LOCKED_KINDS)
 
 
 # Each reason a frozen install would refuse what this registry serves: a served name@version the lockfile records
@@ -182,8 +199,98 @@ def stale_entries(arguments):
     return stale
 
 
+# The dependencies the package.json of the importer at the path given, relative to the lockfile's directory, names
+# with their kinds and specifiers, of every kind pnpm locks, or nothing where that package.json does not exist.
+def declared_dependencies(lockfile, importer):
+    path = os.path.join(os.path.dirname(os.path.abspath(lockfile)), importer, 'package.json')
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding='utf-8') as stream:
+        manifest = json.load(stream)
+    declared = {}
+    for kind in LOCKED_KINDS:
+        if isinstance(manifest.get(kind), dict):
+            declared.update({name: (kind, given) for name, given in manifest[kind].items() if isinstance(given, str)})
+    return declared
+
+
+# The packages an override of the workspace replaces wherever they occur, read from the keys of the overrides of the
+# pnpm-workspace.yaml beside the lockfile, such as 'left-pad' or 'left-pad@<2'. pnpm may record such a dependency
+# under the specifier the override gives rather than the one package.json names, so its specifier proves nothing.
+# An override scoped to a parent, such as 'parent@1.0.0>child', replaces no dependency an importer names itself.
+def overridden(lockfile):
+    path = os.path.join(os.path.dirname(os.path.abspath(lockfile)), 'pnpm-workspace.yaml')
+    if not os.path.isfile(path):
+        return set()
+    with open(path, encoding='utf-8') as stream:
+        text = stream.read()
+    section = re.search(r'^overrides:\n(.*?)(?=^\S|\Z)', text, re.MULTILINE | re.DOTALL)
+    if section is None:
+        return set()
+    names = set()
+    for line in section.group(1).splitlines():
+        if not line.startswith('  ') or line.startswith('   ') or ':' not in line:
+            continue
+        key = unquoted(line.strip().rsplit(':', 1)[0].strip())
+        if '>' not in key:
+            names.add(key[0] + key[1:].split('@', 1)[0])
+    return names
+
+
+# Each dependency on which an importer's package.json and the lockfile disagree: one the package.json names that the
+# lockfile records no specifier of, one the lockfile records that the package.json no longer names, one whose
+# specifier differs, and one the two record under different kinds, as after a dependency moved between dependencies
+# and devDependencies at the same version. The specifiers of the packages this registry serves are left to
+# stale_entries, which says more about them, but their kind is judged here like any other's.
+def drifted_entries(arguments):
+    served = set()
+    for path in arguments.fresh:
+        if os.path.isfile(path):
+            served.add(manifest_of(read(path))['name'])
+    skipped = served | overridden(arguments.lockfile)
+    drifted = []
+    for importer, recorded in locked_entries(arguments.lockfile).items():
+        declared = declared_dependencies(arguments.lockfile, importer)
+        if declared is None:
+            continue
+        for name in sorted(set(declared) | set(recorded)):
+            drift = drift_of(importer, name, declared.get(name), recorded.get(name), name in skipped)
+            if drift is not None:
+                drifted.append(drift)
+    return drifted
+
+
+# How the package.json's and the lockfile's (kind, specifier) of one dependency disagree, or None where they agree.
+# Where the specifier proves nothing, for a package this registry serves or an override replaces, only a dependency
+# that both name under different kinds is drift.
+def drift_of(importer, name, declared, recorded, is_skipped):
+    if declared is not None and recorded is not None and declared[0] != recorded[0]:
+        return (
+            f'{name} in importer {importer}: its package.json names it under {declared[0]}, but the lockfile'
+            f' records it under {recorded[0]}'
+        )
+    if is_skipped:
+        return None
+    if recorded is None:
+        return (
+            f'{name} in importer {importer}: its package.json asks for {declared[1]}, but the lockfile records no'
+            ' specifier'
+        )
+    if declared is None:
+        return (
+            f'{name} in importer {importer}: the lockfile records specifier {recorded[1]}, but its package.json no'
+            ' longer names it'
+        )
+    if declared[1] != recorded[1]:
+        return (
+            f'{name} in importer {importer}: its package.json asks for {declared[1]}, but the lockfile records'
+            f' specifier {recorded[1]}'
+        )
+    return None
+
+
 def stale_lines(arguments, stale):
-    lines = [f'the lockfile {arguments.lockfile} is stale, so a frozen install would refuse what this registry serves:']
+    lines = [f'the lockfile {arguments.lockfile} is stale, so a frozen install would refuse it:']
     lines.extend(f'  {entry}' for entry in stale)
     return lines
 
@@ -215,9 +322,19 @@ def refuse_stale_lock(arguments):
     sys.exit('\n'.join(lines))
 
 
+# Whether an environment variable is set to anything but false or 0.
+def switched_on(name):
+    return os.environ.get(name, '').strip().lower() not in ('', 'false', '0')
+
+
 # Whether a CI variable says the build runs in CI, as GitHub Actions and most CI services set it.
 def in_ci():
-    return os.environ.get('CI', '').strip().lower() not in ('', 'false', '0')
+    return switched_on('CI')
+
+
+# Whether the build only formats, which the format profile of the Java parent says through this variable.
+def formatting_only():
+    return switched_on('AIRNESS_LOCK_REFRESH_SKIP')
 
 
 # The environment the build runs pnpm with: the pnpm's own directory first on the search path, and no inherited
@@ -250,7 +367,7 @@ def lock_problems(arguments):
         return [f'the lockfile {arguments.lockfile} does not exist yet']
     if conflicted(arguments.lockfile):
         return [f'the lockfile {arguments.lockfile} holds merge conflict markers']
-    stale = stale_entries(arguments)
+    stale = stale_entries(arguments) + drifted_entries(arguments)
     return stale_lines(arguments, stale) if stale else []
 
 
@@ -258,6 +375,11 @@ def refresh_stale_lock(arguments):
     problems = lock_problems(arguments)
     if not problems:
         print(f'The lockfile {arguments.lockfile} records the version and integrity of each served tarball')
+        return
+    if formatting_only():
+        print('\n'.join(problems + [
+            'This run only formats, so it leaves the lock as it is. The next build that verifies refreshes it.',
+        ]))
         return
     if in_ci():
         sys.exit('\n'.join(problems + [
@@ -287,7 +409,7 @@ def refresh_stale_lock(arguments):
         sys.exit('\n'.join(['the refresh did not repair the lock:'] + left))
     sys.exit(
         f'Refreshed {arguments.lockfile}, a tracked file, so this build stops here. Build again, and commit the\n'
-        'lockfile with the change that altered the served tarballs.'
+        'lockfile with the change that altered the served tarballs or the dependencies.'
     )
 
 

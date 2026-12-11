@@ -21,6 +21,13 @@ export interface Pinning {
 }
 
 /** The findings of one block, pinned on it as one dot. */
+// A finding placed beside the mark it belongs to and the element that shows the mark.
+interface Placement {
+  readonly finding: Finding
+  readonly mark: number
+  readonly element: Element
+}
+
 interface Pin {
   readonly mark: number
   readonly element: Element
@@ -137,29 +144,25 @@ const firstLineMiddle = (element: Element): number => {
 const spoken = (finding: Finding): string => `${finding.severity} ${finding.rule}: ${finding.message}`
 
 const pinned = (doc: Document, pinning: Pinning): readonly Pin[] => {
-  const placed: readonly (readonly [Finding, number, Element])[] = pinning.findings.flatMap(
-    (finding: Finding): readonly (readonly [Finding, number, Element])[] => {
-      const mark: number = markFor(pinning.located, finding)
-      const element: Element | null = markedElement(doc, mark)
-      return element === null ? [] : [[finding, mark, element]]
-    },
-  )
+  const placed: readonly Placement[] = pinning.findings.flatMap((finding: Finding): readonly Placement[] => {
+    const mark: number = markFor(pinning.located, finding)
+    const element: Element | null = markedElement(doc, mark)
+    return element === null ? [] : [{ finding, mark, element }]
+  })
   const marks: readonly number[] = placed
-    .map(([, mark]: readonly [Finding, number, Element]): number => mark)
+    .map((placement: Placement): number => placement.mark)
     .filter((mark: number, at: number, all: readonly number[]): boolean => all.indexOf(mark) === at)
   return marks.flatMap((mark: number): readonly Pin[] => {
-    const own: readonly (readonly [Finding, number, Element])[] = placed.filter(
-      ([, found]: readonly [Finding, number, Element]): boolean => found === mark,
-    )
-    const [first]: readonly (readonly [Finding, number, Element])[] = own
+    const own: readonly Placement[] = placed.filter((placement: Placement): boolean => placement.mark === mark)
+    const [first]: readonly Placement[] = own
     return first === undefined
       ? []
       : [
           {
             mark,
-            element: first[2],
-            findings: own.map(([finding]: readonly [Finding, number, Element]): Finding => finding),
-            errors: own.some(([finding]: readonly [Finding, number, Element]): boolean => finding.severity === 'error'),
+            element: first.element,
+            findings: own.map((placement: Placement): Finding => placement.finding),
+            errors: own.some((placement: Placement): boolean => placement.finding.severity === 'error'),
           },
         ]
   })
