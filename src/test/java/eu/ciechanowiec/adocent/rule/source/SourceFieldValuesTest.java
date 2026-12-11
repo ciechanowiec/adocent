@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.SourceClass;
+import eu.ciechanowiec.adocent.rule.source.entry.SourceReading;
+import eu.ciechanowiec.adocent.rule.source.entry.SourceWorkspace;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;

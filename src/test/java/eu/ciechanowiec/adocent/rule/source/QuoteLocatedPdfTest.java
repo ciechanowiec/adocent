@@ -4,6 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.source.entry.SourceReading;
+import eu.ciechanowiec.adocent.rule.source.entry.SourceWorkspace;
+import eu.ciechanowiec.adocent.rule.source.locator.Worded;
+import eu.ciechanowiec.adocent.rule.source.pdf.PagedPdf;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;

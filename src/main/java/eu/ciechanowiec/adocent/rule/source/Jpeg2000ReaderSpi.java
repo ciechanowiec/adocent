@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.rule.source.jpeg.Jpeg2000Reader;
 import eu.ciechanowiec.airness.Justification;
 import java.io.IOException;
 import java.util.Arrays;

@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.cli;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.message.SourceLocatorMessage;
-import eu.ciechanowiec.adocent.rule.source.HeadedDocument;
+import eu.ciechanowiec.adocent.rule.source.section.HeadedDocument;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;

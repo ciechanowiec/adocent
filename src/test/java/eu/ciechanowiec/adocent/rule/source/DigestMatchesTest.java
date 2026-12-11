@@ -5,6 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.source.entry.ArchiveWorkspace;
+import eu.ciechanowiec.adocent.rule.source.entry.SourceReading;
+import eu.ciechanowiec.adocent.rule.source.extraction.ExtractedText;
+import eu.ciechanowiec.adocent.rule.source.extraction.RecognitionCache;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;

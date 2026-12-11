@@ -12,7 +12,7 @@ import eu.ciechanowiec.adocent.facts.message.CommonMessage;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.term.CommonField;
 import eu.ciechanowiec.adocent.rule.source.AuthoredCharacters;
-import eu.ciechanowiec.adocent.rule.source.SourceDateFields;
+import eu.ciechanowiec.adocent.rule.source.entry.SourceDateFields;
 import eu.ciechanowiec.adocent.rule.wording.DateNotation;
 import eu.ciechanowiec.adocent.rule.wording.DurationNotation;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;

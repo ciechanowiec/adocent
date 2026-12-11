@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.rule.source.pdf.PagedPdf;
+import eu.ciechanowiec.adocent.rule.source.section.HeadedDocument;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;

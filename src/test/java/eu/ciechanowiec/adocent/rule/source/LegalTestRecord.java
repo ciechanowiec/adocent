@@ -5,6 +5,8 @@ import eu.ciechanowiec.adocent.facts.term.CommonField;
 import eu.ciechanowiec.adocent.facts.term.LegalValue;
 import eu.ciechanowiec.adocent.facts.term.MarkerWording;
 import eu.ciechanowiec.adocent.facts.term.SourceFieldName;
+import eu.ciechanowiec.adocent.rule.source.entry.SourceReading;
+import eu.ciechanowiec.adocent.rule.source.entry.SourceWorkspace;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Path;
 import java.util.stream.Collectors;

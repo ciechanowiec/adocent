@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.fixture;
 
-import eu.ciechanowiec.adocent.rule.source.PdfObjects;
+import eu.ciechanowiec.adocent.rule.source.pdf.PdfObjects;
 import java.util.List;
 import java.util.stream.Collectors;
 

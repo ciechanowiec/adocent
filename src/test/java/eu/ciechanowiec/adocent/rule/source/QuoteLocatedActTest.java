@@ -5,6 +5,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.document.bibliography.CitedItem;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.source.entry.SourceReading;
+import eu.ciechanowiec.adocent.rule.source.entry.SourceWorkspace;
+import eu.ciechanowiec.adocent.rule.source.extraction.ReadText;
+import eu.ciechanowiec.adocent.rule.source.locator.LocatorFault;
+import eu.ciechanowiec.adocent.rule.source.quote.ActQuoteLocation;
+import eu.ciechanowiec.adocent.rule.source.quote.QuoteCheck;
+import eu.ciechanowiec.adocent.rule.source.quote.QuoteEvidence;
+import eu.ciechanowiec.adocent.rule.source.quote.QuoteLocation;
+import eu.ciechanowiec.adocent.rule.source.quote.QuoteOutcome;
+import eu.ciechanowiec.adocent.rule.source.section.HeadedDocument;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;

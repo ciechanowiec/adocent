@@ -9,6 +9,7 @@ import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.term.CommonField;
 import eu.ciechanowiec.adocent.facts.term.MarkerWording;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.source.entry.SourceReading;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import eu.ciechanowiec.adocent.wording.WrittenTerm;
 import java.util.List;

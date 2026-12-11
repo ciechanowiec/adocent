@@ -5,6 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.CodePointText;
+import eu.ciechanowiec.adocent.rule.source.entry.SourceReading;
+import eu.ciechanowiec.adocent.rule.source.entry.SourceWorkspace;
+import eu.ciechanowiec.adocent.rule.source.pdf.PdfObjects;
+import eu.ciechanowiec.adocent.rule.source.quote.QuoteCheck;
+import eu.ciechanowiec.adocent.rule.source.quote.QuoteEvidence;
+import eu.ciechanowiec.adocent.rule.source.quote.QuoteOutcome;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Collectors;
