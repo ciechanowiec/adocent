@@ -25,7 +25,7 @@ record XmlRewrite(Pattern pattern) {
      * one self-closing tag, and reading that tag as an opening tag would run on to the end of the next
      * paragraph, which stands inside the following table, taking the table markup in between with it.
      */
-    static final String PARAGRAPH = "<w:p\\b[^>]*/>|<w:p\\b[^>]*>.*?</w:p>";
+    static final String PARAGRAPH = "(?U)<w:p\\b[^>]*/>|<w:p\\b[^>]*>.*?</w:p>";
 
     /**
      * Names one shape of markup, read across line ends the way a part writes its elements.
@@ -42,7 +42,7 @@ record XmlRewrite(Pattern pattern) {
      * @return the shape of a paragraph
      */
     static XmlRewrite paragraphs() {
-        return new XmlRewrite("(?U)" + PARAGRAPH);
+        return new XmlRewrite(PARAGRAPH);
     }
 
     /**
