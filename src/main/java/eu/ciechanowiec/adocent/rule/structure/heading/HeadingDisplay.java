@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.structure.heading;
 
-import eu.ciechanowiec.adocent.document.CharacterReferences;
+import eu.ciechanowiec.adocent.document.inline.CharacterReferences;
 import java.util.List;
 import java.util.regex.Pattern;
 

@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
-import eu.ciechanowiec.adocent.document.AsciidoctorEngine;
-import eu.ciechanowiec.adocent.document.CodeLexing;
-import eu.ciechanowiec.adocent.document.Rouge;
+import eu.ciechanowiec.adocent.document.engine.AsciidoctorEngine;
+import eu.ciechanowiec.adocent.document.engine.CodeLexing;
+import eu.ciechanowiec.adocent.document.engine.Rouge;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

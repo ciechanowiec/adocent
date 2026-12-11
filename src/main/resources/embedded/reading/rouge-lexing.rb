@@ -10,8 +10,8 @@ class AdocentRougeLexing < Asciidoctor::Extensions::Treeprocessor
   def process(document)
     lexing = document.attr 'adocent-code-lexing'
     reading = document.attr 'adocent-theme-reading'
-    lexed document, lexing if lexing.is_a? Java::EuCiechanowiecAdocentDocument::CodeLexing
-    themed document, reading if reading.is_a? Java::EuCiechanowiecAdocentDocument::ThemeReading
+    lexed document, lexing if lexing.is_a? Java::EuCiechanowiecAdocentDocumentEngine::CodeLexing
+    themed document, reading if reading.is_a? Java::EuCiechanowiecAdocentDocumentEngine::ThemeReading
     document
   end
 

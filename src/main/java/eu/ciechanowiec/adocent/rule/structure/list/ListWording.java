@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.structure.list;
 
-import eu.ciechanowiec.adocent.document.AuthorWording;
-import eu.ciechanowiec.adocent.document.FootnoteMarkup;
-import eu.ciechanowiec.adocent.document.QuotationLines;
-import eu.ciechanowiec.adocent.document.SentenceBoundaries;
+import eu.ciechanowiec.adocent.document.inline.FootnoteMarkup;
+import eu.ciechanowiec.adocent.document.line.QuotationLines;
+import eu.ciechanowiec.adocent.document.prose.SentenceBoundaries;
+import eu.ciechanowiec.adocent.document.wording.AuthorWording;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.parse.ListMember;

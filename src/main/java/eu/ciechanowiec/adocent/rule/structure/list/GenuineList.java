@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.structure.list;
 
-import eu.ciechanowiec.adocent.document.ClauseShape;
-import eu.ciechanowiec.adocent.document.FootnoteMarkup;
+import eu.ciechanowiec.adocent.document.inline.FootnoteMarkup;
+import eu.ciechanowiec.adocent.document.prose.ClauseShape;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Paragraph;

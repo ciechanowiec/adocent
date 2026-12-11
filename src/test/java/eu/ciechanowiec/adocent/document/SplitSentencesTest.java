@@ -4,6 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+import eu.ciechanowiec.adocent.document.line.NodeSpan;
+import eu.ciechanowiec.adocent.document.line.SourceFragment;
+import eu.ciechanowiec.adocent.document.prose.AttributeText;
+import eu.ciechanowiec.adocent.document.prose.ProseContext;
+import eu.ciechanowiec.adocent.document.prose.Sentences;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.Paragraph;

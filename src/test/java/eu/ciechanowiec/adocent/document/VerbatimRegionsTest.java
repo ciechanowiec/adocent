@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.document;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.document.line.VerbatimRegions;
 import java.nio.file.Path;
 import java.util.Set;
 import org.junit.jupiter.api.Test;

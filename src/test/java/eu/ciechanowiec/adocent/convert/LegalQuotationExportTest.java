@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.document.CharacterReferences;
+import eu.ciechanowiec.adocent.document.inline.CharacterReferences;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;

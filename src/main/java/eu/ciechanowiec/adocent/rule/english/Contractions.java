@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.english;
 
-import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.document.wording.AuthorWording;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.RuleId;

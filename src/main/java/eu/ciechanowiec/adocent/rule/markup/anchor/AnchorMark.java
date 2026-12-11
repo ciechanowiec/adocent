@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.markup.anchor;
 
-import eu.ciechanowiec.adocent.document.AnchorDeclaration;
-import eu.ciechanowiec.adocent.document.AnchorDeclarations;
-import eu.ciechanowiec.adocent.document.AnchorIdentifier;
+import eu.ciechanowiec.adocent.document.inline.AnchorDeclaration;
+import eu.ciechanowiec.adocent.document.inline.AnchorDeclarations;
+import eu.ciechanowiec.adocent.document.inline.AnchorIdentifier;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.markup.reading.MarkupLine;
 import java.util.Optional;

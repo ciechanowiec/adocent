@@ -1,5 +1,8 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.document.expansion.SourceExpansion;
+import eu.ciechanowiec.adocent.document.tree.MarkupTree;
+import eu.ciechanowiec.adocent.document.tree.ReadBlock;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentBody;
 import eu.ciechanowiec.adocent.facts.DocumentReading;

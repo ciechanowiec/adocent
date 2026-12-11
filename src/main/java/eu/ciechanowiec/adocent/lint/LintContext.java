@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.lint;
 
-import eu.ciechanowiec.adocent.document.PrintedPages;
+import eu.ciechanowiec.adocent.document.engine.PrintedPages;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;

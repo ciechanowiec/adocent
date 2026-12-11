@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
-import eu.ciechanowiec.adocent.document.AuthorWording;
-import eu.ciechanowiec.adocent.document.CitationBody;
-import eu.ciechanowiec.adocent.document.FootnoteMarkup;
-import eu.ciechanowiec.adocent.document.FootnoteOccurrence;
-import eu.ciechanowiec.adocent.document.SourceFragment;
+import eu.ciechanowiec.adocent.document.bibliography.CitationBody;
+import eu.ciechanowiec.adocent.document.inline.FootnoteMarkup;
+import eu.ciechanowiec.adocent.document.inline.FootnoteOccurrence;
+import eu.ciechanowiec.adocent.document.line.SourceFragment;
+import eu.ciechanowiec.adocent.document.wording.AuthorWording;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Language;

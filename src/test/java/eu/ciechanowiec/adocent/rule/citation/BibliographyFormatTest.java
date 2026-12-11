@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.document.SourcesSection;
+import eu.ciechanowiec.adocent.document.bibliography.SourcesSection;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.message.CitationBibliographyMessage;

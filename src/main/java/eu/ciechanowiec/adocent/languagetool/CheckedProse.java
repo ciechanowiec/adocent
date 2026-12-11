@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.languagetool;
 
-import eu.ciechanowiec.adocent.document.ParagraphShape;
+import eu.ciechanowiec.adocent.document.prose.ParagraphShape;
 import eu.ciechanowiec.adocent.facts.Anchor;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParagraphLocation;

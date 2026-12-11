@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.structure.reading;
 
-import eu.ciechanowiec.adocent.document.LevelOffset;
-import eu.ciechanowiec.adocent.document.TwoLineTitles;
-import eu.ciechanowiec.adocent.document.VerbatimRegions;
+import eu.ciechanowiec.adocent.document.expansion.LevelOffset;
+import eu.ciechanowiec.adocent.document.line.TwoLineTitles;
+import eu.ciechanowiec.adocent.document.line.VerbatimRegions;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import java.util.ArrayList;

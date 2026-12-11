@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.document.CitedItem;
-import eu.ciechanowiec.adocent.document.SourceField;
+import eu.ciechanowiec.adocent.document.bibliography.CitedItem;
+import eu.ciechanowiec.adocent.document.bibliography.SourceField;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;

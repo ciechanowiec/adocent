@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
-import eu.ciechanowiec.adocent.document.AnchorText;
-import eu.ciechanowiec.adocent.document.ReferenceNaming;
-import eu.ciechanowiec.adocent.document.TechnicalToken;
+import eu.ciechanowiec.adocent.document.inline.AnchorText;
+import eu.ciechanowiec.adocent.document.prose.TechnicalToken;
+import eu.ciechanowiec.adocent.document.wording.ReferenceNaming;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.RuleId;

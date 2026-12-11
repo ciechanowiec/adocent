@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup.anchor;
 
-import eu.ciechanowiec.adocent.document.ReferenceNaming;
+import eu.ciechanowiec.adocent.document.wording.ReferenceNaming;
 import eu.ciechanowiec.adocent.facts.Sentence;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import java.util.List;

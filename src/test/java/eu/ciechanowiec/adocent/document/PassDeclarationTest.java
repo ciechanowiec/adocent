@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.document;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.document.inline.AnchorDeclarations;
 import eu.ciechanowiec.adocent.facts.Anchor;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.Reference;

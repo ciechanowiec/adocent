@@ -7,7 +7,7 @@ class AdocentBlockTitles < Asciidoctor::Extensions::Treeprocessor
       title = node.instance_variable_get :@title
       next if title.nil?
 
-      node.set_attr slot, Java::EuCiechanowiecAdocentDocument::NativeTitle.new(title)
+      node.set_attr slot, Java::EuCiechanowiecAdocentDocumentTree::NativeTitle.new(title)
     end
     document
   end

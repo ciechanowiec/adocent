@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.structure.list;
 
-import eu.ciechanowiec.adocent.document.FootnoteMarkup;
+import eu.ciechanowiec.adocent.document.inline.FootnoteMarkup;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.parse.ListGroup;

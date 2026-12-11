@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.structure.reading;
 
-import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.document.wording.AuthorWording;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.SourceLine;

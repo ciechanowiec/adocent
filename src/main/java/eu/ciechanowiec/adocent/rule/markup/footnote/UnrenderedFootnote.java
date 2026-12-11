@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup.footnote;
 
-import eu.ciechanowiec.adocent.document.RenderedDocument;
+import eu.ciechanowiec.adocent.document.engine.RenderedDocument;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.RuleId;

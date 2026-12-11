@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.markup.anchor;
 
-import eu.ciechanowiec.adocent.document.AuthorWording;
-import eu.ciechanowiec.adocent.document.CrossReference;
-import eu.ciechanowiec.adocent.document.ReferenceNaming;
-import eu.ciechanowiec.adocent.document.SourceFragment;
+import eu.ciechanowiec.adocent.document.inline.CrossReference;
+import eu.ciechanowiec.adocent.document.line.SourceFragment;
+import eu.ciechanowiec.adocent.document.wording.AuthorWording;
+import eu.ciechanowiec.adocent.document.wording.ReferenceNaming;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.message.ProseSentenceMessage;

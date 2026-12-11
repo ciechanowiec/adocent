@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup.reading;
 
-import eu.ciechanowiec.adocent.document.SourceContexts;
+import eu.ciechanowiec.adocent.document.line.SourceContexts;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import java.util.List;
 

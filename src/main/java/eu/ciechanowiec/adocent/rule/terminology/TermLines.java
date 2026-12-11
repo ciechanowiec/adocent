@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.terminology;
 
-import eu.ciechanowiec.adocent.document.TwoLineTitles;
+import eu.ciechanowiec.adocent.document.line.TwoLineTitles;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;

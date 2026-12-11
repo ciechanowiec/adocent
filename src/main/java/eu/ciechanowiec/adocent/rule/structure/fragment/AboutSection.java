@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.structure.fragment;
 
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
-import eu.ciechanowiec.adocent.document.SourcesSection;
+import eu.ciechanowiec.adocent.document.bibliography.SourcesSection;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;

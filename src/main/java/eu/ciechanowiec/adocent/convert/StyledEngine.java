@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.convert;
 
-import eu.ciechanowiec.adocent.document.AsciidoctorEngine;
+import eu.ciechanowiec.adocent.document.engine.AsciidoctorEngine;
 import lombok.experimental.UtilityClass;
 
 /**

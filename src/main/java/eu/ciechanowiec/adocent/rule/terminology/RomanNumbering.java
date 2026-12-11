@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.terminology;
 
-import eu.ciechanowiec.adocent.document.AuthorWording;
-import eu.ciechanowiec.adocent.document.SourceFragment;
+import eu.ciechanowiec.adocent.document.line.SourceFragment;
+import eu.ciechanowiec.adocent.document.wording.AuthorWording;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.parse.BodyParagraph;

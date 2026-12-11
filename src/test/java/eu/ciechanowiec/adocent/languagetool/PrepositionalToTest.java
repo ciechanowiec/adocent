@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.languagetool;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.document.AnchorText;
 import eu.ciechanowiec.adocent.document.DocumentParse;
-import eu.ciechanowiec.adocent.document.SpanText;
-import eu.ciechanowiec.adocent.document.WordedSpan;
+import eu.ciechanowiec.adocent.document.inline.AnchorText;
+import eu.ciechanowiec.adocent.document.wording.SpanText;
+import eu.ciechanowiec.adocent.document.wording.WordedSpan;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;

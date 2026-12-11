@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
-import eu.ciechanowiec.adocent.document.DrawingTitle;
+import eu.ciechanowiec.adocent.document.drawing.DrawingTitle;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.parse.NativeContent;

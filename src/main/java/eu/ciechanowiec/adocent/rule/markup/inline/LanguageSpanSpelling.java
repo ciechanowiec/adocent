@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.markup.inline;
 
-import eu.ciechanowiec.adocent.document.AuthorWording;
-import eu.ciechanowiec.adocent.document.LanguageMarks;
-import eu.ciechanowiec.adocent.document.ParagraphLanguages;
+import eu.ciechanowiec.adocent.document.language.ParagraphLanguages;
+import eu.ciechanowiec.adocent.document.wording.AuthorWording;
+import eu.ciechanowiec.adocent.document.wording.LanguageMarks;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;

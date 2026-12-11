@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.document;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.document.inline.AnchorText;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import java.nio.file.Path;

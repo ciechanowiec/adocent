@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.document.expansion.SourceExpansion;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.SourceSpan;

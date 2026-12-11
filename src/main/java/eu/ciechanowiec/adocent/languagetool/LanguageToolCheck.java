@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.languagetool;
 
-import eu.ciechanowiec.adocent.document.ReferenceNaming;
+import eu.ciechanowiec.adocent.document.wording.ReferenceNaming;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Sentence;
 import eu.ciechanowiec.adocent.facts.SourceSpan;

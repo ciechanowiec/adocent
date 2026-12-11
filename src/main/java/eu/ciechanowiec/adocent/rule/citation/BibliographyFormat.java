@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
-import eu.ciechanowiec.adocent.document.BibliographyItem;
-import eu.ciechanowiec.adocent.document.BibliographyItems;
-import eu.ciechanowiec.adocent.document.SourcesSection;
+import eu.ciechanowiec.adocent.document.bibliography.BibliographyItem;
+import eu.ciechanowiec.adocent.document.bibliography.BibliographyItems;
+import eu.ciechanowiec.adocent.document.bibliography.SourcesSection;
 import eu.ciechanowiec.adocent.facts.DocumentElement;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;

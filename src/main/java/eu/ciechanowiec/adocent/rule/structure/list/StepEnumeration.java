@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.structure.list;
 
-import eu.ciechanowiec.adocent.document.ClauseShape;
+import eu.ciechanowiec.adocent.document.prose.ClauseShape;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.lexicon.NounTag;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;

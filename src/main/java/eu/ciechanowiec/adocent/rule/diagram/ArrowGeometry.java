@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
-import eu.ciechanowiec.adocent.document.DrawingArrow;
-import eu.ciechanowiec.adocent.document.DrawingBox;
-import eu.ciechanowiec.adocent.document.DrawingPoint;
+import eu.ciechanowiec.adocent.document.drawing.DrawingArrow;
+import eu.ciechanowiec.adocent.document.drawing.DrawingBox;
+import eu.ciechanowiec.adocent.document.drawing.DrawingPoint;
 import java.util.List;
 import java.util.stream.Stream;
 

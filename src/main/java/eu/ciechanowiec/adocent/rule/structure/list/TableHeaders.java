@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.structure.list;
 
-import eu.ciechanowiec.adocent.document.CharacterReferences;
+import eu.ciechanowiec.adocent.document.inline.CharacterReferences;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;

@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.markup.anchor;
 
-import eu.ciechanowiec.adocent.document.CrossReference;
-import eu.ciechanowiec.adocent.document.ReferenceText;
+import eu.ciechanowiec.adocent.document.inline.CrossReference;
+import eu.ciechanowiec.adocent.document.inline.ReferenceText;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.markup.reading.MarkupLine;
 

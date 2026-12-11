@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
-import eu.ciechanowiec.adocent.document.DrawingArrow;
-import eu.ciechanowiec.adocent.document.DrawingPoint;
+import eu.ciechanowiec.adocent.document.drawing.DrawingArrow;
+import eu.ciechanowiec.adocent.document.drawing.DrawingPoint;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.message.DiagramMessage;

@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.prose.reading;
 
-import eu.ciechanowiec.adocent.document.FormattingMarks;
+import eu.ciechanowiec.adocent.document.wording.FormattingMarks;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;

@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.citation.signal;
 
-import eu.ciechanowiec.adocent.document.SentenceBoundaries;
+import eu.ciechanowiec.adocent.document.prose.SentenceBoundaries;
 import eu.ciechanowiec.adocent.facts.Language;
 import java.util.ArrayList;
 import java.util.List;

@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.document.engine.AsciidoctorEngine;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.RenderDiagnostic;
 import eu.ciechanowiec.adocent.facts.Severity;

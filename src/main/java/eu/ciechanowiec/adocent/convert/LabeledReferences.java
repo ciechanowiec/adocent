@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.convert;
 
-import eu.ciechanowiec.adocent.document.CitedItem;
+import eu.ciechanowiec.adocent.document.bibliography.CitedItem;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import java.util.Collection;
 import java.util.Map;

@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.rule.source;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import eu.ciechanowiec.adocent.document.CharacterReferences;
+import eu.ciechanowiec.adocent.document.inline.CharacterReferences;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

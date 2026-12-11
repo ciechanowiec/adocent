@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup.anchor;
 
-import eu.ciechanowiec.adocent.document.CharacterReferences;
+import eu.ciechanowiec.adocent.document.inline.CharacterReferences;
 import java.util.regex.Pattern;
 import lombok.experimental.UtilityClass;
 

@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.rule.polish;
 
-import eu.ciechanowiec.adocent.document.AuthorWording;
-import eu.ciechanowiec.adocent.document.AuthoredSourceFields;
-import eu.ciechanowiec.adocent.document.FormattingMarks;
-import eu.ciechanowiec.adocent.document.QuotationLines;
-import eu.ciechanowiec.adocent.document.SourceFragment;
+import eu.ciechanowiec.adocent.document.line.QuotationLines;
+import eu.ciechanowiec.adocent.document.line.SourceFragment;
+import eu.ciechanowiec.adocent.document.wording.AuthorWording;
+import eu.ciechanowiec.adocent.document.wording.AuthoredSourceFields;
+import eu.ciechanowiec.adocent.document.wording.FormattingMarks;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.facts.parse.BodyParagraph;

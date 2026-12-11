@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.markup.reading;
 
-import eu.ciechanowiec.adocent.document.AnchorDeclarations;
-import eu.ciechanowiec.adocent.document.MarkupBlock;
+import eu.ciechanowiec.adocent.document.inline.AnchorDeclarations;
+import eu.ciechanowiec.adocent.document.line.MarkupBlock;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import java.util.regex.MatchResult;

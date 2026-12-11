@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.polish;
 
-import eu.ciechanowiec.adocent.document.CrossReference;
-import eu.ciechanowiec.adocent.document.CrossReferences;
+import eu.ciechanowiec.adocent.document.inline.CrossReference;
+import eu.ciechanowiec.adocent.document.inline.CrossReferences;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;

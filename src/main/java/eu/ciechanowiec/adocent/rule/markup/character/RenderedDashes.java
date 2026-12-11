@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup.character;
 
-import eu.ciechanowiec.adocent.document.SourceField;
+import eu.ciechanowiec.adocent.document.bibliography.SourceField;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.SourceLine;

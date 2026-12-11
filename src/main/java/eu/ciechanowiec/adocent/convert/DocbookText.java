@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.convert;
 
-import eu.ciechanowiec.adocent.document.AsciidoctorEngine;
+import eu.ciechanowiec.adocent.document.engine.AsciidoctorEngine;
 import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
 import org.asciidoctor.extension.Treeprocessor;

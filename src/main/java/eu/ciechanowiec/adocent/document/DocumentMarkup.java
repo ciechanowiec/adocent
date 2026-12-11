@@ -1,5 +1,10 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.document.prose.ProseContext;
+import eu.ciechanowiec.adocent.document.tree.NativeAbstracts;
+import eu.ciechanowiec.adocent.document.tree.NativeHeadings;
+import eu.ciechanowiec.adocent.document.tree.NativeStructure;
+import eu.ciechanowiec.adocent.document.tree.ReadBlock;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.MarkupIndex;
 import eu.ciechanowiec.adocent.facts.parse.DocumentStructure;

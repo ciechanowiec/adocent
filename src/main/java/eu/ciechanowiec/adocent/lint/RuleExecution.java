@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.lint;
 
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.RuleSelection;
-import eu.ciechanowiec.adocent.document.ParagraphLanguages;
+import eu.ciechanowiec.adocent.document.language.ParagraphLanguages;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.Severity;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;

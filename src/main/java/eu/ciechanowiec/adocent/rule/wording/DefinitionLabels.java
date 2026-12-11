@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
-import eu.ciechanowiec.adocent.document.AnchorIdentifier;
-import eu.ciechanowiec.adocent.document.CrossReference;
-import eu.ciechanowiec.adocent.document.CrossReferences;
+import eu.ciechanowiec.adocent.document.inline.AnchorIdentifier;
+import eu.ciechanowiec.adocent.document.inline.CrossReference;
+import eu.ciechanowiec.adocent.document.inline.CrossReferences;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import java.util.List;

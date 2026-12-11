@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup.footnote;
 
-import eu.ciechanowiec.adocent.document.MacroBody;
+import eu.ciechanowiec.adocent.document.inline.MacroBody;
 import eu.ciechanowiec.adocent.rule.markup.reading.MarkupLine;
 import java.util.List;
 import java.util.regex.Pattern;

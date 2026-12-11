@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.lint;
 
-import eu.ciechanowiec.adocent.document.VerbatimRegions;
+import eu.ciechanowiec.adocent.document.line.VerbatimRegions;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.host.FailedRunException;

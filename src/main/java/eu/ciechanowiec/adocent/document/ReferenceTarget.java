@@ -1,5 +1,11 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.document.expansion.SourceExpansion;
+import eu.ciechanowiec.adocent.document.inline.InlineMarkup;
+import eu.ciechanowiec.adocent.document.inline.ReferenceBoundaries;
+import eu.ciechanowiec.adocent.document.inline.SourceScan;
+import eu.ciechanowiec.adocent.document.line.VerbatimRegions;
+import eu.ciechanowiec.adocent.document.tree.NativeHeadings;
 import eu.ciechanowiec.adocent.facts.Anchor;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.parse.ReferenceDocument;

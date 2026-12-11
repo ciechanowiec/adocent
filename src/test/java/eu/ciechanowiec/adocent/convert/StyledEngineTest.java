@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.convert;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.document.AsciidoctorEngine;
+import eu.ciechanowiec.adocent.document.engine.AsciidoctorEngine;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import java.nio.file.Files;
 import java.nio.file.Path;

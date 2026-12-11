@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
-import eu.ciechanowiec.adocent.document.AnchorDeclaration;
-import eu.ciechanowiec.adocent.document.AnchorIdentifier;
-import eu.ciechanowiec.adocent.document.BibliographyItem;
-import eu.ciechanowiec.adocent.document.EntryBlock;
+import eu.ciechanowiec.adocent.document.bibliography.BibliographyItem;
+import eu.ciechanowiec.adocent.document.bibliography.EntryBlock;
+import eu.ciechanowiec.adocent.document.inline.AnchorDeclaration;
+import eu.ciechanowiec.adocent.document.inline.AnchorIdentifier;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.message.CitationEntryMessage;

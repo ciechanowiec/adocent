@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
-import eu.ciechanowiec.adocent.document.ThemeReading;
+import eu.ciechanowiec.adocent.document.engine.ThemeReading;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.ArrayList;
 import java.util.HashMap;

@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.languagetool;
 
-import eu.ciechanowiec.adocent.document.FormattingMarks;
+import eu.ciechanowiec.adocent.document.wording.FormattingMarks;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import lombok.experimental.UtilityClass;

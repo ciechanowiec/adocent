@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup.anchor;
 
-import eu.ciechanowiec.adocent.document.CrossReference;
+import eu.ciechanowiec.adocent.document.inline.CrossReference;
 import eu.ciechanowiec.adocent.facts.Language;
 import java.util.Comparator;
 import java.util.List;

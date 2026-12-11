@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.convert;
 
-import eu.ciechanowiec.adocent.document.FootnoteMarkup;
-import eu.ciechanowiec.adocent.document.FootnoteOccurrence;
+import eu.ciechanowiec.adocent.document.inline.FootnoteMarkup;
+import eu.ciechanowiec.adocent.document.inline.FootnoteOccurrence;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
 import java.util.Collection;

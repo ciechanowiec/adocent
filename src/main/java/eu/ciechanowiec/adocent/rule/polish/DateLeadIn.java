@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.polish;
 
-import eu.ciechanowiec.adocent.document.AuthorWording;
-import eu.ciechanowiec.adocent.document.AuthoredSourceFields;
+import eu.ciechanowiec.adocent.document.wording.AuthorWording;
+import eu.ciechanowiec.adocent.document.wording.AuthoredSourceFields;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;

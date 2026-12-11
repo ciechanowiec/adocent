@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.markup.character;
 
-import eu.ciechanowiec.adocent.document.AsciidoctorEngine;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.document.engine.AsciidoctorEngine;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;

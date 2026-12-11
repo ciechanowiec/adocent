@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup.block;
 
-import eu.ciechanowiec.adocent.document.FootnoteMarkup;
+import eu.ciechanowiec.adocent.document.inline.FootnoteMarkup;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.Paragraph;

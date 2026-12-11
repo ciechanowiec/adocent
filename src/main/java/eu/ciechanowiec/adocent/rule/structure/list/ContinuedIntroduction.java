@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.structure.list;
 
-import eu.ciechanowiec.adocent.document.ClauseShape;
-import eu.ciechanowiec.adocent.document.FootnoteMarkup;
-import eu.ciechanowiec.adocent.document.SentenceBoundaries;
+import eu.ciechanowiec.adocent.document.inline.FootnoteMarkup;
+import eu.ciechanowiec.adocent.document.prose.ClauseShape;
+import eu.ciechanowiec.adocent.document.prose.SentenceBoundaries;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.IOException;

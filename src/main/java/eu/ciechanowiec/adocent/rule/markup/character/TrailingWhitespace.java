@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup.character;
 
-import eu.ciechanowiec.adocent.document.VerbatimContent;
+import eu.ciechanowiec.adocent.document.line.VerbatimContent;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;

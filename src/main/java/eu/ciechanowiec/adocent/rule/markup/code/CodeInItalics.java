@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.markup.code;
 
-import eu.ciechanowiec.adocent.document.AnchorDeclarations;
-import eu.ciechanowiec.adocent.document.QuotationWording;
+import eu.ciechanowiec.adocent.document.inline.AnchorDeclarations;
+import eu.ciechanowiec.adocent.document.wording.QuotationWording;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.message.MarkupCodeMessage;

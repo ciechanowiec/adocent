@@ -1,5 +1,10 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.document.bibliography.Bibliography;
+import eu.ciechanowiec.adocent.document.line.NodeSpan;
+import eu.ciechanowiec.adocent.document.prose.AttributeText;
+import eu.ciechanowiec.adocent.document.prose.ProseContext;
+import eu.ciechanowiec.adocent.document.tree.SourceRecords;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Language;

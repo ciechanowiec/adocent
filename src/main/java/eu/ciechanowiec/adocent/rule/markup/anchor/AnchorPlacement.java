@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.markup.anchor;
 
-import eu.ciechanowiec.adocent.document.AnchorDeclaration;
-import eu.ciechanowiec.adocent.document.AnchorDeclarations;
-import eu.ciechanowiec.adocent.document.SourcesSection;
+import eu.ciechanowiec.adocent.document.bibliography.SourcesSection;
+import eu.ciechanowiec.adocent.document.inline.AnchorDeclaration;
+import eu.ciechanowiec.adocent.document.inline.AnchorDeclarations;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.message.MarkupAnchorMessage;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;

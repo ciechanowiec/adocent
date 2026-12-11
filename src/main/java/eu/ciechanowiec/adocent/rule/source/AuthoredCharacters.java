@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.document.AuthorWording;
-import eu.ciechanowiec.adocent.document.BibliographyItem;
-import eu.ciechanowiec.adocent.document.BibliographyItems;
-import eu.ciechanowiec.adocent.document.EntryBlock;
-import eu.ciechanowiec.adocent.document.SourceField;
+import eu.ciechanowiec.adocent.document.bibliography.BibliographyItem;
+import eu.ciechanowiec.adocent.document.bibliography.BibliographyItems;
+import eu.ciechanowiec.adocent.document.bibliography.EntryBlock;
+import eu.ciechanowiec.adocent.document.bibliography.SourceField;
+import eu.ciechanowiec.adocent.document.wording.AuthorWording;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.SourceLine;

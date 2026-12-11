@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.readability;
 
-import eu.ciechanowiec.adocent.document.WordedSpan;
+import eu.ciechanowiec.adocent.document.wording.WordedSpan;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.Sentence;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
