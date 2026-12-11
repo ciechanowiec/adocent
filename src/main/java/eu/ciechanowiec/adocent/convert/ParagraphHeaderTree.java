@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.convert;
 
-import eu.ciechanowiec.adocent.rule.markup.ParagraphHeaders;
+import eu.ciechanowiec.adocent.rule.markup.inline.ParagraphHeaders;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;

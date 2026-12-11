@@ -22,6 +22,8 @@ class BrowserOpeningTest {
 
     private static final String ADDRESS = "http://127.0.0.1:53817/";
 
+    private static final String XDG_OPEN = "xdg-open";
+
     @Test
     void opensWithOpenOnMacOs() {
         assertEquals(List.of("open"), BrowserOpening.of(new HostSystem("Mac OS X")).launchers());
@@ -29,7 +31,7 @@ class BrowserOpeningTest {
 
     @Test
     void opensWithTheLaunchersOfWindowsSubsystemForLinuxAndOfLinuxElsewhere() {
-        assertEquals(List.of("wslview", "xdg-open"), BrowserOpening.of(new HostSystem("Linux")).launchers());
+        assertEquals(List.of("wslview", XDG_OPEN), BrowserOpening.of(new HostSystem("Linux")).launchers());
     }
 
     @Test
@@ -39,7 +41,7 @@ class BrowserOpeningTest {
         launcher(directory, "printf '%s\\n' \"$@\" > " + recording + "\nexit 0");
         String searchPath = empty + File.pathSeparator + File.pathSeparator + directory;
         assertEquals(
-            Optional.empty(), new BrowserOpening(List.of("wslview", "xdg-open"), searchPath).unopened(ADDRESS)
+            Optional.empty(), new BrowserOpening(List.of("wslview", XDG_OPEN), searchPath).unopened(ADDRESS)
         );
         assertEquals(ADDRESS + "\n", Files.readString(recording));
     }
@@ -47,14 +49,14 @@ class BrowserOpeningTest {
     @Test
     void opensNothingWhenNoLauncherIsFound(@TempDir Path empty) {
         assertEquals(
-            Optional.of(""), new BrowserOpening(List.of("wslview", "xdg-open"), empty.toString()).unopened(ADDRESS)
+            Optional.of(""), new BrowserOpening(List.of("wslview", XDG_OPEN), empty.toString()).unopened(ADDRESS)
         );
     }
 
     @Test
     void readsALauncherThatFailedAsNoBrowserOpening(@TempDir Path directory) {
         launcher(directory, "exit 3");
-        assertEquals(Optional.of(""), new BrowserOpening(List.of("xdg-open"), directory.toString()).unopened(ADDRESS));
+        assertEquals(Optional.of(""), new BrowserOpening(List.of(XDG_OPEN), directory.toString()).unopened(ADDRESS));
     }
 
     @Test
@@ -62,19 +64,19 @@ class BrowserOpeningTest {
         launcher(directory, "echo 'looking for a browser' >&2\necho 'no method available' >&2\necho >&2\nexit 3");
         assertEquals(
             Optional.of("no method available"),
-            new BrowserOpening(List.of("xdg-open"), directory.toString()).unopened(ADDRESS)
+            new BrowserOpening(List.of(XDG_OPEN), directory.toString()).unopened(ADDRESS)
         );
     }
 
     @Test
     void keepsNothingALauncherThatOpenedSaid(@TempDir Path directory) {
         launcher(directory, "echo 'opening in the running browser' >&2\nexit 0");
-        assertEquals(Optional.empty(), new BrowserOpening(List.of("xdg-open"), directory.toString()).unopened(ADDRESS));
+        assertEquals(Optional.empty(), new BrowserOpening(List.of(XDG_OPEN), directory.toString()).unopened(ADDRESS));
     }
 
     @SneakyThrows
     private static void launcher(Path directory, String body) {
-        Path launcher = directory.resolve("xdg-open");
+        Path launcher = directory.resolve(XDG_OPEN);
         Files.writeString(launcher, "#!/bin/sh\n" + body + "\n");
         Files.setPosixFilePermissions(launcher, PosixFilePermissions.fromString("rwx------"));
     }

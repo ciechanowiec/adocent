@@ -8,7 +8,7 @@ import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
-import eu.ciechanowiec.adocent.rule.markup.ProfileXrefTargets;
+import eu.ciechanowiec.adocent.rule.markup.anchor.ProfileXrefTargets;
 import java.util.List;
 
 /**

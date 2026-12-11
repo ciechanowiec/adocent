@@ -1,6 +1,13 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.markup.anchor.AnchorChecks;
+import eu.ciechanowiec.adocent.rule.markup.block.BlockChecks;
+import eu.ciechanowiec.adocent.rule.markup.character.CharacterChecks;
+import eu.ciechanowiec.adocent.rule.markup.code.CodeMarkChecks;
+import eu.ciechanowiec.adocent.rule.markup.footnote.FootnoteChecks;
+import eu.ciechanowiec.adocent.rule.markup.inline.InlineChecks;
+import eu.ciechanowiec.adocent.rule.markup.link.LinkChecks;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.stream.Stream;

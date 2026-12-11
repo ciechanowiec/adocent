@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.terminology;
 
-import eu.ciechanowiec.adocent.rule.markup.AnchoredName;
+import eu.ciechanowiec.adocent.rule.markup.anchor.AnchoredName;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
