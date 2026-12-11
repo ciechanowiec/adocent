@@ -3,6 +3,8 @@ package eu.ciechanowiec.adocent.rule.citation;
 import eu.ciechanowiec.adocent.document.CitedItem;
 import eu.ciechanowiec.adocent.facts.term.MediaType;
 import eu.ciechanowiec.adocent.facts.term.SourceType;
+import eu.ciechanowiec.adocent.rule.citation.signal.ClaimSignals;
+import eu.ciechanowiec.adocent.rule.citation.signal.SignalMatch;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;

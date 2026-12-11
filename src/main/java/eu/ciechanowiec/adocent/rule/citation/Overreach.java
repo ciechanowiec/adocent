@@ -7,6 +7,8 @@ import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.message.CitationMessage;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.citation.signal.ClaimSignals;
+import eu.ciechanowiec.adocent.rule.citation.signal.SignalMatch;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 

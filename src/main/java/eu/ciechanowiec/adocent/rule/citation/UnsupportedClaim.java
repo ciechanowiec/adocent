@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
+import eu.ciechanowiec.adocent.rule.citation.signal.SignalMatch;
 import java.util.List;
 
 /**

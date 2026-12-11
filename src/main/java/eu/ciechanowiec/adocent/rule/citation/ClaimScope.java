@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.facts.term.SourceType;
+import eu.ciechanowiec.adocent.rule.citation.signal.ClaimSignals;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

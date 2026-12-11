@@ -9,7 +9,7 @@ import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.message.ConventionNumberMessage;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.citation.SpelledCount;
+import eu.ciechanowiec.adocent.rule.citation.signal.SpelledCount;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.math.BigInteger;
