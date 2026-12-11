@@ -55,6 +55,19 @@ class FramedCodeExportTest {
         assertAirBetweenAShortPathAndItsFrame(pages);
     }
 
+    /*
+     * The two tables of the list item stand next to each other, so the writer puts an empty paragraph
+     * between them, and the formatting reads that paragraph without losing track of the cells around it.
+     */
+    @Test
+    void exportsBothTablesOfTheListItemToDocx(@TempDir Path root) {
+        String document = new ConversionFixture(root, "framed-code").formatted().text("word/document.xml");
+        assertEquals(2, document.split("<w:tbl>", -1).length - 1, document);
+        assertTrue(document.contains("<w:p />"), document);
+        assertTrue(document.contains(WRAPPED), document);
+        assertTrue(document.contains("All internal fixture links resolve here."), document);
+    }
+
     private static void assertOneFrameAroundABreakableAddress(PaintedPages pages) {
         JsonNode page = pages.page(ADDRESS);
         JsonNode address = text(page, ADDRESS);

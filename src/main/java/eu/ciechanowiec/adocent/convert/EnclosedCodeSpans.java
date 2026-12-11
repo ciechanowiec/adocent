@@ -32,7 +32,7 @@ record EnclosedCodeSpans(boolean onlyLinks) implements PartTransform {
         WordTable.tables().pattern() + "|" + WordTable.paragraphs().pattern()
     );
 
-    private static final XmlRewrite PARAGRAPHS = new XmlRewrite("(?U)<w:p\\b[^>]*>.*?</w:p>");
+    private static final XmlRewrite PARAGRAPHS = XmlRewrite.paragraphs();
 
     private static final XmlRewrite RUNS = new XmlRewrite("(?U)<w:r\\b[^>]*>.*?</w:r>");
 

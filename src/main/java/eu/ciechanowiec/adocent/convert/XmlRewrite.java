@@ -18,12 +18,31 @@ import java.util.regex.Pattern;
 record XmlRewrite(Pattern pattern) {
 
     /**
+     * The markup of one paragraph of a part, whether it is written as a single empty tag or with its
+     * content.
+     *
+     * <p>The empty form comes first. The writer puts an empty paragraph between two adjacent tables, as
+     * one self-closing tag, and reading that tag as an opening tag would run on to the end of the next
+     * paragraph, which stands inside the following table, taking the table markup in between with it.
+     */
+    static final String PARAGRAPH = "<w:p\\b[^>]*/>|<w:p\\b[^>]*>.*?</w:p>";
+
+    /**
      * Names one shape of markup, read across line ends the way a part writes its elements.
      *
      * @param regex the shape of markup to rewrite
      */
     XmlRewrite(String regex) {
         this(Pattern.compile(regex, Pattern.DOTALL));
+    }
+
+    /**
+     * Names every paragraph of a part, each matched on its own.
+     *
+     * @return the shape of a paragraph
+     */
+    static XmlRewrite paragraphs() {
+        return new XmlRewrite("(?U)" + PARAGRAPH);
     }
 
     /**

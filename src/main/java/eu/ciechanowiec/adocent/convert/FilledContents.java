@@ -46,7 +46,7 @@ record FilledContents(String styles) implements PartTransform {
     private static final String BREAK = "<w:p><w:pPr><w:spacing w:before=\"0\" w:after=\"0\" w:line=\"20\""
         + " w:lineRule=\"exact\" /></w:pPr><w:r><w:br w:type=\"page\" /></w:r></w:p>";
 
-    private static final XmlRewrite PARAGRAPHS = new XmlRewrite("(?U)<w:p\\b[^>]*>.*?</w:p>");
+    private static final XmlRewrite PARAGRAPHS = XmlRewrite.paragraphs();
 
     private static final Pattern HEADING = Pattern.compile("<w:pStyle w:val=\"Heading([1-5])\"\\s*/>");
 

@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  */
 record AlignedFootnoteContinuations() implements PartTransform {
 
-    private static final XmlRewrite PARAGRAPHS = new XmlRewrite("(?U)<w:p\\b[^>]*>.*?</w:p>");
+    private static final XmlRewrite PARAGRAPHS = XmlRewrite.paragraphs();
 
     private static final Pattern STYLED = Pattern.compile("<w:pStyle w:val=\"FootnoteText\"\\s*/?>");
 
