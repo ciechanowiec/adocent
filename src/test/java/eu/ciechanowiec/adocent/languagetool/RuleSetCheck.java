@@ -23,12 +23,12 @@ import lombok.SneakyThrows;
  * @param polish  the rules whose findings are read from a Polish document
  * @param english the rules whose findings are read from an English document
  */
-record RuleSetCheck(Path root, String title, Set<String> polish, Set<String> english) {
+public record RuleSetCheck(Path root, String title, Set<String> polish, Set<String> english) {
 
     /**
      * Copies the rule names so that the check reads the rules the caller named.
      */
-    RuleSetCheck {
+    public RuleSetCheck {
         polish = Set.copyOf(polish);
         english = Set.copyOf(english);
     }
@@ -41,7 +41,7 @@ record RuleSetCheck(Path root, String title, Set<String> polish, Set<String> eng
      * @return the findings of the rules of the language
      */
     @SneakyThrows
-    List<LanguageToolFinding> findings(Language language, String body) {
+    public List<LanguageToolFinding> findings(Language language, String body) {
         Path input = this.root().resolve(
             "%s.%s.adoc".formatted(this.title().toLowerCase(Locale.ROOT), language.label())
         );
@@ -62,7 +62,7 @@ record RuleSetCheck(Path root, String title, Set<String> polish, Set<String> eng
      * @param rule     the rule expected to raise the finding
      * @param rejected the wording the finding is expected to cover, read from its first occurrence
      */
-    void assertSingleAt(Language language, String body, String rule, String rejected) {
+    public void assertSingleAt(Language language, String body, String rule, String rejected) {
         List<LanguageToolFinding> findings = this.findings(language, body);
         assertEquals(1, findings.size(), body + ": " + findings);
         LanguageToolFinding finding = findings.getFirst();

@@ -17,7 +17,7 @@ import org.languagetool.rules.RuleMatch;
  * number counts as standing after that number.
  */
 @UtilityClass
-final class UnitSymbol {
+public final class UnitSymbol {
 
     private static final Set<String> SPELLERS = Set.of(
         "MORFOLOGIK_RULE_EN_US", "MORFOLOGIK_RULE_PL_PL", "NIETYPOWA_KOMBINACJA_DUZYCH_I_MALYCH_LITER"
@@ -47,7 +47,7 @@ final class UnitSymbol {
      * @param match the LanguageTool match to judge, located on that sentence
      * @return whether the match remains a finding
      */
-    static boolean keeps(String shown, RuleMatch match) {
+    public static boolean keeps(String shown, RuleMatch match) {
         int to = Math.min(match.getToPos(), shown.length());
         int from = Math.min(match.getFromPos(), to);
         while (from > 0 && SYMBOL_PART.matcher(shown.substring(from - 1, from)).matches()) {

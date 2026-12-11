@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.document.wording.ReferenceNaming;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.languagetool.token.PatternTokens;
 import eu.ciechanowiec.adocent.vocabulary.TermText.ItalicSpan;
 import java.util.Collection;
 import java.util.List;

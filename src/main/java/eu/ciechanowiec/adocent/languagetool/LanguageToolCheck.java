@@ -6,6 +6,10 @@ import eu.ciechanowiec.adocent.facts.Sentence;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.languagetool.polish.PolishNotation;
+import eu.ciechanowiec.adocent.languagetool.spelling.AcronymWord;
+import eu.ciechanowiec.adocent.languagetool.spelling.RaisedWord;
+import eu.ciechanowiec.adocent.languagetool.spelling.SuspendedPrefix;
 import eu.ciechanowiec.adocent.rule.wording.AcronymExpansions;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
@@ -205,7 +209,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(match -> SuspendedPrefix.keeps(naming.shown(), match))
             .filter(match -> AuthorApostrophes.keeps(worded, match));
         TechnicalLiterals literals = new TechnicalLiterals(written, this.parsed().document().language());
-        List<RuleMatch> kept = grammatical(authored, standing)
+        List<RuleMatch> kept = GrammaticalMatches.kept(authored, standing)
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
             .filter(match -> MarkedControlLabel.keeps(naming, match))
             .map(match -> located(match, naming))
@@ -248,73 +252,6 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
      */
     private static String judged(String worded, String quoted, RuleMatch match) {
         return match.getRule() instanceof SpellingCheckRule ? quoted : worded;
-    }
-
-    /*
-     * Grammar filters share the upstream sentence coordinates. Source-wording filters run after
-     * these matches are carried back onto the author's markup.
-     */
-    private static Stream<RuleMatch> grammatical(Stream<RuleMatch> matches, boolean standing) {
-        return laterGrammatical(earlierGrammatical(matches), standing);
-    }
-
-    /*
-     * The filters are split alphabetically only to keep each chain readable.
-     */
-    private static Stream<RuleMatch> earlierGrammatical(Stream<RuleMatch> matches) {
-        return matches.filter(ApplicationCollocation::keeps)
-            .filter(AttributiveParticiple::keeps)
-            .filter(BareParticiple::keeps)
-            .filter(CallableNoun::keeps)
-            .filter(ClassificationObject::keeps)
-            .filter(ClausalNegation::keeps)
-            .filter(CodeBoundaryRepetition::keeps)
-            .filter(CodeModifiedNoun::keeps)
-            .filter(CompoundCardinal::keeps)
-            .filter(CompoundSubject::keeps)
-            .filter(CoordinatedGenitiveNumber::keeps)
-            .filter(CoordinatedNounModifiers::keeps)
-            .filter(CoordinatedSeries::keeps)
-            .filter(DatedRange::keeps)
-            .filter(DeterminedParticiple::keeps)
-            .filter(GenitiveModifier::keeps)
-            .filter(GerundObject::keeps)
-            .filter(GroupedGenitiveNumber::keeps)
-            .filter(HyphenatedSubject::keeps)
-            .filter(IdentifyingNumber::keeps)
-            .filter(IncubationPeriod::keeps)
-            .filter(InsertedDesignation::keeps)
-            .filter(InstrumentalPhrase::keeps)
-            .filter(IntroducedConjunction::keeps)
-            .filter(IntroducingVerb::keeps)
-            .filter(LaterNounPhrase::keeps)
-            .filter(MainClause::keeps);
-    }
-
-    private static Stream<RuleMatch> laterGrammatical(Stream<RuleMatch> matches, boolean standing) {
-        return matches.filter(ModalInversion::keeps)
-            .filter(ModifiedOther::keeps)
-            .filter(NamedEnumeration::keeps)
-            .filter(NominalEnd::keeps)
-            .filter(match -> NominalHead.keeps(match, standing))
-            .filter(NumberedStage::keeps)
-            .filter(ParallelQuestion::keeps)
-            .filter(PluralSubject::keeps)
-            .filter(PolishAgreement::keeps)
-            .filter(PossessiveIts::keeps)
-            .filter(PossessiveNoun::keeps)
-            .filter(PostposedModifier::keeps)
-            .filter(PrepositionalRelative::keeps)
-            .filter(PrepositionalTo::keeps)
-            .filter(PurposeComparison::keeps)
-            .filter(RangedCause::keeps)
-            .filter(RelativeAttachment::keeps)
-            .filter(RelativeOne::keeps)
-            .filter(SeparateAlternatives::keeps)
-            .filter(SeparateNegation::keeps)
-            .filter(SeparatePairs::keeps)
-            .filter(SingularSubjectVerb::keeps)
-            .filter(TerminalPlural::keeps);
     }
 
     /*

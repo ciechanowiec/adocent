@@ -16,7 +16,7 @@ import org.languagetool.rules.RuleMatch;
  * be a misspelling of a name written with a hyphen or a space.
  */
 @UtilityClass
-final class ClassificationCode {
+public final class ClassificationCode {
 
     private static final Set<String> SPELLERS = Set.of("MORFOLOGIK_RULE_EN_US", "MORFOLOGIK_RULE_PL_PL");
 
@@ -29,7 +29,7 @@ final class ClassificationCode {
      * @param match   the LanguageTool match to judge, located on that sentence
      * @return whether the match remains a finding
      */
-    static boolean keeps(String written, RuleMatch match) {
+    public static boolean keeps(String written, RuleMatch match) {
         String word = written.substring(
             Math.min(match.getFromPos(), written.length()), Math.min(match.getToPos(), written.length())
         );
