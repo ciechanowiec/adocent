@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.cli;
 
-import eu.ciechanowiec.adocent.host.Initialization;
-import eu.ciechanowiec.adocent.host.JarVersion;
 import eu.ciechanowiec.adocent.host.ShownPath;
-import eu.ciechanowiec.adocent.host.Synchronization;
+import eu.ciechanowiec.adocent.host.initialization.Initialization;
+import eu.ciechanowiec.adocent.host.resource.JarVersion;
+import eu.ciechanowiec.adocent.host.synchronization.Synchronization;
 import eu.ciechanowiec.adocent.report.Decoration;
 import eu.ciechanowiec.adocent.report.SetupReport;
 import eu.ciechanowiec.adocent.report.SynchronizationReport;

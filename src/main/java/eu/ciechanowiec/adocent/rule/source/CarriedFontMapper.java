@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.resource.CarriedResource;
 import java.io.IOException;
 import org.apache.fontbox.FontBoxFont;
 import org.apache.fontbox.ttf.TTFParser;

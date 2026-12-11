@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.report;
 
 import eu.ciechanowiec.adocent.host.ShownPath;
-import eu.ciechanowiec.adocent.host.Synchronization;
-import eu.ciechanowiec.adocent.host.TreeEntry;
+import eu.ciechanowiec.adocent.host.synchronization.Synchronization;
+import eu.ciechanowiec.adocent.host.synchronization.TreeEntry;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;

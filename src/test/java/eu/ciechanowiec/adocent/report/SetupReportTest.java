@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.report;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.host.TreeEntry;
+import eu.ciechanowiec.adocent.host.synchronization.TreeEntry;
 import java.io.File;
 import java.nio.file.Path;
 import java.time.Duration;

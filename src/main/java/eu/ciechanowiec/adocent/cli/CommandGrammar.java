@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.cli;
 
-import eu.ciechanowiec.adocent.host.CarriedJson;
+import eu.ciechanowiec.adocent.host.resource.CarriedJson;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.ParseResult;
 import tools.jackson.databind.JsonNode;

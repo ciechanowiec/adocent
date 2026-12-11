@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
-import eu.ciechanowiec.adocent.host.JarVersion;
-import eu.ciechanowiec.adocent.host.UsageManual;
+import eu.ciechanowiec.adocent.host.resource.JarVersion;
+import eu.ciechanowiec.adocent.host.resource.UsageManual;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.URL;

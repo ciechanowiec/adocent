@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.host.CatalogSample;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.resource.CatalogSample;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.HashMap;

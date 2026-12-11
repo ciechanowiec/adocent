@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.conformance;
 
-import eu.ciechanowiec.adocent.host.CarriedJson;
+import eu.ciechanowiec.adocent.host.resource.CarriedJson;
 import java.util.List;
 import lombok.experimental.UtilityClass;
 import tools.jackson.databind.JsonNode;

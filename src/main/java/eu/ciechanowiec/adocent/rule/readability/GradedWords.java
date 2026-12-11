@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.readability;
 
-import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.host.resource.CarriedResource;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;

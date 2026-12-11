@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.convert;
 
-import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.resource.CarriedResource;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.util.regex.Pattern;

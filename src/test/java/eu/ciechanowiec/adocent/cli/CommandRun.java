@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
-import eu.ciechanowiec.adocent.host.JarVersion;
+import eu.ciechanowiec.adocent.host.resource.JarVersion;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;

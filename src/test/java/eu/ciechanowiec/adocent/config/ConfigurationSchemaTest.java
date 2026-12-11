@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
-import eu.ciechanowiec.adocent.host.JarVersion;
 import eu.ciechanowiec.adocent.host.YamlText;
+import eu.ciechanowiec.adocent.host.resource.JarVersion;
 import java.io.InputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;

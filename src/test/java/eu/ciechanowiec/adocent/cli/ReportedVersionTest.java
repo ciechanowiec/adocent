@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.cli;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.host.JarVersion;
+import eu.ciechanowiec.adocent.host.resource.JarVersion;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;

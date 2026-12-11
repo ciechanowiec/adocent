@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.lexicon;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.host.CarriedJson;
+import eu.ciechanowiec.adocent.host.resource.CarriedJson;
 import java.util.List;
 import tools.jackson.databind.JsonNode;
 

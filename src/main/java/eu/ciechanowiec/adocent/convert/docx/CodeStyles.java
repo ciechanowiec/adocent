@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
-import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.host.resource.CarriedResource;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;

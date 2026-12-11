@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.host.CarriedJson;
+import eu.ciechanowiec.adocent.host.resource.CarriedJson;
 import java.nio.file.Path;
 import java.util.Locale;
 import tools.jackson.databind.JsonNode;

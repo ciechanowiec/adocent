@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.resource.CarriedResource;
 import eu.ciechanowiec.adocent.model.ModelSession;
 import eu.ciechanowiec.airness.Justification;
 import java.nio.ByteBuffer;

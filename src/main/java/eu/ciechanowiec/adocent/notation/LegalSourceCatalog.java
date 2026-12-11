@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.notation;
 
 import eu.ciechanowiec.adocent.facts.term.LegalValue;
-import eu.ciechanowiec.adocent.host.CarriedJson;
+import eu.ciechanowiec.adocent.host.resource.CarriedJson;
 import java.util.List;
 import java.util.regex.Pattern;
 import lombok.experimental.UtilityClass;

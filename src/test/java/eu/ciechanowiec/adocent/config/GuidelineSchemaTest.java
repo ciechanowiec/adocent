@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
-import eu.ciechanowiec.adocent.host.JarVersion;
 import eu.ciechanowiec.adocent.host.YamlText;
+import eu.ciechanowiec.adocent.host.resource.JarVersion;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 

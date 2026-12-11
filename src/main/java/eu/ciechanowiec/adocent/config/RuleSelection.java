@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.config;
 
 import eu.ciechanowiec.adocent.facts.RuleId;
-import eu.ciechanowiec.adocent.host.CarriedJson;
+import eu.ciechanowiec.adocent.host.resource.CarriedJson;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCatalog;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import java.util.Map;

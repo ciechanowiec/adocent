@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.host.resource.CarriedResource;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;

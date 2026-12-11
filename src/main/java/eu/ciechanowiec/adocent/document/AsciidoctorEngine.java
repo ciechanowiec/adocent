@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.host.CarriedResource;
-import eu.ciechanowiec.adocent.host.CarriedRubyJars;
+import eu.ciechanowiec.adocent.host.resource.CarriedResource;
+import eu.ciechanowiec.adocent.host.resource.CarriedRubyJars;
 import eu.ciechanowiec.airness.Justification;
 import java.io.ByteArrayInputStream;
 import java.io.File;

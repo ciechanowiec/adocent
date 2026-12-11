@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.host.JarVersion;
 import eu.ciechanowiec.adocent.host.SafePath;
+import eu.ciechanowiec.adocent.host.resource.JarVersion;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import java.nio.file.Files;
 import java.nio.file.Path;

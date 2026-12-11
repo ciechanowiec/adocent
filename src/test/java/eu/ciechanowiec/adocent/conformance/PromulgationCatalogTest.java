@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.host.CarriedJson;
-import eu.ciechanowiec.adocent.host.CatalogSample;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.resource.CarriedJson;
+import eu.ciechanowiec.adocent.host.resource.CatalogSample;
 import eu.ciechanowiec.adocent.notation.JournalReferences;
 import eu.ciechanowiec.adocent.notation.LegalJournal;
 import eu.ciechanowiec.adocent.notation.LegalSourceCatalog;

@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.config;
 
 import eu.ciechanowiec.adocent.facts.RuleId;
-import eu.ciechanowiec.adocent.host.CarriedJson;
+import eu.ciechanowiec.adocent.host.resource.CarriedJson;
 import java.util.Set;
 import java.util.stream.Collectors;
 

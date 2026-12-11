@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.config;
 
 import eu.ciechanowiec.adocent.host.ConfigurationFile;
 import eu.ciechanowiec.adocent.host.FailedRunException;
-import eu.ciechanowiec.adocent.host.JarVersion;
+import eu.ciechanowiec.adocent.host.resource.JarVersion;
 import java.util.Optional;
 import tools.jackson.databind.JsonNode;
 

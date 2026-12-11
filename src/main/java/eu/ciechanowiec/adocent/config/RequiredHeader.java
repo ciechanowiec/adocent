@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.config;
 
-import eu.ciechanowiec.adocent.host.CarriedJson;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.resource.CarriedJson;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;

@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
-import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.host.resource.CarriedResource;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;

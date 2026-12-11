@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.report;
 
 import eu.ciechanowiec.adocent.host.ShownPath;
-import eu.ciechanowiec.adocent.host.Synchronization;
+import eu.ciechanowiec.adocent.host.synchronization.Synchronization;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.host.CatalogSample;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.resource.CatalogSample;
 import eu.ciechanowiec.adocent.notation.CompanyForm;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import java.util.List;

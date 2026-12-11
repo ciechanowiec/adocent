@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
-import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.host.resource.CarriedResource;
 import java.util.List;
 import lombok.experimental.UtilityClass;
 import tools.jackson.databind.JsonNode;

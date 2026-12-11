@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.report;
 
-import eu.ciechanowiec.adocent.host.CarriedJson;
-import eu.ciechanowiec.adocent.host.TreeEntry;
+import eu.ciechanowiec.adocent.host.resource.CarriedJson;
+import eu.ciechanowiec.adocent.host.synchronization.TreeEntry;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;

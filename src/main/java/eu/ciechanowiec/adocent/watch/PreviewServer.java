@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.watch;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
-import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
+import eu.ciechanowiec.adocent.host.resource.CarriedResource;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.UnknownHostException;

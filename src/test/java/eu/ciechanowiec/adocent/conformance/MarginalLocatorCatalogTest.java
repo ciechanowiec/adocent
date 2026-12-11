@@ -3,8 +3,8 @@ package eu.ciechanowiec.adocent.conformance;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import eu.ciechanowiec.adocent.host.CatalogSample;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.resource.CatalogSample;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import java.util.List;
 import org.junit.jupiter.api.Test;

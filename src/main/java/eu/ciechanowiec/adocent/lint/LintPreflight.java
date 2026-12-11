@@ -1,12 +1,12 @@
 package eu.ciechanowiec.adocent.lint;
 
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
-import eu.ciechanowiec.adocent.host.ControlledFiles;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.GitProgram;
-import eu.ciechanowiec.adocent.host.IgnoredPaths;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
+import eu.ciechanowiec.adocent.host.ignore.IgnoredPaths;
+import eu.ciechanowiec.adocent.host.initialization.ControlledFiles;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import java.nio.file.Path;
 

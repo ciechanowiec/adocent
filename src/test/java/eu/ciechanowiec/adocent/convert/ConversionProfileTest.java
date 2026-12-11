@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.host.JarVersion;
 import eu.ciechanowiec.adocent.host.SafePath;
+import eu.ciechanowiec.adocent.host.resource.JarVersion;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import java.io.IOException;

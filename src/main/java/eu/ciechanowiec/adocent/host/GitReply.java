@@ -9,11 +9,13 @@ package eu.ciechanowiec.adocent.host;
  */
 public record GitReply(int code, String output, String errors) {
 
-    /*
+    /**
      * A diagnostic is one line, and Git explains a refusal over several, closing with the line that
      * names it, such as the fatal one. The last line that says anything is the one kept.
+     *
+     * @return the last line Git wrote on its error output, or the code it returned when it wrote none
      */
-    String reason() {
+    public String reason() {
         return this.errors().lines()
             .map(String::strip)
             .filter(line -> !line.isEmpty())

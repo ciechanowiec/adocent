@@ -9,7 +9,7 @@ import eu.ciechanowiec.adocent.cli.Outcome;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.Severity;
-import eu.ciechanowiec.adocent.host.JarVersion;
+import eu.ciechanowiec.adocent.host.resource.JarVersion;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCatalog;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolRule;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;

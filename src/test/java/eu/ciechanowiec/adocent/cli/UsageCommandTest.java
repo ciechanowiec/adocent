@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
-import eu.ciechanowiec.adocent.host.UsageManual;
+import eu.ciechanowiec.adocent.host.resource.UsageManual;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;

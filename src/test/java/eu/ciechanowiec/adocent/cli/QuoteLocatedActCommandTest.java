@@ -8,7 +8,7 @@ import com.networknt.schema.SpecificationVersion;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.message.SourceActMessage;
 import eu.ciechanowiec.adocent.facts.term.LegalValue;
-import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.host.resource.CarriedResource;
 import eu.ciechanowiec.adocent.rule.source.ActArchive;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;

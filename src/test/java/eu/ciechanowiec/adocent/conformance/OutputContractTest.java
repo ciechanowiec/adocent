@@ -8,7 +8,7 @@ import com.networknt.schema.SpecificationVersion;
 import eu.ciechanowiec.adocent.cli.CommandRun;
 import eu.ciechanowiec.adocent.cli.ExitCode;
 import eu.ciechanowiec.adocent.cli.Outcome;
-import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.host.resource.CarriedResource;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import lombok.SneakyThrows;

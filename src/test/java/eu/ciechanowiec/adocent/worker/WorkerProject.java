@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.worker;
 
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.host.Initialization;
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
+import eu.ciechanowiec.adocent.host.initialization.Initialization;
 import eu.ciechanowiec.adocent.preview.UpdateRequest;
 import java.nio.file.Files;
 import java.nio.file.Path;

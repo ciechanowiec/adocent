@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.rule.diagram;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.host.resource.CarriedResource;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;

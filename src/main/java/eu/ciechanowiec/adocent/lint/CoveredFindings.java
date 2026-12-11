@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.lint;
 
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
-import eu.ciechanowiec.adocent.host.CarriedJson;
+import eu.ciechanowiec.adocent.host.resource.CarriedJson;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;

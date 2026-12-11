@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.cli;
 
-import eu.ciechanowiec.adocent.host.JarVersion;
+import eu.ciechanowiec.adocent.host.resource.JarVersion;
 import picocli.CommandLine.IVersionProvider;
 
 /**

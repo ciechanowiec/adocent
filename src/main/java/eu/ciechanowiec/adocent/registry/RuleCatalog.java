@@ -2,8 +2,8 @@ package eu.ciechanowiec.adocent.registry;
 
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.Severity;
-import eu.ciechanowiec.adocent.host.CarriedJson;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.resource.CarriedJson;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

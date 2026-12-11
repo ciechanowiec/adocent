@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.cli;
 
-import eu.ciechanowiec.adocent.host.UsageManual;
+import eu.ciechanowiec.adocent.host.resource.UsageManual;
 
 /**
  * Writes the complete manual carried by this installation, without consulting a writing project.

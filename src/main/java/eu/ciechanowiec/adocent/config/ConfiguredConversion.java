@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.config;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
-import eu.ciechanowiec.adocent.host.SettingDefinition;
+import eu.ciechanowiec.adocent.host.resource.SettingDefinition;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
