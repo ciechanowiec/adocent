@@ -53,14 +53,15 @@ record WordParts(
         RelationshipsPart relationships = new RelationshipsPart(
             carried.numbered(), carried.relationships(), writing.pictures().relationships(), writing.hyperlinks()
         );
+        String notes = NotePart.footnotes(writing.notes().markup());
         put(parts, "word/_rels/document.xml.rels", relationships.document());
-        put(parts, "word/_rels/footnotes.xml.rels", relationships.notes());
+        put(parts, "word/_rels/footnotes.xml.rels", relationships.notes(writing.pictures().relationships(notes)));
         put(parts, "word/numbering.xml", NumberingPart.markup(writing.lists()));
         StylesPart styles = new StylesPart(
             this.markup("word/styles.xml"), this.language().tag(), theme.styles(writing.highlighting())
         );
         put(parts, "word/styles.xml", styles.markup());
-        put(parts, "word/footnotes.xml", NotePart.footnotes(writing.notes().markup()));
+        put(parts, "word/footnotes.xml", notes);
         put(parts, "word/comments.xml", NotePart.comments());
         this.described(parts, document.head());
         parts.putAll(pictures);

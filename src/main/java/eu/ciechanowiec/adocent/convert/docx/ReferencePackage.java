@@ -5,7 +5,6 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -13,6 +12,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.SequencedMap;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipException;
+import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 import org.w3c.dom.Element;
 
@@ -39,15 +40,30 @@ record ReferencePackage(SequencedMap<String, byte[]> parts) {
     /**
      * Reads the reference document of a conversion.
      *
+     * <p>The parts are found through the directory at the end of the archive, which every reader of a
+     * DOCX goes by, so an archive whose parts are stored with their sizes told after them is read as
+     * well as any other.
+     *
      * @param archive the reference document
      * @return its parts
      */
     static ReferencePackage read(Path archive) {
-        try (InputStream stream = Files.newInputStream(archive)) {
-            return parts(stream, archive.toString());
+        SequencedMap<String, byte[]> parts = new LinkedHashMap<>();
+        try (ZipFile opened = new ZipFile(archive.toFile())) {
+            for (ZipEntry entry : Collections.list(opened.entries())) {
+                parts.put(entry.getName(), bytes(opened, entry));
+            }
+        } catch (ZipException exception) {
+            throw new FailedRunException(
+                "The reference document %s is not a DOCX archive".formatted(archive), exception
+            );
         } catch (IOException exception) {
-            throw new FailedRunException("The reference document %s cannot be read".formatted(archive), exception);
+            throw new FailedRunException(
+                "The reference document %s cannot be read: %s".formatted(archive, FailureReason.of(exception)),
+                exception
+            );
         }
+        return packaged(parts, archive.toString());
     }
 
     /**
@@ -56,31 +72,40 @@ record ReferencePackage(SequencedMap<String, byte[]> parts) {
      * @return its parts
      */
     static ReferencePackage bundled() {
-        try (InputStream stream = new ByteArrayInputStream(new CarriedResource(BUNDLED).bytes())) {
-            return parts(stream, BUNDLED);
-        } catch (IOException exception) {
-            throw new FailedRunException("The reference document adocent carries cannot be read", exception);
-        }
-    }
-
-    private static ReferencePackage parts(InputStream stream, String description) throws IOException {
         SequencedMap<String, byte[]> parts = new LinkedHashMap<>();
-        try (ZipInputStream archive = new ZipInputStream(stream)) {
+        try (
+            ZipInputStream archive = new ZipInputStream(new ByteArrayInputStream(new CarriedResource(BUNDLED).bytes()))
+        ) {
             Optional<ZipEntry> entry = next(archive);
             while (entry.isPresent()) {
                 parts.put(entry.get().getName(), archive.readAllBytes());
                 entry = next(archive);
             }
+        } catch (IOException exception) {
+            throw new FailedRunException(
+                "The reference document adocent carries cannot be read: %s".formatted(FailureReason.of(exception)),
+                exception
+            );
         }
+        return packaged(parts, BUNDLED);
+    }
+
+    private static byte[] bytes(ZipFile opened, ZipEntry entry) throws IOException {
+        try (InputStream stream = opened.getInputStream(entry)) {
+            return stream.readAllBytes();
+        }
+    }
+
+    private static Optional<ZipEntry> next(ZipInputStream archive) throws IOException {
+        return Optional.ofNullable(archive.getNextEntry());
+    }
+
+    private static ReferencePackage packaged(SequencedMap<String, byte[]> parts, String description) {
         parts.keySet().removeIf(name -> name.endsWith("/"));
         if (parts.isEmpty()) {
             throw new FailedRunException("The reference document %s is not a DOCX archive".formatted(description));
         }
         return new ReferencePackage(parts);
-    }
-
-    private static Optional<ZipEntry> next(ZipInputStream archive) throws IOException {
-        return Optional.ofNullable(archive.getNextEntry());
     }
 
     /**

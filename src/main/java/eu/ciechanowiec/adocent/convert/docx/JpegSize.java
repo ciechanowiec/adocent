@@ -10,7 +10,8 @@ import lombok.experimental.UtilityClass;
  * it states one, and otherwise the one its JFIF header states, in dots to the inch or in dots to the
  * centimetre taken as whole dots to the inch rounded down. A density stated as a mere ratio, or one
  * that comes to no dot at all, is no density. The segments are read up to the start of the scan, which
- * every one of them stands before.
+ * every one of them stands before, and a byte that is no marker where a segment should start is a
+ * picture whose segments are corrupt.
  */
 @UtilityClass
 final class JpegSize {
@@ -72,12 +73,13 @@ final class JpegSize {
      *
      * @param read the bytes of the picture
      * @return the size
-     * @throws IllegalArgumentException when the picture states no frame before its scan
+     * @throws IllegalArgumentException when the picture states no frame before its scan, or a byte that
+     *                                  is no marker stands where a segment should start
      */
     static PictureSize of(PictureBytes read) {
         Segments segments = new Segments(Optional.empty(), Optional.empty(), Optional.empty());
         int offset = FIRST_SEGMENT;
-        while (read.unsigned(offset) == MARKER && read.unsigned(offset + 1) != SCAN) {
+        while (marker(read, offset) != SCAN) {
             segments = segments.read(read, read.unsigned(offset + 1), offset + SEGMENT_DATA);
             offset += SEGMENT_LENGTH + read.pair(offset + SEGMENT_LENGTH);
         }
@@ -86,6 +88,13 @@ final class JpegSize {
         return new PictureSize(
             found.width(), found.height(), segments.exif().orElse(segments.jfif().orElse(Density.UNSTATED))
         );
+    }
+
+    private static int marker(PictureBytes read, int offset) {
+        if (read.unsigned(offset) != MARKER) {
+            throw new IllegalArgumentException("a byte that is no JPEG marker stands where a segment should start");
+        }
+        return read.unsigned(offset + 1);
     }
 
     private static Optional<PictureSize> frameOf(PictureBytes read, int kind, int data) {

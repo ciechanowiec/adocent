@@ -8,7 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
@@ -34,6 +38,18 @@ class ReferenceTest {
     private static final String RELATIONSHIPS = "word/_rels/document.xml.rels";
 
     private static final String HEADER = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/header";
+
+    private static final int[] LOCAL = {0x04034B50, 30};
+
+    private static final int[] DESCRIPTOR = {0x08074B50, 16};
+
+    private static final int[] CENTRAL = {0x02014B50, 46};
+
+    private static final int[] END = {0x06054B50, 22};
+
+    private static final short VERSION = 20;
+
+    private static final short DESCRIBED = 8;
 
     private static final String MAIN = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"";
 
@@ -148,6 +164,23 @@ class ReferenceTest {
     }
 
     @Test
+    void typesTheMediaOfTheReferenceByTheExtensionsOfTheirNamesWhateverTheirCase(@TempDir Path root) {
+        Map<String, String> types = Map.of(
+            "a.emf", "image/x-emf", "b.WMF", "image/x-wmf", "c.tif", "image/tiff", "d.tiff", "image/tiff",
+            "e.bmp", "image/bmp", "f.wdp", "image/vnd.ms-photo", "g.JPEG", "image/jpeg", "h.svg", "image/svg+xml"
+        );
+        Map<String, String> media = new LinkedHashMap<>();
+        types.keySet().forEach(name -> media.put("word/media/" + name, "x"));
+        String typed = written(root, media).text("[Content_Types].xml");
+        types.forEach(
+            (name, type) -> assertTrue(
+                typed.contains("<Override PartName=\"/word/media/%s\" ContentType=\"%s\" />".formatted(name, type)),
+                typed
+            )
+        );
+    }
+
+    @Test
     void refusesAMediumOfNoKnownType(@TempDir Path root) {
         FailedRunException refusal = assertThrows(
             FailedRunException.class, () -> written(root, Map.of("word/media/odd.zzz", "?"))
@@ -164,7 +197,19 @@ class ReferenceTest {
             FailedRunException.class,
             () -> WrittenDocx.of(root, WrittenDocx.OPENING + WrittenDocx.CLOSING, "en-US", reference)
         );
-        assertEquals("The reference document %s cannot be read".formatted(reference), refusal.getMessage());
+        assertEquals(
+            "The reference document %s cannot be read: NoSuchFileException".formatted(reference), refusal.getMessage()
+        );
+    }
+
+    @Test
+    @SneakyThrows
+    void readsAReferenceWhosePartsAreStoredWithTheirSizesToldAfterThem(@TempDir Path root) {
+        Path reference = Files.write(root.resolve("described.docx"), described(bundledParts()));
+        WrittenDocx written = WrittenDocx.of(root, WrittenDocx.OPENING + WrittenDocx.CLOSING, "en-US", reference);
+        assertEquals(
+            WrittenDocx.article(root, "").text("word/styles.xml"), written.text("word/styles.xml")
+        );
     }
 
     /*
@@ -191,6 +236,50 @@ class ReferenceTest {
         archive.putNextEntry(new ZipEntry(name));
         archive.write(bytes);
         archive.closeEntry();
+    }
+
+    /*
+     * An archive storing every part uncompressed, with its checksum and sizes told in a descriptor after
+     * its data rather than in the header before it, as some writers of archives store them. Only the
+     * directory at the end of the archive tells them ahead of the data.
+     */
+    private static byte[] described(Map<String, byte[]> parts) {
+        ByteArrayOutputStream archive = new ByteArrayOutputStream();
+        ByteArrayOutputStream directory = new ByteArrayOutputStream();
+        CRC32 checksum = new CRC32();
+        for (Map.Entry<String, byte[]> part : parts.entrySet()) {
+            byte[] named = part.getKey().getBytes(StandardCharsets.UTF_8);
+            byte[] data = part.getValue();
+            checksum.reset();
+            checksum.update(data);
+            directory.writeBytes(
+                little(CENTRAL).putShort(VERSION).putShort(VERSION).putShort(DESCRIBED)
+                    .putShort((short) 0).putInt(0).putInt((int) checksum.getValue()).putInt(data.length)
+                    .putInt(data.length).putShort((short) named.length).putInt(0).putInt(0).putInt(0)
+                    .putInt(archive.size()).array()
+            );
+            directory.writeBytes(named);
+            archive.writeBytes(
+                little(LOCAL).putShort(VERSION).putShort(DESCRIBED).putShort((short) 0).putInt(0)
+                    .putInt(0).putInt(0).putInt(0).putShort((short) named.length).putShort((short) 0).array()
+            );
+            archive.writeBytes(named);
+            archive.writeBytes(data);
+            archive.writeBytes(
+                little(DESCRIPTOR).putInt((int) checksum.getValue()).putInt(data.length).putInt(data.length).array()
+            );
+        }
+        int start = archive.size();
+        archive.writeBytes(directory.toByteArray());
+        archive.writeBytes(
+            little(END).putInt(0).putShort((short) parts.size()).putShort((short) parts.size())
+                .putInt(directory.size()).putInt(start).putShort((short) 0).array()
+        );
+        return archive.toByteArray();
+    }
+
+    private static ByteBuffer little(int... kind) {
+        return ByteBuffer.allocate(kind[1]).order(ByteOrder.LITTLE_ENDIAN).putInt(kind[0]);
     }
 
     @SneakyThrows

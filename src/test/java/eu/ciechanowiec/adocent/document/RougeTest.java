@@ -1,18 +1,24 @@
 package eu.ciechanowiec.adocent.document;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.asciidoctor.log.LogRecord;
+import org.asciidoctor.log.Severity;
 import org.junit.jupiter.api.Test;
 
 /**
  * The highlighter of the engine lexes code and reads themes the way a rendered page does.
  */
 class RougeTest {
+
+    private static final String PLAIN = "plain";
 
     @Test
     void lexesCodeWithTheLexerAPageHighlightingItsLanguagePicks() {
@@ -26,9 +32,32 @@ class RougeTest {
     }
 
     @Test
-    void tellsNoTokensOfCodeAPageSetsAsPlainText() {
-        assertEquals(List.of(), tokens("text", "int a;"));
-        assertEquals(List.of(), tokens("nosuchlanguage", "int a;"));
+    void tellsCodeAPageSetsAsPlainTextPlainAndNoTokensOfIt() {
+        assertEquals(List.of(PLAIN), tokens("text", "int a;"));
+        assertEquals(List.of(PLAIN), tokens("nosuchlanguage", "int a;"));
+    }
+
+    @Test
+    void tellsCodeOfNoTokenPlain() {
+        assertEquals(List.of(PLAIN), tokens("java", ""));
+    }
+
+    @Test
+    void stopsTheRunOverAnUnansweredRequestWithTheWarningsOfItsParse() {
+        List<LogRecord> raised = List.of(
+            new LogRecord(Severity.INFO, "noted"), new LogRecord(Severity.WARN, "odd"),
+            new LogRecord(Severity.ERROR, "broken")
+        );
+        FailedRunException failure = assertThrows(
+            FailedRunException.class, () -> Rouge.required(false, "Rouge told nothing", raised)
+        );
+        assertEquals("Rouge told nothing, warned: WARN odd; ERROR broken", failure.getMessage());
+        assertEquals(
+            "Rouge told nothing",
+            assertThrows(FailedRunException.class, () -> Rouge.required(false, "Rouge told nothing", List.of()))
+                .getMessage()
+        );
+        Rouge.required(true, "Rouge told nothing", raised);
     }
 
     @Test
@@ -56,7 +85,7 @@ class RougeTest {
     private static List<String> tokens(String language, String code) {
         List<String> tokens = new ArrayList<>();
         new Rouge(new AsciidoctorEngine()).lexed(
-            new CodeLexing(language, code, (type, text) -> tokens.add(type + ":" + text))
+            new CodeLexing(language, code, (type, text) -> tokens.add(type + ":" + text), () -> tokens.add(PLAIN))
         );
         return tokens;
     }

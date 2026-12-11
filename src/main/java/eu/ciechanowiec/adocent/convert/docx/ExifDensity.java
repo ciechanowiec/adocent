@@ -12,7 +12,9 @@ import lombok.experimental.UtilityClass;
  * <p>The density is read from the resolutions and the resolution unit of the first image directory.
  * It counts only when the unit is the inch and both resolutions are whole numbers of dots stated as
  * such, a numerator over a denominator of one, and none of them is zero. Any other statement of
- * resolution is no density, and the density of the picture comes from elsewhere.
+ * resolution is no density, and the density of the picture comes from elsewhere. So is Exif data that
+ * points past its own end or at a place no number can reach, as Pandoc read it: the data is
+ * malformed, but the frame of the picture still states its size.
  */
 @UtilityClass
 final class ExifDensity {
@@ -45,6 +47,14 @@ final class ExifDensity {
      * @return the density, or nothing when the data states none that counts
      */
     static Optional<Density> of(PictureBytes bytes, int data) {
+        try {
+            return stated(bytes, data);
+        } catch (IndexOutOfBoundsException | ArithmeticException _) {
+            return Optional.empty();
+        }
+    }
+
+    private static Optional<Density> stated(PictureBytes bytes, int data) {
         int tiff = data + HEADER;
         ByteOrder order = bytes.holds(tiff, "II") ? ByteOrder.LITTLE_ENDIAN : ByteOrder.BIG_ENDIAN;
         PictureBytes read = bytes.ordered(order);

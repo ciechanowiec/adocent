@@ -14,7 +14,8 @@ import java.util.function.IntSupplier;
  *
  * <p>A picture is known by the name the document points at it with, and is read from its file the
  * first time the document shows it, when its relationship is numbered. The pictures are carried,
- * related to and typed in the order of their names.
+ * related to and typed in the order of their names. The document is related to every picture, and
+ * the notes to those they draw.
  */
 final class Pictures {
 
@@ -101,5 +102,18 @@ final class Pictures {
      */
     List<String> relationships() {
         return this.media.values().stream().map(Medium::relationship).toList();
+    }
+
+    /**
+     * Writes the relationships of one part to the pictures it draws, in the order of their names.
+     *
+     * <p>A part other than the document, such as the part of the notes, reaches a picture only by a
+     * relationship of its own.
+     *
+     * @param part the markup of the part
+     * @return the markup of each relationship
+     */
+    List<String> relationships(String part) {
+        return this.media.values().stream().filter(medium -> medium.drawnIn(part)).map(Medium::relationship).toList();
     }
 }

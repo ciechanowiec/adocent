@@ -16,9 +16,11 @@ import lombok.experimental.UtilityClass;
  *
  * <p>The width and the height are the ones the root element states, as lengths rounded down to whole
  * pixels. A length the root does not state, or states as a percentage or in a form the writer cannot
- * read, is taken from the view box, whose four numbers count only when all of them are whole. A
- * picture whose width or height neither tells is given the size a picture is given when nothing tells
- * its size. Only the opening of the root element is read, and no document type it declares is followed.
+ * read, is taken from the view box, whose four numbers count only when all of them are whole. A width
+ * or a height counts only when it comes to at least one pixel. A picture whose width or height neither
+ * tells is given the size a picture is given when nothing tells its size. A width or a height too
+ * large to count in whole pixels stops the conversion rather than being read as some other size. Only
+ * the opening of the root element is read, and no document type it declares is followed.
  */
 @UtilityClass
 final class SvgSize {
@@ -40,16 +42,17 @@ final class SvgSize {
      *
      * @param bytes the bytes of the picture
      * @return the size
+     * @throws ArithmeticException      naming the width or the height when it is too large to count
      * @throws IllegalArgumentException when the bytes hold no SVG picture
      */
     static PictureSize of(byte[] bytes) {
         try {
             XMLStreamReader reader = rooted(bytes);
-            Optional<List<Integer>> box = attribute(reader, "viewBox").flatMap(SvgSize::box);
+            Optional<List<String>> box = attribute(reader, "viewBox").flatMap(SvgSize::box);
             Optional<Integer> width = attribute(reader, "width").flatMap(SvgSize::length)
-                .or(() -> box.map(numbers -> numbers.get(BOX_WIDTH)));
+                .or(() -> box.flatMap(numbers -> extent(numbers.get(BOX_WIDTH))));
             Optional<Integer> height = attribute(reader, "height").flatMap(SvgSize::length)
-                .or(() -> box.map(numbers -> numbers.get(BOX_HEIGHT)));
+                .or(() -> box.flatMap(numbers -> extent(numbers.get(BOX_HEIGHT))));
             return width.flatMap(across -> height.map(down -> new PictureSize(across, down, Density.SCREEN)))
                 .orElse(PictureSize.UNTOLD);
         } catch (XMLStreamException exception) {
@@ -80,12 +83,26 @@ final class SvgSize {
     }
 
     private static Optional<Integer> length(String value) {
-        return PictureLength.parsed(value).filter(length -> !length.relative()).map(PictureLength::pixels);
+        return PictureLength.parsed(value).filter(length -> !length.relative())
+            .flatMap(length -> counted(length.pixels(), value));
     }
 
-    private static Optional<List<Integer>> box(String value) {
+    private static Optional<List<String>> box(String value) {
         return Optional.of(value.strip()).map(WHITESPACE::split).map(Arrays::asList)
-            .filter(numbers -> numbers.size() == BOX && numbers.stream().allMatch(WHOLE.asMatchPredicate()))
-            .map(numbers -> numbers.stream().map(Integer::valueOf).toList());
+            .filter(numbers -> numbers.size() == BOX && numbers.stream().allMatch(WHOLE.asMatchPredicate()));
+    }
+
+    private static Optional<Integer> extent(String number) {
+        return counted(Double.parseDouble(number), number);
+    }
+
+    /*
+     * A count of whole pixels the picture states, counting only when it comes to at least one pixel.
+     */
+    private static Optional<Integer> counted(double pixels, String value) {
+        if (pixels > Integer.MAX_VALUE) {
+            throw new ArithmeticException(value);
+        }
+        return Optional.of((int) pixels).filter(whole -> whole > 0);
     }
 }

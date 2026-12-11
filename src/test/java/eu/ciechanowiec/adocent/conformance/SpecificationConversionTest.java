@@ -15,8 +15,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 /**
  * The conversion command run over the specification of this project.
  *
- * <p>The run is made as the copy inside the runtime image makes it, so all three formats are produced
- * inside this process, the DOCX by the writer adocent carries, and each is read here. What the DOCX
+ * <p>All three formats are produced in this process, the DOCX by the writer adocent carries, and each
+ * is read here. What the DOCX
  * of the specification holds is read in {@code SpecificationDocxTest} beside the conversion it
  * belongs to.
  */

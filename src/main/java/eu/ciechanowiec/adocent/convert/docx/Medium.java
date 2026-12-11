@@ -21,7 +21,17 @@ record Medium(int number, PictureFormat format, PictureSize size) {
     }
 
     /**
-     * Writes the relationship of the document to the picture.
+     * Tells whether a part draws the picture, which it does by the number of its relationship.
+     *
+     * @param part the markup of the part
+     * @return whether the part draws the picture
+     */
+    boolean drawnIn(String part) {
+        return part.contains("r:embed=\"rId%d\"".formatted(this.number()));
+    }
+
+    /**
+     * Writes the relationship of a part to the picture.
      *
      * @return the markup of the relationship
      */

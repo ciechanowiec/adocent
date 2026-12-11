@@ -10,24 +10,27 @@ package eu.ciechanowiec.adocent.convert.docx;
 sealed interface ListMarker permits BulletMarker, NumberMarker {
 
     /**
-     * Names the numbering definition of the marker.
+     * Names the numbering definition of the marker the way Pandoc named it, which may be no valid
+     * identifier of a definition.
      *
-     * @return the name, the same for every list marked alike
+     * @return the name, the same for every list marked alike and different for lists marked otherwise
      */
     String identity();
 
     /**
      * Writes the numbering definition of the marker.
      *
+     * @param name the identifier the definition is written under
      * @return its markup
      */
-    String definition();
+    String definition(String name);
 
     /**
      * Writes the numbering one list marked this way is written under.
      *
      * @param number the number of the list
+     * @param name   the identifier of the numbering definition of the marker
      * @return its markup
      */
-    String instance(int number);
+    String instance(int number, String name);
 }

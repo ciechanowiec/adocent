@@ -8,8 +8,8 @@ import java.util.regex.Pattern;
 /**
  * The kind of picture a file is, as its name tells it.
  *
- * <p>The kind decides the content type a picture is carried under and the extension of the part that
- * carries it, whatever the bytes of the file hold. A vector picture is drawn by the word processor
+ * <p>The kind decides the extension of the part that carries a picture, which the picture is typed
+ * by, whatever the bytes of the file hold. A vector picture is drawn by the word processor
  * itself, with no raster picture beside it.
  */
 enum PictureFormat {
@@ -17,24 +17,22 @@ enum PictureFormat {
     /**
      * A PNG picture.
      */
-    PNG("image/png", "png", "png"),
+    PNG("png", "png"),
 
     /**
      * A JPEG picture.
      */
-    JPEG("image/jpeg", "jpg", "jpg|jpeg"),
+    JPEG("jpg", "jpg|jpeg"),
 
     /**
      * A GIF picture.
      */
-    GIF("image/gif", "gif", "gif"),
+    GIF("gif", "gif"),
 
     /**
      * An SVG picture.
      */
-    SVG("image/svg+xml", "svg", "svg");
-
-    private final String type;
+    SVG("svg", "svg");
 
     private final String extension;
 
@@ -44,8 +42,7 @@ enum PictureFormat {
      * The names are the extensions a name of the kind may end in, as alternatives of one pattern, so
      * that the kind holds nothing that could change.
      */
-    PictureFormat(String type, String extension, String names) {
-        this.type = type;
+    PictureFormat(String extension, String names) {
         this.extension = extension;
         this.names = Pattern.compile(names);
     }
@@ -67,15 +64,6 @@ enum PictureFormat {
                     )
                 )
             );
-    }
-
-    /**
-     * Gives the content type a picture of the kind is carried under.
-     *
-     * @return the content type
-     */
-    String type() {
-        return this.type;
     }
 
     /**

@@ -8,7 +8,8 @@ import lombok.experimental.UtilityClass;
  * <p>The size is the one its header states. The density is the one its physical dimensions state in
  * pixels to the metre, taken as whole pixels to the inch rounded down, and a density stated in no unit,
  * or one that comes to no pixel to the inch, is no density at all. Only the chunks before the image
- * data are read, where the format places the physical dimensions.
+ * data are read, where the format places the physical dimensions, and a picture whose bytes end before
+ * its image data, or before the end of a chunk standing before it, is cut short.
  */
 @UtilityClass
 final class PngSize {
@@ -49,22 +50,37 @@ final class PngSize {
      * @return the size
      */
     static PictureSize of(PictureBytes read) {
-        int width = Math.toIntExact(read.quad(WIDTH));
-        int height = Math.toIntExact(read.quad(HEIGHT));
+        int width = PictureSize.counted(read.quad(WIDTH));
+        int height = PictureSize.counted(read.quad(HEIGHT));
         int offset = FIRST_CHUNK;
-        while (chunked(read, offset) && !stated(read, offset)) {
-            offset += CHUNK_FRAME + Math.toIntExact(read.quad(offset));
+        while (!pixels(read, offset) && !stated(read, offset)) {
+            offset = following(read, offset);
         }
         return new PictureSize(
-            width, height, chunked(read, offset) ? density(read, offset + CHUNK_DATA) : Density.UNSTATED
+            width, height, pixels(read, offset) ? Density.UNSTATED : density(read, offset + CHUNK_DATA)
         );
     }
 
     /*
-     * Whether a chunk standing before the data of the picture starts at the offset.
+     * Whether the chunk at the offset holds the data of the picture, which every chunk that states its
+     * density stands before.
      */
-    private static boolean chunked(PictureBytes read, int offset) {
-        return offset + CHUNK_DATA <= read.length() && !read.holds(offset + CHUNK_TYPE, PIXELS);
+    private static boolean pixels(PictureBytes read, int offset) {
+        if (offset + CHUNK_DATA > read.length()) {
+            throw new IndexOutOfBoundsException("The PNG ends before its image data");
+        }
+        return read.holds(offset + CHUNK_TYPE, PIXELS);
+    }
+
+    /*
+     * Where the chunk after the one at the offset starts.
+     */
+    private static int following(PictureBytes read, int offset) {
+        long next = offset + CHUNK_FRAME + read.quad(offset);
+        if (next > read.length()) {
+            throw new IndexOutOfBoundsException("A chunk of the PNG runs past its end");
+        }
+        return (int) next;
     }
 
     /*
@@ -80,6 +96,6 @@ final class PngSize {
 
     private static int dpi(long perMetre) {
         long dpi = perMetre * INCH / METRE;
-        return dpi == 0 ? Density.UNSTATED.horizontal() : Math.toIntExact(dpi);
+        return dpi == 0 ? Density.UNSTATED.horizontal() : PictureSize.counted(dpi);
     }
 }

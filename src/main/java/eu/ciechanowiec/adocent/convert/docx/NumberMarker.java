@@ -9,8 +9,8 @@ import java.util.stream.IntStream;
  * The marker of a list whose items are numbered.
  *
  * <p>The numbering definition of a numbered list is named after the kind of numbers it counts in and
- * the number it starts from, and every level of it counts in that kind, from that number, with a
- * period after the number. The numbering of each list starts every level over from that number
+ * the number it starts from, as Pandoc named it, and every level of it counts in that kind, from that
+ * number, with a period after the number. The numbering of each list starts every level over from that number
  * again, so that no list goes on counting where another one stopped.
  *
  * @param numeration the kind of numbers the list counts in
@@ -45,21 +45,21 @@ record NumberMarker(Numeration numeration, int start) implements ListMarker {
     }
 
     @Override
-    public String definition() {
+    public String definition(String name) {
         return NumberingDefinition.markup(
-            this.identity(), level -> new MarkerLevel(
+            name, level -> new MarkerLevel(
                 level, Optional.of(this.start()), this.numeration().format(), "%" + (level + 1) + ".", Optional.empty()
             )
         );
     }
 
     @Override
-    public String instance(int number) {
+    public String instance(int number, String name) {
         String overrides = IntStream.range(0, MarkerLevel.LEVELS).mapToObj(
             level -> "<w:lvlOverride w:ilvl=\"%d\"><w:startOverride w:val=\"%d\" /></w:lvlOverride>"
                 .formatted(level, this.start())
         ).collect(Collectors.joining());
         return "<w:num w:numId=\"%d\"><w:abstractNumId w:val=\"%s\" />%s</w:num>"
-            .formatted(number, this.identity(), overrides);
+            .formatted(number, name, overrides);
     }
 }

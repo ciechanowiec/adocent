@@ -1,10 +1,8 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
-import java.net.URLConnection;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Optional;
 import java.util.SequencedMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -86,20 +84,6 @@ record CarriedParts(ReferencePackage reference, ReferencePackage bundled) {
      */
     List<String> media() {
         return this.reference().folder("word/media/");
-    }
-
-    /**
-     * Gives the content type of one medium of the reference document.
-     *
-     * @param name the name of the medium
-     * @return its content type
-     */
-    static String type(String name) {
-        return Optional.ofNullable(URLConnection.guessContentTypeFromName(name)).orElseThrow(
-            () -> new FailedRunException(
-                "The reference document carries the medium %s of no known type".formatted(name)
-            )
-        );
     }
 
     /**

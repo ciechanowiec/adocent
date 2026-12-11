@@ -11,7 +11,9 @@ import java.util.function.Predicate;
  *
  * <p>The size is read from the bytes of the picture, whatever its name says it is: a PNG, a GIF or a
  * JPEG picture by its signature, the name of a PNG picture after its first byte, and anything else as
- * an SVG picture. No two signatures open alike, so the order they are tried in does not matter.
+ * an SVG picture. No two signatures open alike, so the order they are tried in does not matter. A
+ * raster picture that is no pixel wide or high shows nothing and stops the conversion, and so does a
+ * picture stating a size too large to count in whole pixels.
  *
  * @param width   the width, in pixels
  * @param height  the height, in pixels
@@ -39,15 +41,47 @@ record PictureSize(int width, int height, Density density) {
      * @param bytes the bytes of the picture
      * @param name  the name of the picture, as an error names it
      * @return the size
-     * @throws FailedRunException when the bytes hold no PNG, JPEG, GIF or SVG picture
+     * @throws FailedRunException when the bytes hold no PNG, JPEG, GIF or SVG picture, a picture cut
+     *                            short, a picture of no pixels or a size too large to count
      */
     static PictureSize of(byte[] bytes, String name) {
+        PictureSize size = read(bytes, name);
+        if (size.width() < 1 || size.height() < 1) {
+            throw new FailedRunException(
+                "The picture %s is %d by %d pixels, which shows nothing".formatted(name, size.width(), size.height())
+            );
+        }
+        return size;
+    }
+
+    /**
+     * Takes a number a picture states as a count of whole pixels or dots.
+     *
+     * @param number the number, which is never negative
+     * @return the number
+     * @throws ArithmeticException naming the number when it is too large to count with
+     */
+    static int counted(long number) {
+        if (number > Integer.MAX_VALUE) {
+            throw new ArithmeticException(Long.toString(number));
+        }
+        return (int) number;
+    }
+
+    private static PictureSize read(byte[] bytes, String name) {
         PictureBytes read = PictureBytes.big(bytes);
         try {
             return RASTERS.stream().filter(raster -> raster.getKey().test(read)).findFirst()
                 .map(raster -> raster.getValue().apply(read)).orElseGet(() -> SvgSize.of(bytes));
         } catch (IndexOutOfBoundsException exception) {
             throw new FailedRunException("The picture %s is cut short".formatted(name), exception);
+        } catch (ArithmeticException exception) {
+            throw new FailedRunException(
+                "The picture %s states the size %s, which is too large to count".formatted(
+                    name, exception.getMessage()
+                ),
+                exception
+            );
         } catch (IllegalArgumentException exception) {
             throw new FailedRunException(
                 "The picture %s is no PNG, JPEG, GIF or SVG picture: %s".formatted(name, exception.getMessage()),

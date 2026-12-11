@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.document.Rouge;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * The highlighting of code, which splits it into tokens the way a rendered page splits it.
@@ -39,10 +40,13 @@ record Highlighting(Rouge rouge, TokenStyles styles) {
      */
     Optional<List<CodeToken>> tokens(String language, String code) {
         List<CodeToken> tokens = new ArrayList<>();
+        AtomicBoolean plain = new AtomicBoolean();
         this.rouge().lexed(
-            new CodeLexing(language, code, (type, text) -> joined(tokens, this.styles().of(type), text))
+            new CodeLexing(
+                language, code, (type, text) -> joined(tokens, this.styles().of(type), text), () -> plain.set(true)
+            )
         );
-        return tokens.isEmpty() ? Optional.empty() : Optional.of(List.copyOf(tokens));
+        return plain.get() ? Optional.empty() : Optional.of(List.copyOf(tokens));
     }
 
     /*

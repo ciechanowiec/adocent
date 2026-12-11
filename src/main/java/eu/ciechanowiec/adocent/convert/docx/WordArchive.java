@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.SequencedMap;
+import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -19,7 +20,10 @@ import java.util.zip.ZipOutputStream;
  * <p>Every part is dated at one fixed moment, so writing the same document twice writes the same
  * bytes. The archive is written beside its target under a name of its own and moved into the place of
  * the target in one step once it is complete, so a target is never left half written, and a writing
- * that fails leaves nothing of itself behind.
+ * that fails leaves nothing of itself behind. The staged archive is created the way any other output
+ * file is, so the archive ends with the permissions every new file of its directory is given, as an
+ * HTML page or a PDF written beside it does. A staged archive that cannot be removed after a failure
+ * is reported together with that failure.
  *
  * @param parts the bytes of every part, under its name, in order
  */
@@ -47,9 +51,19 @@ record WordArchive(SequencedMap<String, byte[]> parts) {
             this.written(staged);
             Files.move(staged, absolute, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException exception) {
-            throw new FailedRunException("The DOCX %s cannot be written".formatted(target), exception);
-        } finally {
-            discarded(staged);
+            throw discarded(
+                staged,
+                new FailedRunException(
+                    "The DOCX %s cannot be written: %s".formatted(target, FailureReason.of(exception)), exception
+                )
+            );
+        } catch (IllegalArgumentException exception) {
+            throw discarded(
+                staged,
+                new FailedRunException(
+                    "The DOCX %s cannot be written: %s".formatted(target, exception.getMessage()), exception
+                )
+            );
         }
     }
 
@@ -69,24 +83,31 @@ record WordArchive(SequencedMap<String, byte[]> parts) {
         archive.closeEntry();
     }
 
+    /*
+     * Creates the staged archive under a name no other file takes, failing rather than writing
+     * through anything that already stands there.
+     */
     private static Path staged(Path target) {
+        Path staged = target.resolveSibling(".%s.%s.part".formatted(target.getFileName(), UUID.randomUUID()));
         try {
-            return Files.createTempFile(target.getParent(), "." + target.getFileName(), ".part");
+            return Files.createFile(staged);
         } catch (IOException exception) {
-            throw new FailedRunException("The DOCX %s cannot be staged".formatted(target), exception);
+            throw new FailedRunException(
+                "The DOCX %s cannot be staged: %s".formatted(target, FailureReason.of(exception)), exception
+            );
         }
     }
 
     /*
-     * A staged archive that was moved into place is gone already. One that was not is removed, and
-     * a removal that cannot finish leaves the staged file where it lies rather than raising a second
-     * failure over the one already on its way out.
+     * A staged archive that was not moved into place is removed, and a removal that cannot finish is
+     * attached to the failure already on its way out rather than raised over it.
      */
-    private static void discarded(Path staged) {
+    private static FailedRunException discarded(Path staged, FailedRunException failure) {
         try {
             Files.deleteIfExists(staged);
-        } catch (IOException _) {
-            // The staged archive is no output of the conversion, and the target is untouched.
+        } catch (IOException exception) {
+            failure.addSuppressed(exception);
         }
+        return failure;
     }
 }

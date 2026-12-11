@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.convert.docx;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.nio.charset.StandardCharsets;
@@ -10,10 +11,13 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.SequencedMap;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import java.util.zip.ZipFile;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
@@ -43,10 +47,40 @@ class WordArchiveTest {
         FailedRunException refusal = assertThrows(
             FailedRunException.class, () -> new WordArchive(parts()).writtenTo(target)
         );
-        assertEquals("The DOCX %s cannot be written".formatted(target), refusal.getMessage());
+        assertTrue(
+            String.valueOf(refusal.getMessage()).matches(
+                Pattern.quote("The DOCX %s cannot be written: ".formatted(target)) + "\\S.*"
+            ),
+            refusal.getMessage()
+        );
         try (Stream<Path> files = Files.list(root)) {
             assertEquals(List.of(target), files.toList());
         }
+    }
+
+    @Test
+    @SneakyThrows
+    void leavesNoStagedArchiveBehindWhenAPartCannotBeNamedInTheArchive(@TempDir Path root) {
+        SequencedMap<String, byte[]> parts = parts();
+        parts.put("a".repeat(Character.MAX_VALUE + 1), new byte[0]);
+        Path target = root.resolve("out.docx");
+        FailedRunException refusal = assertThrows(
+            FailedRunException.class, () -> new WordArchive(parts).writtenTo(target)
+        );
+        assertEquals("The DOCX %s cannot be written: entry name too long".formatted(target), refusal.getMessage());
+        try (Stream<Path> files = Files.list(root)) {
+            assertEquals(List.of(), files.toList());
+        }
+    }
+
+    @Test
+    @EnabledOnOs({OS.LINUX, OS.MAC})
+    @SneakyThrows
+    void givesTheArchiveThePermissionsOfAnyNewFileOfItsDirectory(@TempDir Path root) {
+        Path target = root.resolve("out.docx");
+        new WordArchive(parts()).writtenTo(target);
+        Path fresh = Files.createFile(root.resolve("fresh.pdf"));
+        assertEquals(Files.getPosixFilePermissions(fresh), Files.getPosixFilePermissions(target));
     }
 
     @Test
@@ -55,7 +89,7 @@ class WordArchiveTest {
         FailedRunException refusal = assertThrows(
             FailedRunException.class, () -> new WordArchive(parts()).writtenTo(target)
         );
-        assertEquals("The DOCX %s cannot be staged".formatted(target), refusal.getMessage());
+        assertEquals("The DOCX %s cannot be staged: NoSuchFileException".formatted(target), refusal.getMessage());
     }
 
     private static SequencedMap<String, byte[]> parts() {

@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.convert.docx;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -101,7 +102,8 @@ class ParagraphTest {
     @Test
     void setsAPlainParagraphCompactInsideAListOrATable(@TempDir Path root) {
         List<String> output = new ArrayList<>();
-        Body body = new Body(new Writing(0, root), output, new ParagraphLook(Optional.empty(), true));
+        Writing writing = new Writing(0, new PictureFiles(new ProjectRepository(root), root), TextWidth.UNSET);
+        Body body = new Body(writing, output, new ParagraphLook(Optional.empty(), true));
         new Paragraph(Inlines.of(new Characters("plain")), true).written(body);
         new Paragraph(Inlines.of(new Characters("para")), false).written(body);
         assertEquals(

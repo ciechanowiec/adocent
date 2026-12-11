@@ -12,14 +12,15 @@ import org.w3c.dom.Node;
  *
  * <p>The byline of an author is the person name as written, with each line end between its parts
  * kept as a line end, followed by a space and the address where the author has one. The initials of
- * the author, the revision history and the organization are passed over, because nothing is written
- * of them. Anything else in the head is something the writer does not know, and stops the conversion.
+ * the author, the revision history, the organization and the front and back covers are passed over,
+ * because nothing is written of them. Anything else in the head is something the writer does not know, and stops the
+ * conversion.
  *
  * @param reading the reading of the document
  */
 record HeadReading(Reading reading) {
 
-    private static final Set<String> PASSED = Set.of("authorinitials", "revhistory", "orgname");
+    private static final Set<String> PASSED = Set.of("authorinitials", "revhistory", "orgname", "cover");
 
     private static final Set<String> READ = Set.of(
         "title", "subtitle", "author", "authorgroup", "date", "abstract", "copyright"

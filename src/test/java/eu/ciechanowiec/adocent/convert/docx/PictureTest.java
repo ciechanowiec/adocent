@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -76,6 +77,29 @@ class PictureTest {
         );
         assertArrayEquals(Files.readAllBytes(root.resolve("a.png")), written.parts().get("word/media/rId49.png"));
         assertTrue(written.body().contains("id=\"53\" name=\"Picture\" />"), written.body());
+    }
+
+    @Test
+    void relatesTheNotesToThePicturesTheyDrawAndToNoOther(@TempDir Path root) {
+        PictureHeaders files = new PictureHeaders(root);
+        files.png("a.png", SIZE, new int[0], 1);
+        files.gif("b.gif", SMALL, SMALL);
+        WrittenDocx written = WrittenDocx.article(
+            root, "<simpara>x <inlinemediaobject><imageobject><imagedata fileref=\"a.png\"/></imageobject>"
+                + "</inlinemediaobject><footnote><simpara>y <inlinemediaobject><imageobject>"
+                + "<imagedata fileref=\"b.gif\"/></imageobject></inlinemediaobject></simpara></footnote></simpara>"
+        );
+        String notes = written.text("word/_rels/footnotes.xml.rels");
+        String drawn = Pattern.compile("r:embed=\"(rId\\d+)\"").matcher(written.text("word/footnotes.xml"))
+            .results().map(found -> found.group(1)).findFirst().orElseThrow();
+        assertTrue(
+            notes.contains(
+                "<Relationship Type=\"%s/image\" Id=\"%s\" Target=\"media/%2$s.gif\" />".formatted(TYPES, drawn)
+            ),
+            notes
+        );
+        assertFalse(notes.contains(".png"), notes);
+        assertTrue(written.text("word/_rels/document.xml.rels").contains("Target=\"media/%s.gif\"".formatted(drawn)));
     }
 
     @Test

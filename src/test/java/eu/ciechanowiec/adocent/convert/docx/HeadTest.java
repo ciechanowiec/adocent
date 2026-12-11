@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -132,12 +133,27 @@ class HeadTest {
     }
 
     @Test
+    void passesOverTheFrontAndBackCoversOfTheHead(@TempDir Path root) {
+        new PictureHeaders(root).gif("front.gif", 1, 1);
+        String covers = "<cover role=\"front\"><mediaobject><imageobject><imagedata fileref=\"front.gif\"/>"
+            + "</imageobject></mediaobject></cover><cover role=\"back\"><mediaobject><imageobject>"
+            + "<imagedata fileref=\"front.gif\"/></imageobject></mediaobject></cover>";
+        WrittenDocx covered = WrittenDocx.article(root, "<info><title>T</title>" + covers + "</info>");
+        assertEquals(
+            WrittenDocx.article(root, "<info><title>T</title></info>").text(DOCUMENT), covered.text(DOCUMENT)
+        );
+        assertFalse(
+            covered.names().stream().anyMatch(name -> name.startsWith("word/media/")), covered.names()::toString
+        );
+    }
+
+    @Test
     void refusesAnElementOfTheHeadItDoesNotKnow(@TempDir Path root) {
         FailedRunException refusal = assertThrows(
-            FailedRunException.class, () -> WrittenDocx.article(root, "<info><cover/></info>")
+            FailedRunException.class, () -> WrittenDocx.article(root, "<info><legalnotice/></info>")
         );
         assertEquals(
-            "The DOCX writer cannot convert the DocBook element <cover> in the head of the document",
+            "The DOCX writer cannot convert the DocBook element <legalnotice> in the head of the document",
             refusal.getMessage()
         );
     }

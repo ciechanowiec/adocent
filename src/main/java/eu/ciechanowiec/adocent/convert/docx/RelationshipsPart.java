@@ -12,8 +12,9 @@ import java.util.stream.IntStream;
  * <p>The parts every document carries are related to the document under the numbers just above the
  * highest number the reference document takes, the numbering part under the highest of them. The
  * headers and footers of the reference document keep the relationships it gives them. The pictures
- * the document embeds are related to the document alone, after them. Every address linked to is
- * related to the document and to its notes alike, ordered by the address.
+ * the document embeds are related to the document after them, and the pictures its notes draw to the
+ * notes as well, under the same numbers. Every address linked to is related to the document and to
+ * its notes alike, ordered by the address, after the pictures.
  *
  * @param numbered   the highest number the reference document takes
  * @param carried    the relationships of the headers and footers of the reference document
@@ -81,11 +82,12 @@ record RelationshipsPart(
     /**
      * Writes the relationships of the notes.
      *
+     * @param drawn the relationships of the pictures the notes draw
      * @return their markup
      */
-    String notes() {
-        String links = this.links();
-        return WordNamespaces.DECLARATION + OPENING + (links.isEmpty() ? " />" : ">" + links + CLOSING);
+    String notes(List<String> drawn) {
+        String related = String.join("", drawn) + this.links();
+        return WordNamespaces.DECLARATION + OPENING + (related.isEmpty() ? " />" : ">" + related + CLOSING);
     }
 
     private String part(int index) {

@@ -90,6 +90,21 @@ class LintCommandTest {
     }
 
     /*
+     * A highlighter request of the DOCX writer travels in a document attribute of these names, and a
+     * document setting them itself is no request.
+     */
+    @Test
+    void lintsADocumentSettingTheAttributesAHighlighterRequestTravelsIn(@TempDir Path workspace) {
+        CommandRun run = prepared(workspace);
+        run.document(
+            DOCUMENT, CLEAN.replace("= Title\n", "= Title\n:adocent-code-lexing: x\n:adocent-theme-reading: y\n")
+        );
+        Outcome outcome = linted(run);
+        assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
+        assertEquals(0, parsed(outcome).size());
+    }
+
+    /*
      * Additional resource files belong to the project, and lint does not interpret them as rules.
      */
     @Test

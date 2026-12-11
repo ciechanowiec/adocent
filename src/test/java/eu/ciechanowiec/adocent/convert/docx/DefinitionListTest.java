@@ -1,22 +1,30 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Lists of definitions are written as term and definition paragraphs, and sets of questions and
- * answers as labelled paragraphs.
+ * Lists of definitions are written as term and definition paragraphs, entries of a glossary as plain
+ * paragraphs, and sets of questions and answers as labelled paragraphs.
  */
 class DefinitionListTest {
 
     private static final String TERM = "<w:p><w:pPr><w:pStyle w:val=\"DefinitionTerm\" /></w:pPr>";
 
     private static final String DEFINITION = "<w:p><w:pPr><w:pStyle w:val=\"Definition\" /></w:pPr>";
+
+    private static final String FIRST = "<w:p><w:pPr><w:pStyle w:val=\"FirstParagraph\" /></w:pPr>";
+
+    private static final String BODY = "<w:p><w:pPr><w:pStyle w:val=\"BodyText\" /></w:pPr>";
 
     private static final String END = "</w:p>\n";
 
@@ -91,6 +99,42 @@ class DefinitionListTest {
                     + "<w:numId w:val=\"1001\" /></w:numPr></w:pPr>"
             ),
             body
+        );
+    }
+
+    @Test
+    void writesEachEntryOfAGlossaryAsItsTermsAndTheBlocksOfItsDefinitionAsPandocDid(@TempDir Path root) {
+        String body = WrittenDocx.article(
+            root, "<simpara>Before</simpara><glossentry><glossterm> A </glossterm><glossterm>B</glossterm>"
+                + "<glossdef><simpara>one</simpara><simpara>two</simpara></glossdef></glossentry>"
+                + "<glossentry><glossterm>C</glossterm><glossdef><simpara>three</simpara></glossdef></glossentry>"
+        ).body();
+        List<String> paragraphs = List.of("Before", "A", "B", "one", "two", "C", "three");
+        assertEquals(
+            paragraphs.stream().map(text -> ("Before".equals(text) ? FIRST : BODY) + RUN.formatted(text) + END)
+                .map(paragraph -> "    " + paragraph).collect(Collectors.joining()),
+            body
+        );
+    }
+
+    @Test
+    void writesNoParagraphForAnEmptyGlossaryTermOrAMissingDefinition(@TempDir Path root) {
+        String body = WrittenDocx.article(
+            root, "<simpara>Before</simpara><glossentry><glossterm> </glossterm><glossdef><simpara>one</simpara>"
+                + "</glossdef></glossentry><glossentry><glossterm>T</glossterm></glossentry>"
+        ).body();
+        assertEquals(List.of(RUN.formatted("Before"), RUN.formatted("one"), RUN.formatted("T")), runs(body));
+        assertFalse(body.contains("DefinitionTerm"), body);
+    }
+
+    @Test
+    void refusesAnElementAGlossaryEntryDoesNotHold(@TempDir Path root) {
+        FailedRunException refusal = assertThrows(
+            FailedRunException.class,
+            () -> WrittenDocx.article(root, "<glossentry><glossterm>T</glossterm><glosssee/></glossentry>")
+        );
+        assertEquals(
+            "The DOCX writer cannot convert the DocBook element <glosssee> inside <glossentry>", refusal.getMessage()
         );
     }
 

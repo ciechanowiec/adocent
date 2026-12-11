@@ -46,16 +46,44 @@ class NumberingTest {
             root, list("orderedlist numeration=\"lowerroman\"") + list("orderedlist numeration=\"upperroman\"")
                 + list("orderedlist numeration=\"upperalpha\" startingnumber=\"3\"")
                 + list("orderedlist numeration=\"qanda\" startingnumber=\"0\"")
-                + list("orderedlist numeration=\"arabic\" startingnumber=\"-2\"")
                 + list("orderedlist startingnumber=\"x\"")
-                + list("orderedlist startingnumber=\"123456\"")
+                + list("orderedlist startingnumber=\"999\"")
         );
         assertEquals(
             List.of(
                 "990 0000A990", "99501 00A99501", "99601 00A99601", "99803 00A99803", "99400 00A99400",
-                "9940-2 0A9940-2", "99401 00A99401", "9940123456 A9940123456"
+                "99401 00A99401", "9940999 A9940999"
             ),
             definitions(numbering)
+        );
+    }
+
+    @Test
+    void countsOnlyTheDefinitionsWithoutAValidNameTowardsTheNumbersOfTheirOwn(@TempDir Path root) {
+        String numbering = numbering(
+            root, list("orderedlist startingnumber=\"5\"") + list("orderedlist startingnumber=\"-2\"")
+        );
+        assertEquals(List.of("1000 990", "1001 99405", "1002 981"), instances(numbering));
+    }
+
+    @Test
+    void identifiesTheDefinitionOfAListStartingOutsideWhatItsNameHoldsByAValidNumberOfItsOwn(@TempDir Path root) {
+        String numbering = numbering(
+            root, list("orderedlist startingnumber=\"1000\"") + list("orderedlist startingnumber=\"-2\"")
+                + list("orderedlist numeration=\"loweralpha\" startingnumber=\"123456\"")
+                + list("orderedlist startingnumber=\"-2\"")
+        );
+        assertEquals(
+            List.of("990 0000A990", "981 0000A981", "982 0000A982", "983 0000A983"), definitions(numbering)
+        );
+        assertEquals(List.of("1000 990", "1001 981", "1002 982", "1003 983", "1004 982"), instances(numbering));
+        assertTrue(numbering.contains("<w:lvl w:ilvl=\"0\"><w:start w:val=\"-2\" />"), numbering);
+        assertTrue(
+            numbering.contains(
+                "<w:num w:numId=\"1003\"><w:abstractNumId w:val=\"983\" /><w:lvlOverride w:ilvl=\"0\">"
+                    + "<w:startOverride w:val=\"123456\" />"
+            ),
+            numbering
         );
     }
 

@@ -26,13 +26,13 @@ record BulletMarker() implements ListMarker {
     }
 
     @Override
-    public String definition() {
-        return NumberingDefinition.markup(this.identity(), BulletMarker::level);
+    public String definition(String name) {
+        return NumberingDefinition.markup(name, BulletMarker::level);
     }
 
     @Override
-    public String instance(int number) {
-        return "<w:num w:numId=\"%d\"><w:abstractNumId w:val=\"%s\" /></w:num>".formatted(number, this.identity());
+    public String instance(int number, String name) {
+        return "<w:num w:numId=\"%d\"><w:abstractNumId w:val=\"%s\" /></w:num>".formatted(number, name);
     }
 
     private static MarkerLevel level(int level) {

@@ -12,6 +12,7 @@ import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.MatchResult;
@@ -66,6 +67,8 @@ class DocxConversionTest {
             + "<w:docDefaults><w:rPrDefault><w:rPr><w:lang w:val=\"en-US\" /></w:rPr></w:rPrDefault></w:docDefaults>"
             + "<w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\" /></w:style>"
             + "</w:styles>";
+
+    private static final Pattern EMBEDDED = Pattern.compile("r:embed=\"([^\"]+)\"");
 
     private static final Pattern DEPTH = Pattern.compile("TOC \\\\o (?:&quot;|\")1-5(?:&quot;|\")");
 
@@ -137,6 +140,23 @@ class DocxConversionTest {
             "The reference document %s is not a DOCX archive".formatted(reference), refusal.getMessage()
         );
         assertFalse(Files.exists(root.resolve("document.docx")));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"floating, footnotes", "end, endnotes"})
+    void resolvesEveryPictureANoteDrawsInTheRelationshipsOfItsNotes(
+        String placement, String notes, @TempDir Path root
+    ) {
+        configured(root, "convert:\n  footnotes: " + placement + "\n");
+        ConvertWorkspace.at(root).carried("picture.png");
+        DocxArchive archive = converted(
+            root, "notes.adoc", "= Notes\n\nSaid.footnote:[Shown image:picture.png[Picture].]\n"
+        );
+        String relationships = archive.text("word/_rels/" + notes + ".xml.rels");
+        List<String> drawn = EMBEDDED.matcher(archive.text("word/" + notes + ".xml")).results()
+            .map(found -> found.group(1)).toList();
+        assertFalse(drawn.isEmpty(), archive.text("word/" + notes + ".xml"));
+        drawn.forEach(id -> assertTrue(relationships.contains("Id=\"" + id + "\""), relationships));
     }
 
     @Test

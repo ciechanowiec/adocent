@@ -1,6 +1,5 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
-import java.nio.file.Path;
 import java.util.Collections;
 import java.util.SequencedMap;
 import java.util.SortedMap;
@@ -35,18 +34,6 @@ final class Writing {
     private final SortedMap<String, Integer> hyperlinks;
 
     private final Resources resources;
-
-    /**
-     * Starts the writing of one document whose reference document sets no width of the text and whose
-     * pictures are read from its own directory alone.
-     *
-     * @param numbered  the highest number the reference document and the parts every document carries
-     *                  already take
-     * @param directory the directory the resources the document points at are resolved against
-     */
-    Writing(int numbered, Path directory) {
-        this(numbered, PictureFiles.confined(directory), TextWidth.UNSET);
-    }
 
     /**
      * Starts the writing of one document.

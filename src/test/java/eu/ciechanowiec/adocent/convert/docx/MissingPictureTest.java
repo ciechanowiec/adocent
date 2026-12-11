@@ -3,13 +3,20 @@ package eu.ciechanowiec.adocent.convert.docx;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.util.Set;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * A picture whose file does not exist is shown as its alternative text, and a name the writer refuses
- * still stops the conversion.
+ * A picture whose file does not exist is shown as its alternative text, and a name the writer refuses,
+ * or a path of which it cannot be told whether a file stands there, still stops the conversion.
  */
 class MissingPictureTest {
 
@@ -57,6 +64,23 @@ class MissingPictureTest {
             "The DOCX writer reads a picture only by a path relative to the document, which /gone.png is not",
             PictureTest.refusal(root, "/gone.png")
         );
+    }
+
+    @Test
+    @EnabledOnOs({OS.LINUX, OS.MAC})
+    @DisabledIfSystemProperty(named = "user.name", matches = "root", disabledReason = "a superuser searches anything")
+    @SneakyThrows
+    void refusesAPictureOfWhichItCannotBeToldWhetherItExists(@TempDir Path root) {
+        Path locked = Files.createDirectory(root.resolve("locked"));
+        Files.setPosixFilePermissions(locked, Set.of());
+        try {
+            assertEquals(
+                "The picture %s cannot be read: AccessDeniedException".formatted(locked.resolve("gone.png")),
+                PictureTest.refusal(root, "locked/gone.png")
+            );
+        } finally {
+            Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("rwx------"));
+        }
     }
 
     private static String run(String text) {

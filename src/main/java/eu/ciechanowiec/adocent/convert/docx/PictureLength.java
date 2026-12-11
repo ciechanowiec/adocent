@@ -58,10 +58,9 @@ record PictureLength(double amount, LengthUnit unit) {
     /**
      * Gives an absolute length in whole pixels of a screen, rounded down.
      *
-     * @return the length, in pixels
+     * @return the length, in pixels, however many there are
      */
-    int pixels() {
-        return this.unit() == LengthUnit.PX ? (int) Math.floor(this.amount())
-            : (int) Math.floor(this.unit().inches(this.amount()) * SCREEN);
+    double pixels() {
+        return Math.floor(this.unit() == LengthUnit.PX ? this.amount() : this.unit().inches(this.amount()) * SCREEN);
     }
 }
