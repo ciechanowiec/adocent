@@ -1,7 +1,5 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -29,19 +27,6 @@ record Bookmark(int number, String name) {
     }
 
     /**
-     * Writes a bookmark around text, once the text is written.
-     *
-     * @param identity the identifier of the document
-     * @param text     the markup the bookmark stands around
-     * @param body     the body the bookmark is written into
-     * @return the markup inside its bookmark
-     */
-    static String around(String identity, String text, Body body) {
-        Bookmark bookmark = of(identity, body);
-        return bookmark.start() + text + bookmark.end();
-    }
-
-    /**
      * Writes blocks into a body, inside the bookmark of an identifier where there is one.
      *
      * <p>The blocks are written before the bookmark is numbered, and the bookmark start and end are
@@ -52,11 +37,11 @@ record Bookmark(int number, String name) {
      * @param content  what writes the blocks into the body it is handed
      */
     static void around(Optional<String> identity, Body body, Consumer<Body> content) {
-        List<String> inner = new ArrayList<>();
+        WrittenMarkup inner = new WrittenMarkup();
         content.accept(body.into(inner));
         Optional<Bookmark> bookmark = identity.map(identifier -> of(identifier, body));
         bookmark.ifPresent(value -> body.element(value.start()));
-        inner.forEach(body::element);
+        inner.pieces().forEach(body::element);
         bookmark.ifPresent(value -> body.element(value.end()));
     }
 

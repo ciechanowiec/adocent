@@ -37,11 +37,11 @@ final class Notes {
      *                as they are when the note is referred to from inside a list or a table
      */
     void written(int number, List<Block> blocks, Writing writing, boolean compact) {
-        List<String> elements = new ArrayList<>();
+        WrittenMarkup elements = new WrittenMarkup();
         Body body = new Body(writing, elements, new ParagraphLook(Optional.of(ParagraphStyle.NOTE), compact));
         body.written(marked(blocks));
         this.written.put(
-            number, "<w:footnote w:id=\"%d\">%s</w:footnote>".formatted(number, String.join("", elements))
+            number, "<w:footnote w:id=\"%d\">%s</w:footnote>".formatted(number, elements.joined())
         );
     }
 

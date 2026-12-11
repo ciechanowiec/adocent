@@ -61,9 +61,8 @@ final class Junction {
     }
 
     private static Optional<Inline> formatting(Inline left, Inline right) {
-        return left instanceof Formatted first && right instanceof Formatted second
-            && first.formatting() == second.formatting()
-                ? Optional.of(new Formatted(first.formatting(), first.content().plus(second.content())))
-                : Optional.empty();
+        return left instanceof Formatted(Formatting kind, Inlines first)
+            && right instanceof Formatted(Formatting other, Inlines second) && kind == other
+                ? Optional.of(new Formatted(kind, first.plus(second))) : Optional.empty();
     }
 }

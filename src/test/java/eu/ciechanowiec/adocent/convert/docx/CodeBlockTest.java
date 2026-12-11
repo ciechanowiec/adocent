@@ -87,7 +87,7 @@ class CodeBlockTest {
             root, "<simpara>a</simpara><programlisting>x</programlisting><simpara>b</simpara>"
         ).body();
         String first = "<w:pPr><w:pStyle w:val=\"FirstParagraph\" /></w:pPr>";
-        assertTrue(body.endsWith(first + plain("b") + END), body);
+        assertTrue(body.endsWith(first + "<w:r><w:t xml:space=\"preserve\">b</w:t></w:r>" + END), body);
     }
 
     @Test
@@ -126,9 +126,5 @@ class CodeBlockTest {
     private static String token(String style, String text) {
         return "<w:r><w:rPr><w:rStyle w:val=\"%s\" /></w:rPr><w:t xml:space=\"preserve\">%s</w:t></w:r>"
             .formatted(style, XmlText.escaped(text));
-    }
-
-    private static String plain(String text) {
-        return "<w:r><w:t xml:space=\"preserve\">%s</w:t></w:r>".formatted(text);
     }
 }

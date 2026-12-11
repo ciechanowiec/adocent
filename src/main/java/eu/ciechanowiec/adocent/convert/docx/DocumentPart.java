@@ -1,6 +1,5 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.w3c.dom.Element;
@@ -34,16 +33,16 @@ record DocumentPart(DocbookDocument document, Element layout, TableOfContents co
      * @return its markup
      */
     String markup(Writing writing) {
-        Body body = new Body(writing, new ArrayList<>(), ParagraphLook.body());
+        Body body = new Body(writing, new WrittenMarkup(), ParagraphLook.body());
         Head head = this.document().head();
         String summary = this.summary(body);
         String opening = headed("Title", head.title(), body) + headed("Subtitle", head.subtitle(), body)
             + head.authors().stream().map(author -> headed("Author", author, body)).collect(Collectors.joining())
             + headed("Date", head.date(), body);
         writing.passageOpened();
-        List<String> elements = new ArrayList<>();
+        WrittenMarkup elements = new WrittenMarkup();
         body.into(elements).written(this.document().blocks());
-        String written = elements.isEmpty() ? INDENT + NEWLINE : lines(elements);
+        String written = elements.pieces().isEmpty() ? INDENT + NEWLINE : lines(elements);
         return WordNamespaces.DECLARATION + NEWLINE + "<w:document" + WordNamespaces.CONTENT + ">" + NEWLINE
             + "<w:body>" + NEWLINE + opening + summary + INDENT + this.contents().markup(body) + NEWLINE
             + written + this.sections() + NEWLINE + "  </w:body>" + NEWLINE + "</w:document>" + NEWLINE;
@@ -54,7 +53,7 @@ record DocumentPart(DocbookDocument document, Element layout, TableOfContents co
         if (blocks.isEmpty()) {
             return "";
         }
-        List<String> elements = new ArrayList<>();
+        WrittenMarkup elements = new WrittenMarkup();
         body.into(elements).styled("Abstract").written(blocks);
         return headed("AbstractTitle", TextTokens.of(this.language().summary()), body) + lines(elements);
     }
@@ -73,7 +72,7 @@ record DocumentPart(DocbookDocument document, Element layout, TableOfContents co
                 + "</w:p>" + NEWLINE;
     }
 
-    private static String lines(List<String> elements) {
-        return elements.stream().map(element -> INDENT + element + NEWLINE).collect(Collectors.joining());
+    private static String lines(WrittenMarkup elements) {
+        return elements.pieces().stream().map(element -> INDENT + element + NEWLINE).collect(Collectors.joining());
     }
 }

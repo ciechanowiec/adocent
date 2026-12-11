@@ -89,7 +89,7 @@ class SectionsTest {
     }
 
     private static String heading(int level, String text) {
-        return "<w:p><w:pPr><w:pStyle w:val=\"Heading" + level + "\" /></w:pPr>" + text(text) + "</w:p>";
+        return "<w:p><w:pPr><w:pStyle w:val=\"Heading%s\" /></w:pPr>".formatted(level) + text(text) + "</w:p>";
     }
 
     private static String text(String text) {

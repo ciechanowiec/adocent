@@ -27,8 +27,6 @@ final class ListNumbers {
 
     private static final Pattern VALID = Pattern.compile("[0-9]{1,7}");
 
-    private static final String OWN = "98";
-
     private final List<ListMarker> markers;
 
     /**
@@ -82,6 +80,6 @@ final class ListNumbers {
         }
         List<String> invalid = this.markers.stream().map(ListMarker::identity)
             .filter(name -> !VALID.matcher(name).matches()).distinct().toList();
-        return OWN + (invalid.indexOf(identity) + 1);
+        return "98%s".formatted(invalid.indexOf(identity) + 1);
     }
 }

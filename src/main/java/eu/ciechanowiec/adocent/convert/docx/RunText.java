@@ -37,10 +37,9 @@ final class RunText {
     }
 
     private static void joinedTo(List<Inline> joined, Characters characters) {
-        Inline last = joined.getLast();
-        if (last instanceof Characters previous) {
+        if (joined.getLast() instanceof Characters previous) {
             joined.set(joined.size() - 1, previous.joined(characters));
-        } else if (last instanceof Space && spaced(joined)) {
+        } else if (spaced(joined)) {
             joined.removeLast();
             Characters previous = (Characters) joined.removeLast();
             joined.add(previous.joined(new Characters(Space.TEXT)).joined(characters));
@@ -50,6 +49,7 @@ final class RunText {
     }
 
     private static boolean spaced(List<Inline> joined) {
-        return joined.size() >= PAIR && joined.get(joined.size() - PAIR) instanceof Characters;
+        return joined.getLast() instanceof Space && joined.size() >= PAIR
+            && joined.get(joined.size() - PAIR) instanceof Characters;
     }
 }

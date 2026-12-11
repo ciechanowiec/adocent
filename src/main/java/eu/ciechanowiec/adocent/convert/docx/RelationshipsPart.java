@@ -1,8 +1,9 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.SequencedMap;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -22,19 +23,19 @@ import java.util.stream.IntStream;
  * @param hyperlinks every address linked to, with the number of its relationship
  */
 record RelationshipsPart(
-    int numbered, List<String> carried, List<String> pictures, SequencedMap<String, Integer> hyperlinks
+    int numbered, List<String> carried, List<String> pictures, Map<String, Integer> hyperlinks
 ) {
-
-    /**
-     * How many parts every document carries a relationship to, which the numbers of its other
-     * relationships start above.
-     */
-    static final int CARRIED = 8;
 
     private static final List<String> PARTS = List.of(
         "comments:comments.xml", "footnotes:footnotes.xml", "theme:theme/theme1.xml", "fontTable:fontTable.xml",
         "webSettings:webSettings.xml", "settings:settings.xml", "styles:styles.xml", "numbering:numbering.xml"
     );
+
+    /**
+     * How many parts every document carries a relationship to, which the numbers of its other
+     * relationships start above.
+     */
+    static final int CARRIED = PARTS.size();
 
     private static final String OPENING = "<Relationships xmlns=\"" + WordNamespaces.RELATIONSHIPS + "\"";
 
@@ -46,6 +47,7 @@ record RelationshipsPart(
     RelationshipsPart {
         carried = List.copyOf(carried);
         pictures = List.copyOf(pictures);
+        hyperlinks = Collections.unmodifiableMap(new LinkedHashMap<>(hyperlinks));
     }
 
     /**
@@ -73,7 +75,7 @@ record RelationshipsPart(
      * @return their markup
      */
     String document() {
-        String parts = IntStream.range(0, PARTS.size()).map(index -> PARTS.size() - 1 - index)
+        String parts = IntStream.range(0, CARRIED).map(index -> CARRIED - 1 - index)
             .mapToObj(this::part).collect(Collectors.joining());
         return WordNamespaces.DECLARATION + OPENING + ">" + parts + String.join("", this.carried())
             + String.join("", this.pictures()) + this.links() + CLOSING;

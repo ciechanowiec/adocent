@@ -12,7 +12,7 @@ import java.util.List;
  * @param output  the elements written into the body so far, one element of the body each
  * @param look    the look of the paragraphs written next
  */
-record Body(Writing writing, List<String> output, ParagraphLook look) {
+record Body(Writing writing, WrittenMarkup output, ParagraphLook look) {
 
     /**
      * Writes one element of the body.
@@ -29,7 +29,7 @@ record Body(Writing writing, List<String> output, ParagraphLook look) {
      * @param other the elements to write into
      * @return the body writing there
      */
-    Body into(List<String> other) {
+    Body into(WrittenMarkup other) {
         return new Body(this.writing(), other, this.look());
     }
 

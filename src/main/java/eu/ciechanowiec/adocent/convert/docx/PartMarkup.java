@@ -45,11 +45,10 @@ final class PartMarkup {
     }
 
     private static String compactNode(Node node) {
-        return switch (node) {
-            case Element element -> compact(element);
-            case Text text -> XmlText.escaped(text.getData());
-            case null, default -> "";
-        };
+        if (node instanceof Element element) {
+            return compact(element);
+        }
+        return node instanceof Text text ? XmlText.escaped(text.getData()) : "";
     }
 
     /**
@@ -89,7 +88,7 @@ final class PartMarkup {
     private static String opening(Element element) {
         List<Attr> attributes = attributes(element);
         String declared = attributes.stream().filter(PartMarkup::declaration)
-            .sorted(Comparator.comparing(attribute -> attribute.getLocalName()))
+            .sorted(Comparator.comparing(Attr::getLocalName))
             .map(PartMarkup::attribute).collect(Collectors.joining());
         String carried = attributes.stream().filter(attribute -> !declaration(attribute))
             .sorted(Comparator.comparing(PartMarkup::namespace).thenComparing(Attr::getLocalName))

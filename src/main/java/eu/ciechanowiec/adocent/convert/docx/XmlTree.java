@@ -9,9 +9,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import lombok.experimental.UtilityClass;
 import org.w3c.dom.Element;
-import org.xml.sax.ErrorHandler;
 import org.xml.sax.SAXException;
-import org.xml.sax.SAXParseException;
 
 /**
  * XML read into a tree, without anything it declares or points at being followed.
@@ -37,7 +35,7 @@ final class XmlTree {
     static Element root(byte[] bytes, String description) {
         try {
             DocumentBuilder builder = factory().newDocumentBuilder();
-            builder.setErrorHandler(new Refusal());
+            builder.setErrorHandler(new ParseRefusal());
             return builder.parse(new ByteArrayInputStream(bytes)).getDocumentElement();
         } catch (SAXException | IOException | ParserConfigurationException exception) {
             throw new FailedRunException(
@@ -56,27 +54,5 @@ final class XmlTree {
         factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
         factory.setFeature(DOCTYPES, true);
         return factory;
-    }
-
-    /**
-     * The handler of the problems a parser reports, ending the reading at every one of them, so that
-     * none of them is only printed.
-     */
-    static final class Refusal implements ErrorHandler {
-
-        @Override
-        public void warning(SAXParseException exception) throws SAXParseException {
-            throw exception;
-        }
-
-        @Override
-        public void error(SAXParseException exception) throws SAXParseException {
-            throw exception;
-        }
-
-        @Override
-        public void fatalError(SAXParseException exception) throws SAXParseException {
-            throw exception;
-        }
     }
 }

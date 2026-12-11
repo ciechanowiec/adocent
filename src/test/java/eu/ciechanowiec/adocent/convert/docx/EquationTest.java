@@ -21,8 +21,13 @@ class EquationTest {
     @Test
     void writesAnEquationStandingOnItsOwnAsABlockOfItsSource(@TempDir Path root) {
         String body = WrittenDocx.article(
-            root, "<informalequation>\n<alt><![CDATA[a < b]]></alt>\n<mathphrase><![CDATA[\\sum_{i=1}^n i\nx < y]]>"
-                + "</mathphrase>\n</informalequation>"
+            root, """
+                <informalequation>
+                <alt><![CDATA[a < b]]></alt>
+                <mathphrase><![CDATA[\\sum_{i=1}^n i
+                x < y]]></mathphrase>
+                </informalequation>\
+                """
         ).body();
         assertEquals(
             "    " + SOURCE + VERBATIM + "<w:t xml:space=\"preserve\">\\sum_{i=1}^n i</w:t></w:r><w:r><w:br /></w:r>"

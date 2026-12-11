@@ -1,10 +1,15 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.DataInputStream;
+import java.io.EOFException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.FileSystemException;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -26,8 +31,11 @@ class FailureReasonTest {
     }
 
     @Test
+    @SneakyThrows
     void tellsAnyOtherFailureByItsMessageOrByItsKind() {
         assertEquals("Stream closed", FailureReason.of(new IOException("Stream closed")));
-        assertEquals("IOException", FailureReason.of(new IOException()));
+        try (DataInputStream empty = new DataInputStream(InputStream.nullInputStream())) {
+            assertEquals("EOFException", FailureReason.of(assertThrows(EOFException.class, empty::readInt)));
+        }
     }
 }

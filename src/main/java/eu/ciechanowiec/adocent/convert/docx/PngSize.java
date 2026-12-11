@@ -50,8 +50,8 @@ final class PngSize {
      * @return the size
      */
     static PictureSize of(PictureBytes read) {
-        int width = PictureSize.counted(read.quad(WIDTH));
-        int height = PictureSize.counted(read.quad(HEIGHT));
+        int width = counted(read.quad(WIDTH));
+        int height = counted(read.quad(HEIGHT));
         int offset = FIRST_CHUNK;
         while (!pixels(read, offset) && !stated(read, offset)) {
             offset = following(read, offset);
@@ -96,6 +96,17 @@ final class PngSize {
 
     private static int dpi(long perMetre) {
         long dpi = perMetre * INCH / METRE;
-        return dpi == 0 ? Density.UNSTATED.horizontal() : PictureSize.counted(dpi);
+        return dpi == 0 ? Density.UNSTATED.horizontal() : counted(dpi);
+    }
+
+    /*
+     * Takes a number the picture states as a count of whole pixels or dots, which is never negative,
+     * and throws an ArithmeticException naming it when it is too large to count with.
+     */
+    private static int counted(long number) {
+        if (number > Integer.MAX_VALUE) {
+            throw new ArithmeticException(Long.toString(number));
+        }
+        return (int) number;
     }
 }

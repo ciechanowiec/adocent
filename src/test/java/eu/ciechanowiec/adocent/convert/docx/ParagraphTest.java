@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -101,7 +100,7 @@ class ParagraphTest {
 
     @Test
     void setsAPlainParagraphCompactInsideAListOrATable(@TempDir Path root) {
-        List<String> output = new ArrayList<>();
+        WrittenMarkup output = new WrittenMarkup();
         Writing writing = new Writing(0, new PictureFiles(new ProjectRepository(root), root), TextWidth.UNSET);
         Body body = new Body(writing, output, new ParagraphLook(Optional.empty(), true));
         new Paragraph(Inlines.of(new Characters("plain")), true).written(body);
@@ -112,7 +111,7 @@ class ParagraphTest {
                     + "</w:r></w:p>",
                 BODY + "<w:r><w:t xml:space=\"preserve\">para</w:t></w:r></w:p>"
             ),
-            output
+            output.pieces()
         );
     }
 

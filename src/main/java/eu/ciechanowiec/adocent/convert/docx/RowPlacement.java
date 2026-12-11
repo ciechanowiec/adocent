@@ -71,7 +71,7 @@ final class RowPlacement {
     }
 
     private int started(int column, Cell cell, int remaining, List<GridSlot> slots) {
-        int width = Math.min(Math.max(1, cell.width()), this.free(column));
+        int width = Math.clamp(cell.width(), 1, this.free(column));
         int height = Math.clamp(cell.height(), 1, remaining);
         slots.add(new CellStart(cell, column, width, height));
         Arrays.fill(this.covered, column, column + width, height);

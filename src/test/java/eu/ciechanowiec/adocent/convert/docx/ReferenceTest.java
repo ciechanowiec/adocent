@@ -93,17 +93,7 @@ class ReferenceTest {
 
     @Test
     void carriesTheHeadersFootersAndMediaOfTheReferenceAboveItsHighestRelationship(@TempDir Path root) {
-        Map<String, String> changed = new LinkedHashMap<>();
-        String relationships = "<Relationships xmlns=\"" + WordNamespaces.RELATIONSHIPS
-            + "\"><Relationship Id=\"rId77\""
-            + " Type=\"" + HEADER + "\" Target=\"header1.xml\"/>"
-            + "<Relationship Target=\"footer1.xml\" Id=\"rId12\""
-            + " Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer\"/></Relationships>";
-        changed.put(RELATIONSHIPS, relationships);
-        changed.put("word/header1.xml", "<w:hdr " + MAIN + "/>");
-        changed.put("word/_rels/header1.xml.rels", "<Relationships/>");
-        changed.put("word/media/logo.png", "png");
-        WrittenDocx written = written(root, changed);
+        WrittenDocx written = written(root, headersFootersAndMedia());
         assertTrue(written.text(RELATIONSHIPS).contains("Id=\"rId85\" Target=\"numbering.xml\""));
         assertTrue(
             written.text(RELATIONSHIPS).contains(
@@ -297,5 +287,23 @@ class ReferenceTest {
             }
         }
         return parts;
+    }
+
+    /*
+     * The parts of a reference document that relates a header and a footer under numbers of its own,
+     * and carries a picture.
+     */
+    private static Map<String, String> headersFootersAndMedia() {
+        Map<String, String> changed = new LinkedHashMap<>();
+        String relationships = "<Relationships xmlns=\"" + WordNamespaces.RELATIONSHIPS
+            + "\"><Relationship Id=\"rId77\""
+            + " Type=\"" + HEADER + "\" Target=\"header1.xml\"/>"
+            + "<Relationship Target=\"footer1.xml\" Id=\"rId12\""
+            + " Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer\"/></Relationships>";
+        changed.put(RELATIONSHIPS, relationships);
+        changed.put("word/header1.xml", "<w:hdr " + MAIN + "/>");
+        changed.put("word/_rels/header1.xml.rels", "<Relationships/>");
+        changed.put("word/media/logo.png", "png");
+        return changed;
     }
 }

@@ -17,7 +17,7 @@ record Heading(int level, Optional<String> identity, Inlines content) implements
 
     @Override
     public void written(Body body) {
-        String properties = ParagraphStyle.properties("Heading" + this.level());
+        String properties = ParagraphStyle.properties("Heading%s".formatted(this.level()));
         body.element("<w:p>" + properties + Runs.of(body, this.content()) + "</w:p>");
         body.writing().passageOpened();
     }

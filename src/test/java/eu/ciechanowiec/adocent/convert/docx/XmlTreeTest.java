@@ -23,18 +23,18 @@ class XmlTreeTest {
     @Test
     void endsTheReadingAtAWarning() {
         SAXParseException problem = new SAXParseException("warned", null);
-        assertSame(problem, assertThrows(SAXParseException.class, () -> new XmlTree.Refusal().warning(problem)));
+        assertSame(problem, assertThrows(SAXParseException.class, () -> new ParseRefusal().warning(problem)));
     }
 
     @Test
     void endsTheReadingAtAnError() {
         SAXParseException problem = new SAXParseException("erred", null);
-        assertSame(problem, assertThrows(SAXParseException.class, () -> new XmlTree.Refusal().error(problem)));
+        assertSame(problem, assertThrows(SAXParseException.class, () -> new ParseRefusal().error(problem)));
     }
 
     @Test
     void endsTheReadingAtAFatalError() {
         SAXParseException problem = new SAXParseException("failed", null);
-        assertSame(problem, assertThrows(SAXParseException.class, () -> new XmlTree.Refusal().fatalError(problem)));
+        assertSame(problem, assertThrows(SAXParseException.class, () -> new ParseRefusal().fatalError(problem)));
     }
 }

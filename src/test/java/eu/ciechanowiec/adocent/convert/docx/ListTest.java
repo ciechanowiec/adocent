@@ -26,6 +26,11 @@ class ListTest {
 
     private static final String FIRST = "<w:p><w:pPr><w:pStyle w:val=\"FirstParagraph\" /></w:pPr>";
 
+    /*
+     * The opening of a compact paragraph numbered by the first item of the list.
+     */
+    private static final String COMPACT = "<w:p><w:pPr><w:pStyle w:val=\"Compact\" />" + numbers(0, LIST) + "</w:pPr>";
+
     @Test
     void numbersTheFirstParagraphOfAnItemByItsListAndTheRestByTheListWithoutAMarker(@TempDir Path root) {
         String body = WrittenDocx.article(
@@ -74,7 +79,7 @@ class ListTest {
             root, "<orderedlist><listitem><itemizedlist><listitem><simpara>inner</simpara></listitem></itemizedlist>"
                 + "</listitem></orderedlist>"
         ).body();
-        assertEquals(List.of(compact(0, LIST), numbered(1, NESTED) + "inner"), lines(body));
+        assertEquals(List.of(COMPACT, numbered(1, NESTED) + "inner"), lines(body));
     }
 
     @Test
@@ -100,7 +105,7 @@ class ListTest {
             root, "<orderedlist spacing=\"compact\"><listitem><simpara>a</simpara><note><simpara>b</simpara></note>"
                 + "</listitem></orderedlist>"
         ).body();
-        assertEquals(List.of(compact(0, LIST) + "a", numbered(0, UNMARKED) + "b"), lines(body));
+        assertEquals(List.of(COMPACT + "a", numbered(0, UNMARKED) + "b"), lines(body));
     }
 
     @Test
@@ -109,7 +114,7 @@ class ListTest {
             root, "<orderedlist><listitem><formalpara><title>T</title><para>p</para></formalpara></listitem>"
                 + "</orderedlist>"
         ).body();
-        assertEquals(List.of(compact(0, LIST) + "T", numbered(0, UNMARKED) + "p"), lines(body));
+        assertEquals(List.of(COMPACT + "T", numbered(0, UNMARKED) + "p"), lines(body));
     }
 
     @Test
@@ -199,10 +204,6 @@ class ListTest {
 
     private static String numbered(int level, int list) {
         return "<w:p><w:pPr>" + numbers(level, list) + "</w:pPr>";
-    }
-
-    private static String compact(int level, int list) {
-        return "<w:p><w:pPr><w:pStyle w:val=\"Compact\" />" + numbers(level, list) + "</w:pPr>";
     }
 
     /*

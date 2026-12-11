@@ -1,8 +1,6 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -34,14 +32,14 @@ record CodeBlock(String code, Optional<String> language) implements Block {
     @Override
     public void written(Body body) {
         String text = this.trimmed();
-        List<String> output = new ArrayList<>();
+        WrittenMarkup output = new WrittenMarkup();
         Runs runs = new Runs(body, RunLook.plain(), output);
         this.language().flatMap(name -> body.writing().highlighting().tokens(name, text)).ifPresentOrElse(
             tokens -> tokens.forEach(token -> lines(runs, token.style(), token.text())),
             () -> lines(runs, Code.STYLE, text)
         );
         String properties = String.join("", body.look().styled(STYLE).properties());
-        body.element("<w:p><w:pPr>" + properties + "</w:pPr>" + String.join("", output) + "</w:p>");
+        body.element("<w:p><w:pPr>" + properties + "</w:pPr>" + output.joined() + "</w:p>");
         body.writing().passageOpened();
     }
 

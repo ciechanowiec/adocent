@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.SequencedMap;
 import java.util.zip.ZipEntry;
@@ -26,7 +27,7 @@ import org.w3c.dom.Element;
  *
  * @param parts the bytes of every part, under its name, without the directories of the archive
  */
-record ReferencePackage(SequencedMap<String, byte[]> parts) {
+record ReferencePackage(Map<String, byte[]> parts) {
 
     private static final String BUNDLED = "/embedded/conversion/reference.docx";
 
@@ -34,7 +35,7 @@ record ReferencePackage(SequencedMap<String, byte[]> parts) {
      * Copies the parts so that the package holds what it was given and nothing reaches them after.
      */
     ReferencePackage {
-        parts = Collections.unmodifiableSequencedMap(new LinkedHashMap<>(parts));
+        parts = Collections.unmodifiableMap(new LinkedHashMap<>(parts));
     }
 
     /**

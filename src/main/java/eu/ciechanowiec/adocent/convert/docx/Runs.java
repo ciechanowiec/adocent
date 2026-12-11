@@ -1,8 +1,5 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * The runs one piece of running text is written as, with the formatting the text stands inside.
  *
@@ -14,7 +11,7 @@ import java.util.List;
  * @param look   the formatting the text stands inside
  * @param output the markup written so far
  */
-record Runs(Body body, RunLook look, List<String> output) {
+record Runs(Body body, RunLook look, WrittenMarkup output) {
 
     /**
      * Writes one piece of running text standing inside no formatting.
@@ -24,9 +21,9 @@ record Runs(Body body, RunLook look, List<String> output) {
      * @return the runs of the text
      */
     static String of(Body body, Inlines content) {
-        List<String> output = new ArrayList<>();
+        WrittenMarkup output = new WrittenMarkup();
         new Runs(body, RunLook.plain(), output).written(content);
-        return String.join("", output);
+        return output.joined();
     }
 
     /**
@@ -64,7 +61,7 @@ record Runs(Body body, RunLook look, List<String> output) {
      * @param other the markup to write into
      * @return the runs writing there
      */
-    Runs into(List<String> other) {
+    Runs into(WrittenMarkup other) {
         return new Runs(this.body(), this.look(), other);
     }
 

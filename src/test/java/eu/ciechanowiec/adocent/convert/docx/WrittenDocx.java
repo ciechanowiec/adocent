@@ -25,14 +25,24 @@ record WrittenDocx(Map<String, byte[]> parts) {
     /**
      * The opening of a DocBook article, as the renderer writes it.
      */
-    static final String OPENING = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<?asciidoc-toc?>\n"
-        + "<article xmlns=\"http://docbook.org/ns/docbook\" xmlns:xl=\"http://www.w3.org/1999/xlink\""
-        + " version=\"5.0\" xml:lang=\"en\">\n";
+    static final String OPENING = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <?asciidoc-toc?>
+        <article xmlns="http://docbook.org/ns/docbook" xmlns:xl="http://www.w3.org/1999/xlink" \
+        version="5.0" xml:lang="en">
+        """;
 
     /**
      * The closing of a DocBook article.
      */
     static final String CLOSING = "\n</article>\n";
+
+    /**
+     * Copies the parts so that the record holds what it was given and nothing reaches them after.
+     */
+    WrittenDocx {
+        parts = Collections.unmodifiableMap(new LinkedHashMap<>(parts));
+    }
 
     /**
      * Writes a DocBook article holding the given markup with the reference document adocent carries.

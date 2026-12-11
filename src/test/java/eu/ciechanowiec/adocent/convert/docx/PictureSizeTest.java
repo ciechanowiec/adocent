@@ -140,10 +140,9 @@ class PictureSizeTest {
 
     @Test
     void readsNoDensityFromApplicationSegmentsCarryingNeitherJfifNorExif(@TempDir Path root) {
-        assertEquals(
-            new PictureSize(SIZE[0], SIZE[1], Density.UNSTATED),
-            size(new PictureHeaders(root).foreignJpeg("foreign.jpg", SIZE))
-        );
+        PictureHeaders files = new PictureHeaders(root);
+        assertEquals(new PictureSize(SIZE[0], SIZE[1], Density.UNSTATED), size(files.foreignJpeg("foreign.jpg", SIZE)));
+        assertEquals(new PictureSize(1, 1, Density.UNSTATED), size(files.foreignJpeg("dot.jpg", 1, 1)));
     }
 
     @Test

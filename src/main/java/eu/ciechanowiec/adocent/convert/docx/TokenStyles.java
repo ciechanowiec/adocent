@@ -20,7 +20,7 @@ import java.util.SequencedMap;
  *                    style in a theme it takes
  * @param assigned    every token type a style is named for, with the identifier of that style
  */
-record TokenStyles(SequencedMap<String, String> represented, Map<String, String> assigned) {
+record TokenStyles(Map<String, String> represented, Map<String, String> assigned) {
 
     /**
      * The style of plain text of highlighted code.
@@ -37,7 +37,7 @@ record TokenStyles(SequencedMap<String, String> represented, Map<String, String>
      * Copies the styles so that the record holds what it was given and nothing reaches them after.
      */
     TokenStyles {
-        represented = Collections.unmodifiableSequencedMap(new LinkedHashMap<>(represented));
+        represented = Collections.unmodifiableMap(new LinkedHashMap<>(represented));
         assigned = Map.copyOf(assigned);
     }
 

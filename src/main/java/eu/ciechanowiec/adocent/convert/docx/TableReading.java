@@ -104,11 +104,19 @@ record TableReading(Reading reading) {
     }
 
     private void part(Node node, Element parent, Set<String> names) {
-        if (node instanceof Element element && !names.contains(element.getLocalName())) {
-            throw Reading.unsupported(element, parent);
-        }
-        if (!(node instanceof Element)) {
+        if (node instanceof Element element) {
+            admitted(element, parent, names);
+        } else {
             this.reading().block(node, parent);
+        }
+    }
+
+    /*
+     * Refuses an element that the part of a table holding it cannot hold.
+     */
+    private static void admitted(Element element, Element parent, Set<String> names) {
+        if (!names.contains(element.getLocalName())) {
+            throw Reading.unsupported(element, parent);
         }
     }
 

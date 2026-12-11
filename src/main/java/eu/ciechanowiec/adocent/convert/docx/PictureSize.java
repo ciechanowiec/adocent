@@ -54,20 +54,6 @@ record PictureSize(int width, int height, Density density) {
         return size;
     }
 
-    /**
-     * Takes a number a picture states as a count of whole pixels or dots.
-     *
-     * @param number the number, which is never negative
-     * @return the number
-     * @throws ArithmeticException naming the number when it is too large to count with
-     */
-    static int counted(long number) {
-        if (number > Integer.MAX_VALUE) {
-            throw new ArithmeticException(Long.toString(number));
-        }
-        return (int) number;
-    }
-
     private static PictureSize read(byte[] bytes, String name) {
         PictureBytes read = PictureBytes.big(bytes);
         try {

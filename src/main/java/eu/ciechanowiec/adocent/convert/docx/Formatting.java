@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -43,6 +44,13 @@ enum Formatting {
 
     private static final String COMPLEX = "Cs";
 
+    /*
+     * The formatting each role of an emphasis that asks for more than plain emphasis asks for.
+     */
+    private static final Map<String, Formatting> ROLES = Map.of(
+        "strong", STRONG, "bold", STRONG, "strikethrough", STRIKEOUT, "underline", UNDERLINE
+    );
+
     private final String name;
 
     private final String markup;
@@ -77,13 +85,6 @@ enum Formatting {
      * @return the formatting the emphasis is written with
      */
     static Formatting emphasized(Optional<String> role) {
-        return role.map(
-            name -> switch (name) {
-                case "strong", "bold" -> STRONG;
-                case "strikethrough" -> STRIKEOUT;
-                case "underline" -> UNDERLINE;
-                case null, default -> EMPHASIS;
-            }
-        ).orElse(EMPHASIS);
+        return role.map(name -> ROLES.getOrDefault(name, EMPHASIS)).orElse(EMPHASIS);
     }
 }

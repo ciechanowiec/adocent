@@ -38,8 +38,12 @@ class DefinitionListTest {
     @Test
     void writesTheTermsOfAnEntryAsOneTermParagraphAndItsBlocksAsDefinitions(@TempDir Path root) {
         String body = WrittenDocx.article(
-            root, "<variablelist><varlistentry><term>\n A \n</term><term>B</term><listitem><simpara>one</simpara>"
-                + "<simpara>two</simpara></listitem></varlistentry></variablelist>"
+            root, """
+                <variablelist><varlistentry><term>
+                 A\s
+                </term><term>B</term><listitem><simpara>one</simpara><simpara>two</simpara></listitem>\
+                </varlistentry></variablelist>\
+                """
         ).body();
         assertEquals(
             "    " + TERM + RUN.formatted("A; B") + NEXT + DEFINITION + RUN.formatted("one") + NEXT

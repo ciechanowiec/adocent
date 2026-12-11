@@ -62,16 +62,6 @@ record TableColumns(List<Optional<String>> alignments, List<Double> widths) {
     }
 
     /**
-     * Writes the element by which a paragraph names its alignment.
-     *
-     * @param alignment the alignment
-     * @return the element naming it
-     */
-    static String justified(String alignment) {
-        return "<w:jc w:val=\"%s\" />".formatted(alignment);
-    }
-
-    /**
      * Gives the alignment of one column.
      *
      * @param column the index of the column, from zero

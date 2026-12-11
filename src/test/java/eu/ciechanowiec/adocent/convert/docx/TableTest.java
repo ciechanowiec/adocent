@@ -33,10 +33,25 @@ class TableTest {
     @Test
     void writesAHorizontalListAsAFixedTableInTheStyleItNames(@TempDir Path root) {
         String body = WrittenDocx.article(
-            root, "<simpara>Before.</simpara>\n<informaltable tabstyle=\"horizontal\" frame=\"none\" colsep=\"0\""
-                + " rowsep=\"0\">\n<tgroup cols=\"2\">\n<colspec colwidth=\"15*\"/>\n<colspec colwidth=\"85*\"/>\n"
-                + "<tbody valign=\"top\">\n<row>\n<entry>\n<simpara>Ordinary</simpara>\n</entry>\n<entry>\n"
-                + "<simpara>Plain definition</simpara>\n</entry>\n</row>\n</tbody>\n</tgroup>\n</informaltable>"
+            root, """
+                <simpara>Before.</simpara>
+                <informaltable tabstyle="horizontal" frame="none" colsep="0" rowsep="0">
+                <tgroup cols="2">
+                <colspec colwidth="15*"/>
+                <colspec colwidth="85*"/>
+                <tbody valign="top">
+                <row>
+                <entry>
+                <simpara>Ordinary</simpara>
+                </entry>
+                <entry>
+                <simpara>Plain definition</simpara>
+                </entry>
+                </row>
+                </tbody>
+                </tgroup>
+                </informaltable>\
+                """
         ).body();
         assertEquals(
             "<w:tbl><w:tblPr><w:tblStyle w:val=\"horizontal\" /><w:tblW w:type=\"pct\" w:w=\"5000\" />"

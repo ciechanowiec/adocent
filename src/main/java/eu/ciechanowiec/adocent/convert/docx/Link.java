@@ -1,8 +1,5 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * Running text that links somewhere.
  *
@@ -26,9 +23,9 @@ record Link(String target, Inlines content) implements Inline {
 
     @Override
     public void written(Runs runs) {
-        List<String> written = new ArrayList<>();
+        WrittenMarkup written = new WrittenMarkup();
         runs.into(written).styled(STYLE).written(this.content());
-        runs.markup(this.opening(runs.body()) + String.join("", written) + "</w:hyperlink>");
+        runs.markup(this.opening(runs.body()) + written.joined() + "</w:hyperlink>");
     }
 
     private String opening(Body body) {

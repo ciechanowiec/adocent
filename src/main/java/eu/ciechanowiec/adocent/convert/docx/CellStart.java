@@ -47,13 +47,20 @@ record CellStart(Cell cell, int column, int width, int height) implements GridSl
         if (blocks.isEmpty()) {
             return EMPTY;
         }
-        List<String> elements = new ArrayList<>();
+        WrittenMarkup elements = new WrittenMarkup();
         Body cellBody = body.into(elements);
         Optional<String> alignment = this.cell().alignment().or(() -> columns.columnAlignment(this.column()));
-        alignment.map(value -> cellBody.adjusted(TableColumns.justified(value))).orElse(cellBody).written(blocks);
+        alignment.map(value -> cellBody.adjusted(justified(value))).orElse(cellBody).written(blocks);
         if (blocks.getLast() instanceof Table) {
             elements.add(Table.SEPARATOR);
         }
-        return String.join("", elements);
+        return elements.joined();
+    }
+
+    /*
+     * Writes the element by which a paragraph names its alignment.
+     */
+    private static String justified(String alignment) {
+        return "<w:jc w:val=\"%s\" />".formatted(alignment);
     }
 }

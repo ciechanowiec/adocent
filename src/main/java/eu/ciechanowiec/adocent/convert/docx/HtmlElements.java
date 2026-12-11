@@ -59,21 +59,28 @@ final class HtmlElements {
             .collect(Collectors.toMap(Function.identity(), _ -> held));
     }
 
-    private static List<Block> loose(Element element, Reading reading) {
+    private static List<Block> loose(Element parent, Reading reading) {
         List<Block> blocks = new ArrayList<>();
-        for (Node node : Nodes.children(element)) {
-            blocks.addAll(loose(node, element, reading));
+        for (Node node : Nodes.children(parent)) {
+            blocks.addAll(loose(node, parent, reading));
         }
         return blocks;
     }
 
     private static List<Block> loose(Node node, Element parent, Reading reading) {
-        return switch (node) {
-            case Text text -> stretch(text);
-            case Element inner when reading.vocabulary().block(inner.getLocalName()).isEmpty()
-                && reading.vocabulary().inline(inner.getLocalName()).isPresent() -> loose(inner, reading);
-            case null, default -> reading.block(node, parent);
-        };
+        if (node instanceof Text text) {
+            return stretch(text);
+        }
+        return node instanceof Element inner && runningOnly(inner, reading) ? loose(inner, reading)
+            : reading.block(node, parent);
+    }
+
+    /*
+     * Whether an element is read only as running text, never as a block.
+     */
+    private static boolean runningOnly(Element element, Reading reading) {
+        return reading.vocabulary().block(element.getLocalName()).isEmpty()
+            && reading.vocabulary().inline(element.getLocalName()).isPresent();
     }
 
     private static List<Block> stretch(Text text) {

@@ -39,8 +39,12 @@ class QuotationTest {
     @Test
     void closesAQuotationWithItsAttributionAsItStandsAfterAnEmDash(@TempDir Path root) {
         String body = WrittenDocx.article(
-            root, "<blockquote><attribution>\nSomeone\n<citetitle>Some Book</citetitle>\n</attribution>"
-                + "<simpara>Quoted.</simpara></blockquote>"
+            root, """
+                <blockquote><attribution>
+                Someone
+                <citetitle>Some Book</citetitle>
+                </attribution><simpara>Quoted.</simpara></blockquote>\
+                """
         ).body();
         assertEquals(
             "    " + QUOTED + RUN.formatted("Quoted.") + NEXT + QUOTED + RUN.formatted(DASH + " ") + RUN
@@ -93,9 +97,13 @@ class QuotationTest {
     @Test
     void writesAVerseLineByLineWithItsSpacesUnbroken(@TempDir Path root) {
         String body = WrittenDocx.article(
-            root,
-            "<blockquote><literallayout>Verse <emphasis>bold</emphasis> text\n  indented\n\nlast\n</literallayout>"
-                + "</blockquote>"
+            root, """
+                <blockquote><literallayout>Verse <emphasis>bold</emphasis> text
+                  indented
+
+                last
+                </literallayout></blockquote>\
+                """
         ).body();
         assertEquals(
             "    " + QUOTED + RUN.formatted("Verse" + NO_BREAK)
@@ -128,8 +136,14 @@ class QuotationTest {
     @Test
     void writesAMonospacedLayoutAsSourceCodeWithoutTheLineEndsAtItsEnds(@TempDir Path root) {
         String body = WrittenDocx.article(
-            root, "<literallayout xml:id=\"l\" class=\"monospaced\">\n\n  first <emphasis>x</emphasis>\n\nlast\n"
-                + "</literallayout><simpara>after</simpara>"
+            root, """
+                <literallayout xml:id="l" class="monospaced">
+
+                  first <emphasis>x</emphasis>
+
+                last
+                </literallayout><simpara>after</simpara>\
+                """
         ).body();
         assertEquals(
             "    <w:bookmarkStart w:id=\"49\" w:name=\"l\" />\n    "

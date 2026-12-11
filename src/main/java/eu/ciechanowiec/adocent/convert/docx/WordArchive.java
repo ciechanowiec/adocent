@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.SequencedMap;
 import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -27,7 +26,7 @@ import java.util.zip.ZipOutputStream;
  *
  * @param parts the bytes of every part, under its name, in order
  */
-record WordArchive(SequencedMap<String, byte[]> parts) {
+record WordArchive(Map<String, byte[]> parts) {
 
     private static final LocalDateTime MOMENT = LocalDateTime.of(1980, 1, 1, 0, 0);
 
@@ -35,7 +34,7 @@ record WordArchive(SequencedMap<String, byte[]> parts) {
      * Copies the parts so that the archive holds what it was given and nothing reaches them after.
      */
     WordArchive {
-        parts = Collections.unmodifiableSequencedMap(new LinkedHashMap<>(parts));
+        parts = Collections.unmodifiableMap(new LinkedHashMap<>(parts));
     }
 
     /**

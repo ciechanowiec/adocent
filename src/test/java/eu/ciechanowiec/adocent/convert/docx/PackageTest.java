@@ -76,9 +76,14 @@ class PackageTest {
             root, "<simpara>a<footnote><simpara>One</simpara><simpara>Two</simpara></footnote>"
                 + "<footnote><formalpara><title>T</title></formalpara></footnote><footnote/></simpara>"
         ).text("word/footnotes.xml");
-        String mark
-            = "<w:r>\n  <w:rPr>\n    <w:rStyle w:val=\"FootnoteReference\" />\n  </w:rPr>\n  <w:footnoteRef />\n"
-                + "</w:r>";
+        String mark = """
+            <w:r>
+              <w:rPr>
+                <w:rStyle w:val="FootnoteReference" />
+              </w:rPr>
+              <w:footnoteRef />
+            </w:r>\
+            """;
         String style = "<w:p><w:pPr><w:pStyle w:val=\"FootnoteText\" /></w:pPr>";
         assertTrue(
             notes.endsWith(

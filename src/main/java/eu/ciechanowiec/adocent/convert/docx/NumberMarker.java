@@ -41,7 +41,7 @@ record NumberMarker(Numeration numeration, int start) implements ListMarker {
 
     @Override
     public String identity() {
-        return "99" + this.numeration().digit() + PERIOD + this.start();
+        return "99%s%s%s".formatted(this.numeration().digit(), PERIOD, this.start());
     }
 
     @Override

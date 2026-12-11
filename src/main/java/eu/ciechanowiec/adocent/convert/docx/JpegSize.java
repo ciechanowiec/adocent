@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
 import java.util.Optional;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 
 /**
@@ -41,6 +42,11 @@ final class JpegSize {
     private static final int EXTENSION = 0xC8;
 
     private static final int ARITHMETIC_CONDITIONING = 0xCC;
+
+    /*
+     * The markers among the frame markers that start no frame.
+     */
+    private static final Set<Integer> NO_FRAMES = Set.of(HUFFMAN_TABLES, EXTENSION, ARITHMETIC_CONDITIONING);
 
     private static final int FRAME_HEIGHT = 1;
 
@@ -97,30 +103,6 @@ final class JpegSize {
         return read.unsigned(offset + 1);
     }
 
-    private static Optional<PictureSize> frameOf(PictureBytes read, int kind, int data) {
-        boolean marked = kind >= FIRST_FRAME && kind <= LAST_FRAME;
-        boolean frame = marked && kind != HUFFMAN_TABLES && kind != EXTENSION && kind != ARITHMETIC_CONDITIONING;
-        return frame ? Optional.of(
-            new PictureSize(read.pair(data + FRAME_WIDTH), read.pair(data + FRAME_HEIGHT), Density.UNSTATED)
-        ) : Optional.empty();
-    }
-
-    private static Optional<Density> densityOf(PictureBytes read, int data) {
-        int units = read.unsigned(data + UNITS);
-        int horizontal = read.pair(data + HORIZONTAL_DENSITY);
-        int vertical = read.pair(data + VERTICAL_DENSITY);
-        boolean stated = horizontal > 0 && vertical > 0;
-        boolean measured = units == INCH || units == CENTIMETRE;
-        if (!stated || !measured) {
-            return Optional.empty();
-        }
-        return Optional.of(new Density(dpi(horizontal, units), dpi(vertical, units)));
-    }
-
-    private static int dpi(int density, int units) {
-        return units == INCH ? density : (int) Math.floor(density * CENTIMETRES_TO_THE_INCH);
-    }
-
     /*
      * What the segments read so far state: the first frame, and the first density of each kind.
      */
@@ -133,6 +115,29 @@ final class JpegSize {
                 kind == EXIF && read.holds(data, "Exif\0\0") ? this.exif().or(() -> ExifDensity.of(read, data))
                     : this.exif()
             );
+        }
+
+        private static Optional<PictureSize> frameOf(PictureBytes read, int kind, int data) {
+            boolean marked = kind >= FIRST_FRAME && kind <= LAST_FRAME;
+            return marked && !NO_FRAMES.contains(kind) ? Optional.of(
+                new PictureSize(read.pair(data + FRAME_WIDTH), read.pair(data + FRAME_HEIGHT), Density.UNSTATED)
+            ) : Optional.empty();
+        }
+
+        private static Optional<Density> densityOf(PictureBytes read, int data) {
+            int units = read.unsigned(data + UNITS);
+            int horizontal = read.pair(data + HORIZONTAL_DENSITY);
+            int vertical = read.pair(data + VERTICAL_DENSITY);
+            boolean stated = horizontal > 0 && vertical > 0;
+            boolean measured = units == INCH || units == CENTIMETRE;
+            if (!stated || !measured) {
+                return Optional.empty();
+            }
+            return Optional.of(new Density(dpi(horizontal, units), dpi(vertical, units)));
+        }
+
+        private static int dpi(int density, int units) {
+            return units == INCH ? density : (int) Math.floor(density * CENTIMETRES_TO_THE_INCH);
         }
     }
 }

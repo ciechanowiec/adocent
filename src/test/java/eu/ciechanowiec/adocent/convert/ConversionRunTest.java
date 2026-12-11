@@ -70,7 +70,7 @@ class ConversionRunTest {
      */
     @Test
     void keepsTheFileOfARefusedFormatAndReplacesTheFileOfOneThatFinished(@TempDir Path root) {
-        configured(root, BROKEN);
+        configuredBroken(root);
         written(root.resolve("broken.docx"));
         ConversionRun run = run(root);
         written(root.resolve("fixture.html"));
@@ -84,7 +84,7 @@ class ConversionRunTest {
 
     @Test
     void leavesNoScratchFileBesideARefusedDocx(@TempDir Path root) {
-        configured(root, BROKEN);
+        configuredBroken(root);
         written(root.resolve("broken.docx"));
         ConversionRun run = run(root);
         assertThrows(FailedRunException.class, () -> run.produced(EnumSet.of(OutputFormat.DOCX)));
@@ -137,11 +137,14 @@ class ConversionRunTest {
         return new ConversionRun(ProjectRuleSet.of(root), document);
     }
 
-    private static void configured(Path root, String yaml) {
+    /*
+     * Configures the workspace to convert to DOCX with the reference document broken.docx.
+     */
+    private static void configuredBroken(Path root) {
         ConvertWorkspace.at(root);
         try {
             Files.writeString(
-                root.resolve(".adocent/adocent.yaml"), "version: " + new JarVersion().reported() + "\n" + yaml
+                root.resolve(".adocent/adocent.yaml"), "version: " + new JarVersion().reported() + "\n" + BROKEN
             );
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);

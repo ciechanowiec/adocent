@@ -66,10 +66,14 @@ class HeadTest {
         ).text(DOCUMENT);
         assertTrue(
             document.contains(
-                "        <w:pStyle w:val=\"AbstractTitle\" />\n      </w:pPr>\n"
-                    + "      <w:r><w:t xml:space=\"preserve\">Streszczenie</w:t></w:r>\n    </w:p>\n"
-                    + "    <w:p><w:pPr><w:pStyle w:val=\"Abstract\" /></w:pPr><w:r><w:t xml:space=\"preserve\">A</w:t>"
-                    + "</w:r><w:bookmarkStart w:id=\"49\" w:name=\"a\" /><w:bookmarkEnd w:id=\"49\" /></w:p>\n"
+                """
+                            <w:pStyle w:val="AbstractTitle" />
+                          </w:pPr>
+                          <w:r><w:t xml:space="preserve">Streszczenie</w:t></w:r>
+                        </w:p>
+                        <w:p><w:pPr><w:pStyle w:val="Abstract" /></w:pPr><w:r><w:t xml:space="preserve">A</w:t>\
+                    </w:r><w:bookmarkStart w:id="49" w:name="a" /><w:bookmarkEnd w:id="49" /></w:p>
+                    """
             ),
             document
         );
@@ -85,9 +89,11 @@ class HeadTest {
         assertTrue(written.text(DOCUMENT).contains("<w:r><w:t xml:space=\"preserve\">Abstract</w:t></w:r>"));
         assertTrue(
             written.body().endsWith(
-                "<w:pStyle w:val=\"BlockText\" /></w:pPr><w:r><w:t xml:space=\"preserve\">Two.</w:t></w:r></w:p>\n"
-                    + "    <w:p><w:pPr><w:pStyle w:val=\"FirstParagraph\" /></w:pPr><w:r><w:t xml:space=\"preserve\">y"
-                    + "</w:t></w:r></w:p>\n"
+                """
+                    <w:pStyle w:val="BlockText" /></w:pPr><w:r><w:t xml:space="preserve">Two.</w:t></w:r></w:p>
+                        <w:p><w:pPr><w:pStyle w:val="FirstParagraph" /></w:pPr><w:r><w:t xml:space="preserve">y\
+                    </w:t></w:r></w:p>
+                    """
             ),
             written.body()
         );
@@ -106,8 +112,12 @@ class HeadTest {
     @Test
     void carriesTheHeadInTheCustomPropertiesInTheOrderOfTheirNames(@TempDir Path root) {
         String custom = WrittenDocx.article(
-            root, "<info><title>T &amp; U</title><subtitle>S</subtitle><date>D</date><copyright>\n<holder>H</holder>\n"
-                + "<year>2026</year>\n</copyright></info>"
+            root, """
+                <info><title>T &amp; U</title><subtitle>S</subtitle><date>D</date><copyright>
+                <holder>H</holder>
+                <year>2026</year>
+                </copyright></info>\
+                """
         ).text("docProps/custom.xml");
         assertEquals(
             WordNamespaces.DECLARATION + "<Properties"

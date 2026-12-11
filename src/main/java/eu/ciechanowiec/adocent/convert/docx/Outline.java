@@ -15,6 +15,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 final class Outline {
 
+    private static final int OUTSIDE = 0;
+
     private static final int OUTERMOST = 1;
 
     private final AtomicInteger place;
@@ -23,7 +25,7 @@ final class Outline {
      * Starts the reading of a document outside every section.
      */
     Outline() {
-        this.place = new AtomicInteger(0);
+        this.place = new AtomicInteger(OUTSIDE);
     }
 
     /**
@@ -41,8 +43,8 @@ final class Outline {
      * @return the level of the section
      */
     int restarted() {
-        this.place.set(0);
-        return 0;
+        this.place.set(OUTSIDE);
+        return this.place.get();
     }
 
     /**

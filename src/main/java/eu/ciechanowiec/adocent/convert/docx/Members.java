@@ -58,12 +58,19 @@ final class Members {
     }
 
     private static boolean passed(Node node) {
-        return switch (node) {
-            case Element element -> TITLE.equals(element.getLocalName());
-            case Text text -> text.getData().isBlank();
-            case ProcessingInstruction instruction -> Instructions.passed(instruction);
-            case null, default -> false;
-        };
+        return titled(node) || blank(node) || passedInstruction(node);
+    }
+
+    private static boolean titled(Node node) {
+        return node instanceof Element element && TITLE.equals(element.getLocalName());
+    }
+
+    private static boolean blank(Node node) {
+        return node instanceof Text text && text.getData().isBlank();
+    }
+
+    private static boolean passedInstruction(Node node) {
+        return node instanceof ProcessingInstruction instruction && Instructions.passed(instruction);
     }
 
     private static String described(Node node) {

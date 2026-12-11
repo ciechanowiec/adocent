@@ -1,7 +1,5 @@
 package eu.ciechanowiec.adocent.convert.docx;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -18,14 +16,22 @@ record Group(Optional<String> identity, Inlines content) implements Inline {
 
     @Override
     public void written(Runs runs) {
-        List<String> written = new ArrayList<>();
+        WrittenMarkup written = new WrittenMarkup();
         runs.into(written).written(this.content());
-        String text = String.join("", written);
-        runs.markup(this.identity().map(name -> Bookmark.around(name, text, runs.body())).orElse(text));
+        String text = written.joined();
+        runs.markup(this.identity().map(name -> around(name, text, runs.body())).orElse(text));
     }
 
     @Override
     public String text() {
         return this.content().text();
+    }
+
+    /*
+     * Writes the bookmark of an identifier around text, once the text is written.
+     */
+    private static String around(String identity, String text, Body body) {
+        Bookmark bookmark = Bookmark.of(identity, body);
+        return bookmark.start() + text + bookmark.end();
     }
 }

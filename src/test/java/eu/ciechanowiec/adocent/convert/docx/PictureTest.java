@@ -49,7 +49,7 @@ class PictureTest {
         new PictureHeaders(root).png("a.png", SIZE, DENSE, 1);
         String body = WrittenDocx.article(root, figure(INFORMAL, "", "a.png", "An &quot;alt&quot;")).body();
         assertEquals(
-            "    <w:p><w:pPr><w:pStyle w:val=\"Figure\" /></w:pPr>" + drawing("An &quot;alt&quot;")
+            "    <w:p><w:pPr><w:pStyle w:val=\"Figure\" /></w:pPr>" + drawing()
                 + "<pic:blipFill><a:blip r:embed=\"rId49\" />" + rest() + "</w:p>\n",
             body
         );
@@ -303,10 +303,10 @@ class PictureTest {
             );
     }
 
-    private static String drawing(String alternative) {
+    private static String drawing() {
         return "<w:r><w:drawing><wp:inline><wp:extent cx=\"%d\" cy=\"%d\" /><wp:effectExtent b=\"0\" l=\"0\" r=\"0\""
-            .formatted(WIDTH, HEIGHT) + " t=\"0\" /><wp:docPr descr=\"%s\" title=\"\" id=\"%d\" name=\"Picture\" />"
-                .formatted(alternative, FRAME)
+            .formatted(WIDTH, HEIGHT) + " t=\"0\" /><wp:docPr descr=\"An &quot;alt&quot;\" title=\"\" id=\"%d\""
+                .formatted(FRAME) + " name=\"Picture\" />"
             + "<a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/picture\"><pic:pic>"
             + "<pic:nvPicPr><pic:cNvPr descr=\"a.png\" id=\"%d\" name=\"Picture\" /><pic:cNvPicPr>".formatted(FRAME + 1)
             + "<a:picLocks noChangeArrowheads=\"1\" noChangeAspect=\"1\" /></pic:cNvPicPr></pic:nvPicPr>";
