@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.facts.SourceActMessage;
+import eu.ciechanowiec.adocent.facts.message.SourceActMessage;
 import eu.ciechanowiec.adocent.notation.LegalUnitSpan;
 import java.util.ArrayList;
 import java.util.List;

@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.Section;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;

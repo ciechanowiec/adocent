@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.facts.BlockAnchor;
 import eu.ciechanowiec.adocent.facts.SourceLine;
+import eu.ciechanowiec.adocent.facts.parse.BlockAnchor;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;

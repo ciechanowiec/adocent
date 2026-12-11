@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.rule.diagram;
 
 import eu.ciechanowiec.adocent.document.DrawingArrow;
 import eu.ciechanowiec.adocent.document.DrawingPoint;
-import eu.ciechanowiec.adocent.facts.DiagramMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.message.DiagramMessage;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.stream.Stream;

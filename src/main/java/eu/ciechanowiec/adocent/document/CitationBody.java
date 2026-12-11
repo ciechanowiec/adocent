@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.facts.MarkerWording;
+import eu.ciechanowiec.adocent.facts.term.MarkerWording;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.ArrayList;
 import java.util.List;

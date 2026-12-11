@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.MarkupAnchorMessage;
+import eu.ciechanowiec.adocent.facts.message.MarkupAnchorMessage;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;

@@ -1,15 +1,15 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
-import eu.ciechanowiec.adocent.facts.CorrespondenceField;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
-import eu.ciechanowiec.adocent.facts.RecordType;
 import eu.ciechanowiec.adocent.facts.RuleId;
-import eu.ciechanowiec.adocent.facts.SourceFieldName;
-import eu.ciechanowiec.adocent.facts.SourceMessage;
-import eu.ciechanowiec.adocent.facts.SourceType;
+import eu.ciechanowiec.adocent.facts.message.SourceMessage;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.term.CorrespondenceField;
+import eu.ciechanowiec.adocent.facts.term.RecordType;
+import eu.ciechanowiec.adocent.facts.term.SourceFieldName;
+import eu.ciechanowiec.adocent.facts.term.SourceType;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;

@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.polish;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;

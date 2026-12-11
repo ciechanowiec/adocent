@@ -2,9 +2,9 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
-import eu.ciechanowiec.adocent.facts.StructureHeadingMessage;
+import eu.ciechanowiec.adocent.facts.message.StructureHeadingMessage;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.HeadingLabel;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;

@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.terminology;
 
-import eu.ciechanowiec.adocent.facts.CommonMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.message.CommonMessage;
 import eu.ciechanowiec.adocent.rule.wording.AcronymOccurrences;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;

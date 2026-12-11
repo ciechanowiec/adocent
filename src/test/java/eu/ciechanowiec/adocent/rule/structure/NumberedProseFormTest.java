@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.StructureProseMessage;
+import eu.ciechanowiec.adocent.facts.message.StructureProseMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;

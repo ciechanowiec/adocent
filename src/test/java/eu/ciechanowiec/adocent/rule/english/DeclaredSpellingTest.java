@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCheck;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolFinding;

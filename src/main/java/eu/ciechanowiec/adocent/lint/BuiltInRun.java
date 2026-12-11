@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.lint;
 
 import eu.ciechanowiec.adocent.config.RuleSelection;
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;

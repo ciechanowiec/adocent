@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.rule.terminology;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.markup.AnchoredName;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;

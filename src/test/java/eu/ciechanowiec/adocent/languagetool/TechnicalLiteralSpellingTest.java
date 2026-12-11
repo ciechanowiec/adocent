@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.LanguageToolMessage;
+import eu.ciechanowiec.adocent.facts.message.LanguageToolMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;

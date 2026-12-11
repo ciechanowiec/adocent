@@ -2,11 +2,11 @@ package eu.ciechanowiec.adocent.rule.english;
 
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
-import eu.ciechanowiec.adocent.facts.ParsedHeading;
 import eu.ciechanowiec.adocent.facts.Sentence;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.ParsedHeading;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import eu.ciechanowiec.adocent.vocabulary.TermText;
 import java.nio.file.Path;

@@ -4,11 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.document.DocumentParse;
-import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
-import eu.ciechanowiec.adocent.facts.RecordType;
 import eu.ciechanowiec.adocent.facts.SourceClass;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.term.CommonField;
+import eu.ciechanowiec.adocent.facts.term.RecordType;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.citation.CitationChecks;
 import java.nio.file.Files;

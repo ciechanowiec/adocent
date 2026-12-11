@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.facts.HeaderCell;
-import eu.ciechanowiec.adocent.facts.TableGrid;
+import eu.ciechanowiec.adocent.facts.parse.HeaderCell;
+import eu.ciechanowiec.adocent.facts.parse.TableGrid;
 import java.util.List;
 import java.util.Optional;
 import org.asciidoctor.ast.Table;

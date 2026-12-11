@@ -28,7 +28,7 @@ class AdocentHighlightErrors < Asciidoctor::Extensions::Treeprocessor
     line = 0
     column = 0
     tokens.each do |token, value|
-      return Java::EuCiechanowiecAdocentFacts::HighlightError.new(line, column) if token.qualname == 'Error'
+      return Java::EuCiechanowiecAdocentFactsParse::HighlightError.new(line, column) if token.qualname == 'Error'
 
       breaks = value.count "\n"
       if breaks.zero?

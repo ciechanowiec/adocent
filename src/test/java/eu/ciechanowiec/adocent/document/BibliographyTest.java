@@ -2,12 +2,12 @@ package eu.ciechanowiec.adocent.document;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.facts.AccessField;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
-import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.SourceClass;
+import eu.ciechanowiec.adocent.facts.term.AccessField;
+import eu.ciechanowiec.adocent.facts.term.CommonField;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;

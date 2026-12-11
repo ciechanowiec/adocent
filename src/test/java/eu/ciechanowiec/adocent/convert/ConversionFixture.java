@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.convert;
 
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.host.SafePath;
 import java.nio.file.Path;
 import java.util.regex.Pattern;

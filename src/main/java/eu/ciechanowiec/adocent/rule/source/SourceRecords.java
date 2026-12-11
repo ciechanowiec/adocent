@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.facts.FindingWording;
-import eu.ciechanowiec.adocent.facts.SourceCatalogMessage;
 import eu.ciechanowiec.adocent.facts.SourceClass;
-import eu.ciechanowiec.adocent.facts.SourceLegalShapeMessage;
-import eu.ciechanowiec.adocent.facts.SourceType;
+import eu.ciechanowiec.adocent.facts.message.FindingWording;
+import eu.ciechanowiec.adocent.facts.message.SourceCatalogMessage;
+import eu.ciechanowiec.adocent.facts.message.SourceLegalShapeMessage;
+import eu.ciechanowiec.adocent.facts.term.SourceType;
 import eu.ciechanowiec.adocent.host.CarriedJson;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;

@@ -2,9 +2,9 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.term.CommonField;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;

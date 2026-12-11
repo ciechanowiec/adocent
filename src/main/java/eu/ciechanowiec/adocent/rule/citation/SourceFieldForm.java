@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.document.EntryBlock;
-import eu.ciechanowiec.adocent.facts.CitationEntryMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.message.CitationEntryMessage;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.HashSet;

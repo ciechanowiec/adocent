@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.facts.BodyParagraph;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.facts.parse.BodyParagraph;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;

@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
 import eu.ciechanowiec.adocent.facts.DocumentSource;
-import eu.ciechanowiec.adocent.facts.NativeBlock;
-import eu.ciechanowiec.adocent.facts.NativeContent;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.NativeBlock;
+import eu.ciechanowiec.adocent.facts.parse.NativeContent;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import java.util.List;
 import java.util.stream.IntStream;
 

@@ -2,9 +2,9 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.Block;
 import eu.ciechanowiec.adocent.facts.BlockKind;
-import eu.ciechanowiec.adocent.facts.BlockOrigin;
-import eu.ciechanowiec.adocent.facts.HighlightError;
-import eu.ciechanowiec.adocent.facts.LanguageSupport;
+import eu.ciechanowiec.adocent.facts.parse.BlockOrigin;
+import eu.ciechanowiec.adocent.facts.parse.HighlightError;
+import eu.ciechanowiec.adocent.facts.parse.LanguageSupport;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;

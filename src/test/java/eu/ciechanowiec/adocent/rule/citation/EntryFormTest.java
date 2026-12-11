@@ -3,11 +3,11 @@ package eu.ciechanowiec.adocent.rule.citation;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.document.BibliographyItems;
-import eu.ciechanowiec.adocent.facts.CitationEntryMessage;
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.facts.FindingWording;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.message.CitationEntryMessage;
+import eu.ciechanowiec.adocent.facts.message.FindingWording;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;

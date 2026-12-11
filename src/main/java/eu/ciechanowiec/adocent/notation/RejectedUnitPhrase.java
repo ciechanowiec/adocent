@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.notation;
 
-import eu.ciechanowiec.adocent.facts.LegalProseWording;
+import eu.ciechanowiec.adocent.facts.term.LegalProseWording;
 import java.util.regex.Pattern;
 
 /**

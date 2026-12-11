@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Paragraph;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import java.util.List;
 
 /**

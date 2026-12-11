@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.terminology;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceLine;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import java.util.List;
 import java.util.Map;

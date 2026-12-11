@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.facts.SourceMailMessage;
+import eu.ciechanowiec.adocent.facts.message.SourceMailMessage;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;

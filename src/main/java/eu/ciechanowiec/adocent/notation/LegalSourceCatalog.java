@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.notation;
 
-import eu.ciechanowiec.adocent.facts.LegalValue;
+import eu.ciechanowiec.adocent.facts.term.LegalValue;
 import eu.ciechanowiec.adocent.host.CarriedJson;
 import java.util.List;
 import java.util.regex.Pattern;

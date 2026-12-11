@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.facts.LocatorWord;
+import eu.ciechanowiec.adocent.facts.term.LocatorWord;
 import eu.ciechanowiec.adocent.wording.LocatorForm;
 import java.math.BigInteger;
 import java.util.Collection;

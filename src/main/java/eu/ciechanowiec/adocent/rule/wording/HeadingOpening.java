@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;

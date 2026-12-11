@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.rule.structure;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.StructureHeadingMessage;
+import eu.ciechanowiec.adocent.facts.message.StructureHeadingMessage;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Path;
 import java.text.Normalizer;

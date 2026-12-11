@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.convert;
 import eu.ciechanowiec.adocent.config.ConfiguredConversion;
 import eu.ciechanowiec.adocent.config.ConfiguredLanguage;
 import eu.ciechanowiec.adocent.document.DocumentParse;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;

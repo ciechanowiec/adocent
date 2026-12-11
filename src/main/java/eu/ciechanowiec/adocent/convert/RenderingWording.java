@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.convert;
 
-import eu.ciechanowiec.adocent.facts.FixedWording;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.MarkerWording;
-import eu.ciechanowiec.adocent.facts.RenderLabel;
+import eu.ciechanowiec.adocent.facts.term.FixedWording;
+import eu.ciechanowiec.adocent.facts.term.MarkerWording;
+import eu.ciechanowiec.adocent.facts.term.RenderLabel;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Map;
 import java.util.stream.Stream;

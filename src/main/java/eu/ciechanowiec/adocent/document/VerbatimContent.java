@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.DocumentSource;
-import eu.ciechanowiec.adocent.facts.NativeBlock;
+import eu.ciechanowiec.adocent.facts.parse.NativeBlock;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;

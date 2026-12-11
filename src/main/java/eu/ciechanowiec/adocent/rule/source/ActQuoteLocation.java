@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.document.CitedItem;
-import eu.ciechanowiec.adocent.facts.SourceActMessage;
+import eu.ciechanowiec.adocent.facts.message.SourceActMessage;
 import eu.ciechanowiec.adocent.notation.LegalLocator;
 import java.util.Optional;
 

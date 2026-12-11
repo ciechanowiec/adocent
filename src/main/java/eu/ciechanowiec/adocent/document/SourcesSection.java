@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
-import eu.ciechanowiec.adocent.facts.MarkerWording;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceLine;
-import eu.ciechanowiec.adocent.facts.SourceRecord;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.SourceRecord;
+import eu.ciechanowiec.adocent.facts.term.CommonField;
+import eu.ciechanowiec.adocent.facts.term.MarkerWording;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.List;

@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.cli;
 
-import eu.ciechanowiec.adocent.facts.CommonField;
-import eu.ciechanowiec.adocent.facts.FindingWording;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.LocatorWord;
-import eu.ciechanowiec.adocent.facts.MarkerWording;
+import eu.ciechanowiec.adocent.facts.message.FindingWording;
+import eu.ciechanowiec.adocent.facts.term.CommonField;
+import eu.ciechanowiec.adocent.facts.term.LocatorWord;
+import eu.ciechanowiec.adocent.facts.term.MarkerWording;
 import eu.ciechanowiec.adocent.wording.LocatorForm;
 import eu.ciechanowiec.adocent.wording.LocatorToken;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;

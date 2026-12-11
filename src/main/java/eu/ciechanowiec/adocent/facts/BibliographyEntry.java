@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.facts;
 
+import eu.ciechanowiec.adocent.facts.term.SourceFieldName;
+import eu.ciechanowiec.adocent.facts.term.SourceType;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;

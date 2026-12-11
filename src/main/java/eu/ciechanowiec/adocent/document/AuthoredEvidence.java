@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
-import eu.ciechanowiec.adocent.facts.CommonField;
-import eu.ciechanowiec.adocent.facts.LegalField;
-import eu.ciechanowiec.adocent.facts.LegalType;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
-import eu.ciechanowiec.adocent.facts.SourceRecord;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.SourceRecord;
+import eu.ciechanowiec.adocent.facts.term.CommonField;
+import eu.ciechanowiec.adocent.facts.term.LegalField;
+import eu.ciechanowiec.adocent.facts.term.LegalType;
 import java.util.Collection;
 import java.util.Set;
 import java.util.stream.Collectors;

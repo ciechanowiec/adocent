@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.LegalValue;
+import eu.ciechanowiec.adocent.facts.term.LegalValue;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import eu.ciechanowiec.adocent.wording.WrittenTerm;
 import java.util.List;

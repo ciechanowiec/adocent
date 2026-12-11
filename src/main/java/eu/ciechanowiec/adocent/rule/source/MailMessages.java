@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.SourceMailMessage;
+import eu.ciechanowiec.adocent.facts.message.SourceMailMessage;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;

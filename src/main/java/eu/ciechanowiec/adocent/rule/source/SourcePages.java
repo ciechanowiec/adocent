@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.facts.LocatorWord;
-import eu.ciechanowiec.adocent.facts.SourceLocatorMessage;
+import eu.ciechanowiec.adocent.facts.message.SourceLocatorMessage;
+import eu.ciechanowiec.adocent.facts.term.LocatorWord;
 import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.Map;

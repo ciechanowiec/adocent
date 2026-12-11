@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.LocatorWord;
+import eu.ciechanowiec.adocent.facts.term.LocatorWord;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Optional;
 

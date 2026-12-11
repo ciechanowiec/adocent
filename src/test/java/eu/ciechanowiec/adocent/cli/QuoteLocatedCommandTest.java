@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.facts.SourceLocatorMessage;
+import eu.ciechanowiec.adocent.facts.message.SourceLocatorMessage;
 import eu.ciechanowiec.adocent.host.GitCommand;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

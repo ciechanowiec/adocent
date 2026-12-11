@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ProseSentenceMessage;
+import eu.ciechanowiec.adocent.facts.message.ProseSentenceMessage;
 import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
 import eu.ciechanowiec.adocent.lexicon.LightVerbWording;
 import eu.ciechanowiec.adocent.rule.wording.AuthoredSentence;

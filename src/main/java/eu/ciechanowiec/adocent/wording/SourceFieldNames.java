@@ -1,13 +1,13 @@
 package eu.ciechanowiec.adocent.wording;
 
-import eu.ciechanowiec.adocent.facts.AccessField;
-import eu.ciechanowiec.adocent.facts.CommonField;
-import eu.ciechanowiec.adocent.facts.CorrespondenceField;
-import eu.ciechanowiec.adocent.facts.DocumentField;
-import eu.ciechanowiec.adocent.facts.LegalField;
-import eu.ciechanowiec.adocent.facts.PublicationField;
-import eu.ciechanowiec.adocent.facts.SourceFieldName;
-import eu.ciechanowiec.adocent.facts.TechnicalField;
+import eu.ciechanowiec.adocent.facts.term.AccessField;
+import eu.ciechanowiec.adocent.facts.term.CommonField;
+import eu.ciechanowiec.adocent.facts.term.CorrespondenceField;
+import eu.ciechanowiec.adocent.facts.term.DocumentField;
+import eu.ciechanowiec.adocent.facts.term.LegalField;
+import eu.ciechanowiec.adocent.facts.term.PublicationField;
+import eu.ciechanowiec.adocent.facts.term.SourceFieldName;
+import eu.ciechanowiec.adocent.facts.term.TechnicalField;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;

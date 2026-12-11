@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.english;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.SpellingPair;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;

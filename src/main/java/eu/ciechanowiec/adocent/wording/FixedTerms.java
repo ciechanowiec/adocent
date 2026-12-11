@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.wording;
 
-import eu.ciechanowiec.adocent.facts.FindingWording;
-import eu.ciechanowiec.adocent.facts.FixedWording;
-import eu.ciechanowiec.adocent.facts.LegalProseWording;
-import eu.ciechanowiec.adocent.facts.LocatorWord;
-import eu.ciechanowiec.adocent.facts.MarkerWording;
-import eu.ciechanowiec.adocent.facts.RenderLabel;
+import eu.ciechanowiec.adocent.facts.message.FindingWording;
+import eu.ciechanowiec.adocent.facts.term.FixedWording;
+import eu.ciechanowiec.adocent.facts.term.LegalProseWording;
+import eu.ciechanowiec.adocent.facts.term.LocatorWord;
+import eu.ciechanowiec.adocent.facts.term.MarkerWording;
+import eu.ciechanowiec.adocent.facts.term.RenderLabel;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;

@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.worker;
 import eu.ciechanowiec.adocent.convert.ConversionRun;
 import eu.ciechanowiec.adocent.convert.PreviewMark;
 import eu.ciechanowiec.adocent.convert.PreviewRendering;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.host.HostAccount;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;

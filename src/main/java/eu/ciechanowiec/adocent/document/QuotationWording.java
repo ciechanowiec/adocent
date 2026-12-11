@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
-import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.facts.term.CommonField;
 import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import java.util.List;
 import java.util.Set;

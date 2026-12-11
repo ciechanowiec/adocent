@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.facts.MarkupSyntaxMessage;
+import eu.ciechanowiec.adocent.facts.message.MarkupSyntaxMessage;
 import java.util.Optional;
 import java.util.function.Function;
 

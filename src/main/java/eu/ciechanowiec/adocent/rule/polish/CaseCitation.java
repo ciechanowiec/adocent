@@ -2,11 +2,11 @@ package eu.ciechanowiec.adocent.rule.polish;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.LegalField;
-import eu.ciechanowiec.adocent.facts.LegalType;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
-import eu.ciechanowiec.adocent.facts.PolishReferenceMessage;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.message.PolishReferenceMessage;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.term.LegalField;
+import eu.ciechanowiec.adocent.facts.term.LegalType;
 import eu.ciechanowiec.adocent.notation.CaseSignature;
 import eu.ciechanowiec.adocent.notation.CaseSignatures;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;

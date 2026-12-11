@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
-import eu.ciechanowiec.adocent.facts.DiagramMessage;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.message.DiagramMessage;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 

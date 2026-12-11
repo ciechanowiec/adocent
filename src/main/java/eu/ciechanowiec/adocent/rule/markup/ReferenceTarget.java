@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.facts.ParsedHeading;
+import eu.ciechanowiec.adocent.facts.parse.ParsedHeading;
 import java.util.Optional;
 
 /**

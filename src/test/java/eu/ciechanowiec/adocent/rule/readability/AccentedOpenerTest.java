@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ReadabilityMessage;
+import eu.ciechanowiec.adocent.facts.message.ReadabilityMessage;
 import eu.ciechanowiec.adocent.host.YamlText;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import eu.ciechanowiec.adocent.rule.LanguageText;

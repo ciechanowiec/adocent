@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.facts.NativeBlock;
-import eu.ciechanowiec.adocent.facts.VisualCaption;
+import eu.ciechanowiec.adocent.facts.parse.NativeBlock;
+import eu.ciechanowiec.adocent.facts.parse.VisualCaption;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;

@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.facts.MarkedAbstract;
+import eu.ciechanowiec.adocent.facts.parse.MarkedAbstract;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;

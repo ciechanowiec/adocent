@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.regex.MatchResult;

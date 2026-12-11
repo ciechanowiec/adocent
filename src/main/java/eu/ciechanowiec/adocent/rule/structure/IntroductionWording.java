@@ -4,7 +4,7 @@ import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.FootnoteMarkup;
 import eu.ciechanowiec.adocent.document.SentenceBoundaries;
 import eu.ciechanowiec.adocent.facts.Paragraph;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import java.util.regex.Pattern;
 
 /**

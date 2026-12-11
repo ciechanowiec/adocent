@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.MarkerWording;
-import eu.ciechanowiec.adocent.facts.PublicationField;
-import eu.ciechanowiec.adocent.facts.WrittenType;
+import eu.ciechanowiec.adocent.facts.term.MarkerWording;
+import eu.ciechanowiec.adocent.facts.term.PublicationField;
+import eu.ciechanowiec.adocent.facts.term.WrittenType;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCheck;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolFinding;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;

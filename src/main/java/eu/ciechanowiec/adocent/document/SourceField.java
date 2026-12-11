@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.facts.SourceFieldName;
 import eu.ciechanowiec.adocent.facts.SourceLine;
+import eu.ciechanowiec.adocent.facts.term.SourceFieldName;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Optional;
 

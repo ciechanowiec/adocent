@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.document.TechnicalToken;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.LanguageToolMessage;
+import eu.ciechanowiec.adocent.facts.message.LanguageToolMessage;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.ArrayList;
 import java.util.Collection;

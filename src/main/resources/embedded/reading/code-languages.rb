@@ -15,7 +15,7 @@ class AdocentCodeLanguages < Asciidoctor::Extensions::Treeprocessor
       language = node.attr 'language', nil, false
       next if language.nil? || language.strip.empty?
 
-      fact = Java::EuCiechanowiecAdocentFacts::LanguageSupport.new(language, adapter.name, supported?(language))
+      fact = Java::EuCiechanowiecAdocentFactsParse::LanguageSupport.new(language, adapter.name, supported?(language))
       node.set_attr slot, fact
     end
     document

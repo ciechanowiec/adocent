@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.StructureProseMessage;
+import eu.ciechanowiec.adocent.facts.message.StructureProseMessage;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 

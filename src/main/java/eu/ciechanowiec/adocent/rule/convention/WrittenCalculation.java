@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
-import eu.ciechanowiec.adocent.facts.ConventionNumberMessage;
+import eu.ciechanowiec.adocent.facts.message.ConventionNumberMessage;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;

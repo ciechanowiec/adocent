@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
-import eu.ciechanowiec.adocent.facts.DiagramDrawioMessage;
+import eu.ciechanowiec.adocent.facts.message.DiagramDrawioMessage;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

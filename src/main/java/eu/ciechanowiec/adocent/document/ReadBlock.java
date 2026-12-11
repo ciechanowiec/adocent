@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.Block;
-import eu.ciechanowiec.adocent.facts.BlockOrigin;
-import eu.ciechanowiec.adocent.facts.NativeBlock;
+import eu.ciechanowiec.adocent.facts.parse.BlockOrigin;
+import eu.ciechanowiec.adocent.facts.parse.NativeBlock;
 import java.util.Optional;
 
 /**

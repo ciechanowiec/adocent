@@ -7,7 +7,7 @@ import eu.ciechanowiec.adocent.config.RuleSelection;
 import eu.ciechanowiec.adocent.document.DocumentLanguage;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.Gathered;
 import eu.ciechanowiec.adocent.host.SafePath;

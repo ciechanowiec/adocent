@@ -1,17 +1,17 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.document.ClauseShape;
-import eu.ciechanowiec.adocent.facts.BodyBlock;
-import eu.ciechanowiec.adocent.facts.BodyParagraph;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.facts.ListGroup;
 import eu.ciechanowiec.adocent.facts.Paragraph;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
-import eu.ciechanowiec.adocent.facts.ProseBody;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
-import eu.ciechanowiec.adocent.facts.StructureProseMessage;
+import eu.ciechanowiec.adocent.facts.message.StructureProseMessage;
+import eu.ciechanowiec.adocent.facts.parse.BodyBlock;
+import eu.ciechanowiec.adocent.facts.parse.BodyParagraph;
+import eu.ciechanowiec.adocent.facts.parse.ListGroup;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.ProseBody;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;

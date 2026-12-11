@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.facts.SourceFieldName;
+import eu.ciechanowiec.adocent.facts.term.SourceFieldName;
 
 /**
  * One field a bibliography entry may carry, and the shape its value takes.

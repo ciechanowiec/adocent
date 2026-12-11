@@ -5,7 +5,7 @@ import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.SourceLine;
-import eu.ciechanowiec.adocent.facts.StructureMessage;
+import eu.ciechanowiec.adocent.facts.message.StructureMessage;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.List;

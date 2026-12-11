@@ -2,11 +2,11 @@ package eu.ciechanowiec.adocent.rule.wording;
 
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.SourceFragment;
-import eu.ciechanowiec.adocent.facts.BodyParagraph;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.facts.parse.BodyParagraph;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.notation.LegalIdentifiers;
 import eu.ciechanowiec.adocent.vocabulary.TermText;
 import java.util.List;

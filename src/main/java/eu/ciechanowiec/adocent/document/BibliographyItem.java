@@ -2,8 +2,8 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.SourceLine;
-import eu.ciechanowiec.adocent.facts.SourceRecord;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.facts.parse.SourceRecord;
 import java.util.Optional;
 
 /**

@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.Anchor;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
-import eu.ciechanowiec.adocent.facts.ReferenceDocument;
+import eu.ciechanowiec.adocent.facts.parse.ReferenceDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
 import java.nio.file.Path;

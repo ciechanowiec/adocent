@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.facts.DocumentStructure;
-import eu.ciechanowiec.adocent.facts.MarkupCell;
-import eu.ciechanowiec.adocent.facts.ReferenceContext;
+import eu.ciechanowiec.adocent.facts.parse.DocumentStructure;
+import eu.ciechanowiec.adocent.facts.parse.MarkupCell;
+import eu.ciechanowiec.adocent.facts.parse.ReferenceContext;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;

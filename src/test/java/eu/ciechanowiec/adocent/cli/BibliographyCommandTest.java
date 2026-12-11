@@ -3,8 +3,8 @@ package eu.ciechanowiec.adocent.cli;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.config.BuiltInDefaults;
-import eu.ciechanowiec.adocent.facts.CitationBibliographyMessage;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.message.CitationBibliographyMessage;
 import eu.ciechanowiec.adocent.host.GitCommand;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;

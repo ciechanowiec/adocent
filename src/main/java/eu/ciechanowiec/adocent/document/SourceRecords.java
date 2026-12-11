@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.DocumentSource;
-import eu.ciechanowiec.adocent.facts.SourceFields;
-import eu.ciechanowiec.adocent.facts.SourceRecord;
+import eu.ciechanowiec.adocent.facts.parse.SourceFields;
+import eu.ciechanowiec.adocent.facts.parse.SourceRecord;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;

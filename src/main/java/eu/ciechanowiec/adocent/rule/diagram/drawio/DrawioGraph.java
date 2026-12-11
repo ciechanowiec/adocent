@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
-import eu.ciechanowiec.adocent.facts.DiagramDrawioMessage;
-import eu.ciechanowiec.adocent.facts.DiagramDrawioReasonMessage;
+import eu.ciechanowiec.adocent.facts.message.DiagramDrawioMessage;
+import eu.ciechanowiec.adocent.facts.message.DiagramDrawioReasonMessage;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;

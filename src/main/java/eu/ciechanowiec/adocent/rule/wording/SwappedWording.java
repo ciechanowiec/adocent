@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.rule.wording;
 
 import eu.ciechanowiec.adocent.document.FormattingMarks;
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.lexicon.LexicalCorpus;
 import eu.ciechanowiec.adocent.lexicon.LexicalReplacement;

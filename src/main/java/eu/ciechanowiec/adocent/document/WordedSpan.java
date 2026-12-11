@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.ParagraphLocation;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 
 /**
  * The author-written wording that one stretch of a document covers.

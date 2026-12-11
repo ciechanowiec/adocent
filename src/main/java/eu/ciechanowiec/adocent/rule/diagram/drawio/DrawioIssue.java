@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
-import eu.ciechanowiec.adocent.facts.DiagramDrawioMessage;
-import eu.ciechanowiec.adocent.facts.FindingWording;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.message.DiagramDrawioMessage;
+import eu.ciechanowiec.adocent.facts.message.FindingWording;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;

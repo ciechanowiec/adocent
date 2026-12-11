@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.wording;
 
-import eu.ciechanowiec.adocent.facts.FixedWording;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.LocatorWord;
+import eu.ciechanowiec.adocent.facts.term.FixedWording;
+import eu.ciechanowiec.adocent.facts.term.LocatorWord;
 import eu.ciechanowiec.adocent.notation.LegalLocator;
 import java.util.Arrays;
 import java.util.Comparator;

@@ -4,7 +4,7 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
-import eu.ciechanowiec.adocent.facts.TerminologyMessage;
+import eu.ciechanowiec.adocent.facts.message.TerminologyMessage;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.text.Normalizer;
 import java.util.ArrayList;

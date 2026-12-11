@@ -6,8 +6,8 @@ import eu.ciechanowiec.adocent.document.ReferenceNaming;
 import eu.ciechanowiec.adocent.document.SpanText;
 import eu.ciechanowiec.adocent.document.WordedSpan;
 import eu.ciechanowiec.adocent.facts.ParagraphLocation;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.Sentence;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import java.util.ArrayList;
 import java.util.List;
 

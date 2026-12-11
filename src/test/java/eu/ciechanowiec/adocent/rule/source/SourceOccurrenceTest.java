@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.SourceSchemaMessage;
+import eu.ciechanowiec.adocent.facts.message.SourceSchemaMessage;
 import eu.ciechanowiec.adocent.rule.NativeRecords;
 import java.nio.file.Files;
 import java.nio.file.Path;

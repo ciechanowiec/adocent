@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.NativeContent;
+import eu.ciechanowiec.adocent.facts.parse.NativeContent;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.asciidoctor.ast.Block;

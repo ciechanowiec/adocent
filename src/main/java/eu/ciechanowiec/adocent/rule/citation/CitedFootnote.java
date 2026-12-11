@@ -4,7 +4,7 @@ import eu.ciechanowiec.adocent.document.CitationBody;
 import eu.ciechanowiec.adocent.document.CitedItem;
 import eu.ciechanowiec.adocent.document.SourceFragment;
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.facts.MarkerWording;
+import eu.ciechanowiec.adocent.facts.term.MarkerWording;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Map;

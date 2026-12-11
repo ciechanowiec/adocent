@@ -1,14 +1,14 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.facts.BlockOrigin;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.facts.HighlightError;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.MarkupBlockMessage;
-import eu.ciechanowiec.adocent.facts.NativeBlock;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.message.MarkupBlockMessage;
+import eu.ciechanowiec.adocent.facts.parse.BlockOrigin;
+import eu.ciechanowiec.adocent.facts.parse.HighlightError;
+import eu.ciechanowiec.adocent.facts.parse.NativeBlock;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;

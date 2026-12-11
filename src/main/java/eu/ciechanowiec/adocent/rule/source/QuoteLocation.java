@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.document.CitedItem;
-import eu.ciechanowiec.adocent.facts.SourceLocatorMessage;
+import eu.ciechanowiec.adocent.facts.message.SourceLocatorMessage;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;

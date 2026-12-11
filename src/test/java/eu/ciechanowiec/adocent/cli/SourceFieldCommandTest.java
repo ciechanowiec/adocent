@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.config.BuiltInDefaults;
 import eu.ciechanowiec.adocent.facts.SourceClass;
-import eu.ciechanowiec.adocent.facts.SourceSchemaMessage;
+import eu.ciechanowiec.adocent.facts.message.SourceSchemaMessage;
 import eu.ciechanowiec.adocent.host.GitCommand;
 import java.nio.file.Files;
 import java.nio.file.Path;

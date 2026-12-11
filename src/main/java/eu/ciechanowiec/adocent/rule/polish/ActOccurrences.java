@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.polish;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.notation.ActAbbreviationCandidate;
 import eu.ciechanowiec.adocent.notation.EstablishedAct;
 import eu.ciechanowiec.adocent.notation.LegalNotationSpans;

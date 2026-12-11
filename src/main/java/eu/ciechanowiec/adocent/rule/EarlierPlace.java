@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule;
 
-import eu.ciechanowiec.adocent.facts.CommonMessage;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.facts.message.CommonMessage;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 
 /**

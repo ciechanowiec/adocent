@@ -1,12 +1,12 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.facts.AccessField;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
-import eu.ciechanowiec.adocent.facts.SourceFieldName;
-import eu.ciechanowiec.adocent.facts.SourceMessage;
+import eu.ciechanowiec.adocent.facts.message.SourceMessage;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.term.AccessField;
+import eu.ciechanowiec.adocent.facts.term.SourceFieldName;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;

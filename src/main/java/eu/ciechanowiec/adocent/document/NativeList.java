@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.facts.ListGroup;
-import eu.ciechanowiec.adocent.facts.ListIntroduction;
 import eu.ciechanowiec.adocent.facts.ListItem;
-import eu.ciechanowiec.adocent.facts.ListMember;
 import eu.ciechanowiec.adocent.facts.Paragraph;
+import eu.ciechanowiec.adocent.facts.parse.ListGroup;
+import eu.ciechanowiec.adocent.facts.parse.ListIntroduction;
+import eu.ciechanowiec.adocent.facts.parse.ListMember;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;

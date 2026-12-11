@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.LocatorWord;
-import eu.ciechanowiec.adocent.facts.SourceType;
+import eu.ciechanowiec.adocent.facts.term.LocatorWord;
+import eu.ciechanowiec.adocent.facts.term.SourceType;
 import eu.ciechanowiec.adocent.host.CatalogSample;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.notation.LegalUnit;

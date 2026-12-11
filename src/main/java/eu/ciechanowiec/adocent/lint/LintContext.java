@@ -2,8 +2,8 @@ package eu.ciechanowiec.adocent.lint;
 
 import eu.ciechanowiec.adocent.document.PrintedPages;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.readability.ProseMeasure;
 import java.util.List;
 import java.util.Set;

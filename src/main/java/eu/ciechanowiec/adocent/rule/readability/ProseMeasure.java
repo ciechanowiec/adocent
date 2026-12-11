@@ -2,8 +2,8 @@ package eu.ciechanowiec.adocent.rule.readability;
 
 import eu.ciechanowiec.adocent.document.WordedSpan;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.Sentence;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import java.util.Collection;
 import java.util.List;
 

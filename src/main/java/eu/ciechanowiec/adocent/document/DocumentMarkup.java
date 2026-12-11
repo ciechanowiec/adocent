@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.DocumentSource;
-import eu.ciechanowiec.adocent.facts.DocumentStructure;
 import eu.ciechanowiec.adocent.facts.MarkupIndex;
-import eu.ciechanowiec.adocent.facts.NativeFacts;
-import eu.ciechanowiec.adocent.facts.ReferenceContext;
-import eu.ciechanowiec.adocent.facts.SourceRecord;
+import eu.ciechanowiec.adocent.facts.parse.DocumentStructure;
+import eu.ciechanowiec.adocent.facts.parse.NativeFacts;
+import eu.ciechanowiec.adocent.facts.parse.ReferenceContext;
+import eu.ciechanowiec.adocent.facts.parse.SourceRecord;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;

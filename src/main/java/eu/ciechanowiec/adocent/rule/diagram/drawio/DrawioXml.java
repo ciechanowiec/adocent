@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
-import eu.ciechanowiec.adocent.facts.DiagramDrawioReasonMessage;
+import eu.ciechanowiec.adocent.facts.message.DiagramDrawioReasonMessage;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.IOException;
 import java.io.StringReader;

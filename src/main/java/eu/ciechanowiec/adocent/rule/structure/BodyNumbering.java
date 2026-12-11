@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
-import eu.ciechanowiec.adocent.facts.BodyParagraph;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ProseBody;
-import eu.ciechanowiec.adocent.facts.StructureProseMessage;
+import eu.ciechanowiec.adocent.facts.message.StructureProseMessage;
+import eu.ciechanowiec.adocent.facts.parse.BodyParagraph;
+import eu.ciechanowiec.adocent.facts.parse.ProseBody;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.stream.IntStream;

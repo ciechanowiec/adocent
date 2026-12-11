@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.facts.BodyBlock;
-import eu.ciechanowiec.adocent.facts.BodyParagraph;
 import eu.ciechanowiec.adocent.facts.Paragraph;
-import eu.ciechanowiec.adocent.facts.ProseBody;
+import eu.ciechanowiec.adocent.facts.parse.BodyBlock;
+import eu.ciechanowiec.adocent.facts.parse.BodyParagraph;
+import eu.ciechanowiec.adocent.facts.parse.ProseBody;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;

@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
-import eu.ciechanowiec.adocent.facts.DocumentField;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.LegalType;
-import eu.ciechanowiec.adocent.facts.LegalValue;
-import eu.ciechanowiec.adocent.facts.SourceFieldName;
+import eu.ciechanowiec.adocent.facts.term.DocumentField;
+import eu.ciechanowiec.adocent.facts.term.LegalType;
+import eu.ciechanowiec.adocent.facts.term.LegalValue;
+import eu.ciechanowiec.adocent.facts.term.SourceFieldName;
 import eu.ciechanowiec.adocent.notation.CourtRepertory;
 import eu.ciechanowiec.adocent.notation.LegalForm;
 import eu.ciechanowiec.adocent.notation.LegalRequirement;

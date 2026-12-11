@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Block;
-import eu.ciechanowiec.adocent.facts.BlockOrigin;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.facts.parse.BlockOrigin;
 import java.util.List;
 import java.util.stream.IntStream;
 

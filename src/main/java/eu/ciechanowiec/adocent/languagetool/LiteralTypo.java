@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.LanguageToolMessage;
+import eu.ciechanowiec.adocent.facts.message.LanguageToolMessage;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.text.Normalizer;
 import java.util.Locale;

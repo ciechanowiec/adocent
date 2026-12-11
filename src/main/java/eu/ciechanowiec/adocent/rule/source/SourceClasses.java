@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.SourceCatalogMessage;
 import eu.ciechanowiec.adocent.facts.SourceClass;
-import eu.ciechanowiec.adocent.facts.SourceFieldName;
+import eu.ciechanowiec.adocent.facts.message.SourceCatalogMessage;
+import eu.ciechanowiec.adocent.facts.term.SourceFieldName;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.List;

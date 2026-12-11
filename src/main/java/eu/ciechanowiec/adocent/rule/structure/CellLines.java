@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
-import eu.ciechanowiec.adocent.facts.MarkupCell;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceLine;
+import eu.ciechanowiec.adocent.facts.parse.MarkupCell;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import java.util.List;
 import java.util.stream.IntStream;
 

@@ -1,13 +1,13 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
-import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.facts.InstrumentType;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.LegalType;
-import eu.ciechanowiec.adocent.facts.SourceMessage;
-import eu.ciechanowiec.adocent.facts.SourceSchemaMessage;
+import eu.ciechanowiec.adocent.facts.message.SourceMessage;
+import eu.ciechanowiec.adocent.facts.message.SourceSchemaMessage;
+import eu.ciechanowiec.adocent.facts.term.CommonField;
+import eu.ciechanowiec.adocent.facts.term.InstrumentType;
+import eu.ciechanowiec.adocent.facts.term.LegalType;
 import eu.ciechanowiec.adocent.notation.LegalSourceCatalog;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Optional;

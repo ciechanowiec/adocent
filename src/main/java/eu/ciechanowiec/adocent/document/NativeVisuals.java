@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.facts.ImageAlternative;
-import eu.ciechanowiec.adocent.facts.NativeBlock;
-import eu.ciechanowiec.adocent.facts.NativeVisual;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
-import eu.ciechanowiec.adocent.facts.VisualOrigin;
+import eu.ciechanowiec.adocent.facts.parse.ImageAlternative;
+import eu.ciechanowiec.adocent.facts.parse.NativeBlock;
+import eu.ciechanowiec.adocent.facts.parse.NativeVisual;
+import eu.ciechanowiec.adocent.facts.parse.VisualOrigin;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.MarkupSyntaxMessage;
+import eu.ciechanowiec.adocent.facts.message.MarkupSyntaxMessage;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;

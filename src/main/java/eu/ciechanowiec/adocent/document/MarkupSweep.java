@@ -3,8 +3,8 @@ package eu.ciechanowiec.adocent.document;
 import eu.ciechanowiec.adocent.facts.Anchor;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
-import eu.ciechanowiec.adocent.facts.DocumentStructure;
 import eu.ciechanowiec.adocent.facts.MarkupIndex;
+import eu.ciechanowiec.adocent.facts.parse.DocumentStructure;
 import java.util.List;
 import java.util.stream.Collectors;
 

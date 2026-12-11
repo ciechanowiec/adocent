@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.convert;
 
 import eu.ciechanowiec.adocent.document.DocumentLanguage;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.RenderLabel;
+import eu.ciechanowiec.adocent.facts.term.RenderLabel;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.io.File;

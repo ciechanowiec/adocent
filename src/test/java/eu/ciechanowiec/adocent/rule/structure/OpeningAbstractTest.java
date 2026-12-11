@@ -2,14 +2,14 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.facts.DocumentStructure;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.MarkedAbstract;
-import eu.ciechanowiec.adocent.facts.NativeFacts;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
-import eu.ciechanowiec.adocent.facts.ReferenceContext;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.facts.parse.DocumentStructure;
+import eu.ciechanowiec.adocent.facts.parse.MarkedAbstract;
+import eu.ciechanowiec.adocent.facts.parse.NativeFacts;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.ReferenceContext;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;

@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.convert;
 
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceLine;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import java.nio.file.Path;
 import java.util.List;

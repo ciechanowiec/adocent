@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.facts.DocumentTerm;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.LocatorWord;
-import eu.ciechanowiec.adocent.facts.SourceLocatorMessage;
-import eu.ciechanowiec.adocent.facts.SourceMailMessage;
+import eu.ciechanowiec.adocent.facts.message.SourceLocatorMessage;
+import eu.ciechanowiec.adocent.facts.message.SourceMailMessage;
+import eu.ciechanowiec.adocent.facts.term.DocumentTerm;
+import eu.ciechanowiec.adocent.facts.term.LocatorWord;
 import java.util.List;
 import java.util.Optional;
 import lombok.experimental.UtilityClass;

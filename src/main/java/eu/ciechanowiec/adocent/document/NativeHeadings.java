@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.DocumentSource;
-import eu.ciechanowiec.adocent.facts.ParsedHeading;
+import eu.ciechanowiec.adocent.facts.parse.ParsedHeading;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.facts.SourceLocatorMessage;
+import eu.ciechanowiec.adocent.facts.message.SourceLocatorMessage;
 import eu.ciechanowiec.adocent.rule.source.PagedPdf;
 import java.nio.file.Files;
 import java.nio.file.Path;

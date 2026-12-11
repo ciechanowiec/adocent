@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.notation;
 
-import eu.ciechanowiec.adocent.facts.LegalValue;
+import eu.ciechanowiec.adocent.facts.term.LegalValue;
 import java.util.List;
 
 /**

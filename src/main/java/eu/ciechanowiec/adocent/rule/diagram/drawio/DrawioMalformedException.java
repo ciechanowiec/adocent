@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.diagram.drawio;
 
-import eu.ciechanowiec.adocent.facts.DiagramDrawioReasonMessage;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.message.DiagramDrawioReasonMessage;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 
 /**

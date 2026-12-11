@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.wording;
 
-import eu.ciechanowiec.adocent.facts.CommonMessage;
-import eu.ciechanowiec.adocent.facts.DocumentTerm;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.message.CommonMessage;
+import eu.ciechanowiec.adocent.facts.term.DocumentTerm;
 import java.util.Optional;
 
 /**

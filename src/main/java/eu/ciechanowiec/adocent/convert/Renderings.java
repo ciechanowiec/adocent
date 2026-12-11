@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.convert;
 
 import eu.ciechanowiec.adocent.config.FootnotePlacement;
 import eu.ciechanowiec.adocent.convert.docx.DocbookDocx;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import java.util.Optional;
 import org.asciidoctor.extension.Treeprocessor;

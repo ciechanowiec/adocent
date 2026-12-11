@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.Document;
-import eu.ciechanowiec.adocent.facts.DocumentStructure;
-import eu.ciechanowiec.adocent.facts.NativeFacts;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
-import eu.ciechanowiec.adocent.facts.ReferenceContext;
-import eu.ciechanowiec.adocent.facts.ReferenceDocument;
+import eu.ciechanowiec.adocent.facts.parse.DocumentStructure;
+import eu.ciechanowiec.adocent.facts.parse.NativeFacts;
+import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.parse.ReferenceContext;
+import eu.ciechanowiec.adocent.facts.parse.ReferenceDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
