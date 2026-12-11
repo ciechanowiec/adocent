@@ -10,6 +10,7 @@ import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.term.CommonField;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.rule.prose.fluff.Patronizing;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;

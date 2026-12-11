@@ -1,6 +1,11 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.prose.fluff.AntiFluffChecks;
+import eu.ciechanowiec.adocent.rule.prose.grammar.AnalyzedChecks;
+import eu.ciechanowiec.adocent.rule.prose.mechanics.MechanicsChecks;
+import eu.ciechanowiec.adocent.rule.prose.precision.PrecisionChecks;
+import eu.ciechanowiec.adocent.rule.prose.voice.VoiceChecks;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.stream.Stream;

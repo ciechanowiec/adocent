@@ -4,6 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.rule.LanguageText;
+import eu.ciechanowiec.adocent.rule.prose.mechanics.ColonCase;
+import eu.ciechanowiec.adocent.rule.prose.mechanics.Repetition;
+import eu.ciechanowiec.adocent.rule.prose.voice.Exclamation;
+import eu.ciechanowiec.adocent.rule.prose.voice.Hyperbole;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Path;
 import java.util.Set;

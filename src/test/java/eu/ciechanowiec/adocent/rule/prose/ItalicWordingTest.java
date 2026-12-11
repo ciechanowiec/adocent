@@ -6,6 +6,8 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.LanguageText;
+import eu.ciechanowiec.adocent.rule.prose.fluff.TooWordy;
+import eu.ciechanowiec.adocent.rule.prose.precision.Formal;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
