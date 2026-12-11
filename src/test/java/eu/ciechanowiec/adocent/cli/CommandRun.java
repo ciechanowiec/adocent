@@ -22,7 +22,7 @@ public record CommandRun(Path workingDirectory) {
      * AsciiDoc rather than a whole document. Those four rules read the document as a whole, so they
      * object to every such document, and their objection is not what such a test is about.
      */
-    static final String FRAGMENT_RULES = """
+    public static final String FRAGMENT_RULES = """
           Structure.DocumentHeader: off
           Structure.HTMLPreamble: off
           Structure.AboutSection: off
@@ -65,19 +65,19 @@ public record CommandRun(Path workingDirectory) {
         return this;
     }
 
-    Path document(String name) {
+    public Path document(String name) {
         return this.written(this.workingDirectory().resolve(name), TITLE);
     }
 
-    void document(String name, CharSequence content) {
+    public void document(String name, CharSequence content) {
         this.written(this.workingDirectory().resolve(name), content);
     }
 
-    void withoutFragmentRules() {
+    public void withoutFragmentRules() {
         this.configured("rules:\n" + FRAGMENT_RULES);
     }
 
-    void configured(CharSequence content) {
+    public void configured(CharSequence content) {
         this.written(this.workingDirectory().resolve(CONFIGURATION), DECLARED + content);
     }
 
@@ -85,7 +85,7 @@ public record CommandRun(Path workingDirectory) {
      * A file whose text no test reads, written where a test needs something other than a rule to
      * stand in the rules directory.
      */
-    void file(String relative) {
+    public void file(String relative) {
         this.written(this.workingDirectory().resolve(relative), PLACEHOLDER);
     }
 
@@ -116,7 +116,7 @@ public record CommandRun(Path workingDirectory) {
      * @param arguments the command and its arguments, as the command line would pass them
      * @return the exit code of the run and everything it wrote
      */
-    Outcome performWatched(String... arguments) {
+    public Outcome performWatched(String... arguments) {
         return this.performed(true, arguments);
     }
 

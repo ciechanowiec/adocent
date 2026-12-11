@@ -11,7 +11,17 @@ import tools.jackson.databind.JsonNode;
  * <p>The catalog supplies syntax and help. Command execution remains in the dispatcher, so adding
  * metadata cannot install an executable command.
  */
-final class CommandGrammar {
+public final class CommandGrammar {
+
+    /**
+     * The name of the command that previews a document as it changes.
+     */
+    public static final String WATCH = "watch";
+
+    /**
+     * The option that asks a command for its answer as JSON.
+     */
+    public static final String JSON_OPTION = "--json";
 
     static final String ROOT = "adocent";
 
@@ -23,15 +33,11 @@ final class CommandGrammar {
 
     static final String CONVERT = "convert";
 
-    static final String WATCH = "watch";
-
     static final String RULES = "rules";
 
     static final String COMPLETION = "completion";
 
     static final String FORMAT_OPTION = "--to";
-
-    static final String JSON_OPTION = "--json";
 
     private static final String DOCUMENT = "document";
 

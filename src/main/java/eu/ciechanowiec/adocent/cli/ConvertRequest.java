@@ -78,11 +78,15 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
         }
     }
 
-    /*
-     * The report is written from the files the run wrote, named the way the specification names them
-     * and measured where they can be measured.
+    /**
+     * Writes the report of the conversion from the files the run wrote, named the way the specification
+     * names them and measured where they can be measured.
+     *
+     * @param elapsed    how long the run took
+     * @param decoration whether the report is decorated for a terminal
+     * @return the report
      */
-    String reported(Elapsed elapsed, Decoration decoration) {
+    public String reported(Elapsed elapsed, Decoration decoration) {
         return new ConversionReport(
             this.name(), new ConvertedFiles(this.document(), this.shown()).listed(this.ordered().toList()), elapsed
         ).text(decoration);

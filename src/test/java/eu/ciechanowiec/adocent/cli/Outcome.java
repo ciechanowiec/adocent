@@ -23,7 +23,7 @@ public record Outcome(ExitCode code, String output, String diagnostics) {
      * @param diagnostics everything the process wrote to its standard error
      * @return what the run left behind
      */
-    static Outcome exited(int code, String output, String diagnostics) {
+    public static Outcome exited(int code, String output, String diagnostics) {
         ExitCode read = Arrays.stream(ExitCode.values())
             .filter(candidate -> candidate.code() == code)
             .findFirst()
@@ -31,11 +31,11 @@ public record Outcome(ExitCode code, String output, String diagnostics) {
         return new Outcome(read, output, diagnostics);
     }
 
-    boolean silentOnStandardOutput() {
+    public boolean silentOnStandardOutput() {
         return this.output().isEmpty();
     }
 
-    long diagnosticLines() {
+    public long diagnosticLines() {
         return this.diagnostics().lines().count();
     }
 
