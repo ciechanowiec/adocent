@@ -16,7 +16,9 @@
       "Edit(src/main/frontend/eslint.config.mjs)",
       "Edit(src/main/frontend/vitest.config.mts)",
       "Edit(src/main/frontend/.airness/npm-registry.py)",
-      "Edit(.airness/test.gitconfig)"
+      "Edit(.airness/test.gitconfig)",
+      "Edit(.airness/toolchain.properties)",
+      "Edit(.airness/toolchain.sh)"
     ]
   }
 }
