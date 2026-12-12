@@ -1,0 +1,9 @@
+SPDX-FileCopyrightText: Baidu and/or the applicable PaddleOCR rights holders
+SPDX-License-Identifier: Apache-2.0
+
+# The PP-OCRv6 small text detection model, PP-OCRv6_small_det in PaddleOCR, as RapidOCR converted it to ONNX and
+# packaged it for use with RapidOCR. RapidOCR redistributes the conversion under the license of the upstream weights,
+# Apache-2.0, and claims no ownership of them.
+# SHA-256: 090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f
+# Upstream model card: https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx
+# Model register: https://github.com/RapidAI/RapidOCR/blob/main/python/MODEL_LICENSES.md
