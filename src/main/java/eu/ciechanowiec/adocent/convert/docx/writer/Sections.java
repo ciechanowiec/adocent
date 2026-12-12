@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.convert.docx.writer;
 
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Block;
+import eu.ciechanowiec.adocent.convert.docx.writer.content.Heading;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;

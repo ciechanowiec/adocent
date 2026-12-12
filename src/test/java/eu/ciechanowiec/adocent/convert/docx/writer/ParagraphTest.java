@@ -3,6 +3,15 @@ package eu.ciechanowiec.adocent.convert.docx.writer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Body;
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Characters;
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Inlines;
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Paragraph;
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Writing;
+import eu.ciechanowiec.adocent.convert.docx.writer.look.ParagraphLook;
+import eu.ciechanowiec.adocent.convert.docx.writer.picture.PictureFiles;
+import eu.ciechanowiec.adocent.convert.docx.writer.picture.TextWidth;
+import eu.ciechanowiec.adocent.convert.docx.writer.xml.WrittenMarkup;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Path;
 import java.util.List;

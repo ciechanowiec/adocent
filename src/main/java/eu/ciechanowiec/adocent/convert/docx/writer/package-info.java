@@ -8,8 +8,8 @@
  * order. A DocBook element the writer has no reading for stops the conversion with an error naming
  * it, rather than being dropped from the document.
  *
- * <p>The readings of DocBook elements are registered in one place, {@link
- * eu.ciechanowiec.adocent.convert.docx.writer.Vocabulary}, one family of elements to a class.
+ * <p>This package writes the document as a whole: its head, its sections and its parts. The subpackages
+ * hold what that is written from, and none of them depends on this package.
  */
 @NullMarked
 package eu.ciechanowiec.adocent.convert.docx.writer;

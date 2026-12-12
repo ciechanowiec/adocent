@@ -1,5 +1,9 @@
 package eu.ciechanowiec.adocent.convert.docx.writer;
 
+import eu.ciechanowiec.adocent.convert.docx.writer.code.Highlighting;
+import eu.ciechanowiec.adocent.convert.docx.writer.code.TokenLook;
+import eu.ciechanowiec.adocent.convert.docx.writer.code.TokenStyles;
+import eu.ciechanowiec.adocent.convert.docx.writer.content.Code;
 import eu.ciechanowiec.adocent.document.engine.ThemeReading;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.ArrayList;

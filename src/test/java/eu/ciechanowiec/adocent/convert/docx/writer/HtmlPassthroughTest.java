@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.convert.docx.writer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.convert.docx.writer.xml.XmlText;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;

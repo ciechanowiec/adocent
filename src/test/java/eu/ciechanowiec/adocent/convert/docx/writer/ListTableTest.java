@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.convert.docx.writer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.convert.docx.writer.numbering.NumberingPart;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;

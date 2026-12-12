@@ -1,5 +1,19 @@
 package eu.ciechanowiec.adocent.convert.docx.writer;
 
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Block;
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Body;
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Inlines;
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Runs;
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Writing;
+import eu.ciechanowiec.adocent.convert.docx.writer.content.TextTokens;
+import eu.ciechanowiec.adocent.convert.docx.writer.look.ParagraphLook;
+import eu.ciechanowiec.adocent.convert.docx.writer.look.ParagraphStyle;
+import eu.ciechanowiec.adocent.convert.docx.writer.part.DocumentLanguage;
+import eu.ciechanowiec.adocent.convert.docx.writer.part.TableOfContents;
+import eu.ciechanowiec.adocent.convert.docx.writer.xml.Nodes;
+import eu.ciechanowiec.adocent.convert.docx.writer.xml.PartMarkup;
+import eu.ciechanowiec.adocent.convert.docx.writer.xml.WordNamespaces;
+import eu.ciechanowiec.adocent.convert.docx.writer.xml.WrittenMarkup;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.w3c.dom.Element;
@@ -43,7 +57,7 @@ record DocumentPart(DocbookDocument document, Element layout, TableOfContents co
         WrittenMarkup elements = new WrittenMarkup();
         body.into(elements).written(this.document().blocks());
         String written = elements.pieces().isEmpty() ? INDENT + NEWLINE : lines(elements);
-        return WordNamespaces.DECLARATION + NEWLINE + "<w:document" + WordNamespaces.CONTENT + ">" + NEWLINE
+        return WordNamespaces.DECLARATION + NEWLINE + WordNamespaces.contentOpening("w:document") + ">" + NEWLINE
             + "<w:body>" + NEWLINE + opening + summary + INDENT + this.contents().markup(body) + NEWLINE
             + written + this.sections() + NEWLINE + "  </w:body>" + NEWLINE + "</w:document>" + NEWLINE;
     }

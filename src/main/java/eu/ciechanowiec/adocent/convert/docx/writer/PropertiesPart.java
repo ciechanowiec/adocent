@@ -1,5 +1,9 @@
 package eu.ciechanowiec.adocent.convert.docx.writer;
 
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Block;
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Inlines;
+import eu.ciechanowiec.adocent.convert.docx.writer.xml.WordNamespaces;
+import eu.ciechanowiec.adocent.convert.docx.writer.xml.XmlText;
 import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;

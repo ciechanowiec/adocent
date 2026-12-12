@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.convert.docx.writer;
 
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Block;
 import java.util.List;
 
 /**

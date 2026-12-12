@@ -3,6 +3,8 @@ package eu.ciechanowiec.adocent.convert.docx.writer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.convert.docx.writer.content.CodeBlock;
+import eu.ciechanowiec.adocent.convert.docx.writer.xml.XmlText;
 import java.nio.file.Path;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;

@@ -1,5 +1,9 @@
 package eu.ciechanowiec.adocent.convert.docx.writer;
 
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Block;
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Body;
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Bookmark;
+import eu.ciechanowiec.adocent.convert.docx.writer.content.Heading;
 import java.util.List;
 import java.util.stream.Collectors;
 

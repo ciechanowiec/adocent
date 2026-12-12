@@ -1,5 +1,11 @@
 package eu.ciechanowiec.adocent.convert.docx.writer;
 
+import eu.ciechanowiec.adocent.convert.docx.writer.part.DocumentLanguage;
+import eu.ciechanowiec.adocent.convert.docx.writer.part.ReferencePackage;
+import eu.ciechanowiec.adocent.convert.docx.writer.part.TableOfContents;
+import eu.ciechanowiec.adocent.convert.docx.writer.part.WordArchive;
+import eu.ciechanowiec.adocent.convert.docx.writer.picture.PictureFiles;
+import eu.ciechanowiec.adocent.convert.docx.writer.xml.XmlTree;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.charset.StandardCharsets;

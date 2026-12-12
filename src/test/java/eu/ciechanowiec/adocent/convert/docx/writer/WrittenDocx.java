@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.convert.docx.writer;
 
-import eu.ciechanowiec.adocent.host.resource.CarriedResource;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.host.resource.CarriedResource;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -20,12 +20,12 @@ import lombok.SneakyThrows;
  *
  * @param parts the bytes of every part, under its name, in the order the archive lists them
  */
-record WrittenDocx(Map<String, byte[]> parts) {
+public record WrittenDocx(Map<String, byte[]> parts) {
 
     /**
      * The opening of a DocBook article, as the renderer writes it.
      */
-    static final String OPENING = """
+    public static final String OPENING = """
         <?xml version="1.0" encoding="UTF-8"?>
         <?asciidoc-toc?>
         <article xmlns="http://docbook.org/ns/docbook" xmlns:xl="http://www.w3.org/1999/xlink" \
@@ -35,12 +35,12 @@ record WrittenDocx(Map<String, byte[]> parts) {
     /**
      * The closing of a DocBook article.
      */
-    static final String CLOSING = "\n</article>\n";
+    public static final String CLOSING = "\n</article>\n";
 
     /**
      * Copies the parts so that the record holds what it was given and nothing reaches them after.
      */
-    WrittenDocx {
+    public WrittenDocx {
         parts = Collections.unmodifiableMap(new LinkedHashMap<>(parts));
     }
 
@@ -51,7 +51,7 @@ record WrittenDocx(Map<String, byte[]> parts) {
      * @param markup what the article holds
      * @return the written DOCX
      */
-    static WrittenDocx article(Path root, String markup) {
+    public static WrittenDocx article(Path root, String markup) {
         return of(root, OPENING + markup + CLOSING, "en-US");
     }
 
@@ -63,7 +63,7 @@ record WrittenDocx(Map<String, byte[]> parts) {
      * @param language the language tag of the document
      * @return the written DOCX
      */
-    static WrittenDocx of(Path root, String docbook, String language) {
+    public static WrittenDocx of(Path root, String docbook, String language) {
         return of(root, docbook, language, reference(root));
     }
 
@@ -76,7 +76,7 @@ record WrittenDocx(Map<String, byte[]> parts) {
      * @param reference the reference document
      * @return the written DOCX
      */
-    static WrittenDocx of(Path root, String docbook, String language, Path reference) {
+    public static WrittenDocx of(Path root, String docbook, String language, Path reference) {
         Path target = root.resolve("written.docx");
         new DocbookDocx(reference, language, "Contents", DocbookDocx.DEFAULT_THEME, new ProjectRepository(root))
             .written(docbook, root, target);
@@ -90,7 +90,7 @@ record WrittenDocx(Map<String, byte[]> parts) {
      * @return the copy
      */
     @SneakyThrows
-    static Path reference(Path root) {
+    public static Path reference(Path root) {
         return Files.write(
             root.resolve("reference.docx"), new CarriedResource("/embedded/conversion/reference.docx").bytes()
         );
@@ -103,7 +103,7 @@ record WrittenDocx(Map<String, byte[]> parts) {
      * @return its parts
      */
     @SneakyThrows
-    static WrittenDocx read(Path archive) {
+    public static WrittenDocx read(Path archive) {
         Map<String, byte[]> parts = new LinkedHashMap<>();
         try (ZipFile opened = new ZipFile(archive.toFile())) {
             for (ZipEntry entry : Collections.list(opened.entries())) {
@@ -125,7 +125,7 @@ record WrittenDocx(Map<String, byte[]> parts) {
      * @param name the name of the part
      * @return its text
      */
-    String text(String name) {
+    public String text(String name) {
         return new String(this.parts().get(name), StandardCharsets.UTF_8);
     }
 
@@ -135,7 +135,7 @@ record WrittenDocx(Map<String, byte[]> parts) {
      *
      * @return the lines of the body after the table of contents
      */
-    String body() {
+    public String body() {
         String document = this.text("word/document.xml");
         return document.substring(
             document.indexOf("</w:sdt>\n") + "</w:sdt>\n".length(), document.indexOf("    <w:sectPr>")
@@ -147,7 +147,7 @@ record WrittenDocx(Map<String, byte[]> parts) {
      *
      * @return the names, in the order the archive lists them
      */
-    List<String> names() {
+    public List<String> names() {
         return List.copyOf(this.parts().keySet());
     }
 }

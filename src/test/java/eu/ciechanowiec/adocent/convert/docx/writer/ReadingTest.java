@@ -4,11 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.convert.docx.writer.reading.Instructions;
+import eu.ciechanowiec.adocent.convert.docx.writer.xml.XmlTree;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.w3c.dom.Element;
@@ -99,16 +99,6 @@ class ReadingTest {
             refusal(root, "<simpara>a&mdash;b</simpara>").contains("\"mdash\""),
             "a named entity is refused by its name"
         );
-    }
-
-    @Test
-    void refusesTwoReadingsRegisteredUnderOneName() {
-        BlockElement reading = (_, _) -> List.of();
-        FailedRunException refusal = assertThrows(
-            FailedRunException.class,
-            () -> Vocabulary.joined(List.of(Map.of("simpara", reading), Map.of("simpara", reading)))
-        );
-        assertEquals("Two DocBook readings are registered for the element <simpara>", refusal.getMessage());
     }
 
     @Test

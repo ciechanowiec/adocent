@@ -6,6 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Characters;
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Inlines;
+import eu.ciechanowiec.adocent.convert.docx.writer.content.Figure;
+import eu.ciechanowiec.adocent.convert.docx.writer.content.Picture;
+import eu.ciechanowiec.adocent.convert.docx.writer.picture.PictureHeaders;
+import eu.ciechanowiec.adocent.convert.docx.writer.picture.StatedSize;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;

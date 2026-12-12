@@ -1,5 +1,19 @@
 package eu.ciechanowiec.adocent.convert.docx.writer;
 
+import eu.ciechanowiec.adocent.convert.docx.writer.body.Writing;
+import eu.ciechanowiec.adocent.convert.docx.writer.numbering.NumberingPart;
+import eu.ciechanowiec.adocent.convert.docx.writer.part.CarriedParts;
+import eu.ciechanowiec.adocent.convert.docx.writer.part.ContentTypesPart;
+import eu.ciechanowiec.adocent.convert.docx.writer.part.DocumentLanguage;
+import eu.ciechanowiec.adocent.convert.docx.writer.part.NotePart;
+import eu.ciechanowiec.adocent.convert.docx.writer.part.ReferencePackage;
+import eu.ciechanowiec.adocent.convert.docx.writer.part.RelationshipsPart;
+import eu.ciechanowiec.adocent.convert.docx.writer.part.SettingsPart;
+import eu.ciechanowiec.adocent.convert.docx.writer.part.StylesPart;
+import eu.ciechanowiec.adocent.convert.docx.writer.part.TableOfContents;
+import eu.ciechanowiec.adocent.convert.docx.writer.picture.PictureFiles;
+import eu.ciechanowiec.adocent.convert.docx.writer.picture.TextWidth;
+import eu.ciechanowiec.adocent.convert.docx.writer.xml.Nodes;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
