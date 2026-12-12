@@ -5,6 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.config.ConfiguredLanguage;
+import eu.ciechanowiec.adocent.convert.docx.DocbookText;
+import eu.ciechanowiec.adocent.convert.rendering.ConvertWorkspace;
+import eu.ciechanowiec.adocent.convert.rendering.SourceDocument;
+import eu.ciechanowiec.adocent.convert.tree.CitationTree;
+import eu.ciechanowiec.adocent.convert.tree.ExportTree;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.host.SafePath;

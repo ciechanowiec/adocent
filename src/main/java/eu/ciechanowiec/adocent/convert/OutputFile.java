@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.convert;
 
+import eu.ciechanowiec.adocent.convert.rendering.Rendering;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;

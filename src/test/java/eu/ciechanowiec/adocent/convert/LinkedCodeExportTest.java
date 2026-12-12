@@ -1,12 +1,16 @@
 package eu.ciechanowiec.adocent.convert;
 
-import static eu.ciechanowiec.adocent.convert.PaintedPages.TOLERANCE;
-import static eu.ciechanowiec.adocent.convert.PaintedPages.enclosing;
-import static eu.ciechanowiec.adocent.convert.PaintedPages.text;
+import static eu.ciechanowiec.adocent.convert.pdf.PaintedPages.TOLERANCE;
+import static eu.ciechanowiec.adocent.convert.pdf.PaintedPages.enclosing;
+import static eu.ciechanowiec.adocent.convert.pdf.PaintedPages.text;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.convert.docx.ConversionFixture;
+import eu.ciechanowiec.adocent.convert.docx.wordml.DocxArchive;
+import eu.ciechanowiec.adocent.convert.docx.wordml.WordRun;
+import eu.ciechanowiec.adocent.convert.pdf.PaintedPages;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.regex.MatchResult;

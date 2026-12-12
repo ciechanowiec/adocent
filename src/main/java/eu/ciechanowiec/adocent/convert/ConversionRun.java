@@ -2,6 +2,9 @@ package eu.ciechanowiec.adocent.convert;
 
 import eu.ciechanowiec.adocent.config.ConfiguredConversion;
 import eu.ciechanowiec.adocent.config.ConfiguredLanguage;
+import eu.ciechanowiec.adocent.convert.rendering.ConversionResources;
+import eu.ciechanowiec.adocent.convert.rendering.SourceDocument;
+import eu.ciechanowiec.adocent.convert.rendering.StagedResources;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;

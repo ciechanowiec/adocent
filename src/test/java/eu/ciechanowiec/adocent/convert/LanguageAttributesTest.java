@@ -3,6 +3,8 @@ package eu.ciechanowiec.adocent.convert;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.convert.html.LanguageAttributes;
+import eu.ciechanowiec.adocent.convert.rendering.ConvertWorkspace;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import java.nio.file.Files;

@@ -1,10 +1,17 @@
 package eu.ciechanowiec.adocent.convert;
 
 import eu.ciechanowiec.adocent.config.FootnotePlacement;
-import eu.ciechanowiec.adocent.convert.docx.DocbookDocx;
+import eu.ciechanowiec.adocent.convert.docx.DocxConversion;
+import eu.ciechanowiec.adocent.convert.html.HtmlConversion;
+import eu.ciechanowiec.adocent.convert.pdf.CompactedPdf;
+import eu.ciechanowiec.adocent.convert.pdf.PdfConversion;
+import eu.ciechanowiec.adocent.convert.rendering.ConversionResources;
+import eu.ciechanowiec.adocent.convert.rendering.Rendering;
+import eu.ciechanowiec.adocent.convert.rendering.SourceDocument;
+import eu.ciechanowiec.adocent.convert.tree.CitationTree;
+import eu.ciechanowiec.adocent.convert.tree.ExportTree;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
-import java.util.Optional;
 import org.asciidoctor.extension.Treeprocessor;
 
 /**
@@ -21,8 +28,6 @@ import org.asciidoctor.extension.Treeprocessor;
  */
 record Renderings(SourceDocument source, ParsedDocument parsed, ConversionResources resources) {
 
-    private static final String CODE_THEME = "rouge-style";
-
     /**
      * Chooses the conversion that produces one format.
      *
@@ -31,9 +36,9 @@ record Renderings(SourceDocument source, ParsedDocument parsed, ConversionResour
      */
     Rendering of(OutputFormat format) {
         return switch (format) {
-            case HTML -> new HtmlConversion(this.source(), this.tree(false, false));
+            case HTML -> new HtmlConversion(this.source(), this.tree(false));
             case PDF -> new CompactedPdf(
-                new PdfConversion(this.source(), this.tree(false, this.floating()), this.resources())
+                new PdfConversion(this.source(), this.tree(this.floating()), this.resources())
             );
             case DOCX -> this.docx();
         };
@@ -45,7 +50,7 @@ record Renderings(SourceDocument source, ParsedDocument parsed, ConversionResour
      * @return the marking, which collects the marks of the conversion it serves
      */
     SourceMarks marks() {
-        return new SourceMarks(this.resources().repository(), this.tree(false, false));
+        return new SourceMarks(this.resources().repository(), this.tree(false));
     }
 
     /**
@@ -59,36 +64,21 @@ record Renderings(SourceDocument source, ParsedDocument parsed, ConversionResour
     }
 
     /**
-     * Chooses the DOCX route, which makes citation labels and reuse bodies explicit before DocBook
-     * conversion. Its code is highlighted in the Rouge theme the document resolves, as a rendered page
-     * of it is, or in the theme a rendered page falls back to where the document names none.
+     * Chooses the DOCX route.
      *
      * @return the conversion producing the DOCX, which has not been run yet
      */
     DocxConversion docx() {
-        return new DocxConversion(
-            new SourceDocument(
-                this.source().path(), this.parsed().document().language(), this.source().attributes()
-            ),
-            this.tree(true, this.floating()),
-            this.theme(),
-            this.resources()
-        );
-    }
-
-    private String theme() {
-        return Optional.of(this.parsed().document().reading().attributes().getOrDefault(CODE_THEME, ""))
-            .filter(name -> !name.isBlank())
-            .orElse(DocbookDocx.DEFAULT_THEME);
+        return DocxConversion.of(this.source(), this.parsed(), this.resources());
     }
 
     private boolean floating() {
         return this.resources().configured().footnotes() == FootnotePlacement.FLOATING;
     }
 
-    private Treeprocessor tree(boolean docx, boolean expand) {
+    private Treeprocessor tree(boolean expand) {
         return new ExportTree(
-            new CitationTree(new CitationReading(this.parsed()), docx, expand), this.resources(), this.parsed()
+            new CitationTree(new CitationReading(this.parsed()), false, expand), this.resources(), this.parsed()
         );
     }
 }

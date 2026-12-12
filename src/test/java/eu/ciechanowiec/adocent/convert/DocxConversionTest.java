@@ -6,6 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.convert.docx.wordml.DocxArchive;
+import eu.ciechanowiec.adocent.convert.docx.wordml.WordRun;
+import eu.ciechanowiec.adocent.convert.rendering.ConvertWorkspace;
+import eu.ciechanowiec.adocent.convert.rendering.StagedResources;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.resource.JarVersion;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;

@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.convert;
 
+import eu.ciechanowiec.adocent.convert.rendering.Rendering;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

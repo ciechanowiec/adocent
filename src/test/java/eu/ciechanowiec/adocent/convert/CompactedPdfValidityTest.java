@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.config.FootnotePlacement;
+import eu.ciechanowiec.adocent.convert.pdf.CompactedPdf;
+import eu.ciechanowiec.adocent.convert.pdf.CompactionEvidence;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
 import java.nio.ByteBuffer;

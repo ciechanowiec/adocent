@@ -5,6 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.convert.pdf.CompactedPdf;
+import eu.ciechanowiec.adocent.convert.pdf.CompactionEvidence;
+import eu.ciechanowiec.adocent.convert.rendering.ConvertWorkspace;
+import eu.ciechanowiec.adocent.convert.rendering.Rendering;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.SafePath;
 import java.nio.charset.StandardCharsets;

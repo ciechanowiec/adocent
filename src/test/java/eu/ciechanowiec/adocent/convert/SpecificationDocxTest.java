@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.convert.docx.wordml.DocxArchive;
+import eu.ciechanowiec.adocent.convert.docx.wordml.WordRun;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
