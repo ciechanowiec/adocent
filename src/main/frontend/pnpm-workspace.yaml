@@ -1,5 +1,7 @@
 allowBuilds: {}
 
+disallowWorkspaceCycles: true
+
 minimumReleaseAge: 1440
 
 minimumReleaseAgeStrict: true
