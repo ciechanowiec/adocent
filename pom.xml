@@ -882,14 +882,17 @@
                             -->
                             <createDependencyReducedPom>false</createDependencyReducedPom>
                             <!--
-                                What the JAR carries is what a run reaches. Two kinds of library never
-                                are: the annotations a compiler reads and discards, and the telemetry
-                                the grammar engine reports to a collector, which a run that opens no
-                                network connection never reaches. Every artifact named here was left
-                                out of a classpath and the run repeated, and each command answered
-                                with the same bytes as before, which is how the list was arrived at
-                                and is how it should be added to. An artifact the JAR does not carry is
-                                an artifact nobody has to read an advisory about.
+                                What the JAR carries is what a run reaches. Three kinds of library never
+                                are: the annotations a compiler reads and discards; the telemetry the
+                                grammar engine reports to a collector, which a run that opens no network
+                                connection never reaches; and the native spell checker the grammar
+                                engine offers languages without a dictionary of their own, whereas
+                                English and Polish are spelled against the dictionaries their language
+                                modules carry. Every artifact named here was left out of a classpath
+                                and the run repeated, and each command answered with the same bytes as
+                                before, which is how the list was arrived at and is how it should be
+                                added to. An artifact the JAR does not carry is an artifact nobody has
+                                to read an advisory about.
                             -->
                             <artifactSet>
                                 <excludes>
@@ -919,6 +922,9 @@
                                     <exclude>*:simpleclient_tracer_otel_agent</exclude>
                                     <exclude>*:vavr</exclude>
                                     <exclude>*:vavr-match</exclude>
+                                    <exclude>com.gitlab.dumonts:hunspell</exclude>
+                                    <exclude>net.java.dev.jna:jna</exclude>
+                                    <exclude>net.java.dev.jna:jna-platform</exclude>
                                     <!--
                                         The libraries under the Lesser General Public License, which
                                         the transformers below carry whole under adocent-lib/.
@@ -1046,6 +1052,83 @@
                                     <excludes>
                                         <exclude>ai/onnxruntime/native/win-x64/**</exclude>
                                         <exclude>ai/onnxruntime/native/**/*.dSYM/**</exclude>
+                                    </excludes>
+                                </filter>
+                                <!--
+                                    The foreign-function library of JRuby likewise loads the one native
+                                    library of the platform it runs on, from the directory named after
+                                    it, and its macOS library serves both processors. The libraries of
+                                    every other operating system and processor are never loaded.
+                                -->
+                                <filter>
+                                    <artifact>com.github.jnr:jffi:native</artifact>
+                                    <includes>
+                                        <include>jni/Darwin/**</include>
+                                        <include>jni/x86_64-Linux/**</include>
+                                        <include>jni/aarch64-Linux/**</include>
+                                    </includes>
+                                </filter>
+                                <!--
+                                    The AsciiDoc libraries carry Ruby libraries that only a path a
+                                    conversion never takes loads. Templates written for a converter of
+                                    one's own are what the template engines read, and a conversion uses
+                                    the converters Asciidoctor and Asciidoctor PDF ship. The cache of
+                                    remote files serves a document allowed to read from a URL, which no
+                                    document is. The older of the two releases of the concurrency
+                                    library is never activated, because nothing asks for it and the
+                                    newer release satisfies the PDF converter, the one library that does
+                                    ask. Each library goes with its specification, so the gem loader
+                                    does not list a library it cannot find.
+                                -->
+                                <filter>
+                                    <artifact>org.asciidoctor:asciidoctorj</artifact>
+                                    <excludes>
+                                        <exclude>gems/concurrent-ruby-1.1.7/**</exclude>
+                                        <exclude>specifications/concurrent-ruby-1.1.7.gemspec</exclude>
+                                        <exclude>gems/erubis-2.7.0/**</exclude>
+                                        <exclude>specifications/erubis-2.7.0.gemspec</exclude>
+                                        <exclude>gems/haml-5.2.2/**</exclude>
+                                        <exclude>specifications/haml-5.2.2.gemspec</exclude>
+                                        <exclude>gems/open-uri-cached-0.0.5/**</exclude>
+                                        <exclude>specifications/open-uri-cached-0.0.5.gemspec</exclude>
+                                        <exclude>gems/slim-4.1.0/**</exclude>
+                                        <exclude>specifications/slim-4.1.0.gemspec</exclude>
+                                        <exclude>gems/temple-0.8.2/**</exclude>
+                                        <exclude>specifications/temple-0.8.2.gemspec</exclude>
+                                        <exclude>gems/tilt-2.0.11/**</exclude>
+                                        <exclude>specifications/tilt-2.0.11.gemspec</exclude>
+                                    </excludes>
+                                </filter>
+                                <!--
+                                    The remote services of the grammar engine stay, because a check
+                                    loads the class that would call them, and that class names their
+                                    exceptions. The interface definitions their messages were generated
+                                    from are source files, though: the generated classes carry what a
+                                    run reads of them.
+                                -->
+                                <filter>
+                                    <artifact>com.google.api.grpc:proto-google-common-protos</artifact>
+                                    <excludes>
+                                        <exclude>google/**/*.proto</exclude>
+                                    </excludes>
+                                </filter>
+                                <!--
+                                    Two libraries carry the same file under the same name, byte for
+                                    byte, and a shade keeps one of them. Naming the copy that is left
+                                    out keeps the choice from depending on the order the build reads
+                                    the libraries in.
+                                -->
+                                <filter>
+                                    <artifact>org.asciidoctor:asciidoctorj-pdf</artifact>
+                                    <excludes>
+                                        <exclude>gems/thread_safe-0.3.6-java/**</exclude>
+                                        <exclude>specifications/thread_safe-0.3.6-java.gemspec</exclude>
+                                    </excludes>
+                                </filter>
+                                <filter>
+                                    <artifact>org.jruby:jruby</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/VERSION</exclude>
                                     </excludes>
                                 </filter>
                             </filters>
