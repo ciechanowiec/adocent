@@ -1,0 +1,14 @@
+SPDX-FileCopyrightText: 2010 Rubyworks
+SPDX-FileCopyrightText: 2005 Jan Molic (OrderHash 2.0, on which Dictionary is based)
+SPDX-FileCopyrightText: 2010 Robert Klemme (LRUHash)
+SPDX-FileCopyrightText: 2006 Erik Veenstra (Memoizer)
+SPDX-FileCopyrightText: 2007 Jeena Paradies <info@jeenaparadies.net> (Ini, on which IniHash is based)
+SPDX-FileCopyrightText: 2006 Kirk Haines <khaines@enigo.com> (LinkedList)
+SPDX-FileCopyrightText: 2009 Joshua Hull (FuzzyHash)
+SPDX-FileCopyrightText: 2006 BehindLogic (HashMagic, on which PathHash is based)
+SPDX-FileCopyrightText: 2004 Jim Weirich (BlankSlate, on which BasicObject is based)
+SPDX-License-Identifier: BSD-2-Clause
+
+# The first holder is the one README.md states. The others are those NOTICE.txt lists, which says: "All copyright
+# holders have released their wares with a compatible license or have given permission for their work to be
+# distributed under the same license as Hashery."

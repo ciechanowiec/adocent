@@ -1,0 +1,12 @@
+SPDX-FileCopyrightText: Jesse Doyle along with community contributions
+SPDX-License-Identifier: Ruby OR GPL-2.0-only OR GPL-3.0-only
+
+# LICENSE of the gem, whose numbered conditions are those of the Ruby license, opens:
+#
+#   Prawn/Icon is copyrighted free software produced by Jesse Doyle along with
+#   community contributions.  See git log for authorship information.
+#
+#   Licensing terms follow:
+#
+#   You can redistribute Prawn/Icon and/or modify it under either the terms of the GPLv2
+#   or GPLv3 (see GPLv2 and GPLv3 files), or the conditions below:

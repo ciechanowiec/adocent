@@ -1,0 +1,6 @@
+SPDX-FileCopyrightText: Charles Oliver Nutter, thedarkone
+SPDX-License-Identifier: Apache-2.0
+
+# LICENSE of the gem is the Apache License 2.0 and names no holder, so the holders are the authors its gemspec
+# names. Its Java sources adapt JSR-166 classes that Doug Lea wrote with members of the JCP JSR-166 Expert Group
+# and released to the public domain.

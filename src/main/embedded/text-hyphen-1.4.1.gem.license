@@ -1,0 +1,10 @@
+SPDX-FileCopyrightText: Austin Ziegler, 2004-2012
+SPDX-License-Identifier: MIT
+
+# License.rdoc of the gem: "The Text::Hyphen library software, the application ruby-hyphen, and the library (gem)
+# as a compilation is licensed under the terms of the MIT license." It continues: "Individual language hyphenation
+# files (in the list called "Language Files") are maintained under the license described in the language file
+# itself; the copyright for these original files is held by the original authors". Those are the files under
+# lib/text/hyphen/language/1.8/ and lib/text/hyphen/language/1.9/, most of them under the LaTeX Project Public
+# License, and the Irish, Hungarian and Indonesian patterns (ga.rb, hu2.rb, id.rb) under the GNU General Public
+# License. Those three are left out of the product, which hyphenates no Irish, Hungarian or Indonesian text.

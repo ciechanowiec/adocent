@@ -1037,6 +1037,16 @@
                                         -->
                                         <exclude>module-info.class</exclude>
                                         <exclude>META-INF/versions/*/module-info.class</exclude>
+                                        <!--
+                                            What a library states for the build tools of its users is
+                                            read by those tools and never by a run: the shrinking rules
+                                            of ProGuard and R8, the reflection and resource lists of a
+                                            GraalVM native image, and the episode file the XML binding
+                                            compiler reads to reuse a library's generated classes.
+                                        -->
+                                        <exclude>META-INF/proguard/**</exclude>
+                                        <exclude>META-INF/native-image/**</exclude>
+                                        <exclude>META-INF/*.episode</exclude>
                                     </excludes>
                                 </filter>
                                 <!--
@@ -1104,12 +1114,20 @@
                                     loads the class that would call them, and that class names their
                                     exceptions. The interface definitions their messages were generated
                                     from are source files, though: the generated classes carry what a
-                                    run reads of them.
+                                    run reads of them. The same holds for the definitions of the
+                                    well-known types the protocol buffer runtime carries beside its
+                                    classes.
                                 -->
                                 <filter>
                                     <artifact>com.google.api.grpc:proto-google-common-protos</artifact>
                                     <excludes>
                                         <exclude>google/**/*.proto</exclude>
+                                    </excludes>
+                                </filter>
+                                <filter>
+                                    <artifact>com.google.protobuf:protobuf-java</artifact>
+                                    <excludes>
+                                        <exclude>google/protobuf/*.proto</exclude>
                                     </excludes>
                                 </filter>
                                 <!--
@@ -1118,6 +1136,23 @@
                                     out keeps the choice from depending on the order the build reads
                                     the libraries in.
                                 -->
+                                <!--
+                                    The PDF converter carries a few files under the GNU General Public License
+                                    beside the libraries that load them: the hyphenation patterns of Irish,
+                                    Hungarian and Indonesian, which a conversion of English or Polish never loads,
+                                    and the barcode fonts of the PostScript library, which draws no barcode for a
+                                    conversion. They are left out, so the product carries nothing it could take
+                                    only under that license.
+                                -->
+                                <filter>
+                                    <artifact>org.asciidoctor:asciidoctorj-pdf</artifact>
+                                    <excludes>
+                                        <exclude>gems/text-hyphen-1.4.1/lib/text/hyphen/language/**/ga.rb</exclude>
+                                        <exclude>gems/text-hyphen-1.4.1/lib/text/hyphen/language/**/hu2.rb</exclude>
+                                        <exclude>gems/text-hyphen-1.4.1/lib/text/hyphen/language/**/id.rb</exclude>
+                                        <exclude>gems/rghost-0.9.7/lib/rghost/ps/*.font</exclude>
+                                    </excludes>
+                                </filter>
                                 <filter>
                                     <artifact>org.asciidoctor:asciidoctorj-pdf</artifact>
                                     <excludes>

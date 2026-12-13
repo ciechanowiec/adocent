@@ -1,0 +1,7 @@
+SPDX-FileCopyrightText: 2012 Jeanine Adkisson.
+SPDX-FileCopyrightText: 2006-2012 by the respective authors of Pygments (see AUTHORS file).
+SPDX-License-Identifier: MIT AND BSD-2-Clause
+
+# LICENSE of the gem grants Rouge under the MIT license and adds: "Many of the lexers in this project are
+# adaptations of those in Pygments (pygments.org)." Those adaptations remain under the license of Pygments, which
+# the same file reproduces and which is the 2-clause BSD license.

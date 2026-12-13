@@ -1,0 +1,8 @@
+SPDX-FileCopyrightText: 2007-2008 Shairon Toledo
+SPDX-License-Identifier: MIT
+
+# The gem carries no license file and its gemspec declares no license. The MIT license and its holder are those
+# the header of lib/rghost/document.rb states, and LICENSE of the repository github.com/shairontoledo/rghost says
+# the same. The PostScript barcode fonts in lib/rghost/ps (code39.font, code128.font, ean.font, i25.font), which are
+# Copyright (C) 2001 Jan Karrman under the GNU General Public License, version 2 or later, are left out of the
+# product, which draws no barcode.
