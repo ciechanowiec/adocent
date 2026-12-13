@@ -1,0 +1,7 @@
+SPDX-FileCopyrightText: 2022 Patrick Plenefisch
+SPDX-License-Identifier: Ruby OR EPL-2.0 OR LGPL-2.1-or-later
+
+# JRuby carries the gem as a default gem. The gem ships no legal file, and its gemspec states no license. Upstream
+# commit ad2ed09c2e of byteit101/subspawn, made 34 minutes after the release, gave every gem of that repository the
+# licenses named above and added their texts. Its README says: "SubSpawn is licensed under a tri EPL/LGPL/Ruby
+# license". No copyright line exists, so the holder is the author its gemspec names.
