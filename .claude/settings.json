@@ -18,7 +18,11 @@
       "Edit(src/main/frontend/.airness/npm-registry.py)",
       "Edit(.airness/test.gitconfig)",
       "Edit(.airness/toolchain.properties)",
-      "Edit(.airness/toolchain.sh)"
+      "Edit(.airness/toolchain.sh)",
+      "Edit(.devcontainer/Dockerfile)",
+      "Edit(.devcontainer/devcontainer.json)",
+      "Edit(.devcontainer/build.sh)",
+      "Edit(.devcontainer/start-docker.sh)"
     ]
   }
 }
