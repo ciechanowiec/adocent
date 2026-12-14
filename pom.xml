@@ -1076,6 +1076,28 @@
                                     </includes>
                                 </filter>
                                 <!--
+                                    The constants of JRuby's native interface likewise come from the
+                                    classes of the operating system a run is on, which the library
+                                    finds by the name the Java runtime gives that system, and from the
+                                    stand-in classes where that system has none. The classes of
+                                    FreeBSD, DragonFly BSD, OpenBSD, Solaris, AIX and Windows are
+                                    therefore never loaded, and the one class that names any of them is
+                                    the Windows interface of the operating-system library, which JRuby
+                                    picks on Windows alone. Every command answered with the same bytes
+                                    without them.
+                                -->
+                                <filter>
+                                    <artifact>com.github.jnr:jnr-constants</artifact>
+                                    <excludes>
+                                        <exclude>jnr/constants/platform/aix/**</exclude>
+                                        <exclude>jnr/constants/platform/dragonflybsd/**</exclude>
+                                        <exclude>jnr/constants/platform/freebsd/**</exclude>
+                                        <exclude>jnr/constants/platform/openbsd/**</exclude>
+                                        <exclude>jnr/constants/platform/solaris/**</exclude>
+                                        <exclude>jnr/constants/platform/windows/**</exclude>
+                                    </excludes>
+                                </filter>
+                                <!--
                                     The AsciiDoc libraries carry Ruby libraries that only a path a
                                     conversion never takes loads. Templates written for a converter of
                                     one's own are what the template engines read, and a conversion uses
@@ -1192,6 +1214,13 @@
                                     out ends every gem lookup with an error. The listings of the
                                     directories left out here name entries nothing opens, and an entry
                                     that names no file reads as absent.
+
+                                    The OpenSSL support stays, with the Bouncy Castle archives it
+                                    loads, although no run opens a connection. The PDF converter loads
+                                    the PDF reader when it is loaded itself, and the reader loads
+                                    OpenSSL along with it, for decrypting an encrypted PDF file, whether
+                                    a document imports a page of one or not. Without it every conversion
+                                    to PDF ends in an error.
                                 -->
                                 <filter>
                                     <artifact>org.jruby:jruby-stdlib</artifact>
