@@ -1128,12 +1128,6 @@
                                     </excludes>
                                 </filter>
                                 <!--
-                                    Two libraries carry the same file under the same name, byte for
-                                    byte, and a shade keeps one of them. Naming the copy that is left
-                                    out keeps the choice from depending on the order the build reads
-                                    the libraries in.
-                                -->
-                                <!--
                                     The PDF converter carries a few files under the GNU General Public License
                                     beside the libraries that load them: the hyphenation patterns of Irish,
                                     Hungarian and Indonesian, which a conversion of English or Polish never loads,
@@ -1150,6 +1144,12 @@
                                         <exclude>gems/rghost-0.9.7/lib/rghost/ps/*.font</exclude>
                                     </excludes>
                                 </filter>
+                                <!--
+                                    Two libraries carry the same file under the same name, byte for
+                                    byte, and a shade keeps one of them. Naming the copy that is left
+                                    out keeps the choice from depending on the order the build reads
+                                    the libraries in.
+                                -->
                                 <filter>
                                     <artifact>org.asciidoctor:asciidoctorj-pdf</artifact>
                                     <excludes>
@@ -1157,10 +1157,61 @@
                                         <exclude>specifications/thread_safe-0.3.6-java.gemspec</exclude>
                                     </excludes>
                                 </filter>
+                                <!--
+                                    Both archives of JRuby carry META-INF/VERSION, which states the
+                                    release of JRuby. Nothing reads it, and in this archive it would
+                                    read as the version of adocent, which the manifest states. This
+                                    filter leaves out one copy and the next filter the other.
+                                -->
                                 <filter>
                                     <artifact>org.jruby:jruby</artifact>
                                     <excludes>
                                         <exclude>META-INF/VERSION</exclude>
+                                    </excludes>
+                                </filter>
+                                <!--
+                                    The standard library of JRuby carries a whole Ruby installation,
+                                    of which a run loads libraries and nothing else. Left out is what
+                                    only a person working with Ruby at a terminal reaches: the
+                                    launchers of Windows; the process library of every platform but
+                                    the three the installer accepts, since the one named after the
+                                    platform a run is on is the one loaded; the archives the bundled
+                                    gems were installed from, which only reinstalling a gem reads; the
+                                    manual pages and new-gem templates of Bundler and the page
+                                    templates of RDoc, which only their commands read; and the
+                                    documentation of the bundled gems and the tests of Minitest, which
+                                    belong to no library. Every command answered with the same bytes
+                                    without them.
+
+                                    The launchers of the other platforms stay, because the embedding
+                                    interface of JRuby finds its home in an archive by the compiler
+                                    launcher. The bundled gems stay too, test-unit, Minitest and Power
+                                    Assert among them. JRuby lists each directory of the installation
+                                    in a .jrubydir file the filter cannot edit, and the gem loader opens
+                                    every specification that listing names, so a specification left
+                                    out ends every gem lookup with an error. The listings of the
+                                    directories left out here name entries nothing opens, and an entry
+                                    that names no file reads as absent.
+                                -->
+                                <filter>
+                                    <artifact>org.jruby:jruby-stdlib</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/VERSION</exclude>
+                                        <exclude>META-INF/jruby.home/bin/*.bat</exclude>
+                                        <exclude>META-INF/jruby.home/bin/*.dll</exclude>
+                                        <exclude>META-INF/jruby.home/bin/*.exe</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/stdlib/libfixposix/binary/armv6-linux/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/stdlib/libfixposix/binary/armv7-linux/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/stdlib/libfixposix/binary/x86-freebsd/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/stdlib/libfixposix/binary/x86-linux/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/stdlib/libfixposix/binary/x86_64-darwin/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/stdlib/libfixposix/binary/x86_64-freebsd/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/gems/shared/cache/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/stdlib/bundler/man/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/stdlib/bundler/templates/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/stdlib/rdoc/generator/template/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/gems/shared/gems/*/doc/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/gems/shared/gems/minitest-5.15.0/test/**</exclude>
                                     </excludes>
                                 </filter>
                             </filters>
