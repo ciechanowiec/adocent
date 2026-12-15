@@ -23,6 +23,13 @@
     Go or the JavaScript implementation while the scan compares the version alone. The implementations are
     versioned apart from one another, so no release of the Java library answers any of them.
 
+    The last five entries concern two Ubuntu packages of the Airness 1.0.17 dev container image, which
+    Extended verification looks up in OSV: libpango-1.0-0 1.57.0-1, one of the system libraries the pinned
+    Chromium needs, and rust-coreutils 0.10.0-1ubuntu2~26.04.1, the base system's coreutils. Ubuntu published
+    the fixed versions on 2026-12-14, after Airness 1.0.17 built that image, so no Airness release holds them
+    yet. Each entry names the package by the exact version the finding prints, so an Airness upgrade that
+    replaces it leaves the entry excusing nothing, and that fails the build until the entry is removed.
+
     The plugin runs with failBuildOnUnusedSuppressionRule, so a rule that stops matching fails the build rather
     than outliving what it was written for. Nothing here raises the CVSS threshold: it stays at zero and each
     exception is written out one advisory at a time.
@@ -259,5 +266,73 @@
         ]]></notes>
         <packageUrl regex="true">^pkg:maven/io\.opentelemetry/opentelemetry-context@1\.42\.1$</packageUrl>
         <cve>CVE-2026-54285</cve>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+            Added 2026-12-15. USN-9792-1 is the Ubuntu notice for two Pango defects in text layout, an
+            out-of-bounds write in attribute-based break tailoring and a stack-based buffer overflow for text
+            with letter-spacing attributes. Both need an attacker to supply the text that Pango lays out. In the
+            dev container, Pango is reached only through the pinned Chromium, and that Chromium opens only pages
+            the build produces from this repository: the compliance report and the preview pages the browser
+            sweep visits. No text from outside the repository reaches it.
+
+            Mitigation: Ubuntu fixed the package in 1.57.0-1ubuntu0.1. The entry is removed when adocent moves
+            to an Airness release whose dev container holds that version.
+        ]]></notes>
+        <packageUrl>pkg:deb/ubuntu/libpango-1.0-0@1.57.0-1?distro=ubuntu-26.04</packageUrl>
+        <vulnerabilityName>USN-9792-1</vulnerabilityName>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+            Added 2026-12-15. UBUNTU-CVE-2026-147322 is the out-of-bounds write in Pango's attribute-based
+            break tailoring, which USN-9792-1 also covers. It needs an attacker to supply the text that Pango
+            lays out. In the dev container, Pango is reached only through the pinned Chromium, which opens only
+            the compliance report and the preview pages the build produces from this repository.
+
+            Mitigation: Ubuntu fixed the package in 1.57.0-1ubuntu0.1. The entry is removed when adocent moves
+            to an Airness release whose dev container holds that version.
+        ]]></notes>
+        <packageUrl>pkg:deb/ubuntu/libpango-1.0-0@1.57.0-1?distro=ubuntu-26.04</packageUrl>
+        <vulnerabilityName>UBUNTU-CVE-2026-147322</vulnerabilityName>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+            Added 2026-12-15. UBUNTU-CVE-2026-147323 is the stack-based buffer overflow in Pango for text with
+            letter-spacing attributes, which USN-9792-1 also covers. It needs an attacker to supply the text that
+            Pango lays out. In the dev container, Pango is reached only through the pinned Chromium, which opens
+            only the compliance report and the preview pages the build produces from this repository.
+
+            Mitigation: Ubuntu fixed the package in 1.57.0-1ubuntu0.1. The entry is removed when adocent moves
+            to an Airness release whose dev container holds that version.
+        ]]></notes>
+        <packageUrl>pkg:deb/ubuntu/libpango-1.0-0@1.57.0-1?distro=ubuntu-26.04</packageUrl>
+        <vulnerabilityName>UBUNTU-CVE-2026-147323</vulnerabilityName>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+            Added 2026-12-15. USN-9800-1 is the Ubuntu notice for defects in the id utility of uutils coreutils,
+            which reports group information wrongly when the real and effective group IDs differ. The defect
+            matters only to a script that makes an access decision from the output of id. No script in this
+            repository and none of the dev container files call id, and the container enforces access through
+            file permissions, which do not depend on that output.
+
+            Mitigation: Ubuntu fixed the package in 0.10.0-1ubuntu2~26.04.2. The entry is removed when adocent
+            moves to an Airness release whose dev container holds that version.
+        ]]></notes>
+        <packageUrl>pkg:deb/ubuntu/rust-coreutils@0.10.0-1ubuntu2~26.04.1?distro=ubuntu-26.04</packageUrl>
+        <vulnerabilityName>USN-9800-1</vulnerabilityName>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+            Added 2026-12-15. UBUNTU-CVE-2026-35370 is the defect in the id utility of uutils coreutils that
+            computes the groups= section from the real group ID instead of the effective one, which USN-9800-1
+            also covers. It matters only to a script that makes an access decision from the output of id. No
+            script in this repository and none of the dev container files call id.
+
+            Mitigation: Ubuntu fixed the package in 0.10.0-1ubuntu2~26.04.2. The entry is removed when adocent
+            moves to an Airness release whose dev container holds that version.
+        ]]></notes>
+        <packageUrl>pkg:deb/ubuntu/rust-coreutils@0.10.0-1ubuntu2~26.04.1?distro=ubuntu-26.04</packageUrl>
+        <vulnerabilityName>UBUNTU-CVE-2026-35370</vulnerabilityName>
     </suppress>
 </suppressions>
