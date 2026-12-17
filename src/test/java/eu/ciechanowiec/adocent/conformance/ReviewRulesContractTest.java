@@ -134,6 +134,15 @@ class ReviewRulesContractTest {
 
     @ParameterizedTest
     @ValueSource(strings = {ENGLISH, POLISH})
+    void listsChecksInGuidelineOrder(String language) {
+        List<String> ids = ids(language);
+        List<Integer> positions = CATALOG.required("checks").valueStream()
+            .flatMap(entry -> strings(entry.required(language)).stream()).map(ids::indexOf).toList();
+        assertEquals(positions.stream().sorted().distinct().toList(), positions);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {ENGLISH, POLISH})
     void listsProceduresFromTheFinalReviewInGuidelineOrder(String language) {
         List<String> procedures = CATALOG.required("procedures").valueStream()
             .flatMap(entry -> strings(entry.required(language)).stream()).toList();

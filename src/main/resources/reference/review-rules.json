@@ -2,6 +2,14 @@
   "checks": [
     {
       "en": [
+        "write-an-abstract"
+      ],
+      "pl": [
+        "samodzielne-streszczenie"
+      ]
+    },
+    {
+      "en": [
         "distribute-by-domain-not-by-prompt"
       ],
       "pl": [
@@ -34,6 +42,14 @@
     },
     {
       "en": [
+        "set-the-stage"
+      ],
+      "pl": [
+        "wprowadzenie-przed-szczegolami"
+      ]
+    },
+    {
+      "en": [
         "purpose-before-mechanism"
       ],
       "pl": [
@@ -50,18 +66,14 @@
     },
     {
       "en": [
-        "headings-as-promises"
+        "headings-as-promises",
+        "heading-labels",
+        "declarative-headings"
       ],
       "pl": [
-        "naglowki-zgodne-z-trescia"
-      ]
-    },
-    {
-      "en": [
-        "heading-labels"
-      ],
-      "pl": [
-        "krotkie-jednoznaczne-naglowki"
+        "naglowki-zgodne-z-trescia",
+        "krotkie-jednoznaczne-naglowki",
+        "naglowki-rzeczownikowe"
       ]
     },
     {
@@ -82,27 +94,19 @@
     },
     {
       "en": [
-        "cross-references",
-        "explicit-anchors"
+        "defined-terms"
       ],
       "pl": [
-        "odwolania",
-        "jawne-kotwice"
+        "terminy-zdefiniowane"
       ]
     },
     {
       "en": [
-        "concrete-vocabulary"
-      ],
-      "pl": [
-        "konkretne-slownictwo"
-      ]
-    },
-    {
-      "en": [
+        "concrete-vocabulary",
         "plain-names-for-plain-things"
       ],
       "pl": [
+        "konkretne-slownictwo",
         "proste-nazwy"
       ]
     },
@@ -116,10 +120,36 @@
     },
     {
       "en": [
+        "active-voice-and-named-actor",
+        "direct-verbs"
+      ],
+      "pl": [
+        "strona-czynna-i-wykonawca",
+        "bezposrednie-czasowniki"
+      ]
+    },
+    {
+      "en": [
+        "affirmative-before-negative"
+      ],
+      "pl": [
+        "twierdzenie-przed-przeczeniem"
+      ]
+    },
+    {
+      "en": [
         "natural-phrasing"
       ],
       "pl": [
         "naturalne-sformulowania"
+      ]
+    },
+    {
+      "en": [
+        "person"
+      ],
+      "pl": [
+        "osoba-gramatyczna"
       ]
     },
     {
@@ -140,26 +170,98 @@
     },
     {
       "en": [
-        "no-filler-phrases"
+        "no-marketing"
       ],
       "pl": [
-        "bez-pustych-zwrotow"
+        "bez-etykiet-reklamowych"
       ]
     },
     {
       "en": [
-        "no-empty-transitions"
+        "no-filler-phrases",
+        "no-empty-transitions",
+        "no-throat-clearing"
       ],
       "pl": [
-        "bez-pustych-lacznikow"
+        "bez-pustych-zwrotow",
+        "bez-pustych-lacznikow",
+        "poczatek-z-trescia"
       ]
     },
     {
       "en": [
+        "no-redundant-qualifiers"
+      ],
+      "pl": [
+        "bez-zbednych-okreslen"
+      ]
+    },
+    {
+      "en": [
+        "inclusive-language"
+      ],
+      "pl": [
+        "jezyk-wlaczajacy"
+      ]
+    },
+    {
+      "en": [
+        "literal-wording",
+        "translatable-phrasing"
+      ],
+      "pl": [
+        "doslowne-sformulowania",
+        "sformulowania-do-tlumaczenia"
+      ]
+    },
+    {
+      "en": [
+        "show-then-tell",
+        "realistic-examples",
         "mark-illustrative-cases"
       ],
       "pl": [
+        "wyjasnienia-przed-przykladami",
+        "realistyczne-przyklady",
         "oznaczanie-przykladow"
+      ]
+    },
+    {
+      "en": [
+        "diagrams-and-prose"
+      ],
+      "pl": [
+        "diagramy-i-tekst"
+      ]
+    },
+    {
+      "en": [
+        "show-then-tell-technical-form",
+        "self-contained-snippets"
+      ],
+      "pl": [
+        "konkretne-przyklady-oprogramowania",
+        "samodzielne-fragmenty-kodu"
+      ]
+    },
+    {
+      "en": [
+        "paragraph-headers"
+      ],
+      "pl": [
+        "naglowki-akapitow"
+      ]
+    },
+    {
+      "en": [
+        "explicit-anchors",
+        "anchor-placement",
+        "internal-references-with-xref"
+      ],
+      "pl": [
+        "jawne-kotwice",
+        "umiejscowienie-kotwic",
+        "odwolania-do-definicji"
       ]
     },
     {
@@ -214,15 +316,6 @@
     }
   ],
   "notListed": [
-    {
-      "en": [
-        "write-an-abstract"
-      ],
-      "pl": [
-        "samodzielne-streszczenie"
-      ],
-      "reason": "Outside the default review. Built-in lint rules check parts of it."
-    },
     {
       "en": [
         "consistent-statements"
@@ -324,28 +417,10 @@
     },
     {
       "en": [
-        "set-the-stage"
-      ],
-      "pl": [
-        "wprowadzenie-przed-szczegolami"
-      ],
-      "reason": "Outside the default review."
-    },
-    {
-      "en": [
         "section-nesting"
       ],
       "pl": [
         "zagniezdzenie-sekcji"
-      ],
-      "reason": "Outside the default review. Built-in lint rules check parts of it."
-    },
-    {
-      "en": [
-        "declarative-headings"
-      ],
-      "pl": [
-        "naglowki-rzeczownikowe"
       ],
       "reason": "Outside the default review. Built-in lint rules check parts of it."
     },
@@ -356,7 +431,7 @@
       "pl": [
         "jeden-akapit-jeden-temat"
       ],
-      "reason": "The procedure Review of Each Paragraph's Topic and Connections applies it."
+      "reason": "The procedure Review of Paragraph Topics, Connections, and Sentence Order applies it."
     },
     {
       "en": [
@@ -378,6 +453,15 @@
     },
     {
       "en": [
+        "cross-references"
+      ],
+      "pl": [
+        "odwolania"
+      ],
+      "reason": "Outside the default review. Built-in lint rules check parts of it."
+    },
+    {
+      "en": [
         "section-reference-qualifiers"
       ],
       "pl": [
@@ -393,15 +477,6 @@
         "scisle-nazewnictwo"
       ],
       "reason": "The procedure Review of Terminology Consistency applies it."
-    },
-    {
-      "en": [
-        "defined-terms"
-      ],
-      "pl": [
-        "terminy-zdefiniowane"
-      ],
-      "reason": "Outside the default review."
     },
     {
       "en": [
@@ -450,33 +525,6 @@
     },
     {
       "en": [
-        "active-voice-and-named-actor"
-      ],
-      "pl": [
-        "strona-czynna-i-wykonawca"
-      ],
-      "reason": "Outside the default review."
-    },
-    {
-      "en": [
-        "direct-verbs"
-      ],
-      "pl": [
-        "bezposrednie-czasowniki"
-      ],
-      "reason": "Outside the default review. Built-in lint rules check parts of it."
-    },
-    {
-      "en": [
-        "affirmative-before-negative"
-      ],
-      "pl": [
-        "twierdzenie-przed-przeczeniem"
-      ],
-      "reason": "Outside the default review."
-    },
-    {
-      "en": [
         "avoid-parentheses"
       ],
       "pl": [
@@ -501,42 +549,6 @@
         "czas-i-tryb"
       ],
       "reason": "Outside the default review."
-    },
-    {
-      "en": [
-        "person"
-      ],
-      "pl": [
-        "osoba-gramatyczna"
-      ],
-      "reason": "Outside the default review."
-    },
-    {
-      "en": [
-        "no-marketing"
-      ],
-      "pl": [
-        "bez-etykiet-reklamowych"
-      ],
-      "reason": "Outside the default review."
-    },
-    {
-      "en": [
-        "no-throat-clearing"
-      ],
-      "pl": [
-        "poczatek-z-trescia"
-      ],
-      "reason": "Outside the default review."
-    },
-    {
-      "en": [
-        "no-redundant-qualifiers"
-      ],
-      "pl": [
-        "bez-zbednych-okreslen"
-      ],
-      "reason": "Outside the default review. Built-in lint rules check parts of it."
     },
     {
       "en": [
@@ -567,60 +579,6 @@
     },
     {
       "en": [
-        "inclusive-language"
-      ],
-      "pl": [
-        "jezyk-wlaczajacy"
-      ],
-      "reason": "Outside the default review. Built-in lint rules check parts of it."
-    },
-    {
-      "en": [
-        "literal-wording"
-      ],
-      "pl": [
-        "doslowne-sformulowania"
-      ],
-      "reason": "Outside the default review."
-    },
-    {
-      "en": [
-        "translatable-phrasing"
-      ],
-      "pl": [
-        "sformulowania-do-tlumaczenia"
-      ],
-      "reason": "Outside the default review."
-    },
-    {
-      "en": [
-        "show-then-tell"
-      ],
-      "pl": [
-        "wyjasnienia-przed-przykladami"
-      ],
-      "reason": "Outside the default review."
-    },
-    {
-      "en": [
-        "realistic-examples"
-      ],
-      "pl": [
-        "realistyczne-przyklady"
-      ],
-      "reason": "Outside the default review."
-    },
-    {
-      "en": [
-        "diagrams-and-prose"
-      ],
-      "pl": [
-        "diagramy-i-tekst"
-      ],
-      "reason": "Outside the default review. Built-in lint rules check parts of it."
-    },
-    {
-      "en": [
         "alt-text-and-captions"
       ],
       "pl": [
@@ -630,30 +588,12 @@
     },
     {
       "en": [
-        "show-then-tell-technical-form"
-      ],
-      "pl": [
-        "konkretne-przyklady-oprogramowania"
-      ],
-      "reason": "Outside the default review."
-    },
-    {
-      "en": [
         "show-the-wire"
       ],
       "pl": [
         "pelne-komunikaty-protokolu"
       ],
       "reason": "Outside the default review."
-    },
-    {
-      "en": [
-        "self-contained-snippets"
-      ],
-      "pl": [
-        "samodzielne-fragmenty-kodu"
-      ],
-      "reason": "Outside the default review. Built-in lint rules check parts of it."
     },
     {
       "en": [
@@ -711,37 +651,10 @@
     },
     {
       "en": [
-        "paragraph-headers"
-      ],
-      "pl": [
-        "naglowki-akapitow"
-      ],
-      "reason": "Outside the default review. Built-in lint rules check parts of it."
-    },
-    {
-      "en": [
         "continuation-content"
       ],
       "pl": [
         "tresc-kontynuacji"
-      ],
-      "reason": "Outside the default review. Built-in lint rules check parts of it."
-    },
-    {
-      "en": [
-        "anchor-placement"
-      ],
-      "pl": [
-        "umiejscowienie-kotwic"
-      ],
-      "reason": "Outside the default review. Built-in lint rules check parts of it."
-    },
-    {
-      "en": [
-        "internal-references-with-xref"
-      ],
-      "pl": [
-        "odwolania-do-definicji"
       ],
       "reason": "Outside the default review. Built-in lint rules check parts of it."
     },
