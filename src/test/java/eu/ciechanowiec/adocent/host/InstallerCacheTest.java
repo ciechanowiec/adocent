@@ -31,7 +31,11 @@ class InstallerCacheTest {
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertTrue(outcome.completed(), outcome.diagnostics());
         assertEquals("cache", Files.readString(cache(sandbox)));
-        assertTrue(outcome.output().contains("The startup cache is written to " + cache(sandbox)), outcome.output());
+        assertTrue(outcome.output().contains("Trained the startup cache"), outcome.output());
+        assertTrue(
+            outcome.output().lines().anyMatch(line -> line.contains("adocent.aot") && line.endsWith("startup cache")),
+            outcome.output()
+        );
         try (Stream<Path> left = Files.list(sandbox.temporary())) {
             assertEquals(List.of(), left.toList());
         }

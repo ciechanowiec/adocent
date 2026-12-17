@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -162,7 +163,7 @@ class InstallerCompletionTest {
     void writesTheBlockToTheStartupFileTheAccountsShellReads(
         String shell, String startup, @TempDir Path root
     ) {
-        InstallerSandbox sandbox = InstallerSandbox.in(root, shell);
+        InstallerSandbox sandbox = InstallerSandbox.in(root, shell, Map.of());
         RecordingProgram.java(sandbox.tools(), BANNER, 0);
         RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());

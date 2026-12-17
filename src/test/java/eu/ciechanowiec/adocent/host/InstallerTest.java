@@ -203,7 +203,7 @@ class InstallerTest {
         RecordingProgram.java(sandbox.tools(), BANNER, 0);
         RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
-        assertTrue(outcome.output().contains(sandbox.binDirectory() + " is not on PATH"), outcome.output());
+        assertTrue(outcome.output().contains("~/.local/bin is not on PATH"), outcome.output());
         assertTrue(outcome.output().contains(EXPORT), outcome.output());
     }
 

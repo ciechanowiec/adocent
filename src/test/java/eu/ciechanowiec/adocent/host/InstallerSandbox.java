@@ -21,7 +21,7 @@ import lombok.SneakyThrows;
  * rather than an arrangement it was told about. Regular files keep JUnit cleanup from reporting every
  * link to a system utility as a link whose target lies outside the temporary directory.
  */
-record InstallerSandbox(Path root, String shell) {
+record InstallerSandbox(Path root, String shell, Map<String, String> terminal) {
 
     private static final String SHELL = "/bin/sh";
 
@@ -35,7 +35,8 @@ record InstallerSandbox(Path root, String shell) {
     private static final Path INSTALLER = Path.of("install.sh").toAbsolutePath();
 
     private static final List<String> UTILITIES = List.of(
-        "cat", "chmod", "cp", "cut", "grep", "head", "mkdir", "mktemp", "mv", "rm", "sed", "unzip"
+        "cat", "chmod", "cp", "cut", "date", "grep", "head", "mkdir", "mktemp", "mv", "rm", "sed", "sleep", "tail",
+        "unzip", "wc"
     );
 
     /*
@@ -55,6 +56,10 @@ record InstallerSandbox(Path root, String shell) {
      */
     private static final List<String> STANDARD_PATH = standardPath();
 
+    InstallerSandbox {
+        terminal = Map.copyOf(terminal);
+    }
+
     /**
      * Lays out an account with an empty toolchain and nothing installed in it.
      *
@@ -62,29 +67,46 @@ record InstallerSandbox(Path root, String shell) {
      * @return the account the installer will be pointed at
      */
     static InstallerSandbox in(Path root) {
-        return in(root, SHELL);
+        return in(root, SHELL, Map.of());
     }
 
     /**
-     * Lays out an account whose reader logs in with the given shell.
+     * Lays out an account whose reader logs in with the given shell, at a terminal described as given.
      *
      * <p>The installer reads the shell to pick the startup file it writes its completion block to,
      * so an account that names one is how the reading of a particular shell is put in front of it.
+     * A run of a test reaches no terminal, so its streams are plain unless the environment states
+     * otherwise, and the variables are how a run is told what the reader's terminal accepts.
      *
-     * @param root  the directory this run may write in, and nothing outside it
-     * @param shell the shell this account logs in with
+     * @param root     the directory this run may write in, and nothing outside it
+     * @param shell    the shell this account logs in with
+     * @param terminal the variables that describe the reader's terminal, such as NO_COLOR
      * @return the account the installer will be pointed at
      */
     @SneakyThrows
-    static InstallerSandbox in(Path root, String shell) {
-        InstallerSandbox sandbox = new InstallerSandbox(root, shell);
+    static InstallerSandbox in(Path root, String shell, Map<String, String> terminal) {
+        InstallerSandbox sandbox = new InstallerSandbox(root, shell, terminal);
         Files.createDirectories(sandbox.home());
         Files.createDirectories(sandbox.tools());
         Files.createDirectories(sandbox.temporary());
         Files.createDirectories(sandbox.elsewhere());
         UTILITIES.forEach(sandbox::forward);
-        sandbox.forwardDigesters();
+        /*
+         * The run is given every digest tool this machine carries, and no account is laid out at all
+         * when it carries neither, because a run that found none would be refused by the installer for
+         * a reason no test of the installer is about.
+         */
+        List<String> digesters = DIGESTERS.stream().filter(name -> found(name).isPresent()).toList();
+        if (digesters.isEmpty()) {
+            throw new FailedRunException("This machine has no sha256sum and no shasum for the installer");
+        }
+        digesters.forEach(sandbox::forward);
         return sandbox;
+    }
+
+    @Override
+    public Map<String, String> terminal() {
+        return Map.copyOf(this.terminal);
     }
 
     Path home() {
@@ -214,21 +236,9 @@ record InstallerSandbox(Path root, String shell) {
         environment.put("PATH", path);
         environment.put("TMPDIR", this.temporary().toString());
         environment.put(ACCOUNT_SHELL, this.shell());
+        environment.putAll(this.terminal());
         int code = builder.start().waitFor();
         return new InstallerOutcome(code, Files.readString(output), Files.readString(diagnostics));
-    }
-
-    /*
-     * Gives the run every digest tool this machine carries, and refuses to lay out an account at all
-     * when it carries neither, because a run that found none would be refused by the installer for a
-     * reason no test of the installer is about.
-     */
-    private void forwardDigesters() {
-        List<String> carried = DIGESTERS.stream().filter(name -> found(name).isPresent()).toList();
-        if (carried.isEmpty()) {
-            throw new FailedRunException("This machine has no sha256sum and no shasum for the installer");
-        }
-        carried.forEach(this::forward);
     }
 
     @SneakyThrows

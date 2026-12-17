@@ -46,8 +46,11 @@ class InstallerPlatformTest {
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertEquals(1, outcome.code());
         assertEquals(
-            "adocent runs on macOS with Apple Silicon and on Linux on x64 or arm64, and the java on PATH runs on "
-                + "%s %s%n".formatted(system, processor),
+            PlainInstallerText.refused(
+                "adocent runs on macOS with Apple Silicon and on Linux on x64 or arm64, and the java on PATH runs on "
+                    + "%s %s".formatted(system, processor),
+                PlainInstallerText.NOTHING
+            ),
             outcome.diagnostics()
         );
         assertFalse(Files.exists(sandbox.jar()));

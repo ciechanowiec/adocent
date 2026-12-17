@@ -100,6 +100,7 @@ cd adocent
 ./install.sh
 ----
 . The xref:#installer[installer] uses the local application archive when present and otherwise builds it with Maven. The installer then installs a xref:#launcher[launcher] for the current account. No elevated permission is needed.
+. In a terminal, the xref:#installer[installer] shows the Maven build as one progress line. If the build fails, the installer prints Maven's error lines and keeps the full build log in the temporary directory. Elsewhere, Maven's output appears unchanged.
 . The [[launcher]]_launcher_ is the installed `adocent` command. The launcher and application archive are installed under `$HOME/.local/bin/`. If that directory isn't on `PATH`, follow the export command printed by the xref:#installer[installer]. The libraries that the archive carries are unpacked into `$HOME/.local/bin/adocent-lib/`. Verify the installation:
 +
 [source,bash]

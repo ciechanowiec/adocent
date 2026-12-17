@@ -26,7 +26,7 @@ class InstallerRefusalTest {
 
     private static final String PRIOR_LIBRARY = "the library this account was already running";
 
-    private static final String RESTORED = "The prior adocent JAR, libraries and launcher were put back.";
+    private static final String RESTORED = "Restored the prior adocent JAR, libraries and launcher";
 
     private static final String RECORDED = RecordingProgram.digestOf(RELEASE_JAR);
 
@@ -36,7 +36,10 @@ class InstallerRefusalTest {
         RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertEquals(1, outcome.code());
-        assertEquals("adocent needs Java 25, and no java is on PATH\n", outcome.diagnostics());
+        assertEquals(
+            PlainInstallerText.refused("adocent needs Java 25, and no java is on PATH", PlainInstallerText.NOTHING),
+            outcome.diagnostics()
+        );
         assertFalse(Files.exists(sandbox.jar()));
     }
 
@@ -47,7 +50,14 @@ class InstallerRefusalTest {
         RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertEquals(1, outcome.code());
-        assertEquals("adocent needs Java 25, and the java on PATH is Java 17\n", outcome.diagnostics());
+        assertEquals(
+            PlainInstallerText.refused(
+                "adocent needs Java 25, and the java on PATH is Java 17",
+                PlainInstallerText.found(sandbox.tools().resolve("java")),
+                PlainInstallerText.NOTHING
+            ),
+            outcome.diagnostics()
+        );
         assertFalse(Files.exists(sandbox.jar()));
     }
 
@@ -58,7 +68,14 @@ class InstallerRefusalTest {
         RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertEquals(1, outcome.code());
-        assertEquals("adocent needs Java 25, and the java on PATH reports no version\n", outcome.diagnostics());
+        assertEquals(
+            PlainInstallerText.refused(
+                "adocent needs Java 25, and the java on PATH reports no version",
+                PlainInstallerText.found(sandbox.tools().resolve("java")),
+                PlainInstallerText.NOTHING
+            ),
+            outcome.diagnostics()
+        );
     }
 
     @Test
@@ -67,7 +84,12 @@ class InstallerRefusalTest {
         RecordingProgram.java(sandbox.tools(), BANNER, 0);
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertEquals(1, outcome.code());
-        assertEquals("adocent needs curl to download the adocent JAR, and it is not on PATH\n", outcome.diagnostics());
+        assertEquals(
+            PlainInstallerText.refused(
+                "adocent needs curl to download the adocent JAR, and it is not on PATH", PlainInstallerText.NOTHING
+            ),
+            outcome.diagnostics()
+        );
         assertFalse(Files.exists(sandbox.jar()));
     }
 
@@ -86,8 +108,11 @@ class InstallerRefusalTest {
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertEquals(1, outcome.code());
         assertEquals(
-            "The downloaded adocent JAR has digest %s, and the release records %s%n".formatted(
-                RecordingProgram.digestOf("a JAR the release never published"), RECORDED
+            PlainInstallerText.refused(
+                "The downloaded adocent JAR has digest %s, and the release records %s".formatted(
+                    RecordingProgram.digestOf("a JAR the release never published"), RECORDED
+                ),
+                PlainInstallerText.UNCHANGED
             ),
             outcome.diagnostics()
         );
@@ -103,7 +128,12 @@ class InstallerRefusalTest {
         priorInstallation(sandbox);
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertEquals(1, outcome.code());
-        assertEquals("The latest GitHub Release records no digest for the adocent JAR\n", outcome.diagnostics());
+        assertEquals(
+            PlainInstallerText.refused(
+                "The latest GitHub Release records no digest for the adocent JAR", PlainInstallerText.UNCHANGED
+            ),
+            outcome.diagnostics()
+        );
         assertEquals(PRIOR_JAR, LabelledJar.installedIn(sandbox));
     }
 
@@ -120,7 +150,10 @@ class InstallerRefusalTest {
         InstallerOutcome outcome = sandbox.install(sandbox.sourceRepository());
         assertEquals(1, outcome.code());
         assertEquals(
-            "adocent needs mvn to build the adocent JAR from this source repository, and it is not on PATH\n",
+            PlainInstallerText.refused(
+                "adocent needs mvn to build the adocent JAR from this source repository, and it is not on PATH",
+                PlainInstallerText.UNCHANGED
+            ),
             outcome.diagnostics()
         );
         assertEquals(PRIOR_JAR, LabelledJar.installedIn(sandbox));
@@ -174,7 +207,10 @@ class InstallerRefusalTest {
         InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
         assertEquals(1, outcome.code());
         assertEquals(
-            "adocent needs unzip to unpack the libraries the adocent JAR carries, and it is not on PATH\n",
+            PlainInstallerText.refused(
+                "adocent needs unzip to unpack the libraries the adocent JAR carries, and it is not on PATH",
+                PlainInstallerText.UNCHANGED
+            ),
             outcome.diagnostics()
         );
         assertEquals(PRIOR_JAR, LabelledJar.installedIn(sandbox));
