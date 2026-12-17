@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.host;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -44,6 +45,15 @@ record InstallerSandbox(Path root, String shell) {
      * compute it with rather than by something written for the test.
      */
     private static final List<String> DIGESTERS = List.of("sha256sum", "shasum");
+
+    /*
+     * The directories this system keeps its standard utilities in, which POSIX has getconf report.
+     * The utilities are taken from there rather than from the PATH the tests run with, because a
+     * program earlier on that PATH can stand in for a utility and hand each call on to the next one
+     * on PATH. Behind a forwarder, in a run whose PATH holds the forwarders alone, that next one is
+     * the forwarder again, and the call goes round between the two until the test times out.
+     */
+    private static final List<String> STANDARD_PATH = standardPath();
 
     /**
      * Lays out an account with an empty toolchain and nothing installed in it.
@@ -227,21 +237,26 @@ record InstallerSandbox(Path root, String shell) {
             () -> new FailedRunException("This machine has no %s for the installer".formatted(utility))
         );
         Path forwarder = Files.writeString(
-            this.tools().resolve(utility), "#!/bin/sh%nexec '%s' \"$@\"%n".formatted(shellQuoted(source))
+            this.tools().resolve(utility),
+            "#!/bin/sh%nexec '%s' \"$@\"%n".formatted(source.toString().replace("'", "'\"'\"'"))
         );
         if (!forwarder.toFile().setExecutable(true)) {
             throw new FailedRunException("The %s test forwarder is not executable".formatted(utility));
         }
     }
 
-    private static String shellQuoted(Path path) {
-        return path.toString().replace("'", "'\"'\"'");
+    private static Optional<Path> found(String utility) {
+        return STANDARD_PATH.stream().map(entry -> Path.of(entry).resolve(utility)).filter(Files::isExecutable)
+            .findFirst();
     }
 
-    private static Optional<Path> found(String utility) {
-        return Stream.of(Optional.ofNullable(System.getenv("PATH")).orElse("").split(File.pathSeparator))
-            .map(entry -> Path.of(entry).resolve(utility))
-            .filter(Files::isExecutable)
-            .findFirst();
+    @SneakyThrows
+    private static List<String> standardPath() {
+        Process getconf = new ProcessBuilder("getconf", "PATH").redirectErrorStream(true).start();
+        String reported = new String(getconf.getInputStream().readAllBytes(), StandardCharsets.UTF_8).strip();
+        if (getconf.waitFor() != 0 || reported.isEmpty()) {
+            throw new FailedRunException("This machine reports no standard PATH for the installer: " + reported);
+        }
+        return Stream.of(reported.split(File.pathSeparator)).filter(entry -> !entry.isBlank()).toList();
     }
 }
