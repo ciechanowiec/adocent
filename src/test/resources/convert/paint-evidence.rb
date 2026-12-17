@@ -7,17 +7,24 @@ class PaintEvidence < PDF::Reader::PageTextReceiver
 
   def initialize
     @strokes, @text, @points, @graphics = [], [], [], []
-    @color, @width = [], 1
+    @color, @width, @spacing = [], 1, 0
   end
 
   def save_graphics_state
     super
-    @graphics << [@color, @width]
+    @graphics << [@color, @width, @spacing]
   end
 
   def restore_graphics_state
     super
-    @color, @width = @graphics.pop
+    @color, @width, @spacing = @graphics.pop
+  end
+
+  # Justified text is set by widening the space between words, so the word spacing in force when a
+  # run is shown tells a justified line from a ragged one.
+  def set_word_spacing spacing
+    super
+    @spacing = spacing
   end
 
   def set_line_width width
@@ -68,7 +75,7 @@ class PaintEvidence < PDF::Reader::PageTextReceiver
     unless glyphs.empty?
       @text << { text: glyphs.map(&:text).join, left: glyphs.map(&:x).min,
                  right: glyphs.map { |glyph| glyph.x + glyph.width }.max,
-                 baseline: glyphs.map(&:y).min }
+                 baseline: glyphs.map(&:y).min, spacing: @spacing }
     end
   end
 end

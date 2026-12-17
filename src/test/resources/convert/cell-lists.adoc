@@ -1,0 +1,45 @@
+= Cell lists
+
+The opening paragraph is set to the full width of the page so that the converter has to spread its words across each line that it breaks, which shows how the body text of the document is set.
+
+. The sample modules have the following inputs and limits:
++
+[cols="<2,<4,<4",options="header"]
+|===
+|Module |Inputs |Limits
+|Alpha
+a|
+. alpha input one,
+. alpha input two,
+. a deliberately long alpha input that runs across several lines of its narrow cell,
+. alpha input four,
+. alpha input five,
+. alpha input six,
+. alpha input seven,
+. alpha input eight with words enough to wrap within the cell.
+a|
+. alpha limit one,
+. alpha limit two.
+|Beta
+a|
+. beta input one,
+. beta input two.
+a|
+. beta limit one,
+. beta limit two,
+. a deliberately long beta limit that runs across several lines of its narrow cell,
+. beta limit four,
+. beta limit five,
+. beta limit six,
+. beta limit seven,
+. beta limit eight with words enough to wrap within the cell.
+|===
+. The sample steps follow in prose:
+.. prose step one,
+.. prose step two,
+.. prose step three,
+.. prose step four,
+.. prose step five,
+.. prose step six,
+.. prose step seven,
+.. prose step eight.

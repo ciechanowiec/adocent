@@ -18,9 +18,8 @@ Asciidoctor::Extensions.register do
             longest = Array(block.lines).map(&:length).max.to_i
             block.set_attr('autofit-option', '') if longest.between?(1, 125)
           end
-          # A cell keeps the ragged edge the converter gives it. Justifying a
-          # cell spreads six or seven words across a narrow column, which opens
-          # rivers down a table that the same setting never opens in prose.
+          # A list inside a cell continues the nesting of the list that holds
+          # the table, so the cell's blocks are walked at the table's depth.
           if block.context == :table
             (block.rows.head + block.rows.body + block.rows.foot).each do |row|
               row.each do |cell|
@@ -127,9 +126,68 @@ module AdocentOrderedMarkers
       @list_numerals.pop
     end
   end
+
+  # The converter indents a list by the theme's list indent and hangs each marker left of its item,
+  # set flush right against the text. It reserves no room for a wide marker, so VIII. or a long
+  # counter of another style reaches past the start of the block that holds the list: into the page
+  # margin in prose and across the rule of a table cell. A list whose widest marker needs more room
+  # than the indent gives moves as a whole by the difference, so its items keep one edge and every
+  # marker stays inside the block. A list whose markers fit keeps the theme's indent.
+  def convert_list node
+    overhang = node.context == :olist ? (adocent_marker_overhang node) : 0
+    overhang > 0 ? (indent(overhang) { super }) : super
+  end
+
+  private
+
+  # Each marker is built and measured the way the item converter builds and draws it: from the
+  # numeral the list starts at, in the marker font, with its characters set half a point closer, and
+  # with the gap of one x that separates it from its item. A marker drawn flush right ends at that
+  # gap, so its drawn width decides how far it reaches. The closer setting is subtracted rather than
+  # applied, because applying it writes to the page, and a page that holds anything no longer counts
+  # as empty when a heading tests whether it starts a page.
+  def adocent_marker_overhang node
+    numeral = @list_numerals[-1]
+    return 0 if numeral.nil? || numeral == ''
+    direction = (node.option? 'reversed') ? :pred : :next
+    decimal = node.style == 'decimal'
+    markers = node.items.map do
+      current, numeral = numeral, (numeral.public_send direction)
+      decimal && current.abs < 10 ? %(#{current < 0 ? '-' : ''}0#{current.abs}.) : %(#{current}.)
+    end
+    family, size, style = [:font_family, :font_size, :font_style].map { |key| @theme[%(olist_marker_#{key})] }
+    overhang = 0
+    font (family || font_family), size: (size || font_size), style: style&.to_sym do
+      widest = markers.map { |marker| (rendered_width_of_string marker) - (0.5 * marker.length) }.max
+      overhang = [widest + (rendered_width_of_char 'x') - @theme.list_indent, 0].max
+    end
+    overhang
+  end
 end
 
 Asciidoctor::PDF::Converter.prepend AdocentOrderedMarkers
+
+# A cell keeps a ragged edge. Justifying a cell spreads six or seven words across a narrow column,
+# which opens rivers down a table that the same setting never opens in prose. A plain cell takes its
+# column's alignment, but an AsciiDoc cell sets its blocks in the document's justified alignment
+# unless it is centred or right-aligned and holds paragraphs alone. Its blocks are therefore set
+# flush left for both the measuring and the drawing of the cell. A centred or right-aligned cell of
+# paragraphs still takes its own alignment, and a block whose role names an alignment keeps it.
+module AdocentRaggedCells
+  private
+
+  def apply_font_properties
+    aligned = @pdf.instance_variable_get :@base_text_align
+    @pdf.instance_variable_set :@base_text_align, 'left'
+    begin
+      super
+    ensure
+      @pdf.instance_variable_set :@base_text_align, aligned
+    end
+  end
+end
+
+Prawn::Table::Cell::AsciiDoc.prepend AdocentRaggedCells
 
 module ExampleBlockRoleColors
   ROLE_COLORS = {
