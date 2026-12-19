@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.convert.docx.writer.picture;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.picture.PictureSize;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;

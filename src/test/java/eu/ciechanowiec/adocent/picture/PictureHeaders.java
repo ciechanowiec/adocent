@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.convert.docx.writer.picture;
+package eu.ciechanowiec.adocent.picture;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
@@ -85,6 +85,28 @@ public record PictureHeaders(Path directory) {
         bytes.write(chunk("IDAT", new byte[0]));
         bytes.write(chunk("IEND", new byte[0]));
         return Files.write(this.directory().resolve(name), bytes.toByteArray());
+    }
+
+    /**
+     * Writes a PNG picture that states its density only after a text chunk of the given length, so a
+     * reader that looks for the density reads past the head of the file.
+     *
+     * @param name     the name of the file
+     * @param size     the width and the height, in pixels
+     * @param text     the length of the text chunk, in bytes
+     * @param perMetre the pixels to the metre across and down
+     */
+    @SneakyThrows
+    public void annotatedPng(String name, int[] size, int text, int... perMetre) {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        bytes.write(PNG);
+        bytes.write(chunk("IHDR", ByteBuffer.allocate(HEADER).putInt(size[0]).putInt(size[1]).array()));
+        bytes.write(chunk("tEXt", new byte[text]));
+        ByteBuffer physical = ByteBuffer.allocate(PHYSICAL).putInt(perMetre[0]).putInt(perMetre[1]);
+        bytes.write(chunk("pHYs", physical.put((byte) 1).array()));
+        bytes.write(chunk("IDAT", new byte[0]));
+        bytes.write(chunk("IEND", new byte[0]));
+        Files.write(this.directory().resolve(name), bytes.toByteArray());
     }
 
     /**

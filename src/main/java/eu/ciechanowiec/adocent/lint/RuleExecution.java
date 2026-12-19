@@ -88,7 +88,9 @@ public record RuleExecution(
             readings.stream().flatMap(reading -> reading.selection().identifiers().stream())
         ).collect(Collectors.toUnmodifiableSet());
         return new LintResult(
-            found, LintContext.of(this.parsed(), identifiers, readings.stream().map(WordRun::parsed).toList())
+            found, LintContext.of(
+                this.parsed(), identifiers, readings.stream().map(WordRun::parsed).toList(), this.rules().repository()
+            )
         );
     }
 

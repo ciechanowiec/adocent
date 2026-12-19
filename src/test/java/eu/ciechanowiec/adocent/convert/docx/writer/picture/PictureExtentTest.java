@@ -2,6 +2,8 @@ package eu.ciechanowiec.adocent.convert.docx.writer.picture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.picture.Density;
+import eu.ciechanowiec.adocent.picture.PictureSize;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 

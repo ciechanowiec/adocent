@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.convert.docx.writer.picture;
+package eu.ciechanowiec.adocent.picture;
 
 import lombok.experimental.UtilityClass;
 

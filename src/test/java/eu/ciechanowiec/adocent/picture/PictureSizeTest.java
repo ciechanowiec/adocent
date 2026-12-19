@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.convert.docx.writer.picture;
+package eu.ciechanowiec.adocent.picture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;

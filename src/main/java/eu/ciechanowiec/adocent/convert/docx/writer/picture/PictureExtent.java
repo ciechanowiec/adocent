@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.convert.docx.writer.picture;
 
+import eu.ciechanowiec.adocent.picture.PictureLength;
+import eu.ciechanowiec.adocent.picture.PictureSize;
 import java.util.Optional;
 
 /**

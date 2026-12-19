@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.convert.docx.writer.picture;
+package eu.ciechanowiec.adocent.picture;
 
 import java.nio.ByteOrder;
 import java.util.HashMap;

@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.convert.docx.writer.picture;
+package eu.ciechanowiec.adocent.picture;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.List;
@@ -19,12 +19,12 @@ import java.util.function.Predicate;
  * @param height  the height, in pixels
  * @param density the density of the pixels
  */
-record PictureSize(int width, int height, Density density) {
+public record PictureSize(int width, int height, Density density) {
 
     /**
      * The size a picture is given when nothing tells its size.
      */
-    static final PictureSize UNTOLD = new PictureSize(300, 200, Density.UNSTATED);
+    public static final PictureSize UNTOLD = new PictureSize(300, 200, Density.UNSTATED);
 
     private static final double POINTS = 72;
 
@@ -44,7 +44,7 @@ record PictureSize(int width, int height, Density density) {
      * @throws FailedRunException when the bytes hold no PNG, JPEG, GIF or SVG picture, a picture cut
      *                            short, a picture of no pixels or a size too large to count
      */
-    static PictureSize of(byte[] bytes, String name) {
+    public static PictureSize of(byte[] bytes, String name) {
         PictureSize size = read(bytes, name);
         if (size.width() < 1 || size.height() < 1) {
             throw new FailedRunException(
@@ -81,7 +81,7 @@ record PictureSize(int width, int height, Density density) {
      *
      * @return the width, in points
      */
-    double horizontalPoints() {
+    public double horizontalPoints() {
         return this.width() * POINTS / this.density().horizontal();
     }
 
@@ -90,7 +90,7 @@ record PictureSize(int width, int height, Density density) {
      *
      * @return the height, in points
      */
-    double verticalPoints() {
+    public double verticalPoints() {
         return this.height() * POINTS / this.density().vertical();
     }
 
@@ -99,7 +99,7 @@ record PictureSize(int width, int height, Density density) {
      *
      * @return the ratio of its width to its height
      */
-    double ratio() {
+    public double ratio() {
         return (double) this.width() / this.height();
     }
 }

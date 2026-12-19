@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.convert.docx.writer.picture;
 
 import eu.ciechanowiec.adocent.convert.docx.writer.xml.WordNamespaces;
+import eu.ciechanowiec.adocent.picture.PictureSize;
 
 /**
  * One picture embedded in a converted document, under the relationship the document reaches it by.

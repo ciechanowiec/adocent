@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.convert.docx.writer.picture;
+package eu.ciechanowiec.adocent.picture;
 
 import java.util.Arrays;
 import lombok.experimental.UtilityClass;
@@ -10,7 +10,7 @@ import lombok.experimental.UtilityClass;
  * An em is eleven sixty-fourths of an inch. A percentage makes no inches, being relative to the width
  * of the text rather than a length of its own.
  */
-enum LengthUnit {
+public enum LengthUnit {
 
     /**
      * Pixels of a screen.

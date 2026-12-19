@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.convert.docx.writer.picture;
+package eu.ciechanowiec.adocent.picture;
 
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
  * @param amount the number the length states
  * @param unit   the unit it states the number in
  */
-record PictureLength(double amount, LengthUnit unit) {
+public record PictureLength(double amount, LengthUnit unit) {
 
     private static final Pattern FORM = Pattern.compile("([0-9]+(?:\\.[0-9]+)?)(px|inch|in|cm|mm|pt|pc|em|%)?");
 
@@ -28,7 +28,7 @@ record PictureLength(double amount, LengthUnit unit) {
      * @param value the length, as stated
      * @return the length, or nothing when the value is no length the writer reads
      */
-    static Optional<PictureLength> parsed(String value) {
+    public static Optional<PictureLength> parsed(String value) {
         Matcher form = FORM.matcher(value);
         if (!form.matches()) {
             return Optional.empty();
@@ -42,7 +42,7 @@ record PictureLength(double amount, LengthUnit unit) {
      *
      * @return whether it is relative
      */
-    boolean relative() {
+    public boolean relative() {
         return this.unit() == LengthUnit.PERCENT;
     }
 
@@ -51,7 +51,7 @@ record PictureLength(double amount, LengthUnit unit) {
      *
      * @return the length, in points
      */
-    double points() {
+    public double points() {
         return this.unit() == LengthUnit.PT ? this.amount() : this.unit().inches(this.amount()) * POINTS;
     }
 
@@ -60,7 +60,7 @@ record PictureLength(double amount, LengthUnit unit) {
      *
      * @return the length, in pixels, however many there are
      */
-    double pixels() {
+    public double pixels() {
         return Math.floor(this.unit() == LengthUnit.PX ? this.amount() : this.unit().inches(this.amount()) * SCREEN);
     }
 }
