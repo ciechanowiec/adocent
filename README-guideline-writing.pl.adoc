@@ -3041,9 +3041,9 @@ Muzeum otwiera się o 10:00.footnote:godziny-otwarcia[<<informacje-dla-zwiedzaja
 ====
 
 [[tekst-lacza-z-twierdzeniem]]
-=== Łącza zewnętrzne na pojęciach i twierdzeniach, otwierane osobno
+=== Łącza zewnętrzne na pojęciach i twierdzeniach
 
-. [[lacza-zewnetrzne-do-pojec]]Gdy akapit wspomina pojęcie, które nie ma xref:#miejsce-tematu[miejsca] w dokumencie, ale ma miarodajną stronę w internecie, pierwsza wzmianka o tym pojęciu w akapicie ma łącze do tej strony. Pojęciem może być na przykład protokół, norma, akt prawny lub funkcja produktu. Stroną jest specyfikacja pojęcia lub jego oficjalna dokumentacja, a gdy żadna z nich nie istnieje, artykuł w dziele referencyjnym, takim jak encyklopedia.
+. [[lacza-zewnetrzne-do-pojec]]Gdy akapit wspomina pojęcie, które nie ma xref:#miejsce-tematu[miejsca] w dokumencie, ale ma miarodajną stronę w internecie, pierwsza wzmianka o tym pojęciu w akapicie ma łącze do tej strony. Pojęciem może być na przykład protokół, norma, akt prawny, nazwa produktu lub funkcja produktu. Stroną jest strona opublikowana przez podmiot, który wydaje lub utrzymuje dane pojęcie, taka jak specyfikacja protokołu lub normy, urzędowy tekst aktu prawnego albo oficjalna witryna lub dokumentacja produktu. Gdy ten podmiot nie publikuje takiej strony, łącze prowadzi do artykułu w dziele referencyjnym, takim jak encyklopedia.
 +
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -3066,7 +3066,52 @@ Firma przetwarza dane klientów zgodnie z https://eur-lex.europa.eu/eli/reg/2016
 
 (Pierwsza wzmianka o rozporządzeniu prowadzi do jego oficjalnego tekstu).
 ====
+. [[kotwica-lacza-zewnetrznego]]Gdy wskazana strona nadaje pojęciu własną kotwicę albo opisuje je we fragmencie pod kotwicą, taką jak nagłówek sekcji, adres łącza kończy się tą kotwicą po znaku `+#+`. Spośród kilku kotwic nad fragmentem łącze wskazuje najbliższą. Łącze prowadzi do samej strony tylko wtedy, gdy strona nie ma takiej kotwicy, ponieważ łącze do samej strony zmusza czytelnika do szukania pojęcia na całej stronie.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+Członek zespołu odtwarza bazę danych za pomocą https://opentofu.org/docs/cli/commands/plan/[opcji `-replace` polecenia `tofu plan`^].
+----
+
+(Strona opisuje wiele opcji, a łącze zostawia czytelnikowi szukanie wśród nich opcji `-replace`).
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+Członek zespołu odtwarza bazę danych za pomocą https://opentofu.org/docs/cli/commands/plan/#planning-options[opcji `-replace` polecenia `tofu plan`^].
+----
+
+(Opcja nie ma własnej kotwicy, więc łącze prowadzi do nagłówka [.lang-en]_Planning Options_, pod którym strona ją opisuje).
+====
 . Łącze zewnętrzne obejmuje słowa należące do zdania: nazwę pojęcia opisanego na wskazanej stronie albo frazę uzasadnianą przez wskazane xref:#zrodlo[źródło]. Zdanie zachowuje wtedy znaczenie po usunięciu znaczników. Tekst łącza taki jak _tutaj_ lub _ta strona_ nie niesie informacji o celu, a sam adres URL wklejony w środek zdania pokazuje tylko adres celu.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+Firma utrzymuje serwery w chmurze Amazon Web Services, opisanej na https://aws.amazon.com[tej stronie^].
+----
+
+(Tekst łącza _tej stronie_ nic nie mówi o celu, a nazwa produktu opisanego na stronie pozostaje bez łącza).
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+Firma utrzymuje serwery w chmurze https://aws.amazon.com[Amazon Web Services^].
+----
+
+(Łącze obejmuje nazwę produktu, więc zdanie brzmi tak samo bez łącza).
+====
 +
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -3087,10 +3132,8 @@ Mieszkańcy segregują odpady z gospodarstw domowych zgodnie z zasadami urzędu,
 Mieszkańcy segregują odpady z gospodarstw domowych zgodnie z ustalonymi przez urząd https://council.example.com/waste/sorting[zasadami segregacji odpadów^].
 ----
 
-(Łącze obejmuje nazwę zasad, więc zdanie brzmi tak samo bez łącza).
+(Łącze obejmuje frazę uzasadnianą przez stronę urzędu, więc zdanie brzmi tak samo bez łącza).
 ====
-
-. Aby dokument pozostał otwarty, gdy czytelnik przechodzi za łączem poza dokument, łącze kończy się znakiem `^`. W HTML znak `^` żąda osobnego kontekstu przeglądania. Przeglądarka decyduje, czy użyje karty, czy okna.
 
 [[znaczenie-formatowania-srodtekstowego]]
 === Odrębne zastosowania kursywy, pogrubienia i czcionki stałej szerokości
