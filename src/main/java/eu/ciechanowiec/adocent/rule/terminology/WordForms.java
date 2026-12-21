@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.facts.message.TerminologyMessage;
+import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.text.Normalizer;
 import java.util.ArrayList;
@@ -14,9 +15,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
 import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -35,9 +38,12 @@ import java.util.stream.Collectors;
  * directly by another word is therefore never compared with the open form, unless its first part is
  * an adverb ending in -ly, which English never hyphenates. Polish hyphenates a compound the same way
  * wherever it stands. An open form counts only when both its words can name or describe, or when an
- * -ly adverb opens it, so "may be" never pairs with "maybe" nor "not able" with "notable". A hyphenated form opened by
- * a function word, such as "re-sign", names another word
- * than its closed form. A word inside a domain name, an abbreviation or an apostrophe form, and a word
+ * -ly adverb opens it, so "may be" never pairs with "maybe" nor "not able" with "notable". An English
+ * open form whose second word can be an adverb and which stands directly before a determiner, a
+ * possessive or a number is a verb followed by an adverb, as in "read only the relevant sections",
+ * because a compound such as "read-only" never stands there, so that open form is not read either. A
+ * hyphenated form opened by a function word, such as "re-sign", names another word than its closed
+ * form. A word inside a domain name, an abbreviation or an apostrophe form, and a word
  * joined to digits, is not read at all, and neither is a capitalized form inside a longer name.
  *
  * @param reading the reading of words in the document's language
@@ -52,6 +58,12 @@ record WordForms(TermReading reading) {
     );
 
     private static final Pattern FOLLOWED = Pattern.compile("^ +[*_]*\\p{L}");
+
+    private static final Pattern NEXT = Pattern.compile("^ +[*_]*(" + PART + "|\\p{N})");
+
+    private static final Set<String> PHRASE_OPENING = Set.of("DT", "PDT", "PRP$", "CD");
+
+    private static final Set<String> ADVERB_TAGS = Set.of("RB");
 
     private static final String HYPHEN = "-";
 
@@ -132,7 +144,7 @@ record WordForms(TermReading reading) {
         return switch (form.joining()) {
             case CLOSED -> true;
             case HYPHENATED -> this.reading().contentWord(parts.getFirst());
-            case OPEN -> this.openReadable(parts.getFirst(), parts.getLast());
+            case OPEN -> this.openReadable(parts.getFirst(), parts.getLast()) && !this.verbAndAdverb(form);
         };
     }
 
@@ -140,6 +152,25 @@ record WordForms(TermReading reading) {
         boolean naming = this.nominal(first) && this.nominal(second);
         boolean modified = this.adverb(first) && this.reading().contentWord(second);
         return naming || modified;
+    }
+
+    /*
+     * A compound never stands directly before a determiner, a possessive or a number, while a verb
+     * followed by an adverb such as "only" does, so such an open form holds two words.
+     */
+    private boolean verbAndAdverb(Written form) {
+        boolean adverbial = this.english() && tagged(form.parts().getLast(), ADVERB_TAGS);
+        Matcher next = NEXT.matcher(form.following());
+        return adverbial && next.find() && opening(next.group(1));
+    }
+
+    private static boolean opening(String word) {
+        return Character.isDigit(word.codePointAt(0)) || tagged(word, PHRASE_OPENING);
+    }
+
+    private static boolean tagged(String word, Set<String> tags) {
+        return new WordReadings(Language.ENGLISH).of(word).stream()
+            .anyMatch(token -> tags.contains(token.getPOSTag()));
     }
 
     private boolean nominal(String word) {
@@ -223,6 +254,10 @@ record WordForms(TermReading reading) {
 
         private String form() {
             return this.written().toLowerCase(Locale.ROOT);
+        }
+
+        private String following() {
+            return TermLine.unquoted(this.line().text()).substring(this.end());
         }
 
         private List<String> parts() {

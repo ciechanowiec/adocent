@@ -21,7 +21,8 @@ import org.junit.jupiter.params.provider.MethodSource;
  * <p>Each rejected document writes a single word or a two-word spelling closed, hyphenated and open,
  * or with and without a foreign accent, and the test names every occurrence the rule reports against
  * the form the document writes more often. Each accepted document writes similar letters in forms
- * that grammar or markup explains: a hyphenated English modifier, a different case, a function word,
+ * that grammar or markup explains: a hyphenated English modifier, an English verb followed by an
+ * adverb, a different case, a function word,
  * a letter of the Polish alphabet, digits, a heading, a code span, an italic mention, a domain name,
  * an anchor or a longer name.
  */
@@ -71,7 +72,15 @@ class WordFormsTest {
                 "The filesystem is mounted.\n\n|===\n|Name |Use\n\n|Disk |the file system\n|===",
                 List.of("file system")
             ),
-            Arguments.of("The plan is long-term. Staffing grows in the long term.", List.of("long term"))
+            Arguments.of("The plan is long-term. Staffing grows in the long term.", List.of("long term")),
+            Arguments.of(
+                "The root file system is read-only. The volume is read only. The cache is read-only.",
+                List.of("read only")
+            ),
+            Arguments.of(
+                "The cache is read-only. The volume stays read only, the disk too. The token is read-only.",
+                List.of("read only")
+            )
         );
     }
 
@@ -92,7 +101,11 @@ class WordFormsTest {
             "See https://file-system.example[file-system.example^]. The filesystem is mounted.",
             "[[file-system]]\n== Mounts\n\nSee xref:file-system[Mounts]. The filesystem is mounted.",
             "The filesystem is mounted. The filesystem holds data.",
-            ". The E-mail Club met.\n. The email address is current."
+            ". The E-mail Club met.\n. The email address is current.",
+            "The root file system is read-only. Agents read only the relevant sections.",
+            "The volume is read-only. Operators read only its first line.",
+            "The token is read-only. Scripts read only 3 files.",
+            "The token is read-only. Scripts read only this file."
         );
     }
 
@@ -122,6 +135,10 @@ class WordFormsTest {
             ),
             Arguments.of(
                 "Aplikacja open-source działa szybko. Kod jest dostępny jako open source.", List.of("open source")
+            ),
+            Arguments.of(
+                "Aplikacja open-source działa szybko. Firma wydała jako open source swoje biblioteki.",
+                List.of("open source")
             )
         );
     }
@@ -138,7 +155,8 @@ class WordFormsTest {
             "Słowo _mikro-serwis_ jest błędne. Kolejny mikroserwis działa.",
             "[[mikro-serwis]]\n== Usługi\n\nZobacz xref:mikro-serwis[Usługi]. Zespół testuje mikroserwis.",
             "Zespół testuje mikroserwis. Kolejny mikroserwis działa.",
-            ". Spółka Mikro-Serwis Polska działa.\n. Zespół testuje mikroserwis."
+            ". Spółka Mikro-Serwis Polska działa.\n. Zespół testuje mikroserwis.",
+            "System plików jest tylko do odczytu. Agenci czytają tylko odpowiednie sekcje."
         );
     }
 

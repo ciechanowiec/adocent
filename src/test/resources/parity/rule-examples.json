@@ -3523,6 +3523,12 @@
     "pl": "Aplikacja open-source działa szybko. Kod jest dostępny jako <error>open source</error>."
   },
   {
+    "rule": "Terminology.TermForm",
+    "scenario": "verb-and-adverb",
+    "en": "The root file system is read-only. Agents read only the relevant sections.",
+    "pl": "System plików jest tylko do odczytu. Agenci czytają tylko odpowiednie sekcje."
+  },
+  {
     "enRule": "English.ConsistentSpelling",
     "plRule": "Polish.ConsistentSpelling",
     "scenario": "name-cannot-choose",
