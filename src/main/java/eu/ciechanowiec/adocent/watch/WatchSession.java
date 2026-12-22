@@ -124,20 +124,26 @@ public final class WatchSession {
         UpdateSchedule next = Objects.requireNonNull(schedule.get()).observed(this.watched.current(), now);
         schedule.set(next.due(now) ? next.started() : next);
         if (next.due(now)) {
-            this.updated(next.seen());
+            this.updated(next.seen()).map(next::finished).ifPresent(schedule::set);
         }
     }
 
-    private void updated(FileDigests states) {
+    /*
+     * A rendering names the files it read, and the ones it named for the first time join the watched
+     * files. They are recorded as converted along with the rest, because joining the watched files is
+     * no change and starts no update of its own.
+     */
+    private Optional<FileDigests> updated(FileDigests states) {
         UpdateRequest request = new UpdateRequest(
             this.updates.incrementAndGet(), WatchedFiles.shared(states), this.display.committed()
         );
         this.display.updating();
         Instant started = Instant.now();
-        this.link.rendered(request).ifPresentOrElse(
-            answer -> this.answered(answer, states, Duration.between(started, Instant.now())),
-            this.display::settled
-        );
+        Optional<WorkerAnswer> answer = this.link.rendered(request);
+        if (answer.isEmpty()) {
+            this.display.settled();
+        }
+        return answer.flatMap(given -> this.answered(given, states, started));
     }
 
     /*
@@ -146,13 +152,15 @@ public final class WatchSession {
      * the files still stand as the update read them. Once they changed, the next update is already due
      * and the update that missed them changed nothing.
      */
-    private void answered(WorkerAnswer answer, FileDigests states, Duration took) {
+    private Optional<FileDigests> answered(WorkerAnswer answer, FileDigests states, Instant started) {
+        Duration took = Duration.between(started, Instant.now());
         if (answer instanceof Rendered rendered) {
             this.watched.referencing(rendered.files());
             this.display.shown(rendered, took);
-        } else {
-            this.unrendered(answer, states, took);
+            return Optional.of(this.watched.read(states, started));
         }
+        this.unrendered(answer, states, took);
+        return Optional.empty();
     }
 
     private void unrendered(WorkerAnswer answer, FileDigests states, Duration took) {

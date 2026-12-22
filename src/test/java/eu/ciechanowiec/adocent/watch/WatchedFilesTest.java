@@ -27,6 +27,8 @@ class WatchedFilesTest {
 
     private static final String DOCUMENT = "README.adoc";
 
+    private static final String PART = "part.adoc";
+
     private static final String TITLE = "= Title\n";
 
     private static final Duration LATER = Duration.ofMinutes(1);
@@ -236,5 +238,51 @@ class WatchedFilesTest {
         Path file = root.resolve(path);
         Files.createDirectories(file.getParent());
         Files.writeString(file, content);
+    }
+
+    @Test
+    @SneakyThrows
+    void readsAFileARenderingAddedInItsPresentStateWhenNothingChangedItMeanwhile(@TempDir Path root) {
+        Files.writeString(root.resolve(DOCUMENT), TITLE);
+        Files.writeString(root.resolve(PART), TITLE);
+        WatchedFiles watched = new WatchedFiles(root, DOCUMENT, GitDirectories.inRoot(root));
+        FileDigests asked = watched.current();
+        watched.referencing(List.of(DOCUMENT, PART));
+        assertEquals(watched.current(), watched.read(asked, Instant.now().plus(LATER)));
+    }
+
+    @Test
+    @SneakyThrows
+    void leavesOutAFileARenderingAddedThatChangedMeanwhile(@TempDir Path root) {
+        Files.writeString(root.resolve(DOCUMENT), TITLE);
+        Files.writeString(root.resolve(PART), TITLE);
+        WatchedFiles watched = new WatchedFiles(root, DOCUMENT, GitDirectories.inRoot(root));
+        FileDigests asked = watched.current();
+        watched.referencing(List.of(DOCUMENT, PART));
+        assertEquals(asked, watched.read(asked, Instant.now()));
+    }
+
+    @Test
+    @SneakyThrows
+    void keepsTheStateARenderingWasAskedForWithWhenTheFileChangedSince(@TempDir Path root) {
+        Files.writeString(root.resolve(DOCUMENT), TITLE);
+        WatchedFiles watched = new WatchedFiles(root, DOCUMENT, GitDirectories.inRoot(root));
+        FileDigests asked = watched.current();
+        Files.writeString(root.resolve(DOCUMENT), "= Other\n");
+        FileDigests read = watched.read(asked, Instant.now().plus(LATER));
+        assertEquals(asked, read);
+        assertNotEquals(watched.current(), read);
+    }
+
+    @Test
+    @SneakyThrows
+    void forgetsAFileTheLatestRenderingNoLongerRead(@TempDir Path root) {
+        Files.writeString(root.resolve(DOCUMENT), TITLE);
+        Files.writeString(root.resolve(PART), TITLE);
+        WatchedFiles watched = new WatchedFiles(root, DOCUMENT, GitDirectories.inRoot(root));
+        watched.referencing(List.of(DOCUMENT, PART));
+        FileDigests asked = watched.current();
+        watched.referencing(List.of(DOCUMENT));
+        assertEquals(watched.current(), watched.read(asked, Instant.now()));
     }
 }

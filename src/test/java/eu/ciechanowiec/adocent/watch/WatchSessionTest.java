@@ -94,6 +94,27 @@ class WatchSessionTest {
         );
     }
 
+    /*
+     * The included file has to have stood unchanged for longer than a clock may take to tell two
+     * changes apart before a rendering counts as having read what it holds now.
+     */
+    @Test
+    @SneakyThrows
+    void rendersOnceThoughTheRenderingNamesFilesNotWatchedBefore(@TempDir Path workspace, @TempDir Path launchers) {
+        WorkerProject project = WorkerProject.initialized(workspace, TEXT + "\ninclude::part.adoc[]\n");
+        project.written("part.adoc", "An included paragraph.\n");
+        Instant settled = Instant.now().plus(RecordedDigests.SETTLING).plusMillis(1);
+        this.awaited(() -> Instant.now().isAfter(settled));
+        WatchSession session = this.session(project, opening(launchers, launchers.resolve(OPENED)));
+        try (Running _ = Running.of(session)) {
+            this.awaited(() -> this.output().contains("Lint found"));
+            assertEquals(1, this.updates());
+            project.written("part.adoc", "Another included paragraph.\n");
+            this.awaited(() -> page(session).contains("Another included paragraph."));
+        }
+        assertTrue(this.output().contains("after 2 successful updates and 0 failed updates"), this.output());
+    }
+
     @Test
     @SneakyThrows
     void keepsServingTheLastRenderingWhenAnUpdateFails(@TempDir Path workspace, @TempDir Path launchers) {

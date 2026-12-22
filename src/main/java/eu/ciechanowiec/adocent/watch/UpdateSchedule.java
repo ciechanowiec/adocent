@@ -65,4 +65,14 @@ record UpdateSchedule(FileDigests seen, Instant since, Optional<FileDigests> con
     UpdateSchedule started() {
         return new UpdateSchedule(this.seen(), this.since(), Optional.of(this.seen()));
     }
+
+    /**
+     * Records what the update that started last read, which may be more files than it started with.
+     *
+     * @param read the state of every file the update is known to have read
+     * @return the schedule following the update
+     */
+    UpdateSchedule finished(FileDigests read) {
+        return new UpdateSchedule(read, this.since(), Optional.of(read));
+    }
 }

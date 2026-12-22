@@ -6,6 +6,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -105,6 +107,29 @@ final class WatchedFiles {
                 Collectors.toMap(Function.identity(), path -> this.digests.of(this.root.resolve(path)))
             )
         );
+    }
+
+    /**
+     * Gives the states a rendering read the files now watched in.
+     *
+     * <p>The rendering was asked for with the states of the files watched until then, and what it read
+     * may have added files to them. Such a file counts as read in its present state when nothing
+     * changed it since the rendering started. A file that did change may have been read before the
+     * change or after it, so it is left out, and the next reading then differs from this one and
+     * starts another update.
+     *
+     * @param asked   the states the rendering was asked for with
+     * @param started when the rendering started
+     * @return the state of every watched file the rendering is known to have read
+     */
+    FileDigests read(FileDigests asked, Instant started) {
+        Map<String, String> before = asked.states();
+        Map<String, String> read = new HashMap<>(this.current().states());
+        read.keySet().removeIf(
+            path -> !before.containsKey(path) && !this.digests.unchangedSince(this.root.resolve(path), started)
+        );
+        read.replaceAll(before::getOrDefault);
+        return FileDigests.of(read);
     }
 
     /**

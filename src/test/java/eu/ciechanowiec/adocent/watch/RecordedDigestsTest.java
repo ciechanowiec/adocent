@@ -1,13 +1,16 @@
 package eu.ciechanowiec.adocent.watch;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.preview.FileDigest;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
@@ -97,5 +100,21 @@ class RecordedDigestsTest {
             reads.incrementAndGet();
             return new FileDigest(file).value();
         };
+    }
+
+    @Test
+    @SneakyThrows
+    void tellsAFileChangedLongBeforeAMomentFromOneChangedAroundIt(@TempDir Path root) {
+        Path file = Files.writeString(root.resolve(PICTURE), "before\n");
+        RecordedDigests digests = new RecordedDigests();
+        Instant now = Instant.now();
+        assertTrue(digests.unchangedSince(file, now.plus(AN_HOUR)));
+        assertFalse(digests.unchangedSince(file, now));
+        assertFalse(digests.unchangedSince(file, now.minus(AN_HOUR)));
+    }
+
+    @Test
+    void knowsNoLastChangeOfAMissingFile(@TempDir Path root) {
+        assertFalse(new RecordedDigests().unchangedSince(root.resolve(PICTURE), Instant.now().plus(AN_HOUR)));
     }
 }

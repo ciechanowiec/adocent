@@ -85,6 +85,22 @@ final class RecordedDigests {
     }
 
     /**
+     * Tells whether a file has held its present bytes since before a moment.
+     *
+     * <p>The file has to have changed longer before the moment than two changes can share a tick of
+     * the clock, so a write that came after the moment is never taken for one that came before it. A
+     * file that isn't there, and a file on a system that reports no status change time, has no such
+     * change to go by.
+     *
+     * @param file   the file
+     * @param moment the moment
+     * @return whether everything read from the file since the moment was what it holds now
+     */
+    boolean unchangedSince(Path file, Instant moment) {
+        return stamp(file).filter(taken -> this.settled(taken, moment)).isPresent();
+    }
+
+    /**
      * Forgets every file but the given ones, so a file no longer watched leaves nothing behind.
      *
      * @param files the files still watched
