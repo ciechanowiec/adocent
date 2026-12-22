@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.convert.docx.wordml.WordTable;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * A span of code inside a sentence is drawn as the chip the page draws.
@@ -34,6 +36,15 @@ class EnclosedCodeTest {
             marked.indexOf("<w:color") < marked.indexOf("<w:bdr"),
             "the ink of a run is written before the frame around it"
         );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Heading1", "Heading3", "Heading9"})
+    void framesASpanInAHeadingWithoutFillingTheHeightOfItsLine(String style) {
+        String marked = new EnclosedCodeSpans().applied(SPAN.replace("BodyText", style));
+        assertTrue(marked.contains("w:space=\"0\" w:color=\"B4C1D4\""), marked);
+        assertTrue(marked.contains("<w:color w:val=\"1B3A6B\" />"), marked);
+        assertFalse(marked.contains("<w:shd "), marked);
     }
 
     @Test

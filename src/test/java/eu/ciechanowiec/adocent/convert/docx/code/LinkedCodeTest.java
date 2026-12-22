@@ -51,6 +51,15 @@ class LinkedCodeTest {
     }
 
     @Test
+    void framesACodeLinkInAHeadingWithoutAFillOrAnUnderline() {
+        String heading = "<w:p><w:pPr><w:pStyle w:val=\"Heading2\" /></w:pPr>" + LINK + CLOSING;
+        String written = new EnclosedCodeSpans().applied(heading);
+        assertTrue(written.contains(BORDER), written);
+        assertTrue(written.contains("<w:u w:val=\"none\" />"), written);
+        assertFalse(written.contains("<w:shd "), written);
+    }
+
+    @Test
     void framesNoteLinksWithoutChangingUnlinkedNoteCode() {
         String note = "<w:p>" + LINK + RUN + CLOSING;
         String written = new EnclosedCodeSpans(true).applied(note);

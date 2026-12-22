@@ -47,6 +47,8 @@ public record EnclosedCodeSpans(boolean onlyLinks) implements PartTransform {
 
     private static final String SPAN = "w:val=\"VerbatimChar\"";
 
+    private static final Pattern HEADING = Pattern.compile("<w:pStyle w:val=\"Heading\\d\"");
+
     private static final String DRAWN = "<w:bdr ";
 
     private static final String CLOSING = "</w:rPr>";
@@ -62,14 +64,19 @@ public record EnclosedCodeSpans(boolean onlyLinks) implements PartTransform {
      */
     private static final String CHIP = """
         <w:color w:val="1B3A6B" />\
-        <w:bdr w:val="single" w:sz="4" w:space="0" w:color="B4C1D4" />\
-        <w:shd w:val="clear" w:color="auto" w:fill="F3F6FB" />""";
+        <w:bdr w:val="single" w:sz="4" w:space="0" w:color="B4C1D4" />""";
 
     private static final String LINK_CHIP = """
         <w:color w:val="1B3A6B" />\
         <w:u w:val="none" />\
-        <w:bdr w:val="single" w:sz="8" w:space="0" w:color="1B3A6B" />\
-        <w:shd w:val="clear" w:color="auto" w:fill="F3F6FB" />""";
+        <w:bdr w:val="single" w:sz="8" w:space="0" w:color="1B3A6B" />""";
+
+    /*
+     * Word fills a run over the whole height of its line, while the frame keeps to the height of the run.
+     * The letters of a heading are larger than the code between them, so the fill would stand out above
+     * the frame there, and a heading gets the frame alone.
+     */
+    private static final String FILL = "<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"F3F6FB\" />";
 
     /**
      * Draws every code span of the document as a chip, linked or not.
@@ -103,17 +110,18 @@ public record EnclosedCodeSpans(boolean onlyLinks) implements PartTransform {
         if (paragraph.contains(BLOCK)) {
             return paragraph;
         }
+        String fill = HEADING.matcher(paragraph).find() ? "" : FILL;
         String linked = LINKS.in(
-            paragraph, link -> RUNS.in(link.group(), run -> drawn(run.group(), true))
+            paragraph, link -> RUNS.in(link.group(), run -> drawn(run.group(), LINK_CHIP + fill))
         );
-        return this.onlyLinks() ? linked : RUNS.in(linked, run -> drawn(run.group(), false));
+        return this.onlyLinks() ? linked : RUNS.in(linked, run -> drawn(run.group(), CHIP + fill));
     }
 
-    private static String drawn(String run, boolean linked) {
+    private static String drawn(String run, String chip) {
         if (!run.contains(SPAN) || run.contains(DRAWN)) {
             return run;
         }
-        String undecorated = linked ? UNDERLINE.matcher(run).replaceAll("") : run;
-        return XmlRewrite.once(undecorated, CLOSING, (linked ? LINK_CHIP : CHIP) + CLOSING);
+        String undecorated = chip.startsWith(LINK_CHIP) ? UNDERLINE.matcher(run).replaceAll("") : run;
+        return XmlRewrite.once(undecorated, CLOSING, chip + CLOSING);
     }
 }
