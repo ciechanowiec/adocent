@@ -102,7 +102,11 @@ record SeriesOpening(SeriesIntroduction introduction, boolean named, boolean sev
      */
     private boolean precedesPredicate() {
         boolean single = this.next().read().size() == 1 && this.last().read().size() == 1;
-        return single && !this.part().last().finite() && (this.absolute() || this.apposed());
+        return single && !this.part().last().finite() && this.interrupted();
+    }
+
+    private boolean interrupted() {
+        return this.absolute() || this.apposed();
     }
 
     private boolean absolute() {
@@ -120,7 +124,11 @@ record SeriesOpening(SeriesIntroduction introduction, boolean named, boolean sev
     private boolean apposed() {
         boolean renaming = this.determined() && !this.part().clause().stated();
         boolean aside = renaming || this.introduction().settingOff();
-        return this.named() && aside && (this.both("VBZ") || this.both("VBD"));
+        return this.named() && aside && this.finite();
+    }
+
+    private boolean finite() {
+        return this.both("VBZ") || this.both("VBD");
     }
 
     private boolean both(String tag) {

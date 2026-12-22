@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -19,7 +20,7 @@ class RecognizedTextTest {
 
     @ParameterizedTest
     @CsvSource({"rows,columns", "rows,", "'',"})
-    void givesBackWhatWasKept(String rows, String columns) {
+    void givesBackWhatWasKept(String rows, @Nullable String columns) {
         RecognizedText text = new RecognizedText(rows, Optional.ofNullable(columns));
         assertEquals(text, RecognizedText.kept(text.written()));
     }
