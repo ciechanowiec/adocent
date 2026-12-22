@@ -7,4 +7,13 @@ package eu.ciechanowiec.adocent.rule.source.recognition;
  * @param text the recognized text of the line
  */
 record ReadLine(TextBox box, String text) {
+
+    /**
+     * Tells whether nothing was recognized at the place.
+     *
+     * @return whether the text holds nothing but white space
+     */
+    boolean blank() {
+        return this.text().isBlank();
+    }
 }
