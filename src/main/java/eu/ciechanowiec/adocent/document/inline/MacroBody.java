@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.document.inline;
 
 import java.util.OptionalInt;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * The body of one inline macro, read the way Asciidoctor reads it.
@@ -14,6 +16,15 @@ import java.util.OptionalInt;
  * @param start the offset into the source fragment just past the opening bracket of the macro
  */
 public record MacroBody(String text, int start) {
+
+    /*
+     * The two or three plus signs of an unconstrained passthrough may stand anywhere. The single plus
+     * sign of a constrained one stands at the edge of a word, with no space inside the pair.
+     */
+    private static final Pattern PASSTHROUGH = Pattern.compile(
+        "(?<!\\\\)(\\+{2,3}).+?\\1|(?<![\\w;:\\\\])\\+(?:\\S|\\S.*?\\S)\\+(?!\\w)",
+        Pattern.UNICODE_CHARACTER_CLASS
+    );
 
     private static final int ESCAPED = 2;
 
@@ -45,7 +56,8 @@ public record MacroBody(String text, int start) {
      * space-preceded opening bracket inside a body is text the author meant literally. When the author
      * also closes it literally, Asciidoctor ends the body at that closing bracket instead of the later
      * one the author meant. A literal opening bracket that nothing closes before the body's own
-     * closing bracket truncates nothing.
+     * closing bracket truncates nothing. Neither does a bracket inside a passthrough written with plus
+     * signs, because Asciidoctor sets its content aside before it looks for the end of the macro.
      *
      * @return the offset of that bracket, or nothing when the body holds none
      */
@@ -55,7 +67,7 @@ public record MacroBody(String text, int start) {
             if (this.literal(index)) {
                 return this.truncating(index);
             }
-            index = this.past(index);
+            index = this.pastLiteral(index);
         }
         return OptionalInt.empty();
     }
@@ -81,7 +93,7 @@ public record MacroBody(String text, int start) {
             if (this.text().startsWith(ESCAPED_CLOSING, close)) {
                 return OptionalInt.empty();
             }
-            close = this.past(close);
+            close = this.pastLiteral(close);
         }
         return this.closedTwice(close) ? OptionalInt.of(index) : OptionalInt.empty();
     }
@@ -93,7 +105,7 @@ public record MacroBody(String text, int start) {
     private boolean laterClose(int from) {
         int index = from;
         while (this.unclosed(index)) {
-            index = this.past(index);
+            index = this.pastLiteral(index);
         }
         return index < this.text().length();
     }
@@ -104,6 +116,13 @@ public record MacroBody(String text, int start) {
 
     private boolean opensNothing(int index) {
         return index > 0 && Character.isWhitespace(this.text().charAt(index - 1));
+    }
+
+    private int pastLiteral(int index) {
+        Matcher passthrough = PASSTHROUGH.matcher(this.text())
+            .region(index, this.text().length())
+            .useTransparentBounds(true);
+        return passthrough.lookingAt() ? passthrough.end() : this.past(index);
     }
 
     private int past(int index) {

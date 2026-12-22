@@ -43,6 +43,8 @@ The records are destroyed after that period.footnote:wrapped[<<pdf-copy>>, page 
 
 The records are destroyed after that period.footnote:omitted[<<pdf-copy>>, page 1: "+Records are retained [...\] and then destroyed+"]
 
+The records are destroyed after that period.footnote:omitted-plain[<<pdf-copy>>, page 1: "+Records are retained [...] and then destroyed+"]
+
 [[sources]]
 == Źródła
 

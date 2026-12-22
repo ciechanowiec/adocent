@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
@@ -61,6 +63,9 @@ class QuoteOmissionTest {
     @CsvSource(
         delimiter = '|',
         textBlock = """
+            line 2|Records are retained [...] and then destroyed|Dokumenty przechowuje się [...] a następnie niszczy
+            line 2|retained [...] 90 [...] destroyed|przechowuje [...] 90 [...] niszczy
+            line 3|the marker [...] replaces a date.|znacznik [...] zastępuje datę.
             line 2|Records are retained [...\\] and then destroyed|Dokumenty przechowuje się [...\\] a następnie niszczy
             line 2|[...\\] and then destroyed under the storage|[...\\] a następnie niszczy zgodnie z zasadami.
             line 2|Records are retained for 90 calendar days [...\\]|Dokumenty przechowuje się przez 90 dni [...\\]
@@ -90,6 +95,18 @@ class QuoteOmissionTest {
         String quote = this.text(english, polish);
         assertEquals(List.of(QuoteOutcome.MISMARKED), this.outcomes(LINE, quote));
         assertEquals(List.of(this.message(mark)), this.found(quote));
+    }
+
+    @Test
+    void neverAsksForABackslashThatThePassthroughWouldPrint() {
+        List<String> messages = this.found(
+            this.text(
+                "Records are retained ... and then destroyed", "Dokumenty przechowuje się ... a następnie niszczy"
+            )
+        );
+        assertEquals(1, messages.size());
+        assertTrue(messages.getFirst().contains("'[...]'"), messages.getFirst());
+        assertFalse(messages.getFirst().contains("\\"), messages.getFirst());
     }
 
     @Test

@@ -17,7 +17,8 @@ import java.util.Optional;
  * pair written literally inside the text truncates the footnote there and spills the rest of it into
  * the page. The conversion succeeds and says nothing. The opening bracket of a macro always follows
  * its target rather than a space, so a space-preceded bracket inside a footnote is this defect and
- * nothing else, because the bracket attributes render it literally.
+ * nothing else, because the bracket attributes render it literally. A bracket inside a passthrough
+ * written with plus signs is content and ends nothing.
  */
 record FootnoteBareBracket() implements BuiltInCheck {
 

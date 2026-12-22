@@ -10,7 +10,8 @@ import java.util.regex.Pattern;
  * The omissions a quote marks, and the passages of source wording it keeps between them.
  *
  * <p>A quote may leave out source wording between two passages it keeps. It marks the omission
- * with three periods in square brackets, typed {@code [...\]} inside a footnote, because a mark the
+ * with three periods in square brackets, typed {@code [...]} because the plus signs around a quote
+ * keep its brackets from ending the footnote and would print a backslash. A mark the
  * author adds is written with three periods like every other ellipsis the author writes. Three
  * periods alone, the single-character ellipsis and either of them in round or square brackets mark
  * the same omission in other styles. Each of them can also be wording of the source itself, as the

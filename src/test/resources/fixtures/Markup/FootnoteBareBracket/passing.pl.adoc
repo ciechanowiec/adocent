@@ -17,3 +17,7 @@ Rozmiar puli ustala operator.footnote:[The size field reads [ten in every row.]
 Rozmiar puli ustala operator.footnote:[Przewodnik puli. [zarchiwizowane z link:https://example.com/pula[tego adresu^] (2024-05-01)\].]
 
 Rozmiar puli ustala operator.footnote:[Zob. [tabelę w xref:#pool[sekcji puli]\] z wartościami domyślnymi.] Kolejkę też ustala operator.footnote:[Zob. tabelę kolejki.]
+
+The fee is fixed.footnote:fee[<<sample-contract>>, clause 4.1: "+The Supplier shall receive a fixed fee of EUR [...] for the Services+".]
+
+The fee is fixed.footnote:escaped-fee[<<sample-contract>>, clause 4.1: "+The Supplier shall receive a fixed fee of EUR [...\] for the Services+".]

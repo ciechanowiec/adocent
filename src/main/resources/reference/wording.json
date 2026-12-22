@@ -2286,8 +2286,8 @@
       "pl": "Cytatu nie ma w tekście wyodrębnionym z \"%s\", więc brakuje tego, na czym opiera się twierdzenie"
     },
     "message.source.quoteFound.omission": {
-      "en": "The quote is in the text extracted from \"%s\" only where '%s' marks an omission, so mark each omission with '[...\\]'",
-      "pl": "Cytat występuje w tekście wyodrębnionym z \"%s\" tylko wtedy, gdy '%s' oznacza pominięcie; każde pominięcie oznacz jako '[...\\]'"
+      "en": "The quote is in the text extracted from \"%s\" only where '%s' marks an omission, so mark each omission with '[...]'",
+      "pl": "Cytat występuje w tekście wyodrębnionym z \"%s\" tylko wtedy, gdy '%s' oznacza pominięcie; każde pominięcie oznacz jako '[...]'"
     },
     "message.source.quoteOcr.unrecognized": {
       "en": "The quote is not in the text recognized in \"%s\", and recognition is lossy, so it has to be verified by eye",

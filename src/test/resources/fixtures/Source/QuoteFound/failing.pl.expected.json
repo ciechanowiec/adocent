@@ -18,7 +18,7 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Source.QuoteFound",
-    "message": "Cytat występuje w tekście wyodrębnionym z \".adocent/resources/sources/sample.pdf\" tylko wtedy, gdy '...' oznacza pominięcie; każde pominięcie oznacz jako '[...\\]'",
+    "message": "Cytat występuje w tekście wyodrębnionym z \".adocent/resources/sources/sample.pdf\" tylko wtedy, gdy '...' oznacza pominięcie; każde pominięcie oznacz jako '[...]'",
     "line": 11,
     "column": 64,
     "severity": "error"
