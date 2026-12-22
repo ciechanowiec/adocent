@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.document.line;
 
 import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -25,6 +26,12 @@ import java.util.Set;
  * @param marks  the characters the delimiters of the blocks to find are drawn with
  */
 public record VerbatimRegions(DocumentSource source, Set<Character> marks) {
+
+    /*
+     * The lines are asked for once for each source record a document holds and by most readings of its
+     * wording, and finding them sweeps the whole document.
+     */
+    private static final BoundedMemory<VerbatimRegions, Set<Integer>> READ = BoundedMemory.ofDocuments();
 
     /*
      * The character each kind of delimited block is drawn with: a listing block, a literal block, a
@@ -68,6 +75,10 @@ public record VerbatimRegions(DocumentSource source, Set<Character> marks) {
      * @return the numbers of the verbatim lines, the delimiters included
      */
     public Set<Integer> lines() {
+        return READ.recalled(this, VerbatimRegions::read);
+    }
+
+    private Set<Integer> read() {
         Collection<Integer> found = new LinkedHashSet<>();
         Set<Integer> underlines = new TwoLineTitles(this.source()).underlines();
         String open = "";

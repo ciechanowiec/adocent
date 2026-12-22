@@ -35,11 +35,14 @@ public record DrawingShape(List<String> lines, Optional<String> title) {
         DrawingGrid grid = new DrawingGrid(this.lines());
         boolean declared = this.title().flatMap(value -> new DrawingTitle(value).prefix()).isPresent();
         List<DrawingBox> boxes = DrawingBox.in(grid).stream().filter(box -> declared || box.walled(grid)).toList();
-        DrawingGrid annotated = new DrawingGrid(new DrawingLabels(this.lines(), boxes).masked());
-        if (boxes.isEmpty() || !annotated.contained(boxes)) {
+        if (boxes.isEmpty() || !this.annotated(boxes).contained(boxes)) {
             return sequence(grid.rows());
         }
         return declared || connected(grid, boxes) || attached(this.lines(), boxes) || sequence(grid.rows());
+    }
+
+    private DrawingGrid annotated(List<DrawingBox> boxes) {
+        return new DrawingGrid(new DrawingLabels(this.lines(), boxes).masked());
     }
 
     private static boolean connected(DrawingGrid grid, List<DrawingBox> boxes) {

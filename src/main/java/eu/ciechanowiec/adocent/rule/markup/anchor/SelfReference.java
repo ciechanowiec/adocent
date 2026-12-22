@@ -30,7 +30,7 @@ record SelfReference() implements BuiltInCheck {
     public List<Finding> findings(ParsedDocument parsed) {
         SectionAnchors sections = SectionAnchors.of(parsed);
         ReferenceTargets targets = new ReferenceTargets(parsed);
-        return MarkupReferences.of(parsed).allTargets().stream()
+        return MarkupReferences.allTargets(parsed).stream()
             .filter(
                 reference -> targets.resolve(reference.occurrence())
                     .filter(ReferenceTarget::local)

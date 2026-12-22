@@ -6,14 +6,13 @@ import eu.ciechanowiec.adocent.document.wording.AuthorWording;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.message.CommonMessage;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.term.CommonField;
 import eu.ciechanowiec.adocent.rule.source.AuthoredCharacters;
 import eu.ciechanowiec.adocent.rule.source.entry.SourceDateFields;
-import eu.ciechanowiec.adocent.rule.wording.DateNotation;
+import eu.ciechanowiec.adocent.rule.wording.DateScan;
 import eu.ciechanowiec.adocent.rule.wording.DurationNotation;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
@@ -127,11 +126,8 @@ record DateWording(ParsedDocument parsed) {
      * A title keeps every date it writes, including a Polish date whose year no marker closes.
      */
     private Stream<MatchResult> dated(String title) {
-        Language language = this.document().language();
-        Stream<MatchResult> marked = language == Language.POLISH
-            ? Stream.concat(DateNotation.unmarked(title).stream(), DateNotation.worded(title).stream())
-            : Stream.empty();
-        return Stream.concat(DateNotation.defects(title, language).stream(), marked);
+        DateScan scan = DateScan.of(title, this.document().language());
+        return Stream.of(scan.defects(), scan.unmarked(), scan.worded()).flatMap(List::stream);
     }
 
     private static SourceLine blank(SourceLine original) {

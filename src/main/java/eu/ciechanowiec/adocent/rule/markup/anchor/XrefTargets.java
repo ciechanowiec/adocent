@@ -29,7 +29,7 @@ record XrefTargets() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         ReferenceTargets targets = new ReferenceTargets(parsed);
-        return MarkupReferences.of(parsed).all()
+        return MarkupReferences.all(parsed)
             .stream()
             .filter(reference -> targets.resolve(reference.occurrence()).isEmpty())
             .map(reference -> finding(reference, parsed.document().language()))

@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.document.line;
 
 import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -30,6 +31,12 @@ import java.util.stream.Stream;
  * @param source the expanded sources to read
  */
 public record TwoLineTitles(DocumentSource source) {
+
+    /*
+     * The levels are asked for by every sweep over the lines of a document, several of them for each
+     * source record it holds, and reading them sweeps the whole document.
+     */
+    private static final BoundedMemory<TwoLineTitles, Map<Integer, Integer>> READ = BoundedMemory.ofDocuments();
 
     /*
      * The characters an underline is drawn with, from the document title down.
@@ -76,6 +83,10 @@ public record TwoLineTitles(DocumentSource source) {
      *         in the order the document writes them
      */
     public Map<Integer, Integer> levels() {
+        return READ.recalled(this, TwoLineTitles::read);
+    }
+
+    private Map<Integer, Integer> read() {
         Map<Integer, Integer> found = new LinkedHashMap<>();
         TitleSweep reading = new TitleSweep("", List.of(), true);
         for (int number = 1; number <= this.source().count(); number += 1) {

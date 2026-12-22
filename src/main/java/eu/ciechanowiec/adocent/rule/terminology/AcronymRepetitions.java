@@ -87,9 +87,10 @@ record AcronymRepetitions(
         Stream<Finding> expanded = written.stream().map(
             expansion -> this.repeated(expansion, written).or(() -> this.varied(expansion))
         ).flatMap(Optional::stream);
+        List<MatchResult> words = NAME_WORD.matcher(this.wording()).results().toList();
         Stream<Finding> named = written.stream().filter(AcronymExpansion::direct)
             .filter(expansion -> !unexpanded.contains(stem(expansion.term())))
-            .flatMap(expansion -> this.renamed(expansion, written));
+            .flatMap(expansion -> this.renamed(expansion, written, words));
         return Stream.concat(expanded, named);
     }
 
@@ -143,12 +144,13 @@ record AcronymRepetitions(
         return read * 2 > words.size();
     }
 
-    private Stream<Finding> renamed(AcronymExpansion expansion, List<AcronymExpansion> written) {
+    private Stream<Finding> renamed(
+        AcronymExpansion expansion, List<AcronymExpansion> written, List<MatchResult> words
+    ) {
         if (!PLAIN_NAME.matcher(expansion.name()).matches()) {
             return Stream.empty();
         }
         List<String> parts = SPACE.splitAsStream(expansion.name()).toList();
-        List<MatchResult> words = NAME_WORD.matcher(this.wording()).results().toList();
         Map<String, Set<String>> forms = new HashMap<>();
         return IntStream.rangeClosed(0, words.size() - parts.size())
             .filter(first -> words.get(first).start() > expansion.offset())

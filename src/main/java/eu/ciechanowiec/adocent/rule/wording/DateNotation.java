@@ -1,10 +1,7 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import java.util.List;
-import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 
 /**
@@ -87,16 +84,6 @@ public final class DateNotation {
     private static final Pattern POLISH_MARKED_MOMENT = Pattern.compile(
         POLISH_MARKED_FULL + " \\d{2}:\\d{2}(?::\\d{2})? ?" + ZONE
     );
-
-    /*
-     * What follows a Polish date whose year the marker closes, and what follows one whose year the
-     * word roku closes instead.
-     */
-    private static final Pattern MARKER = Pattern.compile("(?:[ \\t\\u00A0]|\\{nbsp})+r\\.");
-
-    private static final Pattern WORD_MARKER = Pattern.compile("(?:[ \\t\\u00A0]|\\{nbsp})+roku(?![\\p{L}\\p{N}_])");
-
-    private static final Pattern FOUR_DIGIT_YEAR = Pattern.compile("(?<![0-9])[0-9]{4}$");
 
     private static final String ANY_MONTH = RECOGNIZED_MONTH + "|" + POLISH_RECOGNIZED_MONTH;
 
@@ -205,58 +192,12 @@ public final class DateNotation {
     }
 
     /**
-     * Finds recognizable dates outside the convention of the document's language.
+     * Gives the pattern that recognizes a date of a language, within its convention or outside it.
      *
-     * @param wording  the text to read
-     * @param language the document's language
-     * @return source matches for the offending dates
+     * @param language the language the date is written in
+     * @return the pattern finding each date in a longer text
      */
-    public static List<MatchResult> defects(CharSequence wording, Language language) {
-        Pattern candidate = language == Language.POLISH ? POLISH_CANDIDATE : ENGLISH_CANDIDATE;
-        return candidate.matcher(wording).results()
-            .filter(
-                match -> {
-                    boolean notation = !partial(match.group(), language);
-                    boolean grammar = language == Language.POLISH && !PolishDateGrammar.accepts(wording, match);
-                    return notation || grammar;
-                }
-            ).toList();
-    }
-
-    /**
-     * Finds Polish full dates and months with years whose year no marker r. closes.
-     *
-     * <p>Only a date in the Polish notation is read, so a date another rule already reports is not
-     * reported twice. A year alone is left as written, because a number cannot reliably be told from
-     * a year.
-     *
-     * @param wording the text to read
-     * @return each date without a marker, ending at its year
-     */
-    public static List<MatchResult> unmarked(CharSequence wording) {
-        return written(wording).filter(
-            match -> !MARKER.matcher(wording).region(match.end(), wording.length()).lookingAt()
-                && !WORD_MARKER.matcher(wording).region(match.end(), wording.length()).lookingAt()
-        ).toList();
-    }
-
-    /**
-     * Finds Polish full dates and months with years whose year the word roku closes instead of the
-     * marker r.
-     *
-     * @param wording the text to read
-     * @return each such date, ending at its year, without the word that follows it
-     */
-    public static List<MatchResult> worded(CharSequence wording) {
-        return written(wording)
-            .filter(match -> WORD_MARKER.matcher(wording).region(match.end(), wording.length()).lookingAt())
-            .toList();
-    }
-
-    private static Stream<MatchResult> written(CharSequence wording) {
-        return POLISH_CANDIDATE.matcher(wording).results()
-            .filter(match -> FOUR_DIGIT_YEAR.matcher(match.group()).find())
-            .filter(match -> partial(match.group(), Language.POLISH))
-            .filter(match -> PolishDateGrammar.accepts(wording, match));
+    static Pattern recognizable(Language language) {
+        return language == Language.POLISH ? POLISH_CANDIDATE : ENGLISH_CANDIDATE;
     }
 }

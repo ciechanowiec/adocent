@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import java.util.Comparator;
 import java.util.List;
 import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 
 /**
  * Catalog-backed court numbers shared by source validation, Polish style and generic prose checks.
@@ -14,13 +15,19 @@ public record CaseSignatures(String text) {
 
     private static final BoundedMemory<String, List<CaseSignature>> READ = BoundedMemory.ofDocuments();
 
+    /*
+     * Every grammar asks for a digit, and most wordings hold none.
+     */
+    private static final Pattern DIGIT = Pattern.compile("[0-9]");
+
     /**
      * Reads known grammars, retaining case defects and a missing year inside parentheses.
      *
      * @return the longest noncontained occurrences in source order
      */
     public List<CaseSignature> candidates() {
-        return READ.recalled(this.text(), written -> new CaseSignatures(written).read());
+        return DIGIT.matcher(this.text()).find()
+            ? READ.recalled(this.text(), written -> new CaseSignatures(written).read()) : List.of();
     }
 
     private List<CaseSignature> read() {

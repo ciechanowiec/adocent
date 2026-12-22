@@ -58,7 +58,7 @@ public record ProfileXrefTargets(String profile, Map<String, String> attributes)
         ConditionalReach reach = ConditionalReach.of(parsed.document().source(), this.attributes());
         ReferenceTargets whole = new ReferenceTargets(parsed);
         ReferenceTargets kept = new ReferenceTargets(parsed, kept(whole.current(), reach));
-        return MarkupReferences.of(parsed).all()
+        return MarkupReferences.all(parsed)
             .stream()
             .filter(reference -> reach.reaches(reference.position() + 1))
             .filter(reference -> whole.resolve(reference.occurrence()).isPresent())

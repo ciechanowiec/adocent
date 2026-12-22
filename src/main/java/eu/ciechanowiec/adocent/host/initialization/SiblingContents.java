@@ -5,14 +5,11 @@ import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
-import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
-import java.util.TreeMap;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * The requirement that no two files beside each other in a directory hold the same bytes.
@@ -36,8 +33,6 @@ record SiblingContents(ProjectRepository repository, VerbatimDirectories verbati
 
     private static final String PLACEHOLDER = ".gitkeep";
 
-    private static final String READING_FAILED = "Reading the project directory %s failed";
-
     /**
      * Compares the files of each directory of a tree with each other.
      *
@@ -45,44 +40,22 @@ record SiblingContents(ProjectRepository repository, VerbatimDirectories verbati
      * @throws FailedRunException when two files of one directory hold identical bytes
      */
     void verified(Path tree) {
-        try (Stream<Path> paths = Files.walk(tree)) {
-            paths.filter(path -> Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS))
-                .filter(directory -> !this.verbatim().hold(directory))
-                .sorted()
-                .forEach(this::compared);
+        SizedFiles sized = new SizedFiles(this.verbatim(), PLACEHOLDER);
+        try {
+            Files.walkFileTree(tree, sized);
         } catch (IOException exception) {
-            throw new UncheckedIOException(READING_FAILED.formatted(tree), exception);
+            throw new UncheckedIOException("Reading the project directory %s failed".formatted(tree), exception);
         }
+        sized.directories().forEach(this::compared);
     }
 
-    private void compared(Path directory) {
-        files(directory).stream()
-            .collect(Collectors.groupingBy(SiblingContents::size, TreeMap::new, Collectors.toList()))
-            .values().stream()
+    private void compared(Collection<List<Path>> sizes) {
+        sizes.stream()
             .filter(sameSize -> sameSize.size() > 1)
             .flatMap(sameSize -> identical(sameSize).stream())
             .filter(copies -> copies.size() > 1)
             .min(Comparator.comparing(List::getFirst))
             .ifPresent(this::refused);
-    }
-
-    private static List<Path> files(Path directory) {
-        try (Stream<Path> entries = Files.list(directory)) {
-            return entries.filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
-                .filter(path -> !PLACEHOLDER.equals(path.getFileName().toString()))
-                .sorted()
-                .toList();
-        } catch (IOException exception) {
-            throw new UncheckedIOException(READING_FAILED.formatted(directory), exception);
-        }
-    }
-
-    private static long size(Path file) {
-        try {
-            return Files.size(file);
-        } catch (IOException exception) {
-            throw new UncheckedIOException("Reading the project file %s failed".formatted(file), exception);
-        }
     }
 
     /*

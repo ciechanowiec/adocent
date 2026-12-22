@@ -5,10 +5,13 @@ import eu.ciechanowiec.adocent.document.inline.CrossReferences;
 import eu.ciechanowiec.adocent.document.inline.ReferenceBoundaries;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
+import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import eu.ciechanowiec.adocent.rule.markup.reading.MarkupLine;
 import eu.ciechanowiec.adocent.rule.markup.reading.MarkupReading;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * Current-document references read together so supported display-text wrapping survives.
@@ -18,11 +21,37 @@ import java.util.stream.Collectors;
  */
 record MarkupReferences(List<MarkupLine> lines, ReferenceBoundaries boundaries) {
 
+    /*
+     * Six rules ask for the references of the same document, each of them side by side with the others,
+     * and reading them sweeps the whole document.
+     */
+    private static final BoundedMemory<ParsedDocument, List<ReferenceMark>> READ = BoundedMemory.ofDocuments();
+
     MarkupReferences {
         lines = List.copyOf(lines);
     }
 
-    static MarkupReferences of(ParsedDocument parsed) {
+    /**
+     * Gives local reference occurrences at their original opening columns.
+     *
+     * @param parsed the document to read
+     * @return the references in expanded source order
+     */
+    static List<ReferenceMark> all(ParsedDocument parsed) {
+        return allTargets(parsed).stream().filter(reference -> reference.occurrence().local()).toList();
+    }
+
+    /**
+     * Gives references including separately supplied documents for target-aware checks.
+     *
+     * @param parsed the document to read
+     * @return all supported occurrences in expanded source order
+     */
+    static List<ReferenceMark> allTargets(ParsedDocument parsed) {
+        return READ.recalled(parsed, read -> of(read).marks());
+    }
+
+    private static MarkupReferences of(ParsedDocument parsed) {
         Document document = parsed.document();
         return new MarkupReferences(
             new MarkupReading(parsed).lines(), new ReferenceBoundaries(
@@ -31,34 +60,27 @@ record MarkupReferences(List<MarkupLine> lines, ReferenceBoundaries boundaries) 
         );
     }
 
-    /**
-     * Gives local reference occurrences at their original opening columns.
-     *
-     * @return the references in expanded source order
-     */
-    List<ReferenceMark> all() {
-        return this.allTargets().stream().filter(reference -> reference.occurrence().local()).toList();
-    }
-
-    /**
-     * Gives references including separately supplied documents for target-aware checks.
-     *
-     * @return all supported occurrences in expanded source order
-     */
-    List<ReferenceMark> allTargets() {
+    private List<ReferenceMark> marks() {
         String text = this.lines().stream()
             .map(line -> line.prose() ? line.text() : "\0".repeat(line.text().length()))
             .collect(Collectors.joining("\n"));
+        int[] starts = this.starts();
         return new CrossReferences(text).all(this.boundaries()).stream()
-            .map(reference -> this.mark(text, reference)).toList();
+            .map(reference -> this.mark(starts, reference)).toList();
     }
 
-    private ReferenceMark mark(String text, CrossReference reference) {
-        String before = text.substring(0, reference.start());
-        int line = (int) before.chars().filter(character -> character == '\n').count();
-        int column = reference.start() - before.lastIndexOf('\n');
-        return new ReferenceMark(
-            this.lines().get(line), column, reference, line
-        );
+    /*
+     * The offset each line starts at in the lines joined by line breaks.
+     */
+    private int[] starts() {
+        int[] starts = this.lines().stream().mapToInt(line -> line.text().length() + 1).toArray();
+        Arrays.parallelPrefix(starts, Integer::sum);
+        return IntStream.concat(IntStream.of(0), Arrays.stream(starts)).limit(starts.length).toArray();
+    }
+
+    private ReferenceMark mark(int[] starts, CrossReference reference) {
+        int found = Arrays.binarySearch(starts, reference.start());
+        int line = found >= 0 ? found : -found - 2;
+        return new ReferenceMark(this.lines().get(line), reference.start() - starts[line] + 1, reference, line);
     }
 }

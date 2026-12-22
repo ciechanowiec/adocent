@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.document.line;
 
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.SourceLine;
+import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -27,6 +28,12 @@ import java.util.regex.Pattern;
  */
 public record SourceContexts(DocumentSource source) {
 
+    /*
+     * Every markup rule and each source record a document holds asks for the same lines, and reading them
+     * sweeps the whole document.
+     */
+    private static final BoundedMemory<SourceContexts, List<SourceContext>> READ = BoundedMemory.ofDocuments();
+
     private static final Pattern VERBATIM = Pattern.compile("^([-.+/])\\1{3,}$");
 
     private static final Pattern DELIMITER = Pattern.compile("={4,}|\\*{4,}|_{4,}|--|\\|={3,}");
@@ -49,6 +56,10 @@ public record SourceContexts(DocumentSource source) {
      * @return the lines, in the order the document writes them
      */
     public List<SourceContext> lines() {
+        return READ.recalled(this, SourceContexts::read);
+    }
+
+    private List<SourceContext> read() {
         Collection<SourceContext> read = new ArrayList<>(this.source().count());
         Deque<String> enclosing = new ArrayDeque<>();
         Set<Integer> underlines = new TwoLineTitles(this.source()).underlines();

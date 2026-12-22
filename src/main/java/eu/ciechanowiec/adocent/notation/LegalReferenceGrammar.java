@@ -28,25 +28,32 @@ public record LegalReferenceGrammar(String text) {
 
     private static final String RANGE = "-";
 
+    /*
+     * Every unit a reference can name, with the pattern its references are read by. The units come from
+     * the catalog the JAR carries, so each pattern is compiled once rather than for every wording read.
+     */
+    private static final List<ReadUnit> UNITS = LegalRecital.references().stream().map(ReadUnit::of).toList();
+
     /**
      * Reads each statutory label and the designations it governs.
      *
      * @return the unit spans in source order
      */
     public List<LegalUnitSpan> units() {
-        return LegalRecital.references().stream().flatMap(
-            unit -> pattern(unit).matcher(this.text()).results().map(match -> this.bounded(unit, match))
+        return UNITS.stream().flatMap(
+            unit -> unit.pattern().matcher(this.text()).results().map(match -> this.bounded(unit, match))
         ).sorted(Comparator.comparingInt(span -> span.match().start())).toList();
     }
 
-    private LegalUnitSpan bounded(LegalUnit unit, MatchResult match) {
+    private LegalUnitSpan bounded(ReadUnit read, MatchResult match) {
+        LegalUnit unit = read.unit();
         String designation = match.group("designation");
         List<MatchResult> separators = CONTINUATION.matcher(designation).results().toList();
         int end = IntStream.range(0, separators.size())
             .filter(at -> !continues(unit, designation, separators, at))
             .map(at -> match.start("designation") + separators.get(at).start()).findFirst()
             .orElse(match.end());
-        Matcher bounded = pattern(unit).matcher(this.text()).region(match.start(), end).useTransparentBounds(true);
+        Matcher bounded = read.pattern().matcher(this.text()).region(match.start(), end).useTransparentBounds(true);
         return new LegalUnitSpan(unit, bounded.lookingAt() ? bounded.toMatchResult() : match);
     }
 
@@ -56,12 +63,17 @@ public record LegalReferenceGrammar(String text) {
         return RANGE.equals(separators.get(at).group()) || unit.accepts(LegalDesignation.canonical(item));
     }
 
-    private static Pattern pattern(LegalUnit unit) {
-        return Pattern.compile(
-            "(?U)(?<![\\p{L}\\p{N}_])(?<label>" + unit.labelPattern() + ")"
-                + (Character.isLetter(unit.keyword().charAt(unit.keyword().length() - 1)) ? "(?!\\p{L})" : "")
-                + "\\s*(?<designation>" + LegalDesignation.ATOM
-                + "(?:" + LegalDesignation.CONTINUATION + LegalDesignation.ATOM + ")*)"
-        );
+    private record ReadUnit(LegalUnit unit, Pattern pattern) {
+
+        private static ReadUnit of(LegalUnit unit) {
+            return new ReadUnit(
+                unit, Pattern.compile(
+                    "(?U)(?<![\\p{L}\\p{N}_])(?<label>" + unit.labelPattern() + ")"
+                        + (Character.isLetter(unit.keyword().charAt(unit.keyword().length() - 1)) ? "(?!\\p{L})" : "")
+                        + "\\s*(?<designation>" + LegalDesignation.ATOM
+                        + "(?:" + LegalDesignation.CONTINUATION + LegalDesignation.ATOM + ")*)"
+                )
+            );
+        }
     }
 }

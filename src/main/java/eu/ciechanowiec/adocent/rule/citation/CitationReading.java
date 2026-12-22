@@ -52,10 +52,6 @@ public record CitationReading(ParsedDocument parsed) {
 
     private static final Pattern CELL = Pattern.compile("\\|");
 
-    private static final Pattern PARAGRAPH = Pattern.compile(
-        "\\n\\h*\\n|(?m)^(?:[.*]+ |={1,6} )|(?m)^(?:\\+|\\|===)\\h*$"
-    );
-
     /**
      * Names one rule of the citation group.
      *
@@ -91,11 +87,13 @@ public record CitationReading(ParsedDocument parsed) {
         String raw = source.text();
         String authored = author.claimText();
         LocatedCitation located = new LocatedCitation(fragment, sources);
+        ParagraphBoundaries paragraphs = ParagraphBoundaries.of(raw);
         int previous = 0;
         for (FootnoteOccurrence occurrence : occurrences) {
             String body = raw.substring(occurrence.bodyStart(), occurrence.end() - 1);
             String claim = authored.substring(
-                claimed(raw, authored, occurrence.start(), previous), occurrence.start()
+                claimed(authored, paragraphs.before(occurrence.start()), occurrence.start(), previous),
+                occurrence.start()
             );
             footnotes.add(located.footnote(occurrence, body, claim));
             previous = occurrence.end();
@@ -125,8 +123,7 @@ public record CitationReading(ParsedDocument parsed) {
             );
     }
 
-    private static int claimed(String raw, String scanned, int marker, int previous) {
-        int paragraph = boundary(PARAGRAPH, raw.substring(0, marker));
+    private static int claimed(String scanned, int paragraph, int marker, int previous) {
         int beginning = Math.max(paragraph, previous);
         String prefix = scanned.substring(beginning, marker);
         List<MatchResult> references = Stream.of(
@@ -144,7 +141,7 @@ public record CitationReading(ParsedDocument parsed) {
             .filter(match -> !prefix.substring(match.end()).isBlank())
             .mapToInt(MatchResult::end).max().orElse(0);
         String scope = scanned.substring(paragraph, marker);
-        int cell = scope.stripLeading().startsWith("|") ? paragraph + boundary(CELL, scope) : beginning;
+        int cell = scope.stripLeading().startsWith("|") ? paragraph + cell(scope) : beginning;
         return Math.max(beginning + sentence, cell);
     }
 
@@ -160,8 +157,8 @@ public record CitationReading(ParsedDocument parsed) {
         return reference.start() <= offset && offset < reference.end();
     }
 
-    private static int boundary(Pattern pattern, CharSequence scanned) {
-        return pattern.matcher(scanned).results().mapToInt(MatchResult::end).max().orElse(0);
+    private static int cell(CharSequence scope) {
+        return CELL.matcher(scope).results().mapToInt(MatchResult::end).max().orElse(0);
     }
 
     Document document() {

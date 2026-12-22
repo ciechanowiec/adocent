@@ -29,7 +29,7 @@ record AnchorReferenceText() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         ReferenceTargets targets = new ReferenceTargets(parsed);
-        return MarkupReferences.of(parsed).allTargets().stream()
+        return MarkupReferences.allTargets(parsed).stream()
             .filter(
                 reference -> targets.resolve(reference.occurrence()).filter(target -> missingText(reference, target))
                     .isPresent()

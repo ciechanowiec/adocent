@@ -67,8 +67,7 @@ public final class ReferenceBoundaries {
     }
 
     private static int offset(DocumentSource source, int line, int column) {
-        return source.lines().stream().limit(line - 1L).mapToInt(written -> written.text().length() + 1).sum() + column
-            - 1;
+        return source.offset(line) + column - 1;
     }
 
     private record Extent(int first, int last) {

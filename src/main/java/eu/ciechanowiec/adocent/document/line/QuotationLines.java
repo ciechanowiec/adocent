@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.document.line;
 
 import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -13,6 +14,12 @@ import java.util.stream.IntStream;
  */
 public record QuotationLines(DocumentSource source) {
 
+    /*
+     * The lines are asked for once for each source record a document holds, and finding them sweeps the
+     * whole document three times.
+     */
+    private static final BoundedMemory<QuotationLines, Set<Integer>> READ = BoundedMemory.ofDocuments();
+
     private static final Pattern DIRECTIVE = Pattern.compile("\\[quote(?:,.*)?]");
 
     /**
@@ -21,6 +28,10 @@ public record QuotationLines(DocumentSource source) {
      * @return their one-based positions in the expanded source
      */
     public Set<Integer> lines() {
+        return READ.recalled(this, QuotationLines::read);
+    }
+
+    private Set<Integer> read() {
         Set<Integer> quoted = new HashSet<>(new VerbatimRegions(this.source(), Set.of('_')).lines());
         Set<Integer> literals = new VerbatimRegions(this.source()).lines();
         for (int index = 1; index < this.source().count(); index += 1) {
