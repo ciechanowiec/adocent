@@ -1,11 +1,9 @@
 package eu.ciechanowiec.adocent.document.engine;
 
 import eu.ciechanowiec.adocent.host.resource.CarriedResource;
-import eu.ciechanowiec.adocent.host.resource.CarriedRubyJars;
 import eu.ciechanowiec.airness.Justification;
 import java.io.ByteArrayInputStream;
 import java.io.File;
-import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -16,9 +14,6 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.BiFunction;
 import java.util.function.LongConsumer;
 import java.util.function.Supplier;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-import java.util.stream.Collectors;
 import lombok.SneakyThrows;
 import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Attributes;
@@ -56,19 +51,6 @@ import org.asciidoctor.log.LogRecord;
  */
 public record AsciidoctorEngine(Asciidoctor engine) {
 
-    /*
-     * The logging framework holds its loggers weakly, so a logger nothing else refers to is collected
-     * and comes back at its default level. The silenced logger is therefore kept for as long as the
-     * engine it belongs to is kept.
-     */
-    private static final Logger SILENCED = Logger.getLogger("asciidoctor");
-
-    private static final List<String> SCRIPTS = List.of(
-        "/embedded/reading/cell-specs.rb", "/embedded/repository-paths.rb"
-    );
-
-    private static final Asciidoctor SHARED = started();
-
     @SuppressWarnings("AirnessStaticStateIsBounded")
     @Justification(
         "Keyed by the shared engine and the engine the PDF styling is loaded into, each started once per process"
@@ -79,7 +61,7 @@ public record AsciidoctorEngine(Asciidoctor engine) {
      * Asks for the engine every document of a run is read with.
      */
     public AsciidoctorEngine() {
-        this(SHARED);
+        this(RubyRuntime.shared());
     }
 
     /**
@@ -88,7 +70,7 @@ public record AsciidoctorEngine(Asciidoctor engine) {
      * @return an engine sharing nothing with the engine documents are read with
      */
     public static AsciidoctorEngine isolated() {
-        return new AsciidoctorEngine(started());
+        return new AsciidoctorEngine(RubyRuntime.started());
     }
 
     /**
@@ -318,26 +300,5 @@ public record AsciidoctorEngine(Asciidoctor engine) {
         } finally {
             lock.unlock();
         }
-    }
-
-    /*
-     * Every runtime reads cell specifications with the pattern the carried script puts in place of
-     * the one Asciidoctor defines, which finds the same matches without the quadratic search. Every
-     * runtime also loads the check that holds each path a conversion resolves to the project
-     * repository, which does nothing for a document that is not handed the repository, as no document
-     * a run only reads is.
-     */
-    @SneakyThrows
-    private static Asciidoctor started() {
-        SILENCED.setLevel(Level.OFF);
-        CarriedRubyJars.confined();
-        Asciidoctor engine = Asciidoctor.Factory.create();
-        String scripts = SCRIPTS.stream()
-            .map(script -> new CarriedResource(script).text())
-            .collect(Collectors.joining(System.lineSeparator()));
-        try (ByteArrayInputStream source = new ByteArrayInputStream(scripts.getBytes(StandardCharsets.UTF_8))) {
-            engine.rubyExtensionRegistry().loadClass(source);
-        }
-        return engine;
     }
 }

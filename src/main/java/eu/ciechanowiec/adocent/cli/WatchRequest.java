@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.document.engine.RubyRuntime;
 import eu.ciechanowiec.adocent.host.GitDirectories;
 import eu.ciechanowiec.adocent.host.HostSystem;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
@@ -41,6 +42,7 @@ public record WatchRequest(SafePath document, ShownPath shown, BrowserOpening br
 
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
+        RubyRuntime.startingAhead();
         ProjectRepository repository = ProjectRepository.requiredAt(this.document().value());
         GitDirectories git = GitDirectories.of(repository, environment.account().git());
         try (

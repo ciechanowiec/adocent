@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.document.engine.RubyRuntime;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.host.ShownPath;
 import eu.ciechanowiec.adocent.lint.LintPreflight;
@@ -26,6 +27,7 @@ public record LintRequest(SafePath document, boolean json, ShownPath shown) impl
 
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
+        RubyRuntime.startingAhead();
         LintResult result = this.checked(environment);
         environment.write(
             this.presented(
