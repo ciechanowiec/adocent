@@ -221,6 +221,16 @@ adocent convert README.adoc --to html --to pdf --to docx
 . [[project-structure]]xref:#lint-command[Lint] requires every directory in the `directories` list of the xref:#project-file-catalog[project file catalog] and every listed file under `.adocent/`. A directory whose `allowAdditionalEntries` value is `false` accepts only listed children. The `optionalDirectories` entries may be absent and allow additional contents when present. Missing paths, wrong file types, and extra entries in closed directories stop lint before document checks.
 . Inside xref:#project-structure[directories that allow additional entries], add, edit, rename, or remove files and nested directories other than xref:#controlled-file[controlled files], while retaining each required `.gitkeep` as a regular file. The `.gitkeep` contents can be edited. xref:#initialization[`init`] preserves existing xref:#initialized-file[initialized files] and leaves unlisted files untouched. Keep visuals, xref:#archived-source[archived sources], and xref:#conversion-resources[conversion resources] in their directories from the xref:#project-file-catalog[catalog].
 . xref:#lint-command[Lint] compares the regular files within each directory whose xref:#project-file-catalog[catalog] entry sets `distinctSiblingContents` to `true`, and within every directory below it. The comparison excludes each `.gitkeep` file and each symbolic link. No two files in one directory may hold identical bytes, because such copies stand for one image or one xref:#archived-source[archived source], and a later change to one copy leaves the others behind. Identical files in different directories remain allowed. Identical files in one directory stop lint before document checks with an xref:#operational-failure[operational failure] that names them. Keep one of the identical files and reference it wherever another one is used.
+. [[verbatim-directory]]A _verbatim directory_ is a directory of xref:#archived-source[archived sources] whose contents stay exactly as obtained. An export of a website or an unpacked software package often repeats a file under several names, and removing a copy would change the evidence. List each verbatim directory under `sources.verbatimDirectories` in the xref:#configuration-file[configuration file], with its path relative to the xref:#project-root[project root]:
++
+[source,yaml]
+----
+sources:
+  verbatimDirectories:
+    - .adocent/resources/sources/website-export
+----
++
+xref:#lint-command[Lint] doesn't compare the files of a verbatim directory, or of any directory below it, with each other. Each listed path names an existing directory below `.adocent/resources/sources`. A path that names no directory stops lint with an xref:#operational-failure[operational failure].
 . The xref:#project-file-catalog[project file catalog] defines the full layout and ignore requirements. Each ignore entry gives a pattern and a representative path. Git must ignore those representative paths through the repository's `.gitignore` files:
 +
 .Project file catalog

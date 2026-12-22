@@ -32,6 +32,7 @@ record ProjectStructure(ProjectRepository repository) {
      * @throws FailedRunException when a required path is missing, unsafe, or has the wrong type,
      *                            a closed directory contains an extra entry, or two files of one
      *                            directory the catalog marks for distinct contents hold identical bytes
+     *                            outside the directories the project keeps verbatim
      */
     void verified() {
         ProjectLayout layout = new ProjectLayout();
@@ -39,7 +40,7 @@ record ProjectStructure(ProjectRepository repository) {
         layout.requiredFiles().forEach(this::file);
         layout.optionalDirectories().forEach(this::optionalDirectory);
         layout.closedDirectories().forEach(relative -> this.closed(relative, layout));
-        SiblingContents siblings = new SiblingContents(this.repository());
+        SiblingContents siblings = new SiblingContents(this.repository(), VerbatimDirectories.in(this.repository()));
         layout.distinctDirectories().forEach(relative -> siblings.verified(this.path(relative)));
     }
 

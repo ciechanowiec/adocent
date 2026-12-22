@@ -61,6 +61,23 @@
       "$ref": "#/$defs/ruleMapping",
       "description": "The top-level `rules` mapping defines rule states and settings shared by English and Polish documents."
     },
+    "sources": {
+      "description": "The `sources` mapping optionally describes the archived sources of the project. Each omitted key retains the built-in behavior.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "verbatimDirectories": {
+          "description": "The `verbatimDirectories` list names directories below `.adocent/resources/sources` whose contents stay exactly as obtained, such as a website export or an unpacked software package. Lint doesn't compare the files of such a directory, or of any directory below it, with each other. Each path is relative to the repository root, names an existing directory, and contains no `.` or `..` segment and no trailing slash. By default, the list is empty.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^\\.adocent/resources/sources(/(?!\\.{1,2}(/|$))[^/]+)+$"
+          },
+          "default": []
+        }
+      }
+    },
     "convert": {
       "description": "The `convert` mapping optionally configures HTML, PDF, and DOCX conversion. Each omitted key retains the built-in behavior.",
       "type": "object",

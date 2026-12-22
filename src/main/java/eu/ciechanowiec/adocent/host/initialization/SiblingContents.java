@@ -26,9 +26,13 @@ import java.util.stream.Stream;
  * has the same size. Each {@code .gitkeep} keeps its directory in Git rather than holding a resource,
  * so it is passed over. A symbolic link is neither compared nor followed.
  *
+ * <p>A directory the project keeps verbatim is passed over with everything below it, because its files
+ * repeat each other by the design of whoever produced them.
+ *
  * @param repository the writing project whose paths the failure names
+ * @param verbatim   the directories whose files are not compared
  */
-record SiblingContents(ProjectRepository repository) {
+record SiblingContents(ProjectRepository repository, VerbatimDirectories verbatim) {
 
     private static final String PLACEHOLDER = ".gitkeep";
 
@@ -43,6 +47,7 @@ record SiblingContents(ProjectRepository repository) {
     void verified(Path tree) {
         try (Stream<Path> paths = Files.walk(tree)) {
             paths.filter(path -> Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS))
+                .filter(directory -> !this.verbatim().hold(directory))
                 .sorted()
                 .forEach(this::compared);
         } catch (IOException exception) {
