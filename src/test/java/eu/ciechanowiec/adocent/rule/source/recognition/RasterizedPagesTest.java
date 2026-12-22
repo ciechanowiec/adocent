@@ -1,10 +1,14 @@
 package eu.ciechanowiec.adocent.rule.source.recognition;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.regex.Pattern;
 import lombok.SneakyThrows;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -50,6 +54,13 @@ class RasterizedPagesTest {
     }
 
     @Test
+    void readsEveryPageOfAScanLongerThanTheFewReadTogether(@TempDir Path workspace) {
+        String read = new RasterizedPages(lengthened(workspace)).recognized().orElseThrow();
+        assertEquals(5, read.split(Pattern.quote(LINE), -1).length - 1, read);
+        assertTrue(read.lastIndexOf(LINE) < read.indexOf(NEXT_PAGE_LINE), read);
+    }
+
+    @Test
     void decodesAPagePictureStoredAsJpeg2000UnderAJbig2Mask() {
         String read = new RasterizedPages(JPEG_2000_SCAN).recognized().orElseThrow();
         assertTrue(read.contains("had never before seen a rabbit with either a waist-"), read);
@@ -68,5 +79,20 @@ class RasterizedPagesTest {
         Path file = workspace.resolve(DOCUMENT);
         Files.writeString(file, PROSE);
         assertTrue(new RasterizedPages(file).recognized().isEmpty());
+    }
+
+    /*
+     * The first page of the statute five times, and then the page that follows it.
+     */
+    @SneakyThrows
+    private static Path lengthened(Path workspace) {
+        Path file = workspace.resolve("lengthened.pdf");
+        try (PDDocument statute = Loader.loadPDF(STATUTE.toFile()); PDDocument longer = new PDDocument()) {
+            for (int page : new int[] {0, 0, 0, 0, 0, 1}) {
+                longer.importPage(statute.getPage(page));
+            }
+            longer.save(file.toFile());
+        }
+        return file;
     }
 }

@@ -26,16 +26,19 @@ import org.apache.pdfbox.rendering.PDFRenderer;
  * native library of the host. A page is rendered into memory and recognized straight away, so no
  * picture is ever written out.
  *
- * <p>The pages are read side by side, because the models read one page at a time on one thread and
- * a scanned document has as many pages as it has, while a page is read as the same text whichever
- * thread read it. A loaded document is not safe to render from two threads, so each page is rendered
- * from a document loaded for that page alone, which reads only the objects the page draws.
+ * <p>The pages are read a few at a time side by side, because the models read one page at a time on
+ * one thread, while a page is read as the same text whichever thread read it. A page rendered for the
+ * models takes a large part of the heap, so a long scan read all at once on a machine with many
+ * processors would exhaust it. A loaded document is not safe to render from two threads, so each page
+ * is rendered from a document loaded for that page alone, which reads only the objects the page draws.
  *
  * @param file the archived document
  */
 public record RasterizedPages(Path file) {
 
     private static final float DOTS_PER_INCH = 300;
+
+    private static final int READ_TOGETHER = 4;
 
     private static final String LINE_BREAK = "\n";
 
@@ -46,12 +49,20 @@ public record RasterizedPages(Path file) {
      *         recognized
      */
     public Optional<String> recognized() {
-        List<String> read = IntStream.range(0, this.pages())
+        int pages = this.pages();
+        List<String> read = IntStream.iterate(0, first -> first < pages, first -> first + READ_TOGETHER)
+            .mapToObj(first -> this.together(first, Math.min(first + READ_TOGETHER, pages)))
+            .flatMap(List::stream)
+            .toList();
+        return read.isEmpty() ? Optional.empty() : Optional.of(String.join(LINE_BREAK, read));
+    }
+
+    private List<String> together(int first, int end) {
+        return IntStream.range(first, end)
             .parallel()
             .mapToObj(this::pageText)
             .flatMap(Optional::stream)
             .toList();
-        return read.isEmpty() ? Optional.empty() : Optional.of(String.join(LINE_BREAK, read));
     }
 
     /*
