@@ -489,32 +489,13 @@ launcher_at() {
 # read while it is there. A Java updated since then cannot use it, and its
 # warnings about that are turned off, so such a run starts the way it would without the cache.
 #
-# The compiler stops at its first tier, whose code runs a little slower and is ready far sooner,
-# because a run lasts seconds. Two runs are the exception. A conversion to PDF sets every line of the
-# document through JRuby on one thread for long enough that the second tier pays for itself, and the
-# PDF of the manual took about a fifth less time with both. A preview renders and lints the same
-# document again on every saved change for as long as it is watched. The cache loads under either
-# choice.
+# The compiler keeps both its tiers, and the cache is trained with both. A cache trained with the
+# first tier alone replays into every later run what it recorded, and the PDF of the manual then took
+# twice the time it takes without a cache.
 #
 # Each run gets a temporary directory of its own, which the run removes as it ends together with
 # whatever the libraries left in it. Java fixes its temporary directory when it starts, so only the
 # command that starts it can choose one.
-tier='-XX:TieredStopAtLevel=1'
-if [ "${1-}" = watch ]; then
-    tier=''
-elif [ "${1-}" = convert ]; then
-    previous=''
-    for argument in "$@"; do
-        case "${previous}:${argument}" in
-            --to:pdf | -t:pdf | *:--to=pdf | *:-t=pdf | *:-tpdf)
-                tier=''
-                ;;
-            *)
-                ;;
-        esac
-        previous="${argument}"
-    done
-fi
 cache="${HOME}/.local/share/adocent/adocent.aot"
 jar="${HOME}/.local/bin/adocent.jar"
 if [ -f "${cache}" ]; then
@@ -524,7 +505,7 @@ else
 fi
 temporary="$(mktemp -d "${TMPDIR:-/tmp}/adocent.XXXXXX" 2>/dev/null)" &&
     set -- "-Djava.io.tmpdir=${temporary}" "-Dadocent.temporary=${temporary}" "$@"
-exec java -Xmx2g ${tier:+"${tier}"} --sun-misc-unsafe-memory-access=allow "$@"
+exec java -Xmx2g --sun-misc-unsafe-memory-access=allow "$@"
 LAUNCHER
     chmod 755 "$1"
 }

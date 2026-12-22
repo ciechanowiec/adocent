@@ -11,9 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Consumer;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import jdk.jfr.consumer.RecordingFile;
 import lombok.SneakyThrows;
@@ -196,7 +194,6 @@ record TracedRun(Path workspace, Path archive) {
             Stream.of(Path.of(System.getProperty("java.home"), "bin", "java").toString()),
             launch.options().stream(),
             Stream.of("-Xmx2g"),
-            tiers(List.of(arguments)),
             Stream.of("--sun-misc-unsafe-memory-access=allow", "-jar", this.archive().toString()),
             Stream.of(arguments)
         ).flatMap(part -> part).toList();
@@ -210,25 +207,6 @@ record TracedRun(Path workspace, Path archive) {
         launch.during().accept(new LiveRun(started, output));
         int code = started.waitFor();
         return Outcome.exited(code, Files.readString(output), Files.readString(diagnostics));
-    }
-
-    /*
-     * The compiler option the launcher starts a command with: none for a preview and for a conversion
-     * to PDF, which keep both tiers, and a stop at the first tier for every other run.
-     */
-    private static Stream<String> tiers(List<String> arguments) {
-        String command = arguments.isEmpty() ? "" : arguments.getFirst();
-        boolean pdf = IntStream.range(1, arguments.size()).anyMatch(index -> pdfAt(arguments, index));
-        boolean preview = "watch".equals(command);
-        boolean conversionToPdf = "convert".equals(command) && pdf;
-        boolean both = preview || conversionToPdf;
-        return both ? Stream.empty() : Stream.of("-XX:TieredStopAtLevel=1");
-    }
-
-    private static boolean pdfAt(List<String> arguments, int index) {
-        boolean attached = Set.of("--to=pdf", "-t=pdf", "-tpdf").contains(arguments.get(index));
-        boolean named = Set.of("--to", "-t").contains(arguments.get(index - 1)) && "pdf".equals(arguments.get(index));
-        return attached || named;
     }
 
     /*

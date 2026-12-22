@@ -20,15 +20,10 @@ class LauncherArgumentsTest {
     private static final String RELEASE_JAR = "the JAR of the latest release";
 
     /*
-     * The options the launcher starts every run with, ahead of the JAR.
+     * The options the launcher starts every run with, ahead of the JAR. None of them limits the
+     * compiler, because the runs read a cache trained with these same options.
      */
-    private static final List<String> OPTIONS
-        = List.of("-Xmx2g", "-XX:TieredStopAtLevel=1", "--sun-misc-unsafe-memory-access=allow");
-
-    /*
-     * The options the launcher starts a conversion to PDF with, which leave the compiler both its tiers.
-     */
-    private static final List<String> PDF_OPTIONS = List.of("-Xmx2g", "--sun-misc-unsafe-memory-access=allow");
+    private static final List<String> OPTIONS = List.of("-Xmx2g", "--sun-misc-unsafe-memory-access=allow");
 
     /*
      * The temporary directory the launcher makes for each run, named twice: once as the directory the
@@ -71,40 +66,24 @@ class LauncherArgumentsTest {
     }
 
     /*
-     * A conversion to PDF runs long enough for the second compiler tier to pay for itself, whichever
-     * way the format is written and whatever other format is asked for beside it.
+     * The options are the same whatever a command does and however its format is written, so every run
+     * matches the cache the installer trained.
      */
     @ParameterizedTest
     @ValueSource(
         strings = {
             "convert README.adoc --to pdf",
-            "convert README.adoc --to=pdf",
-            "convert README.adoc -t pdf",
             "convert README.adoc -tpdf",
-            "convert README.adoc -t=pdf",
-            "convert a.adoc --to html --to pdf"
-        }
-    )
-    void writesALauncherThatKeepsBothCompilerTiersForAConversionToPdf(String command, @TempDir Path root) {
-        assertLaunchedWith(PDF_OPTIONS, command, root);
-    }
-
-    /*
-     * Every other run lasts seconds: a conversion to another format, a document that happens to be
-     * named pdf, and a command other than convert handed the words of a PDF request.
-     */
-    @ParameterizedTest
-    @ValueSource(
-        strings = {
+            "convert a.adoc --to html --to pdf",
             "convert README.adoc --to html",
-            "convert README.adoc -t html",
             "convert pdf --to docx",
             "lint --to pdf",
-            "lint README.adoc"
+            "lint README.adoc",
+            "watch README.adoc"
         }
     )
-    void writesALauncherThatStopsTheCompilerAtItsFirstTierForEveryOtherRun(String command, @TempDir Path root) {
-        assertLaunchedWith(OPTIONS, command, root);
+    void writesALauncherThatStartsEveryCommandWithTheSameOptions(String command, @TempDir Path root) {
+        assertLaunched(command, root);
     }
 
     private static String temporaryOf(String argument, InstallerSandbox sandbox) {
@@ -116,10 +95,10 @@ class LauncherArgumentsTest {
     }
 
     /*
-     * Installs, launches one command and compares what the launcher handed java with the options given,
+     * Installs, launches one command and compares what the launcher handed java with its options,
      * the temporary directory, the cache and the JAR followed by every argument of the command.
      */
-    private static void assertLaunchedWith(List<String> options, String command, Path root) {
+    private static void assertLaunched(String command, Path root) {
         InstallerSandbox sandbox = InstallerSandbox.in(root);
         RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
         RecordingProgram java = RecordingProgram.java(sandbox.tools(), BANNER, 0);
@@ -130,7 +109,7 @@ class LauncherArgumentsTest {
         List<String> recorded = java.recorded();
         assertEquals(
             across(
-                options, TEMPORARY,
+                OPTIONS, TEMPORARY,
                 List.of("-XX:AOTCache=" + cache(sandbox), "-Xlog:aot*=off", "-Xlog:cds*=off"),
                 List.of("-jar", sandbox.jar().toString()), arguments
             ),
