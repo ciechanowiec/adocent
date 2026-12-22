@@ -41,6 +41,17 @@ class SuperscriptTextTest {
         assertEquals("2^3 + 1", SuperscriptText.comparable("2^3 + 1"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"/^a/;\nb();\n/^c/;", "/^a/;\r\nb();\r\n/^c/;", "1^\n\n2^", "1^\n2\n3^"})
+    void leavesCaretsMoreThanOneLineEndApartLiteral(String program) {
+        assertEquals(program, SuperscriptText.comparable(program));
+    }
+
+    @Test
+    void readsASuperscriptDividedByOneCarriageReturnAndLineFeed() {
+        assertEquals(SuperscriptText.comparable("^1^\r\n^2^"), SuperscriptText.comparable("^1\r\n2^"));
+    }
+
     @Test
     void doesNotReadAnOrdinaryDigitInsideASuperscript() {
         assertFalse(SuperscriptText.comparable("^9^").contains(SuperscriptText.comparable("9")));

@@ -13,6 +13,10 @@ import lombok.experimental.UtilityClass;
  * separate supplementary private-use sequence, so even a quote consisting of one ordinary digit
  * cannot match that digit inside a superscript. Existing private-use characters are escaped first,
  * which keeps literal source text distinct from the comparison encoding.
+ *
+ * <p>A superscript may be divided by the end of one line and by no more. A caret is also an ordinary
+ * character of program text, where two of them can stand hundreds of lines apart, and the text between
+ * them is not raised.
  */
 @UtilityClass
 public final class SuperscriptText {
@@ -21,7 +25,7 @@ public final class SuperscriptText {
 
     private static final Pattern UNICODE = Pattern.compile("[⁰¹²³⁴⁵⁶⁷⁸⁹]+");
 
-    private static final Pattern MARKED = Pattern.compile("\\^([^\\^]+)\\^|[⁰¹²³⁴⁵⁶⁷⁸⁹]+");
+    private static final Pattern MARKED = Pattern.compile("\\^([^\\^\\v]+(?:\\R[^\\^\\v]+)?)\\^|[⁰¹²³⁴⁵⁶⁷⁸⁹]+");
 
     private static final int ENCODED = 0xF0000;
 

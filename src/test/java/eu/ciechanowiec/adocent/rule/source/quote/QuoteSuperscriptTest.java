@@ -78,6 +78,29 @@ class QuoteSuperscriptTest {
         assertEquals(List.of(QuoteOutcome.MISSING), this.outcomes(root, file, "^" + character + "^"));
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        {
+            "$response = fetch($url);,VERIFIED", "/^Options/,VERIFIED", "$response = drop($url);,MISSING",
+            "/^Require/,VERIFIED"
+        }
+    )
+    @SneakyThrows
+    void findsQuotesBetweenTheCaretsOfDistantExpressions(String quote, QuoteOutcome expected, @TempDir Path root) {
+        Path file = archive(root, "php");
+        Files.writeString(
+            file, """
+                <?php
+                $allowed = preg_match('/^Options/', $rules);
+
+                $response = fetch($url);
+
+                return preg_match('/^Require/', $rules);
+                """
+        );
+        assertEquals(List.of(expected), this.outcomes(root, file, quote));
+    }
+
     @Test
     void locatesAUnicodeSuperscriptOnThePageItActuallyOccupies(@TempDir Path root) {
         Path file = archive(root, "pdf");
