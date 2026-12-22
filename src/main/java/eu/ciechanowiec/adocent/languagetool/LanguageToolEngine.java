@@ -33,13 +33,12 @@ import org.languagetool.rules.Rule;
 public final class LanguageToolEngine {
 
     /*
-     * The language codes the specification names, which are more specific than the two languages
-     * adocent supports: a document is English or Polish, and LanguageTool checks it as en-US or
-     * pl-PL.
+     * The languages the specification names, which are more specific than the two languages adocent
+     * supports: a document is English or Polish, and LanguageTool checks it as en-US or pl-PL.
      */
-    private static final Map<Language, String> CODES = Map.of(
-        Language.ENGLISH, "en-US", Language.POLISH, "pl-PL"
-    );
+    private static final AuthoredEnglish ENGLISH = new AuthoredEnglish();
+
+    private static final String POLISH = "pl-PL";
 
     @SuppressWarnings("AirnessStaticStateIsBounded")
     @Justification("Keyed by the language enum, so bounded by its constants")
@@ -63,8 +62,9 @@ public final class LanguageToolEngine {
      */
     static JLanguageTool started(Language language) {
         JLanguageTool engine = new JLanguageTool(
-            Languages.getLanguageForShortCode(CODES.get(language))
+            language == Language.ENGLISH ? ENGLISH : Languages.getLanguageForShortCode(POLISH)
         );
+        engine.setCleanOverlappingMatches(language != Language.ENGLISH);
         engine.getAllRules().stream()
             .filter(Rule::isDefaultOff)
             .map(Rule::getId)

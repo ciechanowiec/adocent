@@ -451,17 +451,20 @@
         </dependency>
         <dependency>
             <!--
-                The rules and the dictionary an English document is checked against. The grammar
-                engine finds a language through the file each module names its languages in, so
-                nothing compiles against the module.
+                The rules and the dictionary an English document is checked against. The language
+                itself is extended, so that a match writes out its suggestions only when they are read.
             -->
             <groupId>org.languagetool</groupId>
             <artifactId>language-en</artifactId>
             <version>${languagetool.version}</version>
-            <scope>runtime</scope>
+            <scope>compile</scope>
         </dependency>
         <dependency>
-            <!-- The rules and the dictionary a Polish document is checked against, found the same way. -->
+            <!--
+                The rules and the dictionary a Polish document is checked against. The grammar engine
+                finds the language through the file the module names its languages in, so nothing
+                compiles against the module.
+            -->
             <groupId>org.languagetool</groupId>
             <artifactId>language-pl</artifactId>
             <version>${languagetool.version}</version>
