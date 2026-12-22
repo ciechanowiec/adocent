@@ -62,5 +62,21 @@
     "line": 17,
     "column": 24,
     "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.OxfordComma",
+    "message": "Series before 'and' is missing the comma that separates its last two items",
+    "line": 19,
+    "column": 33,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.OxfordComma",
+    "message": "Series before 'and' is missing the comma that separates its last two items",
+    "line": 21,
+    "column": 39,
+    "severity": "error"
   }
 ]

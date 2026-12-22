@@ -33,3 +33,13 @@ If you agree, sign and return.
 If the build fails, fix and retry.
 
 Stop the job. When it stalls, restart and wait.
+
+Last night, the pump and the valve failed.
+
+Finally, commit and push.
+
+The plan has two parts, a draft and a review.
+
+The queue, a simple list, grows and shrinks.
+
+Upon arrival, the pilot and the crew fill the form.

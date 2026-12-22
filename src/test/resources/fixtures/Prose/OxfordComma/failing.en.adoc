@@ -15,3 +15,7 @@ When done, commit, push and tag.
 Stop the job. Pack sockets, buffers and timers.
 
 To deploy, build, test and ship.
+
+Last night, the pump, the valve and the filter failed.
+
+In the kit we keep a torch, a blanket and a radio.

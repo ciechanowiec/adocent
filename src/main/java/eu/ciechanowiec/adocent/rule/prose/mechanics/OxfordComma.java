@@ -6,12 +6,9 @@ import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.prose.reading.ProseLine;
 import eu.ciechanowiec.adocent.rule.prose.reading.ProseReading;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import java.util.OptionalInt;
-import java.util.Set;
+import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
@@ -31,14 +28,13 @@ import java.util.stream.Stream;
  *
  * <p>Commas also set off phrases and clauses, so a series with an item of several words is reported
  * only when it shows itself to be a series: it has at least two commas, or every item after the first
- * opens with an article. Even then, an item between commas that opens with a preposition, a
- * subordinator, a relative word, a negation, a form of {@code be} or an adverb such as {@code also} is
+ * opens with an article or a possessive. Even then, an item between commas that opens with a preposition,
+ * a subordinator, a relative word, a negation, a form of {@code be} or an adverb such as {@code also} is
  * a phrase or a clause set off by commas, and an item opening with {@code for example}, {@code such as}
  * or {@code including}, like a first comma closing one of them, begins an aside. Such a series is left
- * alone rather than guessed at. Nor does a series start at the first comma of a sentence whose words
- * before it open with one of those words, {@code to} among them, since they introduce the sentence
- * rather than name its first item, however short the items are: {@code When done, commit and push.}
- * holds a series of two. A period followed by a digit is a decimal point, not a sentence end.
+ * alone rather than guessed at. {@link SeriesOpening} then judges by the parts of speech whether the
+ * words before the first comma are an item or introduce the sentence, as {@code When done, commit and
+ * push.} does. A period followed by a digit is a decimal point, not a sentence end.
  */
 record OxfordComma() implements BuiltInCheck {
 
@@ -61,18 +57,9 @@ record OxfordComma() implements BuiltInCheck {
 
     private static final Pattern SPACES = Pattern.compile("\\s+");
 
-    private static final Pattern SENTENCE_END = Pattern.compile("[.!?]\\s+");
+    private static final Pattern SENTENCE_END = Pattern.compile("[.!?;]\\s+");
 
     private static final Pattern WORDED_END = Pattern.compile(".*[\\p{L}\\p{N}]", Pattern.DOTALL);
-
-    private static final Set<String> ARTICLES = Set.of("a", "an", "the");
-
-    private static final Set<String> SETTING_OFF = Set.of(
-        "above", "below", "after", "before", "although", "though", "if", "when", "while", "because", "since",
-        "unless", "until", "with", "without", "from", "to", "for", "by", "on", "in", "at", "into", "of", "which",
-        "that", "who", "whom", "whose", "where", "not", "it's", "is", "are", "was", "were", "as", "like", "so",
-        "also", "still", "even", "only", "then", "just", "however", "therefore", "thus", "often", "usually"
-    );
 
     private static final List<String> ASIDES = List.of(
         "for example", "for instance", "e.g.", "i.e.", "such as", "including"
@@ -140,49 +127,51 @@ record OxfordComma() implements BuiltInCheck {
     }
 
     /*
-     * The parts before the conjunction, split at their commas, are read from the right: each item
-     * between two commas is collected for as long as it is an item, and the series may start at any
-     * of the commas collected, with the word before that comma as its first item.
+     * The parts before the conjunction, split at their commas, are read from the right for as long as each
+     * is an item. The series may start at any of the commas passed, with the word before that comma as its
+     * first item, and the first comma that settles the question decides.
      */
     private static boolean series(String text, MatchResult match) {
         String before = text.substring(0, match.start());
-        boolean open = !before.isBlank() && !before.strip().endsWith(COMMA);
-        List<String> parts = Arrays.asList(before.split(COMMA, -1));
-        List<String> middle = new ArrayList<>();
-        boolean found = false;
-        boolean searching = open;
-        int index = parts.size() - 1;
-        while (searching && index > 0 && between(parts.get(index))) {
-            middle.addFirst(parts.get(index).strip());
-            boolean first = opener(parts, index - 1);
-            found = first && reported(middle, match.group(FINAL));
-            searching = !found;
-            index -= 1;
-        }
-        return found;
+        List<String> parts = TaggedSeries.divided(before);
+        return !before.isBlank() && !before.strip().endsWith(COMMA)
+            && IntStream.iterate(parts.size() - 1, index -> index > 0, index -> index - 1)
+                .takeWhile(index -> between(parts.get(index)))
+                .mapToObj(index -> candidate(parts, index, match))
+                .flatMap(Optional::stream)
+                .filter(opening -> opening.lists() || opening.setsOff())
+                .findFirst()
+                .filter(SeriesOpening::lists)
+                .isPresent();
+    }
+
+    private static Optional<SeriesOpening> candidate(List<String> parts, int index, MatchResult match) {
+        List<String> middle = parts.subList(index, parts.size()).stream().map(String::strip).toList();
+        return opener(parts, index - 1) && reported(middle, match.group(FINAL))
+            ? judged(parts, index - 1, match.group()) : Optional.empty();
     }
 
     /*
      * The first item is the word before the first comma of the series, unless that comma closes an
-     * aside such as "for example", which is set off rather than listed, or the words introducing the
-     * sentence.
+     * aside such as "for example", which is set off rather than listed.
      */
     private static boolean opener(List<String> parts, int at) {
         String lowered = parts.get(at).stripTrailing().toLowerCase(Locale.ROOT);
-        return WORDED_END.matcher(lowered).matches() && ASIDES.stream().noneMatch(lowered::endsWith)
-            && !introductory(parts, at);
+        return WORDED_END.matcher(lowered).matches() && ASIDES.stream().noneMatch(lowered::endsWith);
     }
 
     /*
-     * The words before the first comma of a sentence introduce it when they open with a word that
-     * sets a phrase or a clause off. The sentence opens in the first part of the line, or in a part
-     * holding the end of the sentence before it.
+     * The words before the comma are judged in their sentence, which opens in the first part of the line or
+     * in a part holding the end of the sentence before it.
      */
-    private static boolean introductory(List<String> parts, int at) {
-        String part = parts.get(at);
-        OptionalInt ended = SENTENCE_END.matcher(part).results().mapToInt(MatchResult::end).max();
-        boolean opens = ended.isPresent() || at == 0;
-        return opens && SETTING_OFF.contains(opening(part.substring(ended.orElse(0))));
+    private static Optional<SeriesOpening> judged(List<String> parts, int at, String closing) {
+        int opened = IntStream.range(0, parts.size()).filter(part -> ended(parts.get(part)) > 0).max().orElse(0);
+        String before = String.join(COMMA, parts.subList(opened, parts.size())).substring(ended(parts.get(opened)));
+        return at < opened ? Optional.empty() : new TaggedSeries(before.stripLeading(), closing).opening(at - opened);
+    }
+
+    private static int ended(String part) {
+        return SENTENCE_END.matcher(part).results().mapToInt(MatchResult::end).max().orElse(0);
     }
 
     private static boolean between(String part) {
@@ -192,8 +181,11 @@ record OxfordComma() implements BuiltInCheck {
     private static boolean reported(List<String> middle, String last) {
         List<String> later = Stream.concat(middle.stream(), Stream.of(last)).toList();
         boolean single = later.stream().allMatch(item -> words(item).size() == 1);
-        boolean marked = middle.size() > 1 || later.stream().allMatch(item -> ARTICLES.contains(opening(item)));
-        boolean setOff = middle.stream().anyMatch(item -> SETTING_OFF.contains(opening(item)))
+        boolean marked = middle.size() > 1 || later.stream().allMatch(
+            item -> SeriesWords.DETERMINERS.contains(opening(item))
+        );
+        boolean setOff = middle.stream().map(OxfordComma::opening)
+            .anyMatch(word -> SeriesWords.SETTING_OFF.contains(word) || SeriesWords.INSERTING.contains(word))
             || later.stream().anyMatch(OxfordComma::aside);
         boolean shown = marked && !setOff;
         return single || shown;
