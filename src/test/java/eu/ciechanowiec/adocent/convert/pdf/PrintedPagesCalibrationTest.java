@@ -13,6 +13,7 @@ import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
@@ -46,6 +47,8 @@ class PrintedPagesCalibrationTest {
             (samples, _) -> samples.tables(),
             (samples, _) -> samples.frames(),
             (samples, _) -> samples.fields(),
+            (samples, _) -> new CitedSamples(samples).notes(),
+            (samples, _) -> new CitedSamples(samples).records(),
             (samples, _) -> samples.book(),
             LayoutSamples::pictures
         ).map(Arguments::of);
@@ -57,7 +60,7 @@ class PrintedPagesCalibrationTest {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
         SafePath input = workspace.written(sample.apply(LayoutSamples.seeded(SEED), root));
         ParsedDocument parsed = workspace.parsed(input);
-        int estimated = PrintedPages.of(parsed.document(), workspace.repository()).count();
+        int estimated = PrintedPages.of(parsed.document(), workspace.repository(), Optional.empty()).count();
         int printed = printed(workspace, input, parsed);
         assertTrue(
             Math.abs(estimated - printed) <= Math.max(1, printed * TOLERANCE),
@@ -70,7 +73,7 @@ class PrintedPagesCalibrationTest {
     void givesEveryDocumentAtLeastOnePage(String text, @TempDir Path root) {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
         ParsedDocument parsed = workspace.parsed(workspace.written(text));
-        assertEquals(1, PrintedPages.of(parsed.document(), workspace.repository()).count());
+        assertEquals(1, PrintedPages.of(parsed.document(), workspace.repository(), Optional.empty()).count());
     }
 
     @SneakyThrows

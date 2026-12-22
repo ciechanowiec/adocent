@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicReference;
  *
  * It wraps at the width of the text less the inset its frames and its list depth take, and takes its
  * gap below it. An admonition is kept on one page when it fits on one, while a paragraph or a list
- * item runs on from one page to the next.
+ * item runs on from one page to the next. Any of them that marks footnotes is set together with its notes.
  */
 final class OpenParagraph {
 
@@ -18,7 +18,10 @@ final class OpenParagraph {
 
     private final AtomicReference<Setting> setting;
 
-    OpenParagraph() {
+    private final FootnoteTexts footnotes;
+
+    OpenParagraph(FootnoteTexts footnotes) {
+        this.footnotes = footnotes;
         this.lines = new ArrayList<>();
         this.setting = new AtomicReference<>(new Setting(0, 0, false));
     }
@@ -26,6 +29,13 @@ final class OpenParagraph {
     void started(double inset, double gap, boolean kept) {
         this.lines.clear();
         this.setting.set(new Setting(inset, gap, kept));
+    }
+
+    /*
+     * What the footnotes of the document print, which its tables mark as well as its paragraphs.
+     */
+    FootnoteTexts footnotes() {
+        return this.footnotes;
     }
 
     boolean isEmpty() {
@@ -41,15 +51,24 @@ final class OpenParagraph {
             return;
         }
         Setting set = Objects.requireNonNull(this.setting.get());
-        int written = PrintedText.length(String.join(" ", this.lines));
+        NotedText read = NotedText.read(String.join(" ", this.lines), this.footnotes);
+        int written = PrintedText.length(read.text());
         double height = PrintedText.lines(written, PrintedText.perLine(PrintedPictures.WIDTH - set.inset()))
             * PageLayout.LINE + set.gap();
-        if (set.kept()) {
+        if (read.notes().isEmpty()) {
+            placed(flow, height, set.kept());
+        } else {
+            flow.noted(height, read.height());
+        }
+        this.lines.clear();
+    }
+
+    private static void placed(PageFlow flow, double height, boolean kept) {
+        if (kept) {
             flow.kept(height);
         } else {
             flow.flowing(height);
         }
-        this.lines.clear();
     }
 
     /**

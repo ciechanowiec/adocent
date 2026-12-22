@@ -1,7 +1,9 @@
 package eu.ciechanowiec.adocent.lint;
 
+import eu.ciechanowiec.adocent.config.ConfiguredConversion;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.RuleSelection;
+import eu.ciechanowiec.adocent.document.engine.PrintedPages;
 import eu.ciechanowiec.adocent.document.language.ParagraphLanguages;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.Severity;
@@ -14,6 +16,7 @@ import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import eu.ciechanowiec.adocent.vocabulary.ProjectVocabulary;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -89,9 +92,22 @@ public record RuleExecution(
         ).collect(Collectors.toUnmodifiableSet());
         return new LintResult(
             found, LintContext.of(
-                this.parsed(), identifiers, readings.stream().map(WordRun::parsed).toList(), this.rules().repository()
+                this.parsed(), identifiers, readings.stream().map(WordRun::parsed).toList(), this.pages()
             )
         );
+    }
+
+    /*
+     * The pages of the PDF a conversion writes, which leaves the section about the document out unless the
+     * configuration keeps it.
+     */
+    private PrintedPages pages() {
+        EffectiveConfiguration configuration = this.selection().configuration();
+        Optional<String> about = Optional.of(new ConfiguredConversion(configuration.configuration()))
+            .filter(conversion -> !conversion.includeAbout())
+            .flatMap(_ -> configuration.fragment("about"))
+            .flatMap(fragment -> fragment.lines().findFirst());
+        return PrintedPages.of(this.parsed().document(), this.rules().repository(), about);
     }
 
     private BuiltInRun run(List<BuiltInCheck> checks) {

@@ -39,6 +39,10 @@ final class PageLayout {
 
     private static final List<Double> HEADINGS = List.of(42.3, 34.2, 31.6);
 
+    private static final double RECORD_LINE = 12.6;
+
+    private static final double RECORD_CHARACTERS_PER_LINE = 95;
+
     private static final double CODE_LINE = 16.6;
 
     private static final int CODE_CHARACTERS_PER_LINE = 72;
@@ -79,6 +83,8 @@ final class PageLayout {
 
     private static final Pattern FIELD_ENTRY = Pattern.compile("^(?!image|include)[^\\s:][^:]*::(?:\\s+(.*))?$");
 
+    private static final Pattern SOURCE_RECORD = Pattern.compile("^\\[horizontal\\.source-fields]");
+
     private static final Pattern ADMONITION = Pattern.compile("^(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION):\\s");
 
     private static final Pattern BLANK = Pattern.compile("^\\s*$");
@@ -117,7 +123,7 @@ final class PageLayout {
         this.pictures = pictures;
         this.chapters = chapters;
         this.flow = new PageFlow();
-        this.paragraph = new OpenParagraph();
+        this.paragraph = new OpenParagraph(FootnoteTexts.in(lines));
         this.frames = new FrameStack();
         this.readings = List.of(
             Map.entry(COMMENT_LINE, at -> at + 1),
@@ -130,6 +136,7 @@ final class PageLayout {
             Map.entry(IMAGE, this::picture),
             Map.entry(BLOCK_TITLED, at -> this.ended(at, () -> this.flow.headed(BLOCK_TITLE))),
             Map.entry(HEADING_LINE, this::heading),
+            Map.entry(SOURCE_RECORD, this::sourceRecord),
             Map.entry(FIELD_ENTRY, this::field),
             Map.entry(ADMONITION, this::admonition),
             Map.entry(BLANK, this::skipped),
@@ -243,6 +250,22 @@ final class PageLayout {
         return this.ended(at, () -> this.flow.flowing(FIELD_TERM + description + PARAGRAPH_GAP));
     }
 
+    /*
+     * The fields of a source record print small and close together, each value wrapping beside its term.
+     */
+    private int sourceRecord(int at) {
+        this.paragraph.flushed(this.flow);
+        int after = this.closed(at, BLANK.asPredicate());
+        double rows = this.inside(at, after).stream()
+            .map(FIELD_ENTRY::matcher)
+            .filter(Matcher::find)
+            .map(entry -> Optional.ofNullable(entry.group(1)).orElse(""))
+            .mapToDouble(value -> PrintedText.lines(PrintedText.length(value), RECORD_CHARACTERS_PER_LINE))
+            .sum();
+        this.flow.flowing(rows * RECORD_LINE);
+        return after;
+    }
+
     private int verbatim(int at) {
         this.paragraph.flushed(this.flow);
         String fence = this.lines.get(at).strip();
@@ -261,7 +284,7 @@ final class PageLayout {
         int after = this.closed(at, line -> line.startsWith(fence));
         List<String> above = this.lines.subList(Math.max(0, at - COLUMN_SEARCH + 1), at + 1);
         this.flow.flowing(TABLE_PADDING);
-        TableRows.read(above, this.inside(at, after)).flowed(this.flow);
+        TableRows.read(above, this.inside(at, after)).flowed(this.flow, this.paragraph.footnotes());
         return after;
     }
 

@@ -72,10 +72,28 @@ record TableRows(List<String> cells, List<Double> weights) {
         return weights.isEmpty() ? List.of(1.0) : weights;
     }
 
-    void flowed(PageFlow flow) {
+    /**
+     * Sets the rows on the pages, each with the footnotes its cells mark.
+     *
+     * @param flow      the pages to set the rows on
+     * @param footnotes what the footnotes of the document print
+     */
+    void flowed(PageFlow flow, FootnoteTexts footnotes) {
         int columns = this.weights().size();
         int rows = (this.cells().size() + columns - 1) / columns;
-        IntStream.range(0, rows).mapToDouble(this::height).forEach(flow::kept);
+        List<NotedText> read = this.cells().stream().map(cell -> NotedText.read(cell, footnotes)).toList();
+        TableRows printed = new TableRows(read.stream().map(NotedText::text).toList(), this.weights());
+        IntStream.range(0, rows).forEach(
+            row -> {
+                double notes = read.stream().skip((long) row * columns).limit(columns)
+                    .mapToDouble(NotedText::height).sum();
+                if (notes > 0) {
+                    flow.noted(printed.height(row), notes);
+                } else {
+                    flow.kept(printed.height(row));
+                }
+            }
+        );
     }
 
     private static List<Double> even(int columns) {

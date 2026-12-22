@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.document.engine;
 
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 /*
@@ -24,10 +25,19 @@ final class PageFlow {
      */
     private static final double FOLLOWING = 2 * PageLayout.LINE;
 
+    /*
+     * The room the first note of a page takes besides its own height: the rule above the notes, the gap around
+     * it, and the lines the converter leaves empty because it settles the notes of a page by estimate.
+     */
+    private static final double NOTES_GAP = 35;
+
     private final AtomicReference<PageMark> place;
+
+    private final AtomicInteger noted;
 
     PageFlow() {
         this.place = new AtomicReference<>(new PageMark(0, 0));
+        this.noted = new AtomicInteger(-1);
     }
 
     void flowing(double height) {
@@ -39,6 +49,23 @@ final class PageFlow {
             this.broken();
         }
         this.flowing(height);
+    }
+
+    /*
+     * Sets a block with the notes it marks. The converter keeps the two on one page when they fit on one, so
+     * a block whose notes don't fit at the foot of the current page moves to the next one with them, and the
+     * room it leaves stays empty.
+     */
+    void noted(double height, double notes) {
+        double whole = height + notes + NOTES_GAP;
+        double needed = this.noted.get() == this.now().full() ? height + notes : whole;
+        if (this.overruns(needed) && whole <= PAGE) {
+            this.broken();
+            this.flowing(whole);
+        } else {
+            this.flowing(needed);
+        }
+        this.noted.set(this.now().full());
     }
 
     void headed(double height) {

@@ -119,7 +119,7 @@ record LayoutSamples(Random random) {
         );
     }
 
-    private static String headed(String title, int blocks, IntFunction<String> block) {
+    static String headed(String title, int blocks, IntFunction<String> block) {
         return "= " + title + BREAK + IntStream.range(0, blocks).mapToObj(block).collect(Collectors.joining(BREAK))
             + BREAK + END;
     }
@@ -186,7 +186,7 @@ record LayoutSamples(Random random) {
             .collect(Collectors.joining(" "));
     }
 
-    private String sentence(int fewest, int most) {
+    String sentence(int fewest, int most) {
         String words = IntStream.range(0, fewest + this.random().nextInt(most - fewest + 1))
             .mapToObj(_ -> WORDS.get(this.random().nextInt(WORDS.size())))
             .collect(Collectors.joining(" "));
