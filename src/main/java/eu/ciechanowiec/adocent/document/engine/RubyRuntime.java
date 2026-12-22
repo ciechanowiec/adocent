@@ -33,7 +33,7 @@ public final class RubyRuntime {
     private static final Logger SILENCED = Logger.getLogger("asciidoctor");
 
     private static final List<String> SCRIPTS = List.of(
-        "/embedded/reading/cell-specs.rb", "/embedded/repository-paths.rb"
+        "/embedded/reading/cell-specs.rb", "/embedded/repository-paths.rb", "/embedded/bare-addresses.rb"
     );
 
     private static final Gathered<Asciidoctor> SHARED = Gathered.started(
@@ -60,8 +60,9 @@ public final class RubyRuntime {
      * Starts one more runtime.
      *
      * <p>Every runtime reads cell specifications with the pattern the carried script puts in place of
-     * the one {@link Asciidoctor} defines, which finds the same matches without the quadratic search. Every
-     * runtime also loads the check that holds each path a conversion resolves to the project repository, which does
+     * the one {@link Asciidoctor} defines, which finds the same matches without the quadratic search, and
+     * finds the end of a bare address the way the script beside it repairs. Every runtime also loads
+     * the check that holds each path a conversion resolves to the project repository, which does
      * nothing for a document that is not handed the repository, as no document a run only reads is.
      *
      * @return the started runtime
