@@ -44,32 +44,32 @@ class RasterizedPagesTest {
 
     @Test
     void recognizesTheWordingOfAScannedDocument() {
-        assertTrue(new RasterizedPages(STATUTE).recognized().orElseThrow().contains(LINE));
+        assertTrue(new RasterizedPages(STATUTE).recognized().orElseThrow().rows().contains(LINE));
     }
 
     @Test
     void handsThePagesBackInTheirOrder() {
-        String read = new RasterizedPages(STATUTE).recognized().orElseThrow();
+        String read = new RasterizedPages(STATUTE).recognized().orElseThrow().rows();
         assertTrue(read.indexOf(LINE) < read.indexOf(NEXT_PAGE_LINE), read);
     }
 
     @Test
     void readsEveryPageOfAScanLongerThanTheFewReadTogether(@TempDir Path workspace) {
-        String read = new RasterizedPages(lengthened(workspace)).recognized().orElseThrow();
+        String read = new RasterizedPages(lengthened(workspace)).recognized().orElseThrow().rows();
         assertEquals(5, read.split(Pattern.quote(LINE), -1).length - 1, read);
         assertTrue(read.lastIndexOf(LINE) < read.indexOf(NEXT_PAGE_LINE), read);
     }
 
     @Test
     void decodesAPagePictureStoredAsJpeg2000UnderAJbig2Mask() {
-        String read = new RasterizedPages(JPEG_2000_SCAN).recognized().orElseThrow();
+        String read = new RasterizedPages(JPEG_2000_SCAN).recognized().orElseThrow().rows();
         assertTrue(read.contains("had never before seen a rabbit with either a waist-"), read);
     }
 
     @Test
     void decodesAJbig2MaskOverAJpegPagePicture() {
         String read = new RasterizedPages(CORPUS.resolve("derived-image-only-white-nights.pdf")).recognized()
-            .orElseThrow();
+            .orElseThrow().rows();
         assertTrue(read.contains("So now you understand, reader, in what sense I am acquainted"), read);
     }
 

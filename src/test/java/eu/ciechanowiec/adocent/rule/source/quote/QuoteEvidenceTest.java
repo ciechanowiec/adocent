@@ -9,6 +9,7 @@ import eu.ciechanowiec.adocent.rule.source.entry.SourceWorkspace;
 import eu.ciechanowiec.adocent.rule.source.extraction.ArchiveState;
 import eu.ciechanowiec.adocent.rule.source.extraction.ReadText;
 import eu.ciechanowiec.adocent.rule.source.extraction.RecognitionCache;
+import eu.ciechanowiec.adocent.rule.source.recognition.RecognizedText;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -71,8 +72,8 @@ class QuoteEvidenceTest {
         Path archive = workspace.resolve(".adocent/resources/sources/source.png");
         Files.createDirectories(archive.getParent());
         ImageIO.write(drawn(), FORMAT, archive.toFile());
-        new RecognitionCache(new ProjectRepository(workspace))
-            .remember(ArchiveState.of(archive), ReadText.recognized(Optional.of("Nothing of the kind.")));
+        ReadText read = ReadText.recognized(Optional.of(RecognizedText.kept("Nothing of the kind.")));
+        new RecognitionCache(new ProjectRepository(workspace)).remember(ArchiveState.of(archive), read);
         assertEquals(List.of(QuoteOutcome.UNRECOGNIZED), outcomes(workspace, "source.png"));
     }
 

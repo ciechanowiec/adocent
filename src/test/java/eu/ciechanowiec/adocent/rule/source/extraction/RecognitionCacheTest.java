@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.rule.source.recognition.RecognizedText;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -38,7 +39,7 @@ class RecognitionCacheTest {
     void readsBackWhatItWroteDown(@TempDir Path root) {
         RecognitionCache cache = new RecognitionCache(new ProjectRepository(root));
         ArchiveState state = written(root);
-        cache.remember(state, ReadText.recognized(Optional.of(READ)));
+        cache.remember(state, ReadText.recognized(Optional.of(RecognizedText.kept(READ))));
         Optional<ReadText> remembered = cache.remembered(state);
         assertEquals(Optional.of(READ), remembered.orElseThrow().text());
         assertTrue(remembered.orElseThrow().recognized());
@@ -67,7 +68,7 @@ class RecognitionCacheTest {
     void writesDownNothingForBytesItCouldNotDigest(@TempDir Path root) {
         RecognitionCache cache = new RecognitionCache(new ProjectRepository(root));
         ArchiveState state = ArchiveState.of(root.resolve(SOURCE));
-        cache.remember(state, ReadText.recognized(Optional.of(READ)));
+        cache.remember(state, ReadText.recognized(Optional.of(RecognizedText.kept(READ))));
         assertTrue(cache.remembered(state).isEmpty());
         assertFalse(Files.exists(root.resolve(CACHE)));
     }
@@ -77,8 +78,8 @@ class RecognitionCacheTest {
     void ignoresItselfInGitAndNamesTheEntryByTheDigest(@TempDir Path root) {
         RecognitionCache cache = new RecognitionCache(new ProjectRepository(root));
         ArchiveState state = written(root);
-        cache.remember(state, ReadText.recognized(Optional.of(READ)));
-        cache.remember(state, ReadText.recognized(Optional.of(READ)));
+        cache.remember(state, ReadText.recognized(Optional.of(RecognizedText.kept(READ))));
+        cache.remember(state, ReadText.recognized(Optional.of(RecognizedText.kept(READ))));
         assertEquals(IGNORED, Files.readString(root.resolve(CACHE).resolve(".gitignore")));
         try (Stream<Path> entries = Files.walk(root.resolve(RECOGNITION))) {
             assertEquals(
@@ -95,7 +96,7 @@ class RecognitionCacheTest {
         Files.writeString(root.resolve(CACHE), BYTES);
         RecognitionCache cache = new RecognitionCache(new ProjectRepository(root));
         ArchiveState state = written(root);
-        cache.remember(state, ReadText.recognized(Optional.of(READ)));
+        cache.remember(state, ReadText.recognized(Optional.of(RecognizedText.kept(READ))));
         assertTrue(cache.remembered(state).isEmpty());
     }
 

@@ -64,24 +64,24 @@ class PreparedPictureTest {
     @Test
     void recognizesTheSentenceInAPictureItEnlarges(@TempDir Path workspace) {
         Path picture = drawn(workspace, USUAL, LARGE);
-        assertTrue(new PreparedPicture(picture).recognized().orElseThrow().contains(SENTENCE));
+        assertTrue(new PreparedPicture(picture).recognized().orElseThrow().rows().contains(SENTENCE));
     }
 
     @Test
     void recognizesTheSentenceInAPictureItReduces(@TempDir Path workspace) {
         Path picture = drawn(workspace, WIDE, LARGE);
-        assertTrue(new PreparedPicture(picture).recognized().orElseThrow().contains(SENTENCE));
+        assertTrue(new PreparedPicture(picture).recognized().orElseThrow().rows().contains(SENTENCE));
     }
 
     @Test
     void recognizesTheSentenceInASmallPictureItEnlargesPastThreefold(@TempDir Path workspace) {
         Path picture = drawn(workspace, NARROW, SMALL);
-        assertTrue(new PreparedPicture(picture).recognized().orElseThrow().contains(SENTENCE));
+        assertTrue(new PreparedPicture(picture).recognized().orElseThrow().rows().contains(SENTENCE));
     }
 
     @Test
     void recognizesTheSentenceInAWebpPictureThePluginDecodes() {
-        assertTrue(new PreparedPicture(WEBP).recognized().orElseThrow().contains(SENTENCE));
+        assertTrue(new PreparedPicture(WEBP).recognized().orElseThrow().rows().contains(SENTENCE));
     }
 
     @Test

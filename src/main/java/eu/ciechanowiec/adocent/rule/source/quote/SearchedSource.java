@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * The text of one source in the form the quotes are searched for in, read once and searched for every
@@ -26,8 +27,13 @@ import java.util.regex.Pattern;
  * @param written the text as written, kept where a locator may name its lines
  * @param printed the text layer of a document, kept where a locator may name its pages
  * @param read    the reading the text was taken from
+ * @param columns the recognized text once more with each table read column by column, where it shows one
  */
-record SearchedSource(Optional<String> text, Optional<String> written, Optional<String> printed, ReadText read) {
+record SearchedSource(
+    Optional<String> text, Optional<String> written, Optional<String> printed, ReadText read, Optional<String> columns
+) {
+
+    private static final Pattern APOSTROPHE = Pattern.compile("[\\u2018\\u2019]");
 
     private static final Pattern ANY_SPACE = Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
 
@@ -49,7 +55,8 @@ record SearchedSource(Optional<String> text, Optional<String> written, Optional<
             laid.map(said -> comparable(said, source.recognized())),
             source.text().filter(_ -> written),
             laid.filter(_ -> printed),
-            source
+            source,
+            source.columns().map(LineEndHyphens::joined).map(said -> comparable(said, true))
         );
     }
 
@@ -94,13 +101,14 @@ record SearchedSource(Optional<String> text, Optional<String> written, Optional<
             return QuoteOutcome.UNREADABLE;
         }
         QuoteOmissions omissions = new QuoteOmissions(quote);
-        boolean verified = this.carried(quote) || this.ordered(omissions.marked());
+        boolean verified = Stream.of(this.text(), this.columns()).flatMap(Optional::stream)
+            .anyMatch(said -> this.carried(said, quote) || this.ordered(said, omissions.marked()));
         return verified ? QuoteOutcome.VERIFIED : this.unverified(omissions);
     }
 
     private QuoteOutcome unverified(QuoteOmissions omissions) {
         boolean mismarked = !this.read().recognized() && omissions.variant().isPresent()
-            && this.ordered(omissions.variants());
+            && this.ordered(this.text().orElse(NOTHING), omissions.variants());
         return mismarked ? QuoteOutcome.MISMARKED : this.absent();
     }
 
@@ -109,20 +117,18 @@ record SearchedSource(Optional<String> text, Optional<String> written, Optional<
      * written, and otherwise the passages between its omissions.
      */
     List<String> kept(CharSequence quote) {
-        return this.carried(quote) ? List.of(wanted(quote, false))
+        return this.carried(this.text().orElse(NOTHING), quote) ? List.of(wanted(quote, false))
             : new QuoteOmissions(quote).marked().stream().map(passage -> wanted(passage, false)).toList();
     }
 
-    private boolean carried(CharSequence quote) {
-        String wanted = wanted(quote, this.read().recognized());
-        return this.text().filter(said -> said.contains(wanted)).isPresent();
+    private boolean carried(String said, CharSequence quote) {
+        return said.contains(wanted(quote, this.read().recognized()));
     }
 
     /*
      * The passages stand in the text in the order the quote keeps them, none overlapping another.
      */
-    private boolean ordered(List<String> passages) {
-        String said = this.text().orElse(NOTHING);
+    private boolean ordered(String said, List<String> passages) {
         int from = 0;
         for (String passage : passages) {
             String wanted = wanted(passage, this.read().recognized());
@@ -149,6 +155,14 @@ record SearchedSource(Optional<String> text, Optional<String> written, Optional<
 
     private static String comparable(CharSequence text, boolean recognized) {
         String normalized = SuperscriptText.comparable(ComparedText.folded(text.toString()));
-        return recognized ? ANY_SPACE.matcher(normalized).replaceAll(NOTHING) : ComparedText.collapsed(normalized);
+        return recognized ? unspaced(normalized) : ComparedText.collapsed(normalized);
+    }
+
+    /*
+     * Recognition reads a typographic apostrophe as a typewriter one or the reverse, and it drops spaces, so
+     * neither says anything of the wording.
+     */
+    private static String unspaced(CharSequence text) {
+        return APOSTROPHE.matcher(ANY_SPACE.matcher(text).replaceAll(NOTHING)).replaceAll("'");
     }
 }

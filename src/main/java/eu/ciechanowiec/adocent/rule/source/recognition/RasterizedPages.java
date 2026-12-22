@@ -40,24 +40,22 @@ public record RasterizedPages(Path file) {
 
     private static final int READ_TOGETHER = 4;
 
-    private static final String LINE_BREAK = "\n";
-
     /**
      * Recognizes the text of the rendered pages.
      *
      * @return the recognized text, or nothing when the pages could not be rendered or none was
      *         recognized
      */
-    public Optional<String> recognized() {
+    public Optional<RecognizedText> recognized() {
         int pages = this.pages();
-        List<String> read = IntStream.iterate(0, first -> first < pages, first -> first + READ_TOGETHER)
+        List<RecognizedText> read = IntStream.iterate(0, first -> first < pages, first -> first + READ_TOGETHER)
             .mapToObj(first -> this.together(first, Math.min(first + READ_TOGETHER, pages)))
             .flatMap(List::stream)
             .toList();
-        return read.isEmpty() ? Optional.empty() : Optional.of(String.join(LINE_BREAK, read));
+        return read.isEmpty() ? Optional.empty() : Optional.of(RecognizedText.paged(read));
     }
 
-    private List<String> together(int first, int end) {
+    private List<RecognizedText> together(int first, int end) {
         return IntStream.range(first, end)
             .parallel()
             .mapToObj(this::pageText)
@@ -80,7 +78,7 @@ public record RasterizedPages(Path file) {
      * A page the library fails to render is a page no text was read in, like a picture the runtime
      * fails to decode, and the pages that were read still stand.
      */
-    private Optional<String> pageText(int page) {
+    private Optional<RecognizedText> pageText(int page) {
         try (PDDocument document = PdfDocuments.opened(this.file())) {
             BufferedImage picture = new PDFRenderer(document).renderImageWithDPI(page, DOTS_PER_INCH, ImageType.RGB);
             return new Recognition(picture).said();

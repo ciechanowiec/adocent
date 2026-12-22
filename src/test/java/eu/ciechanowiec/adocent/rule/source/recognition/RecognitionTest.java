@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source.recognition;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Color;
@@ -33,22 +34,45 @@ class RecognitionTest {
 
     @Test
     void readsAPercentageWithItsDecimalPointAndSign() {
-        assertTrue(new Recognition(drawn(FIGURES, Font.SANS_SERIF)).said().orElseThrow().contains(FIGURES));
+        assertTrue(new Recognition(drawn(FIGURES, Font.SANS_SERIF)).said().orElseThrow().rows().contains(FIGURES));
     }
 
     @Test
     void readsAPathWithItsSlashes() {
-        assertTrue(new Recognition(drawn(PATH, Font.MONOSPACED)).said().orElseThrow().contains(PATH));
+        assertTrue(new Recognition(drawn(PATH, Font.MONOSPACED)).said().orElseThrow().rows().contains(PATH));
     }
 
     @Test
     void readsAPolishLineWithItsDiacritics() {
-        assertTrue(new Recognition(drawn(POLISH, Font.SANS_SERIF)).said().orElseThrow().contains(POLISH));
+        assertTrue(new Recognition(drawn(POLISH, Font.SANS_SERIF)).said().orElseThrow().rows().contains(POLISH));
+    }
+
+    @Test
+    void readsEachCellOfATableWithoutTheCellBesideIt() {
+        RecognizedText read = new Recognition(table()).said().orElseThrow();
+        assertTrue(read.columns().orElseThrow().contains("Water the garden\non dry evenings"), read.toString());
+        assertFalse(read.rows().contains("Water the garden\non dry evenings"), read.toString());
     }
 
     @Test
     void readsNothingInABlankPicture() {
         assertTrue(new Recognition(new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB)).said().isEmpty());
+    }
+
+    private static BufferedImage table() {
+        BufferedImage canvas = new BufferedImage(WIDTH, HEIGHT * 2, BufferedImage.TYPE_INT_RGB);
+        Graphics2D brush = canvas.createGraphics();
+        brush.setColor(Color.WHITE);
+        brush.fillRect(0, 0, WIDTH, HEIGHT * 2);
+        brush.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        brush.setColor(Color.BLACK);
+        brush.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, SIZE));
+        brush.drawString("Green beans", LEFT, BASELINE);
+        brush.drawString("Water the garden", WIDTH / 2, BASELINE);
+        brush.drawString("and carrots", LEFT, BASELINE + HEIGHT / 2);
+        brush.drawString("on dry evenings", WIDTH / 2, BASELINE + HEIGHT / 2);
+        brush.dispose();
+        return canvas;
     }
 
     private static BufferedImage drawn(String line, String font) {

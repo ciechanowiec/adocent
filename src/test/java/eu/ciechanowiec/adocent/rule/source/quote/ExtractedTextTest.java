@@ -11,6 +11,7 @@ import eu.ciechanowiec.adocent.rule.source.extraction.ArchiveState;
 import eu.ciechanowiec.adocent.rule.source.extraction.ExtractedText;
 import eu.ciechanowiec.adocent.rule.source.extraction.ReadText;
 import eu.ciechanowiec.adocent.rule.source.extraction.RecognitionCache;
+import eu.ciechanowiec.adocent.rule.source.recognition.RecognizedText;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -97,7 +98,7 @@ class ExtractedTextTest {
     void readsSlidesRatherThanAnUnrelatedRecognitionCacheEntry(@TempDir Path root) {
         Path file = written(root, SOURCE);
         RecognitionCache cache = cache(root);
-        cache.remember(ArchiveState.of(file), ReadText.recognized(Optional.of(CACHED)));
+        cache.remember(ArchiveState.of(file), ReadText.recognized(Optional.of(RecognizedText.kept(CACHED))));
         ReadText read = new ExtractedText(file, cache).read();
         assertEquals(Optional.of("%s %s".formatted(NOTES, FIRST)), read.text());
         assertFalse(read.recognized());

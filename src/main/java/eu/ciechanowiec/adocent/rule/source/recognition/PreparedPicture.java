@@ -23,7 +23,7 @@ public record PreparedPicture(Path file) {
      *
      * @return the text, or nothing when the picture could not be decoded or no text was read
      */
-    public Optional<String> recognized() {
+    public Optional<RecognizedText> recognized() {
         return this.decoded().flatMap(picture -> new Recognition(picture).said());
     }
 

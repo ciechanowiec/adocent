@@ -14,6 +14,7 @@ import eu.ciechanowiec.adocent.rule.source.quote.QuoteCheck;
 import eu.ciechanowiec.adocent.rule.source.quote.QuoteEvidence;
 import eu.ciechanowiec.adocent.rule.source.quote.QuoteLocation;
 import eu.ciechanowiec.adocent.rule.source.quote.QuoteOutcome;
+import eu.ciechanowiec.adocent.rule.source.recognition.RecognizedText;
 import eu.ciechanowiec.adocent.rule.source.section.HeadedDocument;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -193,7 +194,7 @@ class QuoteLocatedActTest {
         ActQuoteLocation location = new ActQuoteLocation(new QuoteLocation(item, "act.pdf", Path.of("act.pdf")));
         Optional<LocatorFault> fault = location.fault(
             Optional.empty(),
-            ReadText.recognized(Optional.of("Art. 212. " + FIRST)), FIRST
+            ReadText.recognized(Optional.of(RecognizedText.kept("Art. 212. " + FIRST))), FIRST
         );
         assertTrue(fault.orElseThrow().message().in(Language.ENGLISH).contains("optical recognition"));
     }

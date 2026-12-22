@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.host.resource.JarVersion;
 import eu.ciechanowiec.adocent.rule.source.recognition.RecognitionModels;
+import eu.ciechanowiec.adocent.rule.source.recognition.RecognizedText;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileAlreadyExistsException;
@@ -82,7 +83,7 @@ public record RecognitionCache(ProjectRepository repository) {
      */
     public void remember(ArchiveState state, ReadText read) {
         if (read.recognized()) {
-            this.entry(state).ifPresent(entry -> this.written(entry, read.text().orElse(NOTHING)));
+            this.entry(state).ifPresent(entry -> this.written(entry, kept(read)));
         }
     }
 
@@ -101,9 +102,13 @@ public record RecognitionCache(ProjectRepository repository) {
         return this.repository().root().resolve(DIRECTORY).resolve(RECOGNITION).resolve(NAMESPACE);
     }
 
+    private static String kept(ReadText read) {
+        return new RecognizedText(read.text().orElse(NOTHING), read.columns()).written();
+    }
+
     private static Optional<ReadText> read(SafePath entry) {
         try {
-            return Optional.of(ReadText.recognized(Optional.of(Files.readString(entry.value()))));
+            return Optional.of(ReadText.recognized(Optional.of(RecognizedText.kept(Files.readString(entry.value())))));
         } catch (IOException _) {
             return Optional.empty();
         }

@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source.extraction;
 
 import eu.ciechanowiec.adocent.rule.source.mail.MailMessages;
+import eu.ciechanowiec.adocent.rule.source.recognition.RecognizedText;
 import eu.ciechanowiec.adocent.rule.source.section.SourceSections;
 import eu.ciechanowiec.adocent.rule.source.workbook.WorkbookCells;
 import java.util.Optional;
@@ -28,10 +29,12 @@ import java.util.Optional;
  * @param messages   the messages the text was laid out from, for a stored message that yields text
  * @param sections   the sections of the body the text was joined from, for a document that has them
  *                   and yields text
+ * @param columns    the recognized text once more with each table read column by column, for a source that
+ *                   shows a table
  */
 public record ReadText(
     Optional<String> text, boolean recognized, Optional<WorkbookCells> cells, Optional<MailMessages> messages,
-    Optional<SourceSections> sections
+    Optional<SourceSections> sections, Optional<String> columns
 ) {
 
     public ReadText {
@@ -40,6 +43,7 @@ public record ReadText(
         cells = cells.filter(_ -> said.isPresent());
         messages = messages.filter(_ -> said.isPresent());
         sections = sections.filter(_ -> said.isPresent());
+        columns = columns.filter(_ -> said.isPresent());
     }
 
     /**
@@ -49,7 +53,7 @@ public record ReadText(
      * @return the reading
      */
     public static ReadText read(Optional<String> text) {
-        return new ReadText(text, false, Optional.empty(), Optional.empty(), Optional.empty());
+        return new ReadText(text, false, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
     }
 
     /**
@@ -59,7 +63,9 @@ public record ReadText(
      * @return the reading
      */
     static ReadText gridded(WorkbookCells cells) {
-        return new ReadText(Optional.of(cells.text()), false, Optional.of(cells), Optional.empty(), Optional.empty());
+        return new ReadText(
+            Optional.of(cells.text()), false, Optional.of(cells), Optional.empty(), Optional.empty(), Optional.empty()
+        );
     }
 
     /**
@@ -70,7 +76,8 @@ public record ReadText(
      */
     static ReadText messaged(MailMessages messages) {
         return new ReadText(
-            Optional.of(messages.text()), false, Optional.empty(), Optional.of(messages), Optional.empty()
+            Optional.of(messages.text()), false, Optional.empty(), Optional.of(messages), Optional.empty(),
+            Optional.empty()
         );
     }
 
@@ -83,7 +90,9 @@ public record ReadText(
      * @return the reading
      */
     static ReadText sectioned(String text, Optional<SourceSections> sections) {
-        return new ReadText(Optional.of(text), false, Optional.empty(), Optional.empty(), sections);
+        return new ReadText(
+            Optional.of(text), false, Optional.empty(), Optional.empty(), sections, Optional.empty()
+        );
     }
 
     /**
@@ -92,7 +101,10 @@ public record ReadText(
      * @param text the text, or nothing when none was recognized
      * @return the reading
      */
-    public static ReadText recognized(Optional<String> text) {
-        return new ReadText(text, true, Optional.empty(), Optional.empty(), Optional.empty());
+    public static ReadText recognized(Optional<RecognizedText> text) {
+        return new ReadText(
+            text.map(RecognizedText::rows), true, Optional.empty(), Optional.empty(), Optional.empty(),
+            text.flatMap(RecognizedText::columns)
+        );
     }
 }

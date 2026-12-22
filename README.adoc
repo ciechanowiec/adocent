@@ -1195,7 +1195,7 @@ SHA-256:: `+a55ce36d5e9c2aa014106f0d7d0cd3b47c078254a06278c6dbb3902178235782+`
 include::src/main/resources/reference/source-formats.json[]
 ----
 ====
-. Text comparisons are case-sensitive and collapse whitespace runs. Optical recognition comparisons remove whitespace because recognized spacing can differ from the image. A recognition miss or unreadable source asks for manual verification instead of proving that the source lacks the xref:#quote[quote].
+. Text comparisons are case-sensitive and collapse whitespace runs. Optical recognition comparisons remove whitespace because recognized spacing can differ from the image. They also treat a typographic apostrophe and a typewriter apostrophe as the same character. A scanned table is read along its rows and once more down its columns, and a xref:#quote[quote] must match one of the two readings. A recognition miss or unreadable source asks for manual verification instead of proving that the source lacks the xref:#quote[quote].
 . Every kind of space, including a no-break space, counts as whitespace. A soft hyphen counts as nothing, and a typographic ligature counts as the letters it joins. A superscript still differs from the same character on the baseline.
 . Whitespace between two Chinese or Japanese characters counts as nothing, because these scripts don't separate words with spaces. Korean keeps its spaces.
 . In a PDF text layer and in optically recognized text, a word divided by a hyphen at a line end compares as one word. For example, `regu-` and `lation` on consecutive lines match the xref:#quote[quote] `regulation`.
