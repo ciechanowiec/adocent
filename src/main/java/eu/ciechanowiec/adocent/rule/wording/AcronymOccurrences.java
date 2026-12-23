@@ -36,9 +36,7 @@ public record AcronymOccurrences(ParsedDocument parsed) {
      */
     public List<MatchResult> uses() {
         String wording = new TermText(this.wording()).unmarked();
-        LegalIdentifiers identifiers = new LegalIdentifiers(wording);
-        return USED.matcher(wording).results()
-            .filter(match -> !identifiers.holds(match.start(), match.end())).toList();
+        return USED.matcher(wording).results().filter(new LegalIdentifiers(wording).holding().negate()).toList();
     }
 
     /**

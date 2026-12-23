@@ -30,7 +30,7 @@ public record CrossReferences(String written) {
      * @return occurrences in source order
      */
     public List<CrossReference> all() {
-        return this.read(new ReferenceCode(this.protectedText()).masked());
+        return this.naming() ? this.read(new ReferenceCode(this.protectedText()).masked()) : List.of();
     }
 
     /**
@@ -41,6 +41,14 @@ public record CrossReferences(String written) {
      */
     public List<CrossReference> all(ReferenceBoundaries boundaries) {
         return this.read(boundaries.codeMasked(this.protectedText())).stream().filter(boundaries::allows).toList();
+    }
+
+    /*
+     * A text that holds neither notation names nothing, and most texts asked about hold neither, so the
+     * passthroughs and the code of such a text are not searched for.
+     */
+    private boolean naming() {
+        return this.written().contains("xref:") || this.written().contains("<<");
     }
 
     private String protectedText() {

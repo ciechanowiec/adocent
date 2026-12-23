@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.notation;
 
 import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
@@ -53,8 +54,29 @@ public record LegalIdentifiers(String text) {
      * @return whether a signature, journal address, act number or file mark contains the range
      */
     public boolean holds(int start, int end) {
-        return READ.recalled(this.text(), LegalIdentifiers::spans).stream()
-            .anyMatch(span -> span.start() <= start && end <= span.end());
+        return held(this.read(), start, end);
+    }
+
+    /**
+     * Reads the identifiers once, for a caller that asks about many ranges of one long text.
+     *
+     * <p>The memory of the readings is shared by every rule and holds few of them, so rules asking about
+     * other texts meanwhile can push a long text out of it between two questions. A caller that keeps
+     * what this answers with has the text read once, whatever the other rules ask about.
+     *
+     * @return whether one recognized identifier holds the whole of a match found in the text
+     */
+    public Predicate<MatchResult> holding() {
+        List<Span> read = this.read();
+        return match -> held(read, match.start(), match.end());
+    }
+
+    private List<Span> read() {
+        return READ.recalled(this.text(), LegalIdentifiers::spans);
+    }
+
+    private static boolean held(List<Span> read, int start, int end) {
+        return read.stream().anyMatch(span -> span.start() <= start && end <= span.end());
     }
 
     /*

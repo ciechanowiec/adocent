@@ -22,6 +22,8 @@ public record AnchorDeclarations(SourceLine line, String scanned) {
             + "|(?<![\\w\\\\+])\\+(?![+\\s])(?:[^+\\n\\x00]|\\n(?!\\h*\\n))++(?<!\\s)\\+(?![\\w+])"
     );
 
+    private static final List<String> OPENINGS = List.of("+", "$$", "pass:");
+
     private static final int OPENING = 2;
 
     /**
@@ -45,11 +47,17 @@ public record AnchorDeclarations(SourceLine line, String scanned) {
     /**
      * Masks existing inline passthrough syntax without moving any source column.
      *
+     * <p>Every passthrough opens with a plus sign, two dollar signs or the name of the pass macro. Most
+     * texts hold none of them and are given back without the search, which is slow on a long text.
+     *
      * @param text the source text to mask
      * @return the text with protected spans replaced by spaces
      */
     public static String withoutPassthrough(CharSequence text) {
-        return PASSTHROUGH.matcher(text).replaceAll(match -> match.group().replaceAll("[^\n]", " "));
+        String written = text.toString();
+        return OPENINGS.stream().anyMatch(written::contains)
+            ? PASSTHROUGH.matcher(written).replaceAll(match -> match.group().replaceAll("[^\n]", " "))
+            : written;
     }
 
     private AnchorDeclaration declaration(MatchResult match) {

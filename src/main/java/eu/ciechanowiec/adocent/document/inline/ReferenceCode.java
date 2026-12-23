@@ -30,6 +30,10 @@ public record ReferenceCode(String written) {
      * @return text with demonstrated monospaced examples hidden at their original offsets
      */
     public String masked() {
+        return this.written().contains("`") ? this.blanked() : this.written();
+    }
+
+    private String blanked() {
         StringBuilder masked = new StringBuilder(this.written());
         List<Integer> removed = new ArrayList<>();
         String nativeText = UNCONSTRAINED.matcher(this.written()).replaceAll(

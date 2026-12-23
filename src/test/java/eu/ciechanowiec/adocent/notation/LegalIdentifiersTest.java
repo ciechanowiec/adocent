@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -117,5 +119,27 @@ class LegalIdentifiersTest {
         assertTrue(
             IntStream.range(0, text.length()).noneMatch(at -> new LegalIdentifiers(text).holds(at, at + 1)), text
         );
+    }
+
+    /*
+     * The other texts are more than the memory of the readings holds, so the first one is pushed out of
+     * it before the matches found in it are asked about.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            Decyzja DKN.5131.17.2024 nakłada karę, a organ ABC jej nie zmienia.|DKN|ABC
+            The directive 95/46/EC was repealed, and the ABC agency agreed.|EC|ABC
+            """
+    )
+    void tellsHeldMatchesApartWhateverOtherTextsAreReadMeanwhile(String text, String held, String free) {
+        Predicate<MatchResult> holding = new LegalIdentifiers(text).holding();
+        IntStream.range(0, 40).forEach(at -> new LegalIdentifiers("Directive 95/46/EC, note " + at).holds(0, 1));
+        assertTrue(holding.test(found(text, held)), text);
+        assertFalse(holding.test(found(text, free)), text);
+    }
+
+    private static MatchResult found(String text, String word) {
+        return Pattern.compile(word).matcher(text).results().findFirst().orElseThrow();
     }
 }
