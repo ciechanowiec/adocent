@@ -475,6 +475,7 @@ require_relative 'paged-text'
 require_relative 'code-page-characters'
 require_relative 'png-pixel-data'
 require_relative 'png-palette-opacity'
+require_relative 'undrawn-pictures'
 
 # The PDF converter resolves every image it draws through resolve_image_path rather than through
 # Asciidoctor: block and inline images, admonition icons, the cover, the title logo and the page

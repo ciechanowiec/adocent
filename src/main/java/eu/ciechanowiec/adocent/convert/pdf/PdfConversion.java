@@ -63,13 +63,19 @@ public record PdfConversion(SourceDocument document, Treeprocessor preparation, 
         }
     }
 
+    /*
+     * The converter goes on without a picture it cannot draw, so the pass is asked what it left out once
+     * it has ended. A conversion of several passes stops after the first of them that way.
+     */
     private void pass(Path target, String manifest) {
+        UndrawnPictures undrawn = new UndrawnPictures(this.resources().repository().root());
         StyledEngine.engine().rendered(
-            this.document().file(), this.options(target, manifest), this.preparation()
+            this.document().file(), this.options(target, manifest, undrawn), this.preparation()
         );
+        undrawn.refused();
     }
 
-    private Options options(Path target, String manifest) {
+    private Options options(Path target, String manifest, UndrawnPictures undrawn) {
         return Options.builder()
             .backend("pdf")
             .safe(SafeMode.UNSAFE)
@@ -77,14 +83,15 @@ public record PdfConversion(SourceDocument document, Treeprocessor preparation, 
             .standalone(true)
             .baseDir(this.document().directory())
             .toFile(target.toFile())
-            .attributes(this.attributes(manifest))
+            .attributes(this.attributes(manifest, undrawn))
             .build();
     }
 
-    private Attributes attributes(String manifest) {
+    private Attributes attributes(String manifest, UndrawnPictures undrawn) {
         return this.document().wording().builder()
             .attribute("adocent-footnotes", this.resources().configured().footnotes().value())
             .attribute("adocent-footnote-layout", manifest)
+            .attribute("adocent-undrawn-pictures", undrawn)
             .attribute("producer", "")
             .attribute("compress", "")
             .attribute(THEME, this.resources().theme().toString())
