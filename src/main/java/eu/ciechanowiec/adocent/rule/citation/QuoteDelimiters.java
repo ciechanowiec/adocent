@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.document.bibliography.CitedItem;
+import eu.ciechanowiec.adocent.document.inline.DelimitedQuote;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;
@@ -19,6 +20,9 @@ import java.util.stream.Stream;
  * the source's rather than the author's, which is also what keeps the rules on the author's language
  * off it. The plus signs keep the bytes exact, so that the quote can be searched in the archived
  * source byte for byte rather than after substitution has rewritten its dashes and symbols.
+ *
+ * <p>The language role of a quote stands around the plus signs. Between them it is no markup, and the
+ * page shows it as text, so a role written there around the whole quote is rejected as well.
  */
 record QuoteDelimiters() implements BuiltInCheck {
 
@@ -43,10 +47,17 @@ record QuoteDelimiters() implements BuiltInCheck {
             .stream()
             .map(
                 written -> footnote.found(
-                    WordingCatalog.carried().formatted(CitationMessage.QUOTE_DELIMITERS, language, written),
+                    said(written, language),
                     item.quoteOffset().orElse(footnote.start()),
                     written.length()
                 )
             );
+    }
+
+    private static String said(String written, Language language) {
+        WordingCatalog wording = WordingCatalog.carried();
+        return DelimitedQuote.corrected(written)
+            .map(corrected -> wording.formatted(CitationMessage.ENCLOSED_ROLE, language, corrected))
+            .orElseGet(() -> wording.formatted(CitationMessage.QUOTE_DELIMITERS, language, written));
     }
 }

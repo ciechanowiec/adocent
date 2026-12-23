@@ -36,6 +36,13 @@ class MarkedDateFormatTest {
         assertTrue(found.getFirst().message().contains("Polish"), found.getFirst().message());
     }
 
+    @Test
+    void keepsTheDateOfAQuoteAsItsSourceWritesIt() {
+        String quoted = "It opens then.footnote:sign[<<notice>>, page 1: \"[.lang-pl]#+Otwarcie 2028-08-31+#\".]";
+        assertEquals(List.of(), this.checked(quoted));
+        assertEquals(1, this.checked(quoted + " The Polish form is [.lang-pl]#2028-08-31#.").size());
+    }
+
     @SneakyThrows
     private List<Finding> checked(String body) {
         Path file = this.root.resolve("document.adoc");

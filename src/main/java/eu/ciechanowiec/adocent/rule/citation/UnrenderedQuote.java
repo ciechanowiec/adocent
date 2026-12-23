@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.document.bibliography.CitedItem;
 import eu.ciechanowiec.adocent.document.engine.RenderedDocument;
+import eu.ciechanowiec.adocent.document.inline.DelimitedQuote;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.RuleId;
@@ -30,8 +31,6 @@ record UnrenderedQuote() implements BuiltInCheck {
 
     private static final char PLUS = '+';
 
-    private static final char MARK = '"';
-
     @Override
     public RuleId id() {
         return CitationReading.rule("UnrenderedQuote");
@@ -49,9 +48,14 @@ record UnrenderedQuote() implements BuiltInCheck {
             .toList();
     }
 
+    /*
+     * The quotation marks around a quote are converted to typographic marks on the page whether the
+     * passthrough took effect or not, and a language role becomes markup of the page. What is looked
+     * for is therefore the wording with its plus signs alone.
+     */
     private static Stream<Finding> finding(CitedFootnote footnote, CitedItem item, String shown, String message) {
         return item.writtenQuote()
-            .map(UnrenderedQuote::undelimited)
+            .map(DelimitedQuote::unmarked)
             .filter(written -> written.indexOf(PLUS) >= 0)
             .filter(written -> shown.contains(collapsed(written)))
             .stream()
@@ -62,16 +66,6 @@ record UnrenderedQuote() implements BuiltInCheck {
                     item.writtenQuote().map(String::length).orElse(1)
                 )
             );
-    }
-
-    /*
-     * The quotation marks around a quote are converted to typographic marks on the page whether the
-     * passthrough took effect or not, so what is looked for is the wording with its plus signs and
-     * without the marks that were rewritten.
-     */
-    private static String undelimited(String written) {
-        String bare = written.startsWith(String.valueOf(MARK)) ? written.substring(1) : written;
-        return bare.endsWith(String.valueOf(MARK)) ? bare.substring(0, bare.length() - 1) : bare;
     }
 
     private static String collapsed(CharSequence text) {

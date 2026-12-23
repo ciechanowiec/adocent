@@ -44,7 +44,7 @@ public record MacroBody(String text, int start) {
     public OptionalInt end() {
         int index = this.start();
         while (index < this.text().length() && this.text().charAt(index) != CLOSING) {
-            index = this.protectedEnd(index).orElse(this.past(index));
+            index = DelimitedQuote.end(this.text(), index).orElse(this.past(index));
         }
         return index < this.text().length() ? OptionalInt.of(index) : OptionalInt.empty();
     }
@@ -70,12 +70,6 @@ public record MacroBody(String text, int start) {
             index = this.pastLiteral(index);
         }
         return OptionalInt.empty();
-    }
-
-    private OptionalInt protectedEnd(int index) {
-        int close = this.text().indexOf("+\"", index + 2);
-        return this.text().startsWith("\"+", index) && close >= 0
-            ? OptionalInt.of(close + 2) : OptionalInt.empty();
     }
 
     private boolean literal(int index) {

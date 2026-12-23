@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.document.wording;
 
+import eu.ciechanowiec.adocent.document.inline.DelimitedQuote;
 import eu.ciechanowiec.adocent.document.line.QuotationLines;
 import eu.ciechanowiec.adocent.document.line.VerbatimRegions;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
@@ -22,20 +23,26 @@ import java.util.stream.Stream;
  * <p>An inline span carries the role in front of its delimiters, as {@code [.lang-pl]#Terminy
  * płatności#}, and may use the plain span, italic or bold delimiters in their constrained or
  * unconstrained form. A block carries the role on its attribute line, as {@code [.lang-pl]} above
- * a paragraph or a delimited block. The rules of the document language don't read marked wording,
- * and the rules of the marked language read it instead.
+ * a paragraph or a delimited block. A quote carries the role between its quotation marks and its plus
+ * signs, as {@code "[.lang-pl]#+Wstęp wolny+#"}, and its wording is read without them. The rules of
+ * the document language don't read marked wording, and the rules of the marked language read it
+ * instead.
  *
  * @param source the expanded sources to read the marks of
  */
 public record LanguageMarks(DocumentSource source) {
 
     /**
-     * An inline span with a language role, the language code in group {@code code}.
+     * An inline span with a language role, the language code in group {@code code}. The span of a
+     * quote written between its delimiters leaves the plus signs out of its content.
      */
     public static final Pattern SPAN = Pattern.compile(
         "\\[\\.lang-(?<code>[a-z]{2,3})]"
-            + "(?:##(.+?)##|#([^#\\n]+)#|__(.+?)__|_([^_\\n]+)_|\\*\\*(.+?)\\*\\*|\\*([^*\\n]+)\\*)"
+            + "(?:(?<=\"\\[\\.lang-[a-z]{2,3}])#\\+(?<quote>.+?)\\+#(?=\")|##(.+?)##"
+            + "|#([^#\\n]+)#|__(.+?)__|_([^_\\n]+)_|\\*\\*(.+?)\\*\\*|\\*([^*\\n]+)\\*)"
     );
+
+    private static final Pattern QUOTE = Pattern.compile(DelimitedQuote.EXPRESSION);
 
     private static final Pattern BLOCK = Pattern.compile("^\\[[^]]*\\.lang-([a-z]{2,3})(?![a-z])[^]]*]\\s*$");
 
@@ -46,6 +53,10 @@ public record LanguageMarks(DocumentSource source) {
     private static final Pattern VERBATIM = Pattern.compile("-{4,}|\\.{4,}|\\+{4,}");
 
     private static final String CONTINUATION = "+";
+
+    private static final char QUOTATION_MARK = '"';
+
+    private static final char SPACE = ' ';
 
     private static final int CODE = 1;
 
@@ -66,6 +77,27 @@ public record LanguageMarks(DocumentSource source) {
         StringBuilder bare = new StringBuilder(text);
         found.forEach(match -> MarkedLines.outside(bare, match, MarkedLines.content(match)));
         return bare.toString();
+    }
+
+    /**
+     * Leaves every quote written between its delimiters out of the marked wording.
+     *
+     * <p>A quote keeps the notation of its source, so a check of notation, such as the form of a date,
+     * asks its author for nothing.
+     *
+     * @return the marks of the same sources, line for line and column for column, with quotes blanked
+     */
+    public LanguageMarks withoutQuotes() {
+        return new LanguageMarks(
+            new DocumentSource(
+                this.source().lines().stream().map(
+                    line -> new SourceLine(
+                        line.path(), line.number(),
+                        QUOTE.matcher(line.text()).replaceAll(quote -> " ".repeat(quote.group().length()))
+                    )
+                ).toList()
+            )
+        );
     }
 
     /**
@@ -193,11 +225,24 @@ public record LanguageMarks(DocumentSource source) {
                 .forEach(
                     match -> content(match).ifPresent(
                         group -> kept.replace(
-                            match.start(group), match.end(group), masked.substring(match.start(group), match.end(group))
+                            match.start(group), match.end(group),
+                            quoted(match, notated).orElseGet(
+                                () -> masked.substring(match.start(group), match.end(group))
+                            )
                         )
                     )
                 );
             return kept.toString();
+        }
+
+        /*
+         * The words of a delimited quote are masked apart from their line, because the notation of the
+         * line covers the whole citation footnote they stand in. The quotation marks inside them are
+         * blanked, so that no part of the quote is taken for an excerpt of itself and hidden.
+         */
+        private static Optional<String> quoted(MatchResult match, UnaryOperator<String> notated) {
+            return Optional.ofNullable(match.group("quote"))
+                .map(quote -> notated.apply(quote.replace(QUOTATION_MARK, SPACE)));
         }
 
         private static void outside(StringBuilder bare, MatchResult match, Optional<Integer> group) {

@@ -47,6 +47,40 @@ class LanguageSpanSpellingTest {
         assertEquals(1, this.checked(body, Language.ENGLISH).size(), body);
     }
 
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "The sign reads \"[.lang-pl]#+Wstęp wolny+#\".",
+            "The sign is Polish.footnote:sign[<<notice>>, page 1: \"[.lang-pl]#+Wstęp wolny+#\".]",
+            "It opens.footnote:[<<notice>>, page 1: \"+recieve+\"; <<notice>>, page 2: \"[.lang-de]#+Eintrit+#\".]"
+        }
+    )
+    void acceptsAQuoteSpelledRightInItsMarkedLanguage(String body) {
+        assertEquals(List.of(), this.checked(body, Language.ENGLISH));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "The sign is Polish.footnote:sign[<<notice>>, page 1: \"[.lang-pl]#+Wstemp wolny+#\".]",
+            "It is Polish.footnote:[<<notice>>, page 1: \"+Open+\"; <<notice>>, page 2: \"[.lang-pl]#+Wstemp #5+#\".]",
+            "The sign is Polish.footnote:sign[<<notice>>, page 1: \"[.lang-pl]#+1 + 1; Wstemp wolny+#\".]",
+            "The sign is Polish.footnote:sign[<<notice>>, page 1: \"[.lang-pl]#+Napis \"Wstemp wolny\"+#\".]"
+        }
+    )
+    void objectsToAMisspellingInAPolishQuote(String body) {
+        List<Finding> found = this.checked(body, Language.ENGLISH);
+        assertEquals(1, found.size(), body);
+        assertEquals(body.indexOf("Wstemp") + 1, found.getFirst().span().startColumn());
+    }
+
+    @Test
+    void objectsToAMisspellingInAnEnglishQuoteOfAPolishDocument() {
+        String quoted = "Wstęp jest wolny.footnote:wstep[<<napis>>, s. 1: \"[.lang-en]#+Free %s+#\".]";
+        assertEquals(1, this.checked(quoted.formatted("admision"), Language.POLISH).size());
+        assertEquals(List.of(), this.checked(quoted.formatted("admission"), Language.POLISH));
+    }
+
     @Test
     void leavesWholeParagraphSpellingToTheOriginalLanguageRules() {
         assertEquals(

@@ -2134,8 +2134,8 @@
     "name": "QuoteDelimiters",
     "languages": "any",
     "severity": "error",
-    "summary": "Quote outside the paired quotation mark and plus sign delimiters",
-    "rationale": "The quotation marks show the source's own wording as a quotation and the plus signs keep its bytes exact, so a quote written without both pairs is neither marked as the source's words nor searchable in the archived source byte for byte.",
+    "summary": "Quote outside the paired quotation mark and plus sign delimiters, or with its language role inside them",
+    "rationale": "The quotation marks show the source's own wording as a quotation and the plus signs keep its bytes exact, so a quote written without both pairs is neither marked as the source's words nor searchable in the archived source byte for byte. A language role between the plus signs is no markup and reaches the page as text, so it stands around them.",
     "reference": "README-guideline-writing.adoc#citation-footnotes",
     "failingExample": "The retention period is 90 days.footnote:retention[<<storage-spec>>, p. 12: \"records are retained for 90 calendar days\".]"
   },

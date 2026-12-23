@@ -14,5 +14,13 @@
     "line": 5,
     "column": 76,
     "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Citation.QuoteDelimiters",
+    "message": "Strona pokazuje rolę języka jako tekst, bo rola stoi między plusami; zapisz cytat jako \"[.lang-en]#+Free admission+#\"",
+    "line": 7,
+    "column": 62,
+    "severity": "error"
   }
 ]

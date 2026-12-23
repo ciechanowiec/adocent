@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.document.bibliography;
 
 import eu.ciechanowiec.adocent.document.inline.AnchorIdentifier;
+import eu.ciechanowiec.adocent.document.inline.DelimitedQuote;
 import eu.ciechanowiec.adocent.facts.term.MarkerWording;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.ArrayList;
@@ -20,7 +21,7 @@ public record CitationBody(String body, int offset) {
     private static final Pattern REFERENCE = Pattern.compile("^<<(" + AnchorIdentifier.TOKEN + ")(?:,[^>]*)?>>");
     private static final String SEPARATOR = ";";
     private static final String PERIOD = ".";
-    private static final Pattern ITEMS = Pattern.compile("\"\\+.*?\\+\"|;\\s+(?=<<)", Pattern.DOTALL);
+    private static final Pattern ITEMS = Pattern.compile(DelimitedQuote.EXPRESSION + "|;\\s+(?=<<)");
 
     /**
      * Resolves the opening reference against the document's actual source entries.

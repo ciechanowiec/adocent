@@ -51,6 +51,11 @@ public enum CitationMessage implements FindingWording {
     QUOTE_DELIMITERS("message.citation.quoteDelimiters.delimiters"),
 
     /**
+     * A language role written inside the delimiters of the quote it marks.
+     */
+    ENCLOSED_ROLE("message.citation.quoteDelimiters.enclosedRole"),
+
+    /**
      * A quote whose plus signs reach the rendered page.
      */
     UNRENDERED_QUOTE("message.citation.unrenderedQuote.substituted");

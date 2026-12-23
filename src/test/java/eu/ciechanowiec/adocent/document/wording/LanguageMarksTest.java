@@ -44,6 +44,20 @@ class LanguageMarksTest {
     }
 
     @Test
+    void readsAMarkedQuoteWithoutItsDelimiters() {
+        DocumentSource source = source(
+            "The sign reads \"[.lang-pl]#+Pokój #5; \"wolny\"+#\" and \"[.lang-en]#+Free+#\"."
+        );
+        LanguageMarks marks = new LanguageMarks(source);
+        String kept = marks.in(POLISH, UnaryOperator.identity()).getFirst().text();
+        assertEquals("Pokój #5;  wolny", kept.strip());
+        assertEquals(source.at(1).text().indexOf("Pokój"), kept.indexOf("Pokój"));
+        assertEquals("Free", marks.in(ENGLISH, UnaryOperator.identity()).getFirst().text().strip());
+        assertTrue(marks.withoutQuotes().in(POLISH, UnaryOperator.identity()).getFirst().text().isBlank());
+        assertEquals("The sign reads", new AuthorWording(source).masked().at(1).text().split("\"", -1)[0].strip());
+    }
+
+    @Test
     void masksTheNotationInsideAMarkedSpan() {
         DocumentSource source = source("See [.lang-pl]#plik `config.yml` w katalogu#.");
         String kept = new LanguageMarks(source).in(POLISH, new AuthorWording(source)::inline).getFirst().text();

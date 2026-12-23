@@ -39,9 +39,9 @@ record CitationText(String body, int bodyStart, LabeledReferences labels) {
     }
 
     private static String displayed(CitedItem item) {
-        return item.quote().map(
+        return item.delimited().map(
             quote -> item.written().substring(0, item.quoteOffset().orElseThrow() - item.offset())
-                + "\"" + new LiteralQuotation(quote.replace("\\]", "]")).prepared() + "\""
+                + quote.around(new LiteralQuotation(quote.wording().replace("\\]", "]")).prepared())
         ).orElse(item.written());
     }
 }

@@ -95,12 +95,13 @@ record DateFormat(Vocabulary vocabulary) implements BuiltInCheck {
 
     /*
      * Wording an author marked as written in a language is read with the date notation of that
-     * language, since the notation of the document doesn't read it.
+     * language, since the notation of the document doesn't read it. A delimited quote keeps the dates
+     * of its source.
      */
     private static Stream<Finding> marked(ParsedDocument parsed) {
         Language wording = parsed.document().language();
         AuthorWording author = new AuthorWording(parsed);
-        LanguageMarks marks = new LanguageMarks(parsed.document().source());
+        LanguageMarks marks = new LanguageMarks(parsed.document().source()).withoutQuotes();
         Set<Integer> routed = parsed.wording().isPresent() ? new ParagraphLanguages(parsed).routedLines() : Set.of();
         return Stream.of(Language.values()).flatMap(
             language -> marks.in(language.label(), author::inline, routed).stream()

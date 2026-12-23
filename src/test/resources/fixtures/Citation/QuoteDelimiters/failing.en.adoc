@@ -4,6 +4,8 @@ The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, p.
 
 The range is inclusive of both ends.footnote:range[<<storage-spec>>, p. 5: +the range is inclusive+]
 
+Admission is free.footnote:admission[<<storage-spec>>, p. 7: "+[.lang-pl]#Wstęp wolny#+"]
+
 [[sources]]
 == Sources
 

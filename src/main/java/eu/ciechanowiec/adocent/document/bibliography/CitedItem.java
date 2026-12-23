@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.document.bibliography;
 
 import eu.ciechanowiec.adocent.document.inline.AnchorDeclarations;
 import eu.ciechanowiec.adocent.document.inline.AnchorIdentifier;
+import eu.ciechanowiec.adocent.document.inline.DelimitedQuote;
 import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
@@ -16,8 +17,8 @@ import java.util.stream.Stream;
  * the quoted form first and as the reference-and-locator form second. An item that reads as neither
  * is malformed, and the rule about the form of a footnote is what says so.
  *
- * <p>The quote is kept exactly as it was written, delimiters included, because whether the paired
- * quotation mark and plus sign are there at all is a separate rule's question.
+ * <p>The quote is kept exactly as it was written, delimiters and language role included, because
+ * whether the paired quotation mark and plus sign are there at all is a separate rule's question.
  *
  * @param written the text of the item, without the separator in front of or behind it
  * @param offset  the zero-based offset of the item in the expanded source
@@ -32,8 +33,6 @@ public record CitedItem(String written, int offset) {
     private static final Pattern PLAIN = Pattern.compile(
         "^<<(" + AnchorIdentifier.TOKEN + ")>>,\\s+(\\S.*)$", Pattern.DOTALL
     );
-
-    private static final Pattern DELIMITED = Pattern.compile("^\"\\+((?:(?!\\+\").)*+)\\+\"$", Pattern.DOTALL);
 
     private static final Pattern REFERENCE_MARKUP = Pattern.compile("<<" + AnchorIdentifier.TOKEN + ">>");
 
@@ -51,7 +50,7 @@ public record CitedItem(String written, int offset) {
             match -> Optional.ofNullable(match.group(2)).filter(CitedItem::plainLocator).isPresent()
         ).orElseGet(
             () -> matched(PLAIN, this.written()).filter(match -> plainLocator(match.group(2)))
-                .filter(match -> !match.group(2).contains("\"+")).isPresent()
+                .filter(match -> !DelimitedQuote.opened(match.group(2))).isPresent()
         );
     }
 
@@ -74,12 +73,21 @@ public record CitedItem(String written, int offset) {
     }
 
     /**
-     * Gives the wording between the delimiters of a correctly delimited quote.
+     * Gives the wording of a correctly delimited quote, without its delimiters and language role.
      *
      * @return the quoted wording, absent when the item carries no quote or the delimiters are wrong
      */
     public Optional<String> quote() {
-        return this.writtenQuote().flatMap(CitedItem::undelimited);
+        return this.delimited().map(DelimitedQuote::wording);
+    }
+
+    /**
+     * Gives the quote read between its delimiters, together with the language role it carries.
+     *
+     * @return the quote, absent when the item carries no quote or the delimiters are wrong
+     */
+    public Optional<DelimitedQuote> delimited() {
+        return this.writtenQuote().flatMap(DelimitedQuote::read);
     }
 
     /**
@@ -114,11 +122,6 @@ public record CitedItem(String written, int offset) {
     private static boolean plainLocator(String locator) {
         String markup = AnchorDeclarations.withoutPassthrough(locator);
         return !locator.isBlank() && !REFERENCE_MARKUP.matcher(markup).find();
-    }
-
-    private static Optional<String> undelimited(CharSequence quote) {
-        Matcher delimited = DELIMITED.matcher(quote);
-        return Stream.of(delimited).filter(Matcher::matches).map(match -> match.group(1)).findFirst();
     }
 
     private Optional<MatchResult> quoted() {

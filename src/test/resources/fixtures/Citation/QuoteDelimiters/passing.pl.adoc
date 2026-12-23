@@ -4,6 +4,10 @@ The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, s.
 
 The chart numbers the storage tiers.footnote:tiers[<<storage-spec>>, figure 2]
 
+Admission is free.footnote:admission[<<storage-spec>>, s. 7: "[.lang-en]#+Free admission+#"]
+
+The sign names both notes.footnote:sign[<<storage-spec>>, s. 7: "[.lang-en]#+Free admission+#"; <<storage-spec>>, s. 8: "+Write [.lang-en]#Free admission# on the sign+"]
+
 [[sources]]
 == Źródła
 

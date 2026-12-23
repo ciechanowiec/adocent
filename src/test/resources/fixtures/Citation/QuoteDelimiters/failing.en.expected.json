@@ -14,5 +14,13 @@
     "line": 5,
     "column": 76,
     "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Citation.QuoteDelimiters",
+    "message": "The page shows the language role as text, because it stands between the plus signs; write the quote as \"[.lang-pl]#+Wstęp wolny+#\"",
+    "line": 7,
+    "column": 62,
+    "severity": "error"
   }
 ]

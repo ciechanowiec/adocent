@@ -880,6 +880,13 @@ System:: Example dispatch system
 Not archived:: Hypothetical record supplied for this example.
 ------
 . The example records illustrate markup and supply no evidence for a real delivery. Use the actual source class, fields, and xref:#quote[quotes] in a real document. The section xref:#export-settings[] explains how named footnote reuse appears in each xref:#output-format[export format].
+. Write the xref:#language-role[language role] of a xref:#quote[quote] in another language around its plus signs. For example:
++
+[source,asciidoc]
+----
+Admission is free.footnote:admission[<<entrance-notice>>, page 1: "[.lang-pl]#+Wstęp wolny+#".]
+----
+. Checks that compare a xref:#quote[quote] with its claim or its source read only the words between the plus signs. `Markup.LanguageSpanSpelling` checks these words in the marked language, and dates in them keep the notation of the source. AsciiDoc reads no markup between plus signs, so `Citation.QuoteDelimiters` reports a role written there around the whole quote and gives the correct form.
 . Escape a closing square bracket inside a footnote xref:#quote[quotation] as `\]`. Preserve the quote's original characters otherwise. Ordinary footnotes that don't begin with a source reference follow ordinary sentence punctuation.
 
 [[citation-lexicons]]

@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.markup.reading;
 
 import eu.ciechanowiec.adocent.document.inline.AnchorDeclarations;
+import eu.ciechanowiec.adocent.document.inline.DelimitedQuote;
 import eu.ciechanowiec.adocent.document.line.MarkupBlock;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
@@ -20,7 +21,7 @@ public record MarkupLine(SourceLine written, MarkupBlock block) {
 
     private static final Pattern CODE_SPAN = Pattern.compile("`+[^`]*`+");
 
-    private static final Pattern QUOTED_PASSTHROUGH = Pattern.compile("\"\\+.*?\\+\"");
+    private static final Pattern QUOTED_PASSTHROUGH = Pattern.compile(DelimitedQuote.EXPRESSION);
 
     /**
      * Gives the text of the line.
