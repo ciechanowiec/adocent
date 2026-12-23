@@ -50,8 +50,8 @@ public final class StagedResources {
     private static final List<String> NAMES = Stream.concat(
         Stream.of(
             THEME, STYLE, "footnote-layout.rb", "footnote-units.rb", "footnote-typography.rb", "paragraph-headers.rb",
-            "markup-parsing.rb", "glyph-fonts.rb", "paged-text.rb", "png-pixel-data.rb",
-            "png-palette-opacity.rb",
+            "markup-parsing.rb", "glyph-fonts.rb", "paged-text.rb", "code-page-characters.rb",
+            "png-pixel-data.rb", "png-palette-opacity.rb",
             FONT, KOREAN, HEBREW,
             REFERENCE
         ), FACES.stream()

@@ -2,6 +2,8 @@ package eu.ciechanowiec.adocent.convert.pdf;
 
 import eu.ciechanowiec.adocent.convert.rendering.StagedResources;
 import eu.ciechanowiec.adocent.document.engine.AsciidoctorEngine;
+import eu.ciechanowiec.adocent.host.Gathered;
+import java.util.Objects;
 import lombok.experimental.UtilityClass;
 
 /**
@@ -14,20 +16,31 @@ import lombok.experimental.UtilityClass;
  * would come back shaped by it, and a lint run would report on a document nobody wrote.
  *
  * <p>The runtime is started once, because the styling is loaded by the path it was written out to and
- * loading the same path twice into one runtime does nothing.
+ * loading the same path twice into one runtime does nothing. It starts on a thread of its own from the
+ * moment this class is loaded, and whoever asks for it waits for that start, so a run that is going to
+ * write a PDF has it start beside the reading of the document instead of after it.
  */
 @UtilityClass
 public final class StyledEngine {
 
-    private static final AsciidoctorEngine ENGINE = started();
+    private static final Gathered<AsciidoctorEngine> ENGINE = Gathered.started(
+        StyledEngine::started, "The PDF engine could not be started"
+    );
 
     /**
-     * Gives the one engine every PDF conversion of the run renders with.
+     * Has the engine start, and returns without waiting for it.
+     */
+    public static void startingAhead() {
+        Objects.requireNonNull(ENGINE);
+    }
+
+    /**
+     * Waits for the one engine every PDF conversion of the run renders with.
      *
      * @return the engine
      */
     public static AsciidoctorEngine engine() {
-        return ENGINE;
+        return ENGINE.joined();
     }
 
     private static AsciidoctorEngine started() {

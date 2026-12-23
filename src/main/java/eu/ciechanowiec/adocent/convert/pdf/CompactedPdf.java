@@ -122,11 +122,11 @@ public record CompactedPdf(Rendering pdf) implements Rendering {
      * walked while the objects it names change.
      */
     private static void recompressed(COSDocument structure) {
-        List.copyOf(structure.getXrefTable().keySet()).stream()
+        List<RecompressedStream> streams = List.copyOf(structure.getXrefTable().keySet()).stream()
             .map(key -> structure.getObjectFromPool(key).getObject())
-            .map(RecompressedStream::new)
-            .toList()
-            .forEach(RecompressedStream::deflated);
+            .flatMap(object -> RecompressedStream.of(object).stream())
+            .toList();
+        new RecompressedStreams(streams).deflated();
     }
 
     private static void identified(COSDocument structure, byte[] identifier) {

@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.convert.pdf;
 
-import java.io.IOException;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.List;
@@ -28,9 +28,9 @@ import org.apache.pdfbox.cos.COSStream;
  * approximated rather than what it was given. Metadata is left as well, as is a stream whose data
  * stands in a file of its own rather than in the PDF.
  *
- * @param object any object of the PDF, changed in place when it is such a stream
+ * <p>The stream belongs to its document, which closes it, so it is never handed out from here.
  */
-record RecompressedStream(COSBase object) {
+final class RecompressedStream {
 
     private static final Set<COSName> GENERAL = Set.of(
         COSName.FLATE_DECODE, COSName.FLATE_DECODE_ABBREVIATION,
@@ -39,38 +39,72 @@ record RecompressedStream(COSBase object) {
         COSName.ASCII_HEX_DECODE, COSName.ASCII_HEX_DECODE_ABBREVIATION
     );
 
+    private final COSStream stream;
+
+    private RecompressedStream(COSStream stream) {
+        this.stream = stream;
+    }
+
     /**
-     * Deflates the stream again, or leaves the object as it was when it is no stream or when deflating
-     * it again would lose anything.
+     * Takes an object of a PDF as a stream to deflate again.
      *
-     * <p>A stream that cannot be decoded raises the exception the PDF library reports for it.
+     * @param object any object of the PDF
+     * @return the stream, or nothing when the object is no stream or when deflating it again would lose
+     *         anything
      */
-    void deflated() {
-        Optional.of(this.object())
+    static Optional<RecompressedStream> of(COSBase object) {
+        return Optional.of(object)
             .filter(COSStream.class::isInstance)
             .map(COSStream.class::cast)
             .filter(RecompressedStream::recompressible)
-            .ifPresent(RecompressedStream::rewritten);
+            .map(RecompressedStream::new);
     }
 
+    /**
+     * Decodes the stream.
+     *
+     * <p>A stream that cannot be decoded raises the exception the PDF library reports for it.
+     *
+     * @return the bytes the stream was made from
+     */
     @SneakyThrows
-    private static void rewritten(COSStream stream) {
-        byte[] decoded = decoded(stream);
+    byte[] decoded() {
+        try (InputStream input = this.stream.createInputStream()) {
+            return input.readAllBytes();
+        }
+    }
+
+    /**
+     * Deflates bytes at the strongest level.
+     *
+     * @param decoded the bytes to deflate
+     * @return the deflated bytes
+     */
+    @SneakyThrows
+    static byte[] deflated(byte[] decoded) {
+        ByteArrayOutputStream deflated = new ByteArrayOutputStream();
         Deflater deflater = new Deflater(Deflater.BEST_COMPRESSION);
-        try (OutputStream output = new DeflaterOutputStream(stream.createRawOutputStream(), deflater)) {
+        try (OutputStream output = new DeflaterOutputStream(deflated, deflater)) {
             output.write(decoded);
         } finally {
             deflater.end();
         }
-        stream.setItem(COSName.FILTER, COSName.FLATE_DECODE);
-        stream.removeItem(COSName.DECODE_PARMS);
-        stream.removeItem(COSName.DP);
+        return deflated.toByteArray();
     }
 
-    private static byte[] decoded(COSStream stream) throws IOException {
-        try (InputStream input = stream.createInputStream()) {
-            return input.readAllBytes();
+    /**
+     * Writes deflated bytes in the place of the ones the stream holds.
+     *
+     * @param deflated the decoded bytes of the stream, deflated
+     */
+    @SneakyThrows
+    void replacedBy(byte[] deflated) {
+        try (OutputStream output = this.stream.createRawOutputStream()) {
+            output.write(deflated);
         }
+        this.stream.setItem(COSName.FILTER, COSName.FLATE_DECODE);
+        this.stream.removeItem(COSName.DECODE_PARMS);
+        this.stream.removeItem(COSName.DP);
     }
 
     private static boolean recompressible(COSStream stream) {

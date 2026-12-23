@@ -18,6 +18,28 @@
 # backend reads and writes it. A gray or color picture with one transparent color carries that color
 # in the dictionary of its stream rather than in its pixel data, so it keeps its stored pixel data too.
 
+# Inflating the pixel data and splitting it pixel by pixel took most of the time a document full of large
+# pictures is drawn in, so both are done by Java. A picture the Java library cannot inflate raises the
+# error the Ruby library raises for one, which is what a broken file was reported with before.
+
+# The Java class that inflates the pixel data of a picture and takes its colors and its opacity apart.
+ADOCENT_PNG_SAMPLES = JavaUtilities.get_proxy_class 'eu.ciechanowiec.adocent.convert.pdf.PngSamples'
+
+# The zlib library as the PNG reader of the backend names it, which inflates with the Java library.
+module Prawn::Images
+  class PNG
+    module Zlib
+      module Inflate
+        def self.inflate data
+          String.from_java_bytes ADOCENT_PNG_SAMPLES.inflated data.to_java_bytes
+        rescue Java::JavaIo::IOException => e
+          raise ::Zlib::DataError, e.message
+        end
+      end
+    end
+  end
+end
+
 # A stream whose bytes are already encoded with the filters it declares, and are written as they are.
 class AdocentEncodedStream < PDF::Core::Stream
   def initialize encoded, filters
@@ -45,6 +67,14 @@ module AdocentStoredPngData
     picture = super
     picture.stream = AdocentEncodedStream.new img_data, picture.stream.filters unless alpha_channel?
     picture
+  end
+
+  # Takes the opacity of every pixel out of the rows, leaving the rows of its colors.
+  def split_image_data
+    samples = ADOCENT_PNG_SAMPLES.new @img_data.to_java_bytes, width,
+      colors * bits / 8, bits / 8
+    @alpha_channel = String.from_java_bytes samples.opacity
+    @img_data = String.from_java_bytes samples.colors
   end
 
   # The pixel data of the file as it is stored: the data of every IDAT chunk, in order, joined.

@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.convert.ConversionRun;
 import eu.ciechanowiec.adocent.convert.OutputFormat;
+import eu.ciechanowiec.adocent.convert.pdf.StyledEngine;
 import eu.ciechanowiec.adocent.document.engine.RubyRuntime;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.SafePath;
@@ -63,6 +64,9 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
         RubyRuntime.startingAhead();
+        if (this.formats().contains(OutputFormat.PDF)) {
+            StyledEngine.startingAhead();
+        }
         this.converted(environment);
         environment.write(this.reported(environment.elapsed(), environment.decoration()));
         return ExitCode.COMPLETED;

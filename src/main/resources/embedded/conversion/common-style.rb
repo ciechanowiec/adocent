@@ -472,6 +472,7 @@ require_relative 'paragraph-headers'
 require_relative 'markup-parsing'
 require_relative 'glyph-fonts'
 require_relative 'paged-text'
+require_relative 'code-page-characters'
 require_relative 'png-pixel-data'
 require_relative 'png-palette-opacity'
 
