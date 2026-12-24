@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * What one run of the initialization command did to the project repository.
+ * What one run of the initialization command did to the project.
  *
  * <p>A file is told as created when the run wrote it where nothing stood, as updated when the run
  * replaced bytes that differed from what adocent defines or added to them, and as unchanged otherwise.
@@ -13,17 +13,17 @@ import java.util.Optional;
  * is unchanged by definition, because it belongs to the author
  * from its creation on and the run never writes it again.
  *
- * <p>A run that set a new project up says so as well: whether it created the Git repository, the
- * initial commit it made, and the tree of files that commit left behind.
+ * <p>A run that created the Git repository tells the initial commit it made and the tree of files that
+ * commit left behind. A run that set a project up inside another one names the project around it.
  *
- * @param root              the project repository root
- * @param files             every project file the run synchronized, in the order the run wrote them
- * @param repositoryCreated whether the run created the Git repository
- * @param commit            the initial commit the run made, when it made one
- * @param tree              the entries of the file tree after the initial commit, empty when none was made
+ * @param root      the project root
+ * @param files     every project file the run synchronized, in the order the run wrote them
+ * @param enclosing the root of the project the run set this one up inside, when there is one
+ * @param commit    the initial commit the run made, when it created the repository
+ * @param tree      the entries of the file tree after the initial commit, empty when none was made
  */
 public record Synchronization(
-    Path root, List<File> files, boolean repositoryCreated, Optional<Commit> commit, List<TreeEntry> tree
+    Path root, List<File> files, Optional<Path> enclosing, Optional<Commit> commit, List<TreeEntry> tree
 ) {
 
     /**

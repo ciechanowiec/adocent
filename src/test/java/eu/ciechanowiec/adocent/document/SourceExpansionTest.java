@@ -81,7 +81,7 @@ class SourceExpansionTest {
             .parsed().document().reading().diagnostics();
         assertEquals(1, complaints.size());
         assertEquals(
-            "The included file ../outside.adoc leaves the project repository",
+            "The included file ../outside.adoc leaves the project directory",
             complaints.getFirst().message()
         );
     }

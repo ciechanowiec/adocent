@@ -11,6 +11,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
@@ -30,7 +31,7 @@ class UsageCommandTest {
         CommandRequest request = new Invocation(workspace).of(parsed);
         assertEquals(COMMAND, request.description());
         assertTrue(request.label().contains("manual"), request.label());
-        assertFalse(request.worksOnProjectRepository());
+        assertEquals(Optional.empty(), request.project(workspace));
     }
 
     @Test

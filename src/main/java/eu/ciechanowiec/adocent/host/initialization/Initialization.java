@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.host.initialization;
 
+import eu.ciechanowiec.adocent.host.ConfigurationFile;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.GitProgram;
 import eu.ciechanowiec.adocent.host.HostAccount;
@@ -23,9 +24,11 @@ import java.util.stream.Stream;
 /**
  * One run of the initialization command.
  *
- * <p>The run sets a project up where there is none and keeps one in order where there is. A working
- * directory that belongs to no Git repository becomes the root of a new one, and a repository with no
- * commit yet receives its initial commit once its files are in place.
+ * <p>The run works on the directory it starts from and on no other. It sets a project up there when the
+ * directory holds none and keeps the project in order when it does, whether the directory is the top of
+ * a Git repository or lies below it. A directory that belongs to no Git repository becomes the top of a
+ * new one, which receives its initial commit once its files are in place. A repository that was already
+ * there is never committed to, because it may hold work that has nothing to do with the project.
  *
  * <p>The run validates every path it will touch, and settles that Git can commit and that the ignore
  * guarantee can be met, before it writes anything at all. That ordering is the atomicity of the command
@@ -36,45 +39,59 @@ import java.util.stream.Stream;
  *
  * <p>The original files are retained until synchronization completes. A failed write, removal, or
  * ignore verification restores those originals and removes newly written files. Git creation and
- * committing sit outside that transaction. A commit that failed is retried by the next run, because
- * the next run finds the branch still without one.
+ * committing sit outside that transaction. A commit that failed leaves its files staged for the person
+ * to commit.
  *
  * <p>A foreign file is never read, written, or deleted. Only the paths the layout names are touched,
  * apart from what the initial commit records.
  *
- * @param workingDirectory the directory the run starts from, used to find the project repository
+ * @param workingDirectory the directory the run sets up or synchronizes
  * @param account          the account the run works for
  */
 public record Initialization(Path workingDirectory, HostAccount account) {
 
     /**
-     * Sets the project repository up where it is missing and synchronizes its project files.
+     * Sets the project up where it is missing and synchronizes its project files.
      *
      * @return what the run did to the repository and to each project file
      * @throws FailedRunException when the run would create a repository in the home directory or the
-     *                            filesystem root, when Git is missing or cannot commit, when a path
+     *                            filesystem root, when the directory belongs to the files Git or a
+     *                            project keeps, when Git is missing or cannot commit, when a path
      *                            fails project path safety, when a target path holds something other
      *                            than a regular file, or when the ignore guarantee cannot be met
      */
     public Synchronization performed() {
-        Optional<ProjectRepository> found = ProjectRepository.discoveredFrom(this.workingDirectory());
-        ProjectRepository repository = found.orElseGet(this::prospective);
+        ProjectRepository repository = new ProjectRepository(this.workingDirectory().toAbsolutePath().normalize());
+        boolean creating = ProjectRepository.discoveredFrom(repository.root()).isEmpty();
+        this.settled(repository, creating);
         GitProgram git = this.account().git();
         git.verifiedAvailable(repository.root());
         InitialCommit initial = new InitialCommit(repository, git);
-        boolean creating = found.isEmpty();
-        boolean committing = creating || initial.awaited();
-        if (committing) {
+        if (creating) {
             initial.identityVerified(repository.root());
         }
-        Targets targets = Targets.verified(repository, creating);
+        boolean starting = Files.notExists(repository.root().resolve(ConfigurationFile.PATH));
+        Targets targets = Targets.verified(repository, starting);
         if (creating) {
             git.required(repository.root(), "Creating the Git repository failed", List.of("init", "--quiet"));
         }
         List<Synchronization.File> files = targets.applied(new IgnoredPaths(repository, git));
-        Optional<Synchronization.Commit> commit = Optional.of(initial).filter(_ -> committing).map(InitialCommit::made);
+        Optional<Synchronization.Commit> commit = Optional.of(initial).filter(_ -> creating).map(InitialCommit::made);
         List<TreeEntry> tree = commit.map(_ -> new FileTree(repository, git).entries()).orElseGet(List::of);
-        return new Synchronization(repository.root(), files, creating, commit, tree);
+        Optional<Path> enclosing = repository.enclosing().filter(_ -> starting).map(ProjectRepository::root);
+        return new Synchronization(repository.root(), files, enclosing, commit, tree);
+    }
+
+    private void settled(ProjectRepository repository, boolean creating) {
+        if (creating) {
+            this.creatable(repository.root());
+        }
+        if (repository.insideReservedDirectory()) {
+            throw new FailedRunException(
+                ("%s lies among the files Git or an adocent project keeps for itself. "
+                    + "Run 'adocent init' in the directory of the project").formatted(repository.root())
+            );
+        }
     }
 
     /*
@@ -82,15 +99,13 @@ public record Initialization(Path workingDirectory, HostAccount account) {
      * filesystem root hold far more than one project, and a repository there would take every file
      * below it into the initial commit, so neither becomes one.
      */
-    private ProjectRepository prospective() {
-        Path root = this.workingDirectory().toAbsolutePath().normalize();
+    private void creatable(Path root) {
         if (Optional.ofNullable(root.getParent()).isEmpty()) {
             throw refused(root, "the file system root");
         }
         if (root.equals(this.account().home().toAbsolutePath().normalize())) {
             throw refused(root, "the home directory");
         }
-        return new ProjectRepository(root);
     }
 
     private static FailedRunException refused(Path root, String place) {
@@ -118,14 +133,18 @@ public record Initialization(Path workingDirectory, HostAccount account) {
             forbidden = List.copyOf(forbidden);
         }
 
-        static Targets verified(ProjectRepository repository, boolean creating) {
+        /*
+         * A template starts a project off and belongs to the author afterwards, so a run that finds the
+         * project set up already does not bring back a document the author removed.
+         */
+        static Targets verified(ProjectRepository repository, boolean starting) {
             ProjectLayout layout = new ProjectLayout(WritingGuidelines.in(repository));
             return new Targets(
                 repository,
                 verifiedDirectories(repository, layout),
                 verifiedTargets(repository, layout.controlledFiles()),
                 verifiedTargets(repository, layout.initializedFiles()),
-                creating ? verifiedTargets(repository, layout.templateFiles()) : List.of(),
+                starting ? verifiedTargets(repository, layout.templateFiles()) : List.of(),
                 verifiedTargets(repository, layout.forbiddenGuidelines()),
                 verifiedTargets(repository, layout.guardedFiles()).getFirst()
             );

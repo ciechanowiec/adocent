@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.ShownPath;
 import eu.ciechanowiec.adocent.watch.BrowserOpening;
 import eu.ciechanowiec.adocent.worker.WorkerProject;
@@ -15,6 +16,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import lombok.SneakyThrows;
@@ -64,10 +66,12 @@ class WatchRequestTest {
     }
 
     @Test
-    void worksOnTheRepositoryItWasRunIn(@TempDir Path workspace) {
+    void worksOnTheProjectOfItsDocument(@TempDir Path workspace) {
         WorkerProject project = WorkerProject.initialized(workspace, TEXT);
         WatchRequest request = WatchRequest.of(project.document(), new ShownPath(workspace));
-        assertTrue(request.worksOnProjectRepository());
+        assertEquals(
+            Optional.of(new ProjectRepository(workspace)), request.project(workspace.resolveSibling("elsewhere"))
+        );
     }
 
     @Test

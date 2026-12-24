@@ -16,7 +16,7 @@ import tools.jackson.databind.JsonNode;
 public record ConfigurationFile(ProjectRepository repository) {
 
     /**
-     * The configuration path relative to the repository root.
+     * The configuration path relative to the project root.
      */
     public static final String PATH = ".adocent/adocent.yaml";
 
@@ -31,7 +31,7 @@ public record ConfigurationFile(ProjectRepository repository) {
         Path file = this.repository().required(this.repository().root().resolve(PATH)).value();
         if (!Files.isRegularFile(file)) {
             throw new FailedRunException(
-                "The configuration file %s is missing. Run 'adocent init'".formatted(PATH)
+                "The configuration file %s is missing. %s".formatted(PATH, this.repository().remedy())
             );
         }
         return YamlText.at(file).parsed();

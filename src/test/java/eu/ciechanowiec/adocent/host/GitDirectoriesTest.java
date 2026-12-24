@@ -30,6 +30,14 @@ class GitDirectoriesTest {
 
     @Test
     @SneakyThrows
+    void findsTheDataForAProjectBelowTheTopOfTheRepository(@TempDir Path root) {
+        Files.createDirectory(root.resolve(MARKER));
+        Path nested = Files.createDirectory(root.resolve("docs"));
+        assertEquals(GitDirectories.inRoot(root), GitDirectories.of(new ProjectRepository(nested), ABSENT_GIT));
+    }
+
+    @Test
+    @SneakyThrows
     void findsTheDataOfALinkedWorktreeUnderTheCommonDirectoryOfTheMainOne(@TempDir Path workspace) {
         Path linked = SeparatedRepositories.worktree(workspace);
         GitDirectories directories = GitDirectories.of(

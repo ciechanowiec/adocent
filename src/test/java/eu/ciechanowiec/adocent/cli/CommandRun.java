@@ -44,8 +44,8 @@ public record CommandRun(Path workingDirectory) {
     /**
      * Makes a directory a Git repository with no commit and gives a run over it.
      *
-     * <p>The repository is created first, so that an initialization performed afterwards synchronizes
-     * an existing repository rather than setting a new project up with a template of its own.
+     * <p>The repository is created first, so that an initialization performed afterwards works in an
+     * existing repository and commits nothing to it.
      *
      * @param directory the directory that becomes the repository root
      * @return the run over that repository

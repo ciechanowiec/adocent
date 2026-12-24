@@ -105,13 +105,11 @@ public final class ProjectEnvironment {
     }
 
     /*
-     * The root is verified ahead of the request, so a repository adocent refuses names the reason it
+     * The root is verified ahead of the request, so a project adocent refuses names the reason it
      * was refused and nothing else, and a refused root costs no work on the request.
      */
     private ExitCode performed(CommandRequest request) {
-        if (request.worksOnProjectRepository()) {
-            new UncontestedRoot(this.workingDirectory).verified();
-        }
+        request.project(this.workingDirectory).map(UncontestedRoot::new).ifPresent(UncontestedRoot::verified);
         return request.performedIn(this);
     }
 }

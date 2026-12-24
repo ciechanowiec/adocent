@@ -6,15 +6,12 @@ import java.util.Optional;
 /**
  * The project an initialization set up, as its report names it.
  *
- * @param directory         the project directory, absolute and normalized
- * @param repositoryCreated whether the run created the Git repository rather than finding one
- * @param commit            the abbreviated name of the initial commit the run made
- * @param readme            the path of {@code README.adoc}, as the person who asked reads it
- * @param readmeCreated     whether the run wrote {@code README.adoc} from the template
+ * @param directory     the project directory, absolute and normalized
+ * @param commit        the abbreviated name of the initial commit the run made
+ * @param readme        the path of {@code README.adoc}, as the person who asked reads it
+ * @param readmeCreated whether the run wrote {@code README.adoc} from the template
  */
-public record SetupProject(
-    Path directory, boolean repositoryCreated, String commit, String readme, boolean readmeCreated
-) {
+public record SetupProject(Path directory, String commit, String readme, boolean readmeCreated) {
 
     /**
      * Gives the name the project directory goes by.

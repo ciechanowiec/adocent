@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.convert.OutputFormat;
 import eu.ciechanowiec.adocent.convert.pdf.StyledEngine;
 import eu.ciechanowiec.adocent.document.engine.RubyRuntime;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.host.ShownPath;
 import eu.ciechanowiec.adocent.report.ConversionReport;
@@ -12,9 +13,11 @@ import eu.ciechanowiec.adocent.report.Decoration;
 import eu.ciechanowiec.adocent.report.Elapsed;
 import eu.ciechanowiec.adocent.report.Progress;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -79,7 +82,7 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
      */
     private void converted(ProjectEnvironment environment) {
         try (Progress _ = environment.progress(this.label())) {
-            new ConversionRun(ProjectRuleSet.of(environment.workingDirectory()), this.document())
+            new ConversionRun(ProjectRuleSet.of(this.document().value()), this.document())
                 .produced(this.formats());
         }
     }
@@ -96,6 +99,11 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
         return new ConversionReport(
             this.name(), new ConvertedFiles(this.document(), this.shown()).listed(this.ordered().toList()), elapsed
         ).text(decoration);
+    }
+
+    @Override
+    public Optional<ProjectRepository> project(Path workingDirectory) {
+        return ProjectRepository.discoveredFrom(this.document().value());
     }
 
     @Override

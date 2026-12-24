@@ -1,5 +1,8 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import java.nio.file.Path;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import picocli.AutoComplete;
@@ -75,12 +78,13 @@ public record CompletionRequest() implements CommandRequest {
 
     /**
      * Writes a script generated from the grammar the JAR carries, and so is asked nothing about the
-     * repository it was run in. The command works where no project repository exists at all.
+     * project it was run in. The command works where no project exists at all.
      *
-     * @return always {@code false}
+     * @param workingDirectory the directory the run was started in
+     * @return always an empty result
      */
     @Override
-    public boolean worksOnProjectRepository() {
-        return false;
+    public Optional<ProjectRepository> project(Path workingDirectory) {
+        return Optional.empty();
     }
 }

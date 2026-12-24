@@ -5,23 +5,30 @@ import eu.ciechanowiec.adocent.host.synchronization.Synchronization;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * What an initialization shows the person who asked for it, in a project that already has a commit.
+ * What an initialization shows the person who asked for it, in a Git repository that was already there.
  *
  * <p>Only the files the run changed are named, because a file left as it was asks nothing of the
  * person reading, and a report listing every project file on every run would bury the one that
  * changed. The summary counts every kind of change the run made and names the adocent version the
- * project files now match, which is what tells a reader whether an upgrade reached the repository.
+ * project files now match, which is what tells a reader whether an upgrade reached the project.
+ *
+ * <p>A project set up inside another one is named as such, because the person may have meant to
+ * synchronize the project around it, and the command works on the directory it is run in.
  *
  * @param changed   the files the run created, updated, or removed, in synchronization order
  * @param unchanged how many project files the run left as they were
+ * @param enclosing the root of the project the run set this one up inside, when there is one
  * @param version   the adocent version the project files now match
  * @param elapsed   how long the run took
  */
-public record SynchronizationReport(List<ChangedFile> changed, long unchanged, String version, Elapsed elapsed) {
+public record SynchronizationReport(
+    List<ChangedFile> changed, long unchanged, Optional<String> enclosing, String version, Elapsed elapsed
+) {
 
     /**
      * The change of a file the run wrote where nothing stood.
@@ -39,6 +46,9 @@ public record SynchronizationReport(List<ChangedFile> changed, long unchanged, S
     public static final String REMOVED = "removed";
 
     private static final String INDENT = "  ";
+
+    private static final String SEPARATE
+        = INDENT + "This directory is now a project of its own, apart from the project in %s";
 
     private static final String BREAK = "\n";
 
@@ -84,7 +94,8 @@ public record SynchronizationReport(List<ChangedFile> changed, long unchanged, S
                 )
             ).toList();
         return new SynchronizationReport(
-            changed, synchronization.files().size() - (long) changed.size(), version, elapsed
+            changed, synchronization.files().size() - (long) changed.size(),
+            synchronization.enclosing().map(shown::of), version, elapsed
         );
     }
 
@@ -103,7 +114,12 @@ public record SynchronizationReport(List<ChangedFile> changed, long unchanged, S
         Stream<String> files = this.changed().isEmpty()
             ? Stream.empty()
             : Stream.concat(this.files(decoration), Stream.of(NOTHING));
-        return Stream.concat(files, this.summary(decoration)).collect(Collectors.joining(BREAK));
+        return Stream.of(files, this.summary(decoration), this.separation()).flatMap(Function.identity())
+            .collect(Collectors.joining(BREAK));
+    }
+
+    private Stream<String> separation() {
+        return this.enclosing().stream().map(SEPARATE::formatted);
     }
 
     private Stream<String> files(Decoration decoration) {

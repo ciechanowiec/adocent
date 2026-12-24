@@ -37,7 +37,7 @@ class SetupReportTest {
 
     @Test
     void drawsTheNewProjectWithNotesAndNextSteps() {
-        SetupProject project = new SetupProject(DIRECTORY, true, "1a2b3c4", README, true);
+        SetupProject project = new SetupProject(DIRECTORY, "1a2b3c4", README, true);
         assertEquals(
             List.of(
                 "Created a new adocent project in offer",
@@ -63,17 +63,16 @@ class SetupReportTest {
     }
 
     @Test
-    void namesARepositoryItFoundAndAReadmeItDidNotWrite() {
-        SetupProject project = new SetupProject(DIRECTORY, false, "1a2b3c4", "../README.adoc", false);
+    void namesAReadmeItDidNotWrite() {
+        SetupProject project = new SetupProject(DIRECTORY, "1a2b3c4", "../README.adoc", false);
         List<String> lines = report(project).text(new Decoration(false)).lines().toList();
-        assertEquals("Set up adocent in offer", lines.getFirst());
         assertTrue(lines.contains("  └── README.adoc         your document"), String.join("\n", lines));
         assertTrue(lines.contains("    2. Check it:   adocent lint ../README.adoc"), String.join("\n", lines));
     }
 
     @Test
     void colorsDirectoriesApartFromFiles() {
-        SetupProject project = new SetupProject(DIRECTORY, true, "1a2b3c4", README, true);
+        SetupProject project = new SetupProject(DIRECTORY, "1a2b3c4", README, true);
         String text = report(project).text(new Decoration(true));
         assertTrue(text.contains(BLUE_BOLD + ".adocent/"), text);
         assertTrue(text.contains(BLUE_BOLD + "/work/offer/"), text);

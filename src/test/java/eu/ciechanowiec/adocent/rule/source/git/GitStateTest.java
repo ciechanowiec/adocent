@@ -53,7 +53,7 @@ class GitStateTest {
         written(root.resolve(CHANGED));
         written(root.resolve(SPACED));
         if (staged) {
-            new GitCommand(root).said("add", ".");
+            staged(root);
         }
         GitState git = new GitState(new ProjectRepository(root));
         assertEquals(Set.of(CLEAN), git.pinned(List.of(CLEAN, CHANGED, SPACED)));
@@ -64,10 +64,27 @@ class GitStateTest {
     void rejectsStagedReplacementEvenWhenWorkingBytesMatchTheCommit(@TempDir Path root) {
         committed(root, List.of(CLEAN));
         written(root.resolve(CLEAN));
-        new GitCommand(root).said("add", ".");
+        staged(root);
         Files.writeString(root.resolve(CLEAN), WRITTEN);
         GitState git = new GitState(new ProjectRepository(root));
         assertEquals(Set.of(), git.pinned(List.of(CLEAN)));
+    }
+
+    /*
+     * Git names a changed file from the top of its repository unless it is told otherwise, and a
+     * project further down names its files from its own root.
+     */
+    @Test
+    @SneakyThrows
+    void rejectsStagedReplacementInAProjectBelowTheTop(@TempDir Path root) {
+        Path project = root.resolve("docs");
+        written(project.resolve(CHANGED));
+        committed(root, List.of("docs/" + CLEAN));
+        written(project.resolve(CHANGED));
+        staged(root);
+        Files.writeString(project.resolve(CHANGED), WRITTEN);
+        GitState git = new GitState(new ProjectRepository(project));
+        assertEquals(Set.of(CLEAN), git.pinned(List.of(CLEAN, CHANGED)));
     }
 
     @Test
@@ -90,7 +107,7 @@ class GitStateTest {
         new GitCommand(root).said("init", "-q");
         GitState git = new GitState(new ProjectRepository(root));
         written(root.resolve(CLEAN));
-        new GitCommand(root).said("add", ".");
+        staged(root);
         assertTrue(git.commit().isEmpty());
         assertEquals(Set.of(), git.pinned(List.of(CLEAN)));
     }
@@ -118,9 +135,13 @@ class GitStateTest {
         assertEquals(Set.of(name), new GitState(new ProjectRepository(root)).pinned(List.of(name)));
     }
 
+    private static void staged(Path root) {
+        new GitCommand(root).said("add", ".");
+    }
+
     private static void changedCommit(Path root) {
         written(root.resolve(CLEAN));
-        new GitCommand(root).said("add", ".");
+        staged(root);
         new GitCommand(root).said("commit", "-q", "-m", "Record changed archive");
     }
 

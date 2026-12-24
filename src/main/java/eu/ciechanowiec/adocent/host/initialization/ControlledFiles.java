@@ -39,7 +39,9 @@ public record ControlledFiles(Path workingDirectory) {
         Path target = repository.required(repository.root().resolve(relative)).value();
         if (Files.exists(target)) {
             throw new FailedRunException(
-                "The configuration setting guidelines forbids %s. Run 'adocent init' to remove it".formatted(relative)
+                "The configuration setting guidelines forbids %s. %s to remove it".formatted(
+                    relative, repository.remedy()
+                )
             );
         }
     }
@@ -48,8 +50,8 @@ public record ControlledFiles(Path workingDirectory) {
         Path target = repository.required(repository.root().resolve(relative)).value();
         if (!new InitializationResource(relative).matches(target)) {
             throw new FailedRunException(
-                "The controlled file %s is missing or was changed. Run 'adocent init'".formatted(
-                    relative
+                "The controlled file %s is missing or was changed. %s".formatted(
+                    relative, repository.remedy()
                 )
             );
         }

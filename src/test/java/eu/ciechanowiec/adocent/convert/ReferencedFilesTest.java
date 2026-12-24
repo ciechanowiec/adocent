@@ -77,7 +77,7 @@ class ReferencedFilesTest {
     @Test
     void refusesADocumentIncludingAFileOutsideTheProject(@TempDir Path root) {
         assertEquals(
-            ("Project path safety rejected %s, which leaves the project repository "
+            ("Project path safety rejected %s, which leaves the project directory "
                 + "or passes through a symbolic link").formatted(root.resolve("../outside.adoc")),
             refused(root, "= Title\n\ninclude::../outside.adoc[]\n")
         );

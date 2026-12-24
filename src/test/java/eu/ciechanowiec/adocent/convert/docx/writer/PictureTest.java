@@ -348,7 +348,7 @@ class PictureTest {
      * @return the message
      */
     static String unsafe(Path path) {
-        return "Project path safety rejected %s, which leaves the project repository or passes through a symbolic link"
+        return "Project path safety rejected %s, which leaves the project directory or passes through a symbolic link"
             .formatted(path);
     }
 }

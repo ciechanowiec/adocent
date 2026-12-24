@@ -94,7 +94,7 @@ public final class GitState {
             this.text(
                 asked(
                     List.of(
-                        "diff", "--cached", "--no-ext-diff", "--no-renames", "--name-only", "-z",
+                        "diff", "--cached", "--relative", "--no-ext-diff", "--no-renames", "--name-only", "-z",
                         snapshot, "--"
                     ), paths
                 )

@@ -25,20 +25,20 @@ class InitializationCommandTest {
     private static final String SYNCHRONIZED = "Synchronized the project files with adocent ";
 
     /*
-     * A repository without a commit is set up, and its report draws the files rather than listing the
-     * ones the run wrote. Once it has a commit, a later run synchronizes it and names what changed.
+     * An existing repository is left without a commit of the run, so the report lists the files the run
+     * wrote for the person to commit, and a later run names what changed since.
      */
     @Test
     @SneakyThrows
-    void setsAnExistingRepositoryUpAndThenReportsWhatItSynchronized(@TempDir Path workspace) {
+    void setsAProjectUpInAnExistingRepositoryAndThenReportsWhatItSynchronized(@TempDir Path workspace) {
         CommandRun run = CommandRun.inRepositoryAt(workspace);
         Outcome outcome = run.perform(INIT);
         assertEquals(ExitCode.COMPLETED, outcome.code());
-        assertTrue(outcome.output().contains("Set up adocent in " + workspace.getFileName()), outcome.output());
-        assertTrue(outcome.output().contains("│   ├── adocent.yaml"), outcome.output());
-        assertTrue(outcome.output().contains("Set up with adocent "), outcome.output());
-        assertTrue(outcome.output().contains(": 12 files created"), outcome.output());
-        assertFalse(outcome.output().contains(SYNCHRONIZED), outcome.output());
+        assertTrue(outcome.output().contains(SYNCHRONIZED), outcome.output());
+        assertTrue(outcome.output().contains(": 13 created"), outcome.output());
+        assertTrue(
+            outcome.output().lines().anyMatch(line -> line.matches(" +README\\.adoc +created")), outcome.output()
+        );
         assertTrue(outcome.diagnostics().isEmpty());
         Outcome again = run.perform(INIT);
         assertTrue(again.output().contains("already match adocent "), again.output());

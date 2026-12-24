@@ -11,11 +11,11 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * What an initialization shows the person who set a project up.
+ * What an initialization shows the person who set a project up together with its Git repository.
  *
- * <p>A run that made the initial commit set a project up, whether it created the repository or found
- * one without a commit, and what the person wants to see then is what they now have and what to do
- * with it. The report draws the files as a tree instead of listing the ones the run wrote, because
+ * <p>A run that created the repository made its initial commit, and what the person wants to see then
+ * is what they now have and what to do with it. The report draws the files as a tree instead of listing the ones the
+ * run wrote, because
  * every one of them is new and a list would name the same files twice. Beside each file and directory
  * adocent wrote stands a note saying what it is for, and the report closes with the next steps from
  * an empty document to an exported one.
@@ -63,10 +63,10 @@ public record SetupReport(
     }
 
     /**
-     * Reads the report off a run, when the run set a project up.
+     * Reads the report off a run, when the run created the repository of the project.
      *
-     * <p>A run set a project up when it made the initial commit. Any other run synchronized a project
-     * already in use and is reported by {@link SynchronizationReport} instead.
+     * <p>Such a run made the initial commit. Any other run worked in a repository already in use and is
+     * reported by {@link SynchronizationReport} instead.
      *
      * @param synchronization what the run did to the repository and to each project file
      * @param shown           how a path is written for the person who asked
@@ -94,7 +94,6 @@ public record SetupReport(
         Path readme = root.resolve(README);
         return new SetupProject(
             root,
-            synchronization.repositoryCreated(),
             commit.abbreviated(),
             shown.of(readme),
             synchronization.files().contains(new Synchronization.File(readme, Synchronization.Change.CREATED))
@@ -139,10 +138,8 @@ public record SetupReport(
     }
 
     private String header(Decoration decoration) {
-        String stated = this.project().repositoryCreated()
-            ? "Created a new adocent project in %s"
-            : "Set up adocent in %s";
-        return decoration.succeeded() + decoration.bold(stated.formatted(this.project().name()));
+        return decoration.succeeded()
+            + decoration.bold("Created a new adocent project in %s".formatted(this.project().name()));
     }
 
     private Stream<String> drawn(Decoration decoration) {

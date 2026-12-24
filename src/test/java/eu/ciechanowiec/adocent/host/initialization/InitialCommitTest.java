@@ -1,14 +1,17 @@
 package eu.ciechanowiec.adocent.host.initialization;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.GitProgram;
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -58,24 +61,23 @@ class InitialCommitTest {
         assertThrows(FailedRunException.class, () -> commit.identityVerified(workspace));
     }
 
+    /*
+     * A later run commits nothing, because the repository is there by then, so the refusal says that
+     * the files wait for the person to commit them.
+     */
     @Test
     @SneakyThrows
-    void readsABranchWithoutACommitAsAwaitingOne(@TempDir Path workspace) {
+    void leavesTheFilesStagedWhenGitRefusesTheCommit(@TempDir Path workspace) {
         IsolatedAccount.repositoryAt(workspace);
         Files.writeString(workspace.resolve("notes.txt"), "notes\n");
-        InitialCommit commit = new InitialCommit(
-            new ProjectRepository(workspace), IsolatedAccount.configured().git()
+        Path hook = Files.writeString(
+            Files.createDirectories(workspace.resolve(".git/hooks")).resolve("pre-commit"), "#!/bin/sh\nexit 1\n"
         );
-        assertTrue(commit.awaited());
-        commit.made();
-        assertFalse(commit.awaited());
-    }
-
-    @Test
-    void stopsTheRunOnARepositoryGitCannotRead(@TempDir Path workspace) {
-        InitialCommit commit = new InitialCommit(
-            new ProjectRepository(workspace), IsolatedAccount.configured().git()
-        );
-        assertThrows(FailedRunException.class, commit::awaited);
+        Files.setPosixFilePermissions(hook, PosixFilePermissions.fromString("rwx------"));
+        GitProgram git = IsolatedAccount.configured().git();
+        InitialCommit commit = new InitialCommit(new ProjectRepository(workspace), git);
+        FailedRunException failure = assertThrows(FailedRunException.class, commit::made);
+        assertTrue(String.valueOf(failure.getMessage()).contains("commit them once Git can"));
+        assertEquals("A  notes.txt", git.answer(workspace, List.of("status", "--porcelain")).output().strip());
     }
 }

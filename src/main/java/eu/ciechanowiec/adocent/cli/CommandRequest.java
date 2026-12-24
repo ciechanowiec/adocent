@@ -1,5 +1,9 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import java.nio.file.Path;
+import java.util.Optional;
+
 /**
  * What the person who ran adocent asked for, stated without reference to how they wrote it.
  *
@@ -27,17 +31,19 @@ public sealed interface CommandRequest
     ExitCode performedIn(ProjectEnvironment environment);
 
     /**
-     * States whether the request works on the project repository it was run in.
+     * Finds the project the request works on.
      *
-     * <p>A request that does is asked about the state of the repository root before it is performed. A
-     * request that does not carries everything it answers with, and is left alone. The answer is given
-     * here rather than read off the arguments a request happens to hold, so a request added later is
-     * asked the same question as the rest and is covered unless it states otherwise.
+     * <p>A request that works on one is asked about the state of the project root before it is
+     * performed. A request that works on none carries everything it answers with, and is left alone. The
+     * answer given here is the project around the working directory, so a request added later is covered
+     * unless it states otherwise. A request naming a document works on the project of that document,
+     * which need not be the one around the working directory.
      *
-     * @return whether the request reads or writes the repository it was run in
+     * @param workingDirectory the directory the run was started in
+     * @return the project the request reads or writes, or an empty result when there is none
      */
-    default boolean worksOnProjectRepository() {
-        return true;
+    default Optional<ProjectRepository> project(Path workingDirectory) {
+        return ProjectRepository.discoveredFrom(workingDirectory);
     }
 
     /**

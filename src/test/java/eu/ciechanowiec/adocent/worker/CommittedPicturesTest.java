@@ -55,6 +55,18 @@ class CommittedPicturesTest {
     }
 
     @Test
+    void comparesAnImageOfAProjectBelowTheTopOfTheRepository(@TempDir Path root) {
+        committed(root, "docs/" + IMAGE);
+        assertEquals(PictureChanges.NONE, changes(root.resolve("docs"), Set.of(), IMAGE));
+        written(root, "docs/" + IMAGE, CHANGED);
+        String object = objectOf(root, "docs/" + IMAGE);
+        assertEquals(
+            List.of(new PictureChange(IMAGE, Optional.of(object), USES)),
+            changes(root.resolve("docs"), Set.of(), IMAGE).changes()
+        );
+    }
+
+    @Test
     void leavesOutTheBytesOfAnObjectTheHostHolds(@TempDir Path root) {
         committed(root, IMAGE);
         written(root, IMAGE, CHANGED);

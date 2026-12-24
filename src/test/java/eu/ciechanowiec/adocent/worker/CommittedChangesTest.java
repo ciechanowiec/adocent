@@ -43,6 +43,16 @@ class CommittedChangesTest {
     }
 
     @Test
+    void comparesAFileOfAProjectBelowTheTopOfTheRepository(@TempDir Path root) {
+        committed(root, "docs/" + DOCUMENT, COMMITTED);
+        written(root, "docs/" + DOCUMENT, "first\nSECOND\nthird\n");
+        assertEquals(
+            List.of(new SourceChange(DOCUMENT, 2, 1, 1, List.of("second"), List.of("SECOND"))),
+            changes(root.resolve("docs"), DOCUMENT)
+        );
+    }
+
+    @Test
     void showsAddedLinesWithNothingTheyWere(@TempDir Path root) {
         committed(root, DOCUMENT, COMMITTED);
         written(root, DOCUMENT, "first\nnew one\nnew two\nsecond\nthird\n");

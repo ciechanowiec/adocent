@@ -24,7 +24,7 @@ module AdocentRepositoryPaths
     expanded = ::File.expand_path path
     roots = [root] + (document.attributes[READABLE] || '').split(::File::PATH_SEPARATOR)
     return path if roots.any? {|allowed| (within expanded, allowed) && (unlinked expanded, allowed) }
-    raise ::SecurityError, %(Project path safety rejected #{expanded}, which leaves the project repository or passes through a symbolic link)
+    raise ::SecurityError, %(Project path safety rejected #{expanded}, which leaves the project directory or passes through a symbolic link)
   end
 
   def self.within path, root

@@ -1,6 +1,9 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.resource.UsageManual;
+import java.nio.file.Path;
+import java.util.Optional;
 
 /**
  * Writes the complete manual carried by this installation, without consulting a writing project.
@@ -24,7 +27,7 @@ public record UsageRequest() implements CommandRequest {
     }
 
     @Override
-    public boolean worksOnProjectRepository() {
-        return false;
+    public Optional<ProjectRepository> project(Path workingDirectory) {
+        return Optional.empty();
     }
 }

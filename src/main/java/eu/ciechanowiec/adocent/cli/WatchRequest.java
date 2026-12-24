@@ -10,7 +10,9 @@ import eu.ciechanowiec.adocent.watch.BrowserOpening;
 import eu.ciechanowiec.adocent.watch.InProcessWorker;
 import eu.ciechanowiec.adocent.watch.WatchSession;
 import eu.ciechanowiec.adocent.watch.WatchedDocument;
+import java.nio.file.Path;
 import java.time.Duration;
+import java.util.Optional;
 
 /**
  * Show one document in a browser and keep it current while it changes.
@@ -58,6 +60,11 @@ public record WatchRequest(SafePath document, ShownPath shown, BrowserOpening br
             );
         }
         return ExitCode.COMPLETED;
+    }
+
+    @Override
+    public Optional<ProjectRepository> project(Path workingDirectory) {
+        return ProjectRepository.discoveredFrom(this.document().value());
     }
 
     @Override

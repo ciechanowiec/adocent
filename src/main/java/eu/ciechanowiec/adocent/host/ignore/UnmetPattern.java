@@ -1,12 +1,13 @@
 package eu.ciechanowiec.adocent.host.ignore;
 
+import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Path;
 
 /**
  * A pattern of the ignore guarantee whose probe Git does not ignore, beside what Git decided about it.
  *
- * <p>A probe re-included by a {@code .gitignore} other than the root one is decided below the root,
- * where a pattern appended to the root file does not reach.
+ * <p>A probe re-included by a {@code .gitignore} further down than the project's own is decided below
+ * the project root, where a pattern appended to the project's file does not reach.
  *
  * @param pattern  the pattern of the guarantee and its probe
  * @param decision what Git answered about the probe
@@ -23,10 +24,15 @@ public record UnmetPattern(IgnoredPattern pattern, IgnoreDecision decision) {
         return this.decision().line();
     }
 
-    boolean decidedBelowRoot() {
+    /*
+     * Git names the source relative to the top directory of its repository, which the project root may
+     * lie below.
+     */
+    boolean decidedBelowRootOf(ProjectRepository repository) {
         Path source = Path.of(this.source());
+        Path file = repository.top().resolve(source);
         boolean inTree = !source.isAbsolute() && !source.startsWith(GIT_DIRECTORY);
-        boolean nested = inTree && source.getNameCount() > 1 && source.endsWith(IgnoredPaths.FILE);
-        return nested && this.decision().reincludes();
+        boolean below = file.startsWith(repository.root()) && !repository.root().equals(file.getParent());
+        return inTree && below && source.endsWith(IgnoredPaths.FILE) && this.decision().reincludes();
     }
 }

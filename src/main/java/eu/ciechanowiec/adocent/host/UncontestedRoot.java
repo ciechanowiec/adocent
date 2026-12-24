@@ -6,16 +6,16 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * The preflight that every command working on a project repository passes before anything else.
+ * The preflight that every command working on a project passes before anything else.
  *
- * <p>A repository root carrying one of a small set of paths is a root whose prose is governed from
+ * <p>A project root carrying one of a small set of paths is a root whose prose is governed from
  * somewhere else as well, and two governors over one body of prose disagree about it sooner or later.
  * Which of them the author meant is theirs to settle rather than adocent's, so a run that meets one of
  * those paths stops and names it instead of governing prose that something else claims too.
  *
- * @param workingDirectory the directory the run starts from, used to find the project repository
+ * @param repository the project whose root is read
  */
-public record UncontestedRoot(Path workingDirectory) {
+public record UncontestedRoot(ProjectRepository repository) {
 
     /*
      * The order is the reporting order. A root carrying both paths is named by the first of them, so
@@ -24,22 +24,13 @@ public record UncontestedRoot(Path workingDirectory) {
     private static final List<String> REFUSED = List.of(".vale", "vale.ini");
 
     /**
-     * Verifies that the project repository root carries none of the refused paths.
+     * Verifies that the project root carries none of the refused paths.
      *
-     * <p>A working directory belonging to no Git repository has no root to read, and passes here. A
-     * command that goes on to require a repository states the absence of one on its own, and this
-     * preflight leaves that diagnostic to it.
-     *
-     * @throws FailedRunException when the project repository root carries a refused path
+     * @throws FailedRunException when the project root carries a refused path
      */
     public void verified() {
-        ProjectRepository.discoveredFrom(this.workingDirectory())
-            .ifPresent(UncontestedRoot::refusedIn);
-    }
-
-    private static void refusedIn(ProjectRepository repository) {
         REFUSED.stream()
-            .filter(relative -> occupied(repository.root().resolve(relative)))
+            .filter(relative -> occupied(this.repository().root().resolve(relative)))
             .findFirst()
             .ifPresent(UncontestedRoot::refuse);
     }
@@ -59,11 +50,11 @@ public record UncontestedRoot(Path workingDirectory) {
      * is named. It is a fixed name resolved directly under the root, so it leaves no repository and
      * passes through no symbolic link on the way, and project path safety has nothing to add to it.
      * Asking for that safety here would report a refused path that is itself a symbolic link as a path
-     * safety problem, which names something other than what is wrong with the repository.
+     * safety problem, which names something other than what is wrong with the project.
      */
     private static void refuse(String relative) {
         throw new FailedRunException(
-            ("The project repository root holds %s, which adocent does not run beside. "
+            ("The project root holds %s, which adocent does not run beside. "
                 + "Remove it and run adocent again").formatted(relative)
         );
     }

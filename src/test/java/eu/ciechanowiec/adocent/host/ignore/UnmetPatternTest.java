@@ -2,6 +2,11 @@ package eu.ciechanowiec.adocent.host.ignore;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -24,11 +29,32 @@ class UnmetPatternTest {
             "''|''|false"
         }
     )
-    void findsOnlyANestedReincludingFileOutOfReachOfTheRoot(String source, String pattern, boolean below) {
+    void findsOnlyANestedReincludingFileOutOfReachOfTheRoot(
+        String source, String pattern, boolean below, @TempDir Path workspace
+    ) {
         UnmetPattern unmet = new UnmetPattern(
             new IgnoredPattern("*", "probe"),
             new IgnoreDecision(source, "1", pattern, "probe")
         );
-        assertEquals(below, unmet.decidedBelowRoot());
+        assertEquals(below, unmet.decidedBelowRootOf(new ProjectRepository(workspace)));
+    }
+
+    /*
+     * Git names the file from the top of its repository, so for a project in docs/ only a file further
+     * down than docs/.gitignore is out of reach.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        {
+            ".gitignore,false", "docs/.gitignore,false", "docs/.idea/.gitignore,true", "manual/.idea/.gitignore,false"
+        }
+    )
+    @SneakyThrows
+    void measuresTheReachFromTheRootOfAProjectBelowTheTop(String source, boolean below, @TempDir Path workspace) {
+        Files.createDirectory(workspace.resolve(".git"));
+        UnmetPattern unmet = new UnmetPattern(
+            new IgnoredPattern("*", "probe"), new IgnoreDecision(source, "1", "!probe", "probe")
+        );
+        assertEquals(below, unmet.decidedBelowRootOf(new ProjectRepository(workspace.resolve("docs"))));
     }
 }

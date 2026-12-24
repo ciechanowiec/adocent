@@ -22,16 +22,7 @@ class UncontestedRootTest {
     @SneakyThrows
     void passesInARepositoryHoldingNeitherRefusedPath(@TempDir Path workspace) {
         repository(workspace);
-        assertDoesNotThrow(() -> new UncontestedRoot(workspace).verified());
-    }
-
-    /*
-     * A directory belonging to no repository has no root to answer for, and the command that goes on
-     * to require a repository is the one that states there is none.
-     */
-    @Test
-    void passesOutsideAnyGitRepository(@TempDir Path workspace) {
-        assertDoesNotThrow(() -> new UncontestedRoot(workspace).verified());
+        assertDoesNotThrow(() -> new UncontestedRoot(new ProjectRepository(workspace)).verified());
     }
 
     @Test
@@ -100,13 +91,17 @@ class UncontestedRootTest {
         assertFalse(refusalFrom(workspace).contains(workspace.toString()));
     }
 
+    /*
+     * Each project answers for its own root, so a path refused at the top of the repository says
+     * nothing about a project further down.
+     */
     @Test
     @SneakyThrows
-    void findsTheRefusedPathFromADirectoryBelowTheRoot(@TempDir Path workspace) {
+    void passesInAProjectBelowADirectoryHoldingARefusedPath(@TempDir Path workspace) {
         repository(workspace);
         Files.createDirectory(workspace.resolve(DIRECTORY_PATH));
-        Path below = Files.createDirectories(workspace.resolve("documentation").resolve("guides"));
-        assertTrue(refusalFrom(below).contains(DIRECTORY_PATH));
+        Path below = Files.createDirectories(workspace.resolve("documentation"));
+        assertDoesNotThrow(() -> new UncontestedRoot(new ProjectRepository(below)).verified());
     }
 
     /*
@@ -124,9 +119,9 @@ class UncontestedRootTest {
         assertFalse(diagnostic.contains(FILE_PATH), diagnostic);
     }
 
-    private static String refusalFrom(Path start) {
+    private static String refusalFrom(Path root) {
         FailedRunException failure = assertThrows(
-            FailedRunException.class, () -> new UncontestedRoot(start).verified()
+            FailedRunException.class, () -> new UncontestedRoot(new ProjectRepository(root)).verified()
         );
         return Optional.ofNullable(failure.getMessage()).orElse("");
     }

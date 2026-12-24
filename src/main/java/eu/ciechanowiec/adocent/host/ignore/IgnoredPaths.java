@@ -31,13 +31,13 @@ import java.util.stream.Stream;
  * the working tree. A pattern in {@code .git/info/exclude} or in the excludes file of the account
  * ignores the probe on this clone alone, and every other clone of the repository tracks it.
  *
- * <p>The root {@code .gitignore} is where a missing pattern is added. Git lets the last matching line
- * of a file decide, so a pattern appended to the end of the root file overrides any line above it that
- * re-includes the path. A {@code .gitignore} further down the tree decides before the root one does, and
- * nothing appended to the root reaches past it, so a probe decided there is reported rather than
- * repaired.
+ * <p>The {@code .gitignore} at the project root is where a missing pattern is added. Git lets the last
+ * matching line of a file decide, so a pattern appended to the end of that file overrides any line above
+ * it that re-includes the path. It also overrides every {@code .gitignore} of a directory above the
+ * project. A {@code .gitignore} further down the tree decides before the project's own does, and nothing
+ * appended there reaches past it, so a probe decided below is reported rather than repaired.
  *
- * @param repository the repository whose ignore rules are read
+ * @param repository the project whose ignore rules are read
  * @param git        the Git that reads them
  */
 public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
@@ -55,6 +55,8 @@ public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
 
     private static final String GIT_DIRECTORY = ".git";
 
+    private static final String DOCUMENT = "README.adoc";
+
     /**
      * Stops the run unless Git ignores every path every adocent project ignores.
      *
@@ -65,8 +67,8 @@ public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
             unmet -> {
                 throw new FailedRunException(
                     ("Git does not ignore %s, which every adocent project ignores with the .gitignore "
-                        + "pattern %s. Run 'adocent init'").formatted(
-                            unmet.pattern().probe(), unmet.pattern().pattern()
+                        + "pattern %s. %s").formatted(
+                            unmet.pattern().probe(), unmet.pattern().pattern(), this.repository().remedy()
                         )
                 );
             }
@@ -74,14 +76,17 @@ public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
     }
 
     /**
-     * Settles, before anything is written, that appending to the root file can make the guarantee
-     * hold. A probe decided by a deeper file cannot be reached from the root, and finding that out
-     * after the other project files were written would leave the run half applied for nothing.
+     * Settles, before anything is written, that Git can track the documents of the project and that
+     * appending to the project's file can make the guarantee hold. A probe decided by a deeper file
+     * cannot be reached from the project root, and finding that out after the other project files were
+     * written would leave the run half applied for nothing.
      *
-     * @throws FailedRunException when a deeper file keeps Git from ignoring a path of the guarantee
+     * @throws FailedRunException when a file above the project ignores its documents, or when a deeper
+     *                            file keeps Git from ignoring a path of the guarantee
      */
     public void attainable() {
-        this.unmet().stream().filter(UnmetPattern::decidedBelowRoot).findFirst().ifPresent(
+        this.documentsTracked();
+        this.unmet().stream().filter(unmet -> unmet.decidedBelowRootOf(this.repository())).findFirst().ifPresent(
             unmet -> {
                 throw new FailedRunException(
                     ("The line %s of %s keeps Git from ignoring %s, which every adocent project ignores. "
@@ -93,12 +98,30 @@ public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
         );
     }
 
+    /*
+     * A project below the top of its Git repository can stand in a directory a file above it ignores.
+     * Git would then track none of its documents, and nothing the run writes could change that. The
+     * project's own file is left out, because what it ignores is the author's to decide.
+     */
+    private void documentsTracked() {
+        IgnoreDecision decision = this.decisions(List.of(DOCUMENT)).getOrDefault(DOCUMENT, IgnoreDecision.NONE);
+        boolean above = !this.repository().top().resolve(decision.source()).startsWith(this.repository().root());
+        if (this.ignores(decision) && above) {
+            throw new FailedRunException(
+                ("The line %s of %s keeps Git from tracking the documents in %s. "
+                    + "Remove the line and run 'adocent init' again").formatted(
+                        decision.line(), decision.source(), this.repository().root()
+                    )
+            );
+        }
+    }
+
     /**
      * Writes the whole guarantee where the project has no .gitignore, and otherwise appends the
      * patterns of the probes Git does not ignore. A file Git already reads as ignoring every probe is
      * left as it is, whatever its lines are.
      *
-     * @param file the root .gitignore of the project
+     * @param file the .gitignore at the project root
      * @return how the file changed
      */
     public Synchronization.Change ensured(SafePath file) {
@@ -162,8 +185,12 @@ public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
         return decision.matched() && !decision.reincludes() && this.inWorkingTree(decision.source());
     }
 
+    /*
+     * Git names a .gitignore relative to the top directory of its repository, whatever directory it was
+     * asked from.
+     */
     private boolean inWorkingTree(String source) {
-        Path root = this.repository().root();
+        Path root = this.repository().top();
         Path file = root.resolve(source).normalize();
         boolean named = !source.isEmpty() && Optional.ofNullable(file.getFileName()).map(Path::toString)
             .filter(FILE::equals).isPresent();

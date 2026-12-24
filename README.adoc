@@ -54,7 +54,7 @@ endif::[]
 == Purpose
 
 . Use xref:#adocent[_adocent_] for documents that convey information, such as instructions, reports, specifications, and analyses. Write the source in AsciiDoc and follow the writing guidelines selected by the xref:#guideline-selection[project settings]. Run the checks during writing and inspect the exported document before delivery.
-. A [[writing-project]]_writing project_ is the Git repository that holds document sources and their settings. [[project-root]]The project root is the top directory of that repository.
+. A [[writing-project]]_writing project_ is a directory that holds document sources and their settings. The directory is the top of a Git repository or lies inside one. [[project-root]]The project root is that directory.
 . The writing guideline governs the document's content and wording. The requirements that xref:#adocent[_adocent_] adds, such as the fields of a xref:#source-record[source record], narrow the guideline and never contradict it. The checks detect particular defects in structure, markup, prose, terminology, xref:#citation[citations], and xref:#source-record[source records]. A successful check doesn't establish that every claim is true or that every writing requirement has been satisfied. The author still verifies evidence, reasoning, coverage, and presentation.
 . This manual and its xref:#included-file[included files] define xref:#adocent[_adocent_]'s usage. The JSON listings are references supplied with the application. Edit the xref:#configuration-file[project settings] described in the section xref:#configuration[] to customize a xref:#writing-project[writing project].
 . Give an AI agent the selected writing guidelines and the material needed for the document. Reserve the xref:#usage-command[usage manual] for specific usage problems that command help and lint diagnostics don't resolve. For example, use this instruction with the default English xref:#guideline-selection[guideline selection]:
@@ -143,15 +143,19 @@ mvn clean verify
 [[project-preparation]]
 === Project Preparation
 
-. [[initialization]]The `init` command prepares a xref:#writing-project[writing project] and synchronizes its project files. Start in a directory intended for the writing project. `init` creates a Git repository when the directory belongs to none. `init` refuses to create a repository in the account's home directory or at the file-system root.
-. Configure Git's `user.name` and `user.email` before initializing a repository with no commits. The initial commit uses that identity and the account's signing and hooks. Check the configured identity:
+. [[initialization]]The `init` command prepares a xref:#writing-project[writing project] and synchronizes its project files. `init` always works on the directory you run it in, which becomes the xref:#project-root[project root].
+. xref:#initialization[`init`] creates a Git repository when the directory belongs to none. It refuses to create one in the account's home directory or at the file-system root. It also refuses to run inside a `.git` or `.adocent` directory.
+. [[nested-project]]One Git repository can hold several xref:#writing-project[writing projects], such as one at its top and another in `docs/`. Each project has its own settings, vocabulary, and resources. When xref:#initialization[`init`] sets up a project inside another one, its report names the surrounding project.
+. A document belongs to the project in the nearest directory above it that contains `.adocent`. If no such directory exists, the document belongs to the top directory of the Git repository.
+. Configure Git's `user.name` and `user.email` before running xref:#initialization[`init`] in a directory that belongs to no Git repository. The initial commit uses that identity and the account's signing and hooks. Check the configured identity:
 +
 [source,bash]
 ----
 git config --get user.name
 git config --get user.email
 ----
-. xref:#initialization[`init`] makes the first commit when the repository has none. That commit contains every file Git doesn't ignore, including files already present in the directory. Review those files and the ignore settings before running `init`.
+. xref:#initialization[`init`] makes the first commit in a Git repository that it creates. That commit contains every file Git doesn't ignore, including files already present in the directory. Review those files and the ignore settings before running `init`.
+. In an existing Git repository, xref:#initialization[`init`] commits nothing. Commit the project files yourself.
 . For a new xref:#writing-project[writing project], run this sequence from its intended parent directory:
 +
 [source,bash]
@@ -160,13 +164,14 @@ mkdir writing-project
 cd writing-project
 adocent init
 ----
-. [[starter-document]]The starter document is the initial `README.adoc` supplied by xref:#initialization[`init`]. The command writes the starter `README.adoc` when it creates the Git repository and that file doesn't already exist. `init` prints the project tree and the next commands. A repository that already has a commit receives no new commit.
+. [[starter-document]]The starter document is the initial `README.adoc` supplied by xref:#initialization[`init`]. The command writes the starter `README.adoc` when it sets up a xref:#writing-project[writing project] and that file doesn't already exist. A directory without `.adocent/adocent.yaml` counts as not set up.
+. When xref:#initialization[`init`] creates the Git repository, it prints the project tree and the next commands. Otherwise, it lists the files that it changed.
 
 [[document-editing]]
 === Document Editing
 
 . Open the xref:#starter-document[starter] `README.adoc`. Replace its title and introductory text with the requested document. Preserve the xref:#document-header[needed header], xref:#html-fragments[HTML fragments], and xref:#about-section[About section] until the xref:#configuration-file[project configuration] deliberately changes them. Read the writing guideline before drafting the body.
-. In an existing Git repository, xref:#initialization[`init`] sets up the project files but doesn't create the xref:#starter-document[starter document]. Create a temporary project to obtain the starter for the installed version. This step needs Git identity settings for the account, because the temporary project can't read another repository's local settings. Copy that starter into a new destination file, such as `draft.adoc`:
+. In a xref:#writing-project[writing project] that is already set up, xref:#initialization[`init`] doesn't create the xref:#starter-document[starter document]. To add another document, create a temporary project to obtain the starter for the installed version. This step needs Git identity settings for the account, because the temporary project can't read another repository's local settings. Copy that starter into a new destination file, such as `draft.adoc`:
 +
 [source,bash]
 ----
@@ -217,7 +222,7 @@ adocent convert README.adoc --to html --to pdf --to docx
 
 . [[controlled-file]]Files marked `controlled` in the xref:#project-file-catalog[project file catalog] belong to the xref:#adocent[installed application]. For each required file, xref:#initialization[`init`] restores the complete contents. A missing or changed file required by this policy prevents xref:#lint-command[linting] until xref:#synchronization[synchronization] restores it.
 . [[initialized-file]]Files marked `initialized` are written only when absent. They belong to the xref:#writing-project[writing project]. Repeating xref:#initialization[`init`] preserves their existing contents.
-. [[template-file]]Files marked `template` become project-owned after creation. xref:#initialization[`init`] writes a template only when creating the Git repository and only if the target file is absent. [[guarded-file]]Files marked `guarded` keep their project-owned contents while `init` repairs the effect needed by xref:#adocent[the application].
+. [[template-file]]Files marked `template` become project-owned after creation. xref:#initialization[`init`] writes a template only when setting up the xref:#writing-project[writing project] and only if the target file is absent. [[guarded-file]]Files marked `guarded` keep their project-owned contents while `init` repairs the effect needed by xref:#adocent[the application].
 . [[project-structure]]xref:#lint-command[Lint] requires every directory in the `directories` list of the xref:#project-file-catalog[project file catalog] and every listed file under `.adocent/`. A directory whose `allowAdditionalEntries` value is `false` accepts only listed children. The `optionalDirectories` entries may be absent and allow additional contents when present. Missing paths, wrong file types, and extra entries in closed directories stop lint before document checks.
 . Inside xref:#project-structure[directories that allow additional entries], add, edit, rename, or remove files and nested directories other than xref:#controlled-file[controlled files], while retaining each required `.gitkeep` as a regular file. The `.gitkeep` contents can be edited. xref:#initialization[`init`] preserves existing xref:#initialized-file[initialized files] and leaves unlisted files untouched. Keep visuals, xref:#archived-source[archived sources], and xref:#conversion-resources[conversion resources] in their directories from the xref:#project-file-catalog[catalog].
 . xref:#lint-command[Lint] compares the regular files within each directory whose xref:#project-file-catalog[catalog] entry sets `distinctSiblingContents` to `true`, and within every directory below it. The comparison excludes each `.gitkeep` file and each symbolic link. No two files in one directory may hold identical bytes, because such copies stand for one image or one xref:#archived-source[archived source], and a later change to one copy leaves the others behind. Identical files in different directories remain allowed. Identical files in one directory stop lint before document checks with an xref:#operational-failure[operational failure] that names them. Keep one of the identical files and reference it wherever another one is used.
@@ -310,21 +315,24 @@ Run guideline-review on the full README.adoc
 [[synchronization]]
 === Synchronization
 
-. Run xref:#initialization[`adocent init`] when a diagnostic requests synchronization. The section xref:#updates-and-removal[] describes the update procedure. `init` downloads nothing and asks no questions. It prepares the changes before applying them and restores earlier files if a write fails.
+. Run xref:#initialization[`adocent init`] in the xref:#project-root[project root] when a diagnostic requests synchronization. The diagnostic names that directory. In a subdirectory, the command would set up a xref:#nested-project[separate project] instead.
+. The section xref:#updates-and-removal[] describes the update procedure. xref:#initialization[`init`] downloads nothing and asks no questions. It prepares the changes before applying them and restores earlier files if a write fails.
 . An update can change the xref:#controlled-file[controlled files], such as the selected writing guidelines and the xref:#review-skill[review skill]. Run xref:#initialization[`init`] to synchronize the controlled files. Existing xref:#configuration-file[project settings] and authored documents remain unchanged.
 . An update can also add a xref:#required-header-attributes[required header attribute]. Configuration validation then names the declaration that the configured `header` fragment lacks. Add it to the fragment and to the header of each document. An update that adds the xref:#language-declaration[`:lang:` declaration] also requires that line in each document, and an update that changes the generated section IDs requires new targets for cross-references that rely on them.
 . An update can also change the default xref:#about-section[About section]. To add the xref:#usage-command[usage instruction] to an existing About section, update its configured `document.about` fragment and the matching section in each document. Update a language-specific fragment and its documents together when a xref:#language-override[language override] supplies that section.
-. xref:#initialization[`init`] appends missing ignore patterns to the root `.gitignore`. Equivalent existing patterns are preserved. An account-wide ignore file or `.git/info/exclude` doesn't satisfy the repository requirement because another clone would lack that setting.
-. A `.gitignore` in a subdirectory can override the root patterns. If that file re-includes a path that must stay ignored, xref:#initialization[`init`] names the file and line and stops before writing. Correct the conflicting line and run `init` again.
+. xref:#initialization[`init`] appends missing ignore patterns to the `.gitignore` in the xref:#project-root[project root] and creates that file if it's absent. Equivalent existing patterns are preserved. An account-wide ignore file or `.git/info/exclude` doesn't satisfy the repository requirement because another clone would lack that setting.
+. A `.gitignore` in a subdirectory of the project can override those patterns. If that file re-includes a path that must stay ignored, xref:#initialization[`init`] names the file and line and stops before writing. Correct the conflicting line and run `init` again.
+. xref:#initialization[`init`] also stops when a `.gitignore` above the project makes Git ignore the project's documents.
 . [[recognition-cache]]The optional `.adocent/cache/` directory holds reusable recognition results. When storing a result, it creates a `.gitignore` containing `+*+` if that file is absent. The cache contents are unrestricted by the xref:#project-structure[project structure] check. Deleting the cache doesn't change the needed checks. A later run recreates cached results when needed.
 
 [[paths]]
 === Paths and Includes
 
-. Input documents and all paths that xref:#adocent[the application] reads or writes must stay inside the xref:#writing-project[writing project's] Git repository. [[symbolic-link-rejection]]Symbolic links are rejected. A configured path is relative to the xref:#project-root[repository root], while an AsciiDoc xref:#included-file[include] is resolved from the file that contains it.
-. The rule covers files that attributes name, such as a style sheet, `docinfo` files, image icons, and PDF cover and background images. An attribute that names a web address stays a link, because xref:#convert-command[conversion] doesn't fetch remote files.
+. Input documents and all paths that xref:#adocent[the application] reads or writes must stay inside the xref:#project-root[project root]. [[symbolic-link-rejection]]Symbolic links are rejected. A configured path is relative to the xref:#project-root[project root], while an AsciiDoc xref:#included-file[include] is resolved from the file that contains it.
+. A document of a project in `docs/` therefore can't include a file from a neighboring directory. To use such a file, set up the project in a directory that contains both.
+. The path rule covers files that attributes name, such as a style sheet, `docinfo` files, image icons, and PDF cover and background images. An attribute that names a web address stays a link, because xref:#convert-command[conversion] doesn't fetch remote files.
 . xref:#lint-command[Lint] and xref:#convert-command[conversion] to every format work offline. They open no network connection and look up no host name. The xref:#preview[preview] looks up no host name either and accepts connections only on the local loopback address.
-. Apart from the xref:#adocent[installed application], Java, the operating system's library settings, and temporary files they write themselves, these commands and the xref:#preview[preview] read no file outside the xref:#writing-project[writing project's] Git repository. Your own Git configuration and installed fonts therefore don't change findings, exports, or the preview.
+. Apart from the xref:#adocent[installed application], Java, the operating system's library settings, and temporary files they write themselves, these commands and the xref:#preview[preview] read no file outside the xref:#writing-project[writing project] except the data, ignore, and attribute files of its Git repository. Your own Git configuration and installed fonts therefore don't change findings, exports, or the preview.
 . xref:#lint-command[Lint] and the xref:#preview[preview] read each xref:#archived-source[archived source] under your account. A source crafted to exploit a defect in a bundled library would run with your account's access, so archive sources only from publishers you trust.
 . An [[included-file]]_included file_ supplies content incorporated into an input through an AsciiDoc include. Use local includes to divide a document into files. The included content forms part of the same document and keeps its original source locations in xref:#finding[findings]. For example, this source includes a local section:
 +
@@ -1098,7 +1106,7 @@ include::src/main/resources/reference/wording.schema.json[]
 [[archived-sources]]
 === Archived Sources and Digests
 
-. [[archived-source]]An archived source preserves the consulted file's bytes. Copy the exact consulted file into `.adocent/resources/sources/`. The xref:#source-record-catalog[`Archived as`] value is a path relative to the xref:#project-root[repository root]. The path must name a regular file inside that archive directory.
+. [[archived-source]]An archived source preserves the consulted file's bytes. Copy the exact consulted file into `.adocent/resources/sources/`. The xref:#source-record-catalog[`Archived as`] value is a path relative to the xref:#project-root[project root]. The path must name a regular file inside that archive directory.
 . [[email-archive-name]]Name an archived email file after the time the message was sent. The name starts with the date and minute from the message's `Date` header, as the header writes them. For example, `Date: Tue, 22 Sep 2026 14:05:31 +0200` gives `2026-09-22-1405`. The time isn't converted to another zone, and the seconds are left out. A short description in lowercase letters, digits, and hyphens can follow, as in `2026-09-22-1405-delivery-delay.eml`. Two messages saved under one subject then receive different names. xref:#lint-command[Lint] reports any other name of an `.eml` archive and suggests one built from the time and the subject. Renaming the file leaves its bytes and xref:#source-digest[digest] unchanged, so update only the `Archived as` path.
 . [[source-digest]]The SHA-256 digest identifies the xref:#archived-source[archived source]'s bytes. Calculate the digest of the archived bytes. For example, after saving a source as `delivery.txt`, use one command for the operating system:
 +
@@ -1124,7 +1132,7 @@ git commit -m "docs: record the reviewed delivery report"
 [[archiving-polish-acts]]
 === Downloading a Polish Act
 
-. Use the https://api.sejm.gov.pl/eli_pl.html[Sejm API for the European Legislation Identifier (ELI)^] to obtain a Polish act's metadata, references, and text. Run these commands from the xref:#project-root[repository root], with `curl` and `jq` installed. The example selects the published consolidated text of the [.lang-pl]_Kodeks spółek handlowych_ in `Dz. U. z 2024 r. poz. 18`:
+. Use the https://api.sejm.gov.pl/eli_pl.html[Sejm API for the European Legislation Identifier (ELI)^] to obtain a Polish act's metadata, references, and text. Run these commands from the xref:#project-root[project root], with `curl` and `jq` installed. The example selects the published consolidated text of the [.lang-pl]_Kodeks spółek handlowych_ in `Dz. U. z 2024 r. poz. 18`:
 +
 [source,bash]
 ----
@@ -1239,7 +1247,7 @@ include::src/main/resources/reference/source-formats.json[]
 . Select the stretch to see the image as it was and as it is, side by side. An image that the last commit lacks counts as added, so selecting its stretch shows only the image as it is.
 . An image saved again with different bytes counts as changed even when it looks the same.
 . An image kept through a large-file pointer filter counts as changed, because the last commit holds its pointer rather than the image.
-. When a mark covers an xref:#included-file[included file] or an image, the heading of its card names each included file and image without its directories. Pointing at these names shows the path of each file from the xref:#project-root[repository root].
+. When a mark covers an xref:#included-file[included file] or an image, the heading of its card names each included file and image without its directories. Pointing at these names shows the path of each file from the xref:#project-root[project root].
 . A failed update leaves the last successful rendering visible and reports the failure. Correct the source or xref:#configuration-file[configuration] and save again. A later successful update replaces the xref:#preview[preview]. A failure of the preview server, or one that stops rendering altogether, stops the command.
 . Stop the xref:#preview[preview] with `Ctrl+C`. The command stops its local server. The preview gives working feedback, while the final xref:#output-format[exported formats] still need inspection.
 
@@ -1320,7 +1328,7 @@ Internal prices apply until the end of the quarter.
 . If a xref:#controlled-file[controlled file] is missing or changed, or Git fails to ignore a required path, run xref:#initialization[`adocent init`]. Review any named nested `.gitignore` conflict. Restore xref:#project-vocabulary[`.adocent/vocabulary.txt`] or let `init` create an empty file if the vocabulary file is missing.
 . If xref:#lint-command[lint] rejects the xref:#project-structure[project structure], restore the required file or directory type. Run xref:#initialization[`adocent init`] to recreate missing paths. Remove an extra entry or move it to a resource directory that allows it. This includes an obsolete `.adocent/adocent.schema.json` from an earlier version. `init` leaves such files untouched.
 . If xref:#configuration-file[configuration] validation fails, correct the exact key or value named by the diagnostic. Check the xref:#configured-version[version], indentation, xref:#configuration-schema[schema], xref:#rule-id[rule ID], and language applicability. Repeating xref:#initialization[`init`] preserves the configuration and therefore won't repair a mistaken setting inside it.
-. If an xref:#included-file[include] can't be read, check its path from the file that contains the reference. Resolve an image path from the input document's directory and its `imagesdir` setting. Keep all dependencies inside the repository without xref:#symbolic-link-rejection[symbolic links].
+. If an xref:#included-file[include] can't be read, check its path from the file that contains the reference. Resolve an image path from the input document's directory and its `imagesdir` setting. Keep all dependencies inside the xref:#project-root[project root] without xref:#symbolic-link-rejection[symbolic links].
 . If a PDF export can't draw an image, check the path in the diagnostic. Restore a missing file, export a damaged one again from its original, or convert an image of another format to one that the export draws.
 . If a xref:#quote[quotation] isn't found, inspect the xref:#archived-source[archived bytes], extraction coverage, case, and xref:#locator[locator]. Check the source visually when recognition or extraction is incomplete. A xref:#suppression[suppression] records an exception to a xref:#finding[finding] and doesn't supply missing evidence.
 . If xref:#built-in-rule-catalog[`Structure.NumberedParagraphs`] reports a separate list after an attached block, check for a blank line before a `//` line comment. That blank line can end the list even when a table is attached with `+`. Remove the blank line to keep the next numbered paragraph in the same list.

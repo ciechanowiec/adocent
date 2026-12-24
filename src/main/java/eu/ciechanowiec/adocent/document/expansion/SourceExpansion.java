@@ -184,7 +184,7 @@ public final class SourceExpansion {
      */
     private Optional<String> refusal(Optional<Path> candidate, IncludeSelection selection, int depth) {
         if (candidate.filter(Files::isRegularFile).isEmpty()) {
-            return Optional.of(candidate.isEmpty() ? "leaves the project repository" : "names no readable file");
+            return Optional.of(candidate.isEmpty() ? "leaves the project directory" : "names no readable file");
         }
         return selection.unsupported().or(
             () -> candidate.filter(file -> depth >= MAX_DEPTH || this.open.contains(file))

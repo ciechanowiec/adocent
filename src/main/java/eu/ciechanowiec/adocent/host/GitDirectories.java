@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 
 /**
- * Where Git keeps the data of a project repository, as the host sees it.
+ * Where Git keeps the data of the repository a project stands in, as the host sees it.
  *
  * <p>An ordinary clone keeps that data in the {@code .git} directory at the repository root, inside
  * the work tree. A linked worktree and a submodule keep it elsewhere and leave a {@code .git} file at
@@ -55,14 +55,14 @@ public record GitDirectories(Path git, Path common) {
      * <p>An ordinary clone needs no question to Git, because its {@code .git} directory is both
      * directories at once.
      *
-     * @param repository the project repository
+     * @param repository the project standing in the repository
      * @param program    the Git asked where the data of a repository kept elsewhere lies
      * @return the two directories
      * @throws FailedRunException when the {@code .git} entry is a symbolic link, when Git can't name the
      *                            directories, or when they don't form a layout Git writes for this root
      */
     public static GitDirectories of(ProjectRepository repository, GitProgram program) {
-        Path root = repository.root();
+        Path root = repository.top();
         Path marker = root.resolve(MARKER);
         if (Files.isSymbolicLink(marker)) {
             throw new FailedRunException(
@@ -76,7 +76,7 @@ public record GitDirectories(Path git, Path common) {
      * Gives the directories of a repository keeping its Git data in the {@code .git} directory of its
      * root, which is both directories at once.
      *
-     * @param root the project repository root
+     * @param root the top directory of the repository
      * @return the two directories
      */
     public static GitDirectories inRoot(Path root) {

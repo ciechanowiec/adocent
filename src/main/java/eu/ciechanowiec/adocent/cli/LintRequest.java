@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.document.engine.RubyRuntime;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.host.ShownPath;
 import eu.ciechanowiec.adocent.lint.LintPreflight;
@@ -12,6 +13,8 @@ import eu.ciechanowiec.adocent.report.Elapsed;
 import eu.ciechanowiec.adocent.report.FindingsReport;
 import eu.ciechanowiec.adocent.report.Progress;
 import eu.ciechanowiec.adocent.report.ReportedLint;
+import java.nio.file.Path;
+import java.util.Optional;
 
 /**
  * Run the effective registry over one document.
@@ -46,7 +49,8 @@ public record LintRequest(SafePath document, boolean json, ShownPath shown) impl
      */
     private LintResult checked(ProjectEnvironment environment) {
         try (Progress _ = environment.progress(this.label())) {
-            return new LintPreflight(environment.workingDirectory(), environment.account().git())
+            Path root = ProjectRepository.requiredAt(this.document().value()).root();
+            return new LintPreflight(root, environment.account().git())
                 .checked(this.document());
         }
     }
@@ -55,6 +59,11 @@ public record LintRequest(SafePath document, boolean json, ShownPath shown) impl
         return this.json()
             ? produced
             : new FindingsReport(ReportedLint.of(produced), this.name(), elapsed).text(decoration);
+    }
+
+    @Override
+    public Optional<ProjectRepository> project(Path workingDirectory) {
+        return ProjectRepository.discoveredFrom(this.document().value());
     }
 
     @Override

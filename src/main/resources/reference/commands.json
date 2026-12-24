@@ -23,7 +23,7 @@
     },
     {
       "name": "init",
-      "description": "Set up the project repository and synchronize its files.",
+      "description": "Set up a project in the current directory and synchronize its files.",
       "example": "adocent init",
       "document": false,
       "hidden": false,

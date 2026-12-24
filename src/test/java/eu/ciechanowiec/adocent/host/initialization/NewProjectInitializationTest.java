@@ -18,7 +18,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 /*
  * What an initialization does beyond synchronizing the project files: creating the repository where
- * there is none, committing where there is no commit yet, and refusing both where they would do harm.
+ * there is none, committing in the repository it created, writing the starter document once, and
+ * refusing where any of this would do harm.
  */
 class NewProjectInitializationTest {
 
@@ -39,7 +40,6 @@ class NewProjectInitializationTest {
     void createsARepositoryAndCommitsEverythingWhereThereIsNone(@TempDir Path workspace) {
         Files.writeString(workspace.resolve("notes.txt"), HAND_EDIT);
         Synchronization synchronization = new Initialization(workspace, ACCOUNT).performed();
-        assertTrue(synchronization.repositoryCreated());
         assertTrue(Files.isDirectory(workspace.resolve(GIT)));
         assertEquals(InitialCommit.SUBJECT, synchronization.commit().orElseThrow().subject());
         assertEquals("1", git(workspace, "rev-list", "--count", "HEAD"));
@@ -69,27 +69,34 @@ class NewProjectInitializationTest {
 
     @Test
     @SneakyThrows
-    void writesNoReadmeIntoARepositoryThatAlreadyExists(@TempDir Path workspace) {
+    void writesTheReadmeTemplateIntoARepositoryThatAlreadyExists(@TempDir Path workspace) {
         repositoryAt(workspace);
-        Synchronization synchronization = new Initialization(workspace, ACCOUNT).performed();
-        assertFalse(Files.exists(workspace.resolve(README)));
-        assertFalse(synchronization.repositoryCreated());
+        new Initialization(workspace, ACCOUNT).performed();
+        assertTrue(new InitializationResource(README).matches(workspace.resolve(README)));
     }
 
     @Test
     @SneakyThrows
-    void commitsInAnExistingRepositoryThatHasNoCommitYet(@TempDir Path workspace) {
+    void bringsBackNoReadmeTheAuthorRemoved(@TempDir Path workspace) {
+        new Initialization(workspace, ACCOUNT).performed();
+        Files.delete(workspace.resolve(README));
+        new Initialization(workspace, ACCOUNT).performed();
+        assertFalse(Files.exists(workspace.resolve(README)));
+    }
+
+    @Test
+    @SneakyThrows
+    void commitsNothingInAnExistingRepositoryThatHasNoCommitYet(@TempDir Path workspace) {
         repositoryAt(workspace);
-        Synchronization synchronization = new Initialization(workspace, ACCOUNT).performed();
-        assertTrue(synchronization.commit().isPresent());
-        assertFalse(synchronization.tree().isEmpty());
-        assertEquals("", git(workspace, "status", "--porcelain"));
+        Synchronization synchronization = new Initialization(workspace, IsolatedAccount.anonymous()).performed();
+        assertTrue(synchronization.commit().isEmpty());
+        assertTrue(synchronization.tree().isEmpty());
+        assertEquals("", git(workspace, "ls-files"));
     }
 
     @Test
     @SneakyThrows
     void makesNoCommitInARepositoryThatHasOne(@TempDir Path workspace) {
-        repositoryAt(workspace);
         new Initialization(workspace, ACCOUNT).performed();
         Files.writeString(workspace.resolve("notes.txt"), HAND_EDIT);
         Synchronization again = new Initialization(workspace, ACCOUNT).performed();
@@ -134,7 +141,6 @@ class NewProjectInitializationTest {
     @Test
     @SneakyThrows
     void needsNoIdentityInARepositoryThatAlreadyHasACommit(@TempDir Path workspace) {
-        repositoryAt(workspace);
         new Initialization(workspace, ACCOUNT).performed();
         Files.delete(workspace.resolve(GUIDELINE));
         new Initialization(workspace, IsolatedAccount.anonymous()).performed();

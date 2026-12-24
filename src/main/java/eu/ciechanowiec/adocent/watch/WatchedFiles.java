@@ -66,7 +66,7 @@ final class WatchedFiles {
     /**
      * Watches the document and the files that decide how it is rendered and linted.
      *
-     * @param root     the project repository root
+     * @param root     the project root
      * @param document the document, relative to the root
      * @param git      where Git keeps the data of the repository
      */
@@ -95,7 +95,7 @@ final class WatchedFiles {
      * Reads the state of every watched file.
      *
      * @return the states, by path relative to the root, or by absolute path for a file of Git data
-     *         kept outside the repository
+     *         kept outside the project
      */
     FileDigests current() {
         List<String> paths = Stream.of(
@@ -136,7 +136,7 @@ final class WatchedFiles {
      * Keeps the states of the files the other side reads.
      *
      * @param states the states of every watched file
-     * @return the states of the files inside the repository
+     * @return the states of the files inside the project
      */
     static FileDigests shared(FileDigests states) {
         Map<String, String> inside = states.states().entrySet().stream()

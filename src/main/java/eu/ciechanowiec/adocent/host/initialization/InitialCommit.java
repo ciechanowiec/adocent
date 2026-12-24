@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * The first commit of a repository that has none yet.
+ * The first commit of a repository the run created.
  *
  * <p>The commit is made under the identity the person configured for Git, with their signing and their
  * hooks, which is why it is made on the host. An identity Git would only guess at from the name of the
@@ -36,22 +36,6 @@ record InitialCommit(ProjectRepository repository, GitProgram git) {
     private static final String CONFIGURED_IDENTITY = "user.useConfigOnly=true";
 
     private static final String CONFIGURATION_OPTION = "-c";
-
-    /*
-     * Git reads a branch that has no commit yet as a revision that does not resolve, which it reports
-     * with the exit code 1, and reports a repository it cannot read with another one.
-     */
-    boolean awaited() {
-        GitReply reply = this.git().answer(
-            this.repository().root(), List.of("rev-parse", "--verify", "--quiet", "HEAD^{commit}")
-        );
-        if (reply.code() > 1) {
-            throw new FailedRunException(
-                "Git could not read the repository at %s: %s".formatted(this.repository().root(), reply.reason())
-            );
-        }
-        return reply.code() == 1;
-    }
 
     /*
      * Asked before anything is written, so a run that could not commit stops while the directory still
@@ -85,7 +69,7 @@ record InitialCommit(ProjectRepository repository, GitProgram git) {
         );
         if (committed.code() != 0) {
             throw new FailedRunException(
-                "The initial commit failed: %s. Run 'adocent init' again once Git can commit".formatted(
+                "The initial commit failed: %s. The project files are staged, so commit them once Git can".formatted(
                     committed.reason()
                 )
             );
