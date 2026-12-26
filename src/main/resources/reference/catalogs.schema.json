@@ -545,13 +545,40 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "target": {
+                "type": "string",
+                "minLength": 1
+              },
+              "purpose": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "path",
+              "target",
+              "purpose"
+            ]
+          }
         }
       },
       "required": [
         "directories",
         "files",
         "ignoredPaths",
-        "optionalDirectories"
+        "optionalDirectories",
+        "links"
       ]
     },
     "polish-legal-notation": {

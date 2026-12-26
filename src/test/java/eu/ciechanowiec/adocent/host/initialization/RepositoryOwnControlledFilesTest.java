@@ -1,8 +1,11 @@
 package eu.ciechanowiec.adocent.host.initialization;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -21,13 +24,19 @@ class RepositoryOwnControlledFilesTest {
             "README-guideline-writing.adoc",
             "README-guideline-writing.pl.adoc",
             ".agents/skills/guideline-review/SKILL.md",
+            ".agents/skills/guideline-review/agents/openai.yaml",
             ".agents/skills/guideline-review/rules.md",
-            ".agents/skills/guideline-review/rules.pl.md",
-            ".claude/skills/guideline-review/SKILL.md"
+            ".agents/skills/guideline-review/rules.pl.md"
         }
     )
     void matchesTheInitializationResourceByteForByte(String relative) {
         Path own = Path.of("").toAbsolutePath().resolve(relative);
         assertTrue(new InitializationResource(relative).matches(own), relative);
+    }
+
+    @Test
+    void holdsEveryLinkOfTheLayout() {
+        ProjectRepository own = new ProjectRepository(Path.of("").toAbsolutePath());
+        assertDoesNotThrow(() -> ProjectLayout.links(own).forEach(ControlledLink::verified));
     }
 }

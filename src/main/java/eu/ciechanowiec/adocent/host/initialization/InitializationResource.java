@@ -9,7 +9,6 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Set;
 
 /**
@@ -37,7 +36,7 @@ record InitializationResource(String path) {
 
     private static final Set<String> STORED_APART = Set.of(".gitattributes", ".editorconfig");
 
-    private static final List<String> SKILL_DIRECTORIES = List.of(".agents/", ".claude/");
+    private static final String SKILL_DIRECTORY = ".agents/";
 
     void copiedTo(ProjectRepository repository, SafePath target) {
         new StagedWrite(repository, target).written(this.content(), this.path());
@@ -61,7 +60,7 @@ record InitializationResource(String path) {
 
     private String stored() {
         String name = this.path().substring(this.path().lastIndexOf('/') + 1);
-        boolean apart = STORED_APART.contains(name) || SKILL_DIRECTORIES.stream().anyMatch(this.path()::startsWith);
+        boolean apart = STORED_APART.contains(name) || this.path().startsWith(SKILL_DIRECTORY);
         return apart ? this.path() + STORED_SUFFIX : this.path();
     }
 }

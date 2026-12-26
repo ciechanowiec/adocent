@@ -20,8 +20,6 @@ import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.snakeyaml.engine.v2.api.Load;
 import org.snakeyaml.engine.v2.api.LoadSettings;
 
@@ -30,6 +28,8 @@ import org.snakeyaml.engine.v2.api.LoadSettings;
  * real resources out of the built classes rather than a copy made for the occasion.
  */
 class InitializationResourceTest {
+
+    private static final String SKILL = "/initialization/.agents/skills/guideline-review/SKILL.md";
 
     private static final int COPIED_RESOURCES = 12;
 
@@ -62,13 +62,33 @@ class InitializationResourceTest {
      * An agent discovers a skill by its directory, so a skill stored under its own name would become a
      * skill of the adocent sources themselves rather than only of the project it is written into.
      */
-    @ParameterizedTest
-    @ValueSource(
-        strings = {".agents/skills/guideline-review/SKILL.md", ".claude/skills/guideline-review/SKILL.md"}
-    )
-    void storesTheSkillFilesUnderAnotherName(String path) {
-        assertTrue(new CarriedResource("/initialization/" + path).textIfCarried().isEmpty());
-        assertTrue(new CarriedResource("/initialization/" + path + ".asset").text().startsWith("---\nname: "));
+    @Test
+    void storesTheSkillFilesUnderAnotherName() {
+        assertTrue(new CarriedResource(SKILL).textIfCarried().isEmpty());
+        assertTrue(new CarriedResource(SKILL + ".asset").text().startsWith("---\nname: "));
+    }
+
+    /*
+     * A review starts many subagents and edits the document, so Claude Code and GitHub Copilot may start
+     * it only when the writer types its command.
+     */
+    @Test
+    void leavesTheStartOfAReviewInClaudeCodeAndGitHubCopilotToTheWriter() {
+        String skill = new CarriedResource(SKILL + ".asset").text();
+        String frontmatter = skill.split("---\n", 3)[1];
+        assertTrue(frontmatter.contains("\ndisable-model-invocation: true\n"), frontmatter);
+    }
+
+    /*
+     * Codex reads allow_implicit_invocation from a file beside the skill manifest, and only a plain false
+     * there keeps it from starting a review on its own.
+     */
+    @Test
+    void leavesTheStartOfAReviewInCodexToTheWriter() {
+        String policy = new CarriedResource(
+            "/initialization/.agents/skills/guideline-review/agents/openai.yaml.asset"
+        ).text();
+        assertEquals("policy:\n  allow_implicit_invocation: false\n", policy);
     }
 
     /*

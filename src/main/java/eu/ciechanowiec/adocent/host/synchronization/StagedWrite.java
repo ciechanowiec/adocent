@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 
 /**
  * One write of a project file that a reader never sees half done.
@@ -22,8 +21,6 @@ import java.nio.file.StandardCopyOption;
  */
 public record StagedWrite(ProjectRepository repository, SafePath target) {
 
-    private static final String STAGED_SUFFIX = ".adocent-tmp";
-
     /**
      * Writes the bytes to a staged file beside the target and moves it over the target, so the target
      * never holds a partial write.
@@ -34,32 +31,14 @@ public record StagedWrite(ProjectRepository repository, SafePath target) {
      */
     public void written(byte[] content, String name) {
         Path written = this.target().value();
-        Path staged = this.repository().required(
-            written.resolveSibling(written.getFileName() + STAGED_SUFFIX)
-        ).value();
+        StagedPath path = new StagedPath(written);
+        Path staged = this.repository().required(path.value()).value();
         try {
             Files.write(staged, content);
-            Files.move(
-                staged, written,
-                StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE
-            );
+            path.moved();
         } catch (IOException exception) {
-            discarded(staged);
+            path.discarded();
             throw new UncheckedIOException("Writing %s failed".formatted(name), exception);
-        }
-    }
-
-    /*
-     * Takes the staged file away from a write that failed. The layout names the file it was staged
-     * for and nothing else, so a staged file left lying is a file the layout does not name, and adocent
-     * neither writes nor deletes those. The failure already on its way out is the one the run reports,
-     * so a cleanup that cannot finish says nothing over it.
-     */
-    private static void discarded(Path staged) {
-        try {
-            Files.deleteIfExists(staged);
-        } catch (IOException _) {
-            // The failure the run is already reporting is the one worth reading.
         }
     }
 }

@@ -1,11 +1,12 @@
 ---
 name: guideline-review
-description: Reviews an AsciiDoc document against its writing guideline with a separate check for each rule and corrects the violations found. Use when asked to review a document, or its uncommitted changes, for compliance with README-guideline-writing.adoc or README-guideline-writing.pl.adoc.
+description: Reviews an AsciiDoc document against its writing guideline with a separate check for each rule and corrects the violations found. Use only when the user asks for this skill by name. It reviews a document, or its uncommitted changes, for compliance with README-guideline-writing.adoc or README-guideline-writing.pl.adoc.
+disable-model-invocation: true
 ---
 
 # Guideline Review
 
-This skill reviews one AsciiDoc document of an adocent writing project against the writing guideline the project selects and corrects the violations found. The writer starts it with a request such as `Run guideline-review on README.adoc`.
+This skill reviews one AsciiDoc document of an adocent writing project against the writing guideline the project selects and corrects the violations found. The writer starts it by name.
 
 ## Scope
 

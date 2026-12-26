@@ -35,9 +35,9 @@ class GuidelineInitializationTest {
 
     private static final String POLISH_RULES = ".agents/skills/guideline-review/rules.pl.md";
 
-    private static final List<String> SKILLS = List.of(
-        ".agents/skills/guideline-review/SKILL.md", ".claude/skills/guideline-review/SKILL.md"
-    );
+    private static final String SKILL = ".agents/skills/guideline-review/SKILL.md";
+
+    private static final String CODEX_POLICY = ".agents/skills/guideline-review/agents/openai.yaml";
 
     private static final String EDITED = "edited guideline\n";
 
@@ -71,7 +71,8 @@ class GuidelineInitializationTest {
         assertEquals(after.contains("pl"), Files.isRegularFile(root.resolve(POLISH)));
         assertEquals(after.contains("en"), Files.isRegularFile(root.resolve(ENGLISH_RULES)));
         assertEquals(after.contains("pl"), Files.isRegularFile(root.resolve(POLISH_RULES)));
-        assertTrue(SKILLS.stream().allMatch(skill -> new InitializationResource(skill).matches(root.resolve(skill))));
+        assertTrue(new InitializationResource(SKILL).matches(root.resolve(SKILL)));
+        assertTrue(new InitializationResource(CODEX_POLICY).matches(root.resolve(CODEX_POLICY)));
         assertTrue(
             new Initialization(root, ACCOUNT).performed().files().stream()
                 .allMatch(file -> file.change() == Synchronization.Change.UNCHANGED)

@@ -35,18 +35,18 @@ class InitializationCommandTest {
         Outcome outcome = run.perform(INIT);
         assertEquals(ExitCode.COMPLETED, outcome.code());
         assertTrue(outcome.output().contains(SYNCHRONIZED), outcome.output());
-        assertTrue(outcome.output().contains(": 13 created"), outcome.output());
+        assertTrue(outcome.output().contains(": 14 created"), outcome.output());
         assertTrue(
             outcome.output().lines().anyMatch(line -> line.matches(" +README\\.adoc +created")), outcome.output()
         );
         assertTrue(outcome.diagnostics().isEmpty());
         Outcome again = run.perform(INIT);
         assertTrue(again.output().contains("already match adocent "), again.output());
-        assertTrue(again.output().contains(": 12 unchanged"), again.output());
+        assertTrue(again.output().contains(": 13 unchanged"), again.output());
         Files.writeString(workspace.resolve(GUIDELINE), "{}\n");
         Outcome synced = run.perform(INIT);
         assertTrue(synced.output().contains(SYNCHRONIZED), synced.output());
-        assertTrue(synced.output().contains(": 1 updated, 11 unchanged"), synced.output());
+        assertTrue(synced.output().contains(": 1 updated, 12 unchanged"), synced.output());
     }
 
     @Test
@@ -65,7 +65,7 @@ class InitializationCommandTest {
         assertTrue(output.contains("├── .adocent/"), output);
         assertTrue(output.contains("your document: start writing here"), output);
         assertTrue(output.contains("adocent lint README.adoc"), output);
-        assertTrue(output.contains(": 13 files created"), output);
+        assertTrue(output.contains(": 14 files created"), output);
         assertFalse(output.contains(SYNCHRONIZED), output);
         assertTrue(Files.isRegularFile(workspace.resolve(DOCUMENT)));
     }

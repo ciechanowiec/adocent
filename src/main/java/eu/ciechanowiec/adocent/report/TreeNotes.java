@@ -26,9 +26,9 @@ record TreeNotes(String commit, boolean readmeCreated) {
 
     private static final JsonNode CATALOG = new CarriedJson("project-files").parsed();
 
-    private static final Map<String, String> FIXED = Stream.concat(
-        CATALOG.get("directories").valueStream(), CATALOG.get("files").valueStream()
-    ).filter(entry -> !README.equals(entry.get("path").asString()))
+    private static final Map<String, String> FIXED = Stream.of("directories", "files", "links")
+        .flatMap(kind -> CATALOG.get(kind).valueStream())
+        .filter(entry -> !README.equals(entry.get("path").asString()))
         .collect(
             Collectors.toUnmodifiableMap(
                 entry -> entry.get("path").asString(), entry -> entry.get("purpose").asString()

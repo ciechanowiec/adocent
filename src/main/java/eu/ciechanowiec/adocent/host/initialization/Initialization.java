@@ -33,12 +33,14 @@ import java.util.stream.Stream;
  * <p>The run validates every path it will touch, and settles that Git can commit and that the ignore
  * guarantee can be met, before it writes anything at all. That ordering is the atomicity of the command
  * as a whole: a target that adocent refuses stops the run while every existing file still holds the
- * bytes it held before, so a refusal leaves nothing half applied. Each individual write is atomic in
- * turn, because a file is replaced by one move. Creating the repository is the first write, because the
+ * bytes it held before, so a refusal leaves nothing half applied. Each file is replaced
+ * by one move, so none is ever half written. A directory that gives way to a link is deleted just before
+ * the link is moved into its place. Creating the repository is the first write, because the
  * ignore guarantee is read from Git and Git reads it from a repository.
  *
  * <p>The original files are retained until synchronization completes. A failed write, removal, or
- * ignore verification restores those originals and removes newly written files. Git creation and
+ * ignore verification restores those originals and removes newly written files. A
+ * directory that gave way to a link is not restored. Git creation and
  * committing sit outside that transaction. A commit that failed leaves its files staged for the person
  * to commit.
  *
@@ -58,7 +60,9 @@ public record Initialization(Path workingDirectory, HostAccount account) {
      *                            filesystem root, when the directory belongs to the files Git or a
      *                            project keeps, when Git is missing or cannot commit, when a path
      *                            fails project path safety, when a target path holds something other
-     *                            than a regular file, or when the ignore guarantee cannot be met
+     *                            than a regular file, when anything but a link or a directory holding
+     *                            only {@code SKILL.md} occupies the path of a link, or when the ignore
+     *                            guarantee cannot be met
      */
     public Synchronization performed() {
         ProjectRepository repository = new ProjectRepository(this.workingDirectory().toAbsolutePath().normalize());
@@ -116,7 +120,8 @@ public record Initialization(Path workingDirectory, HostAccount account) {
     }
 
     /*
-     * Every path the run writes, verified before the first write. The ignore guarantee is settled
+     * Every path the run writes, verified before the first write. The links are checked at the same
+     * point but not held here, because the layout gives them again unchanged. The ignore guarantee is settled
      * against Git before anything is written as well, because a probe Git cannot be brought to
      * ignore from the root file would otherwise be found only after the other files were written.
      */
@@ -139,9 +144,11 @@ public record Initialization(Path workingDirectory, HostAccount account) {
          */
         static Targets verified(ProjectRepository repository, boolean starting) {
             ProjectLayout layout = new ProjectLayout(WritingGuidelines.in(repository));
+            List<Path> directories = verifiedDirectories(repository, layout);
+            ProjectLayout.links(repository).forEach(ControlledLink::replaceable);
             return new Targets(
                 repository,
-                verifiedDirectories(repository, layout),
+                directories,
                 verifiedTargets(repository, layout.controlledFiles()),
                 verifiedTargets(repository, layout.initializedFiles()),
                 starting ? verifiedTargets(repository, layout.templateFiles()) : List.of(),
@@ -160,6 +167,11 @@ public record Initialization(Path workingDirectory, HostAccount account) {
             );
         }
 
+        /*
+         * The links come last, because the backup restores files alone. A file system that refuses links
+         * fails the run before anything at the path is removed. A failure after that loses at most a
+         * directory holding only SKILL.md, and the next run writes the link.
+         */
         private List<Synchronization.File> synchronizedFiles(IgnoredPaths ignored) {
             created(this.directories());
             List<Synchronization.File> files = Stream.of(
@@ -168,8 +180,12 @@ public record Initialization(Path workingDirectory, HostAccount account) {
                 this.templates().stream().map(Target::retaining),
                 this.forbidden().stream().filter(target -> Files.exists(target.file().value())).map(Target::removal)
             ).flatMap(stream -> stream).toList();
+            List<ControlledLink> links = ProjectLayout.links(this.repository());
+            List<Synchronization.File> linked = links.stream().map(ControlledLink::planned).toList();
             this.written();
-            return Stream.concat(files.stream(), Stream.of(this.ignoring(ignored))).toList();
+            Synchronization.File ignoring = this.ignoring(ignored);
+            links.forEach(ControlledLink::written);
+            return Stream.of(files, linked, List.of(ignoring)).flatMap(List::stream).toList();
         }
 
         private void written() {

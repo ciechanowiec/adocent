@@ -18,9 +18,9 @@ class ProjectLayoutTest {
             "README-guideline-writing.adoc",
             "README-guideline-writing.pl.adoc",
             ".agents/skills/guideline-review/SKILL.md",
+            ".agents/skills/guideline-review/agents/openai.yaml",
             ".agents/skills/guideline-review/rules.md",
-            ".agents/skills/guideline-review/rules.pl.md",
-            ".claude/skills/guideline-review/SKILL.md"
+            ".agents/skills/guideline-review/rules.pl.md"
         }
     )
     void marksTheContentAdocentFixesAsControlled(String path) {
@@ -85,7 +85,7 @@ class ProjectLayoutTest {
 
     @Test
     void namesEveryDirectoryTheLayoutNeeds() {
-        assertEquals(7, new ProjectLayout().directories().size());
+        assertEquals(8, new ProjectLayout().directories().size());
     }
 
     @Test

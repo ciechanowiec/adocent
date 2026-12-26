@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.host.initialization;
 
+import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.resource.CarriedJson;
 import java.util.List;
 import java.util.Optional;
@@ -90,6 +91,18 @@ record ProjectLayout(WritingGuidelines guidelines) {
     private boolean selected(JsonNode entry) {
         return Optional.ofNullable(entry.get("guidelineLanguage"))
             .map(JsonNode::asString).map(this.guidelines()::includes).orElse(true);
+    }
+
+    /**
+     * Gives the symbolic links the project holds, each a second way to a directory the layout names.
+     *
+     * @param repository the repository the links belong to
+     * @return the links of the catalog, in its order
+     */
+    static List<ControlledLink> links(ProjectRepository repository) {
+        return CATALOG.get("links").valueStream()
+            .map(entry -> new ControlledLink(repository, entry.get(PATH).asString(), entry.get("target").asString()))
+            .toList();
     }
 
     List<String> initializedFiles() {
