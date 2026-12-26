@@ -1,5 +1,5 @@
-// What the component specs share: the page the preview runs in, streams standing in for the watch run, and
-// a log kept in the document, since a spec holds no mutable value of its own.
+// What the component specs share: the page the preview runs in, streams standing in for the watch run, a log
+// kept in the document, since a spec holds no mutable value of its own, and a callback that does nothing.
 
 import { readFileSync } from 'node:fs'
 import { URL as FileAddress, fileURLToPath } from 'node:url'
@@ -36,6 +36,11 @@ export const bodyOf = (markup: string): Document => {
   )
   document.body.replaceChildren(...parsed.body.childNodes)
   return document
+}
+
+/** Does nothing, for a callback the spec does not watch. */
+export const ignored = (): void => {
+  // Nothing happens.
 }
 
 /** A log of the texts a spec records, in the order it records them. */

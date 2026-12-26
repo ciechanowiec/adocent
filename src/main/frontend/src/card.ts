@@ -2,6 +2,7 @@
 
 import { type Drawn, fileName, type ShownPicture, titled, where } from './changes.js'
 import { wordScroll } from './geometry.js'
+import { AS_IT_IS, onionSkin } from './onion.js'
 import type { Page } from './page.js'
 import { pairedLines, type Shown } from './pairs.js'
 import type { Change } from './state.js'
@@ -72,29 +73,34 @@ const firstWordShown = (lines: HTMLElement): void => {
   }
 }
 
-const figure = (doc: Document, kind: string, caption: string, address: string): HTMLElement => {
+// An image that stands alone, above the words saying which it is.
+const figure = (doc: Document, address: string): HTMLElement => {
   const element: HTMLElement = doc.createElement('figure')
-  element.setAttribute('class', `adocent-diff-figure ${kind}`)
+  element.setAttribute('class', 'adocent-diff-figure')
   const image: HTMLImageElement = doc.createElement('img')
   image.setAttribute('src', address)
-  image.setAttribute('alt', caption)
+  image.setAttribute('alt', AS_IT_IS)
   const label: HTMLElement = doc.createElement('figcaption')
-  label.replaceChildren(caption)
+  label.replaceChildren(AS_IT_IS)
   element.append(image, label)
   return element
 }
 
-// An image stands as it was beside the image as it is. An image the last commit lacks, or whose bytes
-// as it was aren't at hand, stands only as it is.
-const pictureFigures = (doc: Document, shown: ShownPicture): HTMLDivElement => {
-  const pair: HTMLDivElement = doc.createElement('div')
-  pair.setAttribute('class', 'adocent-diff-images')
+// An image as it was lies under the image as it is. An image the last commit lacks, or whose bytes as it
+// was aren't at hand or show no image, stands only as it is.
+const pictureCompared = (doc: Document, shown: ShownPicture): HTMLDivElement => {
+  const element: HTMLDivElement = doc.createElement('div')
+  element.setAttribute('class', 'adocent-diff-images')
   const { was, now }: ShownPicture['picture'] = shown.picture
-  pair.append(
-    ...(was === undefined ? [] : [figure(doc, 'adocent-diff-figure-was', 'As it was', was)]),
-    figure(doc, 'adocent-diff-figure-now', 'As it is', now),
-  )
-  return pair
+  const alone = (): void => {
+    element.replaceChildren(figure(doc, now))
+  }
+  if (was === undefined) {
+    alone()
+  } else {
+    element.append(...onionSkin(doc, { was, now }, alone))
+  }
+  return element
 }
 
 /**
@@ -120,7 +126,7 @@ export const cardShown = (page: Page, drawn: Drawn, element: HTMLButtonElement, 
         (shown: ShownPicture, at: number, all: readonly ShownPicture[]): boolean =>
           all.findIndex((other: ShownPicture): boolean => other.picture.path === shown.picture.path) === at,
       )
-      .map((shown: ShownPicture): HTMLDivElement => pictureFigures(doc, shown)),
+      .map((shown: ShownPicture): HTMLDivElement => pictureCompared(doc, shown)),
   )
   page.card.toggleAttribute('hidden', false)
   const box: DOMRect = element.getBoundingClientRect()

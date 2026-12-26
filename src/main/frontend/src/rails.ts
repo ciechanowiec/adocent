@@ -54,6 +54,9 @@ const RULER_MIN_PX: number = 3
 
 const HALF: number = 2
 
+// The gap left above the start of a change that a click on its tick brings to the top of the screen.
+const TICK_GAP_PX: number = 16
+
 // The unit every computed length is written in.
 const PIXEL_UNIT: RegExp = /px$/u
 
@@ -303,7 +306,6 @@ const tick = (ruler: HTMLElement, drawn: Drawn, view: Window, height: number): H
   const viewport: number = view.innerHeight
   // Keep document coordinates from the measurement, before another click changes the scroll position.
   const top: number = drawn.top + view.scrollY
-  const middle: number = top + (drawn.deleted ? 0 : drawn.bottom - drawn.top) / HALF
   const element: HTMLButtonElement = button(
     ruler.ownerDocument,
     `adocent-tick adocent-tick-${drawn.deleted ? 'deleted' : 'changed'}`,
@@ -315,7 +317,7 @@ const tick = (ruler: HTMLElement, drawn: Drawn, view: Window, height: number): H
     element.style.setProperty('height', pixels(Math.max(length, RULER_MIN_PX)))
   }
   element.addEventListener('click', (): void => {
-    view.scrollTo(view.scrollX, middle - viewport / HALF)
+    view.scrollTo(view.scrollX, top - TICK_GAP_PX)
   })
   return element
 }

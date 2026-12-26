@@ -115,6 +115,35 @@ export const topmost = (boxes: readonly Extent[]): number => {
   return crossing === -1 ? below : crossing
 }
 
+/** The size of an image as its file states it. */
+export interface Size {
+  readonly width: number
+  readonly height: number
+}
+
+/** Two images laid over each other on one scale, with their top left corners in one place. */
+export interface Overlaid {
+  // The width of the area holding both, divided by its height.
+  readonly ratio: number
+  // The part of the width of that area each image takes.
+  readonly was: number
+  readonly now: number
+}
+
+/**
+ * Gives how two images lie over each other on one scale, so that a change of size shows.
+ * @param was the size of the image as it was.
+ * @param now the size of the image as it is.
+ * @returns the proportions, or nothing while the size of either image isn't known.
+ */
+export const overlaidSizes = (was: Size, now: Size): Overlaid | undefined => {
+  if (Math.min(was.width, was.height, now.width, now.height) <= 0) {
+    return undefined
+  }
+  const width: number = Math.max(was.width, now.width)
+  return { ratio: width / Math.max(was.height, now.height), was: was.width / width, now: now.width / width }
+}
+
 // The fraction of the height of the card's lines, from their top, a word scrolled to stands at.
 const WORD_SHOWN_AT: number = 3
 

@@ -14,7 +14,7 @@ import {
   viewMarked,
 } from '@/rails.js'
 import type { Change, Finding, PictureChange } from '@/state.js'
-import { bodyOf, type Log, logged } from './support.js'
+import { bodyOf, ignored, type Log, logged } from './support.js'
 
 const located: Located = indexed([
   { path: 'guide.adoc', line: 1 },
@@ -40,11 +40,6 @@ const finding = (line: number, severity: string): Finding => ({
   rule: 'Rule.Id',
   message: `Message ${String(line)}`,
 })
-
-// A click the spec does not watch.
-const ignored = (): void => {
-  // Nothing happens.
-}
 
 const change = (line: number, count: number): Change => ({
   path: 'guide.adoc',
@@ -216,12 +211,36 @@ describe('changesPlaced', () => {
     expect(styled(ticks[1], 'height')).toBe('')
     const band: Element | null = ruler.firstElementChild
     expect([band?.className, band?.getAttribute('aria-hidden')]).toStrictEqual(['adocent-view', 'true'])
-    for (const tick of ticks) {
-      tick.dispatchEvent(new MouseEvent('click'))
-    }
     changesRemoved(doc)
     expect(doc.querySelector(':scope #adocent-changes')).toBeNull()
     changesRemoved(null)
+  })
+
+  it('scrolls the start of a change to the top of the screen, wherever its tick is clicked', () => {
+    const doc: Document = shown()
+    const ruler: HTMLDivElement = document.createElement('div')
+    globalThis.scrollTo(0, 100)
+    changesPlaced(
+      doc,
+      ruler,
+      {
+        marks: [drawn(300, 900, false), drawn(1200, 1200, true), drawn(-95, -60, false)],
+        update: 1,
+        active: undefined,
+      },
+      ignored,
+    )
+    const positions: readonly number[] = [...ruler.querySelectorAll('button')].flatMap(
+      (tick: HTMLButtonElement): readonly number[] =>
+        [0, 40].map((clientY: number): number => {
+          tick.dispatchEvent(new MouseEvent('click', { clientY }))
+          return globalThis.scrollY
+        }),
+    )
+    globalThis.scrollTo(0, 0)
+    expect(positions.map((position: number): number => Math.max(position, 0))).toStrictEqual([
+      384, 384, 1284, 1284, 0, 0,
+    ])
   })
 
   it('draws one band for the part of the document on the screen, behind the ticks', () => {

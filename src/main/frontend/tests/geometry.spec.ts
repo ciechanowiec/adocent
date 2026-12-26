@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { type Extent, gapAt, lineMiddle, onRuler, shownBand, spanOver, topmost, wordScroll } from '@/geometry.js'
+import {
+  type Extent,
+  gapAt,
+  lineMiddle,
+  onRuler,
+  overlaidSizes,
+  shownBand,
+  spanOver,
+  topmost,
+  wordScroll,
+} from '@/geometry.js'
 
 const box = (top: number, bottom: number): Extent => ({ top, bottom, height: bottom - top })
 
@@ -115,5 +125,28 @@ describe('wordScroll', () => {
   it('leaves the lines at their top when the word shows there whole', () => {
     expect(wordScroll({ top: 100, bottom: 400 }, { top: 120, bottom: 140 }, 300)).toBeUndefined()
     expect(wordScroll({ top: 100, bottom: 400 }, { top: 380, bottom: 400 }, 300)).toBeUndefined()
+  })
+})
+
+describe('overlaidSizes', () => {
+  it('gives two images of one size the whole area', () => {
+    expect(overlaidSizes({ width: 400, height: 200 }, { width: 400, height: 200 })).toStrictEqual({
+      ratio: 2,
+      was: 1,
+      now: 1,
+    })
+  })
+
+  it('keeps one scale for images of different sizes, in an area holding both', () => {
+    expect(overlaidSizes({ width: 200, height: 400 }, { width: 800, height: 100 })).toStrictEqual({
+      ratio: 2,
+      was: 0.25,
+      now: 1,
+    })
+  })
+
+  it('gives nothing while a size is not known', () => {
+    expect(overlaidSizes({ width: 0, height: 0 }, { width: 800, height: 100 })).toBeUndefined()
+    expect(overlaidSizes({ width: 800, height: 100 }, { width: 10, height: 0 })).toBeUndefined()
   })
 })

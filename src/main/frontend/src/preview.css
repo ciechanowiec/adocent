@@ -496,12 +496,11 @@ body {
     font-style: italic;
 }
 
-/* An image as it was beside the image as it is, each fitted into a box of one height, so the card is sized
-   before either image arrives. */
+/* An image compared with the last commit stands in a box of one height, so the card is sized before the
+   image arrives. */
 .adocent-diff-images {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-    gap: 0.6rem;
+    --adocent-image-height: 15rem;
+
     padding: 0.45rem 0.9rem;
     font-family: var(--adocent-font);
 }
@@ -515,25 +514,91 @@ body {
 
 .adocent-diff-figure img {
     width: 100%;
-    height: 12rem;
-    border: 1px solid var(--adocent-line);
+    height: var(--adocent-image-height);
+    border: 1px solid color-mix(in srgb, #166a2f 45%, var(--adocent-canvas));
     border-radius: 2px;
     background: var(--adocent-canvas);
     object-fit: contain;
-}
-
-.adocent-diff-figure-was img {
-    border-color: color-mix(in srgb, #ae2a20 45%, var(--adocent-canvas));
-}
-
-.adocent-diff-figure-now img {
-    border-color: color-mix(in srgb, #166a2f 45%, var(--adocent-canvas));
 }
 
 .adocent-diff-figure figcaption {
     color: var(--adocent-muted);
     font-size: 0.75rem;
     text-align: center;
+}
+
+.adocent-onion-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--adocent-image-height);
+}
+
+/* The image as it was under the image as it is. The colors of the two are added up by their shares, so
+   each end of the slider shows one image alone, also where an image is transparent. The stage itself has no
+   background, which the image as it is would otherwise be added to. Its one row keeps the height of the
+   stage, so an image not yet scaled stays off the slider. */
+.adocent-onion {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    width: 100%;
+    height: 100%;
+    outline: 1px solid var(--adocent-line);
+    isolation: isolate;
+}
+
+.adocent-onion img {
+    grid-area: 1 / 1;
+    place-self: start;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: top left;
+}
+
+.adocent-onion-was {
+    opacity: calc(1 - var(--adocent-onion-fade));
+}
+
+.adocent-onion-now {
+    opacity: var(--adocent-onion-fade);
+    mix-blend-mode: plus-lighter;
+}
+
+/* Once the sizes of both images are known, the stage takes the shape of the area holding both, and each
+   image its share of the width. */
+.adocent-onion.adocent-onion-scaled {
+    width: min(100%, calc(var(--adocent-image-height) * var(--adocent-onion-ratio)));
+    height: auto;
+    aspect-ratio: var(--adocent-onion-ratio);
+}
+
+.adocent-onion-scaled img {
+    height: auto;
+}
+
+/* The slider stays in sight at the foot of a card too low for all it holds. The offset below makes up for
+   the padding of the lines, and the margin keeps the outline of the stage in sight. */
+.adocent-onion-fade {
+    position: sticky;
+    bottom: -0.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 1px;
+    padding: 0.45rem 0 0.35rem;
+    background: var(--adocent-canvas);
+    color: var(--adocent-muted);
+    font-size: 0.75rem;
+}
+
+.adocent-onion-fade input {
+    flex: 0 1 16rem;
+    min-width: 0;
+    margin: 0;
+    accent-color: var(--adocent-accent);
+    cursor: pointer;
 }
 
 @keyframes adocent-unfold {

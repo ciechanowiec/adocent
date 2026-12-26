@@ -131,7 +131,7 @@ describe('cardShown', () => {
     ).toBe('Added')
   })
 
-  it('shows a changed image as it was beside the image as it is', () => {
+  it('lays a changed image as it is over the image as it was, with a slider between them', () => {
     const page: Page = opened({
       top: 0,
       bottom: 10,
@@ -143,10 +143,27 @@ describe('cardShown', () => {
     expect(page.cardTitle.textContent).toBe('Changed')
     expect(page.cardWhere.textContent).toBe('plan.png · since the last commit')
     expect(page.cardWhere.getAttribute('title')).toBe('images/plan.png')
-    expect(figures(page)).toStrictEqual([
-      'As it was|/_adocent/committed/0123|adocent-diff-figure adocent-diff-figure-was',
-      'As it is|/images/plan.png?update=4|adocent-diff-figure adocent-diff-figure-now',
-    ])
+    expect(figures(page)).toStrictEqual([])
+    expect(
+      [...page.cardLines.querySelectorAll(':scope .adocent-onion img')].map(
+        (image: Element): string => `${image.getAttribute('alt') ?? ''}|${image.getAttribute('src') ?? ''}`,
+      ),
+    ).toStrictEqual(['As it was|/_adocent/committed/0123', 'As it is|/images/plan.png?update=4'])
+    expect(page.cardLines.querySelectorAll('input[type="range"]')).toHaveLength(1)
+  })
+
+  it('shows a changed image only as it is when the image as it was is unreadable', () => {
+    const page: Page = opened({
+      top: 0,
+      bottom: 10,
+      deleted: false,
+      changes: [],
+      pictures: [{ picture: picture('/_adocent/committed/0123'), at: 0 }],
+      key: 'k',
+    })
+    page.cardLines.querySelector(':scope .adocent-onion-was')?.dispatchEvent(new Event('error'))
+    expect(figures(page)).toStrictEqual(['As it is|/images/plan.png?update=4|adocent-diff-figure'])
+    expect(page.cardLines.querySelectorAll('.adocent-onion, input')).toHaveLength(0)
   })
 
   it('shows an added image only as it is', () => {
@@ -159,9 +176,7 @@ describe('cardShown', () => {
       key: 'k',
     })
     expect(page.cardTitle.textContent).toBe('Added')
-    expect(figures(page)).toStrictEqual([
-      'As it is|/images/plan.png?update=4|adocent-diff-figure adocent-diff-figure-now',
-    ])
+    expect(figures(page)).toStrictEqual(['As it is|/images/plan.png?update=4|adocent-diff-figure'])
   })
 
   it('shows changed lines before the images of the same mark', () => {
