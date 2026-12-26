@@ -245,7 +245,7 @@ xref:#lint-command[Lint] doesn't compare the files of a verbatim directory, or o
 .JSON
 [source,json]
 ----
-include::src/main/resources/reference/project-files.json[]
+include::adocent/src/main/resources/reference/project-files.json[]
 ----
 ====
 
@@ -297,7 +297,7 @@ guidelines: [pl]
 .JSON
 [source,json]
 ----
-include::src/main/resources/reference/review-rules.json[]
+include::adocent/src/main/resources/reference/review-rules.json[]
 ----
 ====
 . To start a review, ask the AI agent to run the review skill on one document. By default, the review covers every uncommitted change to the document, including staged changes. A document that Git doesn't track yet counts as changed in full. If the document has no uncommitted changes, the review ends.
@@ -368,7 +368,7 @@ Run guideline-review on the full README.adoc
 .JSON
 [source,json]
 ----
-include::src/main/resources/reference/commands.json[]
+include::adocent/src/main/resources/reference/commands.json[]
 ----
 ====
 . A missing command, an unknown option, an extra input path, or an invalid argument stops the run. The diagnostic names the help command that explains the accepted form. For example, inspect xref:#convert-command[conversion] options with:
@@ -407,6 +407,45 @@ printf 'Lint exit status: %s\n' "$status"
 ----
 . The xref:#lint-output-schema[lint output schema] and xref:#rules-output-schema[rule output schema] define every field and its meaning. The xref:#lint-command[lint] answer is one object. The xref:#rules-command[`rules`] answer is an array ordered by xref:#rule-id[rule ID]. An unavailable rule metadata value is represented by `null` where the schema permits it.
 
+[[maven-build]]
+=== Lint in a Maven Build
+
+. [[maven-plugin]]The _Maven plugin_ runs the xref:#lint-command[lint] of xref:#adocent[_adocent_] within a Maven build, so a document with an error fails the build. The build downloads the plugin and everything it runs, so the machine needs no xref:#installer[installed launcher]. This requires a plugin version published to Maven Central.
+. The xref:#maven-plugin[plugin] requires Maven `3.9.0` or later, running on Java feature version `25`. The project itself can compile its code for an earlier Java. The supported platforms are the ones listed in the section xref:#requirements[].
+. Prepare the project with xref:#initialization[`init`] once, because lint reads the xref:#configuration-file[project settings]. The plugin's version must match the xref:#configured-version[`version`] value in those settings.
+. Add the xref:#maven-plugin[plugin] to the project's `pom.xml`:
++
+[source,xml,subs="verbatim"]
+----
+<plugin>
+    <groupId>eu.ciechanowiec</groupId>
+    <artifactId>adocent-maven-plugin</artifactId>
+    <version>0.0.1</version>
+    <executions>
+        <execution>
+            <goals>
+                <goal>lint</goal>
+            </goals>
+        </execution>
+    </executions>
+</plugin>
+----
+. The `lint` goal runs in the `verify` phase and lints the `README.adoc` file of the module. To lint other documents, list their paths relative to the module's directory:
++
+[source,xml,subs="verbatim"]
+----
+<configuration>
+    <documents>
+        <document>README.adoc</document>
+        <document>docs/manual.adoc</document>
+    </documents>
+</configuration>
+----
+. The goal lints every listed document before it fails the build. A warning alone doesn't fail the build. An xref:#operational-failure[operational failure] does.
+. In a project with several modules, a xref:#maven-plugin[plugin] declared in the parent runs in every module. Set `<inherited>false</inherited>` to run it only where it's declared.
+. A released xref:#adocent[_adocent_] names the exact libraries it runs with. The xref:#maven-plugin[plugin] checks the SHA-256 digest of each library before linting. Maven resolves the plugin and the application by their version, without this check.
+. The files that the xref:#maven-plugin[plugin] runs are resolved only when the `lint` goal runs, so `dependency:go-offline` doesn't download them. Before an offline build, run the goal once online with the same local Maven repository.
+
 [[lint-output]]
 === Lint JSON
 
@@ -419,7 +458,7 @@ The xref:#lint-output-schema[lint output schema] describes the document statisti
 .JSON
 [source,json]
 ----
-include::src/main/resources/reference/lint-output.schema.json[]
+include::adocent/src/main/resources/reference/lint-output.schema.json[]
 ----
 ====
 
@@ -435,7 +474,7 @@ The xref:#rules-output-schema[rule output schema] describes availability, applic
 .JSON
 [source,json]
 ----
-include::src/main/resources/reference/rules-output.schema.json[]
+include::adocent/src/main/resources/reference/rules-output.schema.json[]
 ----
 ====
 
@@ -459,7 +498,7 @@ include::src/main/resources/reference/rules-output.schema.json[]
 .JSON
 [source,json]
 ----
-include::src/main/resources/reference/adocent.schema.json[]
+include::adocent/src/main/resources/reference/adocent.schema.json[]
 ----
 ====
 
@@ -479,7 +518,7 @@ include::src/main/resources/reference/adocent.schema.json[]
 .JSON
 [source,json]
 ----
-include::src/main/resources/reference/document-header.json[]
+include::adocent/src/main/resources/reference/document-header.json[]
 ----
 ====
 . [[language-declaration]]To let Asciidoctor declare the page language when it renders a document outside xref:#adocent[adocent], each document declares its xref:#document-language[document language] on the line directly after the `header` fragment. For example, a Polish document declares `:lang: pl` there. `Structure.DocumentHeader` reports a missing declaration and a declaration of another language.
@@ -599,7 +638,7 @@ Really Simple Security
 .JSON
 [source,json]
 ----
-include::src/main/resources/reference/embedded-vocabulary.json[]
+include::adocent/src/main/resources/reference/embedded-vocabulary.json[]
 ----
 ====
 
@@ -649,7 +688,7 @@ include::src/main/resources/reference/embedded-vocabulary.json[]
 .JSON
 [source,json]
 ----
-include::src/main/resources/reference/built-in-rules.json[]
+include::adocent/src/main/resources/reference/built-in-rules.json[]
 ----
 ====
 
@@ -668,7 +707,7 @@ include::src/main/resources/reference/built-in-rules.json[]
 .JSON
 [source,json]
 ----
-include::src/main/resources/reference/rule-wording.json[]
+include::adocent/src/main/resources/reference/rule-wording.json[]
 ----
 ====
 
@@ -696,7 +735,7 @@ include::src/main/resources/reference/rule-wording.json[]
 .JSON
 [source,json]
 ----
-include::src/main/resources/reference/language-parity.json[]
+include::adocent/src/main/resources/reference/language-parity.json[]
 ----
 ====
 . Checks based on phrase lists in the `Prose` group assess body text. `Prose.EmptyLeadIn` and `Prose.TooWordy` also assess ordinary footnotes, as the section xref:#lint-coverage[] describes. Headings receive their applicable spelling, capitalization, and structural checks. A rule's input scope is the same in English and Polish.
@@ -813,7 +852,7 @@ include::src/main/resources/reference/language-parity.json[]
 .JSON
 [source,json]
 ----
-include::src/main/resources/reference/languagetool-policy.json[]
+include::adocent/src/main/resources/reference/languagetool-policy.json[]
 ----
 ====
 . The dash replacement xref:#rule[rules] `LanguageTool.HYPHEN_TO_EN` and `LanguageTool.LACZNIK_MYSLNIK` remain unavailable while xref:#built-in-rule-catalog[`Markup.NoDashes`] is enabled, even when their rule or category is explicitly enabled. Disabling `Markup.NoDashes` restores ordinary configuration for these rules. Other checks also exclude xref:#finding[findings] whose proposed replacements violate the active writing conventions. The xref:#effective-registry[effective registry] and xref:#lint-command[lint] counts reflect rule availability rather than every rule shipped by the upstream engine.
@@ -921,7 +960,7 @@ Admission is free.footnote:admission[<<entrance-notice>>, page 1: "[.lang-pl]#+W
 .JSON
 [source,json]
 ----
-include::src/main/resources/reference/citation-lexicons.json[]
+include::adocent/src/main/resources/reference/citation-lexicons.json[]
 ----
 ====
 
@@ -997,7 +1036,7 @@ include::src/main/resources/reference/citation-lexicons.json[]
 .JSON
 [source,json]
 ----
-include::src/main/resources/reference/polish-legal-notation.json[]
+include::adocent/src/main/resources/reference/polish-legal-notation.json[]
 ----
 ====
 
@@ -1020,7 +1059,7 @@ include::src/main/resources/reference/polish-legal-notation.json[]
 .JSON
 [source,json]
 ----
-include::src/main/resources/reference/source-records.json[]
+include::adocent/src/main/resources/reference/source-records.json[]
 ----
 ====
 
@@ -1097,7 +1136,7 @@ include::src/main/resources/reference/source-records.json[]
 .JSON
 [source,json]
 ----
-include::src/main/resources/reference/wording.json[]
+include::adocent/src/main/resources/reference/wording.json[]
 ----
 ====
 . The xref:#wording-schema[wording schema] defines the xref:#wording-catalog[catalog]'s structure and the English and Polish entries:
@@ -1109,7 +1148,7 @@ include::src/main/resources/reference/wording.json[]
 .JSON
 [source,json]
 ----
-include::src/main/resources/reference/wording.schema.json[]
+include::adocent/src/main/resources/reference/wording.schema.json[]
 ----
 ====
 
@@ -1217,7 +1256,7 @@ SHA-256:: `+a55ce36d5e9c2aa014106f0d7d0cd3b47c078254a06278c6dbb3902178235782+`
 .JSON
 [source,json]
 ----
-include::src/main/resources/reference/source-formats.json[]
+include::adocent/src/main/resources/reference/source-formats.json[]
 ----
 ====
 . Text comparisons are case-sensitive and collapse whitespace runs. Optical recognition comparisons remove whitespace because recognized spacing can differ from the image. They also treat a typographic apostrophe and a typewriter apostrophe as the same character. A scanned table is read along its rows and once more down its columns, and a xref:#quote[quote] must match one of the two readings. A recognition miss or unreadable source asks for manual verification instead of proving that the source lacks the xref:#quote[quote].

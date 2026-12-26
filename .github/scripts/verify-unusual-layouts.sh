@@ -19,6 +19,8 @@
 
 set -euo pipefail
 
+BUILT_JAR='adocent-standalone/target/adocent.jar'
+
 report() {
     printf '%s\n' "$1"
 }
@@ -31,8 +33,8 @@ fail() {
 # Copies the JAR beside the repositories, so a rebuild of target/ by anything else leaves the JAR
 # under test as it was.
 copied_jar() {
-    [[ -s target/adocent.jar ]] || fail 'No target/adocent.jar was built. Build it first: mvn clean package'
-    cp target/adocent.jar "${JAR}"
+    [[ -s "${BUILT_JAR}" ]] || fail "No ${BUILT_JAR} was built. Build it first: mvn clean package"
+    cp "${BUILT_JAR}" "${JAR}"
 }
 
 isolated_git() {

@@ -51,6 +51,7 @@
 set -eu
 
 REQUIRED_JAVA='25'
+BUILT_JAR='adocent-standalone/target/adocent.jar'
 RELEASE_JAR_URL='https://github.com/ciechanowiec/adocent/releases/latest/download/adocent.jar'
 RELEASE_DIGEST_URL='https://github.com/ciechanowiec/adocent/releases/latest/download/adocent.jar.sha256'
 
@@ -389,11 +390,11 @@ require_tool() {
 # first. Running the installed JAR is what proves it, which verify() does a few steps later.
 #
 # A decorated run keeps the build log aside and shows its latest line beside the spinner. The log is
-# kept outside target, which the build begins by deleting, and it outlives a failed build so that the
+# kept outside the build directories, which the build begins by deleting, and it outlives a failed build so that the
 # reader can read all of it, while a build that succeeds takes it away again.
 jar_from_source_repository() {
-    if [ -f target/adocent.jar ]; then
-        succeeded 'Using target/adocent.jar' 'built already'
+    if [ -f "${BUILT_JAR}" ]; then
+        succeeded "Using ${BUILT_JAR}" 'built already'
     else
         require_tool mvn 'build the adocent JAR from this source repository'
         if [ "${OUT_DECORATED}" = 'yes' ]; then
@@ -404,19 +405,19 @@ jar_from_source_repository() {
             step_end
             if [ "${status}" -ne 0 ]; then
                 BUILD_LOG_KEPT='yes'
-                complain 'Maven could not build target/adocent.jar'
+                complain "Maven could not build ${BUILT_JAR}"
                 explained "${BUILD_LOG}"
                 remark_detail 'Full log' "${BUILD_LOG}"
                 exit 1
             fi
         else
             step_begin 'Building with Maven'
-            mvn --batch-mode --no-transfer-progress clean package || fail 'Maven could not build target/adocent.jar'
+            mvn --batch-mode --no-transfer-progress clean package || fail "Maven could not build ${BUILT_JAR}"
         fi
         took="$(elapsed_since "${STEP_STARTED}")"
-        succeeded 'Built target/adocent.jar' "${took}"
+        succeeded "Built ${BUILT_JAR}" "${took}"
     fi
-    cp target/adocent.jar "$1"
+    cp "${BUILT_JAR}" "$1"
 }
 
 # The digest of one file. Linux distributions carry the first of these two tools and macOS carries the
@@ -962,7 +963,7 @@ main() {
     trap 'interrupted 130' INT
     trap 'interrupted 143' TERM
     trap 'interrupted 129' HUP
-    if [ -f pom.xml ] && [ -f install.sh ] && grep -q '<artifactId>adocent</artifactId>' pom.xml; then
+    if [ -f pom.xml ] && [ -f install.sh ] && grep -q '<artifactId>adocent-reactor</artifactId>' pom.xml; then
         SOURCE='repository'
         heading 'Installing what this source repository builds'
     else

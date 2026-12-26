@@ -12,9 +12,6 @@
       "Edit(.airness/license-inventory.ftl)",
       "Edit(lombok.config)",
       "Edit(.airness/agent-guide-java.md)",
-      "Edit(src/main/frontend/eslint.config.mjs)",
-      "Edit(src/main/frontend/vitest.config.mts)",
-      "Edit(src/main/frontend/.airness/npm-registry.py)",
       "Edit(.airness/test.gitconfig)",
       "Edit(.airness/toolchain.properties)",
       "Edit(.airness/toolchain.sh)",
@@ -26,7 +23,10 @@
       "Edit(.nvmrc)",
       "Edit(.agents/skills/frontend-design/SKILL.md)",
       "Edit(.agents/skills/frontend-design/LICENSE.txt)",
-      "Edit(.agents/skills/scout/SKILL.md)"
+      "Edit(.agents/skills/scout/SKILL.md)",
+      "Edit(adocent/src/main/frontend/eslint.config.mjs)",
+      "Edit(adocent/src/main/frontend/vitest.config.mts)",
+      "Edit(adocent/src/main/frontend/.airness/npm-registry.py)"
     ]
   }
 }

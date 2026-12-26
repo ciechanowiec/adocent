@@ -1,0 +1,523 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>eu.ciechanowiec</groupId>
+        <artifactId>airness-parent-java</artifactId>
+        <version>1.0.20-SNAPSHOT</version>
+        <relativePath/>
+    </parent>
+
+    <artifactId>adocent-standalone</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>adocent-standalone</name>
+    <description>The adocent toolkit as one executable JAR that carries every library it needs</description>
+    <url>https://github.com/ciechanowiec/adocent</url>
+    <inceptionYear>2026</inceptionYear>
+
+    <licenses>
+        <license>
+            <name>MIT-0</name>
+            <url>https://spdx.org/licenses/MIT-0.html</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <name>Herman Ciechanowiec</name>
+            <email>herman@ciechanowiec.eu</email>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/ciechanowiec/adocent.git</connection>
+        <developerConnection>scm:git:git@github.com:ciechanowiec/adocent.git</developerConnection>
+        <url>https://github.com/ciechanowiec/adocent</url>
+    </scm>
+
+    <properties>
+        <airness.package.root>eu.ciechanowiec.adocent</airness.package.root>
+        <!--
+            A test here starts the archive in a Java process of its own, at times with text recognition and
+            the recording of every file read, which can exceed the 30-second default on a slow machine.
+        -->
+        <airness.test.timeout>60 s</airness.test.timeout>
+    </properties>
+
+    <!--
+        The versions the application raises and holds its libraries at. Maven applies them to the module that
+        states them alone, so without this import the JAR would carry the older releases those libraries ask for.
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>eu.ciechanowiec</groupId>
+                <artifactId>adocent</artifactId>
+                <version>${project.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>eu.ciechanowiec</groupId>
+            <artifactId>adocent</artifactId>
+            <version>${project.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <!-- What the tests of the application offer to the tests that start the archive. -->
+            <groupId>eu.ciechanowiec</groupId>
+            <artifactId>adocent</artifactId>
+            <version>${project.version}</version>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <!-- The specification and the installer name the archive adocent.jar. -->
+        <finalName>adocent</finalName>
+        <resources>
+            <!--
+                The Polish readings adocent adds to the grammar engine, under the name the engine looks them up
+                by. The engine carries a file of that name too, so this module states the list as a file of
+                the project, which tells it apart from the code of the engine that must stay out of the JAR.
+            -->
+            <resource>
+                <directory>${project.basedir}/../adocent/src/main/resources</directory>
+                <filtering>false</filtering>
+                <includes>
+                    <include>org/languagetool/resource/pl/added_custom.txt</include>
+                </includes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <!--
+                    Runs the tests over the archive the package phase wrote.
+
+                    The unit tests read the classes and libraries from where the build left them, while a
+                    reader runs the one archive, started with java -jar. A library the archive left out, a
+                    resource two libraries both carry and only one survived, or a manifest entry the
+                    archive lacks all pass the unit tests and fail for the reader.
+
+                    The tests compare the archive with the compiled classes, so those classes are what
+                    their own class path holds, and not the archive.
+                -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <classesDirectory>${project.build.outputDirectory}</classesDirectory>
+                    <systemPropertyVariables>
+                        <adocent.jar>${project.build.directory}/${project.build.finalName}.jar</adocent.jar>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!--
+                    Copies the libraries offered only under the Lesser General Public License, exactly
+                    as the build resolved them, to target/adocent-lib/ under names without a version,
+                    which are the names the manifest of the JAR gives them. The shade below carries
+                    the copies whole rather than merging their entries. The version comes from the
+                    inherited plugin-version table.
+                -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>adocent-carried-libraries</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <!--
+                            The inherited configuration of the plugin skips it along with the tests,
+                            for the checks it runs. This copy is no check: a JAR packaged with the
+                            tests skipped has to carry the libraries all the same.
+                        -->
+                        <configuration>
+                            <skip>false</skip>
+                            <includeScope>runtime</includeScope>
+                            <includeArtifactIds>languagetool-core,language-en,language-pl,english-pos-dict,openregex</includeArtifactIds>
+                            <stripVersion>true</stripVersion>
+                            <outputDirectory>${project.build.directory}/adocent-lib</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!--
+                    The specification requires a self-contained executable JAR, so every library a run
+                    reaches travels inside target/adocent.jar: the command grammar, the AsciiDoc parser
+                    with JRuby, the grammar engine with its language models, the PDF library with its
+                    decoders, and the runtime of the recognition models. A lint, a rule listing, a
+                    conversion and the preview need nothing but this JAR and Java. The libraries keep
+                    their own package names, so each one stays the library it was published as. The
+                    version comes from the inherited plugin-version table, because the preflight
+                    rejects a child-owned version.
+
+                    A library offered only under the GNU Lesser General Public License travels as its
+                    own unmodified archive under adocent-lib/ rather than as entries merged into this
+                    one, so whoever receives the JAR can replace it with a modified version. Those are
+                    the grammar engine, its two language modules, the English tagger dictionary and the
+                    regular expression library the engine reads its rules with. The manifest names them
+                    on the class path, relative to the JAR. The installer unpacks them beside the JAR
+                    once, so the class loader of the application reads them and the startup cache
+                    holds their classes. A JAR started with nothing beside it unpacks them into its
+                    temporary directory instead, which is what Bootstrap does.
+                -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>adocent-executable-jar</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <!--
+                                The reduced pom would be written into the working tree, which the
+                                tree-mutation check reads as a build that edits its own sources.
+                            -->
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <artifactSet>
+                                <excludes>
+                                    <!--
+                                        The libraries under the Lesser General Public License, which
+                                        the transformers below carry whole under adocent-lib/.
+                                    -->
+                                    <exclude>org.languagetool:languagetool-core</exclude>
+                                    <exclude>org.languagetool:language-en</exclude>
+                                    <exclude>org.languagetool:language-pl</exclude>
+                                    <exclude>org.languagetool:english-pos-dict</exclude>
+                                    <exclude>edu.washington.cs.knowitall:openregex</exclude>
+                                </excludes>
+                            </artifactSet>
+                            <transformers>
+                                <transformer
+                                    implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>eu.ciechanowiec.adocent.standalone.Bootstrap</mainClass>
+                                    <!--
+                                        A shade writes a manifest of its own, and the one it writes says
+                                        nothing about the versioned classes it copied in. Three of the
+                                        traveling libraries carry a class compiled a second time for a
+                                        later Java than the one the ordinary copy targets, and a runtime
+                                        reads those copies only when the manifest declares the archive
+                                        multi-release. Undeclared, the later copies are inert weight the
+                                        JAR carries and a library reaches for the copy it was built to
+                                        replace.
+                                    -->
+                                    <!--
+                                        A run reads whether each of its streams is a terminal through
+                                        the C library the process already runs on, and loads the
+                                        native libraries of JRuby and of the model runtime, all of them
+                                        restricted calls. Undeclared, the runtime writes lines of its
+                                        own to standard error before the run has said anything, which
+                                        would break the rule that a run reports one diagnostic.
+                                    -->
+                                    <!--
+                                        The class path names the libraries carried whole under
+                                        adocent-lib/, at the paths they are unpacked to beside the JAR.
+                                        The class loader of the application follows these entries
+                                        whether the JAR is started with java -jar or named on a class
+                                        path, and passes over an entry that names no file.
+                                    -->
+                                    <manifestEntries>
+                                        <Multi-Release>true</Multi-Release>
+                                        <Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access>
+                                        <Class-Path>adocent-lib/languagetool-core.jar adocent-lib/language-en.jar adocent-lib/language-pl.jar adocent-lib/english-pos-dict.jar adocent-lib/openregex.jar</Class-Path>
+                                    </manifestEntries>
+                                </transformer>
+                                <!--
+                                    A service file names the providers a library registers, and two
+                                    libraries registering for the same service each write the file under
+                                    the same name. A shade keeps the last one it read, which drops the
+                                    providers of every other library without saying so and shows up as a
+                                    provider that is simply never found. Nothing the shaded JAR carries
+                                    collides today; the transformer is what keeps that from becoming a
+                                    property of the dependency list rather than of the build.
+                                -->
+                                <transformer
+                                    implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                                <!--
+                                    Each library under the Lesser General Public License is carried as
+                                    the very file the build resolved, byte for byte, at the path the
+                                    manifest names. The copy the dependency plugin makes of it at
+                                    prepare-package is what is carried, so it is the version the build
+                                    tested against.
+                                -->
+                                <transformer
+                                    implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+                                    <resource>adocent-lib/languagetool-core.jar</resource>
+                                    <file>${project.build.directory}/adocent-lib/languagetool-core.jar</file>
+                                </transformer>
+                                <transformer
+                                    implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+                                    <resource>adocent-lib/language-en.jar</resource>
+                                    <file>${project.build.directory}/adocent-lib/language-en.jar</file>
+                                </transformer>
+                                <transformer
+                                    implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+                                    <resource>adocent-lib/language-pl.jar</resource>
+                                    <file>${project.build.directory}/adocent-lib/language-pl.jar</file>
+                                </transformer>
+                                <transformer
+                                    implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+                                    <resource>adocent-lib/english-pos-dict.jar</resource>
+                                    <file>${project.build.directory}/adocent-lib/english-pos-dict.jar</file>
+                                </transformer>
+                                <transformer
+                                    implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+                                    <resource>adocent-lib/openregex.jar</resource>
+                                    <file>${project.build.directory}/adocent-lib/openregex.jar</file>
+                                </transformer>
+                            </transformers>
+                            <!--
+                                Appended to the inherited filter, which keeps every library's own legal
+                                and documentation files out of the archive. The notices the build
+                                generates carry those texts under the component that supplied them.
+                            -->
+                            <filters combine.children="append">
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                        <!--
+                                            A module descriptor describes the library it was compiled
+                                            for rather than the archive it ends up in, so one kept at
+                                            random describes a module the shaded JAR does not hold.
+                                            The descriptor is dropped in both of the places a library
+                                            states it, because five of the traveling libraries state
+                                            the versioned one and only the first of those would last.
+                                        -->
+                                        <exclude>module-info.class</exclude>
+                                        <exclude>META-INF/versions/*/module-info.class</exclude>
+                                        <!--
+                                            What a library states for the build tools of its users is
+                                            read by those tools and never by a run: the shrinking rules
+                                            of ProGuard and R8, the reflection and resource lists of a
+                                            GraalVM native image, and the episode file the XML binding
+                                            compiler reads to reuse a library's generated classes.
+                                        -->
+                                        <exclude>META-INF/proguard/**</exclude>
+                                        <exclude>META-INF/native-image/**</exclude>
+                                        <exclude>META-INF/*.episode</exclude>
+                                    </excludes>
+                                </filter>
+                                <!--
+                                    The model runtime loads the one native library of the platform it
+                                    runs on, and the installer accepts macOS on Apple Silicon and Linux
+                                    on x64 and on arm64 alone. Its libraries for Windows are therefore
+                                    never loaded, and neither are the debugging symbols it ships beside
+                                    its macOS libraries, which a debugger reads and a run does not. The
+                                    two together are a ninth of the compressed JAR.
+                                -->
+                                <filter>
+                                    <artifact>com.microsoft.onnxruntime:onnxruntime</artifact>
+                                    <excludes>
+                                        <exclude>ai/onnxruntime/native/win-x64/**</exclude>
+                                        <exclude>ai/onnxruntime/native/**/*.dSYM/**</exclude>
+                                    </excludes>
+                                </filter>
+                                <!--
+                                    The foreign-function library of JRuby likewise loads the one native
+                                    library of the platform it runs on, from the directory named after
+                                    it, and its macOS library serves both processors. The libraries of
+                                    every other operating system and processor are never loaded.
+                                -->
+                                <filter>
+                                    <artifact>com.github.jnr:jffi:native</artifact>
+                                    <includes>
+                                        <include>jni/Darwin/**</include>
+                                        <include>jni/x86_64-Linux/**</include>
+                                        <include>jni/aarch64-Linux/**</include>
+                                    </includes>
+                                </filter>
+                                <!--
+                                    The constants of JRuby's native interface likewise come from the
+                                    classes of the operating system a run is on, which the library
+                                    finds by the name the Java runtime gives that system, and from the
+                                    stand-in classes where that system has none. The classes of
+                                    FreeBSD, DragonFly BSD, OpenBSD, Solaris, AIX and Windows are
+                                    therefore never loaded, and the one class that names any of them is
+                                    the Windows interface of the operating-system library, which JRuby
+                                    picks on Windows alone. Every command answered with the same bytes
+                                    without them.
+                                -->
+                                <filter>
+                                    <artifact>com.github.jnr:jnr-constants</artifact>
+                                    <excludes>
+                                        <exclude>jnr/constants/platform/aix/**</exclude>
+                                        <exclude>jnr/constants/platform/dragonflybsd/**</exclude>
+                                        <exclude>jnr/constants/platform/freebsd/**</exclude>
+                                        <exclude>jnr/constants/platform/openbsd/**</exclude>
+                                        <exclude>jnr/constants/platform/solaris/**</exclude>
+                                        <exclude>jnr/constants/platform/windows/**</exclude>
+                                    </excludes>
+                                </filter>
+                                <!--
+                                    The AsciiDoc libraries carry Ruby libraries that only a path a
+                                    conversion never takes loads. Templates written for a converter of
+                                    one's own are what the template engines read, and a conversion uses
+                                    the converters Asciidoctor and Asciidoctor PDF ship. The cache of
+                                    remote files serves a document allowed to read from a URL, which no
+                                    document is. The older of the two releases of the concurrency
+                                    library is never activated, because nothing asks for it and the
+                                    newer release satisfies the PDF converter, the one library that does
+                                    ask. Each library goes with its specification, so the gem loader
+                                    does not list a library it cannot find.
+                                -->
+                                <filter>
+                                    <artifact>org.asciidoctor:asciidoctorj</artifact>
+                                    <excludes>
+                                        <exclude>gems/concurrent-ruby-1.1.7/**</exclude>
+                                        <exclude>specifications/concurrent-ruby-1.1.7.gemspec</exclude>
+                                        <exclude>gems/erubis-2.7.0/**</exclude>
+                                        <exclude>specifications/erubis-2.7.0.gemspec</exclude>
+                                        <exclude>gems/haml-5.2.2/**</exclude>
+                                        <exclude>specifications/haml-5.2.2.gemspec</exclude>
+                                        <exclude>gems/open-uri-cached-0.0.5/**</exclude>
+                                        <exclude>specifications/open-uri-cached-0.0.5.gemspec</exclude>
+                                        <exclude>gems/slim-4.1.0/**</exclude>
+                                        <exclude>specifications/slim-4.1.0.gemspec</exclude>
+                                        <exclude>gems/temple-0.8.2/**</exclude>
+                                        <exclude>specifications/temple-0.8.2.gemspec</exclude>
+                                        <exclude>gems/tilt-2.0.11/**</exclude>
+                                        <exclude>specifications/tilt-2.0.11.gemspec</exclude>
+                                    </excludes>
+                                </filter>
+                                <!--
+                                    The remote services of the grammar engine stay, because a check
+                                    loads the class that would call them, and that class names their
+                                    exceptions. The interface definitions their messages were generated
+                                    from are source files, though: the generated classes carry what a
+                                    run reads of them. The same holds for the definitions of the
+                                    well-known types the protocol buffer runtime carries beside its
+                                    classes.
+                                -->
+                                <filter>
+                                    <artifact>com.google.api.grpc:proto-google-common-protos</artifact>
+                                    <excludes>
+                                        <exclude>google/**/*.proto</exclude>
+                                    </excludes>
+                                </filter>
+                                <filter>
+                                    <artifact>com.google.protobuf:protobuf-java</artifact>
+                                    <excludes>
+                                        <exclude>google/protobuf/*.proto</exclude>
+                                    </excludes>
+                                </filter>
+                                <!--
+                                    The PDF converter carries a few files under the GNU General Public License
+                                    beside the libraries that load them: the hyphenation patterns of Irish,
+                                    Hungarian and Indonesian, which a conversion of English or Polish never loads,
+                                    and the barcode fonts of the PostScript library, which draws no barcode for a
+                                    conversion. They are left out, so the product carries nothing it could take
+                                    only under that license.
+                                -->
+                                <filter>
+                                    <artifact>org.asciidoctor:asciidoctorj-pdf</artifact>
+                                    <excludes>
+                                        <exclude>gems/text-hyphen-1.4.1/lib/text/hyphen/language/**/ga.rb</exclude>
+                                        <exclude>gems/text-hyphen-1.4.1/lib/text/hyphen/language/**/hu2.rb</exclude>
+                                        <exclude>gems/text-hyphen-1.4.1/lib/text/hyphen/language/**/id.rb</exclude>
+                                        <exclude>gems/rghost-0.9.7/lib/rghost/ps/*.font</exclude>
+                                    </excludes>
+                                </filter>
+                                <!--
+                                    Two libraries carry the same file under the same name, byte for
+                                    byte, and a shade keeps one of them. Naming the copy that is left
+                                    out keeps the choice from depending on the order the build reads
+                                    the libraries in.
+                                -->
+                                <filter>
+                                    <artifact>org.asciidoctor:asciidoctorj-pdf</artifact>
+                                    <excludes>
+                                        <exclude>gems/thread_safe-0.3.6-java/**</exclude>
+                                        <exclude>specifications/thread_safe-0.3.6-java.gemspec</exclude>
+                                    </excludes>
+                                </filter>
+                                <!--
+                                    Both archives of JRuby carry META-INF/VERSION, which states the
+                                    release of JRuby. Nothing reads it, and in this archive it would
+                                    read as the version of adocent, which the manifest states. This
+                                    filter leaves out one copy and the next filter the other.
+                                -->
+                                <filter>
+                                    <artifact>org.jruby:jruby</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/VERSION</exclude>
+                                    </excludes>
+                                </filter>
+                                <!--
+                                    The standard library of JRuby carries a whole Ruby installation,
+                                    of which a run loads libraries and nothing else. Left out is what
+                                    only a person working with Ruby at a terminal reaches: the
+                                    launchers of Windows; the process library of every platform but
+                                    the three the installer accepts, since the one named after the
+                                    platform a run is on is the one loaded; the archives the bundled
+                                    gems were installed from, which only reinstalling a gem reads; the
+                                    manual pages and new-gem templates of Bundler and the page
+                                    templates of RDoc, which only their commands read; and the
+                                    documentation of the bundled gems and the tests of Minitest, which
+                                    belong to no library. Every command answered with the same bytes
+                                    without them.
+
+                                    The launchers of the other platforms stay, because the embedding
+                                    interface of JRuby finds its home in an archive by the compiler
+                                    launcher. The bundled gems stay too, test-unit, Minitest and Power
+                                    Assert among them. JRuby lists each directory of the installation
+                                    in a .jrubydir file the filter cannot edit, and the gem loader opens
+                                    every specification that listing names, so a specification left
+                                    out ends every gem lookup with an error. The listings of the
+                                    directories left out here name entries nothing opens, and an entry
+                                    that names no file reads as absent.
+
+                                    The OpenSSL support stays, with the Bouncy Castle archives it
+                                    loads, although no run opens a connection. The PDF converter loads
+                                    the PDF reader when it is loaded itself, and the reader loads
+                                    OpenSSL along with it, for decrypting an encrypted PDF file, whether
+                                    a document imports a page of one or not. Without it every conversion
+                                    to PDF ends in an error.
+                                -->
+                                <filter>
+                                    <artifact>org.jruby:jruby-stdlib</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/VERSION</exclude>
+                                        <exclude>META-INF/jruby.home/bin/*.bat</exclude>
+                                        <exclude>META-INF/jruby.home/bin/*.dll</exclude>
+                                        <exclude>META-INF/jruby.home/bin/*.exe</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/stdlib/libfixposix/binary/armv6-linux/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/stdlib/libfixposix/binary/armv7-linux/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/stdlib/libfixposix/binary/x86-freebsd/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/stdlib/libfixposix/binary/x86-linux/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/stdlib/libfixposix/binary/x86_64-darwin/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/stdlib/libfixposix/binary/x86_64-freebsd/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/gems/shared/cache/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/stdlib/bundler/man/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/stdlib/bundler/templates/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/stdlib/rdoc/generator/template/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/gems/shared/gems/*/doc/**</exclude>
+                                        <exclude>META-INF/jruby.home/lib/ruby/gems/shared/gems/minitest-5.15.0/test/**</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

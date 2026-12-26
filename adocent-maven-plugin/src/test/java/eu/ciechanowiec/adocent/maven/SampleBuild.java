@@ -1,0 +1,154 @@
+package eu.ciechanowiec.adocent.maven;
+
+import java.lang.management.ManagementFactory;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import lombok.SneakyThrows;
+
+/**
+ * A project of its own that lints its documents with the plugin this build packaged.
+ *
+ * <p>Maven runs the project offline. A local repository inside the workspace holds the archives this build
+ * packaged, without the project files they are published with, and every library comes from the local
+ * repository this build filled.
+ *
+ * @param workspace the directory that holds the project and its local repository
+ */
+record SampleBuild(Path workspace) {
+
+    private static final String VERSION = System.getProperty("adocent.version");
+
+    private static final Path CHECKOUT = Path.of("..").toAbsolutePath().normalize();
+
+    private static final String GROUP = "eu/ciechanowiec";
+
+    /**
+     * Sets a project up whose plugin lints the given documents.
+     *
+     * @param workspace the directory to hold the project
+     * @param documents the documents the plugin is configured with
+     * @return the project
+     */
+    @SneakyThrows
+    static SampleBuild linting(Path workspace, String... documents) {
+        SampleBuild build = new SampleBuild(workspace);
+        Files.createDirectories(build.project());
+        for (String artifact : List.of("adocent", "adocent-models", "adocent-maven-plugin")) {
+            Path target = CHECKOUT.resolve(artifact).resolve("target");
+            Files.copy(target.resolve(fileOf(artifact, ".jar")), build.installed(artifact, ".jar"));
+        }
+        Files.copy(Path.of("pom.xml"), build.installed("adocent-maven-plugin", ".pom"));
+        String listed = Stream.of(documents).map("<document>%s</document>"::formatted).collect(Collectors.joining());
+        Files.writeString(
+            build.project().resolve("pom.xml"), """
+                <project xmlns="http://maven.apache.org/POM/4.0.0">
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>sample</groupId>
+                  <artifactId>sample</artifactId>
+                  <version>1</version>
+                  <packaging>pom</packaging>
+                  <build><plugins><plugin>
+                    <groupId>eu.ciechanowiec</groupId>
+                    <artifactId>adocent-maven-plugin</artifactId>
+                    <version>%s</version>
+                    <configuration><documents>%s</documents></configuration>
+                    <executions><execution><goals><goal>lint</goal></goals></execution></executions>
+                  </plugin></plugins></build>
+                </project>
+                """.formatted(VERSION, listed)
+        );
+        Path standalone = CHECKOUT.resolve("adocent-standalone").resolve("target").resolve("adocent.jar");
+        build.required(
+            Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+            "--sun-misc-unsafe-memory-access=allow", "-jar", standalone.toString(), "init"
+        );
+        return build;
+    }
+
+    Path project() {
+        return this.workspace().resolve("project");
+    }
+
+    /**
+     * Gives the path of a file of this build in the local repository of the project.
+     *
+     * @param artifact the artifact the file belongs to
+     * @param suffix   the end of the file name
+     * @return the path, whose directory exists
+     */
+    @SneakyThrows
+    Path installed(String artifact, String suffix) {
+        Path directory = this.workspace().resolve("repository").resolve(GROUP).resolve(artifact).resolve(VERSION);
+        return Files.createDirectories(directory).resolve(fileOf(artifact, suffix));
+    }
+
+    /**
+     * Runs the build of the project.
+     *
+     * @param variables the variables Maven is started with in addition to its own
+     * @param arguments the arguments Maven is given in addition to the phase
+     * @return the exit code of Maven and everything it wrote
+     */
+    Outcome verified(Map<String, String> variables, String... arguments) {
+        return this.ran(
+            variables,
+            Stream.concat(
+                Stream.of(
+                    Path.of(System.getProperty("adocent.maven.home"), "bin", "mvn").toString(), "--batch-mode",
+                    "--offline", "--global-settings", CHECKOUT.resolve(".mvn").resolve("settings.xml").toString(),
+                    "-Dmaven.repo.local=" + this.workspace().resolve("repository"),
+                    "-Dmaven.repo.local.tail=" + System.getProperty("adocent.local.repository"), "verify"
+                ), Stream.of(arguments)
+            ).toList()
+        );
+    }
+
+    private void required(String... command) {
+        Outcome outcome = this.ran(Map.of(), List.of(command));
+        if (outcome.code() != 0) {
+            throw new IllegalStateException(outcome.output());
+        }
+    }
+
+    /*
+     * The coverage agent of this process goes into Maven as well, because that is where the plugin runs.
+     */
+    @SneakyThrows
+    private Outcome ran(Map<String, String> variables, List<String> command) {
+        Path output = Files.createTempFile(this.workspace(), "output", ".txt");
+        ProcessBuilder builder = new ProcessBuilder(command).directory(this.project().toFile())
+            .redirectErrorStream(true).redirectOutput(output.toFile());
+        builder.environment().putAll(
+            Map.of(
+                "JAVA_HOME", System.getProperty("java.home"), "MAVEN_ARGS", "", "MAVEN_OPTS",
+                "-Xmx4g " + ManagementFactory.getRuntimeMXBean().getInputArguments().stream()
+                    .filter(argument -> argument.startsWith("-javaagent:")).collect(Collectors.joining(" ")),
+                "GIT_CONFIG_GLOBAL", "/dev/null", "GIT_CONFIG_NOSYSTEM", "1", "GIT_CONFIG_COUNT", "2",
+                "GIT_CONFIG_KEY_0", "user.name", "GIT_CONFIG_VALUE_0", "adocent"
+            )
+        );
+        builder.environment().putAll(
+            Map.of("GIT_CONFIG_KEY_1", "user.email", "GIT_CONFIG_VALUE_1", "adocent@example.invalid")
+        );
+        builder.environment().putAll(variables);
+        int code = builder.start().waitFor();
+        return new Outcome(code, Files.readString(output));
+    }
+
+    private static String fileOf(String artifact, String suffix) {
+        return artifact + "-" + VERSION + suffix;
+    }
+
+    /**
+     * How a process ended.
+     *
+     * @param code   the exit code
+     * @param output everything it wrote
+     */
+    record Outcome(int code, String output) {
+    }
+}

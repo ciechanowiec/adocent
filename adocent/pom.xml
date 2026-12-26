@@ -1,0 +1,845 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>eu.ciechanowiec</groupId>
+        <artifactId>airness-parent-java</artifactId>
+        <version>1.0.20-SNAPSHOT</version>
+        <relativePath/>
+    </parent>
+
+    <artifactId>adocent</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>adocent</name>
+    <description>Utilitarian non-fiction prose toolkit for AsciiDoc</description>
+    <url>https://github.com/ciechanowiec/adocent</url>
+    <inceptionYear>2026</inceptionYear>
+
+    <licenses>
+        <license>
+            <name>MIT-0</name>
+            <url>https://spdx.org/licenses/MIT-0.html</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <name>Herman Ciechanowiec</name>
+            <email>herman@ciechanowiec.eu</email>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/ciechanowiec/adocent.git</connection>
+        <developerConnection>scm:git:git@github.com:ciechanowiec/adocent.git</developerConnection>
+        <url>https://github.com/ciechanowiec/adocent</url>
+    </scm>
+
+    <properties>
+        <!--
+            The watch preview's scripts and stylesheet, written in TypeScript and checked by the node gates.
+            The build compiles them into the archive beside the page that loads them.
+        -->
+        <airness.node.projects>src/main/frontend</airness.node.projects>
+        <airness.package.root>eu.ciechanowiec.adocent</airness.package.root>
+        <!--
+            The end-to-end specification lint runs every built-in rule over the full product
+            specification. Its normal runtime can exceed the 30-second default, so 60 seconds keeps
+            the test bounded while leaving enough headroom for supported machines.
+        -->
+        <airness.test.timeout>60 s</airness.test.timeout>
+        <!--
+            The two libraries LanguageTool brings along whose versions this build raises, declared
+            where the managed entries reading them are stated below.
+        -->
+        <jackson2.version>2.18.9</jackson2.version>
+        <opennlp.version>2.5.12</opennlp.version>
+        <!--
+            The logging facade PDFBox writes its warnings through, held at the 1.4.0 PDFBox asks for
+            rather than the 1.2 the sentence segmenter asks for. From 1.3 on it hands its messages to
+            SLF4J, whose no-operation binding adocent brings, rather than to standard error, where a run
+            writes only its own diagnostics.
+        -->
+        <commons-logging.version>1.4.0</commons-logging.version>
+        <!--
+            The bytecode library both JRuby and the WebAssembly compiler generate classes with. JRuby is
+            published against 9.7.1 and the compiler against 9.9.1, and the library keeps every release
+            able to write what an earlier one wrote, so both run on the later one.
+        -->
+        <asm.version>9.9.1</asm.version>
+        <!--
+            The libraries adocent runs with ask for these in more than one version, and a run loads one copy
+            of each class, so each is held at the highest version any of them asks for.
+        -->
+        <jackson-annotations.version>2.22</jackson-annotations.version>
+        <guava.version>33.5.0-jre</guava.version>
+        <commons-lang3.version>3.18.0</commons-lang3.version>
+        <slf4j.version>2.0.18</slf4j.version>
+        <opentelemetry.version>1.42.1</opentelemetry.version>
+        <intellij-annotations.version>12.0</intellij-annotations.version>
+        <!--
+            The runtime that executes the recognition models inside the Java process. Its one archive
+            carries the native library of every platform it is published for.
+        -->
+        <onnxruntime.version>1.29.0</onnxruntime.version>
+        <json-schema-validator.version>3.0.7</json-schema-validator.version>
+        <!--
+            The ImageIO plugin that decodes a WEBP archive, which the Java runtime alone can't read.
+        -->
+        <imageio-webp.version>3.12.0</imageio-webp.version>
+        <picocli.version>4.7.7</picocli.version>
+        <segment.version>2.0.3</segment.version>
+        <!--
+            The AsciiDoc parser. Property order follows first use, so it is declared where the
+            dependency reading it is declared.
+        -->
+        <asciidoctorj.version>3.0.1</asciidoctorj.version>
+        <!--
+            The PDF backend beside the parser above, pinned so that the styling the conversion is proven
+            against is the styling a conversion renders with.
+        -->
+        <asciidoctorj-pdf.version>2.3.23</asciidoctorj-pdf.version>
+        <!--
+            The reader of the text layer of an archived PDF, so the words, their boxes and the pages a
+            quote is searched in come from one pinned library inside the process rather than from
+            whichever external tool a host installed.
+        -->
+        <pdfbox.version>3.0.8</pdfbox.version>
+        <!--
+            The ImageIO plugin of the PDFBox project that decodes a scan stored as JBIG2, which PDFBox
+            alone renders as a blank page.
+        -->
+        <jbig2-imageio.version>3.0.5</jbig2-imageio.version>
+        <!--
+            The WebAssembly runtime that runs the JPEG 2000 decoder adocent carries, OpenJPEG compiled to
+            WebAssembly, translated into Java bytecode so it runs at the speed of compiled Java.
+        -->
+        <chicory.version>1.7.5</chicory.version>
+        <!--
+            The version this release pins, so the engine a run loads is the engine it was written
+            against.
+        -->
+        <languagetool.version>6.8</languagetool.version>
+        <snakeyaml-engine.version>3.1.1</snakeyaml-engine.version>
+        <jackson.version>3.2.1</jackson.version>
+        <!--
+            Where the harness registry executions below write the port they serve on and find the tarball
+            they serve. Both go together with those executions.
+        -->
+        <harness.registry.port.file>${project.build.directory}/registry.port</harness.registry.port.file>
+        <harness.tarball>${settings.localRepository}/eu/ciechanowiec/airness-node/${project.parent.version}/airness-node-${project.parent.version}.tgz</harness.tarball>
+    </properties>
+
+    <!--
+        The versions LanguageTool brings along that this build raises. Each entry answers an advisory
+        Dependency-Check reports against the version LanguageTool asks for, and each names the first
+        release that answers it, so the raise is the smallest one that clears the report rather than
+        the newest release available. No scope is managed here, so each comes with the library
+        that asks for it.
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <!-- Held with the artifact below, which asks for the version it was published with. -->
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-core</artifactId>
+                <version>${jackson2.version}</version>
+            </dependency>
+            <dependency>
+                <!--
+                    CVE-2026-54512, CVE-2026-54513, CVE-2026-54514 and CVE-2026-54515 all reach the
+                    2.18 line, and 2.18.9 is the release of that line that answers all four.
+                -->
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>${jackson2.version}</version>
+            </dependency>
+            <dependency>
+                <!--
+                    CVE-2026-40682, CVE-2026-42027, CVE-2026-42440 and CVE-2026-63317 reach every
+                    release before 2.5.11, which is the first one that answers all four. The last of
+                    them names 2.5.10 in its own text and is recorded against 2.5.10 as well, so the
+                    release that answers it is the one after the one it reads as naming.
+                -->
+                <groupId>org.apache.opennlp</groupId>
+                <artifactId>opennlp-tools</artifactId>
+                <version>${opennlp.version}</version>
+            </dependency>
+            <dependency>
+                <!--
+                    Raised for what it does rather than for an advisory: the version the properties
+                    above explain keeps the warnings of PDFBox off standard error.
+                -->
+                <groupId>commons-logging</groupId>
+                <artifactId>commons-logging</artifactId>
+                <version>${commons-logging.version}</version>
+            </dependency>
+            <dependency>
+                <!-- Held at the release the properties above explain, with the rest of the library. -->
+                <groupId>org.ow2.asm</groupId>
+                <artifactId>asm</artifactId>
+                <version>${asm.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.ow2.asm</groupId>
+                <artifactId>asm-analysis</artifactId>
+                <version>${asm.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.ow2.asm</groupId>
+                <artifactId>asm-commons</artifactId>
+                <version>${asm.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.ow2.asm</groupId>
+                <artifactId>asm-tree</artifactId>
+                <version>${asm.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.ow2.asm</groupId>
+                <artifactId>asm-util</artifactId>
+                <version>${asm.version}</version>
+            </dependency>
+            <dependency>
+                <!--
+                    The annotations both generations of Jackson read, at the version the Jackson that
+                    reads the configuration and the catalogs asks for.
+                -->
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-annotations</artifactId>
+                <version>${jackson-annotations.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>${guava.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-lang3</artifactId>
+                <version>${commons-lang3.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-api</artifactId>
+                <version>${slf4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-api</artifactId>
+                <version>${opentelemetry.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <!-- The models the recognizer reads. They change apart from the code, so they are an artifact of their own. -->
+            <groupId>eu.ciechanowiec</groupId>
+            <artifactId>adocent-models</artifactId>
+            <version>${project.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <!-- Declares the regex flag contract, which only the compiler reads. -->
+            <groupId>com.intellij</groupId>
+            <artifactId>annotations</artifactId>
+            <version>${intellij-annotations.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <!--
+                The recognition models are ONNX graphs, and this is the runtime that executes them. It
+                carries a native library for every platform it is published for, those the installer
+                accepts among them, so a lint runs on each of them.
+            -->
+            <groupId>com.microsoft.onnxruntime</groupId>
+            <artifactId>onnxruntime</artifactId>
+            <version>${onnxruntime.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <!-- The configuration schema is a JSON Schema Draft 2020-12 document. -->
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>${json-schema-validator.version}</version>
+            <scope>compile</scope>
+            <exclusions>
+                <exclusion>
+                    <!--
+                        Only a JSON schema and a JSON tree ever reach the validator, so its YAML input
+                        format is unused. Dropping it also drops a second YAML engine, which would
+                        otherwise sit beside the one the configuration file is actually read with.
+                    -->
+                    <groupId>tools.jackson.dataformat</groupId>
+                    <artifactId>jackson-dataformat-yaml</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <!--
+                A WEBP archive is decoded by this ImageIO plugin, which registers itself with the
+                runtime through the service loader. Nothing imports it, which is why it is a runtime
+                rather than a compile dependency.
+            -->
+            <groupId>com.twelvemonkeys.imageio</groupId>
+            <artifactId>imageio-webp</artifactId>
+            <version>${imageio-webp.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>info.picocli</groupId>
+            <artifactId>picocli</artifactId>
+            <version>${picocli.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <!-- The existing LanguageTool segmenter reads its embedded rules with Unicode boundaries. -->
+            <groupId>net.loomchild</groupId>
+            <artifactId>segment</artifactId>
+            <version>${segment.version}</version>
+            <scope>compile</scope>
+            <exclusions>
+                <!--
+                    This direct path must preserve the JAXB ownership already declared on the
+                    LanguageTool path: jaxb-impl carries the core, jaxb-api supplies the binding API,
+                    and jakarta.activation carries the activation API.
+                -->
+                <exclusion>
+                    <groupId>com.sun.xml.bind</groupId>
+                    <artifactId>jaxb-core</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>jakarta.xml.bind</groupId>
+                    <artifactId>jakarta.xml.bind-api</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>javax.activation</groupId>
+                    <artifactId>javax.activation-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <!--
+                The parser that builds the AsciidoctorJ abstract syntax tree the document model is read
+                from, run on the JRuby it brings along. The code is written against the interfaces of
+                the artifact below, and the runtime finds this implementation through the service
+                loader, so nothing compiles against it.
+            -->
+            <groupId>org.asciidoctor</groupId>
+            <artifactId>asciidoctorj</artifactId>
+            <version>${asciidoctorj.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <!--
+                The parsed tree the model is built from is declared here, while the parser that
+                returns it travels in the artifact above. Both carry the one version.
+            -->
+            <groupId>org.asciidoctor</groupId>
+            <artifactId>asciidoctorj-api</artifactId>
+            <version>${asciidoctorj.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <!--
+                The PDF backend the conversion renders with, which the parser loads by name.
+            -->
+            <groupId>org.asciidoctor</groupId>
+            <artifactId>asciidoctorj-pdf</artifactId>
+            <version>${asciidoctorj-pdf.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <!--
+                Reads the text layer of an archived PDF with the box of every word, and renders the
+                pages of a PDF without one.
+            -->
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>${pdfbox.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <!--
+                Parses the one font PDFBox carries, which every font a PDF leaves out is drawn with, so a
+                run never reads the fonts installed on the machine. It comes with PDFBox at its version.
+            -->
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>fontbox</artifactId>
+            <version>${pdfbox.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <!-- Holds the bytes of that font while it is parsed. It comes with PDFBox at its version. -->
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox-io</artifactId>
+            <version>${pdfbox.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <!--
+                Decodes a scanned page stored as JBIG2 when the pages of a PDF without a text layer are
+                rendered for recognition. It registers itself with the runtime through the service
+                loader and nothing imports it, so it is a runtime dependency like the WEBP decoder.
+            -->
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>jbig2-imageio</artifactId>
+            <version>${jbig2-imageio.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <!--
+                Runs the JPEG 2000 decoder adocent carries as WebAssembly: the runtime, the system
+                interface the module is linked against, and the compiler that translates the module
+                into Java bytecode.
+            -->
+            <groupId>com.dylibso.chicory</groupId>
+            <artifactId>runtime</artifactId>
+            <version>${chicory.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.dylibso.chicory</groupId>
+            <artifactId>wasi</artifactId>
+            <version>${chicory.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.dylibso.chicory</groupId>
+            <artifactId>wasm</artifactId>
+            <version>${chicory.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.dylibso.chicory</groupId>
+            <artifactId>compiler</artifactId>
+            <version>${chicory.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <!--
+                The rules and the dictionary an English document is checked against. The language
+                itself is extended, so that a match writes out its suggestions only when they are read.
+            -->
+            <groupId>org.languagetool</groupId>
+            <artifactId>language-en</artifactId>
+            <version>${languagetool.version}</version>
+            <scope>compile</scope>
+            <exclusions>
+                <!-- Annotations a compiler reads and discards. -->
+                <exclusion>
+                    <groupId>com.google.code.findbugs</groupId>
+                    <artifactId>jsr305</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <!--
+                The rules and the dictionary a Polish document is checked against. The grammar engine
+                finds the language through the file the module names its languages in, so nothing
+                compiles against the module.
+            -->
+            <groupId>org.languagetool</groupId>
+            <artifactId>language-pl</artifactId>
+            <version>${languagetool.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <!--
+                The rules of the LanguageTool group and the vocabulary a spelling rule accepts are
+                read off a started engine.
+            -->
+            <groupId>org.languagetool</groupId>
+            <artifactId>languagetool-core</artifactId>
+            <version>${languagetool.version}</version>
+            <scope>compile</scope>
+            <exclusions>
+                <exclusion>
+                    <!--
+                        LanguageTool asks for two generations of JAXB at once. This one binds against
+                        the jakarta.xml.bind API of version four, which the same tree then holds back
+                        to version two, so nothing on this classpath can load it. What it does reach
+                        is the copies of txw2 and of the istack runtime that the version two engine
+                        already carries, so it is removed rather than left to shadow them.
+                    -->
+                    <groupId>org.glassfish.jaxb</groupId>
+                    <artifactId>jaxb-runtime</artifactId>
+                </exclusion>
+                <exclusion>
+                    <!-- The core of the version two engine, which jaxb-impl already carries. -->
+                    <groupId>com.sun.xml.bind</groupId>
+                    <artifactId>jaxb-core</artifactId>
+                </exclusion>
+                <exclusion>
+                    <!-- The activation API, which the jakarta.activation implementation states. -->
+                    <groupId>javax.activation</groupId>
+                    <artifactId>javax.activation-api</artifactId>
+                </exclusion>
+                <exclusion>
+                    <!--
+                        The same API under a second name. Both artifacts declare the javax.xml.bind
+                        package, and the sentence tokenizer loads that package on the first call, so
+                        one of the two has to stay and the other has to go.
+                    -->
+                    <groupId>jakarta.xml.bind</groupId>
+                    <artifactId>jakarta.xml.bind-api</artifactId>
+                </exclusion>
+                <exclusion>
+                    <!--
+                        The network transport of the telemetry the grammar engine reports to a
+                        collector, which a run that opens no network connection never reaches. It is
+                        left out here rather than only out of the standalone JAR: its service file
+                        registers a name resolver under the name grpc-core registers its own, and the
+                        artifact check reads both as copies of which that JAR kept one.
+                    -->
+                    <groupId>io.grpc</groupId>
+                    <artifactId>grpc-netty-shaded</artifactId>
+                </exclusion>
+                <!--
+                    What no run reaches, so neither the archive of adocent nor its lock names it: the
+                    annotations a compiler reads and discards, the metrics the grammar engine keeps for a
+                    server, the index it searches as a developer tool, and the native spell checker it
+                    offers languages without a dictionary of their own, whereas English and Polish are
+                    spelled against the dictionaries their language modules carry. The tests run without
+                    them as every run does. An artifact adocent does not bring is an artifact nobody has
+                    to read an advisory about.
+                -->
+                <exclusion>
+                    <groupId>com.gitlab.dumonts</groupId>
+                    <artifactId>hunspell</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.google.code.findbugs</groupId>
+                    <artifactId>jsr305</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.google.errorprone</groupId>
+                    <artifactId>error_prone_annotations</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.google.j2objc</groupId>
+                    <artifactId>j2objc-annotations</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.intellij</groupId>
+                    <artifactId>annotations</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>io.github.resilience4j</groupId>
+                    <artifactId>resilience4j-circuitbreaker</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>io.github.resilience4j</groupId>
+                    <artifactId>resilience4j-micrometer</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>io.micrometer</groupId>
+                    <artifactId>micrometer-registry-prometheus</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>io.prometheus</groupId>
+                    <artifactId>simpleclient</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>io.prometheus</groupId>
+                    <artifactId>simpleclient_guava</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.lucene</groupId>
+                    <artifactId>lucene-backward-codecs</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.lucene</groupId>
+                    <artifactId>lucene-core</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>animal-sniffer-annotations</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <!--
+                The schema validator logs through SLF4J. Without a binding it writes a warning of its
+                own to standard error, which would break the rule that a run reports one diagnostic.
+            -->
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-nop</artifactId>
+            <version>${slf4j.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <!-- The configuration file is read under the YAML 1.2 Core Schema, which this parser implements. -->
+            <groupId>org.snakeyaml</groupId>
+            <artifactId>snakeyaml-engine</artifactId>
+            <version>${snakeyaml-engine.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <!-- Reading the rule catalog reports a malformed resource through JacksonException. -->
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-core</artifactId>
+            <version>${jackson.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <!-- The schema validator reads a JSON tree, and the rule catalog is a JSON resource. -->
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
+            <scope>compile</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <resources>
+            <!-- The host usage command reads the product manual beside the packaged reference catalogs. -->
+            <resource>
+                <directory>${project.basedir}/..</directory>
+                <targetPath>usage</targetPath>
+                <filtering>false</filtering>
+                <includes>
+                    <include>README.adoc</include>
+                </includes>
+            </resource>
+            <!--
+                Only what the build itself states is filtered: the version this JAR was built as, and
+                the version the configuration file declares. Every other
+                resource is copied byte for byte, because a controlled initialization resource is
+                compared byte for byte against the file it was written to and a filtered copy of one
+                would never match. The configuration file is an initialized one, which nothing compares
+                that way. A filtered resource may hold no literal ${...} and no pair of @ characters,
+                because Maven resolves both of those as expressions.
+            -->
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>host/jar-version.txt</exclude>
+                    <exclude>initialization/.adocent/adocent.yaml</exclude>
+                </excludes>
+            </resource>
+            <!--
+                The page and stylesheets of the watch preview, which the frontend project owns, travel beside the
+                modules its build compiles into the same directory.
+            -->
+            <resource>
+                <directory>src/main/frontend/src</directory>
+                <targetPath>watch</targetPath>
+                <filtering>false</filtering>
+                <includes>
+                    <include>*.css</include>
+                    <include>*.html</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>host/jar-version.txt</include>
+                    <include>initialization/.adocent/adocent.yaml</include>
+                </includes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <!--
+                    Compiles the TypeScript modules of the watch preview into the directory the preview
+                    server reads them from, on the Node the harness pins.
+                -->
+                <groupId>eu.ciechanowiec</groupId>
+                <artifactId>airness-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>adocent-preview-modules</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>node-run</goal>
+                        </goals>
+                        <configuration>
+                            <project>src/main/frontend</project>
+                            <script>build</script>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!--
+                    A SNAPSHOT of @airness/node is never published to a registry, so while the project
+                    inherits a SNAPSHOT parent these executions serve the tarball from the local Maven
+                    repository, and a lockfile that no longer matches it is refreshed and the build stops,
+                    so the next build runs on the refreshed lock. They go once the parent is a release.
+                -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>harness-registry-reset</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>sh</executable>
+                            <arguments>
+                                <argument>-c</argument>
+                                <argument>set -eu; mkdir -p "$(dirname "$0")"; rm -f "$0"; test -s "$1" || { echo 'Install the local Airness artifacts before verification' &gt;&amp;2; exit 1; }</argument>
+                                <argument>${harness.registry.port.file}</argument>
+                                <argument>${harness.tarball}</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>harness-registry</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>python3</executable>
+                            <async>true</async>
+                            <asyncDestroyOnShutdown>true</asyncDestroyOnShutdown>
+                            <arguments>
+                                <argument>${project.basedir}/src/main/frontend/.airness/npm-registry.py</argument>
+                                <argument>--port-file</argument>
+                                <argument>${harness.registry.port.file}</argument>
+                                <argument>--npmrc</argument>
+                                <argument>${project.basedir}/src/main/frontend/.npmrc</argument>
+                                <argument>--scope</argument>
+                                <argument>@airness</argument>
+                                <argument>--fresh</argument>
+                                <argument>${harness.tarball}</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>harness-registry-ready</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>sh</executable>
+                            <arguments>
+                                <argument>-c</argument>
+                                <argument>waited=0; until [ -s "$0" ]; do [ "$waited" -ge 300 ] &amp;&amp; { echo 'The local registry did not start' &gt;&amp;2; exit 1; }; sleep 0.1; waited=$((waited + 1)); done</argument>
+                                <argument>${harness.registry.port.file}</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>harness-lock-refresh</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>sh</executable>
+                            <arguments>
+                                <argument>-c</argument>
+                                <argument>pnpm="$(command -v pnpm)" || { echo 'The lock refresh runs the pnpm of the Airness toolchain, and no pnpm is on the path; build through sh .airness/toolchain.sh run mvn, or in the dev container' &gt;&amp;2; exit 1; }; exec python3 "$0" --refresh-with "$pnpm" --lockfile "$1" --fresh "$2"</argument>
+                                <argument>${project.basedir}/src/main/frontend/.airness/npm-registry.py</argument>
+                                <argument>${project.basedir}/src/main/frontend/pnpm-lock.yaml</argument>
+                                <argument>${harness.tarball}</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <!--
+                            Writes the lock the archive carries: the coordinates and the SHA-256 digest of
+                            every library this build ran with. Whoever starts adocent from its small archive
+                            fetches those files and no others, so a release runs on what it was tested with.
+                        -->
+                        <id>adocent-lock</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>sh</executable>
+                            <arguments>
+                                <argument>${project.basedir}/src/main/lock/libraries.sh</argument>
+                                <argument>${project.build.directory}/libraries.txt</argument>
+                                <argument>${project.build.outputDirectory}/META-INF/adocent/libraries.lock</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!--
+                    Offers the isolated Git account, the outcome of a run and the reading of a written PDF to
+                    the tests of the standalone archive, which lie beside that archive.
+                -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>adocent-test-support</id>
+                        <goals>
+                            <goal>test-jar</goal>
+                        </goals>
+                        <configuration>
+                            <includes>
+                                <include>eu/ciechanowiec/adocent/cli/Outcome.class</include>
+                                <include>eu/ciechanowiec/adocent/host/IsolatedAccount.class</include>
+                                <include>eu/ciechanowiec/adocent/host/WrittenPdf.class</include>
+                            </includes>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!--
+                        The libraries adocent runs with use native loading and the supported
+                        compatibility access to sun.misc.Unsafe. Java 25 reports either use unless the
+                        process grants it explicitly. The launcher and the Maven plugin give the
+                        same two grants, so tests exercise those libraries under the runtime contract
+                        without writing dependency warnings around their own output. Late evaluation
+                        keeps the JaCoCo agent that the inherited harness adds to argLine.
+                    -->
+                    <argLine>
+                        @{argLine}
+                        --enable-native-access=ALL-UNNAMED
+                        --sun-misc-unsafe-memory-access=allow
+                    </argLine>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!--
+                    Lists every library a run reads, with the file each one was resolved to, a phase before
+                    the lock above is written from the list. The inherited configuration of the plugin skips it along with the tests,
+                    for the checks it runs. This list is no check: an archive packaged with the tests
+                    skipped has to carry its lock all the same.
+                -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>adocent-resolved-libraries</id>
+                        <phase>process-classes</phase>
+                        <goals>
+                            <goal>list</goal>
+                        </goals>
+                        <configuration>
+                            <skip>false</skip>
+                            <includeScope>runtime</includeScope>
+                            <outputAbsoluteArtifactFilename>true</outputAbsoluteArtifactFilename>
+                            <outputFile>${project.build.directory}/libraries.txt</outputFile>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

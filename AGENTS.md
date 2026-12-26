@@ -29,23 +29,31 @@ Each directory a module lists in `airness.node.projects` is a node project. In i
 
 `README.adoc`, together with the source resources it includes, is the authoritative usage specification. Do not add behavior that it does not define. The writing guideline governs the manual as well as documents produced with adocent.
 
+## Modules
+
+- `adocent` is the application. Its JAR carries no library and names every one in `META-INF/adocent/libraries.lock`, which the build writes from the libraries it resolved.
+- `adocent-models` holds the text recognition models, which change apart from the code.
+- `adocent-standalone` is the one executable JAR that carries every library. The installer installs it.
+- `adocent-maven-plugin` lints within a Maven build. It fetches the files the lock names and never resolves them through the project files of the libraries, because LanguageTool declares a repository of its own there that every build would then ask.
+
 ## Usage contracts
 
 - Keep writer-facing instructions and reference material in the manual. Keep maintainer guidance here.
-- The files under `src/main/resources/reference/` are shared contracts, not copies of README tables. Change a contract at its source and update its consumers and conformance checks together.
+- The files under `adocent/src/main/resources/reference/` are shared contracts, not copies of README tables. Change a contract at its source and update its consumers and conformance checks together.
 - The JSON catalogs describe what adocent accepts and checks. Java implements their behavior. Do not introduce reflective command dispatch or project-configurable catalog replacement.
-- `src/main/resources/reference/adocent.schema.json` is the canonical schema shared by the manual and runtime validation. Initialization does not copy the schema into a writing project's `.adocent/`.
+- `adocent/src/main/resources/reference/adocent.schema.json` is the canonical schema shared by the manual and runtime validation. Initialization does not copy the schema into a writing project's `.adocent/`.
 - The project-file catalog declares the layout that lint requires. Change the layout there.
-- Initialization templates remain under `src/main/resources/initialization/`. The starter README is a writer's document template, distinct from this repository's product manual.
+- Initialization templates remain under `adocent/src/main/resources/initialization/`. The starter README is a writer's document template, distinct from this repository's product manual.
 - A catalog entry that references localized wording uses the stable identifiers from `wording.json`. Preserve their identity across languages. Keep source titles and quoted evidence untranslated.
 
 ## Runtime boundaries
 
 - The installed host launcher runs the executable JAR, which carries every Java library and the recognition models without relocating any package. A library offered only under the GNU Lesser General Public License travels whole as its own archive under `adocent-lib/` and is never merged into the JAR, so whoever receives the JAR can replace it. The manifest names those archives on the class path. The installer unpacks them beside the JAR, so the class loader of the application and the startup cache cover them. `Bootstrap` unpacks them into the run's temporary directory when nothing is beside the JAR. Every command, DOCX conversion included, executes in the launcher's process. Only macOS on Apple Silicon and Linux on x64 or arm64 are supported, the platforms the JAR carries a native ONNX Runtime for, and the installer refuses a Java running on any other. The preview's server and the worker that renders and lints for it share that process and speak to each other over in-process pipes.
-- The installer trains the launcher's startup cache through the launcher itself, so the cache and every later run share their JVM options. The options include no limit on the compiler tiers: a cache trained with the first tier alone doubled the time of a PDF conversion, and `TracedRun` starts the archive with the same options.
+- The installer trains the launcher's startup cache through the launcher itself, so the cache and every later run share their JVM options. The options include no limit on the compiler tiers: a cache trained with the first tier alone doubled the time of a PDF conversion, and `TracedRun` starts the archive with the same options. `LintProcess` in `adocent-maven-plugin` repeats the heap limit and the access to `sun.misc.Unsafe`, but uses no cache.
 - Git initialization, identity, hooks, signing, and opening the browser belong to the host account. Lint, conversion, and the preview must preserve repository path checks, reject symbolic links other than those the project-file catalog declares, and remain offline. A lint, a conversion, or a preview reads no file outside the repository apart from the application, Java, and its own temporary files, and `OfflineLintIT`, `OfflineConvertIT`, and `OfflineWatchIT` prove that from the packaged JAR. The entry point confines name lookups, and the document engine points JRuby's Java library lookup at the JAR before it starts the Ruby runtime. Flight Recorder does not see what JRuby reads through native calls, so those tests also judge a run by what it produced from a home directory set with traps.
-- The declarations under `src/main/embedded/` name the Ruby gems that AsciidoctorJ, AsciidoctorJ PDF and JRuby embed without a license file, at the versions those libraries carry, so an upgrade of one of them rewrites the affected declarations from the license files of the new gem releases.
-- The preview's page, scripts, and stylesheets belong to the node project in `src/main/frontend/`. The build places them together in the archive's `watch/` directory, and the preview server answers for every module and stylesheet there.
+- The declarations under `adocent-standalone/src/main/embedded/` name the Ruby gems that AsciidoctorJ, AsciidoctorJ PDF and JRuby embed without a license file, at the versions those libraries carry, so an upgrade of one of them rewrites the affected declarations from the license files of the new gem releases.
+- The third-party notices of the standalone JAR name what that module declares. A font, a model or another third-party file of a sibling module instead travels with its own declaration beside it and the text of its license under `META-INF/licenses/`.
+- The preview's page, scripts, and stylesheets belong to the node project in `adocent/src/main/frontend/`. The build places them together in the archive's `watch/` directory, and the preview server answers for every module and stylesheet there.
 - Keep source extraction and rendering algorithms beside their implementation. Public coverage, accepted formats, author actions, and observable limitations belong in the manual and catalogs.
 
 ## Verification evidence

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>eu.ciechanowiec</groupId>
+        <artifactId>airness-parent</artifactId>
+        <version>1.0.20-SNAPSHOT</version>
+        <relativePath/>
+    </parent>
+
+    <artifactId>adocent-models</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>adocent-models</name>
+    <description>Text recognition models that adocent reads scanned sources with</description>
+    <url>https://github.com/ciechanowiec/adocent</url>
+    <inceptionYear>2026</inceptionYear>
+
+    <licenses>
+        <license>
+            <name>MIT-0</name>
+            <url>https://spdx.org/licenses/MIT-0.html</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <name>Herman Ciechanowiec</name>
+            <email>herman@ciechanowiec.eu</email>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/ciechanowiec/adocent.git</connection>
+        <developerConnection>scm:git:git@github.com:ciechanowiec/adocent.git</developerConnection>
+        <url>https://github.com/ciechanowiec/adocent</url>
+    </scm>
+
+    <properties>
+        <airness.package.root>eu.ciechanowiec.adocent</airness.package.root>
+    </properties>
+
+    <build>
+        <resources>
+            <!-- The text of the license the models are offered under. -->
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+            </resource>
+            <!-- What each model is and whose it is, beside the model it describes. -->
+            <resource>
+                <directory>src/main/downloads</directory>
+                <targetPath>models</targetPath>
+                <filtering>false</filtering>
+            </resource>
+            <!-- The models, which the build fetches and verifies below. -->
+            <resource>
+                <directory>${project.build.directory}/models</directory>
+                <targetPath>models</targetPath>
+                <filtering>false</filtering>
+                <includes>
+                    <include>PP-OCRv6_det_small.onnx</include>
+                    <include>PP-OCRv6_rec_small.onnx</include>
+                </includes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <!--
+                    Deletes the standalone JAR of the previous build as well. The installer installs that JAR
+                    when it is there, and each module is cleaned only when its turn comes, so a build that
+                    fails early would leave the old one to be installed. This module is always built first.
+                -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-clean-plugin</artifactId>
+                <configuration>
+                    <filesets>
+                        <fileset>
+                            <directory>${project.basedir}/../adocent-standalone/target</directory>
+                        </fileset>
+                    </filesets>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!--
+                    The recognizer reads the PP-OCRv6 small text detection and text recognition
+                    models, which no Maven artifact carries. The build fetches their pinned release
+                    and verifies every byte before the resources are copied into this archive, which every
+                    run and every test reads them from.
+                -->
+                <groupId>io.github.download-maven-plugin</groupId>
+                <artifactId>download-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>adocent-model-detection</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>wget</goal>
+                        </goals>
+                        <configuration>
+                            <url>https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.9.2/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx</url>
+                            <outputDirectory>${project.build.directory}/models</outputDirectory>
+                            <outputFileName>PP-OCRv6_det_small.onnx</outputFileName>
+                            <sha256>090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f</sha256>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>adocent-model-recognition</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>wget</goal>
+                        </goals>
+                        <configuration>
+                            <url>https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.9.2/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx</url>
+                            <outputDirectory>${project.build.directory}/models</outputDirectory>
+                            <outputFileName>PP-OCRv6_rec_small.onnx</outputFileName>
+                            <sha256>6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884</sha256>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

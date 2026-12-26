@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       release_version:
-        description: 'Version already declared in pom.xml'
+        description: 'Version every pom.xml already declares'
         required: true
         type: string
       publish:
@@ -75,23 +75,27 @@ jobs:
       - name: 'Install Maven 3.10.2'
         uses: ./.github/actions/install-maven
 
-      - name: 'Validate the version pom.xml declares'
+      - name: 'Validate the version the POMs declare'
+        # The JAR reports the version of the application module. The other modules name that module or are
+        # named by it at their own version, so one left behind fails the build below.
         env:
           RELEASE_VERSION: ${{ inputs.release_version }}
         run: |
           set -eu
-          declared_version="$(mvn --quiet help:evaluate -Dexpression=project.version -DforceStdout)"
-          if [ "$declared_version" != "$RELEASE_VERSION" ]; then
-            echo "pom.xml declares $declared_version, not $RELEASE_VERSION." >&2
-            exit 1
-          fi
+          for pom in pom.xml adocent/pom.xml; do
+            declared_version="$(mvn --quiet --file "$pom" help:evaluate -Dexpression=project.version -DforceStdout)"
+            if [ "$declared_version" != "$RELEASE_VERSION" ]; then
+              echo "$pom declares $declared_version, not $RELEASE_VERSION." >&2
+              exit 1
+            fi
+          done
 
       - name: 'Install the pinned report browser'
         uses: ./.github/actions/install-report-browser
 
       - name: 'Run Extended verification'
         # GitHub-hosted Ubuntu runners supply Docker for the Airness checks that run in containers, such as Gitleaks.
-        # The JAR this leaves in target/ is the one the tests ran over, and the one this run publishes.
+        # The JAR this leaves in adocent-standalone/target/ is the one the tests ran over, and the one this run publishes.
         run: mvn --batch-mode --no-transfer-progress clean verify -Pextended
 
       - name: 'Create and push the release tag'
@@ -122,7 +126,7 @@ jobs:
         # the record is written from the very bytes that are uploaded, by the run that produced them.
         run: |
           set -eu
-          cd target
+          cd adocent-standalone/target
           sha256sum adocent.jar > adocent.jar.sha256
           cat adocent.jar.sha256
 
@@ -133,7 +137,7 @@ jobs:
         # asks for both with: gh attestation verify adocent.jar --repo ciechanowiec/adocent
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: 'target/adocent.jar'
+          subject-path: 'adocent-standalone/target/adocent.jar'
 
       - name: 'Create the GitHub Release the installer downloads from'
         env:
@@ -143,9 +147,9 @@ jobs:
           set -eu
           if gh release view "$RELEASE_VERSION" >/dev/null 2>&1; then
             gh release upload "$RELEASE_VERSION" \
-              target/adocent.jar target/adocent.jar.sha256 --clobber
+              adocent-standalone/target/adocent.jar adocent-standalone/target/adocent.jar.sha256 --clobber
             exit 0
           fi
           gh release create "$RELEASE_VERSION" --verify-tag \
             --title "adocent // $RELEASE_VERSION" --notes '' \
-            target/adocent.jar target/adocent.jar.sha256
+            adocent-standalone/target/adocent.jar adocent-standalone/target/adocent.jar.sha256
