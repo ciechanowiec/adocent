@@ -55,11 +55,11 @@
         -->
         <airness.test.timeout>60 s</airness.test.timeout>
         <!--
-            The two libraries LanguageTool brings along whose versions this build raises, declared
+            The libraries LanguageTool brings along whose versions this build raises, declared
             where the managed entries reading them are stated below.
         -->
-        <jackson2.version>2.18.9</jackson2.version>
-        <opennlp.version>2.5.12</opennlp.version>
+        <jackson2.version>2.23.1</jackson2.version>
+        <opennlp.version>2.5.14</opennlp.version>
         <!--
             The logging facade PDFBox writes its warnings through, held at the 1.4.0 PDFBox asks for
             rather than the 1.2 the sentence segmenter asks for. From 1.3 on it hands its messages to
@@ -70,41 +70,43 @@
         <!--
             The bytecode library both JRuby and the WebAssembly compiler generate classes with. JRuby is
             published against 9.7.1 and the compiler against 9.9.1, and the library keeps every release
-            able to write what an earlier one wrote, so both run on the later one.
+            able to write what an earlier one wrote, so both run on a later one.
         -->
-        <asm.version>9.9.1</asm.version>
+        <asm.version>9.11.1</asm.version>
         <!--
             The libraries adocent runs with ask for these in more than one version, and a run loads one copy
-            of each class, so each is held at the highest version any of them asks for.
+            of each class, so each is held at one release, no older than any of them asks for.
         -->
-        <jackson-annotations.version>2.22</jackson-annotations.version>
-        <guava.version>33.5.0-jre</guava.version>
-        <commons-lang3.version>3.18.0</commons-lang3.version>
-        <slf4j.version>2.0.18</slf4j.version>
-        <opentelemetry.version>1.42.1</opentelemetry.version>
+        <jackson-annotations.version>2.23</jackson-annotations.version>
+        <guava.version>33.8.0-jre</guava.version>
+        <commons-lang3.version>3.22.0</commons-lang3.version>
+        <slf4j.version>2.0.20</slf4j.version>
+        <opentelemetry.version>1.69.1</opentelemetry.version>
+        <org-json.version>20261213</org-json.version>
+        <jackson.version>3.3.1</jackson.version>
+        <segment.version>2.0.4</segment.version>
         <intellij-annotations.version>12.0</intellij-annotations.version>
         <!--
             The runtime that executes the recognition models inside the Java process. Its one archive
             carries the native library of every platform it is published for.
         -->
-        <onnxruntime.version>1.29.0</onnxruntime.version>
-        <json-schema-validator.version>3.0.7</json-schema-validator.version>
+        <onnxruntime.version>1.32.0</onnxruntime.version>
+        <json-schema-validator.version>3.0.9</json-schema-validator.version>
         <!--
             The ImageIO plugin that decodes a WEBP archive, which the Java runtime alone can't read.
         -->
-        <imageio-webp.version>3.12.0</imageio-webp.version>
+        <imageio-webp.version>3.15.3</imageio-webp.version>
         <picocli.version>4.7.7</picocli.version>
-        <segment.version>2.0.3</segment.version>
         <!--
             The AsciiDoc parser. Property order follows first use, so it is declared where the
             dependency reading it is declared.
         -->
-        <asciidoctorj.version>3.0.1</asciidoctorj.version>
+        <asciidoctorj.version>3.1.0</asciidoctorj.version>
         <!--
             The PDF backend beside the parser above, pinned so that the styling the conversion is proven
             against is the styling a conversion renders with.
         -->
-        <asciidoctorj-pdf.version>2.3.23</asciidoctorj-pdf.version>
+        <asciidoctorj-pdf.version>2.3.28</asciidoctorj-pdf.version>
         <!--
             The reader of the text layer of an archived PDF, so the words, their boxes and the pages a
             quote is searched in come from one pinned library inside the process rather than from
@@ -126,8 +128,7 @@
             against.
         -->
         <languagetool.version>6.8</languagetool.version>
-        <snakeyaml-engine.version>3.1.1</snakeyaml-engine.version>
-        <jackson.version>3.2.1</jackson.version>
+        <snakeyaml-engine.version>3.2</snakeyaml-engine.version>
         <!--
             Where the harness registry executions below write the port they serve on and find the tarball
             they serve. Both go together with those executions.
@@ -137,11 +138,9 @@
     </properties>
 
     <!--
-        The versions LanguageTool brings along that this build raises. Each entry answers an advisory
-        Dependency-Check reports against the version LanguageTool asks for, and each names the first
-        release that answers it, so the raise is the smallest one that clears the report rather than
-        the newest release available. No scope is managed here, so each comes with the library
-        that asks for it.
+        The versions the libraries bring along that this build raises. An entry that names an advisory
+        answers one reported against the version a library asks for. Each is held at the newest release
+        that library runs on. No scope is managed here, so each comes with the library that asks for it.
     -->
     <dependencyManagement>
         <dependencies>
@@ -153,8 +152,9 @@
             </dependency>
             <dependency>
                 <!--
-                    CVE-2026-54512, CVE-2026-54513, CVE-2026-54514 and CVE-2026-54515 all reach the
-                    2.18 line, and 2.18.9 is the release of that line that answers all four.
+                    CVE-2026-54512, CVE-2026-54513, CVE-2026-54514, CVE-2026-54515, CVE-2026-19032,
+                    CVE-2026-68497, CVE-2026-83557, CVE-2026-91776 and CVE-2026-91777 reach the release
+                    LanguageTool asks for.
                 -->
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-databind</artifactId>
@@ -163,9 +163,8 @@
             <dependency>
                 <!--
                     CVE-2026-40682, CVE-2026-42027, CVE-2026-42440 and CVE-2026-63317 reach every
-                    release before 2.5.11, which is the first one that answers all four. The last of
-                    them names 2.5.10 in its own text and is recorded against 2.5.10 as well, so the
-                    release that answers it is the one after the one it reads as naming.
+                    release before 2.5.11, which is the first one that answers all four. The grammar engine is
+                    written against the 1.9 line, whose interface the 2.x line keeps.
                 -->
                 <groupId>org.apache.opennlp</groupId>
                 <artifactId>opennlp-tools</artifactId>
@@ -231,9 +230,33 @@
                 <version>${slf4j.version}</version>
             </dependency>
             <dependency>
+                <!-- CVE-2026-45292 and CVE-2026-118259 reach every release before 1.67.0. -->
                 <groupId>io.opentelemetry</groupId>
                 <artifactId>opentelemetry-api</artifactId>
                 <version>${opentelemetry.version}</version>
+            </dependency>
+            <dependency>
+                <!-- CVE-2026-59171 reaches every release before 20260719. -->
+                <groupId>org.json</groupId>
+                <artifactId>json</artifactId>
+                <version>${org-json.version}</version>
+            </dependency>
+            <dependency>
+                <!-- The Jackson declared below, which the schema validator asks for in an older release. -->
+                <groupId>tools.jackson.core</groupId>
+                <artifactId>jackson-core</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>tools.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+            <dependency>
+                <!-- The segmenter declared below, which the grammar engine asks for in an older release. -->
+                <groupId>net.loomchild</groupId>
+                <artifactId>segment</artifactId>
+                <version>${segment.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -328,14 +351,14 @@
         <dependency>
             <!--
                 The parser that builds the AsciidoctorJ abstract syntax tree the document model is read
-                from, run on the JRuby it brings along. The code is written against the interfaces of
-                the artifact below, and the runtime finds this implementation through the service
-                loader, so nothing compiles against it.
+                from, run on the JRuby it brings along. The engine is started and its Ruby extensions are
+                registered through the interfaces of this implementation, while everything else is
+                written against the interfaces of the artifact below.
             -->
             <groupId>org.asciidoctor</groupId>
             <artifactId>asciidoctorj</artifactId>
             <version>${asciidoctorj.version}</version>
-            <scope>runtime</scope>
+            <scope>compile</scope>
         </dependency>
         <dependency>
             <!--

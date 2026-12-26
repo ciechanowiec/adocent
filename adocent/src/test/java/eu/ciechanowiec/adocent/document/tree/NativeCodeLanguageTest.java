@@ -13,10 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import lombok.SneakyThrows;
-import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
 import org.asciidoctor.ast.StructuralNode;
+import org.asciidoctor.jruby.AsciidoctorJRuby;
 import org.asciidoctor.log.LogRecord;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -132,7 +132,7 @@ class NativeCodeLanguageTest {
     void refusesAParseWhenTheRealNativeLookupFails() {
         AsciidoctorEngine engine = AsciidoctorEngine.isolated();
         try (
-            Asciidoctor runtime = engine.engine();
+            AsciidoctorJRuby runtime = engine.engine();
             ByteArrayInputStream script = new ByteArrayInputStream(FAILING_LOOKUP.getBytes(StandardCharsets.UTF_8))
         ) {
             assertEquals(

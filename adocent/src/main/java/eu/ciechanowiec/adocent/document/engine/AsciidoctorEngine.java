@@ -15,7 +15,6 @@ import java.util.function.BiFunction;
 import java.util.function.LongConsumer;
 import java.util.function.Supplier;
 import lombok.SneakyThrows;
-import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Attributes;
 import org.asciidoctor.AttributesBuilder;
 import org.asciidoctor.Options;
@@ -23,11 +22,12 @@ import org.asciidoctor.SafeMode;
 import org.asciidoctor.ast.StructuralNode;
 import org.asciidoctor.extension.ExtensionGroup;
 import org.asciidoctor.extension.Treeprocessor;
+import org.asciidoctor.jruby.AsciidoctorJRuby;
 import org.asciidoctor.log.LogHandler;
 import org.asciidoctor.log.LogRecord;
 
 /**
- * The {@link Asciidoctor} a run reads and renders with.
+ * The {@link AsciidoctorJRuby} a run reads and renders with.
  *
  * <p>Starting the engine starts a Ruby runtime, which costs far more than any document it then
  * reads. One instance is therefore built once and handed out to everything that needs it, and its
@@ -49,13 +49,13 @@ import org.asciidoctor.log.LogRecord;
  *
  * @param engine the runtime this instance reads and renders with
  */
-public record AsciidoctorEngine(Asciidoctor engine) {
+public record AsciidoctorEngine(AsciidoctorJRuby engine) {
 
     @SuppressWarnings("AirnessStaticStateIsBounded")
     @Justification(
         "Keyed by the shared engine and the engine the PDF styling is loaded into, each started once per process"
     )
-    private static final Map<Asciidoctor, ReadWriteLock> CALLS = new ConcurrentHashMap<>();
+    private static final Map<AsciidoctorJRuby, ReadWriteLock> CALLS = new ConcurrentHashMap<>();
 
     /**
      * Asks for the engine every document of a run is read with.

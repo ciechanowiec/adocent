@@ -433,7 +433,7 @@
                                         <exclude>gems/text-hyphen-1.4.1/lib/text/hyphen/language/**/ga.rb</exclude>
                                         <exclude>gems/text-hyphen-1.4.1/lib/text/hyphen/language/**/hu2.rb</exclude>
                                         <exclude>gems/text-hyphen-1.4.1/lib/text/hyphen/language/**/id.rb</exclude>
-                                        <exclude>gems/rghost-0.9.7/lib/rghost/ps/*.font</exclude>
+                                        <exclude>gems/rghost-0.9.9/lib/rghost/ps/*.font</exclude>
                                     </excludes>
                                 </filter>
                                 <!--

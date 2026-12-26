@@ -6,19 +6,20 @@
     added.
 
     The first three entries concern one artifact: jline-2.14.6.jar, which travels inside
-    jruby-stdlib-9.4.14.0.jar as part of the Ruby standard library that AsciidoctorJ loads. AsciidoctorJ 3.0.1
+    jruby-stdlib-9.4.14.0.jar as part of the Ruby standard library that AsciidoctorJ loads. AsciidoctorJ 3.1.0
     pins JRuby 9.4.14.0, and JRuby 9.4.15.0 carries the byte-identical jline jar, so no version within the
     pinned major answers any of them. That archive holds 105 classes under jline/console and jline/internal,
     and no telnet class and no Groovy class at all, which is what each entry turns on.
 
-    The eleven entries after them concern three artifacts of the OpenTelemetry Java library,
-    opentelemetry-api-1.42.1.jar, the opentelemetry-context-1.42.1.jar it carries its call scope in, and
-    opentelemetry-semconv-1.30.1-alpha.jar. All three arrive through languagetool-core and LanguageTool loads
-    them on the first check: org.languagetool.tools.TelemetryProvider names
+    The eight entries after them concern four artifacts of the OpenTelemetry Java library,
+    opentelemetry-api-1.69.1.jar, the opentelemetry-context-1.69.1.jar it carries its call scope in, the
+    opentelemetry-common-1.69.1.jar both share, and opentelemetry-semconv-1.30.1-alpha.jar. All four arrive
+    through languagetool-core and LanguageTool loads them on the first check:
+    org.languagetool.tools.TelemetryProvider names
     io.opentelemetry.api.GlobalOpenTelemetry in its static initializer, so an excluded artifact ends a lint
-    with NoClassDefFoundError rather than with findings. Those eleven entries are five advisories, each
+    with NoClassDefFoundError rather than with findings. Those eight entries are five advisories, each
     against an implementation of OpenTelemetry written in a language other than Java, and each reaches these
-    three artifacts through one collision: Dependency-Check maps all three coordinates to
+    four artifacts through one collision: Dependency-Check maps all four coordinates to
     cpe:2.3:a:opentelemetry:opentelemetry, and each vulnerable range under that name is recorded against the
     Go or the JavaScript implementation while the scan compares the version alone. The implementations are
     versioned apart from one another, so no release of the Java library answers any of them.
@@ -85,24 +86,8 @@
             Added 2026-08-28. CVE-2026-39883 is a PATH hijack in the OpenTelemetry-Go SDK, where
             sdk/resource/host_id.go was left calling the BSD kenv command by bare name after the Darwin
             ioreg call beside it had been given an absolute path, fixed in Go 1.43.0. The advisory is about
-            a Go source file. This artifact declares the interfaces an instrumented library records
-            through, and carries no resource detector, no host_id package and no call to kenv.
-
-            Mitigation: LanguageTool loads opentelemetry-api through TelemetryProvider while it lints
-            offline in the launcher's process, and the interfaces it declares are the only part of it that
-            runs. No OpenTelemetry SDK is resolved, so GlobalOpenTelemetry falls back to the no-op
-            implementation, which records and sends nothing. The entry is removed once Dependency-Check
-            maps the Java library apart from the Go and JavaScript implementations, or once LanguageTool
-            stops depending on opentelemetry-api.
-        ]]></notes>
-        <packageUrl regex="true">^pkg:maven/io\.opentelemetry/opentelemetry-api@1\.42\.1$</packageUrl>
-        <cve>CVE-2026-39883</cve>
-    </suppress>
-    <suppress>
-        <notes><![CDATA[
-            Added 2026-08-28. CVE-2026-39883 reaches this artifact the same way it reaches
-            opentelemetry-api and fails for the same reason. This one is the attribute-name catalogue of
-            the Java library: it declares constants and executes no command at all.
+            a Go source file. This artifact is the attribute-name catalogue of the Java library: it
+            declares constants and executes no command at all.
 
             Mitigation: LanguageTool loads opentelemetry-semconv through TelemetryProvider while it
             lints offline in the launcher's process, and the constants it declares are the only part of it
@@ -118,23 +103,7 @@
         <notes><![CDATA[
             Added 2026-08-28. CVE-2026-39882 is an uncapped read of an HTTP response body into a
             bytes.Buffer, in the OTLP trace, metric and log exporters of OpenTelemetry-Go, fixed in Go
-            1.43.0. It is about a Go type in a Go exporter, and this artifact carries no exporter of any
-            kind, so nothing in it opens a connection to a collector.
-
-            Mitigation: LanguageTool loads opentelemetry-api through TelemetryProvider while it lints
-            offline in the launcher's process, and the interfaces it declares are the only part of it that
-            runs. No OpenTelemetry SDK is resolved, so GlobalOpenTelemetry falls back to the no-op
-            implementation, which records and sends nothing. The entry is removed once Dependency-Check
-            maps the Java library apart from the Go and JavaScript implementations, or once LanguageTool
-            stops depending on opentelemetry-api.
-        ]]></notes>
-        <packageUrl regex="true">^pkg:maven/io\.opentelemetry/opentelemetry-api@1\.42\.1$</packageUrl>
-        <cve>CVE-2026-39882</cve>
-    </suppress>
-    <suppress>
-        <notes><![CDATA[
-            Added 2026-08-28. CVE-2026-39882 reaches this artifact for the version reason alone.
-            The attribute-name catalogue names what an exporter would send and exports nothing itself.
+            1.43.0. The attribute-name catalogue names what an exporter would send and exports nothing itself.
 
             Mitigation: LanguageTool loads opentelemetry-semconv through TelemetryProvider while it
             lints offline in the launcher's process, and the constants it declares are the only part of it
@@ -151,7 +120,7 @@
             Added 2026-08-28. CVE-2026-54285 is an unbounded inbound baggage header in
             W3CBaggagePropagator.extract of the @opentelemetry/core package of the JavaScript client, fixed
             in 2.8.0. Its range covers every version below 2.8.0, which is why it reaches an artifact
-            numbered 1.42.1, and it is the entry no upgrade could answer: the Java library has published no
+            numbered 1.69.1, and it is the entry no upgrade could answer: the Java library has published no
             release numbered 2.8.0 or above, so raising the version would leave this one standing while
             changing the library LanguageTool runs against for no security reason.
 
@@ -162,7 +131,7 @@
             maps the Java library apart from the Go and JavaScript implementations, or once LanguageTool
             stops depending on opentelemetry-api.
         ]]></notes>
-        <packageUrl regex="true">^pkg:maven/io\.opentelemetry/opentelemetry-api@1\.42\.1$</packageUrl>
+        <packageUrl regex="true">^pkg:maven/io\.opentelemetry/opentelemetry-api@1\.69\.1$</packageUrl>
         <cve>CVE-2026-54285</cve>
     </suppress>
     <suppress>
@@ -216,37 +185,6 @@
     </suppress>
     <suppress>
         <notes><![CDATA[
-            Added 2026-08-28. CVE-2026-39883 reaches this artifact the same way it reaches
-            opentelemetry-api and fails for the same reason. This one carries the scope a recorded call is
-            made inside, and executes no command.
-
-            Mitigation: LanguageTool loads opentelemetry-context through TelemetryProvider while it
-            lints offline in the launcher's process, and the call scope it carries is the only part of it
-            that runs. No OpenTelemetry SDK is resolved, so GlobalOpenTelemetry falls back to the no-op
-            implementation, which records and sends nothing. The entry is removed once Dependency-Check
-            maps the Java library apart from the Go and JavaScript implementations, or once LanguageTool
-            stops depending on opentelemetry-context.
-        ]]></notes>
-        <packageUrl regex="true">^pkg:maven/io\.opentelemetry/opentelemetry-context@1\.42\.1$</packageUrl>
-        <cve>CVE-2026-39883</cve>
-    </suppress>
-    <suppress>
-        <notes><![CDATA[
-            Added 2026-08-28. CVE-2026-39882 reaches this artifact for the version reason alone. A
-            call scope sends nothing anywhere, so there is no exporter here to read a response body.
-
-            Mitigation: LanguageTool loads opentelemetry-context through TelemetryProvider while it
-            lints offline in the launcher's process, and the call scope it carries is the only part of it
-            that runs. No OpenTelemetry SDK is resolved, so GlobalOpenTelemetry falls back to the no-op
-            implementation, which records and sends nothing. The entry is removed once Dependency-Check
-            maps the Java library apart from the Go and JavaScript implementations, or once LanguageTool
-            stops depending on opentelemetry-context.
-        ]]></notes>
-        <packageUrl regex="true">^pkg:maven/io\.opentelemetry/opentelemetry-context@1\.42\.1$</packageUrl>
-        <cve>CVE-2026-39882</cve>
-    </suppress>
-    <suppress>
-        <notes><![CDATA[
             Added 2026-08-28. CVE-2026-54285 reaches this artifact through the same range and is
             answered by no release the Java library has published, exactly as for opentelemetry-api.
 
@@ -257,7 +195,22 @@
             maps the Java library apart from the Go and JavaScript implementations, or once LanguageTool
             stops depending on opentelemetry-context.
         ]]></notes>
-        <packageUrl regex="true">^pkg:maven/io\.opentelemetry/opentelemetry-context@1\.42\.1$</packageUrl>
+        <packageUrl regex="true">^pkg:maven/io\.opentelemetry/opentelemetry-context@1\.69\.1$</packageUrl>
+        <cve>CVE-2026-54285</cve>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+            Added 2026-12-26. CVE-2026-54285 reaches this artifact through the same range and is
+            answered by no release the Java library has published, exactly as for opentelemetry-api. This
+            one holds what the other artifacts of the library share, and reads no baggage header.
+
+            Mitigation: LanguageTool loads opentelemetry-common through opentelemetry-api while it
+            lints offline in the launcher's process. No OpenTelemetry SDK is resolved, so
+            GlobalOpenTelemetry falls back to the no-op implementation, which records and sends nothing.
+            The entry is removed once Dependency-Check maps the Java library apart from the Go and
+            JavaScript implementations, or once LanguageTool stops depending on opentelemetry-api.
+        ]]></notes>
+        <packageUrl regex="true">^pkg:maven/io\.opentelemetry/opentelemetry-common@1\.69\.1$</packageUrl>
         <cve>CVE-2026-54285</cve>
     </suppress>
 </suppressions>
