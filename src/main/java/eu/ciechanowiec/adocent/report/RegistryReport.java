@@ -90,6 +90,8 @@ public record RegistryReport(List<ReportedRule> rules, Elapsed elapsed) {
     }
 
     private int available(Language language) {
-        return (int) this.rules().stream().filter(rule -> rule.enabled().contains(language.label())).count();
+        return Math.toIntExact(
+            this.rules().stream().filter(rule -> rule.enabled().contains(language.label())).count()
+        );
     }
 }

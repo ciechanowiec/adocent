@@ -229,7 +229,7 @@ class MailLimitsTest {
     }
 
     private static String parted(long parts) {
-        String body = IntStream.range(0, (int) parts)
+        String body = IntStream.range(0, Math.toIntExact(parts))
             .mapToObj("--p\r\nContent-Type: text/plain\r\n\r\nPart %d.\r\n"::formatted)
             .collect(Collectors.joining());
         return HEAD + "Content-Type: multipart/mixed; boundary=\"p\"\r\n\r\n" + body + "--p--\r\n";

@@ -79,12 +79,14 @@
     transition: transform 0.12s ease;
 }
 
-.adocent-marker:hover,
-.adocent-marker.adocent-active {
-    transform: scale(1.25);
+@media (hover: hover) {
+    .adocent-marker:hover {
+        transform: scale(1.25);
+    }
 }
 
 .adocent-marker.adocent-active {
+    transform: scale(1.25);
     box-shadow:
         0 0 0 2px var(--adocent-rail-canvas, #fff),
         0 0 0 3.5px currentColor;

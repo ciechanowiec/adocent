@@ -17,14 +17,19 @@ import java.util.stream.Collectors;
  */
 public record ActAbbreviationCandidate(String text) {
 
-    private static final String SHAPE = "(?:\\p{L}(?:\\.\\p{L})+\\.?|\\p{Lu}{2,})";
+    private static final String SHAPE = "\\p{L}(?:\\.\\p{L})+\\.?|\\p{Lu}{2,}";
 
     private static final Pattern FOLLOWING = Pattern.compile(
         "(?U)\\G\\s+(?<abbreviation>" + SHAPE
             + ")(?![\\p{L}\\p{M}\\p{N}_]|\\.[\\p{L}\\p{M}\\p{N}_])"
     );
 
-    private static final Pattern ENDING = Pattern.compile("(?U)(?<![\\p{L}\\p{M}\\p{N}_])" + SHAPE + "\\s*$");
+    private static final Pattern ENDING = Pattern.compile("(?U)(?<![\\p{L}\\p{M}\\p{N}_])(?:" + SHAPE + ")\\s*$");
+
+    private static final Pattern DOTTED = Pattern.compile(
+        "(?U)(?<![\\p{L}\\p{M}\\p{N}_.])\\p{L}(?:\\.\\p{L})+\\.?"
+            + "(?![\\p{L}\\p{M}\\p{N}_]|\\.[\\p{L}\\p{M}\\p{N}_])"
+    );
 
     /**
      * Reads dotted initials wherever they occur, retaining their original spelling.
@@ -32,10 +37,7 @@ public record ActAbbreviationCandidate(String text) {
      * @return dotted abbreviation candidates at their original offsets
      */
     public List<MatchResult> dotted() {
-        return Pattern.compile(
-            "(?U)(?<![\\p{L}\\p{M}\\p{N}_.])\\p{L}(?:\\.\\p{L})+\\.?"
-                + "(?![\\p{L}\\p{M}\\p{N}_]|\\.[\\p{L}\\p{M}\\p{N}_])"
-        ).matcher(this.text()).results().filter(
+        return DOTTED.matcher(this.text()).results().filter(
             match -> new LegalNotationSpans(this.text())
                 .outside(match.start(), match.end())
         ).toList();

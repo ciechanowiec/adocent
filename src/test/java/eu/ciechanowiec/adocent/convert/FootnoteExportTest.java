@@ -27,6 +27,10 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class FootnoteExportTest {
 
+    private static final Pattern ORDINARY_BODY = Pattern.compile("Ordinary body\\.");
+
+    private static final Pattern FOOTNOTE = Pattern.compile("<footnote\\b");
+
     private static final String SOURCE = """
         = Ordinary notes
 
@@ -48,7 +52,7 @@ class FootnoteExportTest {
         new ConversionRun(ProjectRuleSet.of(root), input).produced(List.of(OutputFormat.HTML));
         String html = Files.readString(root.resolve("document.html"));
         assertTrue(html.indexOf("id=\"footnotes\"") > html.indexOf("Final body paragraph."), html);
-        assertEquals(1, Pattern.compile("Ordinary body\\.").matcher(html).results().count());
+        assertEquals(1, ORDINARY_BODY.matcher(html).results().count());
     }
 
     @ParameterizedTest
@@ -66,9 +70,9 @@ class FootnoteExportTest {
         String docbook = new DocbookText(
             new SourceDocument(input), new CitationTree(new CitationReading(workspace.parsed(input)), true, true)
         ).rendered();
-        assertEquals(2, Pattern.compile("<footnote\\b").matcher(docbook).results().count(), docbook);
+        assertEquals(2, FOOTNOTE.matcher(docbook).results().count(), docbook);
         assertFalse(docbook.contains("<footnoteref"), docbook);
         assertEquals(source, Files.readString(input.value()));
-        assertEquals(2, Pattern.compile("Ordinary body\\.").matcher(docbook).results().count(), docbook);
+        assertEquals(2, ORDINARY_BODY.matcher(docbook).results().count(), docbook);
     }
 }

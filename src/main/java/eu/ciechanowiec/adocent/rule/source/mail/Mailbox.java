@@ -28,7 +28,7 @@ public record Mailbox(String name, String address) {
     );
 
     private static final Pattern WRITTEN = Pattern.compile(
-        "(?:(?<name>.*\\S) <(?<angle>" + ADDRESS + ")>|(?<bare>" + ADDRESS + "))", Pattern.DOTALL
+        "(?<name>.*\\S) <(?<angle>" + ADDRESS + ")>|(?<bare>" + ADDRESS + ")", Pattern.DOTALL
     );
 
     private static final Pattern TOKEN = Pattern.compile(

@@ -44,8 +44,8 @@ record DetectedBoxes(Tensor map, DetectorInput input) {
      * @return the lines, in the order their first ink pixel lies in the map
      */
     List<TextBox> found() {
-        int rows = (int) this.map().extent(ROWS_AXIS);
-        int columns = (int) this.map().extent(COLUMNS_AXIS);
+        int rows = Math.toIntExact(this.map().extent(ROWS_AXIS));
+        int columns = Math.toIntExact(this.map().extent(COLUMNS_AXIS));
         return patches(dilated(this.binarized(), columns), columns).stream()
             .map(patch -> this.kept(patch, rows, columns))
             .flatMap(Optional::stream)
@@ -65,7 +65,7 @@ record DetectedBoxes(Tensor map, DetectorInput input) {
     }
 
     private boolean[] binarized() {
-        boolean[] ink = new boolean[(int) (this.map().extent(ROWS_AXIS) * this.map().extent(COLUMNS_AXIS))];
+        boolean[] ink = new boolean[Math.toIntExact(this.map().extent(ROWS_AXIS) * this.map().extent(COLUMNS_AXIS))];
         for (int at = 0; at < ink.length; at += 1) {
             ink[at] = this.map().at(at) > THRESHOLD;
         }
@@ -107,10 +107,10 @@ record DetectedBoxes(Tensor map, DetectorInput input) {
         double margin = patch.width() * patch.height() * MARGIN_RATIO
             / (HALF_PERIMETER * (patch.width() + patch.height()));
         TextBox widened = new TextBox(
-            (int) Math.max(0, Math.round(patch.left() - margin)),
-            (int) Math.max(0, Math.round(patch.top() - margin)),
-            (int) Math.min(columns - 1, Math.round(patch.right() + margin)),
-            (int) Math.min(rows - 1, Math.round(patch.bottom() + margin))
+            Math.toIntExact(Math.max(0, Math.round(patch.left() - margin))),
+            Math.toIntExact(Math.max(0, Math.round(patch.top() - margin))),
+            Math.toIntExact(Math.min(columns - 1, Math.round(patch.right() + margin))),
+            Math.toIntExact(Math.min(rows - 1, Math.round(patch.bottom() + margin)))
         );
         return widened.shorterSide() < LEAST_WIDENED_SIDE
             ? Optional.empty()

@@ -104,7 +104,7 @@ record TableRows(List<String> cells, List<Double> weights) {
         return rows.stream()
             .filter(row -> !row.isBlank())
             .findFirst()
-            .map(row -> (int) row.chars().filter(character -> character == '|').count())
+            .map(row -> Math.toIntExact(row.chars().filter(character -> character == '|').count()))
             .map(count -> Math.max(1, count))
             .orElse(1);
     }

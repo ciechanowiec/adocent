@@ -11,7 +11,6 @@
       "Edit(README-guideline-software-project.adoc)",
       "Edit(.airness/license-inventory.ftl)",
       "Edit(lombok.config)",
-      "Edit(qodana.yaml)",
       "Edit(.airness/agent-guide-java.md)",
       "Edit(src/main/frontend/eslint.config.mjs)",
       "Edit(src/main/frontend/vitest.config.mts)",
@@ -23,7 +22,11 @@
       "Edit(.devcontainer/devcontainer.json)",
       "Edit(.devcontainer/build.sh)",
       "Edit(.devcontainer/start-docker.sh)",
-      "Edit(.devcontainer/ci-start.sh)"
+      "Edit(.devcontainer/ci-start.sh)",
+      "Edit(.nvmrc)",
+      "Edit(.agents/skills/frontend-design/SKILL.md)",
+      "Edit(.agents/skills/frontend-design/LICENSE.txt)",
+      "Edit(.agents/skills/scout/SKILL.md)"
     ]
   }
 }

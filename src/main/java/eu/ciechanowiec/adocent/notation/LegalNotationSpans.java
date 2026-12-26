@@ -11,6 +11,8 @@ import java.util.stream.Stream;
  */
 public record LegalNotationSpans(String text) {
 
+    private static final Pattern NAME_BEFORE = Pattern.compile("(?U)\\p{Lu}\\p{L}*\\s+$");
+
     /**
      * Checks whether a candidate lies outside another catalogued kind of legal notation.
      *
@@ -40,7 +42,7 @@ public record LegalNotationSpans(String text) {
      * publication, an initial or the marker "(...)", as in "O. Sp. z o.o.".
      */
     private static boolean namedCompany(String before) {
-        return Pattern.compile("(?U)\\p{Lu}\\p{L}*\\s+$").matcher(before).find() || AnonymizedNames.endsIn(before);
+        return NAME_BEFORE.matcher(before).find() || AnonymizedNames.endsIn(before);
     }
 
     private static String spaced(String form) {

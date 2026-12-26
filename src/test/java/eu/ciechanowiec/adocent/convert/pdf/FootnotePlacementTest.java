@@ -68,6 +68,8 @@ class FootnotePlacementTest {
 
     private static final int LONG_NOTE_REPETITIONS = 600;
 
+    private static final Pattern EXPLANATION = Pattern.compile("explanation\\.");
+
     private static final String PINNED = """
         = Pinned
         :notitle:
@@ -168,7 +170,7 @@ class FootnotePlacementTest {
         assertTrue(pages.size() > 1, evidence.toString());
         assertTrue(pages.getLast().get(TEXT).asString().contains("The final words."), evidence.toString());
         String complete = pages.stream().map(page -> page.get(TEXT).asString()).collect(Collectors.joining("\n"));
-        assertEquals(LONG_NOTE_REPETITIONS, Pattern.compile("explanation\\.").matcher(complete).results().count());
+        assertEquals(LONG_NOTE_REPETITIONS, EXPLANATION.matcher(complete).results().count());
         assertTrue(
             pages.stream().skip(1).allMatch(page -> page.get(TEXT).asString().contains("[1] (continued)")),
             evidence.toString()

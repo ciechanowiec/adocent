@@ -137,13 +137,13 @@ export const wordsOf = (line: string): readonly string[] => line.match(WORD) ?? 
 
 /**
  * Tells whether two lines keep enough in common to read as one edited line.
- * @param kept the number of characters the two lines keep.
+ * @param shared the number of characters the two lines keep.
  * @param before the line as it was.
  * @param after the line now in its place.
  * @returns whether the lines read as one edited line.
  */
-export const isKeptEnough = (kept: number, before: string, after: string): boolean =>
-  kept >= WORD_KEPT_MIN * Math.max(before.length, after.length)
+export const isKeptEnough = (shared: number, before: string, after: string): boolean =>
+  shared >= WORD_KEPT_MIN * Math.max(before.length, after.length)
 
 // How many of the first `most` steps go by before one finds two words that differ.
 const stepsAlike = (most: number, isDiffering: (at: number) => boolean): number => {

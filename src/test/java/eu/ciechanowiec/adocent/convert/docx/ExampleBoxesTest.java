@@ -45,11 +45,23 @@ class ExampleBoxesTest {
 
     private static final int PARENT_INDENT = 540;
 
+    private static final Pattern RED = Pattern.compile("w:fill=\"FDECEA\"");
+
+    private static final Pattern GREEN = Pattern.compile("w:fill=\"E6F4EA\"");
+
+    private static final Pattern SPLIT_ALLOWED = Pattern.compile("<w:cantSplit w:val=\"0\"");
+
+    private static final Pattern KEPT_NEXT = Pattern.compile("<w:keepNext");
+
+    private static final Pattern SIZED = Pattern.compile("<w:sz w:val=\"19\"");
+
+    private static final Pattern KEPT_LINES = Pattern.compile("<w:keepLines");
+
     @Test
     void enclosesBothRolesIncludingNestedAndUntitledExamples(@TempDir Path root) {
         String written = new ConversionFixture(root).formatted().text(DOCUMENT);
-        assertEquals(2, Pattern.compile("w:fill=\"FDECEA\"").matcher(written).results().count());
-        assertEquals(3, Pattern.compile("w:fill=\"E6F4EA\"").matcher(written).results().count());
+        assertEquals(2, RED.matcher(written).results().count());
+        assertEquals(3, GREEN.matcher(written).results().count());
         assertEquals("FDECEA", fill(paragraph(written, "First bad paragraph")));
         assertEquals("E6F4EA", fill(paragraph(written, "Correct prose.")));
         assertEquals("FDECEA", fill(paragraph(written, "Inner bad prose.")));
@@ -60,7 +72,7 @@ class ExampleBoxesTest {
         assertTrue(written.contains("w:color=\"28A745\""), written);
         assertFalse(written.contains("adocentbox"), written);
         // Five examples and the two blocks of code inside them, each written into a cell of its own.
-        assertEquals(7, Pattern.compile("<w:cantSplit w:val=\"0\"").matcher(written).results().count());
+        assertEquals(7, SPLIT_ALLOWED.matcher(written).results().count());
         assertEquals(
             1, paragraph(written, "First bad paragraph").paragraph()
                 .getElementsByTagName("w:keepLines").getLength()
@@ -194,8 +206,8 @@ class ExampleBoxesTest {
         String written = new BlockBoxes(List.of(boundary)).applied(
             "<w:body>" + label + marker(boundary.opening()) + body + marker(boundary.closing()) + "</w:body>"
         );
-        assertEquals(1, Pattern.compile("<w:keepNext").matcher(written).results().count());
-        assertEquals(1, Pattern.compile("<w:sz w:val=\"19\"").matcher(written).results().count());
+        assertEquals(1, KEPT_NEXT.matcher(written).results().count());
+        assertEquals(1, SIZED.matcher(written).results().count());
         assertEquals(List.of("Labelled.", "Boxed."), text(written));
     }
 
@@ -218,7 +230,7 @@ class ExampleBoxesTest {
         String third = "<w:p><w:pPr><w:keepLines /></w:pPr><w:r><w:t>Third.</w:t></w:r></w:p>";
         String written = box.around(first + second + third);
         assertTrue(written.contains("<w:pPr><w:keepNext /><w:keepLines /><w:spacing"));
-        assertEquals(3, Pattern.compile("<w:keepLines").matcher(written).results().count());
+        assertEquals(3, KEPT_LINES.matcher(written).results().count());
         assertEquals(List.of("First.", "Second.", "Third."), text("<w:body>" + written + "</w:body>"));
     }
 

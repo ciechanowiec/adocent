@@ -242,7 +242,7 @@ record ReferenceOpening() implements BuiltInCheck {
             String first = one.toLowerCase(Locale.ROOT);
             String second = other.toLowerCase(Locale.ROOT);
             int limit = Math.min(first.length(), second.length());
-            int shared = (int) IntStream.range(0, limit)
+            long shared = IntStream.range(0, limit)
                 .takeWhile(index -> first.charAt(index) == second.charAt(index))
                 .count();
             return first.length() >= STEM && shared >= Math.max(STEM, limit - ENDING);

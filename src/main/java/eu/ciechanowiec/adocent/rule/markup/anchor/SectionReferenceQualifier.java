@@ -45,9 +45,10 @@ record SectionReferenceQualifier() implements BuiltInCheck {
         ReferenceParagraph paragraph, CrossReference reference,
         ReferenceTargets targets, SectionAnchors sections
     ) {
-        int position = paragraph.fragment().firstLine() - 1
-            + (int) paragraph.fragment().raw().substring(0, reference.start()).chars().filter(value -> value == '\n')
-                .count();
+        long preceding = paragraph.fragment().raw().substring(0, reference.start()).chars()
+            .filter(value -> value == '\n')
+            .count();
+        int position = paragraph.fragment().firstLine() - 1 + Math.toIntExact(preceding);
         return targets.resolve(reference).filter(ReferenceTarget::local)
             .filter(target -> sections.naming(position).contains(target.identifier())).isPresent();
     }

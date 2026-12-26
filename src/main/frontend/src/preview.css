@@ -1,3 +1,9 @@
+/* The page's own message and the overlay's shadow root both write an error in this color. */
+:root,
+:host {
+    --adocent-error: #b3261e;
+}
+
 html,
 body {
     height: 100%;
@@ -43,7 +49,7 @@ body {
 }
 
 .adocent-message.adocent-failed {
-    color: #b3261e;
+    color: var(--adocent-error);
 }
 
 /* The badge and the findings panel live in a shadow root that moves into the shown rendering, so
@@ -64,7 +70,6 @@ body {
     --adocent-hairline: color-mix(in srgb, var(--adocent-ink) 8%, var(--adocent-canvas));
     --adocent-surface: color-mix(in srgb, var(--adocent-ink) 3%, var(--adocent-canvas));
     --adocent-hover: color-mix(in srgb, var(--adocent-accent) 8%, var(--adocent-canvas));
-    --adocent-error: #b3261e;
     --adocent-warning: #9a6700;
     --adocent-radius: 0.6rem;
     --adocent-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 6px 22px rgb(0 0 0 / 14%);

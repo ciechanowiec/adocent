@@ -23,7 +23,7 @@ class PreviewRenderingTest {
 
     private static final String DOCUMENT_PATH = "document.adoc";
 
-    private static final Pattern MARK = Pattern.compile("(?: class=\"adocent-mark-\\d+\"| adocent-mark-\\d+)");
+    private static final Pattern MARK = Pattern.compile(" class=\"adocent-mark-\\d+\"| adocent-mark-\\d+");
 
     private static final String DOCUMENT = """
         = Preview Policy

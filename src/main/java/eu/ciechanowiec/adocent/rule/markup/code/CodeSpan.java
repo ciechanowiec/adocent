@@ -62,15 +62,19 @@ public record CodeSpan(MarkupLine line, int start, int end) {
      * is why the two counts are allowed to meet and the content is then empty.
      */
     private static int leading(CharSequence written) {
-        return (int) IntStream.range(0, written.length())
-            .takeWhile(index -> written.charAt(index) == DELIMITER)
-            .count();
+        return Math.toIntExact(
+            IntStream.range(0, written.length())
+                .takeWhile(index -> written.charAt(index) == DELIMITER)
+                .count()
+        );
     }
 
     private static int trailing(CharSequence written) {
-        return (int) IntStream.iterate(written.length() - 1, index -> index >= 0, index -> index - 1)
-            .takeWhile(index -> written.charAt(index) == DELIMITER)
-            .count();
+        return Math.toIntExact(
+            IntStream.iterate(written.length() - 1, index -> index >= 0, index -> index - 1)
+                .takeWhile(index -> written.charAt(index) == DELIMITER)
+                .count()
+        );
     }
 
     /**

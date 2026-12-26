@@ -30,6 +30,10 @@ class HeadingNumberingTest {
         "<w:abstractNum w:abstractNumId=\"9991\">.*?</w:abstractNum>", Pattern.DOTALL
     );
 
+    private static final Pattern LEVEL = Pattern.compile("<w:lvl ");
+
+    private static final Pattern FONTS = Pattern.compile("<w:rFonts[^>]*>");
+
     @Test
     void writesTheBundledHeadingFontIntoEveryStyledNumberingLevel(@TempDir Path root) {
         Path reference = ConvertWorkspace.at(root).resources().reference();
@@ -44,7 +48,7 @@ class HeadingNumberingTest {
             STYLED_LEVELS, Pattern.compile(Pattern.quote(HEADING_FACE)).matcher(definition).results().count()
         );
         assertEquals(
-            NUMBERED_LEVELS, Pattern.compile("<w:lvl ").matcher(definition).results().count()
+            NUMBERED_LEVELS, LEVEL.matcher(definition).results().count()
         );
         assertFalse(definition.contains("numForm"), definition);
         assertTrue(formatted.text("word/theme/theme1.xml").contains("typeface=\"Playfair Lining\""));
@@ -65,7 +69,7 @@ class HeadingNumberingTest {
             + "<w:rFonts w:ascii=\"Arial\" /></w:rPr></w:style>";
         String numbered = new HeadingNumbering(new StyleFonts(styles))
             .applied("<w:numbering></w:numbering>");
-        List<String> fonts = Pattern.compile("<w:rFonts[^>]*>").matcher(numbered).results()
+        List<String> fonts = FONTS.matcher(numbered).results()
             .map(MatchResult::group).toList();
         assertEquals(List.of("<w:rFonts w:ascii=\"Georgia\" />", "<w:rFonts w:ascii=\"Arial\" />"), fonts);
     }

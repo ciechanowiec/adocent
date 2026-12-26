@@ -40,9 +40,11 @@ record OpenerRun(int length, String word) {
      */
     private static int run(List<String> openers, int last) {
         String opener = openers.get(last);
-        return opener.isEmpty() ? ALONE : (int) IntStream.rangeClosed(0, last)
-            .map(counted -> last - counted)
-            .takeWhile(at -> openers.get(at).equals(opener))
-            .count();
+        return opener.isEmpty() ? ALONE : Math.toIntExact(
+            IntStream.rangeClosed(0, last)
+                .map(counted -> last - counted)
+                .takeWhile(at -> openers.get(at).equals(opener))
+                .count()
+        );
     }
 }

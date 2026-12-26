@@ -28,6 +28,10 @@ class WordNotesTest {
 
     private static final String DOCUMENT = "word/document.xml";
 
+    private static final Pattern FOOTNOTE_REFERENCE = Pattern.compile("<w:footnoteReference\\b");
+
+    private static final Pattern ENDNOTE_REFERENCE = Pattern.compile("<w:endnoteReference\\b");
+
     @Test
     void movesTheNotePartAndItsRelationshipsTogether(@TempDir Path root) {
         Path target = ConversionFixture.skeleton(root);
@@ -38,8 +42,8 @@ class WordNotesTest {
         assertTrue(result.carries(ENDNOTES));
         assertFalse(result.text(DOCUMENT).contains("<w:footnoteReference"));
         assertEquals(
-            Pattern.compile("<w:footnoteReference\\b").matcher(original.text(DOCUMENT)).results().count(),
-            Pattern.compile("<w:endnoteReference\\b").matcher(result.text(DOCUMENT)).results().count()
+            FOOTNOTE_REFERENCE.matcher(original.text(DOCUMENT)).results().count(),
+            ENDNOTE_REFERENCE.matcher(result.text(DOCUMENT)).results().count()
         );
         assertTrue(result.text(DOCUMENT).contains("w:val=\"docEnd\""));
         assertTrue(result.text(DOCUMENT).contains("w:val=\"continuous\""));

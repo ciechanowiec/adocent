@@ -33,12 +33,12 @@ class ModelSessionTest {
         Tensor first = session.run(inputs);
         Tensor second = session.run(inputs);
         assertArrayEquals(new long[] {WIDTH}, first.shape());
-        assertArrayEquals(new float[] {2F, 1F, 4F}, values(first));
+        assertArrayEquals(new float[] {2.0F, 1.0F, 4.0F}, values(first));
         assertArrayEquals(values(first), values(second));
         Tensor changed = session.run(
             Map.of("left", new TokenTensor(RIGHT, WIDTH), "right", new TokenTensor(RIGHT, WIDTH))
         );
-        assertArrayEquals(new float[] {8F, 2F, -2F}, values(changed));
+        assertArrayEquals(new float[] {8.0F, 2.0F, -2.0F}, values(changed));
     }
 
     @Test
@@ -49,7 +49,7 @@ class ModelSessionTest {
         Tensor valid = session.run(
             Map.of("left", new TokenTensor(LEFT, WIDTH), "right", new TokenTensor(RIGHT, WIDTH))
         );
-        assertArrayEquals(new float[] {2F, 1F, 4F}, values(valid));
+        assertArrayEquals(new float[] {2.0F, 1.0F, 4.0F}, values(valid));
     }
 
     @Test

@@ -90,8 +90,8 @@ jobs:
         uses: ./.github/actions/install-report-browser
 
       - name: 'Run Extended verification'
-        # GitHub-hosted Ubuntu runners supply Docker for the Airness Gitleaks and Qodana checks. The
-        # JAR this leaves in target/ is the one the tests ran over, and the one this run publishes.
+        # GitHub-hosted Ubuntu runners supply Docker for the Airness checks that run in containers, such as Gitleaks.
+        # The JAR this leaves in target/ is the one the tests ran over, and the one this run publishes.
         run: mvn --batch-mode --no-transfer-progress clean verify -Pextended
 
       - name: 'Create and push the release tag'

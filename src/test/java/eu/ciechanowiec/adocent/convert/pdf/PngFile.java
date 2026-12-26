@@ -59,7 +59,7 @@ final class PngFile {
         ImageWriter writer = ImageIO.getImageWritersByFormatName("png").next();
         ImageWriteParam parameters = writer.getDefaultWriteParam();
         parameters.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-        parameters.setCompressionQuality(1F);
+        parameters.setCompressionQuality(1.0F);
         ByteArrayOutputStream saved = new ByteArrayOutputStream();
         try (ImageOutputStream stream = ImageIO.createImageOutputStream(saved)) {
             writer.setOutput(stream);

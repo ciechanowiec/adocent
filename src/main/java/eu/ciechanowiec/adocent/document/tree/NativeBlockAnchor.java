@@ -23,7 +23,7 @@ import org.asciidoctor.ast.Table;
  */
 record NativeBlockAnchor(StructuralNode node, ProseContext context, List<SourceContext> lines) {
 
-    private static final Pattern METADATA = Pattern.compile("(?:\\.[^\\s.].*|\\[.*])");
+    private static final Pattern METADATA = Pattern.compile("\\.[^\\s.].*|\\[.*]");
 
     private static final Set<String> VERBATIM = Set.of("literal", "listing");
 

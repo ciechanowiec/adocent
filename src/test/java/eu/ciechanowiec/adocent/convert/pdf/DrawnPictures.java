@@ -46,7 +46,7 @@ record DrawnPictures(Path directory) {
 
     private static final int ARC = 24;
 
-    private static final float STROKE = 3F;
+    private static final float STROKE = 3.0F;
 
     private static final Color FILL = new Color(0xE1EBFA);
 
@@ -86,11 +86,12 @@ record DrawnPictures(Path directory) {
         for (int box = 0; box < BOXES; box++) {
             int left = ARC + box * PITCH;
             int top = BOX + box % 2 * 2 * BOX;
+            int before = BOX + (box + 1) % 2 * 2 * BOX;
             brush.setColor(FILL);
             brush.fillRoundRect(left, top, BOX, BOX, ARC, ARC);
             brush.setColor(OUTLINE);
             brush.drawRoundRect(left, top, BOX, BOX, ARC, ARC);
-            brush.drawLine(left - PITCH + BOX, BOX + (box + 1) % 2 * 2 * BOX + BOX / 2, left, top + BOX / 2);
+            brush.drawLine(left - PITCH + BOX, before + BOX / 2, left, top + BOX / 2);
         }
         brush.dispose();
         return canvas;
@@ -130,7 +131,7 @@ record DrawnPictures(Path directory) {
         ImageWriter writer = ImageIO.getImageWritersByFormatName("png").next();
         ImageWriteParam parameters = writer.getDefaultWriteParam();
         parameters.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-        parameters.setCompressionQuality(1F);
+        parameters.setCompressionQuality(1.0F);
         try (ImageOutputStream stream = ImageIO.createImageOutputStream(file.toFile())) {
             writer.setOutput(stream);
             writer.write(null, new IIOImage(picture, null, null), parameters);

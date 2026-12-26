@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
  */
 class TensorTest {
 
-    private static final float[] VALUES = {0.25F, -0.5F, 1F, 0F, 0.75F, -1F};
+    private static final float[] VALUES = {0.25F, -0.5F, 1.0F, 0.0F, 0.75F, -1.0F};
 
     private static final long[] SHAPE = {1, 2, 3};
 
@@ -20,11 +20,11 @@ class TensorTest {
 
     private static final long INNER_EXTENT = 3;
 
-    private static final float EXACT = 0F;
+    private static final float EXACT = 0.0F;
 
     @Test
     void readsTheValueAtAPosition() {
-        assertEquals(-1F, new Tensor(VALUES, SHAPE).at(LAST), EXACT);
+        assertEquals(-1.0F, new Tensor(VALUES, SHAPE).at(LAST), EXACT);
     }
 
     @Test

@@ -57,6 +57,15 @@ final class AuthoredEnglish extends AmericanEnglish {
         return super.filterRuleMatchesAfterOverlapping(kept);
     }
 
+    /**
+     * Closes nothing, because the engine closes only a statistical model of the language here, and adocent
+     * never has it load one.
+     */
+    @Override
+    public void close() {
+        // No model of the language was loaded.
+    }
+
     private RuleMatch adjusted(RuleMatch match, AnnotatedText text, Set<String> enabled) {
         RuleMatch adjusted = new RuleMatch(match);
         adjusted.setLazySuggestedReplacements(

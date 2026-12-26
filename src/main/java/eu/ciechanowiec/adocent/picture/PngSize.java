@@ -80,7 +80,7 @@ final class PngSize {
         if (next > read.length()) {
             throw new IndexOutOfBoundsException("A chunk of the PNG runs past its end");
         }
-        return (int) next;
+        return Math.toIntExact(next);
     }
 
     /*
@@ -107,6 +107,6 @@ final class PngSize {
         if (number > Integer.MAX_VALUE) {
             throw new ArithmeticException(Long.toString(number));
         }
-        return (int) number;
+        return Math.toIntExact(number);
     }
 }

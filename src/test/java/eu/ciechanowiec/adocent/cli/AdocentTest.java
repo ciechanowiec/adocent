@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 import java.io.PrintStream;
+import java.io.Serial;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -229,6 +230,9 @@ class AdocentTest {
      * nothing about it promises that walking it ever reaches an end.
      */
     private static final class LoopingException extends RuntimeException {
+
+        @Serial
+        private static final long serialVersionUID = 1L;
 
         private LoopingException() {
             super("The failure that is its own cause");

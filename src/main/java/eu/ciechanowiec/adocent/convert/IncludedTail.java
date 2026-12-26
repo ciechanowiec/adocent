@@ -78,7 +78,7 @@ final class IncludedTail {
      */
     private Optional<PreviewMark> started(StructuralNode node, Path target) {
         List<String> lines = this.lines(target);
-        int last = lines.size() - (int) lines.reversed().stream().takeWhile(String::isBlank).count();
+        int last = lines.size() - Math.toIntExact(lines.reversed().stream().takeWhile(String::isBlank).count());
         return Optional.of(node)
             .filter(Block.class::isInstance)
             .map(block -> last - ((Block) block).getLines().size() + 1)

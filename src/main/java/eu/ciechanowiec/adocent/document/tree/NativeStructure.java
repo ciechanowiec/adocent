@@ -131,7 +131,7 @@ public record NativeStructure(StructuralNode root, ProseContext context, Set<Int
     private static int end(StructuralNode node) {
         long lines = NodeTree.asItem(node).map(item -> item.source().lines().count())
             .orElse((long) NodeTree.linesOf(node).size());
-        return NodeSpan.reportedLine(node) + (int) Math.max(1, lines) - 1;
+        return NodeSpan.reportedLine(node) + Math.toIntExact(Math.max(1, lines)) - 1;
     }
 
     private record Located(

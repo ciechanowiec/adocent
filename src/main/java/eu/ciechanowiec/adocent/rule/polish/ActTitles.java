@@ -40,6 +40,10 @@ record ActTitles(String text) {
      */
     private static final Pattern DASH = Pattern.compile("(?U)\\s+[-\\u2013\\u2014]\\s+");
 
+    private static final Pattern NEXT_WORDS = Pattern.compile("(?U)^\\s+(\\p{L}+)(?:\\s+(\\p{L}+))?");
+
+    private static final Pattern BREAK = Pattern.compile("[.!?;\\u0000]");
+
     List<ActHeadSpan> heads() {
         List<MatchResult> words = WORD.matcher(this.text()).results().toList();
         List<ActHead> heads = cataloguedHeads();
@@ -101,7 +105,7 @@ record ActTitles(String text) {
     }
 
     private boolean named(String tail, boolean introduction) {
-        Matcher next = Pattern.compile("(?U)^\\s+(\\p{L}+)(?:\\s+(\\p{L}+))?").matcher(tail);
+        Matcher next = NEXT_WORDS.matcher(tail);
         return next.find() && named(next, introduction);
     }
 
@@ -127,7 +131,7 @@ record ActTitles(String text) {
 
     private static boolean clean(String title) {
         String undated = DATE.matcher(title).replaceAll(" ");
-        return !Pattern.compile("[.!?;\\u0000]").matcher(undated).find();
+        return !BREAK.matcher(undated).find();
     }
 
     String lettersFrom(ActHeadSpan head, int end) {

@@ -240,7 +240,9 @@ spinner_extra() {
             size_of "${STEP_WATCH#size:}"
             ;;
         log:*)
-            tail -n 1 "${STEP_WATCH#log:}" 2>/dev/null | sed 's/^\[[A-Z]*\] //' | cut -c "1-${STEP_ROOM}"
+            latest="$(tail -n 1 "${STEP_WATCH#log:}" 2>/dev/null)" || latest=''
+            latest="$(printf '%s\n' "${latest}" | sed 's/^\[[A-Z]*\] //')"
+            printf '%s\n' "${latest}" | cut -c "1-${STEP_ROOM}"
             ;;
         note:*)
             printf '%s' "${STEP_WATCH#note:}"
@@ -310,7 +312,8 @@ step_end() {
 # Shows the last lines a tool kept aside, below the refusal they explain.
 kept_aside() {
     [ -s "$1" ] || return 0
-    tail -n "$2" "$1" | while IFS= read -r line; do
+    last_lines="$(tail -n "$2" "$1")" || return 0
+    printf '%s\n' "${last_lines}" | while IFS= read -r line; do
         remark "${line}"
     done
 }
@@ -319,8 +322,9 @@ kept_aside() {
 # summary of where to read more, so the marked lines are shown when there are any, and the end of the
 # log otherwise.
 explained() {
-    if grep -q '^\[ERROR\]' "$1"; then
-        grep '^\[ERROR\]' "$1" | head -n 20 | while IFS= read -r line; do
+    reasons="$(grep -m 20 '^\[ERROR\]' "$1")" || reasons=''
+    if [ -n "${reasons}" ]; then
+        printf '%s\n' "${reasons}" | while IFS= read -r line; do
             remark "${line}"
         done
     else
@@ -335,7 +339,8 @@ explained() {
 # fixed field.
 require_java() {
     command -v java >/dev/null 2>&1 || fail "adocent needs Java ${REQUIRED_JAVA}, and no java is on PATH"
-    banner="$(java --version 2>/dev/null | head -n 1)" || banner=''
+    banner="$(java --version 2>/dev/null)" || banner=''
+    banner="$(printf '%s\n' "${banner}" | head -n 1)"
     offered="$(printf '%s\n' "${banner}" | sed -n 's/^[^0-9]*\([0-9][0-9]*\).*/\1/p')"
     found="$(command -v java)"
     if [ -z "${offered}" ]; then
@@ -358,8 +363,8 @@ require_java() {
 # it is the Java that loads the library.
 require_platform() {
     settings="$(java -XshowSettings:properties -version 2>&1)" || settings=''
-    system="$(printf '%s\n' "${settings}" | sed -n 's/^ *os\.name = //p' | head -n 1)"
-    processor="$(printf '%s\n' "${settings}" | sed -n 's/^ *os\.arch = //p' | head -n 1)"
+    system="$(printf '%s\n' "${settings}" | sed -n '/^ *os\.name = /{s///p;q;}')"
+    processor="$(printf '%s\n' "${settings}" | sed -n '/^ *os\.arch = /{s///p;q;}')"
     case "${system}/${processor}" in
         'Mac OS X/aarch64')
             succeeded 'Platform' 'macOS · Apple Silicon'
@@ -418,10 +423,11 @@ jar_from_source_repository() {
 # second, and the two write the same digest of the same bytes.
 file_digest() {
     if command -v sha256sum >/dev/null 2>&1; then
-        sha256sum "$1" | cut -d ' ' -f 1
+        digested="$(sha256sum "$1")" || fail "The digest of $1 could not be read"
     else
-        shasum -a 256 "$1" | cut -d ' ' -f 1
+        digested="$(shasum -a 256 "$1")" || fail "The digest of $1 could not be read"
     fi
+    printf '%s\n' "${digested%% *}"
 }
 
 # A digest shortened to the two ends a reader compares by eye.
@@ -562,7 +568,8 @@ fetch() {
 # anything but the characters a version is spelt with is not repeated on the reader's terminal.
 prior_version() {
     [ -x "${LAUNCHER}" ] || return 0
-    answer="$("${LAUNCHER}" --version 2>/dev/null | head -n 1)" || answer=''
+    answer="$("${LAUNCHER}" --version 2>/dev/null)" || answer=''
+    answer="$(printf '%s\n' "${answer}" | head -n 1)"
     case "${answer}" in
         '' | *[!0-9A-Za-z.+-]*)
             ;;

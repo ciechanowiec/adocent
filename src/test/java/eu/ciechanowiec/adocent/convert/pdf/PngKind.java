@@ -174,7 +174,8 @@ enum PngKind {
     private int sample(int pixel, int band) {
         int column = pixel % this.width();
         int row = pixel / this.width();
-        int base = (column * COLUMN_STEP + row * ROW_STEP + band * BAND_STEP) % ENTRIES;
+        int place = column * COLUMN_STEP + row * ROW_STEP;
+        int base = (place + band * BAND_STEP) % ENTRIES;
         return switch (this.depth) {
             case DEEP -> base << BITS | (column + row) % ENTRIES;
             case BITS -> base;

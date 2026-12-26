@@ -31,6 +31,8 @@ class SwappedWordingTest {
 
     private static final String MESSAGE = "Replace '%s' with '%s'";
 
+    private static final Pattern ABSENT = Pattern.compile("absent");
+
     @TempDir
     private Path root;
 
@@ -43,13 +45,13 @@ class SwappedWordingTest {
     @ParameterizedTest
     @ValueSource(strings = {"Atlas 2.0", "(Atlas 2.0).", "The _Atlas 2.0 (A2)_ protocol", "Atlas 2.0 and Atlas 2.0"})
     void acceptsACompleteCanonicalReplacementContainingTheIncorrectPattern(String text) {
-        assertEquals(List.of(), this.findings(text, List.of(new WordSwap(Pattern.compile(PREFIX), CANONICAL))));
+        assertEquals(List.of(), this.findings(text, List.of(swap(PREFIX, CANONICAL))));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"Atlas 2", "Atlas 2.01", "Atlas 2.0-extra", "Atlas 2.0.1"})
     void retainsAnIncorrectFormWithoutACompleteCanonicalOccurrence(String text) {
-        List<Finding> findings = this.findings(text, List.of(new WordSwap(Pattern.compile(PREFIX), CANONICAL)));
+        List<Finding> findings = this.findings(text, List.of(swap(PREFIX, CANONICAL)));
         assertEquals(1, findings.size());
         assertEquals(MESSAGE.formatted(PREFIX, CANONICAL), findings.getFirst().message());
         assertEquals(1, findings.getFirst().span().startColumn());
@@ -59,23 +61,22 @@ class SwappedWordingTest {
     @Test
     void keepsTheIncorrectOccurrenceBesideACorrectOccurrence() {
         String text = CANONICAL + " and " + PREFIX;
-        List<Finding> findings = this.findings(text, List.of(new WordSwap(Pattern.compile(PREFIX), CANONICAL)));
+        List<Finding> findings = this.findings(text, List.of(swap(PREFIX, CANONICAL)));
         assertEquals(1, findings.size());
         assertEquals(text.lastIndexOf(PREFIX) + 1, findings.getFirst().span().startColumn());
     }
 
     @Test
     void honorsTheEntryCasePolicyForCanonicalOccurrences() {
-        Pattern insensitive = Pattern.compile("(?i)" + PREFIX);
-        assertEquals(List.of(), this.findings("atlas 2.0", List.of(new WordSwap(insensitive, CANONICAL))));
-        WordSwap exact = new WordSwap(Pattern.compile("Atlas 2|atlas 2"), CANONICAL);
+        assertEquals(List.of(), this.findings("atlas 2.0", List.of(swap("(?i)" + PREFIX, CANONICAL))));
+        WordSwap exact = swap("Atlas 2|atlas 2", CANONICAL);
         assertEquals(1, this.findings("atlas 2.0", List.of(exact)).size());
     }
 
     @Test
     void recognizesEachExplicitAlternativeWithoutChangingTheSuggestion() {
         String alternatives = "beta.release or beta/stable";
-        WordSwap swap = new WordSwap(Pattern.compile("beta"), alternatives);
+        WordSwap swap = swap("beta", alternatives);
         assertEquals(List.of(), this.findings("beta.release and beta/stable", List.of(swap)));
         List<Finding> findings = this.findings("beta", List.of(swap));
         assertEquals(
@@ -85,9 +86,9 @@ class SwappedWordingTest {
 
     @Test
     void namesEachAlternativeWhereTheRuleSaysSoForChoices() {
-        WordSwap swap = new WordSwap(Pattern.compile("beta"), "alpha or gamma or delta");
-        WordSwap pair = new WordSwap(Pattern.compile("zeta"), "eta or theta");
-        WordSwap single = new WordSwap(Pattern.compile("kappa"), "lambda");
+        WordSwap swap = swap("beta", "alpha or gamma or delta");
+        WordSwap pair = swap("zeta", "eta or theta");
+        WordSwap single = swap("kappa", "lambda");
         List<WordSwap> swaps = List.of(swap, pair, single);
         Pattern combined = WordingCorpus.anyOf(
             swaps.stream().map(entry -> entry.wording().pattern()).toList(), WordingCase.EXACT
@@ -108,15 +109,15 @@ class SwappedWordingTest {
     @Test
     void borrowsNoCanonicalProtectionFromAnotherEntry() {
         List<WordSwap> swaps = List.of(
-            new WordSwap(Pattern.compile("old suite"), "Atlas suite"),
-            new WordSwap(Pattern.compile("Atlas"), "Orion")
+            swap("old suite", "Atlas suite"),
+            swap("Atlas", "Orion")
         );
         assertEquals(1, this.findings("Atlas suite", swaps).size());
     }
 
     @Test
     void reportsAnEntryThatLooksPastTheWordingItReportsOnlyWhereTheContextFollows() {
-        List<WordSwap> swaps = List.of(new WordSwap(Pattern.compile("halt(?= the (?:pump|valve))"), "stop"));
+        List<WordSwap> swaps = List.of(swap("halt(?= the (?:pump|valve))", "stop"));
         List<Finding> findings = this.findings("Halt the line, then halt the pump.", swaps);
         assertEquals(List.of(MESSAGE.formatted("halt", "stop")), findings.stream().map(Finding::message).toList());
         assertEquals("Halt the line, then ".length() + 1, findings.getFirst().span().startColumn());
@@ -127,9 +128,13 @@ class SwappedWordingTest {
 
     @Test
     void failsWhenAMatchedExpressionHasNoOwningEntry() {
-        SwappedWording wording = new SwappedWording(Pattern.compile("absent"), List.of());
+        SwappedWording wording = new SwappedWording(ABSENT, List.of());
         ParsedDocument parsed = this.parsed("The absent entry.");
         assertThrows(FailedRunException.class, () -> wording.found(parsed, MESSAGE));
+    }
+
+    private static WordSwap swap(String wording, String due) {
+        return new WordSwap(Pattern.compile(wording), due);
     }
 
     private List<Finding> findings(String text, List<WordSwap> swaps) {

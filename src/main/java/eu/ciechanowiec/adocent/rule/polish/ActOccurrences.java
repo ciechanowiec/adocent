@@ -40,6 +40,8 @@ record ActOccurrences(ParsedDocument parsed) {
         "(?U)" + PolishLegalNotation.alternatives(PolishLegalNotation.unitKeywords()) + "(?!\\p{L})"
     );
 
+    private static final Pattern FIRST_WORD = Pattern.compile("(?U)^\\p{L}+");
+
     List<ActOccurrence> all() {
         List<LegalReferenceWording> wordings = LegalReferenceWording.in(this.parsed());
         List<ActOccurrence> introductions = wordings.stream()
@@ -64,7 +66,7 @@ record ActOccurrences(ParsedDocument parsed) {
      */
     Stream<ActTitleUse> titles(ActOccurrence introduction, List<ActOccurrence> occurrences) {
         String title = introduction.introduction().orElseThrow().title().strip();
-        Matcher first = Pattern.compile("(?U)^\\p{L}+").matcher(title);
+        Matcher first = FIRST_WORD.matcher(title);
         if (!first.find() || first.end() == title.length()) {
             return Stream.empty();
         }

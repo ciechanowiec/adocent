@@ -42,7 +42,7 @@ jobs:
         uses: ./.github/actions/install-report-browser
 
       - name: 'Run Extended verification'
-        # GitHub-hosted Ubuntu runners supply Docker for the Airness Gitleaks and Qodana checks.
+        # GitHub-hosted Ubuntu runners supply Docker for the Airness checks that run in containers, such as Gitleaks.
         run: mvn --batch-mode --no-transfer-progress clean verify -Pextended
 
       - name: 'Run commands over unusual repository layouts'

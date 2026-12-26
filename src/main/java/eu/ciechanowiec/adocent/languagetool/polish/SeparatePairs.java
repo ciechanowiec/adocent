@@ -148,7 +148,7 @@ final class SeparatePairs {
                 .filter(following::contains)
                 .toList()
         );
-        return kinds;
+        return Set.copyOf(kinds);
     }
 
     private static boolean modifying(AnalyzedTokenReadings token) {

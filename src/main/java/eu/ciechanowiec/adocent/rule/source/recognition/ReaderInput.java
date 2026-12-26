@@ -23,7 +23,7 @@ record ReaderInput(BufferedImage line) {
 
     private static final int BATCH = 1;
 
-    private static final float SCALE = 1 / 255F;
+    private static final float SCALE = 1 / 255.0F;
 
     private static final float MEAN = 0.5F;
 
@@ -36,7 +36,7 @@ record ReaderInput(BufferedImage line) {
      */
     Tensor tensor() {
         double ratio = this.line().getWidth() / (double) this.line().getHeight();
-        int width = (int) (HEIGHT * Math.max((double) LEAST_WIDTH / HEIGHT, ratio));
+        int width = (int) Math.floor(HEIGHT * Math.max((double) LEAST_WIDTH / HEIGHT, ratio));
         int drawn = Math.min((int) Math.ceil(HEIGHT * ratio), width);
         BufferedImage resampled = NormalizedPicture.resampled(this.line(), drawn, HEIGHT);
         float[] values = new float[CHANNELS * HEIGHT * width];

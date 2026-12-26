@@ -31,7 +31,7 @@ import java.util.stream.Stream;
  */
 record ItalicsInsideWord() implements BuiltInCheck {
 
-    private static final Pattern PAIR = Pattern.compile("(?<=[\\p{L}\\p{M}])(?<!\\\\)__(?=[^_\\s])(?:.+?)__");
+    private static final Pattern PAIR = Pattern.compile("(?<=[\\p{L}\\p{M}])(?<!\\\\)__(?=[^_\\s]).+?__");
 
     @Override
     public RuleId id() {

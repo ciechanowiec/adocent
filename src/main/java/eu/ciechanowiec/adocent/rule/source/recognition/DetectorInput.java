@@ -25,7 +25,7 @@ record DetectorInput(NormalizedPicture picture) {
 
     private static final int BATCH = 1;
 
-    private static final float SCALE = 1 / 255F;
+    private static final float SCALE = 1 / 255.0F;
 
     private static final float MEAN = 0.5F;
 

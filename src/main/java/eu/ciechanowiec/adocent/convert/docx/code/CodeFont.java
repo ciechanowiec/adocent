@@ -23,6 +23,6 @@ record CodeFont(String name, int halfPoints, int advance) {
     int fitted(int width, int columns) {
         long room = (long) width * EM_UNITS;
         long line = (long) columns * this.advance() * TWIPS_PER_HALF_POINT;
-        return (int) Math.min(this.halfPoints(), room / line);
+        return Math.toIntExact(Math.min(this.halfPoints(), room / line));
     }
 }

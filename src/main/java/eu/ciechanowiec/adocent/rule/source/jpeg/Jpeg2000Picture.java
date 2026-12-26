@@ -69,7 +69,7 @@ final class Jpeg2000Picture {
         boolean sized = width > 0 && height > 0 && length <= Integer.MAX_VALUE;
         boolean shaped = channels >= 1 && channels <= MOST_CHANNELS;
         return status == DECODED && sized && shaped
-            ? Optional.of(new Jpeg2000Picture(width, height, channels, samples.apply((int) length)))
+            ? Optional.of(new Jpeg2000Picture(width, height, channels, samples.apply(Math.toIntExact(length))))
             : Optional.empty();
     }
 

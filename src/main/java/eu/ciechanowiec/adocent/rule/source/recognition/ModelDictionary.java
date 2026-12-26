@@ -60,8 +60,8 @@ record ModelDictionary(ByteBuffer bytes) {
         ByteBuffer message = this.bytes().duplicate();
         while (message.hasRemaining()) {
             long tag = varint(message);
-            int field = (int) (tag >>> FIELD_SHIFT);
-            Optional<String> value = payload(message, (int) (tag & WIRE_MASK))
+            int field = Math.toIntExact(tag >>> FIELD_SHIFT);
+            Optional<String> value = payload(message, Math.toIntExact(tag & WIRE_MASK))
                 .filter(_ -> field == METADATA_FIELD)
                 .flatMap(ModelDictionary::listed);
             if (value.isPresent()) {
@@ -80,7 +80,7 @@ record ModelDictionary(ByteBuffer bytes) {
             case VARINT -> pastVarint(message);
             case FIXED_64 -> past(message, FIXED_64_BYTES);
             case FIXED_32 -> past(message, FIXED_32_BYTES);
-            case LENGTH_DELIMITED -> Optional.of(sliced(message, (int) varint(message)));
+            case LENGTH_DELIMITED -> Optional.of(sliced(message, Math.toIntExact(varint(message))));
             default -> throw new IllegalStateException("Unknown wire type " + wire);
         };
     }
@@ -100,8 +100,8 @@ record ModelDictionary(ByteBuffer bytes) {
         while (entry.hasRemaining()) {
             long tag = varint(entry);
             read = read.with(
-                (int) (tag >>> FIELD_SHIFT),
-                payload(entry, (int) (tag & WIRE_MASK)).map(
+                Math.toIntExact(tag >>> FIELD_SHIFT),
+                payload(entry, Math.toIntExact(tag & WIRE_MASK)).map(
                     payload -> StandardCharsets.UTF_8.decode(payload).toString()
                 )
             );

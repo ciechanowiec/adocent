@@ -75,7 +75,7 @@ record DrawioPng(DrawioBudget budget) {
         if (length > bytes.remaining() - Integer.BYTES) {
             throw corrupt(previous.stream().anyMatch(DrawioPngChunk::supported), DiagramDrawioReasonMessage.PNG_LENGTH);
         }
-        byte[] content = new byte[(int) length];
+        byte[] content = new byte[Math.toIntExact(length)];
         bytes.get(content);
         return new DrawioPngChunk(
             new String(type, StandardCharsets.ISO_8859_1), ByteBuffer.wrap(content),

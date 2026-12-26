@@ -73,7 +73,7 @@ record SpinnerFrames(PrintWriter target, String label, Instant started, CountDow
     }
 
     private String frame(Elapsed elapsed) {
-        int shown = (int) (elapsed.measured().toMillis() / FRAME_MILLIS % FRAMES.length());
+        int shown = Math.toIntExact(elapsed.measured().toMillis() / FRAME_MILLIS % FRAMES.length());
         return FRAMES.substring(shown, shown + 1);
     }
 }

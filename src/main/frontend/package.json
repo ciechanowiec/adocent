@@ -8,8 +8,8 @@
     "build": "tsc --project tsconfig.build.json"
   },
   "devDependencies": {
-    "@airness/node": "1.0.19",
-    "@types/node": "26.6.11",
+    "@airness/node": "1.0.20-SNAPSHOT",
+    "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "typescript": "6.0.3",
     "vitest": "5.1.2"

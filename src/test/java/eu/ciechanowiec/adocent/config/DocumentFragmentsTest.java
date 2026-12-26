@@ -167,7 +167,7 @@ class DocumentFragmentsTest {
      */
     private static String header(String entry, String line, String replacement) {
         String fragment = new BuiltInDefaults().fragment("header").orElseThrow().replace(line, replacement);
-        int depth = (int) entry.lines().count() * 2;
+        int depth = Math.toIntExact(entry.lines().count()) * 2;
         return entry + ":\n" + " ".repeat(depth) + "header: |-\n" + fragment.indent(depth + 2);
     }
 

@@ -64,13 +64,15 @@ export const drawnChanges = (stretches: readonly Piece[], cuts: readonly Piece[]
     .sort(byTop)
     .map((piece: Piece): Drawn => ({ ...piece, key: keyOf(piece) }))
 
+const EN_DASH: string = '\u{2013}'
+
 const linesOf = (change: Change): string => {
   if (change.count === 0) {
     return `after line ${String(change.line)}`
   }
   return change.count === 1
     ? `line ${String(change.line)}`
-    : `lines ${String(change.line)}\u{2013}${String(change.line + change.count - 1)}`
+    : `lines ${String(change.line)}${EN_DASH}${String(change.line + change.count - 1)}`
 }
 
 /**

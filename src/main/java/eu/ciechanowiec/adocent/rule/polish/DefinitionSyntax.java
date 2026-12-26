@@ -22,6 +22,10 @@ final class DefinitionSyntax {
             + "|[\\u2018\\u201a][^\\u2019]*\\u2019"
     );
 
+    private static final Pattern WORD_BEFORE = Pattern.compile("(?U)[\\p{L}\\p{M}\\p{N}]\\s+$");
+
+    private static final Pattern WORD = Pattern.compile("\\p{L}[\\p{L}\\p{M}-]*");
+
     static boolean outsideQuotation(String text, MatchResult match) {
         return QUOTED.matcher(text).results()
             .noneMatch(quote -> quote.start() < match.start() && match.end() <= quote.end());
@@ -32,11 +36,11 @@ final class DefinitionSyntax {
         for (String company : PolishLegalNotation.companyAbbreviations()) {
             before = before.replace(company, company.replace('.', ' '));
         }
-        return Pattern.compile("(?U)[\\p{L}\\p{M}\\p{N}]\\s+$").matcher(before).find();
+        return WORD_BEFORE.matcher(before).find();
     }
 
     static Optional<String> canonical(String name) {
-        List<String> words = Pattern.compile("\\p{L}[\\p{L}\\p{M}-]*").matcher(name).results()
+        List<String> words = WORD.matcher(name).results()
             .map(MatchResult::group).toList();
         String first = words.getFirst();
         if (DefinitionInflections.differsInCase(first, first) && !DefinitionInflections.alreadyNominative(first)) {

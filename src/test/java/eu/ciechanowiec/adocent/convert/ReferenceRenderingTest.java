@@ -30,6 +30,20 @@ import org.junit.jupiter.params.provider.CsvSource;
  */
 class ReferenceRenderingTest {
 
+    private static final Pattern LINK = Pattern.compile("<a href=\"#(?:retention|duration|report)\"[^>]*>(.*?)</a>");
+
+    private static final Pattern METADATA = Pattern.compile(
+        "<div class=\"hdlist source-fields\">(.*?)</table>", Pattern.DOTALL
+    );
+
+    private static final Pattern ROW = Pattern.compile("<tr>(.*?)</tr>", Pattern.DOTALL);
+
+    private static final Pattern CELL = Pattern.compile("<td class=\"hdlist[12]\">(.*?)</td>", Pattern.DOTALL);
+
+    private static final Pattern CODE = Pattern.compile("<code>(.*?)</code>");
+
+    private static final Pattern FIELDS = Pattern.compile("class=\"hdlist source-fields\"");
+
     private static final String SOURCE = """
         = Reference Example
 
@@ -54,8 +68,7 @@ class ReferenceRenderingTest {
     void rendersSectionTitlesExplicitWordingAndBibliographyLabels() {
         assertEquals(
             List.of("Retention", "the retention period", "Retention Report"),
-            Pattern.compile("<a href=\"#(?:retention|duration|report)\"[^>]*>(.*?)</a>")
-                .matcher(rendered(SOURCE)).results().map(match -> match.group(1)).toList()
+            LINK.matcher(rendered(SOURCE)).results().map(match -> match.group(1)).toList()
         );
     }
 
@@ -84,12 +97,10 @@ class ReferenceRenderingTest {
     void rendersSourceCellsAndLiteralTextWithoutPromotingOrdinaryOrDisplayedRecords(@TempDir Path root) {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
         String html = rendered(Files.readString(workspace.sourceRecord().value()));
-        String metadata = Pattern.compile("<div class=\"hdlist source-fields\">(.*?)</table>", Pattern.DOTALL)
-            .matcher(html).results().map(match -> match.group(1)).findFirst().orElseThrow();
-        List<List<String>> rows = Pattern.compile("<tr>(.*?)</tr>", Pattern.DOTALL).matcher(metadata).results()
+        String metadata = METADATA.matcher(html).results().map(match -> match.group(1)).findFirst().orElseThrow();
+        List<List<String>> rows = ROW.matcher(metadata).results()
             .map(
-                row -> Pattern.compile("<td class=\"hdlist[12]\">(.*?)</td>", Pattern.DOTALL)
-                    .matcher(row.group()).results().map(cell -> cell.group(1).replaceAll("<[^>]+>", "").strip())
+                row -> CELL.matcher(row.group()).results().map(cell -> cell.group(1).replaceAll("<[^>]+>", "").strip())
                     .toList()
             ).toList();
         assertEquals(
@@ -105,9 +116,9 @@ class ReferenceRenderingTest {
                 ".adocent/resources/sources/record.txt",
                 "d60bbe80dfe546f858196df9fd6c6afad3871be37139d61c1c1e67cf2b9c7e87"
             ),
-            Pattern.compile("<code>(.*?)</code>").matcher(metadata).results().map(match -> match.group(1)).toList()
+            CODE.matcher(metadata).results().map(match -> match.group(1)).toList()
         );
-        assertEquals(1, Pattern.compile("class=\"hdlist source-fields\"").matcher(html).results().count());
+        assertEquals(1, FIELDS.matcher(html).results().count());
         assertTrue(html.contains("<div class=\"hdlist\">"), html);
         assertTrue(html.contains("Displayed:: `example.txt`"), html);
         assertTrue(html.contains("<p>The adjacent body describes the gate.</p>"), html);

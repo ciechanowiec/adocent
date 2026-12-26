@@ -76,6 +76,10 @@ class DocxConversionTest {
 
     private static final Pattern DEPTH = Pattern.compile("TOC \\\\o (?:&quot;|\")1-5(?:&quot;|\")");
 
+    private static final Pattern CONTENTS_TITLE = Pattern.compile(
+        "<w:p>(?:(?!</w:p>).)*?w:val=\"TOCHeading\".*?</w:p>", Pattern.DOTALL
+    );
+
     private static final Pattern LANGUAGE
         = Pattern.compile("<w:docDefaults>.*?<w:lang\\b[^>]*\\bw:val=\"([^\"]+)\"", Pattern.DOTALL);
 
@@ -94,8 +98,7 @@ class DocxConversionTest {
     void titlesTheTableOfContentsInTheLanguageOfTheDocument(String name, String title, @TempDir Path root) {
         String text = name.contains(".pl.") ? POLISH : ENGLISH;
         String document = converted(root, name, text).text(DOCUMENT);
-        String heading = Pattern.compile("<w:p>(?:(?!</w:p>).)*?w:val=\"TOCHeading\".*?</w:p>", Pattern.DOTALL)
-            .matcher(document).results().map(MatchResult::group).findFirst().orElseThrow();
+        String heading = CONTENTS_TITLE.matcher(document).results().map(MatchResult::group).findFirst().orElseThrow();
         assertEquals(title, WordRun.text(heading));
     }
 

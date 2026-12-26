@@ -40,10 +40,11 @@ pin() {
 
 sha256() {
     if command -v sha256sum >/dev/null 2>&1; then
-        sha256sum | cut -d ' ' -f 1
+        line="$(sha256sum)"
     else
-        shasum -a 256 | cut -d ' ' -f 1
+        line="$(shasum -a 256)"
     fi
+    printf '%s\n' "${line%% *}"
 }
 
 # Wraps a value in single quotes for a shell to read back, so a path holding a space or a quote survives eval.
@@ -105,8 +106,12 @@ download() {
         shown="$(printf '%s' "${address}" | sed 's|^\([A-Za-z][A-Za-z0-9+.-]*://\)[^/]*@|\1|')"
     fi
     printf 'Downloading %s %s from %s\n' "${1}" "${version}" "${shown}" >&2
-    curl --fail --silent --show-error --location --retry 8 --retry-connrefused --output "${2}" "${address}" \
-        || fail "The ${1} archive could not be downloaded from ${shown}"
+    # Some curl releases, macOS's 8.14 among them, exit 0 under --retry for an answer they do not retry, such as 404,
+    # and write nothing, so an empty file is a failed download as well.
+    if ! curl --fail --silent --show-error --location --retry 8 --retry-connrefused --output "${2}" "${address}" \
+        || [ ! -s "${2}" ]; then
+        fail "The ${1} archive could not be downloaded from ${shown}"
+    fi
     actual="$(sha256 < "${2}")"
     if [ "${actual}" != "${expected}" ]; then
         fail "The ${1} archive from ${shown} has SHA-256 ${actual}, but ${manifest} pins ${expected}"
@@ -114,7 +119,8 @@ download() {
 }
 
 # Unpacks a tool's archive, a gzipped tar or a zip, into the staging directory's unpacked directory. Without a
-# directory key, the archive's single top directory is the tool, and its name is dropped.
+# directory key, the archive's single top directory is the tool, and its name is dropped, unless the layout key says
+# the archive is flat, which makes the archive itself the tool.
 unpack() {
     mkdir "${staging}/unpacked"
     case "${archive}" in
@@ -126,7 +132,11 @@ unpack() {
             ;;
         *) tar -xzf "${staging}/archive" -C "${staging}/unpacked" ;;
     esac
-    if [ -z "${directory}" ]; then
+    layout="$(pin "${tool}" layout)"
+    if [ -n "${layout}" ] && [ "${layout}" != flat ]; then
+        fail "The toolchain manifest names ${layout} as ${tool}.layout, which is not flat"
+    fi
+    if [ -z "${directory}${layout}" ]; then
         top="$(ls -A "${staging}/unpacked")"
         count="$(printf '%s\n' "${top}" | wc -l)"
         if [ -z "${top}" ] || [ "${count}" -ne 1 ] || [ ! -d "${staging}/unpacked/${top}" ]; then
@@ -308,7 +318,9 @@ case "${system}-${machine}" in
     *) fail "The Airness toolchain supports linux-x64, linux-arm64 and macos-arm64, not ${system} ${machine}" ;;
 esac
 tools="$(sed -n 's/^\([a-z0-9-]*\)[.]version=.*$/\1/p' "${manifest}")"
-digest="$(cat "${manifest}" "${0}" | sha256)"
+pins="$(sha256 < "${manifest}")"
+installer="$(sha256 < "${0}")"
+digest="$(printf '%s %s' "${pins}" "${installer}" | sha256)"
 digest="$(printf '%s' "${digest}" | cut -c 1-16)"
 root="${HOME}/.airness/toolchain/${digest}"
 

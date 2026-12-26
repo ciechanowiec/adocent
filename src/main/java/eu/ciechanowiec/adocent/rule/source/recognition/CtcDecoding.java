@@ -52,8 +52,8 @@ record CtcDecoding(List<String> characters) {
      * @return the text of the line
      */
     String decoded(Tensor answer) {
-        int steps = (int) answer.extent(STEPS_AXIS);
-        int width = (int) answer.extent(CHARACTERS_AXIS);
+        int steps = Math.toIntExact(answer.extent(STEPS_AXIS));
+        int width = Math.toIntExact(answer.extent(CHARACTERS_AXIS));
         StringBuilder text = new StringBuilder();
         int previous = BLANK_AT;
         for (int step = 0; step < steps; step += 1) {

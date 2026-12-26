@@ -50,6 +50,8 @@ class PictureTest {
 
     private static final String TYPES = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
+    private static final Pattern EMBEDDED = Pattern.compile("r:embed=\"(rId\\d+)\"");
+
     @Test
     void drawsAnInformalFigureAsAFigureParagraphHoldingThePicture(@TempDir Path root) {
         new PictureHeaders(root).png("a.png", SIZE, DENSE, 1);
@@ -96,7 +98,7 @@ class PictureTest {
                 + "<imagedata fileref=\"b.gif\"/></imageobject></inlinemediaobject></simpara></footnote></simpara>"
         );
         String notes = written.text("word/_rels/footnotes.xml.rels");
-        String drawn = Pattern.compile("r:embed=\"(rId\\d+)\"").matcher(written.text("word/footnotes.xml"))
+        String drawn = EMBEDDED.matcher(written.text("word/footnotes.xml"))
             .results().map(found -> found.group(1)).findFirst().orElseThrow();
         assertTrue(
             notes.contains(

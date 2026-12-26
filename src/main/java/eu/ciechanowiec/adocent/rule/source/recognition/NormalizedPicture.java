@@ -39,8 +39,8 @@ record NormalizedPicture(BufferedImage source, BufferedImage picture) {
     static NormalizedPicture of(BufferedImage original) {
         BufferedImage source = padded(resampled(original, original.getWidth(), original.getHeight()));
         double factor = (double) LONGER_SIDE / Math.max(source.getWidth(), source.getHeight());
-        int width = Math.max(1, (int) (source.getWidth() * factor));
-        int height = Math.max(1, (int) (source.getHeight() * factor));
+        int width = Math.max(1, (int) Math.floor(source.getWidth() * factor));
+        int height = Math.max(1, (int) Math.floor(source.getHeight() * factor));
         return new NormalizedPicture(source, resampled(source, width, height));
     }
 

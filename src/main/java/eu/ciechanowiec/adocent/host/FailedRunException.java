@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.host;
 
+import java.io.Serial;
+
 /**
  * The signal that a run did not finish.
  *
@@ -8,6 +10,9 @@ package eu.ciechanowiec.adocent.host;
  * job. The run reports the message it carries as its single line on standard error.
  */
 public final class FailedRunException extends RuntimeException {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     /**
      * Creates a failure carrying the operational diagnostic the run reports.

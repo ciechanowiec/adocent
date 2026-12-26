@@ -42,6 +42,8 @@ class StyledEngineTest {
 
     private static final double SOURCE_SIZE = 7.5;
 
+    private static final Pattern MARKED_LIST = Pattern.compile("<ol class=\"([^\"]+)\"");
+
     private static final String NESTED = """
         = Title
 
@@ -150,7 +152,7 @@ class StyledEngineTest {
         String rendered = engine.converted(
             source, Options.builder().safe(SafeMode.UNSAFE).standalone(false).build()
         );
-        Matcher marked = Pattern.compile("<ol class=\"([^\"]+)\"").matcher(rendered);
+        Matcher marked = MARKED_LIST.matcher(rendered);
         List<String> found = new ArrayList<>();
         while (marked.find()) {
             found.add(Optional.ofNullable(marked.group(1)).orElse(""));

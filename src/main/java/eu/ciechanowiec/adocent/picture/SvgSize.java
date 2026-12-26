@@ -103,6 +103,6 @@ final class SvgSize {
         if (pixels > Integer.MAX_VALUE) {
             throw new ArithmeticException(value);
         }
-        return Optional.of((int) pixels).filter(whole -> whole > 0);
+        return Optional.of((int) Math.floor(pixels)).filter(whole -> whole > 0);
     }
 }

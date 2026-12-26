@@ -34,6 +34,10 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class ExportCitationTest {
 
+    private static final Pattern IDENTITY = Pattern.compile("Identity: [^<]+\\.");
+
+    private static final Pattern OPEN_LABEL = Pattern.compile("The label is \\[open]\\.");
+
     private static final String CLAIM = """
         The gate is open.footnote:gate[<<record.v1>>, p. 1: "+The `gate` is
         open; <<record.v1>> and C:\\notes ends [here\\].+";
@@ -131,10 +135,9 @@ class ExportCitationTest {
         );
         String html = characters(Files.readString(repaired));
         String nativeHtml = characters(Files.readString(nativeOutput));
-        Pattern identity = Pattern.compile("Identity: [^<]+\\.");
         assertEquals(
-            identity.matcher(nativeHtml).results().map(MatchResult::group).toList(),
-            identity.matcher(html).results().map(MatchResult::group).toList()
+            IDENTITY.matcher(nativeHtml).results().map(MatchResult::group).toList(),
+            IDENTITY.matcher(html).results().map(MatchResult::group).toList()
         );
         assertTrue(html.contains("<h3 id=\"_child\">Child</h3>"), html);
         assertTrue(html.contains("src=\"picture.png\""), html);
@@ -167,8 +170,8 @@ class ExportCitationTest {
         );
         String literal = "A literal cell." + note;
         assertTrue(docbook.contains(literal), docbook);
-        assertEquals(4, Pattern.compile("The label is \\[open]\\.").matcher(docbook).results().count(), docbook);
-        assertEquals(4, Pattern.compile("The label is \\[open]\\.").matcher(html).results().count(), html);
+        assertEquals(4, OPEN_LABEL.matcher(docbook).results().count(), docbook);
+        assertEquals(4, OPEN_LABEL.matcher(html).results().count(), html);
         assertTrue(html.contains("[open\\]"), html);
         assertTrue(html.contains("A displayed citation.footnote:"), html);
         assertTrue(html.contains(literal), html);

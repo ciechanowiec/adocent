@@ -26,7 +26,7 @@ class DetectedBoxesTest {
 
     private static final TextBox SPECK = new TextBox(80, 100, 80, 100);
 
-    private static final float SURE = 1F;
+    private static final float SURE = 1.0F;
 
     private static final float UNSURE = 0.4F;
 

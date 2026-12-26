@@ -53,14 +53,14 @@ class LauncherArgumentsTest {
             "-XX:AOTCache=" + cache(sandbox), "-Xlog:aot*=off", "-Xlog:cds*=off"
         );
         assertEquals(
-            across(
+            Stream.of(
                 List.of("--version", "-XshowSettings:properties", "-version"),
                 OPTIONS, TEMPORARY, List.of("-jar", jar, "--version"),
                 OPTIONS, TEMPORARY, List.of("-jar", jar, "init"),
                 OPTIONS, TEMPORARY, List.of("-jar", jar, "lint", "README-guideline-writing.adoc", "--json"),
                 OPTIONS, TEMPORARY, cached, List.of("-jar", jar, "completion"),
                 OPTIONS, TEMPORARY, cached, List.of("-jar", jar, "lint", "README.adoc")
-            ),
+            ).flatMap(List::stream).toList(),
             java.recorded().stream().map(argument -> temporaryOf(argument, sandbox)).toList()
         );
     }
@@ -108,11 +108,11 @@ class LauncherArgumentsTest {
         sandbox.launch(arguments, "");
         List<String> recorded = java.recorded();
         assertEquals(
-            across(
+            Stream.of(
                 OPTIONS, TEMPORARY,
                 List.of("-XX:AOTCache=" + cache(sandbox), "-Xlog:aot*=off", "-Xlog:cds*=off"),
                 List.of("-jar", sandbox.jar().toString()), arguments
-            ),
+            ).flatMap(List::stream).toList(),
             recorded.subList(installed, recorded.size()).stream().map(argument -> temporaryOf(argument, sandbox))
                 .toList()
         );
@@ -120,10 +120,5 @@ class LauncherArgumentsTest {
 
     private static Path cache(InstallerSandbox sandbox) {
         return sandbox.home().resolve(".local").resolve("share").resolve("adocent").resolve("adocent.aot");
-    }
-
-    @SafeVarargs
-    private static List<String> across(List<String>... runs) {
-        return Stream.of(runs).flatMap(List::stream).toList();
     }
 }

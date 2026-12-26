@@ -77,7 +77,7 @@ record DefinedNames(List<DefinedWords> defined, TermReading reading) {
             use.ifPresent(found::add);
             index += use.map(used -> used.words().size()).orElse(1);
         }
-        return found;
+        return List.copyOf(found);
     }
 
     /**

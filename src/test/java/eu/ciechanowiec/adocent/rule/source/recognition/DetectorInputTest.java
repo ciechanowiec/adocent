@@ -25,11 +25,11 @@ class DetectorInputTest {
 
     private static final int PLANES = 3;
 
-    private static final float WHITE = 1F;
+    private static final float WHITE = 1.0F;
 
-    private static final float BLACK = -1F;
+    private static final float BLACK = -1.0F;
 
-    private static final float EXACT = 0F;
+    private static final float EXACT = 0.0F;
 
     @Test
     void roundsTheSidesToTheMultipleTheModelReadsWithHalvesToEven() {
@@ -42,7 +42,7 @@ class DetectorInputTest {
         BufferedImage picture = new BufferedImage(SMALL, SMALL, BufferedImage.TYPE_INT_RGB);
         picture.setRGB(0, 0, Color.RED.getRGB());
         Tensor tensor = new DetectorInput(new NormalizedPicture(picture, picture)).tensor();
-        int plane = (int) (tensor.extent(SHAPE.length - 1) * tensor.extent(SHAPE.length - 1 - 1));
+        int plane = Math.toIntExact(tensor.extent(SHAPE.length - 1) * tensor.extent(SHAPE.length - 1 - 1));
         assertEquals(BLACK, tensor.at(0), EXACT);
         assertEquals(BLACK, tensor.at(plane), EXACT);
         assertEquals(WHITE, tensor.at((PLANES - 1) * plane), EXACT);

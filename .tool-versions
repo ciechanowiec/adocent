@@ -1,0 +1,8 @@
+# BEGIN AIRNESS MANAGED: generic
+maven 3.10.3
+# END AIRNESS MANAGED: generic
+
+# BEGIN AIRNESS MANAGED: node
+nodejs 26.15.1
+pnpm 12.30.1
+# END AIRNESS MANAGED: node

@@ -41,7 +41,7 @@ public final class DateNotation {
     private static final String FULL = DAY + GAP + "(?:" + MONTH + ")" + GAP + "[0-9]{4}";
 
     private static final Pattern PARTIAL_DATE = Pattern.compile(
-        "(?:" + FULL + "|(?:" + MONTH + ")" + GAP + "[0-9]{4}|[0-9]{4})"
+        FULL + "|(?:" + MONTH + ")" + GAP + "[0-9]{4}|[0-9]{4}"
     );
 
     /**
@@ -61,7 +61,7 @@ public final class DateNotation {
     private static final String POLISH_FULL = DAY + GAP + "(?:" + POLISH_DAY_MONTH + ")" + GAP + POLISH_YEAR;
 
     private static final Pattern POLISH_PARTIAL_DATE = Pattern.compile(
-        "(?:" + POLISH_FULL + "|(?iu:" + POLISH_MONTH + ")" + GAP + POLISH_YEAR + "|" + POLISH_YEAR + ")"
+        POLISH_FULL + "|(?iu:" + POLISH_MONTH + ")" + GAP + POLISH_YEAR + "|" + POLISH_YEAR
     );
 
     private static final Pattern POLISH_MOMENT = Pattern.compile(

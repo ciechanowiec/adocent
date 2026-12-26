@@ -25,9 +25,9 @@ class ReaderInputTest {
 
     private static final int LAST_COLUMN = 319;
 
-    private static final float BLANK = 0F;
+    private static final float BLANK = 0.0F;
 
-    private static final float EXACT = 0F;
+    private static final float EXACT = 0.0F;
 
     @Test
     void readsAShortLineAtTheLeastWidthWithBlankSpaceOnTheRight() {

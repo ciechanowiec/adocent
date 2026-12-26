@@ -139,6 +139,6 @@ final class OpenJpegModule {
         if (address == 0) {
             throw new IOException(missing);
         }
-        return (int) address;
+        return Math.toIntExact(address);
     }
 }

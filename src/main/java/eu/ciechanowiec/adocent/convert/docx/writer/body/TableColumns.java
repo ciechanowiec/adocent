@@ -95,8 +95,8 @@ public record TableColumns(List<Optional<String>> alignments, List<Double> width
     String grid() {
         int count = this.widths().size();
         return this.widths().stream()
-            .map(width -> this.measured() ? Math.floor(TEXT * width) : Math.floor(TEXT / count))
-            .map(width -> "<w:gridCol w:w=\"%d\" />".formatted((long) width.doubleValue()))
+            .map(width -> (long) Math.floor(this.measured() ? TEXT * width : TEXT / count))
+            .map("<w:gridCol w:w=\"%d\" />"::formatted)
             .collect(Collectors.joining("", "<w:tblGrid>", "</w:tblGrid>"));
     }
 

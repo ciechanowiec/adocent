@@ -23,7 +23,7 @@ public record ReportedSettings(List<String> enabled, String settings) {
         JsonNode effective = JsonAnswer.required(entry, "effectiveSettings");
         String settings = enabled.stream().flatMap(
             language -> effective.get(language).propertyStream()
-                .map(setting -> language + ":" + setting.getKey() + "=" + setting.getValue().toString())
+                .map(setting -> language + ":" + setting.getKey() + "=" + setting.getValue())
         ).collect(Collectors.joining(" "));
         return new ReportedSettings(enabled, settings);
     }

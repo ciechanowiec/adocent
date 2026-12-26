@@ -42,7 +42,7 @@ record FrontMatter(boolean paged, boolean titled, boolean contents, int entries)
             "book".equals(attributes.get("doctype")) || attributes.containsKey("title-page"),
             titled(lines),
             attributes.containsKey("toc"),
-            (int) levels.stream().filter(level -> level <= depth).count()
+            Math.toIntExact(levels.stream().filter(level -> level <= depth).count())
         );
     }
 

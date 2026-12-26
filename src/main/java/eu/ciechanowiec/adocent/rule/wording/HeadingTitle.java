@@ -25,8 +25,8 @@ public record HeadingTitle(String written, String wording) {
     private static final String IDENTIFIER = "(?=[\\p{L}\\p{Nd}_-]*\\p{Nd})\\p{L}[\\p{L}\\p{Nd}_-]*";
 
     private static final Pattern PREFIX = Pattern.compile(
-        "^\\h*(?:(?:[\\p{S}\\p{M}\\x{200D}]+\\h+)?(?:"
-            + IDENTIFIER + "|`" + IDENTIFIER + "`|``" + IDENTIFIER + "``):\\h+)"
+        "^\\h*(?:[\\p{S}\\p{M}\\x{200D}]+\\h+)?(?:"
+            + IDENTIFIER + "|`" + IDENTIFIER + "`|``" + IDENTIFIER + "``):\\h+"
     );
 
     /**
