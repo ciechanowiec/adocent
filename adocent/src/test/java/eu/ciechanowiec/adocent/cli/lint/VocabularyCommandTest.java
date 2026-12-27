@@ -42,7 +42,7 @@ class VocabularyCommandTest {
         assertTrue(outcome.diagnostics().contains(VOCABULARY), outcome.diagnostics());
         assertTrue(outcome.diagnostics().contains("is missing"), outcome.diagnostics());
         assertTrue(outcome.diagnostics().contains("Restore it from version control"), outcome.diagnostics());
-        assertTrue(outcome.diagnostics().contains("run 'adocent init' to create an empty file"), outcome.diagnostics());
+        assertTrue(outcome.diagnostics().contains("to create an empty file instead"), outcome.diagnostics());
         assertFalse(Files.exists(workspace.resolve(VOCABULARY)));
     }
 

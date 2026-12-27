@@ -1,24 +1,23 @@
-package eu.ciechanowiec.adocent.host.ignore;
+package eu.ciechanowiec.adocent.host.guarded.ignore;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.GitProgram;
 import eu.ciechanowiec.adocent.host.GitReply;
+import eu.ciechanowiec.adocent.host.InitCommand;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
+import eu.ciechanowiec.adocent.host.guarded.AppendedLines;
+import eu.ciechanowiec.adocent.host.guarded.GuardedFile;
 import eu.ciechanowiec.adocent.host.synchronization.StagedWrite;
 import eu.ciechanowiec.adocent.host.synchronization.Synchronization;
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -40,7 +39,7 @@ import java.util.stream.Stream;
  * @param repository the project whose ignore rules are read
  * @param git        the Git that reads them
  */
-public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
+public record IgnoredPaths(ProjectRepository repository, GitProgram git) implements GuardedFile {
 
     /**
      * The name of a file that holds ignore rules, and of the root one in particular.
@@ -49,19 +48,23 @@ public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
 
     private static final String ADDED = "# Paths every adocent project ignores";
 
-    private static final String BREAK = "\n";
-
     private static final int FIELDS = 4;
 
     private static final String GIT_DIRECTORY = ".git";
 
     private static final String DOCUMENT = "README.adoc";
 
+    @Override
+    public String path() {
+        return FILE;
+    }
+
     /**
      * Stops the run unless Git ignores every path every adocent project ignores.
      *
      * @throws FailedRunException when Git tracks one of those paths, or cannot say whether it does
      */
+    @Override
     public void verified() {
         this.unmet().stream().findFirst().ifPresent(
             unmet -> {
@@ -84,14 +87,15 @@ public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
      * @throws FailedRunException when a file above the project ignores its documents, or when a deeper
      *                            file keeps Git from ignoring a path of the guarantee
      */
+    @Override
     public void attainable() {
         this.documentsTracked();
         this.unmet().stream().filter(unmet -> unmet.decidedBelowRootOf(this.repository())).findFirst().ifPresent(
             unmet -> {
                 throw new FailedRunException(
                     ("The line %s of %s keeps Git from ignoring %s, which every adocent project ignores. "
-                        + "Remove the line and run 'adocent init' again").formatted(
-                            unmet.line(), unmet.source(), unmet.pattern().probe()
+                        + "Remove the line and run %s again").formatted(
+                            unmet.line(), unmet.source(), unmet.pattern().probe(), InitCommand.quoted()
                         )
                 );
             }
@@ -109,8 +113,8 @@ public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
         if (this.ignores(decision) && above) {
             throw new FailedRunException(
                 ("The line %s of %s keeps Git from tracking the documents in %s. "
-                    + "Remove the line and run 'adocent init' again").formatted(
-                        decision.line(), decision.source(), this.repository().root()
+                    + "Remove the line and run %s again").formatted(
+                        decision.line(), decision.source(), this.repository().root(), InitCommand.quoted()
                     )
             );
         }
@@ -124,10 +128,12 @@ public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
      * @param file the .gitignore at the project root
      * @return how the file changed
      */
+    @Override
     public Synchronization.Change ensured(SafePath file) {
         if (!Files.exists(file.value())) {
             byte[] whole = IgnoreGuarantee.carried().written().getBytes(StandardCharsets.UTF_8);
             new StagedWrite(this.repository(), file).written(whole, FILE);
+            this.verified();
             return Synchronization.Change.CREATED;
         }
         return this.supplemented(file);
@@ -136,35 +142,12 @@ public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
     private Synchronization.Change supplemented(SafePath file) {
         List<UnmetPattern> unmet = this.unmet();
         if (!unmet.isEmpty()) {
-            new StagedWrite(this.repository(), file).written(appended(file.value(), unmet), FILE);
+            new AppendedLines(
+                Stream.concat(Stream.of(ADDED), unmet.stream().map(entry -> entry.pattern().pattern())).toList()
+            ).addedTo(this.repository(), file, FILE);
+            this.verified();
         }
         return unmet.isEmpty() ? Synchronization.Change.UNCHANGED : Synchronization.Change.UPDATED;
-    }
-
-    private static byte[] appended(Path path, List<UnmetPattern> unmet) {
-        byte[] existing = read(path);
-        String separator = separator(existing);
-        String block = Stream.concat(Stream.of(ADDED), unmet.stream().map(entry -> entry.pattern().pattern()))
-            .collect(Collectors.joining(BREAK, separator, BREAK));
-        byte[] added = block.getBytes(StandardCharsets.UTF_8);
-        byte[] whole = Arrays.copyOf(existing, existing.length + added.length);
-        System.arraycopy(added, 0, whole, existing.length, added.length);
-        return whole;
-    }
-
-    private static String separator(byte[] existing) {
-        if (existing.length == 0) {
-            return "";
-        }
-        return existing[existing.length - 1] == '\n' ? BREAK : BREAK + BREAK;
-    }
-
-    private static byte[] read(Path path) {
-        try {
-            return Files.readAllBytes(path);
-        } catch (IOException exception) {
-            throw new UncheckedIOException("Reading %s failed".formatted(FILE), exception);
-        }
     }
 
     /**
@@ -211,10 +194,8 @@ public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
         if (reply.code() > 1) {
             throw new FailedRunException("Git could not tell which paths it ignores: %s".formatted(reply.reason()));
         }
-        String[] fields = reply.output().split("\0", -1);
-        return IntStream.iterate(0, start -> start + FIELDS < fields.length, start -> start + FIELDS)
-            .mapToObj(
-                start -> new IgnoreDecision(fields[start], fields[start + 1], fields[start + 2], fields[start + 3])
-            ).collect(Collectors.toMap(IgnoreDecision::probe, Function.identity(), (first, _) -> first));
+        return reply.records(FIELDS).stream()
+            .map(fields -> new IgnoreDecision(fields.getFirst(), fields.get(1), fields.get(2), fields.getLast()))
+            .collect(Collectors.toMap(IgnoreDecision::probe, Function.identity(), (first, _) -> first));
     }
 }

@@ -1,17 +1,21 @@
 package eu.ciechanowiec.adocent.host;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class GitProgramTest {
 
@@ -97,6 +101,43 @@ class GitProgramTest {
         assertTrue(attributed(account, workspace).endsWith("never"));
         assertEquals(NO, ignored(account.documentary(), workspace));
         assertTrue(attributed(account.documentary(), workspace).endsWith("unspecified"));
+    }
+
+    /*
+     * The account's Git starts the planted program in both layouts, which is what makes the silence of the
+     * document run mean anything.
+     */
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    @SneakyThrows
+    void startsNoProgramTheRepositoryNames(boolean embedded, @TempDir Path workspace, @TempDir Path outside) {
+        IsolatedAccount.repositoryAt(workspace);
+        Path started = outside.resolve("started");
+        Path planted = Files.writeString(outside.resolve("planted"), "#!/bin/sh%ntouch '%s'%n".formatted(started));
+        Files.setPosixFilePermissions(planted, PosixFilePermissions.fromString("rwx------"));
+        Path asked = embedded ? embeddedIn(workspace) : workspace;
+        Files.writeString(
+            embedded ? asked.resolve("config") : workspace.resolve(".git/config"),
+            "[core]%n\trepositoryformatversion = 0%n\tbare = false%n\tworktree = %s%n\tfsmonitor = %s%n"
+                .formatted(asked, planted)
+        );
+        GitProgram account = IsolatedAccount.configured().git();
+        attributed(account, asked);
+        assertTrue(Files.deleteIfExists(started));
+        attributed(account.documentary(), asked);
+        assertFalse(Files.exists(started));
+    }
+
+    /*
+     * A directory laid out like the inside of a repository, which a commit can carry.
+     */
+    @SneakyThrows
+    private static Path embeddedIn(Path workspace) {
+        Path directory = Files.createDirectory(workspace.resolve("docs"));
+        Files.createDirectory(directory.resolve("objects"));
+        Files.createDirectory(directory.resolve("refs"));
+        Files.writeString(directory.resolve("HEAD"), "ref: refs/heads/main\n");
+        return directory;
     }
 
     @Test

@@ -5,20 +5,20 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.GitProgram;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
-import eu.ciechanowiec.adocent.host.ignore.IgnoredPaths;
 import eu.ciechanowiec.adocent.host.initialization.ControlledFiles;
+import eu.ciechanowiec.adocent.host.initialization.GuardedFiles;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import java.nio.file.Path;
 
 /**
  * The verification every lint makes of its project before it reads a document.
  *
- * <p>The files adocent controls are verified first, then the guarantee that Git ignores what adocent
- * keeps out of version control, and only then are the rules loaded. The lint command and the lint of
+ * <p>The files adocent controls are verified first, then the effect of the files it guards, such as
+ * which paths Git ignores, and only then are the rules loaded. The lint command and the lint of
  * a preview both start here, so the two report the same findings, or the same reason there are none.
  *
  * @param root the directory the project files are read from
- * @param git  the Git the ignore guarantee is asked of, which is asked as a document run asks it
+ * @param git  the Git the guarded files are read with, which is asked as a document run asks it
  */
 public record LintPreflight(Path root, GitProgram git) {
 
@@ -54,7 +54,7 @@ public record LintPreflight(Path root, GitProgram git) {
 
     private LintRun verified(SafePath document) {
         new ControlledFiles(this.root()).verified();
-        new IgnoredPaths(ProjectRepository.requiredAt(this.root()), this.git()).verified();
+        new GuardedFiles(ProjectRepository.requiredAt(this.root()), this.git()).verified();
         return new LintRun(ProjectRuleSet.of(this.root()), document);
     }
 }

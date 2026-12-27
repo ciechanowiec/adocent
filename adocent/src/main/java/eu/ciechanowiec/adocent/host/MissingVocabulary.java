@@ -16,8 +16,8 @@ public record MissingVocabulary(Path path) {
      */
     public FailedRunException failure() {
         return new FailedRunException(
-            ("The vocabulary file %s is missing. Restore it from version control "
-                + "or run 'adocent init' to create an empty file").formatted(ShownPath.here().of(this.path()))
+            "The vocabulary file %s is missing. Restore it from version control. %s to create an empty file instead"
+                .formatted(ShownPath.here().of(this.path()), ProjectRepository.requiredAt(this.path()).remedy())
         );
     }
 }

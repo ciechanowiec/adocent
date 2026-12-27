@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.host.ignore;
+package eu.ciechanowiec.adocent.host.guarded.ignore;
 
 /**
  * What Git answered about one probe of the ignore guarantee.

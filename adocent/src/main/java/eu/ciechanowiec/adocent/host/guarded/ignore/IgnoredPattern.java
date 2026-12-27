@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.host.ignore;
+package eu.ciechanowiec.adocent.host.guarded.ignore;
 
 /**
  * One pattern every adocent project has Git ignore, and a path it ignores.

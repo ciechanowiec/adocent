@@ -4,9 +4,10 @@ import eu.ciechanowiec.adocent.host.ConfigurationFile;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.GitProgram;
 import eu.ciechanowiec.adocent.host.HostAccount;
+import eu.ciechanowiec.adocent.host.InitCommand;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
-import eu.ciechanowiec.adocent.host.ignore.IgnoredPaths;
+import eu.ciechanowiec.adocent.host.guarded.GuardedFile;
 import eu.ciechanowiec.adocent.host.synchronization.FileTree;
 import eu.ciechanowiec.adocent.host.synchronization.OriginalFile;
 import eu.ciechanowiec.adocent.host.synchronization.Synchronization;
@@ -30,16 +31,16 @@ import java.util.stream.Stream;
  * new one, which receives its initial commit once its files are in place. A repository that was already
  * there is never committed to, because it may hold work that has nothing to do with the project.
  *
- * <p>The run validates every path it will touch, and settles that Git can commit and that the ignore
- * guarantee can be met, before it writes anything at all. That ordering is the atomicity of the command
+ * <p>The run validates every path it will touch, and settles that Git can commit and that the guarded
+ * files can have their effect, before it writes anything at all. That ordering is the atomicity of the command
  * as a whole: a target that adocent refuses stops the run while every existing file still holds the
  * bytes it held before, so a refusal leaves nothing half applied. Each file is replaced
  * by one move, so none is ever half written. A directory that gives way to a link is deleted just before
  * the link is moved into its place. Creating the repository is the first write, because the
- * ignore guarantee is read from Git and Git reads it from a repository.
+ * effect of some guarded files is read from Git and Git reads it from a repository.
  *
  * <p>The original files are retained until synchronization completes. A failed write, removal, or
- * ignore verification restores those originals and removes newly written files. A
+ * verification of a guarded file restores those originals and removes newly written files. A
  * directory that gave way to a link is not restored. Git creation and
  * committing sit outside that transaction. A commit that failed leaves its files staged for the person
  * to commit.
@@ -61,8 +62,8 @@ public record Initialization(Path workingDirectory, HostAccount account) {
      *                            project keeps, when Git is missing or cannot commit, when a path
      *                            fails project path safety, when a target path holds something other
      *                            than a regular file, when anything but a link or a directory holding
-     *                            only {@code SKILL.md} occupies the path of a link, or when the ignore
-     *                            guarantee cannot be met
+     *                            only {@code SKILL.md} occupies the path of a link, or when a guarded
+     *                            file cannot have its effect
      */
     public Synchronization performed() {
         ProjectRepository repository = new ProjectRepository(this.workingDirectory().toAbsolutePath().normalize());
@@ -79,7 +80,7 @@ public record Initialization(Path workingDirectory, HostAccount account) {
         if (creating) {
             git.required(repository.root(), "Creating the Git repository failed", List.of("init", "--quiet"));
         }
-        List<Synchronization.File> files = targets.applied(new IgnoredPaths(repository, git));
+        List<Synchronization.File> files = targets.applied(new GuardedFiles(repository, git).all());
         Optional<Synchronization.Commit> commit = Optional.of(initial).filter(_ -> creating).map(InitialCommit::made);
         List<TreeEntry> tree = commit.map(_ -> new FileTree(repository, git).entries()).orElseGet(List::of);
         Optional<Path> enclosing = repository.enclosing().filter(_ -> starting).map(ProjectRepository::root);
@@ -93,7 +94,7 @@ public record Initialization(Path workingDirectory, HostAccount account) {
         if (repository.insideReservedDirectory()) {
             throw new FailedRunException(
                 ("%s lies among the files Git or an adocent project keeps for itself. "
-                    + "Run 'adocent init' in the directory of the project").formatted(repository.root())
+                    + "Run %s in the directory of the project").formatted(repository.root(), InitCommand.quoted())
             );
         }
     }
@@ -114,20 +115,20 @@ public record Initialization(Path workingDirectory, HostAccount account) {
 
     private static FailedRunException refused(Path root, String place) {
         return new FailedRunException(
-            ("%s belongs to no Git repository, and adocent init creates none in %s. "
-                + "Run 'adocent init' in the directory of the project").formatted(root, place)
+            ("%s belongs to no Git repository, and adocent creates none in %s. "
+                + "Run %s in the directory of the project").formatted(root, place, InitCommand.quoted())
         );
     }
 
     /*
      * Every path the run writes, verified before the first write. The links are checked at the same
-     * point but not held here, because the layout gives them again unchanged. The ignore guarantee is settled
-     * against Git before anything is written as well, because a probe Git cannot be brought to
-     * ignore from the root file would otherwise be found only after the other files were written.
+     * point but not held here, because the layout gives them again unchanged. The guarded files are
+     * settled before anything is written as well, because an effect the run cannot bring about would
+     * otherwise be found only after the other files were written.
      */
     private record Targets(
         ProjectRepository repository, List<Path> directories, List<Target> controlled,
-        List<Target> initialized, List<Target> templates, List<Target> forbidden, Target ignoreFile
+        List<Target> initialized, List<Target> templates, List<Target> forbidden, List<Target> guarded
     ) {
 
         Targets {
@@ -136,6 +137,7 @@ public record Initialization(Path workingDirectory, HostAccount account) {
             initialized = List.copyOf(initialized);
             templates = List.copyOf(templates);
             forbidden = List.copyOf(forbidden);
+            guarded = List.copyOf(guarded);
         }
 
         /*
@@ -153,17 +155,17 @@ public record Initialization(Path workingDirectory, HostAccount account) {
                 verifiedTargets(repository, layout.initializedFiles()),
                 starting ? verifiedTargets(repository, layout.templateFiles()) : List.of(),
                 verifiedTargets(repository, layout.forbiddenGuidelines()),
-                verifiedTargets(repository, layout.guardedFiles()).getFirst()
+                verifiedTargets(repository, layout.guardedFiles())
             );
         }
 
-        List<Synchronization.File> applied(IgnoredPaths ignored) {
-            ignored.attainable();
+        List<Synchronization.File> applied(List<GuardedFile> guards) {
+            guards.forEach(GuardedFile::attainable);
             List<OriginalFile> originals = Stream.of(
-                this.controlled(), this.initialized(), this.templates(), this.forbidden(), List.of(this.ignoreFile())
+                this.controlled(), this.initialized(), this.templates(), this.forbidden(), this.guarded()
             ).flatMap(List::stream).map(target -> new OriginalFile(target.file())).toList();
             return new SynchronizationBackup(this.repository(), originals).applied(
-                () -> this.synchronizedFiles(ignored)
+                () -> this.synchronizedFiles(guards)
             );
         }
 
@@ -172,7 +174,7 @@ public record Initialization(Path workingDirectory, HostAccount account) {
          * fails the run before anything at the path is removed. A failure after that loses at most a
          * directory holding only SKILL.md, and the next run writes the link.
          */
-        private List<Synchronization.File> synchronizedFiles(IgnoredPaths ignored) {
+        private List<Synchronization.File> synchronizedFiles(List<GuardedFile> guards) {
             created(this.directories());
             List<Synchronization.File> files = Stream.of(
                 this.controlled().stream().map(Target::replacing),
@@ -183,9 +185,9 @@ public record Initialization(Path workingDirectory, HostAccount account) {
             List<ControlledLink> links = ProjectLayout.links(this.repository());
             List<Synchronization.File> linked = links.stream().map(ControlledLink::planned).toList();
             this.written();
-            Synchronization.File ignoring = this.ignoring(ignored);
+            List<Synchronization.File> supplemented = guards.stream().map(this::guarding).toList();
             links.forEach(ControlledLink::written);
-            return Stream.of(files, linked, List.of(ignoring)).flatMap(List::stream).toList();
+            return Stream.of(files, linked, supplemented).flatMap(List::stream).toList();
         }
 
         private void written() {
@@ -196,10 +198,10 @@ public record Initialization(Path workingDirectory, HostAccount account) {
             this.forbidden().forEach(target -> OriginalFile.removed(target.file()));
         }
 
-        private Synchronization.File ignoring(IgnoredPaths ignored) {
-            Synchronization.Change change = ignored.ensured(this.ignoreFile().file());
-            ignored.verified();
-            return new Synchronization.File(this.ignoreFile().file().value(), change);
+        private Synchronization.File guarding(GuardedFile guard) {
+            SafePath file = this.guarded().stream().filter(target -> target.resource().equals(guard.path()))
+                .map(Target::file).findFirst().orElseThrow();
+            return new Synchronization.File(file.value(), guard.ensured(file));
         }
 
         private static List<Path> verifiedDirectories(

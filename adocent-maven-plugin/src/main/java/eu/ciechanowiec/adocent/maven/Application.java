@@ -18,6 +18,23 @@ record Application(ResolvedFiles files, String version) {
     private static final String COORDINATES = "eu.ciechanowiec:adocent:jar:";
 
     /**
+     * Gives the process the commands of the application run in.
+     *
+     * <p>The process names the goal that initializes a project by its full coordinates, which Maven
+     * accepts in any directory, whether or not a project file there declares the plugin.
+     *
+     * @param directory the directory the commands run in
+     * @return the process
+     */
+    ApplicationProcess startedIn(Path directory) {
+        HostPlatform.current().verified();
+        return new ApplicationProcess(
+            this.classPath(), directory,
+            "mvn eu.ciechanowiec:adocent-maven-plugin:%s:init".formatted(this.version())
+        );
+    }
+
+    /**
      * Resolves the application and every library its lock names, and checks each library against the lock.
      *
      * <p>The application stands first, because it carries a resource it gives precedence over the one of
@@ -25,7 +42,7 @@ record Application(ResolvedFiles files, String version) {
      *
      * @return the class path the application is started with
      */
-    String classPath() {
+    private String classPath() {
         Path archive = this.files().of(List.of(new DefaultArtifact(COORDINATES + this.version()))).getFirst();
         List<LockedLibrary> locked = LibraryLock.of(archive).libraries();
         List<Path> libraries = this.files().of(locked.stream().map(LockedLibrary::artifact).toList());

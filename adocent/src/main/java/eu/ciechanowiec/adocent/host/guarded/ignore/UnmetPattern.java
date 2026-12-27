@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.host.ignore;
+package eu.ciechanowiec.adocent.host.guarded.ignore;
 
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Path;

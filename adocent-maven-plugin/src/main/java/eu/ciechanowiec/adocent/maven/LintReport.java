@@ -7,17 +7,13 @@ import org.apache.maven.plugin.logging.Log;
  *
  * <p>A lint that finished with errors and a Java process that could not start the application both end
  * with the exit code 1. A finished lint always writes its report to standard output. A run that did
- * not finish writes nothing there, and {@link LintProcess} keeps what Java itself says out of it, so the
+ * not finish writes nothing there, and {@link ApplicationProcess} keeps what Java itself says out of it, so the
  * report is what tells the two apart.
  *
- * @param document    the path of the document, as the build names it
- * @param code        the exit code of the process
- * @param output      what the process wrote to standard output
- * @param diagnostics what the process wrote to standard error
+ * @param document the path of the document, as the build names it
+ * @param ending   how the process ended
  */
-record LintReport(String document, int code, String output, String diagnostics) {
-
-    private static final int COMPLETED = 0;
+record LintReport(String document, ProcessEnding ending) {
 
     private static final int ERROR_FINDINGS = 1;
 
@@ -27,7 +23,7 @@ record LintReport(String document, int code, String output, String diagnostics) 
      * @return whether the document has an error
      */
     boolean faulty() {
-        return this.code() == ERROR_FINDINGS && !this.output().isBlank();
+        return this.ending().code() == ERROR_FINDINGS && !this.ending().output().isBlank();
     }
 
     /**
@@ -36,7 +32,7 @@ record LintReport(String document, int code, String output, String diagnostics) 
      * @return whether the run ended without a result
      */
     boolean unfinished() {
-        return this.code() != COMPLETED && !this.faulty();
+        return !this.ending().completed() && !this.faulty();
     }
 
     /**
@@ -47,7 +43,7 @@ record LintReport(String document, int code, String output, String diagnostics) 
      * @param log the log of the build
      */
     void loggedTo(Log log) {
-        this.output().lines().forEach(this.faulty() ? log::error : log::info);
-        this.diagnostics().lines().forEach(this.unfinished() ? log::error : log::warn);
+        this.ending().output().lines().forEach(this.faulty() ? log::error : log::info);
+        this.ending().diagnostics().lines().forEach(this.unfinished() ? log::error : log::warn);
     }
 }

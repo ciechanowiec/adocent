@@ -27,8 +27,8 @@ public enum FileState {
     TEMPLATE,
 
     /**
-     * Content the project repository owns, whose effect adocent guards. {@link Initialization} creates
-     * the file when it is missing and otherwise appends only what the effect lacks.
+     * Content the project repository owns, whose effect adocent guards. {@link Initialization} appends
+     * lines that bring the effect about when a part of it is missing, and otherwise leaves the file alone.
      */
     GUARDED,
 

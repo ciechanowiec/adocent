@@ -191,8 +191,8 @@ class QuoteLocatedMailCommandTest {
     }
 
     /*
-     * Written with line feeds alone. The controlled .gitattributes has Git store every text file
-     * with line feeds, so a message written with carriage returns would be committed as other bytes
+     * Written with line feeds alone. The guarded .gitattributes has Git store every archived text
+     * file with line feeds, so a message written with carriage returns would be committed as other bytes
      * than the file holds, and Source.GitPinned would read it as never pinned.
      */
     private static String message(String from, String date, String type, String body) {

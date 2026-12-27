@@ -13,8 +13,6 @@ class ProjectLayoutTest {
     @ParameterizedTest
     @ValueSource(
         strings = {
-            ".editorconfig",
-            ".gitattributes",
             "README-guideline-writing.adoc",
             "README-guideline-writing.pl.adoc",
             ".agents/skills/guideline-review/SKILL.md",
@@ -61,9 +59,10 @@ class ProjectLayoutTest {
         assertEquals(Optional.of(FileState.TEMPLATE), new ProjectLayout().stateOf("README.adoc"));
     }
 
-    @Test
-    void marksTheRootIgnoreFileAsGuarded() {
-        assertEquals(Optional.of(FileState.GUARDED), new ProjectLayout().stateOf(".gitignore"));
+    @ParameterizedTest
+    @ValueSource(strings = {".editorconfig", ".gitattributes", ".gitignore"})
+    void marksTheFilesThatGovernTheRootAsGuarded(String path) {
+        assertEquals(Optional.of(FileState.GUARDED), new ProjectLayout().stateOf(path));
     }
 
     @ParameterizedTest
@@ -76,9 +75,9 @@ class ProjectLayoutTest {
     }
 
     @Test
-    void namesSixControlledFilesFiveInitializedFilesAndOneTemplate() {
+    void namesFourControlledFilesFiveInitializedFilesAndOneTemplate() {
         ProjectLayout layout = new ProjectLayout();
-        assertEquals(6, layout.controlledFiles().size());
+        assertEquals(4, layout.controlledFiles().size());
         assertEquals(5, layout.initializedFiles().size());
         assertEquals(List.of("README.adoc"), layout.templateFiles());
     }

@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.host.initialization;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.GitProgram;
 import eu.ciechanowiec.adocent.host.GitReply;
+import eu.ciechanowiec.adocent.host.InitCommand;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.synchronization.Synchronization;
 import java.nio.file.Path;
@@ -53,9 +54,11 @@ record InitialCommit(ProjectRepository repository, GitProgram git) {
             .ifPresent(
                 _ -> {
                     throw new FailedRunException(
-                        "Git has no configured identity to make the initial commit under. Run "
+                        ("Git has no configured identity to make the initial commit under. Run "
                             + "'git config --global user.name \"Your Name\"' and "
-                            + "'git config --global user.email you@example.com', then run 'adocent init' again"
+                            + "'git config --global user.email you@example.com', then run %s again").formatted(
+                                InitCommand.quoted()
+                            )
                     );
                 }
             );

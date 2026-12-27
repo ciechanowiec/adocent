@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.host.initialization;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.InitCommand;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.synchronization.StagedPath;
 import eu.ciechanowiec.adocent.host.synchronization.Synchronization;
@@ -56,7 +57,7 @@ record ControlledLink(ProjectRepository repository, String path, String target) 
         if (!free && !holdsOnlySkill(link)) {
             throw new FailedRunException(
                 ("%s has to be a symbolic link to %s, but other files occupy the path. "
-                    + "Move them elsewhere and run 'adocent init' again").formatted(link, this.target())
+                    + "Move them elsewhere and run %s again").formatted(link, this.target(), InitCommand.quoted())
             );
         }
     }

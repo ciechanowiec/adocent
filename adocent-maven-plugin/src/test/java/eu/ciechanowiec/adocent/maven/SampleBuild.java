@@ -22,12 +22,22 @@ record SampleBuild(Path workspace) {
 
     private static final String VERSION = System.getProperty("adocent.version");
 
+    /**
+     * The goal that initializes a project, by its full coordinates.
+     */
+    static final String INIT_GOAL = "eu.ciechanowiec:adocent-maven-plugin:%s:init".formatted(VERSION);
+
+    /**
+     * The command a diagnostic of the plugin names.
+     */
+    static final String INIT_COMMAND = "mvn " + INIT_GOAL;
+
     private static final Path CHECKOUT = Path.of("..").toAbsolutePath().normalize();
 
     private static final String GROUP = "eu/ciechanowiec";
 
     /**
-     * Sets a project up whose plugin lints the given documents.
+     * Sets a writing project up whose plugin lints the given documents.
      *
      * @param workspace the directory to hold the project
      * @param documents the documents the plugin is configured with
@@ -35,13 +45,7 @@ record SampleBuild(Path workspace) {
      */
     @SneakyThrows
     static SampleBuild linting(Path workspace, String... documents) {
-        SampleBuild build = new SampleBuild(workspace);
-        Files.createDirectories(build.project());
-        for (String artifact : List.of("adocent", "adocent-models", "adocent-maven-plugin")) {
-            Path target = CHECKOUT.resolve(artifact).resolve("target");
-            Files.copy(target.resolve(fileOf(artifact, ".jar")), build.installed(artifact, ".jar"));
-        }
-        Files.copy(Path.of("pom.xml"), build.installed("adocent-maven-plugin", ".pom"));
+        SampleBuild build = supplied(workspace);
         String listed = Stream.of(documents).map("<document>%s</document>"::formatted).collect(Collectors.joining());
         Files.writeString(
             build.project().resolve("pom.xml"), """
@@ -61,11 +65,28 @@ record SampleBuild(Path workspace) {
                 </project>
                 """.formatted(VERSION, listed)
         );
-        Path standalone = CHECKOUT.resolve("adocent-standalone").resolve("target").resolve("adocent.jar");
-        build.required(
-            Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-            "--sun-misc-unsafe-memory-access=allow", "-jar", standalone.toString(), "init"
-        );
+        Outcome outcome = build.ran(Map.of(), INIT_GOAL);
+        if (outcome.code() != 0) {
+            throw new IllegalStateException(outcome.output());
+        }
+        return build;
+    }
+
+    /**
+     * Gives an empty project directory beside a local repository that holds the plugin.
+     *
+     * @param workspace the directory to hold both
+     * @return the build, whose directory holds no project file yet
+     */
+    @SneakyThrows
+    static SampleBuild supplied(Path workspace) {
+        SampleBuild build = new SampleBuild(workspace);
+        Files.createDirectories(build.project());
+        for (String artifact : List.of("adocent", "adocent-models", "adocent-maven-plugin")) {
+            Path target = CHECKOUT.resolve(artifact).resolve("target");
+            Files.copy(target.resolve(fileOf(artifact, ".jar")), build.installed(artifact, ".jar"));
+        }
+        Files.copy(Path.of("pom.xml"), build.installed("adocent-maven-plugin", ".pom"));
         return build;
     }
 
@@ -94,6 +115,17 @@ record SampleBuild(Path workspace) {
      * @return the exit code of Maven and everything it wrote
      */
     Outcome verified(Map<String, String> variables, String... arguments) {
+        return this.ran(variables, Stream.concat(Stream.of("verify"), Stream.of(arguments)).toArray(String[]::new));
+    }
+
+    /**
+     * Runs Maven in the project.
+     *
+     * @param variables the variables Maven is started with in addition to its own
+     * @param arguments the goals and options Maven is given
+     * @return the exit code of Maven and everything it wrote
+     */
+    Outcome ran(Map<String, String> variables, String... arguments) {
         return this.ran(
             variables,
             Stream.concat(
@@ -101,17 +133,10 @@ record SampleBuild(Path workspace) {
                     Path.of(System.getProperty("adocent.maven.home"), "bin", "mvn").toString(), "--batch-mode",
                     "--offline", "--global-settings", CHECKOUT.resolve(".mvn").resolve("settings.xml").toString(),
                     "-Dmaven.repo.local=" + this.workspace().resolve("repository"),
-                    "-Dmaven.repo.local.tail=" + System.getProperty("adocent.local.repository"), "verify"
+                    "-Dmaven.repo.local.tail=" + System.getProperty("adocent.local.repository")
                 ), Stream.of(arguments)
             ).toList()
         );
-    }
-
-    private void required(String... command) {
-        Outcome outcome = this.ran(Map.of(), List.of(command));
-        if (outcome.code() != 0) {
-            throw new IllegalStateException(outcome.output());
-        }
     }
 
     /*

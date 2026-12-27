@@ -37,6 +37,13 @@ public final class LintMojo extends AbstractMojo {
     @Parameter(defaultValue = "${project.basedir}", readonly = true, required = true)
     private @Nullable File directory;
 
+    /**
+     * Whether the build skips its tests, and therefore the lint as well. The property
+     * {@code maven.test.skip} counts when {@code skipTests} is not set.
+     */
+    @Parameter(property = "skipTests", defaultValue = "${maven.test.skip}")
+    private boolean skipTests;
+
     @Parameter(defaultValue = "${plugin.version}", readonly = true, required = true)
     private @Nullable String version;
 
@@ -58,15 +65,21 @@ public final class LintMojo extends AbstractMojo {
 
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
-        HostPlatform.current().verified();
+        if (this.skipTests) {
+            this.getLog().info("The lint of adocent is skipped, because this build skips its tests");
+            return;
+        }
+        this.linted();
+    }
+
+    private void linted() throws MojoExecutionException, MojoFailureException {
         ResolvedFiles files = new ResolvedFiles(
             this.repositories, Objects.requireNonNull(this.session), Objects.requireNonNull(this.remotes)
         );
-        LintProcess process = new LintProcess(
-            new Application(files, Objects.requireNonNull(this.version)).classPath(),
-            Objects.requireNonNull(this.directory).toPath()
-        );
-        List<LintReport> reports = Objects.requireNonNull(this.documents).stream().map(process::linted).toList();
+        ApplicationProcess process = new Application(files, Objects.requireNonNull(this.version))
+            .startedIn(Objects.requireNonNull(this.directory).toPath());
+        List<LintReport> reports = Objects.requireNonNull(this.documents).stream()
+            .map(document -> new LintReport(document, process.ended("lint", document))).toList();
         reports.forEach(report -> report.loggedTo(this.getLog()));
         String unfinished = named(reports, LintReport::unfinished);
         if (!unfinished.isEmpty()) {

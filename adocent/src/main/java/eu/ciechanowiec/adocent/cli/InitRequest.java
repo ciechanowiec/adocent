@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.host.InitCommand;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.ShownPath;
 import eu.ciechanowiec.adocent.host.initialization.Initialization;
@@ -33,6 +34,7 @@ public record InitRequest() implements CommandRequest {
         String version = new JarVersion().reported();
         Decoration decoration = environment.decoration();
         String report = SetupReport.of(synchronization, shown, version, environment.elapsed())
+            .map(setup -> setup.withCommands(InitCommand.launched()))
             .map(setup -> setup.text(decoration))
             .orElseGet(
                 () -> SynchronizationReport.of(synchronization, shown, version, environment.elapsed())

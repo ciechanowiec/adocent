@@ -2,14 +2,12 @@ package eu.ciechanowiec.adocent.host.initialization;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.HostAccount;
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
-import eu.ciechanowiec.adocent.host.resource.CarriedResource;
 import eu.ciechanowiec.adocent.host.synchronization.Synchronization;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,8 +30,6 @@ class InitializationTest {
     private static final long RETAINED_FILES = 12L;
 
     private static final String GUIDELINE = "README-guideline-writing.adoc";
-
-    private static final String GITATTRIBUTES = ".gitattributes";
 
     private static final String HAND_EDIT = "hand edited\n";
 
@@ -79,51 +75,8 @@ class InitializationTest {
         repositoryAt(workspace);
         new Initialization(workspace, ACCOUNT).performed();
         Files.writeString(workspace.resolve(GUIDELINE), HAND_EDIT);
-        Files.writeString(workspace.resolve(GITATTRIBUTES), HAND_EDIT);
         new Initialization(workspace, ACCOUNT).performed();
-        assertNotEquals(HAND_EDIT, Files.readString(workspace.resolve(GUIDELINE)));
-        String carried = new CarriedResource("/initialization/.gitattributes.asset").text();
-        assertEquals(carried, Files.readString(workspace.resolve(GITATTRIBUTES)));
-    }
-
-    @Test
-    @SneakyThrows
-    void writesTheEditorConfigurationByteForByte(@TempDir Path workspace) {
-        repositoryAt(workspace);
-        new Initialization(workspace, ACCOUNT).performed();
-        assertEquals(
-            """
-                root = true
-
-                [*]
-                end_of_line = lf
-                insert_final_newline = true
-                charset = utf-8
-                trim_trailing_whitespace = true
-                indent_style = space
-                indent_size = 4
-                max_line_length = 120
-
-                [*.{yml,yaml,ts,tsx,mts,cts,js,jsx,mjs,cjs,json,jsonc}]
-                indent_size = 2
-
-                # A Markdown paragraph is one source line however long it runs, as the Markdown \
-                check requires, so an editor
-                # wrapping Markdown at the limit above would cut the paragraph the check then \
-                refuses.
-                [*.md]
-                max_line_length = off
-
-                # Formats whose syntax or own formatter requires a tab: a make recipe, the \
-                submodule list that git writes, gofmt
-                # output, and a Caddyfile as caddy fmt writes it, which Caddy warns about \
-                at startup when it departs from that.
-                [{Makefile,makefile,GNUmakefile,*.mk,.gitmodules,*.go,Caddyfile,*.Caddyfile,\
-                *.caddyfile}]
-                indent_style = tab
-                """,
-            Files.readString(workspace.resolve(".editorconfig"))
-        );
+        assertTrue(new InitializationResource(GUIDELINE).matches(workspace.resolve(GUIDELINE)));
     }
 
     @ParameterizedTest

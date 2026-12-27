@@ -10,9 +10,13 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-class LintProcessTest {
+class ApplicationProcessTest {
 
     private static final String DOCUMENT = "README.adoc";
+
+    private static final String LINT = "lint";
+
+    private static final String INIT = "adocent init";
 
     /*
      * Java ends with the exit code 1 when it finds no application to start, which is also the exit code of
@@ -20,16 +24,21 @@ class LintProcessTest {
      */
     @Test
     void readsAnApplicationThatCannotStartAsARunThatDidNotFinish(@TempDir Path directory) {
-        LintReport report = new LintProcess(directory.resolve("absent.jar").toString(), directory).linted(DOCUMENT);
-        assertEquals(1, report.code());
+        LintReport report = new LintReport(
+            DOCUMENT,
+            new ApplicationProcess(directory.resolve("absent.jar").toString(), directory, INIT).ended(LINT, DOCUMENT)
+        );
+        assertEquals(1, report.ending().code());
         assertTrue(report.unfinished());
         assertFalse(report.faulty());
-        assertTrue(report.diagnostics().contains("eu.ciechanowiec.adocent.cli.Adocent"), report.diagnostics());
+        assertTrue(
+            report.ending().diagnostics().contains("eu.ciechanowiec.adocent.cli.Adocent"), report.ending().diagnostics()
+        );
     }
 
     @Test
     void refusesADirectoryThatDoesNotExist(@TempDir Path directory) {
-        LintProcess process = new LintProcess("absent.jar", directory.resolve("absent"));
-        assertThrows(UncheckedIOException.class, () -> process.linted(DOCUMENT));
+        ApplicationProcess process = new ApplicationProcess("absent.jar", directory.resolve("absent"), INIT);
+        assertThrows(UncheckedIOException.class, () -> process.ended(LINT, DOCUMENT));
     }
 }

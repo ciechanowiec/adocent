@@ -7,6 +7,6 @@
  * file, and the lint preflight verifies the same guarantee.
  */
 @NullMarked
-package eu.ciechanowiec.adocent.host.ignore;
+package eu.ciechanowiec.adocent.host.guarded.ignore;
 
 import org.jspecify.annotations.NullMarked;

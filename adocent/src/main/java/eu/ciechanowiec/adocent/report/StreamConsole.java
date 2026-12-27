@@ -35,8 +35,16 @@ public final class StreamConsole implements Console {
     @Override
     public void report(String diagnostic) {
         Decoration decoration = new Decoration(this.terminal.diagnosticsColored());
-        this.diagnostics.println(decoration.failed() + decoration.red(diagnostic));
+        this.diagnostics.println(decoration.failed() + decoration.red(legible(diagnostic)));
         this.diagnostics.flush();
+    }
+
+    /*
+     * A diagnostic can quote a file of somebody the person does not trust, and a terminal obeys some
+     * control characters, so each of them but the line break and the tab is written as a question mark.
+     */
+    private static String legible(String diagnostic) {
+        return diagnostic.replaceAll("[\\p{Cc}&&[^\n\t]]", "?");
     }
 
     @Override

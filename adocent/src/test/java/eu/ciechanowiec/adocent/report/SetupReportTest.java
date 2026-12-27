@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.report;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.synchronization.TreeEntry;
@@ -71,6 +72,15 @@ class SetupReportTest {
     }
 
     @Test
+    void namesNoCommandToAPersonWithoutTheLauncher() {
+        SetupProject project = new SetupProject(DIRECTORY, "1a2b3c4", README, true);
+        String text = report(project).withCommands(false).text(new Decoration(false));
+        assertTrue(text.contains("    1. Write README.adoc"), text);
+        assertFalse(text.contains("adocent lint"), text);
+        assertFalse(text.contains("adocent convert"), text);
+    }
+
+    @Test
     void colorsDirectoriesApartFromFiles() {
         SetupProject project = new SetupProject(DIRECTORY, "1a2b3c4", README, true);
         String text = report(project).text(new Decoration(true));
@@ -87,6 +97,6 @@ class SetupReportTest {
     }
 
     private static SetupReport report(SetupProject project) {
-        return new SetupReport(project, TREE, new FileCounts(10, 0, 0, 1), VERSION, TOOK, List.of());
+        return new SetupReport(project, TREE, new FileCounts(10, 0, 0, 1), VERSION, TOOK, List.of(), true);
     }
 }

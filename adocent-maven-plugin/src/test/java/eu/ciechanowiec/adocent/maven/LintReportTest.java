@@ -20,7 +20,7 @@ class LintReportTest {
     void tellsADocumentWithAnErrorFromARunThatDidNotFinish(
         int code, String output, boolean faulty, boolean unfinished
     ) {
-        LintReport report = new LintReport("README.adoc", code, output, "");
+        LintReport report = new LintReport("README.adoc", new ProcessEnding(code, output, ""));
         assertEquals(faulty, report.faulty());
         assertEquals(unfinished, report.unfinished());
     }

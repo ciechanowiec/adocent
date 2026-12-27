@@ -47,8 +47,8 @@ class QuoteLocatedCommandTest {
      * last line, so the quote stands on line 2 whichever of those a count gets wrong.
      */
     /*
-     * Written with line feeds alone. The controlled .gitattributes has Git store every text file
-     * with line feeds, so an archive written with carriage returns would be committed as other bytes
+     * Written with line feeds alone. The guarded .gitattributes has Git store every archived text
+     * file with line feeds, so an archive written with carriage returns would be committed as other bytes
      * than the file holds, and Source.GitPinned would read it as never pinned.
      */
     private static final String TEXT = BYTE_ORDER_MARK + "The road is closed.\nThe gate is open.";

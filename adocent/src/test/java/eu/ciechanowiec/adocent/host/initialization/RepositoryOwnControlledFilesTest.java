@@ -20,8 +20,6 @@ class RepositoryOwnControlledFilesTest {
     @ParameterizedTest
     @ValueSource(
         strings = {
-            ".editorconfig",
-            ".gitattributes",
             "README-guideline-writing.adoc",
             "README-guideline-writing.pl.adoc",
             ".agents/skills/guideline-review/SKILL.md",

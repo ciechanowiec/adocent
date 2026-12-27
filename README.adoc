@@ -236,7 +236,7 @@ sources:
 ----
 +
 xref:#lint-command[Lint] doesn't compare the files of a verbatim directory, or of any directory below it, with each other. Each listed path names an existing directory below `.adocent/resources/sources`. A path that names no directory stops lint with an xref:#operational-failure[operational failure].
-. The xref:#project-file-catalog[project file catalog] defines the full layout and ignore requirements. Each ignore entry gives a pattern and a representative path. Git must ignore those representative paths through the repository's `.gitignore` files:
+. The xref:#project-file-catalog[project file catalog] defines the full layout, the ignore requirements, and the required settings of `.gitattributes` and `.editorconfig`. The section xref:#synchronization[] describes the required settings. Each ignore entry gives a pattern and a representative path. Git must ignore those representative paths through the repository's `.gitignore` files:
 +
 .Project file catalog
 [%collapsible]
@@ -331,6 +331,8 @@ Run guideline-review on the full README.adoc
 . xref:#initialization[`init`] appends missing ignore patterns to the `.gitignore` in the xref:#project-root[project root] and creates that file if it's absent. Equivalent existing patterns are preserved. An account-wide ignore file or `.git/info/exclude` doesn't satisfy the repository requirement because another clone would lack that setting.
 . A `.gitignore` in a subdirectory of the project can override those patterns. If that file re-includes a path that must stay ignored, xref:#initialization[`init`] names the file and line and stops before writing. Correct the conflicting line and run `init` again.
 . xref:#initialization[`init`] also stops when a `.gitignore` above the project makes Git ignore the project's documents.
+. [[guarded-settings]]The `guardedSettings` entries of the xref:#project-file-catalog[project file catalog] list the settings that `.gitattributes` and `.editorconfig` must give to documents and to the files under `.adocent/`. For example, Git must store documents with line feeds alone, and editors must end each file with a line break. xref:#lint-command[Lint] checks which settings apply to the `examples` paths of each entry, so the project can word a setting differently and set anything for its other files, such as its source code. The example files don't need to exist. Lint leaves out an example whose path contains a symbolic link or belongs to another xref:#writing-project[writing project] or Git repository.
+. If a required setting is missing, xref:#initialization[`init`] appends the entry's `addition` lines to the file. If the file is absent, `init` creates it with those lines. A file in a subdirectory, or `.git/info/attributes`, can override the appended lines. In that case, `init` names the setting, restores the files, and stops. Correct the overriding file and run `init` again. Attributes from the account's Git configuration don't satisfy the requirement.
 . [[recognition-cache]]The optional `.adocent/cache/` directory holds reusable recognition results. When storing a result, it creates a `.gitignore` containing `+*+` if that file is absent. The cache contents are unrestricted by the xref:#project-structure[project structure] check. Deleting the cache doesn't change the needed checks. A later run recreates cached results when needed.
 
 [[paths]]
@@ -340,7 +342,7 @@ Run guideline-review on the full README.adoc
 . A document of a project in `docs/` therefore can't include a file from a neighboring directory. To use such a file, set up the project in a directory that contains both.
 . The path rule covers files that attributes name, such as a style sheet, `docinfo` files, image icons, and PDF cover and background images. An attribute that names a web address stays a link, because xref:#convert-command[conversion] doesn't fetch remote files.
 . xref:#lint-command[Lint] and xref:#convert-command[conversion] to every format work offline. They open no network connection and look up no host name. The xref:#preview[preview] looks up no host name either and accepts connections only on the local loopback address.
-. Apart from the xref:#adocent[installed application], Java, the operating system's library settings, and temporary files they write themselves, these commands and the xref:#preview[preview] read no file outside the xref:#writing-project[writing project] except the data, ignore, and attribute files of its Git repository. Your own Git configuration and installed fonts therefore don't change findings, exports, or the preview.
+. Apart from the xref:#adocent[installed application], Java, the operating system's library settings, and temporary files they write themselves, these commands and the xref:#preview[preview] read no file outside the xref:#writing-project[writing project] except the data of its Git repository and the ignore, attribute, and `.editorconfig` files in it. Your own Git configuration and installed fonts therefore don't change findings, exports, or the preview.
 . xref:#lint-command[Lint] and the xref:#preview[preview] read each xref:#archived-source[archived source] under your account. A source crafted to exploit a defect in a bundled library would run with your account's access, so archive sources only from publishers you trust.
 . An [[included-file]]_included file_ supplies content incorporated into an input through an AsciiDoc include. Use local includes to divide a document into files. The included content forms part of the same document and keeps its original source locations in xref:#finding[findings]. For example, this source includes a local section:
 +
@@ -408,11 +410,10 @@ printf 'Lint exit status: %s\n' "$status"
 . The xref:#lint-output-schema[lint output schema] and xref:#rules-output-schema[rule output schema] define every field and its meaning. The xref:#lint-command[lint] answer is one object. The xref:#rules-command[`rules`] answer is an array ordered by xref:#rule-id[rule ID]. An unavailable rule metadata value is represented by `null` where the schema permits it.
 
 [[maven-build]]
-=== Lint in a Maven Build
+=== Maven Plugin
 
-. [[maven-plugin]]The _Maven plugin_ runs the xref:#lint-command[lint] of xref:#adocent[_adocent_] within a Maven build, so a document with an error fails the build. The build downloads the plugin and everything it runs, so the machine needs no xref:#installer[installed launcher]. This requires a plugin version published to Maven Central.
+. [[maven-plugin]]The _Maven plugin_ runs the xref:#lint-command[lint] of xref:#adocent[_adocent_] within a Maven build, so a document with an error fails the build. It also initializes a project. Maven downloads the plugin and everything it runs, so the machine needs no xref:#installer[installed launcher]. This requires a plugin version published to Maven Central.
 . The xref:#maven-plugin[plugin] requires Maven `3.9.0` or later, running on Java feature version `25`. The project itself can compile its code for an earlier Java. The supported platforms are the ones listed in the section xref:#requirements[].
-. Prepare the project with xref:#initialization[`init`] once, because lint reads the xref:#configuration-file[project settings]. The plugin's version must match the xref:#configured-version[`version`] value in those settings.
 . Add the xref:#maven-plugin[plugin] to the project's `pom.xml`:
 +
 [source,xml,subs="verbatim"]
@@ -430,6 +431,14 @@ printf 'Lint exit status: %s\n' "$status"
     </executions>
 </plugin>
 ----
+. [[init-goal]]Prepare the project once, because lint reads the xref:#configuration-file[project settings]. The `init` goal does what the xref:#initialization[`init` command] does, in the directory where Maven runs:
++
+[source,bash]
+----
+mvn adocent:init
+----
+. Commit the files that the xref:#init-goal[`init` goal] creates. Lint never creates or repairs them, because a build server would discard the repair.
+. The plugin's version must match the xref:#configured-version[`version`] value in the xref:#configuration-file[project settings]. After changing the plugin's version, update that value and run the xref:#init-goal[`init` goal] again. When lint asks for xref:#synchronization[synchronization], its message names this goal with its full coordinates. That form also works in a directory without a `pom.xml`.
 . The `lint` goal runs in the `verify` phase and lints the `README.adoc` file of the module. To lint other documents, list their paths relative to the module's directory:
 +
 [source,xml,subs="verbatim"]
@@ -442,9 +451,10 @@ printf 'Lint exit status: %s\n' "$status"
 </configuration>
 ----
 . The goal lints every listed document before it fails the build. A warning alone doesn't fail the build. An xref:#operational-failure[operational failure] does.
-. In a project with several modules, a xref:#maven-plugin[plugin] declared in the parent runs in every module. Set `<inherited>false</inherited>` to run it only where it's declared.
-. A released xref:#adocent[_adocent_] names the exact libraries it runs with. The xref:#maven-plugin[plugin] checks the SHA-256 digest of each library before linting. Maven resolves the plugin and the application by their version, without this check.
-. The files that the xref:#maven-plugin[plugin] runs are resolved only when the `lint` goal runs, so `dependency:go-offline` doesn't download them. Before an offline build, run the goal once online with the same local Maven repository.
+. A build that skips its tests skips the lint as well, and says so in its log. Both `-DskipTests` and `-Dmaven.test.skip=true` have this effect. They don't affect the xref:#init-goal[`init` goal].
+. In a project with several modules, the `lint` goal of a xref:#maven-plugin[plugin] declared in the parent runs in every module. Set `<inherited>false</inherited>` to run that goal only where it's declared. The xref:#init-goal[`init` goal] runs once.
+. A released xref:#adocent[_adocent_] names the exact libraries it runs with. The xref:#maven-plugin[plugin] checks the SHA-256 digest of each library before it runs xref:#adocent[_adocent_]. Maven resolves the plugin and the application by their version, without this check.
+. The files that the xref:#maven-plugin[plugin] runs are resolved only when one of its goals runs, so `dependency:go-offline` doesn't download them. Before an offline build, run the `lint` goal once online with the same local Maven repository.
 
 [[lint-output]]
 === Lint JSON
@@ -1374,7 +1384,7 @@ Internal prices apply until the end of the quarter.
 == Troubleshooting
 
 . If the shell can't find xref:#launcher[`adocent`], check `$HOME/.local/bin/` and `PATH`. If Java has the wrong feature version, select Java `25` before reinstalling or invoking the launcher. Use xref:#command-catalog[`adocent --help`] to confirm that the launcher starts.
-. If a xref:#controlled-file[controlled file] is missing or changed, or Git fails to ignore a required path, run xref:#initialization[`adocent init`]. Review any named nested `.gitignore` conflict. Restore xref:#project-vocabulary[`.adocent/vocabulary.txt`] or let `init` create an empty file if the vocabulary file is missing.
+. If a xref:#controlled-file[controlled file] is missing or changed, Git fails to ignore a required path, or a xref:#guarded-settings[required setting] is missing, run xref:#initialization[`adocent init`]. Review any named nested `.gitignore` conflict. Restore xref:#project-vocabulary[`.adocent/vocabulary.txt`] or let `init` create an empty file if the vocabulary file is missing.
 . If xref:#lint-command[lint] rejects the xref:#project-structure[project structure], restore the required file or directory type. Run xref:#initialization[`adocent init`] to recreate missing paths. Remove an extra entry or move it to a resource directory that allows it. This includes an obsolete `.adocent/adocent.schema.json` from an earlier version. `init` leaves such files untouched.
 . If xref:#configuration-file[configuration] validation fails, correct the exact key or value named by the diagnostic. Check the xref:#configured-version[version], indentation, xref:#configuration-schema[schema], xref:#rule-id[rule ID], and language applicability. Repeating xref:#initialization[`init`] preserves the configuration and therefore won't repair a mistaken setting inside it.
 . If an xref:#included-file[include] can't be read, check its path from the file that contains the reference. Resolve an image path from the input document's directory and its `imagesdir` setting. Keep all dependencies inside the xref:#project-root[project root] without xref:#symbolic-link-rejection[symbolic links].

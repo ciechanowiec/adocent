@@ -34,7 +34,7 @@ import tools.jackson.databind.node.ArrayNode;
  * <p>The worker reads requests until they close, which is how the host ends it.
  *
  * @param document the document to render and lint
- * @param account  the account whose Git the lint asks about the ignore guarantee, and the rendering
+ * @param account  the account whose Git the lint reads the guarded files with, and the rendering
  *                 about what differs from the last commit
  * @param patience how long to wait for the files to reach the states a request names
  * @param answers  where each answer is written, one line at a time

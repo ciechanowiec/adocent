@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
@@ -31,7 +32,7 @@ class InitializationResourceTest {
 
     private static final String SKILL = "/initialization/.agents/skills/guideline-review/SKILL.md";
 
-    private static final int COPIED_RESOURCES = 12;
+    private static final int COPIED_RESOURCES = 10;
 
     @Test
     @SneakyThrows
@@ -44,18 +45,13 @@ class InitializationResourceTest {
         assertEquals(COPIED_RESOURCES, named.size());
     }
 
-    /*
-     * Stored under its own name, a Git attributes or editor configuration file would govern the
-     * directory of the adocent sources that carries it, so the JAR holds it under another name and
-     * nothing under the initialization directory carries the name itself.
-     */
     @Test
-    void storesTheFilesThatGovernTheirDirectoryUnderAnotherName() {
-        assertTrue(new CarriedResource("/initialization/.gitattributes").textIfCarried().isEmpty());
-        assertTrue(new CarriedResource("/initialization/.editorconfig").textIfCarried().isEmpty());
-        String attributes = new CarriedResource("/initialization/.gitattributes.asset").text();
-        assertTrue(attributes.startsWith("* text=auto eol=lf\n"), attributes);
-        assertTrue(attributes.endsWith("\n*.pdf binary\n"), attributes);
+    @SneakyThrows
+    void saysThatAFileCannotBeRead(@TempDir Path workspace) {
+        Path guideline = Files.writeString(workspace.resolve("guideline.adoc"), "text");
+        Files.setPosixFilePermissions(guideline, Set.of());
+        InitializationResource resource = new InitializationResource("README-guideline-writing.adoc");
+        assertThrows(UncheckedIOException.class, () -> resource.matches(guideline));
     }
 
     /*

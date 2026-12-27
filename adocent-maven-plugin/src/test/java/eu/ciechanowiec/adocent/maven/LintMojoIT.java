@@ -11,6 +11,8 @@ import java.util.Map;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * The plugin run by Maven in a project of its own.
@@ -76,6 +78,36 @@ class LintMojoIT {
         assertEquals(1, outcome.code(), outcome.output());
         assertTrue(outcome.output().contains("adocent could not lint " + CLEAN), outcome.output());
         assertFalse(outcome.output().contains("adocent found errors"), outcome.output());
+    }
+
+    /*
+     * The document has an error, so only a lint that did not run lets the build pass.
+     */
+    @SneakyThrows
+    @ParameterizedTest
+    @ValueSource(strings = {"-DskipTests", "-Dmaven.test.skip=true"})
+    void lintsNothingWhenTheBuildSkipsItsTests(String option, @TempDir Path workspace) {
+        SampleBuild build = SampleBuild.linting(workspace, FAULTY);
+        Files.writeString(build.project().resolve(FAULTY), "no title\n");
+        SampleBuild.Outcome outcome = build.verified(Map.of(), option);
+        assertEquals(0, outcome.code(), outcome.output());
+        assertTrue(outcome.output().contains("The lint of adocent is skipped"), outcome.output());
+    }
+
+    /*
+     * The machine may have no installed launcher, so the build names a command that needs none.
+     */
+    @SneakyThrows
+    @Test
+    void namesTheGoalThatPutsTheProjectInOrder(@TempDir Path workspace) {
+        SampleBuild build = SampleBuild.linting(workspace, CLEAN);
+        Files.writeString(build.project().resolve(".gitattributes"), "*.java text\n");
+        SampleBuild.Outcome outcome = build.verified(Map.of());
+        assertEquals(1, outcome.code(), outcome.output());
+        assertTrue(outcome.output().contains("Run '" + SampleBuild.INIT_COMMAND + "' in "), outcome.output());
+        assertFalse(outcome.output().contains("adocent init"), outcome.output());
+        assertEquals(0, build.ran(Map.of(), "adocent:init").code());
+        assertEquals(0, build.verified(Map.of()).code());
     }
 
     @SneakyThrows

@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.host.ignore;
+package eu.ciechanowiec.adocent.host.guarded.ignore;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

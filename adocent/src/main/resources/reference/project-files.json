@@ -56,12 +56,12 @@
   "files": [
     {
       "path": ".editorconfig",
-      "policy": "controlled",
+      "policy": "guarded",
       "purpose": "editor settings"
     },
     {
       "path": ".gitattributes",
-      "policy": "controlled",
+      "policy": "guarded",
       "purpose": "line endings Git stores"
     },
     {
@@ -132,6 +132,191 @@
       "path": ".gitignore",
       "policy": "guarded",
       "purpose": "paths Git ignores"
+    }
+  ],
+  "guardedSettings": [
+    {
+      "path": ".editorconfig",
+      "addition": [
+        "# Settings every adocent project has for its documents and for the files adocent keeps",
+        "[*.adoc]",
+        "end_of_line = lf",
+        "insert_final_newline = true",
+        "charset = utf-8",
+        "trim_trailing_whitespace = true",
+        "indent_style = space",
+        "indent_size = 4",
+        "max_line_length = 120",
+        "",
+        "[.adocent/**]",
+        "end_of_line = lf",
+        "insert_final_newline = true",
+        "charset = utf-8",
+        "trim_trailing_whitespace = true",
+        "indent_style = space",
+        "indent_size = 4",
+        "max_line_length = 120",
+        "",
+        "[.adocent/**.{yml,yaml,ts,tsx,mts,cts,js,jsx,mjs,cjs,json,jsonc}]",
+        "indent_size = 2",
+        "",
+        "[.adocent/**.md]",
+        "max_line_length = off",
+        "",
+        "[.adocent/resources/**/{Makefile,makefile,GNUmakefile,*.mk,.gitmodules,*.go,Caddyfile,*.Caddyfile,*.caddyfile}]",
+        "indent_style = tab"
+      ],
+      "requirements": [
+        {
+          "settings": {
+            "end_of_line": [
+              "lf"
+            ],
+            "insert_final_newline": [
+              "true"
+            ],
+            "charset": [
+              "utf-8"
+            ],
+            "trim_trailing_whitespace": [
+              "true"
+            ]
+          },
+          "examples": [
+            "README.adoc",
+            "docs/manual.adoc",
+            ".adocent/vocabulary.txt",
+            ".adocent/resources/sources/source.txt",
+            ".adocent/adocent.yaml",
+            ".adocent/resources/conversion/theme.yml",
+            ".adocent/resources/sources/source.json",
+            ".adocent/resources/sources/source.md",
+            ".adocent/resources/sources/Makefile"
+          ]
+        },
+        {
+          "settings": {
+            "indent_style": [
+              "space"
+            ],
+            "indent_size": [
+              "4"
+            ],
+            "max_line_length": [
+              "120"
+            ]
+          },
+          "examples": [
+            "README.adoc",
+            "docs/manual.adoc",
+            ".adocent/vocabulary.txt",
+            ".adocent/resources/sources/source.txt"
+          ]
+        },
+        {
+          "settings": {
+            "indent_style": [
+              "space"
+            ],
+            "indent_size": [
+              "2"
+            ],
+            "max_line_length": [
+              "120"
+            ]
+          },
+          "examples": [
+            ".adocent/adocent.yaml",
+            ".adocent/resources/conversion/theme.yml",
+            ".adocent/resources/sources/source.json"
+          ]
+        },
+        {
+          "settings": {
+            "indent_style": [
+              "space"
+            ],
+            "indent_size": [
+              "4"
+            ],
+            "max_line_length": [
+              "off"
+            ]
+          },
+          "examples": [
+            ".adocent/resources/sources/source.md"
+          ]
+        },
+        {
+          "settings": {
+            "indent_style": [
+              "tab"
+            ],
+            "indent_size": [
+              "4"
+            ],
+            "max_line_length": [
+              "120"
+            ]
+          },
+          "examples": [
+            ".adocent/resources/sources/Makefile"
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".gitattributes",
+      "addition": [
+        "# Attributes every adocent project has for its documents and for the files adocent keeps",
+        "*.adoc text=auto eol=lf",
+        ".adocent/** text=auto eol=lf",
+        ".adocent/**/*.pdf binary"
+      ],
+      "requirements": [
+        {
+          "settings": {
+            "text": [
+              "auto",
+              "set",
+            "unspecified"
+            ],
+            "eol": [
+              "lf"
+            ]
+          },
+          "examples": [
+            "README.adoc",
+            "docs/manual.adoc",
+            ".adocent/adocent.yaml",
+            ".adocent/vocabulary.txt",
+            ".adocent/resources/conversion/theme.yml",
+            ".adocent/resources/sources/source.html"
+          ]
+        },
+        {
+          "settings": {
+            "text": [
+              "auto",
+              "unset"
+            ]
+          },
+          "examples": [
+            ".adocent/resources/visuals/diagram.png",
+            ".adocent/resources/sources/source.docx"
+          ]
+        },
+        {
+          "settings": {
+            "text": [
+              "unset"
+            ]
+          },
+          "examples": [
+            ".adocent/resources/sources/source.pdf"
+          ]
+        }
+      ]
     }
   ],
   "ignoredPaths": [

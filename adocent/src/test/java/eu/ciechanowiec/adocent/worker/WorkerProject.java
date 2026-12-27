@@ -14,8 +14,8 @@ import lombok.SneakyThrows;
 /*
  * A project repository set up the way an author sets one up, holding one document.
  *
- * The repository is initialized the way init initializes one, so the controlled files and the ignore
- * guarantee a lint verifies are the ones initialization writes rather than copies a test keeps of them.
+ * The repository is initialized the way init initializes one, so the controlled and guarded files a
+ * lint verifies are the ones initialization writes rather than copies a test keeps of them.
  */
 public record WorkerProject(Path root) {
 

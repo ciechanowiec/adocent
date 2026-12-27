@@ -25,7 +25,7 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * @param repository the project repository the document belongs to
  * @param document   the document to lint
- * @param account    the account whose Git the lint asks about the ignore guarantee
+ * @param account    the account whose Git the lint reads the guarded files with
  * @param answers    where the answer about the lint is written, as one line
  */
 record PreviewLint(ProjectRepository repository, SafePath document, HostAccount account, Consumer<String> answers) {

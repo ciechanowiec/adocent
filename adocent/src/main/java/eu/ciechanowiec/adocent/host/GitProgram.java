@@ -41,16 +41,25 @@ public record GitProgram(String program, Map<String, String> environment) {
      * even when that configuration is not read, so both are named as nowhere as well. The repository
      * that a partial clone left without some of its objects fetches them when asked about them,
      * which a run that reaches no network must not ask for either.
+     *
+     * The repository itself may come from somebody the person does not trust. Its configuration can name
+     * a program that watches the file system, which Git starts whenever it reads the index, so none is
+     * started. A committed directory can also be laid out like the inside of a repository, with a
+     * configuration of its own, so Git accepts no such directory as one.
      */
-    private static final Map<String, String> DOCUMENTARY = Map.of(
-        "GIT_CONFIG_NOSYSTEM", SET,
-        "GIT_CONFIG_GLOBAL", NOWHERE,
-        "GIT_CONFIG_COUNT", "2",
-        "GIT_CONFIG_KEY_0", "core.excludesFile",
-        "GIT_CONFIG_VALUE_0", NOWHERE,
-        "GIT_CONFIG_KEY_1", "core.attributesFile",
-        "GIT_CONFIG_VALUE_1", NOWHERE,
-        "GIT_NO_LAZY_FETCH", SET
+    private static final Map<String, String> DOCUMENTARY = Map.ofEntries(
+        Map.entry("GIT_CONFIG_NOSYSTEM", SET),
+        Map.entry("GIT_CONFIG_GLOBAL", NOWHERE),
+        Map.entry("GIT_CONFIG_COUNT", "4"),
+        Map.entry("GIT_CONFIG_KEY_0", "core.excludesFile"),
+        Map.entry("GIT_CONFIG_VALUE_0", NOWHERE),
+        Map.entry("GIT_CONFIG_KEY_1", "core.attributesFile"),
+        Map.entry("GIT_CONFIG_VALUE_1", NOWHERE),
+        Map.entry("GIT_CONFIG_KEY_2", "core.fsmonitor"),
+        Map.entry("GIT_CONFIG_VALUE_2", "false"),
+        Map.entry("GIT_CONFIG_KEY_3", "safe.bareRepository"),
+        Map.entry("GIT_CONFIG_VALUE_3", "explicit"),
+        Map.entry("GIT_NO_LAZY_FETCH", SET)
     );
 
     /**

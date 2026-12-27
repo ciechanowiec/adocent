@@ -25,15 +25,18 @@ import java.util.stream.Stream;
  * tree is rooted at the full path of the project directory, which says where on the machine the
  * project now stands, while the heading names the directory alone.
  *
- * @param project what the run set up and how it is named
- * @param tree    the entries of the file tree after the initial commit
- * @param counts  how many project files the run created, updated, removed, and left as they were
- * @param version the adocent version the project files now match
- * @param elapsed how long the run took
- * @param removed the excluded guidelines removed during setup, named relative to the caller
+ * @param project  what the run set up and how it is named
+ * @param tree     the entries of the file tree after the initial commit
+ * @param counts   how many project files the run created, updated, removed, and left as they were
+ * @param version  the adocent version the project files now match
+ * @param elapsed  how long the run took
+ * @param removed  the excluded guidelines removed during setup, named relative to the caller
+ * @param launched whether the person has the installed command the next steps name
  */
 public record SetupReport(
-    SetupProject project, List<TreeEntry> tree, FileCounts counts, String version, Elapsed elapsed, List<String> removed
+    SetupProject project, List<TreeEntry> tree, FileCounts counts, String version, Elapsed elapsed,
+    List<String> removed,
+    boolean launched
 ) {
 
     private static final String INDENT = "  ";
@@ -82,8 +85,21 @@ public record SetupReport(
                 project(synchronization, commit, shown), synchronization.tree(), counts(synchronization),
                 version, elapsed, synchronization.files().stream()
                     .filter(file -> file.change() == Synchronization.Change.REMOVED)
-                    .map(file -> shown.of(file.path())).toList()
+                    .map(file -> shown.of(file.path())).toList(), true
             )
+        );
+    }
+
+    /**
+     * Gives the report for a person who has the installed command or lacks it, in which case the next
+     * steps cannot name it.
+     *
+     * @param available whether the person has the installed command
+     * @return the report, with the steps that run a command only when the person has it
+     */
+    public SetupReport withCommands(boolean available) {
+        return new SetupReport(
+            this.project(), this.tree(), this.counts(), this.version(), this.elapsed(), this.removed(), available
         );
     }
 
@@ -175,9 +191,14 @@ public record SetupReport(
 
     private Stream<String> steps(Decoration decoration) {
         String readme = this.project().readme();
+        Stream<String> writing = Stream.of(
+            INDENT + decoration.bold("Next steps"), STEP + "1. Write " + decoration.bold(decoration.green(readme))
+        );
+        return this.launched() ? Stream.concat(writing, commands(decoration, readme)) : writing;
+    }
+
+    private static Stream<String> commands(Decoration decoration, String readme) {
         return Stream.of(
-            INDENT + decoration.bold("Next steps"),
-            STEP + "1. Write " + decoration.bold(decoration.green(readme)),
             STEP + "2. Check it:   " + decoration.cyan("adocent lint " + readme),
             STEP + "3. Export it:  " + decoration.cyan("adocent convert " + readme + " --to html --to pdf --to docx")
         );

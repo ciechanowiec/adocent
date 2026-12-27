@@ -65,7 +65,7 @@ public record ProjectRepository(Path root) {
             .orElseThrow(
                 () -> new FailedRunException(
                     ("The path %s does not belong to a Git repository. "
-                        + "Run 'adocent init' in the directory of the project").formatted(start)
+                        + "Run %s in the directory of the project").formatted(start, InitCommand.quoted())
                 )
             );
     }
@@ -89,7 +89,7 @@ public record ProjectRepository(Path root) {
      * @return the instruction, without a period at its end
      */
     public String remedy() {
-        return "Run 'adocent init' in %s".formatted(ShownPath.here().of(this.root()));
+        return "Run %s in %s".formatted(InitCommand.quoted(), ShownPath.here().of(this.root()));
     }
 
     /**

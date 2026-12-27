@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -26,13 +27,14 @@ class VocabularyFileTest {
 
     @Test
     void requiresTheFileAndExplainsHowToRestoreIt(@TempDir Path workspace) {
+        IsolatedAccount.repositoryAt(workspace);
         Path missing = workspace.resolve(NAME);
         FailedRunException failure = assertThrows(
             FailedRunException.class, new VocabularyFile(missing)::terms
         );
         assertEquals(
-            ("The vocabulary file %s is missing. Restore it from version control "
-                + "or run 'adocent init' to create an empty file").formatted(missing),
+            ("The vocabulary file %s is missing. Restore it from version control. "
+                + "Run 'adocent init' in %s to create an empty file instead").formatted(missing, workspace),
             failure.getMessage()
         );
     }
