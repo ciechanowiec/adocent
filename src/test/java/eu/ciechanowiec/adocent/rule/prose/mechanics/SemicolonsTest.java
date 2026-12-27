@@ -20,7 +20,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  * <p>Each language carries the same scenarios. A list after a heading, which the fragment-list rule
  * does not read as a fragment list, gets the list-item repair for a nonfinal item, for an item that
  * ends with the joining word of the language and for the second line of a two-line item, and the
- * period repair for the final item. A list after
+ * period repair for the final item. The last item of a nested list gets the comma repair while a
+ * fragment list around it continues, and the period repair otherwise. A list after
  * a colon, which the fragment-list rule reports, gets no semicolon finding. A semicolon between two
  * statements in an item, a semicolon followed by other words, a semicolon ending the first line of a
  * two-line item and a semicolon ending a paragraph line keep the sentence repair. The joining word of
@@ -56,7 +57,10 @@ class SemicolonsTest {
             "== Booking\\n\\n* call the office; or write\\n* to the clinic.|3|" + SENTENCE,
             "== Booking\\n\\n* call the office;\\nthen write to the clinic.\\n* visit the desk.|3|" + SENTENCE,
             "The office answers;\\nthe clinic waits.|1|" + SENTENCE,
-            "== Booking\\n\\n* call the office on weekdays; lub\\n* write to the clinic.|3|" + SENTENCE
+            "== Booking\\n\\n* call the office on weekdays; lub\\n* write to the clinic.|3|" + SENTENCE,
+            "Fees cover:\\n\\n. materials such as\\n.. paper\\n.. pens that we lend;\\n. lunch.|5|" + ITEM,
+            "Fees cover:\\n\\n. lunch,\\n. materials such as\\n.. paper\\n.. pens that we lend;|6|" + LAST,
+            "== Booking\\n\\n. We answer.\\n.. call the office\\n.. write to the clinic;\\n. We wait.|5|" + LAST
         }
     )
     void readsTheEnglishSemicolon(String body, int line, String message) {
@@ -79,7 +83,10 @@ class SemicolonsTest {
             "== Zapisy\\n\\n* zadzwoń do biura; lub napisz\\n* do poradni.|3|" + POLISH_SENTENCE,
             "== Zapisy\\n\\n* zadzwoń do biura;\\npotem napisz do poradni.\\n* odwiedź recepcję.|3|" + POLISH_SENTENCE,
             "Biuro odbiera;\\nporadnia czeka.|1|" + POLISH_SENTENCE,
-            "== Zapisy\\n\\n* zadzwoń do biura w dni robocze; or\\n* napisz do poradni.|3|" + POLISH_SENTENCE
+            "== Zapisy\\n\\n* zadzwoń do biura w dni robocze; or\\n* napisz do poradni.|3|" + POLISH_SENTENCE,
+            "Cena obejmuje:\\n\\n. rzeczy takie jak\\n.. papier\\n.. pióra, które dajemy;\\n. obiad.|5|" + POLISH_ITEM,
+            "Cena obejmuje:\\n\\n. obiad,\\n. rzeczy takie jak\\n.. papier\\n.. pióra, które dajemy;|6|" + POLISH_LAST,
+            "== Zapisy\\n\\n. Czekamy.\\n.. zadzwoń do biura\\n.. napisz do poradni;\\n. Dziękujemy.|5|" + POLISH_LAST
         }
     )
     void readsThePolishSemicolon(String body, int line, String message) {

@@ -15,6 +15,7 @@ import eu.ciechanowiec.adocent.rule.structure.reading.StructureReading;
 import eu.ciechanowiec.adocent.rule.wording.CapitalizedWord;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -31,6 +32,8 @@ import java.util.stream.Stream;
  * is fragments alone when the items complete the sentence of the introduction. Without
  * any introduction, directly under a heading, such a group is numbered prose and gets none. A
  * final period that belongs to an abbreviation closes no sentence.
+ *
+ * <p>Nested fragment lists share one closing period, whose place {@link FragmentList} decides.
  *
  * <p>An opening capital is kept rather than reported when the document writes the same word with a
  * capital within a sentence elsewhere, or when the item opens with link text, since both mark a name.
@@ -58,17 +61,32 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
     public List<Finding> findings(ParsedDocument parsed) {
         Document document = parsed.document();
         ListWording wording = new ListWording(parsed);
-        ClauseShape shape = new ClauseShape(document.language());
         Opening opening = new Opening(new CapitalizedWord(document.language(), this.vocabulary()), named(document));
-        ClosingAbbreviation abbreviation = new ClosingAbbreviation(document.language());
         ContinuedIntroduction continued = new ContinuedIntroduction(document.language());
         GenuineListMessages messages = new GenuineListMessages(document.language());
-        return new ListRuns(parsed).all().stream().filter(group -> candidate(group, wording, shape))
-            .filter(group -> !prose(group, abbreviation))
-            .flatMap(
-                group -> sentences(group, wording, abbreviation) ? introduction(group, wording, continued, messages)
-                    : inGroup(group, wording, opening, messages)
-            ).distinct().toList();
+        Map<Boolean, List<ListGroup>> bySentences = bySentences(parsed);
+        List<ListGroup> fragments = bySentences.getOrDefault(false, List.of());
+        return Stream.concat(
+            bySentences.getOrDefault(true, List.of()).stream()
+                .flatMap(group -> introduction(group, wording, continued, messages)),
+            fragments.stream()
+                .flatMap(group -> inGroup(new FragmentList(group, fragments), wording, opening, messages))
+        ).distinct().toList();
+    }
+
+    /**
+     * Gives the lists the rule reads, parted by whether their items read as sentences.
+     *
+     * @param parsed the document whose lists are read
+     * @return the sentence lists under {@code true} and the fragment lists under {@code false}
+     */
+    static Map<Boolean, List<ListGroup>> bySentences(ParsedDocument parsed) {
+        ListWording wording = new ListWording(parsed);
+        ClauseShape shape = new ClauseShape(parsed.document().language());
+        ClosingAbbreviation abbreviation = new ClosingAbbreviation(parsed.document().language());
+        return new ListRuns(parsed).all().stream()
+            .filter(group -> candidate(group, wording, shape)).filter(group -> !prose(group, abbreviation))
+            .collect(Collectors.partitioningBy(group -> sentences(group, wording, abbreviation)));
     }
 
     private static Set<String> named(Document document) {
@@ -141,8 +159,9 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
     }
 
     private static Stream<Finding> inGroup(
-        ListGroup group, ListWording wording, Opening opening, GenuineListMessages messages
+        FragmentList list, ListWording wording, Opening opening, GenuineListMessages messages
     ) {
+        ListGroup group = list.group();
         return IntStream.range(0, group.items().size()).mapToObj(
             index -> {
                 ListMember member = group.items().get(index);
@@ -152,7 +171,7 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
                             index == 0 && !introduced(group, wording) && !links(group, wording)
                                 ? Optional.of(messages.colonIntroduction())
                                 : Optional.<String>empty(),
-                            issue(member, index == group.items().size() - 1, wording, messages),
+                            issue(member, list.closes(index), wording, messages),
                             opening.ordinary(item, wording).map(messages::lowercaseOpening)
                         ).flatMap(Optional::stream).toList(),
                         messages
@@ -167,21 +186,21 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
     }
 
     private static Optional<String> issue(
-        ListMember member, boolean last, ListWording wording, GenuineListMessages messages
+        ListMember member, boolean closing, ListWording wording, GenuineListMessages messages
     ) {
         Paragraph item = member.item().header().orElseThrow();
         if (wording.sentences(item) > 1 || continued(item, wording)) {
             return Optional.of(messages.explanation());
         }
-        return punctuation(member, last, wording, messages);
+        return punctuation(member, closing, wording, messages);
     }
 
     private static Optional<String> punctuation(
-        ListMember member, boolean last, ListWording wording, GenuineListMessages messages
+        ListMember member, boolean closing, ListWording wording, GenuineListMessages messages
     ) {
-        String ending = last ? "." : ",";
+        String ending = closing ? "." : ",";
         String text = wording.of(member.item().header().orElseThrow()).strip();
-        return validEnding(text, ending, member, wording) ? Optional.empty() : Optional.of(messages.fragment(last));
+        return validEnding(text, ending, member, wording) ? Optional.empty() : Optional.of(messages.fragment(closing));
     }
 
     private static boolean continued(Paragraph item, ListWording wording) {

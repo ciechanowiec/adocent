@@ -28,10 +28,10 @@ import java.util.stream.Stream;
  * on its own.
  *
  * <p>A semicolon that ends a list item, with nothing after it in the item but the word that joins the
- * last item, separates items rather than statements, and the item needs a comma or, as the last
- * one, a period. Where the fragment-list rule reports the item, it names that repair, so the
- * semicolon is left to it and the writer reads one finding. Any other item ending in a semicolon
- * gets the repair of a list item rather than the repair of a sentence.
+ * last item, separates items rather than statements, and the item needs a comma or a period instead.
+ * Where the fragment-list rule reports the item, it names that repair, so the semicolon is left to it
+ * and the writer reads one finding. Any other item ending in a semicolon gets the repair of a list
+ * item rather than the repair of a sentence.
  *
  * @param vocabulary the exact names whose punctuation the author must preserve
  */

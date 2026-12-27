@@ -45,11 +45,11 @@ record GenuineListMessages(Language language) {
     /**
      * Words the issue of a fragment that lacks the punctuation its place in the list asks for.
      *
-     * @param last whether the fragment is the last item of the list
+     * @param closing whether the fragment closes the list together with every fragment list around it
      * @return the issue
      */
-    String fragment(boolean last) {
-        return this.text(last ? StructureProseMessage.FINAL_FRAGMENT : StructureProseMessage.NONFINAL_FRAGMENT);
+    String fragment(boolean closing) {
+        return this.text(closing ? StructureProseMessage.FINAL_FRAGMENT : StructureProseMessage.NONFINAL_FRAGMENT);
     }
 
     /**

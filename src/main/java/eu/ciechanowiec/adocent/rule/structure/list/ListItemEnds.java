@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.structure.list;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.facts.parse.ListGroup;
+import eu.ciechanowiec.adocent.facts.parse.ListMember;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
@@ -31,14 +32,16 @@ public record ListItemEnds(ParsedDocument parsed, Vocabulary vocabulary) {
     public List<End> all() {
         Set<SourceSpan> reported = new GenuineList(this.vocabulary()).findings(this.parsed()).stream()
             .map(Finding::span).collect(Collectors.toUnmodifiableSet());
-        return new ListRuns(this.parsed()).all().stream().flatMap(group -> ends(group, reported).stream()).toList();
+        List<ListGroup> fragments = GenuineList.bySentences(this.parsed()).getOrDefault(false, List.of());
+        return new ListRuns(this.parsed()).all().stream()
+            .flatMap(group -> ends(new FragmentList(group, fragments), reported).stream()).toList();
     }
 
-    private static List<End> ends(ListGroup group, Set<SourceSpan> reported) {
-        int last = group.items().size() - 1;
-        return IntStream.rangeClosed(0, last).boxed().flatMap(
-            index -> group.items().get(index).item().header().stream().map(
-                header -> new End(header.span(), index == last, reported.contains(header.span()))
+    private static List<End> ends(FragmentList list, Set<SourceSpan> reported) {
+        List<ListMember> items = list.group().items();
+        return IntStream.range(0, items.size()).boxed().flatMap(
+            index -> items.get(index).item().header().stream().map(
+                header -> new End(header.span(), list.closes(index), reported.contains(header.span()))
             )
         ).toList();
     }
@@ -47,7 +50,7 @@ public record ListItemEnds(ParsedDocument parsed, Vocabulary vocabulary) {
      * The end of one list item's own wording.
      *
      * @param span     the wording of the item, whose last line holds its end
-     * @param last     whether the item is the last of its group, which ends with a period
+     * @param last     whether the item ends its list together with every fragment list around it
      * @param reported whether the fragment-list rule reports the item
      */
     public record End(SourceSpan span, boolean last, boolean reported) {

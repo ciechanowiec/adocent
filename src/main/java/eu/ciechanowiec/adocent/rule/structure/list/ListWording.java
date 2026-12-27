@@ -91,9 +91,7 @@ record ListWording(ParsedDocument parsed) {
      */
     boolean nested(ListMember member) {
         return new ListRuns(this.parsed()).all().stream().flatMap(group -> group.parent().stream())
-            .anyMatch(
-                parent -> parent.position() == member.position() && parent.item().span().equals(member.item().span())
-            );
+            .anyMatch(member::sameItem);
     }
 
     /**

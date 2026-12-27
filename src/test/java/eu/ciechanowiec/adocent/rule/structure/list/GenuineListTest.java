@@ -36,7 +36,6 @@ class GenuineListTest {
             "The fee includes:%n%n. `UNESCO` Publications,%n. _Layout_,%n. \"Copy\" Text.",
             "The terms govern delivery.%n%n. The supplier prepares the parcel.%n. The carrier delivers it.",
             "The fee includes:%n%n. materials,footnote:[A sentence. Another sentence.]%n. lunch.",
-            "The fee includes:%n%n. materials:%n.. paper,%n.. pens.%n. lunch.",
             "The fee includes:%n%n. a 2.5 m cable,%n. a case.",
             "[quote]%n____%nThe fee includes:%n%n. Materials.%n. Lunch.%n____",
             "[quote]%n--%nThe fee includes:%n%n. Materials.%n. Lunch.%n--",
@@ -147,6 +146,23 @@ class GenuineListTest {
         assertTrue(found.getFirst().message().contains("final fragment"));
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = ';', textBlock = """
+            ENGLISH; . materials: |. lunch:%n.. soup,%n.. bread.; end this final fragment with '.'
+            POLISH; . materiały: |. obiad:%n.. zupa,%n.. chleb.; zakończ ten ostatni fragment znakiem '.'
+            """, quoteCharacter = '`'
+    )
+    void doesNotBorrowANestedListFromACellOnTheSameLine(
+        Language language, String cells, String ending, @TempDir Path root
+    ) {
+        String table = "[cols=\"a,a\"]%n|===%n|" + cells + "%n|===";
+        List<Finding> found = rule().findings(parsed(root, table.formatted(), language));
+        assertEquals(
+            List.of(true, false), found.stream().map(finding -> finding.message().contains(ending)).toList()
+        );
+    }
+
     @Test
     void retainsItemsAfterCommentsInsideATableCell(@TempDir Path root) {
         assertEquals(List.of(), rule().findings(parsed(root, commentedCell("."), Language.ENGLISH)));
@@ -203,7 +219,7 @@ class GenuineListTest {
         );
         Files.writeString(
             root.resolve("second.adoc"),
-            "== Second Set\n\nThe fee includes:\n\n. materials:\n.. paper,\n.. pens.\n. lunch.\n"
+            "== Second Set\n\nThe fee includes:\n\n. materials:\n.. paper,\n.. pens,\n. lunch.\n"
         );
         List<Finding> found = rule().findings(
             parsed(

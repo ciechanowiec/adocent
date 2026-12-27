@@ -2242,8 +2242,8 @@
       "pl": "zakończ ten ostatni fragment znakiem '.'"
     },
     "message.structure.genuineList.nonfinalEnding": {
-      "en": "end this nonfinal fragment with ','",
-      "pl": "zakończ ten nieostatni fragment znakiem ','"
+      "en": "end this fragment with ',' because the whole list continues after it",
+      "pl": "zakończ ten fragment znakiem ',', ponieważ cała lista ma po nim dalsze pozycje"
     },
     "message.structure.requiredFragment.repeated": {
       "en": "The document.%s required document fragment is written more than once",

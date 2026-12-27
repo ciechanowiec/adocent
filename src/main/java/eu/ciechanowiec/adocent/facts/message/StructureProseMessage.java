@@ -61,7 +61,7 @@ public enum StructureProseMessage implements FindingWording {
     FINAL_FRAGMENT("message.structure.genuineList.finalEnding"),
 
     /**
-     * A fragment before the last one without its comma.
+     * A fragment without its comma before the end of the whole list.
      */
     NONFINAL_FRAGMENT("message.structure.genuineList.nonfinalEnding");
 
