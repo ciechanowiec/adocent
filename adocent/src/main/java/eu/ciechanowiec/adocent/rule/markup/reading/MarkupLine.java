@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.markup.reading;
 import eu.ciechanowiec.adocent.document.inline.AnchorDeclarations;
 import eu.ciechanowiec.adocent.document.inline.DelimitedQuote;
 import eu.ciechanowiec.adocent.document.line.MarkupBlock;
+import eu.ciechanowiec.adocent.document.wording.QuotationWording;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import java.util.regex.MatchResult;
@@ -22,6 +23,8 @@ public record MarkupLine(SourceLine written, MarkupBlock block) {
     private static final Pattern CODE_SPAN = Pattern.compile("`+[^`]*`+");
 
     private static final Pattern QUOTED_PASSTHROUGH = Pattern.compile(DelimitedQuote.EXPRESSION);
+
+    private static final char HIDDEN = '-';
 
     /**
      * Gives the text of the line.
@@ -79,6 +82,21 @@ public record MarkupLine(SourceLine written, MarkupBlock block) {
      */
     public String markupMasked() {
         return AnchorDeclarations.withoutPassthrough(this.codeMasked());
+    }
+
+    /**
+     * Masks passthroughs and the backticks of quotation marks and apostrophes, which open no monospaced span.
+     *
+     * <p>A hyphen replaces each such backtick, because a space beside a formatting mark would keep that mark
+     * from opening or closing its span.
+     *
+     * @return the masked text, column for column the line it masks
+     */
+    public String quotationMasked() {
+        String read = AnchorDeclarations.withoutPassthrough(this.text());
+        StringBuilder masked = new StringBuilder(read);
+        QuotationWording.backticks(read).forEach(at -> masked.setCharAt(at, HIDDEN));
+        return masked.toString();
     }
 
     /**

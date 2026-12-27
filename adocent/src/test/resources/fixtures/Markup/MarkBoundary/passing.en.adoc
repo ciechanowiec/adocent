@@ -9,6 +9,17 @@ The landlord returns the __deposit__s and the ##key##s of all tenants.
 . The section xref:#keys[on the keys] and the label <<#keys>> precede the section xref:#keys[on them].
 . The literal `#a` and the literal `b#c` stay, and so does +_deposit_s+.
 . The fit reaches _R_² = 0.92 over 5 *m*², and the fields _user_id_ and *key*box* close at their last mark.
+. The keys are described by two offices:
+.. The city runs https://example.org/rental[_Rental Office (RO)_^], its office for tenants, and the state runs https://example.org/housing#overview[_the Housing Office (HO)_^], the office for landlords.
+.. The file (_tmp is empty, and the page https://example.org/_tmp and the literal `_tmp` are empty as well.
+.. The landlord returns the (_deposit_), the (_keys_), and the (_inventory_).
+
+|===
+|The file (_tmp |The tenant keeps the (_keys_)
+|===
+
+The landlord returns the _deposit
+of the tenant (in full)_, the (_keys_), and the (_inventory_).
 
 [[keys]]
 ----

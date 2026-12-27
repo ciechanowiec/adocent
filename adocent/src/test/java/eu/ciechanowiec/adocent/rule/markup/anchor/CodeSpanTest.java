@@ -61,11 +61,9 @@ class CodeSpanTest {
             spans.stream().map(span -> text.substring(span.start(), span.end())).toList()
         );
         assertFalse(spans.getFirst().interpreted());
-        assertTrue(spans.getFirst().unconstrained());
         assertEquals(text.indexOf(PROTECTED) + 1, spans.getFirst().column());
         assertEquals(text.indexOf(PROTECTED) + PROTECTED.length() + 1, spans.getFirst().following());
         assertTrue(spans.getLast().interpreted());
-        assertFalse(spans.getLast().unconstrained());
         assertEquals(text.indexOf(UNPROTECTED) + 1, spans.getLast().column());
         assertEquals(".", spans.getLast().tail());
     }

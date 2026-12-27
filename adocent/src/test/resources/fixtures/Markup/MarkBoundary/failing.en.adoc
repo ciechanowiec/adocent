@@ -8,6 +8,7 @@ The landlord returns the _deposit_s of all tenants.
 
 |===
 |The value _x_2 |The page _here_xref:#deposit[on the deposit]
+|The file (_tmp |The tenant keeps the (_key_s)
 |===
 
 [[deposit]]The tenant pays the deposit.

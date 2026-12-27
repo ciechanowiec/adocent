@@ -62,5 +62,13 @@
     "line": 10,
     "column": 30,
     "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.MarkBoundary",
+    "message": "Fragment ujęty w pojedyncze znaczniki '_' kończy się bezpośrednio przed literą lub cyfrą, więc Asciidoctor wyświetla jego ograniczniki jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
+    "line": 11,
+    "column": 41,
+    "severity": "error"
   }
 ]

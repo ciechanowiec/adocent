@@ -1,7 +1,5 @@
 package eu.ciechanowiec.adocent.rule.markup.code;
 
-import eu.ciechanowiec.adocent.document.inline.AnchorDeclarations;
-import eu.ciechanowiec.adocent.document.wording.QuotationWording;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.message.MarkupCodeMessage;
@@ -30,7 +28,7 @@ import java.util.stream.Stream;
  *
  * <p>The backtick of an AsciiDoc quotation mark or apostrophe, as in {@code ("`word`")} or
  * {@code patients`'}, curls the quote character beside it and opens no monospaced span, so it is
- * blanked before the spans are read, as {@link QuotationWording} reads it.
+ * masked before the spans are read, as {@link MarkupLine#quotationMasked()} describes.
  */
 record CodeInItalics() implements BuiltInCheck {
 
@@ -46,8 +44,6 @@ record CodeInItalics() implements BuiltInCheck {
 
     private static final String BODY = "body";
 
-    private static final char BLANK = ' ';
-
     @Override
     public RuleId id() {
         return MarkupReading.rule("CodeInItalics");
@@ -62,18 +58,12 @@ record CodeInItalics() implements BuiltInCheck {
     }
 
     private static Stream<Finding> on(MarkupLine line, String message) {
-        String text = punctuated(AnchorDeclarations.withoutPassthrough(line.text()));
+        String text = line.quotationMasked();
         return Stream.concat(
             UNCONSTRAINED.matcher(text).results(), CONSTRAINED.matcher(text).results()
         ).flatMap(CodeInItalics::column)
             .distinct()
             .map(column -> new Finding(line.at(column), message, Optional.empty()));
-    }
-
-    private static String punctuated(String text) {
-        StringBuilder read = new StringBuilder(text);
-        QuotationWording.backticks(text).forEach(at -> read.setCharAt(at, BLANK));
-        return read.toString();
     }
 
     private static Stream<Integer> column(MatchResult italics) {

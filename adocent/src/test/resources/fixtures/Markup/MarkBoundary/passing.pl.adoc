@@ -9,6 +9,17 @@ Wynajmujący zwraca __kaucj__ę i ##klucz##e każdemu najemcy.
 . Rozdział xref:#klucze[o kluczach] i etykieta <<#klucze>> stoją przed rozdziałem xref:#klucze[o nich].
 . Literał `#a` i literał `b#c` pozostają bez zmian, podobnie jak +_kaucj_ę+.
 . Dopasowanie wynosi _R_² = 0,92 dla 5 *m*², a pola _user_id_ i *key*box* kończą się ostatnim znacznikiem.
+. Klucze opisują dwa urzędy:
+.. Miasto prowadzi https://example.org/najem[_Biuro Najmu (BN)_^], czyli urząd dla najemców, a państwo prowadzi https://example.org/lokale#opis[_urząd do spraw lokali (UL)_^], czyli urząd dla wynajmujących.
+.. Plik (_tmp jest pusty, podobnie jak strona https://example.org/_tmp i literał `_tmp`.
+.. Wynajmujący zwraca (_kaucję_), (_klucze_) i (_spis_).
+
+|===
+|Plik (_tmp |Najemca zatrzymuje (_klucze_)
+|===
+
+Wynajmujący zwraca _kaucję
+najemcy (w całości)_, (_klucze_) i (_spis_).
 
 [[klucze]]
 ----

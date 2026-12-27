@@ -8,6 +8,7 @@ Wynajmujący zwraca _kaucj_ę każdemu najemcy.
 
 |===
 |Wartość _x_2 |Strona _tutaj_xref:#kaucja[o kaucji]
+|Plik (_tmp |Najemca zatrzymuje (_klucz_e)
 |===
 
 [[kaucja]]Najemca płaci kaucję.
