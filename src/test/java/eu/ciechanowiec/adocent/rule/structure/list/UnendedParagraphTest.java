@@ -198,9 +198,10 @@ class UnendedParagraphTest {
     void readsOnlyLinkOnlySubParagraphsUnderAColonAsAReadingList(
         Language language, String body, @TempDir Path root
     ) {
+        String comma = WordingCatalog.carried().text(StructureProseMessage.NONFINAL_FRAGMENT, language);
         assertEquals(
             List.of(), new GenuineList(new Vocabulary(Set.of())).findings(parsed(root, body.formatted(), language))
-                .stream().map(Finding::message).filter(message -> message.contains("fragment with ','")).toList()
+                .stream().map(Finding::message).filter(message -> message.contains(comma)).toList()
         );
     }
 

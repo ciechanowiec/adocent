@@ -112,18 +112,52 @@ class GenuineListSentenceTest {
     @ParameterizedTest
     @CsvSource(
         delimiter = '|', textBlock = """
+            ENGLISH | The rules are:%n%n. The fee includes:%n.. paper,%n.. pens.%n. Ann sends a bill.%n. Bob pays it.
+            ENGLISH | The rules are:%n%n. Ann sends a bill.%n. The fee includes:%n.. paper,%n.. pens.%n. Bob pays it.
+            ENGLISH | The rules are:%n%n. Ann sends a bill.%n. Bob pays it.%n. The fee includes:%n.. paper,%n.. pens.
+            ENGLISH | The rules are:%n%n. Fees:%n.. paper,%n.. pens.%n. Is it paid?%n. Gifts:%n.. mugs,%n.. caps.
+            POLISH | Zasady:%n%n. Opłata obejmuje:%n.. papier,%n.. pióra.%n. Anna wysyła fakturę.%n. Jan ją opłaca.
+            POLISH | Zasady:%n%n. Anna wysyła fakturę.%n. Opłata obejmuje:%n.. papier,%n.. pióra.%n. Jan ją opłaca.
+            POLISH | Zasady:%n%n. Anna wysyła fakturę.%n. Jan ją opłaca.%n. Opłata obejmuje:%n.. papier,%n.. pióra.
+            POLISH | Zasady:%n%n. Opłaty:%n.. papier,%n.. pióra.%n. Czy opłacono?%n. Prezenty:%n.. kubki,%n.. czapki.
+            """
+    )
+    void readsAnItemIntroducingANestedListAmongSentences(Language language, String body, @TempDir Path root) {
+        assertEndingTheIntroduction(language, body, root);
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            ENGLISH | The fee includes:%n%n. Materials:%n.. paper,%n.. pens,%n. Lunch.
+            ENGLISH | The fee includes:%n%n. Materials:%n.. paper,%n.. pens.
+            POLISH | Opłata obejmuje:%n%n. Materiały:%n.. papier,%n.. pióra,%n. Obiad.
+            POLISH | Opłata obejmuje:%n%n. Materiały:%n.. papier,%n.. pióra.
+            """
+    )
+    void keepsAColonEndedItemAmongFragmentsWithoutEvidenceOfSentences(
+        Language language, String body, @TempDir Path root
+    ) {
+        assertItemFindings(language, body, root);
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
             ENGLISH | Some habits help:%n%n. walk every day.%n. Sleep at a regular time.
             ENGLISH | Some habits help:%n%n. Walk every day,%n. Sleep at a regular time.
             ENGLISH | Some habits help:%n%n. Walk every day%n. Sleep at a regular time.
+            ENGLISH | The rules are:%n%n. The fee includes:%n. Ann sends a bill.%n. Bob pays it.
+            ENGLISH | The rules are:%n%n. the fee includes:%n.. paper,%n.. pens,%n. Ann sends a bill.%n. Bob pays it.
             POLISH | Pomagają te nawyki:%n%n. spaceruj codziennie.%n. Śpij o stałej porze.
             POLISH | Pomagają te nawyki:%n%n. Spaceruj codziennie,%n. Śpij o stałej porze.
             POLISH | Pomagają te nawyki:%n%n. Spaceruj codziennie%n. Śpij o stałej porze.
+            POLISH | Zasady:%n%n. Opłata obejmuje:%n. Anna wysyła fakturę.%n. Jan ją opłaca.
+            POLISH | Zasady:%n%n. opłata obejmuje:%n.. papier,%n.. pióra,%n. Anna wysyła fakturę.%n. Jan ją opłaca.
             """
     )
     void keepsItemFindingsWhenAnyItemIsNoSentence(Language language, String body, @TempDir Path root) {
-        List<Finding> found = rule().findings(parsed(root, body.formatted(), language));
-        assertFalse(found.isEmpty());
-        assertTrue(found.stream().allMatch(finding -> finding.span().startLine() > INTRODUCTION_LINE));
+        assertItemFindings(language, body, root);
     }
 
     @ParameterizedTest
@@ -131,9 +165,11 @@ class GenuineListSentenceTest {
         delimiter = '|', textBlock = """
             ENGLISH | . The law requires a card.%n%n. It also says, "`Carry the card at all times.`"%n%n. Is it valid?
             ENGLISH | . Materials.%n. Lunch!
+            ENGLISH | . Materials:%n.. paper,%n.. pens.%n. Payment.%n. Receipt.
             ENGLISH | . A card is required.%n. The rules are in the code at https://example.com/code[section 5^].
             POLISH | . Ustawa wymaga karty.%n%n. Mówi też: "`Noś kartę przy sobie.`"%n%n. Czy jest ważna?
             POLISH | . Materiały.%n. Obiad!
+            POLISH | . Materiały:%n.. papier,%n.. pióra.%n. Opłata.%n. Pokwitowanie.
             POLISH | . Karta jest wymagana.%n. Zasady są w kodeksie, https://example.com/code[art. 5^].
             """
     )
@@ -147,9 +183,11 @@ class GenuineListSentenceTest {
             ENGLISH | . you are a pensioner,%n. you are a student.
             ENGLISH | . Materials.%n. Lunch
             ENGLISH | . Materials;%n. Lunch.
+            ENGLISH | . materials:%n.. paper,%n.. pens.%n. payment.%n. receipt.
             POLISH | . jesteś emerytem,%n. jesteś studentem.
             POLISH | . Materiały.%n. Obiad
             POLISH | . Materiały;%n. Obiad.
+            POLISH | . materiały:%n.. papier,%n.. pióra.%n. opłata.%n. pokwitowanie.
             """
     )
     void keepsUnintroducedRunsWithListEndingsAsLists(Language language, String body, @TempDir Path root) {
@@ -242,6 +280,12 @@ class GenuineListSentenceTest {
         assertTrue(found.stream().allMatch(finding -> finding.span().startLine() > INTRODUCTION_LINE));
         assertEquals(FIRST_ITEM_LINE, found.getFirst().span().startLine());
         assertTrue(found.getFirst().message().startsWith(nonfinal(language)));
+    }
+
+    private static void assertItemFindings(Language language, String body, Path root) {
+        List<Finding> found = rule().findings(parsed(root, body.formatted(), language));
+        assertFalse(found.isEmpty());
+        assertTrue(found.stream().allMatch(finding -> finding.span().startLine() > INTRODUCTION_LINE));
     }
 
     private static void assertEndingTheIntroduction(Language language, String body, Path root) {

@@ -33,6 +33,10 @@ import java.util.stream.Stream;
  * any introduction, directly under a heading, such a group is numbered prose and gets none. A
  * final period that belongs to an abbreviation closes no sentence.
  *
+ * <p>In a group whose items all open with a capital, an item ending with a colon that introduces a nested
+ * list needs no sentence punctuation while an item before the last one closes a sentence. The last item
+ * alone is no evidence, since a period also ends a list of fragments.
+ *
  * <p>Nested fragment lists share one closing period, whose place {@link FragmentList} decides.
  *
  * <p>An opening capital is kept rather than reported when the document writes the same word with a
@@ -85,7 +89,7 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
         ClauseShape shape = new ClauseShape(parsed.document().language());
         ClosingAbbreviation abbreviation = new ClosingAbbreviation(parsed.document().language());
         return new ListRuns(parsed).all().stream()
-            .filter(group -> candidate(group, wording, shape)).filter(group -> !prose(group, abbreviation))
+            .filter(group -> candidate(group, wording, shape)).filter(group -> !prose(group, wording, abbreviation))
             .collect(Collectors.partitioningBy(group -> sentences(group, wording, abbreviation)));
     }
 
@@ -103,18 +107,33 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
         return SENTENCE_END.matcher(text).find() && !(text.endsWith(".") && abbreviation.closes(text));
     }
 
-    private static boolean prose(ListGroup group, ClosingAbbreviation abbreviation) {
-        List<Paragraph> items = headers(group);
+    private static boolean prose(ListGroup group, ListWording wording, ClosingAbbreviation abbreviation) {
         boolean top = group.parent().isEmpty() && group.introduction().isEmpty();
-        return top && !items.isEmpty() && items.stream().allMatch(item -> ended(item, abbreviation));
+        return top && !headers(group).isEmpty() && endings(group, wording, abbreviation);
     }
 
     private static boolean sentences(ListGroup group, ListWording wording, ClosingAbbreviation abbreviation) {
+        return introduced(group, wording) && capitals(group, wording) && endings(group, wording, abbreviation);
+    }
+
+    private static boolean endings(ListGroup group, ListWording wording, ClosingAbbreviation abbreviation) {
         List<Paragraph> items = headers(group);
-        return introduced(group, wording) && !items.isEmpty() && items.stream().allMatch(
-            item -> ended(item, abbreviation) && FIRST_LETTER.matcher(wording.of(item)).results().findFirst()
+        boolean evidence = capitals(group, wording) && items.stream().limit(Math.max(0, items.size() - 1))
+            .anyMatch(item -> ended(item, abbreviation));
+        return group.items().stream().filter(member -> !evidence || !introducing(member, wording))
+            .flatMap(member -> member.item().header().stream()).allMatch(item -> ended(item, abbreviation));
+    }
+
+    private static boolean capitals(ListGroup group, ListWording wording) {
+        return headers(group).stream().map(wording::of).allMatch(
+            item -> FIRST_LETTER.matcher(item).results().findFirst()
                 .filter(letter -> Character.isUpperCase(letter.group().codePointAt(0))).isPresent()
         );
+    }
+
+    private static boolean introducing(ListMember member, ListWording wording) {
+        return member.item().header().filter(item -> wording.of(item).strip().endsWith(":")).isPresent()
+            && wording.nested(member);
     }
 
     /*
@@ -200,7 +219,8 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
     ) {
         String ending = closing ? "." : ",";
         String text = wording.of(member.item().header().orElseThrow()).strip();
-        return validEnding(text, ending, member, wording) ? Optional.empty() : Optional.of(messages.fragment(closing));
+        return text.endsWith(ending) || introducing(member, wording)
+            ? Optional.empty() : Optional.of(messages.fragment(closing));
     }
 
     private static boolean continued(Paragraph item, ListWording wording) {
@@ -208,11 +228,6 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
         return item.continuations().stream()
             .filter(paragraph -> !quoted.contains(LinePlace.opening(paragraph.span())))
             .anyMatch(paragraph -> !wording.of(paragraph).isBlank());
-    }
-
-    private static boolean validEnding(String text, String ending, ListMember member, ListWording wording) {
-        boolean nested = text.endsWith(":") && wording.nested(member);
-        return text.endsWith(ending) || nested;
     }
 
     /**
