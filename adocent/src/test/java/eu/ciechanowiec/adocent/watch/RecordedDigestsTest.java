@@ -26,6 +26,8 @@ class RecordedDigestsTest {
 
     private static final String PICTURE = "picture.png";
 
+    private static final String CHANGED = "unix:ctime";
+
     private static final Duration AT_ONCE = Duration.ZERO;
 
     private static final Duration AN_HOUR = Duration.ofHours(1);
@@ -46,6 +48,10 @@ class RecordedDigestsTest {
         assertEquals(ONCE, reads.get());
     }
 
+    /*
+     * The digests here allow no time for a change to settle, so the file is written until the clock of the
+     * file system has moved on. On Linux, two writes close together can share a tick of it.
+     */
     @Test
     @SneakyThrows
     void readsAgainAFileWrittenWithItsSizeAndModificationTimePutBack(@TempDir Path root) {
@@ -54,8 +60,11 @@ class RecordedDigestsTest {
         AtomicInteger reads = new AtomicInteger();
         RecordedDigests digests = new RecordedDigests(AT_ONCE, counted(reads));
         String before = digests.of(file);
-        Files.writeString(file, "after!\n");
-        Files.setLastModifiedTime(file, modified);
+        Object changed = Files.getAttribute(file, CHANGED);
+        while (changed.equals(Files.getAttribute(file, CHANGED))) {
+            Files.writeString(file, "after!\n");
+            Files.setLastModifiedTime(file, modified);
+        }
         assertNotEquals(before, digests.of(file));
         assertEquals(TWICE, reads.get());
     }

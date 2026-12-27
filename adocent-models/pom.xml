@@ -12,7 +12,7 @@
     </parent>
 
     <artifactId>adocent-models</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0</version>
     <packaging>jar</packaging>
 
     <name>adocent-models</name>
@@ -69,23 +69,24 @@
                 </includes>
             </resource>
         </resources>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <!--
+                        A release attaches the sources. The models are none, and a second copy of them would count
+                        twice against the monthly limit of Maven Central.
+                    -->
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-source-plugin</artifactId>
+                    <configuration>
+                        <excludes>
+                            <exclude>**/*.onnx</exclude>
+                        </excludes>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
         <plugins>
-            <plugin>
-                <!--
-                    Deletes the standalone JAR of the previous build as well. The installer installs that JAR
-                    when it is there, and each module is cleaned only when its turn comes, so a build that
-                    fails early would leave the old one to be installed. This module is always built first.
-                -->
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-clean-plugin</artifactId>
-                <configuration>
-                    <filesets>
-                        <fileset>
-                            <directory>${project.basedir}/../adocent-standalone/target</directory>
-                        </fileset>
-                    </filesets>
-                </configuration>
-            </plugin>
             <plugin>
                 <!--
                     The recognizer reads the PP-OCRv6 small text detection and text recognition
@@ -120,6 +121,24 @@
                             <outputDirectory>${project.build.directory}/models</outputDirectory>
                             <outputFileName>PP-OCRv6_rec_small.onnx</outputFileName>
                             <sha256>6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884</sha256>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!-- Maven Central asks every JAR for its Javadoc, and this one has no Java to document. -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>adocent-placeholder-javadoc</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>jar</goal>
+                        </goals>
+                        <configuration>
+                            <classifier>javadoc</classifier>
+                            <classesDirectory>${project.basedir}/src/main/javadoc</classesDirectory>
                         </configuration>
                     </execution>
                 </executions>

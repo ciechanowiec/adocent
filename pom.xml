@@ -36,7 +36,6 @@
     </developers>
 
     <modules>
-        <module>adocent-models</module>
         <module>adocent</module>
         <module>adocent-standalone</module>
         <module>adocent-maven-plugin</module>
@@ -78,4 +77,38 @@
             adocent/src/test/resources/languagetool/grouped-genitive/passing.csv
         </airness.typography.excludes>
     </properties>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <!--
+                        No published module inherits this one, so a release does not send it to Maven Central.
+                    -->
+                    <groupId>org.sonatype.central</groupId>
+                    <artifactId>central-publishing-maven-plugin</artifactId>
+                    <configuration>
+                        <skipPublishing>true</skipPublishing>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+    <profiles>
+        <profile>
+            <!--
+                The models change apart from the code, so they have a version of their own and are published only
+                when they change. Every other build takes the published archive from Maven Central, whose digest
+                the lock of the application records. An archive built again would have another digest. This
+                profile adds the models to the build, which tests adocent with models that are not published yet:
+
+                mvn clean verify -Pextended -Padocent-models
+            -->
+            <id>adocent-models</id>
+            <modules>
+                <module>adocent-models</module>
+            </modules>
+        </profile>
+    </profiles>
 </project>

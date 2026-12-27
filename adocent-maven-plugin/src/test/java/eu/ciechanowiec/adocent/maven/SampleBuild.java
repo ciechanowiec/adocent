@@ -3,11 +3,14 @@ package eu.ciechanowiec.adocent.maven;
 import java.lang.management.ManagementFactory;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
+import org.eclipse.aether.artifact.Artifact;
 
 /**
  * A project of its own that lints and exports its documents with the plugin this build packaged.
@@ -102,12 +105,47 @@ record SampleBuild(Path workspace) {
     static SampleBuild supplied(Path workspace) {
         SampleBuild build = new SampleBuild(workspace);
         Files.createDirectories(build.project());
-        for (String artifact : List.of("adocent", "adocent-models", "adocent-maven-plugin")) {
+        for (String artifact : List.of("adocent", "adocent-maven-plugin")) {
             Path target = CHECKOUT.resolve(artifact).resolve("target");
             Files.copy(target.resolve(fileOf(artifact, ".jar")), build.installed(artifact, ".jar"));
         }
         Files.copy(Path.of("pom.xml"), build.installed("adocent-maven-plugin", ".pom"));
+        build.suppliedWithModels();
         return build;
+    }
+
+    /*
+     * Models this checkout built and Maven Central doesn't have yet reach the project from here. An archive
+     * left by another build has another digest than the application names and is passed over.
+     */
+    @SneakyThrows
+    private void suppliedWithModels() {
+        LockedLibrary models = this.locked("adocent-models");
+        Path inProject = this.placed(models);
+        Path built = CHECKOUT.resolve("adocent-models").resolve("target").resolve(inProject.getFileName());
+        if (Files.isRegularFile(built) && models.digest().equals(digestOf(built))) {
+            Files.copy(built, inProject);
+        }
+    }
+
+    @SneakyThrows
+    private static String digestOf(Path file) {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file)));
+    }
+
+    private LockedLibrary locked(String artifact) {
+        return LibraryLock.of(this.installed("adocent", ".jar")).libraries().stream()
+            .filter(library -> artifact.equals(library.artifact().getArtifactId())).findFirst().orElseThrow();
+    }
+
+    @SneakyThrows
+    private Path placed(LockedLibrary library) {
+        Artifact artifact = library.artifact();
+        Path directory = this.workspace().resolve("repository").resolve(artifact.getGroupId().replace('.', '/'))
+            .resolve(artifact.getArtifactId()).resolve(artifact.getVersion());
+        return Files.createDirectories(directory).resolve(
+            "%s-%s.jar".formatted(artifact.getArtifactId(), artifact.getVersion())
+        );
     }
 
     Path project() {
@@ -125,6 +163,19 @@ record SampleBuild(Path workspace) {
     Path installed(String artifact, String suffix) {
         Path directory = this.workspace().resolve("repository").resolve(GROUP).resolve(artifact).resolve(VERSION);
         return Files.createDirectories(directory).resolve(fileOf(artifact, suffix));
+    }
+
+    /**
+     * Puts another file in the place of a library of the application.
+     *
+     * <p>The local repository of the project comes before the one this build filled, so the project reads
+     * the file from there.
+     *
+     * @param artifact the artifact of the library
+     */
+    @SneakyThrows
+    void replaced(String artifact) {
+        Files.writeString(this.placed(this.locked(artifact)), "replaced");
     }
 
     /**

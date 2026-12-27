@@ -3,11 +3,14 @@ package eu.ciechanowiec.adocent.rule.source.recognition;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.resource.CarriedResource;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -22,6 +25,14 @@ class RecognitionTest {
 
     private static final String POLISH = "Zażółć gęślą jaźń";
 
+    /*
+     * Fonts of adocent itself. A font the machine picks for a family can draw a diacritic too faintly to be
+     * read, so the reading would depend on what the machine has installed.
+     */
+    private static final String SERIF = "/embedded/conversion/SourceSerif4-Regular.ttf";
+
+    private static final String MONOSPACED = "/embedded/conversion/SourceCodePro-Regular.ttf";
+
     private static final int WIDTH = 1000;
 
     private static final int HEIGHT = 140;
@@ -34,17 +45,17 @@ class RecognitionTest {
 
     @Test
     void readsAPercentageWithItsDecimalPointAndSign() {
-        assertTrue(new Recognition(drawn(FIGURES, Font.SANS_SERIF)).said().orElseThrow().rows().contains(FIGURES));
+        assertTrue(new Recognition(drawn(FIGURES, SERIF)).said().orElseThrow().rows().contains(FIGURES));
     }
 
     @Test
     void readsAPathWithItsSlashes() {
-        assertTrue(new Recognition(drawn(PATH, Font.MONOSPACED)).said().orElseThrow().rows().contains(PATH));
+        assertTrue(new Recognition(drawn(PATH, MONOSPACED)).said().orElseThrow().rows().contains(PATH));
     }
 
     @Test
     void readsAPolishLineWithItsDiacritics() {
-        assertTrue(new Recognition(drawn(POLISH, Font.SANS_SERIF)).said().orElseThrow().rows().contains(POLISH));
+        assertTrue(new Recognition(drawn(POLISH, SERIF)).said().orElseThrow().rows().contains(POLISH));
     }
 
     @Test
@@ -66,7 +77,7 @@ class RecognitionTest {
         brush.fillRect(0, 0, WIDTH, HEIGHT * 2);
         brush.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         brush.setColor(Color.BLACK);
-        brush.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, SIZE));
+        brush.setFont(carried(SERIF));
         brush.drawString("Green beans", LEFT, BASELINE);
         brush.drawString("Water the garden", WIDTH / 2, BASELINE);
         brush.drawString("and carrots", LEFT, BASELINE + HEIGHT / 2);
@@ -82,9 +93,15 @@ class RecognitionTest {
         brush.fillRect(0, 0, WIDTH, HEIGHT);
         brush.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         brush.setColor(Color.BLACK);
-        brush.setFont(new Font(font, Font.PLAIN, SIZE));
+        brush.setFont(carried(font));
         brush.drawString(line, LEFT, BASELINE);
         brush.dispose();
         return canvas;
+    }
+
+    @SneakyThrows
+    private static Font carried(String font) {
+        return Font.createFont(Font.TRUETYPE_FONT, new ByteArrayInputStream(new CarriedResource(font).bytes()))
+            .deriveFont((float) SIZE);
     }
 }

@@ -1,16 +1,29 @@
 # The publication the project owner fires by hand, and the only thing that publishes adocent.
 #
-# One run verifies the commit, tags it, and publishes the JAR that verification built, with its
-# digest and an attestation, as a GitHub Release. The tag is created before anything is published:
-# it is the same tag on a retry, so a run that stops on the way is resumed by running it again rather
-# than by cleaning up after it.
+# One run verifies the commit, publishes the application and the Maven plugin to Maven Central, tags the
+# commit, and offers the standalone JAR that verification built, with its digest and an attestation, as a
+# GitHub Release, which the installer downloads from. Maven Central never takes a version back, so it comes
+# before the tag. A run that stops once Maven Central has the version is resumed by re-running that very run,
+# which keeps its commit and skips what is already published. A new run refuses such a version.
+#
+# The text recognition models have a version of their own and a run of their own, needed only when they
+# change. Such a run ends with the tag. It creates no GitHub Release, because the installer takes the latest
+# one for adocent.
 name: 'Publish release'
 
 on:
   workflow_dispatch:
     inputs:
+      subject:
+        description: 'What to publish'
+        required: true
+        default: 'adocent'
+        type: choice
+        options:
+          - adocent
+          - adocent-models
       release_version:
-        description: 'Version every pom.xml already declares'
+        description: 'Version the subject already declares'
         required: true
         type: string
       publish:
@@ -19,12 +32,13 @@ on:
         default: false
         type: boolean
 
-# The JAR goes to a GitHub Release and is attested as having been built by this run of this
-# workflow. Nothing else is written anywhere, and the Verify workflow keeps reading alone.
+# The job pushes the tag, creates the GitHub Release, and attests its JAR as built by this run of this
+# workflow. It also reads what an earlier attempt of the same run did. The Verify workflow keeps reading alone.
 permissions:
   contents: write
   id-token: write
   attestations: write
+  actions: read
 
 concurrency:
   group: 'adocent-release'
@@ -32,9 +46,18 @@ concurrency:
 
 jobs:
   release:
-    name: 'Publish the JAR'
+    name: 'Publish to Maven Central and GitHub'
     runs-on: ubuntu-26.04
-    timeout-minutes: 180
+    timeout-minutes: 300
+    # The environment holds the credentials of Maven Central and the signing key. Its settings on GitHub admit
+    # the main branch alone, because a branch can carry a workflow without the checks below.
+    environment: maven-central
+    env:
+      SUBJECT: ${{ inputs.subject }}
+      RELEASE_VERSION: ${{ inputs.release_version }}
+      # The plugin is the last artifact of adocent, and all of them reach Maven Central in one deployment.
+      ANSWERING_ARTIFACT: ${{ inputs.subject == 'adocent' && 'adocent-maven-plugin' || 'adocent-models' }}
+      RELEASE_TAG: ${{ inputs.subject == 'adocent' && inputs.release_version || format('adocent-models-{0}', inputs.release_version) }}
     steps:
       - name: 'Checkout complete history'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -45,11 +68,15 @@ jobs:
       - name: 'Validate release request'
         env:
           CONFIRM_PUBLISH: ${{ inputs.publish }}
-          RELEASE_VERSION: ${{ inputs.release_version }}
+          PRIVATE: ${{ github.event.repository.private }}
         run: |
           set -eu
           if [ "$GITHUB_REF" != 'refs/heads/main' ]; then
             echo 'Run releases from the main branch.' >&2
+            exit 1
+          fi
+          if [ "$PRIVATE" != 'false' ]; then
+            echo 'The installer downloads a release anonymously, so make the repository public first.' >&2
             exit 1
           fi
           if [ "$CONFIRM_PUBLISH" != 'true' ]; then
@@ -65,91 +92,285 @@ jobs:
             exit 1
           fi
 
-      - name: 'Set up JDK from .java-version'
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: 'temurin'
-          java-version-file: '.java-version'
-          cache: 'maven'
-
-      - name: 'Install Maven 3.10.2'
-        uses: ./.github/actions/install-maven
-
-      - name: 'Validate the version the POMs declare'
-        # The JAR reports the version of the application module. The other modules name that module or are
-        # named by it at their own version, so one left behind fails the build below.
+      - name: 'Validate release secrets'
         env:
-          RELEASE_VERSION: ${{ inputs.release_version }}
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: |
           set -eu
-          for pom in pom.xml adocent/pom.xml; do
-            declared_version="$(mvn --quiet --file "$pom" help:evaluate -Dexpression=project.version -DforceStdout)"
+          test -n "$MAVEN_CENTRAL_USERNAME" || { echo 'MAVEN_CENTRAL_USERNAME is missing.' >&2; exit 1; }
+          test -n "$MAVEN_CENTRAL_PASSWORD" || { echo 'MAVEN_CENTRAL_PASSWORD is missing.' >&2; exit 1; }
+          test -n "$GPG_PRIVATE_KEY" || { echo 'GPG_PRIVATE_KEY is missing.' >&2; exit 1; }
+          test -n "$MAVEN_GPG_PASSPHRASE" || { echo 'GPG_PASSPHRASE is missing.' >&2; exit 1; }
+
+      # The user settings name the Maven Central credentials by their variables, which the publishing step
+      # alone hands the build. The dev container reads them from the Maven directory it shares with the runner.
+      - name: 'Name the Maven Central credentials'
+        run: |
+          set -eu
+          mkdir -p "${HOME}/.m2"
+          cat > "${HOME}/.m2/settings.xml" <<'SETTINGS'
+          <settings>
+            <servers>
+              <server>
+                <id>central</id>
+                <username>${env.MAVEN_CENTRAL_USERNAME}</username>
+                <password>${env.MAVEN_CENTRAL_PASSWORD}</password>
+              </server>
+            </servers>
+          </settings>
+          SETTINGS
+
+      # Maven Central answers the shared addresses of hosted runners with HTTP 429, so the release starts from
+      # the Maven repository the Verify workflow keeps for main rather than downloading every library again.
+      # The release only restores it and never saves one, so nothing a release downloads reaches a later build.
+      - name: 'Restore the Maven repository'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/pom.xml') }}-
+          restore-keys: |
+            maven-${{ runner.os }}-${{ runner.arch }}-
+
+      # Airness refuses a CI build outside the dev container its pinned .devcontainer files describe.
+      - name: 'Start the dev container'
+        # The mirror of the toolchain archives, when the repository has one, in a secret that masks the
+        # credentials its address may carry. Only this step installs the toolchain, so only it receives it.
+        env:
+          AIRNESS_TOOLCHAIN_MIRROR: ${{ secrets.AIRNESS_TOOLCHAIN_MIRROR }}
+        run: |
+          set -eu
+          sh .devcontainer/ci-start.sh > "${RUNNER_TEMP}/devcontainer.json"
+          container="$(tail -n 1 "${RUNNER_TEMP}/devcontainer.json" | jq --exit-status --raw-output '.containerId')"
+          echo "AIRNESS_DEVCONTAINER=${container}" >> "${GITHUB_ENV}"
+
+      - name: 'Validate the declared versions and Maven Central availability'
+        id: release_state
+        # Every module declares its version itself, and the project settings name the one lint accepts, so
+        # each is held to the version being released.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          if [ "$SUBJECT" = 'adocent' ]; then
+            set -- pom.xml adocent/pom.xml adocent-standalone/pom.xml adocent-maven-plugin/pom.xml
+            if ! grep --quiet --line-regexp --fixed-strings "version: $RELEASE_VERSION" .adocent/adocent.yaml; then
+              echo ".adocent/adocent.yaml does not declare the version $RELEASE_VERSION." >&2
+              exit 1
+            fi
+          else
+            set -- adocent-models/pom.xml
+            # Only a build in which adocent names this version tests these models rather than the published ones.
+            if ! grep --quiet --fixed-strings "<adocent-models.version>$RELEASE_VERSION</adocent-models.version>" adocent/pom.xml; then
+              echo "adocent/pom.xml does not name the models $RELEASE_VERSION." >&2
+              exit 1
+            fi
+          fi
+          for pom in "$@"; do
+            # Maven prints its errors to the standard output this step captures, so a failure prints the capture.
+            if ! declared_version="$(devcontainer exec --workspace-folder . \
+              mvn --quiet --non-recursive --file "$pom" help:evaluate -Dexpression=project.version -DforceStdout)"; then
+              printf '%s\n' "$declared_version" >&2
+              echo "Maven could not evaluate the version $pom declares." >&2
+              exit 1
+            fi
             if [ "$declared_version" != "$RELEASE_VERSION" ]; then
               echo "$pom declares $declared_version, not $RELEASE_VERSION." >&2
               exit 1
             fi
           done
+          artifact_url="https://repo.maven.apache.org/maven2/eu/ciechanowiec/$ANSWERING_ARTIFACT/$RELEASE_VERSION/$ANSWERING_ARTIFACT-$RELEASE_VERSION.pom"
+          # A rate limit, a server error, a timeout and a refused connection are asked again for up to five
+          # minutes. Only a 200 or a 404 decides.
+          status="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 \
+            --retry 8 --retry-delay 15 --retry-max-time 300 --retry-connrefused "$artifact_url")"
+          case "$status" in
+            200)
+              # What Maven Central holds came from the commit of the run that sent it. The tag proves this commit
+              # is the one, and so does an earlier attempt of this run that got as far as publishing.
+              sent='false'
+              for ((attempt = 1; attempt < GITHUB_RUN_ATTEMPT; attempt++)); do
+                jobs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$attempt/jobs")"
+                if jq --exit-status 'any(.jobs[].steps[]?; .name == "Publish signed artifacts to Maven Central"
+                  and .conclusion != null and .conclusion != "skipped")' <<< "$jobs" > /dev/null; then
+                  sent='true'
+                fi
+              done
+              if [ "$sent" != 'true' ] && ! git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"; then
+                echo "Maven Central already contains $RELEASE_VERSION, and no tag names its commit. Re-run the run that published it." >&2
+                exit 1
+              fi
+              echo 'central_published=true' >> "$GITHUB_OUTPUT"
+              echo "Maven Central already contains $RELEASE_VERSION, so this run completes what an earlier one left open." ;;
+            404) echo 'central_published=false' >> "$GITHUB_OUTPUT" ;;
+            *) echo "The Maven Central availability check returned HTTP $status." >&2; exit 1 ;;
+          esac
 
-      - name: 'Install the pinned report browser'
-        uses: ./.github/actions/install-report-browser
+      # The installation keeps the standalone module in the Maven repository, which the publishing build below
+      # leaves out and the plugin's tests name.
+      - name: 'Run Extended verification and install the artifacts'
+        if: inputs.subject == 'adocent'
+        run: devcontainer exec --workspace-folder . mvn --batch-mode --no-transfer-progress clean install -Pextended
 
-      - name: 'Run Extended verification'
-        # GitHub-hosted Ubuntu runners supply Docker for the Airness checks that run in containers, such as Gitleaks.
-        # The JAR this leaves in adocent-standalone/target/ is the one the tests ran over, and the one this run publishes.
-        run: mvn --batch-mode --no-transfer-progress clean verify -Pextended
+      # Maven Central never takes the models back, so adocent is tested with them before they are published.
+      - name: 'Run Extended verification with the models'
+        if: inputs.subject == 'adocent-models'
+        run: >-
+          devcontainer exec --workspace-folder . mvn --batch-mode --no-transfer-progress clean verify
+          -Pextended -Padocent-models
 
-      - name: 'Create and push the release tag'
-        id: release_tag
-        # The tag names the commit and nothing else, so a rerun of this workflow on the same commit
-        # creates the same tag and finds it already there. That is what makes it the safe thing to do
-        # first, ahead of the release it is published under.
-        env:
-          RELEASE_VERSION: ${{ inputs.release_version }}
+      # The JAR the tests ran over is the one published, so it is set aside before another build runs. The
+      # installer holds what it downloaded against the digest, which is written from the very bytes uploaded.
+      - name: 'Set aside the standalone JAR with its digest'
+        if: inputs.subject == 'adocent'
         run: |
           set -eu
-          if git show-ref --verify --quiet "refs/tags/$RELEASE_VERSION"; then
-            tag_commit="$(git rev-list --max-count=1 "$RELEASE_VERSION")"
+          mkdir -p "$RUNNER_TEMP/standalone"
+          cp adocent-standalone/target/adocent.jar "$RUNNER_TEMP/standalone/"
+          cd "$RUNNER_TEMP/standalone"
+          sha256sum adocent.jar > adocent.jar.sha256
+          cat adocent.jar.sha256
+
+      # The release profile of Airness signs every file and attaches the MD5 and SHA-1 checksums alone, because
+      # Maven Central counts each file against a monthly limit. Nothing in adocent reads a SHA-256 from there: the
+      # plugin holds each library to the digest the application's own lock records, and the installer reads the
+      # digest above. The standalone module stays out, because it repeats every library.
+      - name: 'Publish signed artifacts to Maven Central'
+        if: steps.release_state.outputs.central_published != 'true'
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_GPG_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          PUBLISHING: ${{ inputs.subject == 'adocent' && '-pl !adocent-standalone' || '-f adocent-models/pom.xml' }}
+        # The models go through their own POM, because the root declares a SNAPSHOT while they are released.
+        # The secrets reach the container as variables named on the command line, never as their values.
+        run: |
+          set -eu
+          docker exec --user airness --workdir "${GITHUB_WORKSPACE}" --env CI --env MAVEN_ARGS \
+            --env MAVEN_CENTRAL_USERNAME --env MAVEN_CENTRAL_PASSWORD --env MAVEN_GPG_KEY --env MAVEN_GPG_PASSPHRASE \
+            --env PUBLISHING "${AIRNESS_DEVCONTAINER}" bash -lc \
+            'read -r -a selection <<< "$PUBLISHING"
+            mvn --batch-mode --no-transfer-progress deploy -Prelease -DskipTests "${selection[@]}"'
+
+      - name: 'Create and push the release tag'
+        run: |
+          set -eu
+          if git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"; then
+            tag_commit="$(git rev-list --max-count=1 "$RELEASE_TAG")"
             if [ "$tag_commit" != "$GITHUB_SHA" ]; then
-              echo "Tag $RELEASE_VERSION already identifies another commit." >&2
+              echo "Tag $RELEASE_TAG already identifies another commit." >&2
               exit 1
             fi
-            echo "Tag $RELEASE_VERSION already identifies this commit."
+            echo "Tag $RELEASE_TAG already identifies this commit."
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git tag --annotate "$RELEASE_VERSION" --message "Release $RELEASE_VERSION"
-          git push origin "refs/tags/$RELEASE_VERSION"
+          git tag --annotate "$RELEASE_TAG" --message "Release $RELEASE_TAG"
+          git push origin "refs/tags/$RELEASE_TAG"
 
-      - name: 'Record the digest of the JAR the installer downloads'
-        # The installer holds what it downloaded against this record before installing anything, so
-        # the record is written from the very bytes that are uploaded, by the run that produced them.
+      # A published release is never changed, so a run that finds one leaves it alone. A run cut off while it
+      # uploaded the files leaves a draft, which no reader sees and this run replaces.
+      - name: 'Find the GitHub Release of an earlier run'
+        id: github_release
+        if: inputs.subject == 'adocent'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          cd adocent-standalone/target
-          sha256sum adocent.jar > adocent.jar.sha256
-          cat adocent.jar.sha256
+          releases="$(gh release list --limit 1000 --json tagName,isDraft)"
+          found() {
+            jq --exit-status --arg tag "$RELEASE_VERSION" --argjson draft "$1" \
+              'any(.[]; .tagName == $tag and .isDraft == $draft)' <<< "$releases" > /dev/null
+          }
+          if found false; then
+            echo 'present=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'present=false' >> "$GITHUB_OUTPUT"
+            if found true; then
+              gh release delete "$RELEASE_VERSION" --yes
+            fi
+          fi
 
       - name: 'Attest that this run built the JAR'
+        if: inputs.subject == 'adocent' && steps.github_release.outputs.present != 'true'
         # An attestation says which workflow of which repository, at which commit, produced these
         # bytes, and it is signed by GitHub rather than by anything this run holds. The digest above
         # says a download is the file the release published; this says what published it. A reader
         # asks for both with: gh attestation verify adocent.jar --repo ciechanowiec/adocent
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: 'adocent-standalone/target/adocent.jar'
+          subject-path: '${{ runner.temp }}/standalone/adocent.jar'
 
       - name: 'Create the GitHub Release the installer downloads from'
+        if: inputs.subject == 'adocent' && steps.github_release.outputs.present != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_VERSION: ${{ inputs.release_version }}
         run: |
           set -eu
-          if gh release view "$RELEASE_VERSION" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_VERSION" \
-              adocent-standalone/target/adocent.jar adocent-standalone/target/adocent.jar.sha256 --clobber
-            exit 0
-          fi
-          gh release create "$RELEASE_VERSION" --verify-tag \
-            --title "adocent // $RELEASE_VERSION" --notes '' \
-            adocent-standalone/target/adocent.jar adocent-standalone/target/adocent.jar.sha256
+          gh release create "$RELEASE_VERSION" --verify-tag --title "adocent // $RELEASE_VERSION" --notes '' \
+            "$RUNNER_TEMP/standalone/adocent.jar" "$RUNNER_TEMP/standalone/adocent.jar.sha256"
+
+      # What a user does first, on a machine that holds nothing of this build: a new project is set up, linted
+      # and exported with the plugin Maven Central serves. The upload can take a while to become readable.
+      - name: 'Use the published plugin in a new project'
+        if: inputs.subject == 'adocent'
+        run: |
+          set -eu
+          sh .airness/toolchain.sh install
+          eval "$(sh .airness/toolchain.sh env)"
+          git config --global user.name 'adocent'
+          git config --global user.email 'adocent@example.invalid'
+          base='https://repo.maven.apache.org/maven2/eu/ciechanowiec'
+          for artifact in adocent adocent-maven-plugin; do
+            for attempt in {1..60}; do
+              status="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 \
+                "$base/$artifact/$RELEASE_VERSION/$artifact-$RELEASE_VERSION.jar" || true)"
+              [ "$status" = '200' ] && break
+              echo "Maven Central does not serve $artifact yet (HTTP $status, attempt $attempt/60)."
+              sleep 30
+            done
+            [ "$status" = '200' ] || { echo "Maven Central did not serve $artifact within 30 minutes." >&2; exit 1; }
+          done
+          mkdir -p "$RUNNER_TEMP/user/project"
+          cd "$RUNNER_TEMP/user/project"
+          cat > pom.xml <<PROJECT
+          <project xmlns="http://maven.apache.org/POM/4.0.0">
+            <modelVersion>4.0.0</modelVersion>
+            <groupId>user</groupId>
+            <artifactId>project</artifactId>
+            <version>1</version>
+            <packaging>pom</packaging>
+            <build>
+              <plugins>
+                <plugin>
+                  <groupId>eu.ciechanowiec</groupId>
+                  <artifactId>adocent-maven-plugin</artifactId>
+                  <version>$RELEASE_VERSION</version>
+                  <configuration>
+                    <formats>
+                      <format>pdf</format>
+                      <format>docx</format>
+                    </formats>
+                  </configuration>
+                  <executions>
+                    <execution>
+                      <goals>
+                        <goal>lint</goal>
+                        <goal>convert</goal>
+                      </goals>
+                    </execution>
+                  </executions>
+                </plugin>
+              </plugins>
+            </build>
+          </project>
+          PROJECT
+          for goal in adocent:init package; do
+            mvn --batch-mode --no-transfer-progress -Dmaven.repo.local="$RUNNER_TEMP/user/repository" "$goal"
+          done
+          test -s target/adocent/README.pdf
+          test -s target/adocent/README.docx

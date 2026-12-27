@@ -32,9 +32,11 @@ Each directory a module lists in `airness.node.projects` is a node project. In i
 ## Modules
 
 - `adocent` is the application. Its JAR carries no library and names every one in `META-INF/adocent/libraries.lock`, which the build writes from the libraries it resolved.
-- `adocent-models` holds the text recognition models, which change apart from the code.
+- `adocent-models` holds the text recognition models. They change apart from the code, so the module has a version of its own and only the profile `adocent-models` builds it. Every other build takes the published archive from Maven Central.
 - `adocent-standalone` is the one executable JAR that carries every library. The installer installs it.
 - `adocent-maven-plugin` lints and exports documents within a Maven build and initializes a project without the installed launcher. It fetches the files the lock names and never resolves them through the project files of the libraries, because LanguageTool declares a repository of its own there that every build would then ask.
+
+A release sends `adocent` and `adocent-maven-plugin` to Maven Central and offers the standalone JAR as a GitHub Release. The models have a release of their own through the same workflow. After changing them, raise the version in `adocent-models/pom.xml` and `adocent-models.version` in `adocent/pom.xml` together, run `mvn clean verify -Pextended -Padocent-models`, which tests adocent with models that are not published yet, and publish them. Until then a build without the profile fails. Maven Central counts every file and byte of a release against a monthly limit, so the workflow leaves the standalone module out, and `adocent-models` leaves the models out of its sources.
 
 ## Usage contracts
 

@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.Map;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
@@ -60,7 +59,7 @@ class LintMojoIT {
     @Test
     void refusesALibraryThatIsNotTheOneAdocentWasReleasedWith(@TempDir Path workspace) {
         SampleBuild build = SampleBuild.linting(workspace, CLEAN);
-        Files.writeString(build.installed("adocent-models", ".jar"), "altered", StandardOpenOption.APPEND);
+        build.replaced("adocent-models");
         SampleBuild.Outcome outcome = build.verified(Map.of());
         assertEquals(1, outcome.code(), outcome.output());
         assertTrue(outcome.output().contains("eu.ciechanowiec:adocent-models:jar:"), outcome.output());

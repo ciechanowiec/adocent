@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
 
@@ -22,6 +23,10 @@ record Traced(Outcome outcome, List<Path> read, Path project, Path home, Path te
     private static final String LINKER_CONFIGURATION = "/etc/ld.so.conf";
 
     private static final String HOSTS_FILE = "adocent-hosts-";
+
+    private static final Pattern CONTROL_GROUPS = Pattern.compile(
+        "/proc/cgroups|/proc/self/(?:cgroup|mountinfo)|/sys/fs/cgroup/.+"
+    );
 
     /*
      * The directory the build unpacks the libraries the archive carries whole into, beside the archive,
@@ -89,7 +94,7 @@ record Traced(Outcome outcome, List<Path> read, Path project, Path home, Path te
             this.project(), TracedRun.ARCHIVE, LIBRARIES, Path.of(System.getProperty("java.home")),
             processTemporary()
         );
-        return device(path) || linking(path) || roots.stream().anyMatch(root -> under(path, root));
+        return device(path) || linking(path) || limiting(path) || roots.stream().anyMatch(root -> under(path, root));
     }
 
     /*
@@ -100,6 +105,14 @@ record Traced(Outcome outcome, List<Path> read, Path project, Path home, Path te
      */
     private static boolean linking(Path path) {
         return path.toString().startsWith(LINKER_CONFIGURATION);
+    }
+
+    /*
+     * On Linux Java asks the control groups of the kernel how much memory and how many processors its
+     * container grants the process. The kernel answers through these files, which hold nothing of anyone's.
+     */
+    private static boolean limiting(Path path) {
+        return CONTROL_GROUPS.matcher(path.toString()).matches();
     }
 
     /*

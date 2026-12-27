@@ -85,6 +85,7 @@
         <org-json.version>20261213</org-json.version>
         <jackson.version>3.3.1</jackson.version>
         <segment.version>2.0.4</segment.version>
+        <adocent-models.version>1.0.0</adocent-models.version>
         <intellij-annotations.version>12.0</intellij-annotations.version>
         <!--
             The runtime that executes the recognition models inside the Java process. Its one archive
@@ -257,10 +258,10 @@
 
     <dependencies>
         <dependency>
-            <!-- The models the recognizer reads. They change apart from the code, so they are an artifact of their own. -->
+            <!-- The models the recognizer reads. They change apart from the code, so they are an artifact of their own version. -->
             <groupId>eu.ciechanowiec</groupId>
             <artifactId>adocent-models</artifactId>
-            <version>${project.version}</version>
+            <version>${adocent-models.version}</version>
             <scope>runtime</scope>
         </dependency>
         <dependency>
@@ -666,6 +667,22 @@
             </resource>
         </resources>
         <plugins>
+            <plugin>
+                <!--
+                    Deletes the standalone JAR of the previous build as well. The installer installs that JAR
+                    when it is there, and each module is cleaned only when its turn comes, so a build that
+                    fails early would leave the old one to be installed. This module is built before that one.
+                -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-clean-plugin</artifactId>
+                <configuration>
+                    <filesets>
+                        <fileset>
+                            <directory>${project.basedir}/../adocent-standalone/target</directory>
+                        </fileset>
+                    </filesets>
+                </configuration>
+            </plugin>
             <plugin>
                 <!--
                     Compiles the TypeScript modules of the watch preview into the directory the preview
