@@ -174,6 +174,64 @@ class PossessiveItsTest {
         assertEquals(1, findings(workspace, prose));
     }
 
+    /*
+     * The tagger gives a comparative a tag of its own and often the reading of an adverb or a verb as
+     * well. The sentence before each phrase is part of the case, because the chunker reads it too.
+     */
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Its lower part shows the shelves.",
+            "Its higher part shows the shelves.",
+            "Its earlier part shows the shelves.",
+            "Its later shelves match the reader.",
+            "Its further limit applies here.",
+            "Its left section holds the books.",
+            "Its right end reaches the wall.",
+            "Its first part shows the shelves.",
+            "The label stands in its further limit.",
+            "The pump rests on its lower right side.",
+            "The label stands on its right part.",
+            "Its late part shows the shelves."
+        }
+    )
+    void acceptsAPossessiveBeforeAComparedOrPlacedNoun(String prose, @TempDir Path workspace) {
+        assertEquals(0, findings(workspace, "The drawing shows both cabinets. " + prose));
+    }
+
+    /*
+     * An adverb after the comparative leaves only the contraction, also where the word can be a noun.
+     */
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Its higher now.",
+            "The pump stopped, and its higher now.",
+            "The pump stopped, and its slow now.",
+            "Its left open.",
+            "Its right now.",
+            "Its left marks on the wall.",
+            "Its left lock files on the disk.",
+            "Its left files open.",
+            "Its right time to leave.",
+            "The pump is old, and its less work.",
+            "The pump is old, and its just part of the job."
+        }
+    )
+    void retainsAContractionBeforeAComparedOrPlacedWord(String prose, @TempDir Path workspace) {
+        assertEquals(1, findings(workspace, "The drawing shows both cabinets. " + prose));
+    }
+
+    /*
+     * Another upstream rule reads the comparison, and it stays in force.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"Its lower than the limit.", "Its later than noon.", "Its larger than the box."})
+    void retainsAContractionBeforeAComparison(String prose, @TempDir Path workspace) {
+        RuleId comparison = RuleId.of("LanguageTool", "IT_IS_2");
+        assertEquals(1, new EnglishFindings(workspace, comparison).count("The drawing shows both cabinets. " + prose));
+    }
+
     @SneakyThrows
     private static long room(Path workspace, RuleId rule, String line) {
         return new EnglishFindings(workspace, rule).countWhole(Files.readString(ROOM) + line + "\n");
