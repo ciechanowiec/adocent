@@ -47,7 +47,7 @@ public record FootnoteMacro(MarkupLine line, int start, int end) {
      * @param text the text to read
      * @return whether a footnote macro starts at its first character
      */
-    static boolean opens(CharSequence text) {
+    public static boolean opens(CharSequence text) {
         return OPEN.matcher(text).lookingAt();
     }
 

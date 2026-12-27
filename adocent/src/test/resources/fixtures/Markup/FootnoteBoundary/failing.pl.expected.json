@@ -2,9 +2,73 @@
   {
     "path": "failing.pl.adoc",
     "rule": "Markup.FootnoteBoundary",
-    "message": "Makro przypisu stoi bezpośrednio po fragmencie o stałej szerokości ujętym w pojedyncze grawisy, więc Asciidoctor wyświetla ograniczniki tego fragmentu jako zwykłe znaki",
+    "message": "Makro przypisu stoi bezpośrednio po fragmencie ujętym w pojedyncze znaczniki '`', więc Asciidoctor wyświetla ograniczniki tego fragmentu jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
     "line": 3,
     "column": 15,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.FootnoteBoundary",
+    "message": "Makro przypisu stoi bezpośrednio po fragmencie ujętym w pojedyncze znaczniki '#', więc Asciidoctor wyświetla ograniczniki tego fragmentu jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
+    "line": 5,
+    "column": 47,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.FootnoteBoundary",
+    "message": "Makro przypisu stoi bezpośrednio po fragmencie ujętym w pojedyncze znaczniki '_', więc Asciidoctor wyświetla ograniczniki tego fragmentu jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
+    "line": 6,
+    "column": 33,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.FootnoteBoundary",
+    "message": "Makro przypisu stoi bezpośrednio po fragmencie ujętym w pojedyncze znaczniki '*', więc Asciidoctor wyświetla ograniczniki tego fragmentu jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
+    "line": 7,
+    "column": 33,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.FootnoteBoundary",
+    "message": "Makro przypisu stoi bezpośrednio po fragmencie ujętym w pojedyncze znaczniki '`', więc Asciidoctor wyświetla ograniczniki tego fragmentu jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
+    "line": 8,
+    "column": 33,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.FootnoteBoundary",
+    "message": "Makro przypisu stoi bezpośrednio po fragmencie ujętym w pojedyncze znaczniki '_', więc Asciidoctor wyświetla ograniczniki tego fragmentu jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
+    "line": 10,
+    "column": 33,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.FootnoteBoundary",
+    "message": "Makro przypisu stoi bezpośrednio po fragmencie ujętym w pojedyncze znaczniki '*', więc Asciidoctor wyświetla ograniczniki tego fragmentu jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
+    "line": 10,
+    "column": 75,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.FootnoteBoundary",
+    "message": "Makro przypisu stoi bezpośrednio po fragmencie ujętym w pojedyncze znaczniki '_', więc Asciidoctor wyświetla ograniczniki tego fragmentu jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
+    "line": 13,
+    "column": 16,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.FootnoteBoundary",
+    "message": "Makro przypisu stoi bezpośrednio po fragmencie ujętym w pojedyncze znaczniki '#', więc Asciidoctor wyświetla ograniczniki tego fragmentu jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
+    "line": 13,
+    "column": 59,
     "severity": "error"
   }
 ]

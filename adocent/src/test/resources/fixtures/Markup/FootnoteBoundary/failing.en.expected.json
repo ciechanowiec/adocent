@@ -2,9 +2,73 @@
   {
     "path": "failing.en.adoc",
     "rule": "Markup.FootnoteBoundary",
-    "message": "Footnote macro written directly after a monospaced span held by one backtick, which makes Asciidoctor render the delimiters of the span as literal characters",
+    "message": "Footnote macro written directly after a span held by one '`', which makes Asciidoctor render the delimiters of the span as literal characters; double the mark on both sides of the span",
     "line": 3,
     "column": 15,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.FootnoteBoundary",
+    "message": "Footnote macro written directly after a span held by one '#', which makes Asciidoctor render the delimiters of the span as literal characters; double the mark on both sides of the span",
+    "line": 5,
+    "column": 52,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.FootnoteBoundary",
+    "message": "Footnote macro written directly after a span held by one '_', which makes Asciidoctor render the delimiters of the span as literal characters; double the mark on both sides of the span",
+    "line": 6,
+    "column": 37,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.FootnoteBoundary",
+    "message": "Footnote macro written directly after a span held by one '*', which makes Asciidoctor render the delimiters of the span as literal characters; double the mark on both sides of the span",
+    "line": 7,
+    "column": 37,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.FootnoteBoundary",
+    "message": "Footnote macro written directly after a span held by one '`', which makes Asciidoctor render the delimiters of the span as literal characters; double the mark on both sides of the span",
+    "line": 8,
+    "column": 37,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.FootnoteBoundary",
+    "message": "Footnote macro written directly after a span held by one '_', which makes Asciidoctor render the delimiters of the span as literal characters; double the mark on both sides of the span",
+    "line": 10,
+    "column": 37,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.FootnoteBoundary",
+    "message": "Footnote macro written directly after a span held by one '*', which makes Asciidoctor render the delimiters of the span as literal characters; double the mark on both sides of the span",
+    "line": 10,
+    "column": 91,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.FootnoteBoundary",
+    "message": "Footnote macro written directly after a span held by one '_', which makes Asciidoctor render the delimiters of the span as literal characters; double the mark on both sides of the span",
+    "line": 13,
+    "column": 17,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.FootnoteBoundary",
+    "message": "Footnote macro written directly after a span held by one '#', which makes Asciidoctor render the delimiters of the span as literal characters; double the mark on both sides of the span",
+    "line": 13,
+    "column": 57,
     "severity": "error"
   }
 ]

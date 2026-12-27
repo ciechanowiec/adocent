@@ -1,0 +1,9 @@
+= Dokument
+
+Poniżej podano dosłowny przykład znaczników:
+
+----
+Wynajmujący zwraca _kaucj_ę każdemu najemcy.
+----
+
+Wynajmujący zwraca _kaucj_ę każdemu najemcy.

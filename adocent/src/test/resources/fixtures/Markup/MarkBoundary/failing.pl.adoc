@@ -1,0 +1,13 @@
+= Dokument
+
+Wynajmujący zwraca _kaucj_ę każdemu najemcy.
+
+. Wynajmujący zwraca *kaucj*ę i #klucz#e każdemu najemcy.
+. Wynajmujący zwraca `depozyt`y każdemu najemcy.
+* Najemca podpisuje [.lang-en]#lease#y i [.lang-en]_deposit_y na początku.
+
+|===
+|Wartość _x_2 |Strona _tutaj_xref:#kaucja[o kaucji]
+|===
+
+[[kaucja]]Najemca płaci kaucję.

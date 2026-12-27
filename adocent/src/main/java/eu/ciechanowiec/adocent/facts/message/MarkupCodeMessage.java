@@ -31,7 +31,7 @@ public enum MarkupCodeMessage implements FindingWording {
     JOINED_ADDRESS("message.markup.autolinkBoundary.joined"),
 
     /**
-     * A footnote macro directly after a span held by one backtick.
+     * A footnote macro directly after a span held by one mark.
      */
     JOINED_FOOTNOTE("message.markup.footnoteBoundary.joined"),
 
@@ -49,6 +49,11 @@ public enum MarkupCodeMessage implements FindingWording {
      * Unconstrained italics opening directly after a letter.
      */
     ITALICS_IN_WORD("message.markup.italicsInsideWord.opening"),
+
+    /**
+     * A span held by one mark directly before a letter or digit.
+     */
+    JOINED_MARK("message.markup.markBoundary.joined"),
 
     /**
      * Raised or lowered digits joined to the next word.

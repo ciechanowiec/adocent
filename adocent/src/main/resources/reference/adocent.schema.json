@@ -510,6 +510,7 @@
         "Markup.NoCurlyQuotes",
         "Markup.CodedComma",
         "Markup.ItalicsInsideWord",
+        "Markup.MarkBoundary",
         "Markup.ScriptBoundary",
         "Markup.NoUnicodeEllipsis",
         "Markup.NoBreakSpace",

@@ -1,3 +1,14 @@
 = Dokument
 
 Every `commit`footnote:[Signed with the release key.] is signed.
+
+. Wynajmujący przechowuje umowę #[do podpisu]#footnote:[Biuro ma kopię.] przez rok.
+. Wynajmujący przechowuje _spis_footnote:[Biuro ma kopię.] przez rok.
+. Wynajmujący przechowuje *spis*footnote:[Biuro ma kopię.] przez rok.
+. Wynajmujący przechowuje `spis`footnote:[Biuro ma kopię.] przez rok.
+
+* Wynajmujący przechowuje _spis_footnote:kopia[Biuro ma kopię.] i *klucze*footnote:kopia[] przez rok.
+
+|===
+|Zawiera _spis_footnote:kopia[] |Zawiera [.lang-en]#lease#footnote:kopia[]
+|===

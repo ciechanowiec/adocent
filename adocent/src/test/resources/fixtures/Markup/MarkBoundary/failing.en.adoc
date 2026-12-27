@@ -1,0 +1,13 @@
+= Title
+
+The landlord returns the _deposit_s of all tenants.
+
+. The landlord returns the *deposit*s and the #key#s of all tenants.
+. The landlord returns the `deposit`s of all tenants.
+* The Polish word [.lang-pl]_kaucja_mi is an inflected form.
+
+|===
+|The value _x_2 |The page _here_xref:#deposit[on the deposit]
+|===
+
+[[deposit]]The tenant pays the deposit.

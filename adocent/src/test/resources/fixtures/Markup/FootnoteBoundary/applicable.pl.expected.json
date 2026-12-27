@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Markup.FootnoteBoundary",
-    "message": "Makro przypisu stoi bezpośrednio po fragmencie o stałej szerokości ujętym w pojedyncze grawisy, więc Asciidoctor wyświetla ograniczniki tego fragmentu jako zwykłe znaki",
+    "message": "Makro przypisu stoi bezpośrednio po fragmencie ujętym w pojedyncze znaczniki '`', więc Asciidoctor wyświetla ograniczniki tego fragmentu jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
     "line": 9,
     "column": 15,
     "severity": "error"

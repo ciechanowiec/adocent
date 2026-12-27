@@ -3,3 +3,14 @@
 Every `commit` footnote:[Signed with the release key.] is signed.
 
 Every ``commit``footnote:[Closed by its own delimiter.] is signed.
+
+. The landlord keeps the agreement ##[to be signed]##footnote:[The office keeps a copy.] for a year.
+. The landlord keeps the agreement #[to be signed]#, and the tenant keeps a copy.
+. The landlord keeps the __inventory__footnote:[The office keeps a copy.] and the **keys**footnote:[Both sets.] for a year.
+. The landlord keeps the (_inventory_)footnote:[The office keeps a copy.] for a year.
+. The section xref:#keys[on the keys]footnote:[The office keeps a copy.] names the `#keys` list.
+
+[[keys]]
+----
+The landlord keeps the _inventory_footnote:[The office keeps a copy.] for a year.
+----

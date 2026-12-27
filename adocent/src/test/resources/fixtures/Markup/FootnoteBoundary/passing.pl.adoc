@@ -3,3 +3,14 @@
 Every `commit` footnote:[Signed with the release key.] is signed.
 
 Every ``commit``footnote:[Closed by its own delimiter.] is signed.
+
+. Wynajmujący przechowuje umowę ##[do podpisu]##footnote:[Biuro ma kopię.] przez rok.
+. Wynajmujący przechowuje umowę #[do podpisu]#, a najemca ma kopię.
+. Wynajmujący przechowuje __spis__footnote:[Biuro ma kopię.] i **klucze**footnote:[Oba komplety.] przez rok.
+. Wynajmujący przechowuje (_spis_)footnote:[Biuro ma kopię.] przez rok.
+. Rozdział xref:#klucze[o kluczach]footnote:[Biuro ma kopię.] wymienia klucze.
+
+[[klucze]]
+----
+Wynajmujący przechowuje _spis_footnote:[Biuro ma kopię.] przez rok.
+----

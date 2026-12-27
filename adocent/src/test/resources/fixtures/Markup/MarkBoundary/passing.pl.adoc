@@ -1,0 +1,16 @@
+= Dokument
+
+Wynajmujący zwraca __kaucj__ę i ##klucz##e każdemu najemcy.
+
+. Wynajmujący zwraca _kaucję_, *klucze* i `spis` każdemu najemcy.
+. Nazwy snake_case_name i 2*3*4 nie otwierają fragmentu, podobnie jak \_kaucj_ę.
+. Biuro zamknęło zgłoszenia #12 i PR#13 w tym samym tygodniu.
+. Strony https://example.org/_a_b#c i link:https://example.org/#a_b#c[_inna_ strona] pozostają bez zmian.
+. Rozdział xref:#klucze[o kluczach] i etykieta <<#klucze>> stoją przed rozdziałem xref:#klucze[o nich].
+. Literał `#a` i literał `b#c` pozostają bez zmian, podobnie jak +_kaucj_ę+.
+. Dopasowanie wynosi _R_² = 0,92 dla 5 *m*², a pola _user_id_ i *key*box* kończą się ostatnim znacznikiem.
+
+[[klucze]]
+----
+Wynajmujący zwraca _kaucj_ę każdemu najemcy.
+----

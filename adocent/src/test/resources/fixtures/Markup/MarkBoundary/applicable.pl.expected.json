@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Markup.MarkBoundary",
+    "message": "Fragment ujęty w pojedyncze znaczniki '_' kończy się bezpośrednio przed literą lub cyfrą, więc Asciidoctor wyświetla jego ograniczniki jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
+    "line": 9,
+    "column": 27,
+    "severity": "error"
+  }
+]

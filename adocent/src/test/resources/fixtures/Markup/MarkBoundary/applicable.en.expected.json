@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Markup.MarkBoundary",
+    "message": "Span held by one '_' ends directly before a letter or digit, which makes Asciidoctor render its delimiters as literal characters; double the mark on both sides of the span",
+    "line": 9,
+    "column": 35,
+    "severity": "error"
+  }
+]

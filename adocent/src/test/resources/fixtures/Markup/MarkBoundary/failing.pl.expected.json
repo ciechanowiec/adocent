@@ -1,0 +1,66 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.MarkBoundary",
+    "message": "Fragment ujęty w pojedyncze znaczniki '_' kończy się bezpośrednio przed literą lub cyfrą, więc Asciidoctor wyświetla jego ograniczniki jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
+    "line": 3,
+    "column": 27,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.MarkBoundary",
+    "message": "Fragment ujęty w pojedyncze znaczniki '*' kończy się bezpośrednio przed literą lub cyfrą, więc Asciidoctor wyświetla jego ograniczniki jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
+    "line": 5,
+    "column": 29,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.MarkBoundary",
+    "message": "Fragment ujęty w pojedyncze znaczniki '#' kończy się bezpośrednio przed literą lub cyfrą, więc Asciidoctor wyświetla jego ograniczniki jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
+    "line": 5,
+    "column": 40,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.MarkBoundary",
+    "message": "Fragment ujęty w pojedyncze znaczniki '`' kończy się bezpośrednio przed literą lub cyfrą, więc Asciidoctor wyświetla jego ograniczniki jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
+    "line": 6,
+    "column": 31,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.MarkBoundary",
+    "message": "Fragment ujęty w pojedyncze znaczniki '#' kończy się bezpośrednio przed literą lub cyfrą, więc Asciidoctor wyświetla jego ograniczniki jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
+    "line": 7,
+    "column": 38,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.MarkBoundary",
+    "message": "Fragment ujęty w pojedyncze znaczniki '_' kończy się bezpośrednio przed literą lub cyfrą, więc Asciidoctor wyświetla jego ograniczniki jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
+    "line": 7,
+    "column": 61,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.MarkBoundary",
+    "message": "Fragment ujęty w pojedyncze znaczniki '_' kończy się bezpośrednio przed literą lub cyfrą, więc Asciidoctor wyświetla jego ograniczniki jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
+    "line": 10,
+    "column": 13,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.MarkBoundary",
+    "message": "Fragment ujęty w pojedyncze znaczniki '_' kończy się bezpośrednio przed literą lub cyfrą, więc Asciidoctor wyświetla jego ograniczniki jako zwykłe znaki; podwój znacznik po obu stronach fragmentu",
+    "line": 10,
+    "column": 30,
+    "severity": "error"
+  }
+]

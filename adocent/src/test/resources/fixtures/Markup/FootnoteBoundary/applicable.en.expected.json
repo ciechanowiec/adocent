@@ -2,7 +2,7 @@
   {
     "path": "applicable.en.adoc",
     "rule": "Markup.FootnoteBoundary",
-    "message": "Footnote macro written directly after a monospaced span held by one backtick, which makes Asciidoctor render the delimiters of the span as literal characters",
+    "message": "Footnote macro written directly after a span held by one '`', which makes Asciidoctor render the delimiters of the span as literal characters; double the mark on both sides of the span",
     "line": 9,
     "column": 15,
     "severity": "error"

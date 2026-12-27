@@ -1510,8 +1510,8 @@
       "pl": "Adres o stałej szerokości złączony z dalszym tekstem sprawia, że automatyczne łącze wychodzi poza ogranicznik zamykający i pochłania następne makro jako swój tekst"
     },
     "message.markup.footnoteBoundary.joined": {
-      "en": "Footnote macro written directly after a monospaced span held by one backtick, which makes Asciidoctor render the delimiters of the span as literal characters",
-      "pl": "Makro przypisu stoi bezpośrednio po fragmencie o stałej szerokości ujętym w pojedyncze grawisy, więc Asciidoctor wyświetla ograniczniki tego fragmentu jako zwykłe znaki"
+      "en": "Footnote macro written directly after a span held by one '%s', which makes Asciidoctor render the delimiters of the span as literal characters; double the mark on both sides of the span",
+      "pl": "Makro przypisu stoi bezpośrednio po fragmencie ujętym w pojedyncze znaczniki '%s', więc Asciidoctor wyświetla ograniczniki tego fragmentu jako zwykłe znaki; podwój znacznik po obu stronach fragmentu"
     },
     "message.markup.splitCodeDlist.unclosed": {
       "en": "Description list term opens a monospaced span it never closes, so the span is split at the colons and both halves render their delimiters as characters",
@@ -1524,6 +1524,10 @@
     "message.markup.italicsInsideWord.opening": {
       "en": "Unconstrained italics opening directly after a letter, which slants the rest of the word and leaves its first letters upright; move the mark before the word or remove it",
       "pl": "Kursywa nieograniczona otwiera się bezpośrednio po literze, więc pochyla resztę słowa, a jego pierwsze litery zostawia proste; przenieś znacznik przed słowo albo go usuń"
+    },
+    "message.markup.markBoundary.joined": {
+      "en": "Span held by one '%s' ends directly before a letter or digit, which makes Asciidoctor render its delimiters as literal characters; double the mark on both sides of the span",
+      "pl": "Fragment ujęty w pojedyncze znaczniki '%s' kończy się bezpośrednio przed literą lub cyfrą, więc Asciidoctor wyświetla jego ograniczniki jako zwykłe znaki; podwój znacznik po obu stronach fragmentu"
     },
     "message.markup.scriptBoundary.joined": {
       "en": "Raised or lowered digits joined to the next word, which renders the number and the word as one; type a space after the closing mark, as in '21^00^ w'",

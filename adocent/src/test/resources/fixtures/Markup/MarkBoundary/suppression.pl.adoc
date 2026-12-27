@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.MarkBoundary
+Wynajmujący zwraca _kaucj_ę każdemu najemcy.

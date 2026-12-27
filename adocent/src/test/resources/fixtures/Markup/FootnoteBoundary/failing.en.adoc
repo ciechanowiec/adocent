@@ -1,3 +1,14 @@
 = Title
 
 Every `commit`footnote:[Signed with the release key.] is signed.
+
+. The landlord keeps the agreement #[to be signed]#footnote:[The office keeps a copy.] for a year.
+. The landlord keeps the _inventory_footnote:[The office keeps a copy.] for a year.
+. The landlord keeps the *inventory*footnote:[The office keeps a copy.] for a year.
+. The landlord keeps the `inventory`footnote:[The office keeps a copy.] for a year.
+
+* The landlord keeps the _inventory_footnote:copy[The office keeps a copy.] and the *keys*footnote:copy[] for a year.
+
+|===
+|The _inventory_footnote:copy[] |The [.underline]#lease#footnote:copy[]
+|===

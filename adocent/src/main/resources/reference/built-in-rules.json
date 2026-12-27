@@ -442,8 +442,8 @@
     "name": "FootnoteBoundary",
     "languages": "any",
     "severity": "error",
-    "summary": "Footnote macro placed directly after a monospaced span",
-    "rationale": "Without a space the renderer fails to close the monospaced span and prints both delimiters as characters, while the footnote expands and hides that anything went wrong.",
+    "summary": "Footnote macro placed directly after a span held by one mark",
+    "rationale": "A single mark closes only where a word ends, so the renderer fails to close the span and prints both delimiters as characters, while the footnote expands and hides that anything went wrong.",
     "reference": "README.adoc#citation-workflow",
     "failingExample": "Every `commit`footnote:[Signed with the release key.] is signed."
   },
@@ -710,6 +710,17 @@
     "rationale": "A doubled underscore opens italics wherever it stands, so one written after a letter slants the rest of the word and leaves its first letters upright.",
     "reference": "README.adoc#built-in-rules",
     "failingExample": "The pool keeps t__en connections__ open."
+  },
+  {
+    "id": "Markup.MarkBoundary",
+    "group": "Markup",
+    "name": "MarkBoundary",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Span held by one mark ending directly before a letter or digit",
+    "rationale": "A single mark closes only where a word ends, so an ending glued to a formatted word leaves the span open and prints its marks as characters or formats the text up to the next mark.",
+    "reference": "README.adoc#built-in-rules",
+    "failingExample": "The landlord returns the _deposit_s of all tenants."
   },
   {
     "id": "Markup.ScriptBoundary",

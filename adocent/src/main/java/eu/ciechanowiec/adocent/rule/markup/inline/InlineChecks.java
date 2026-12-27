@@ -22,6 +22,7 @@ public record InlineChecks(Vocabulary vocabulary) {
         return List.of(
             new InlineFormatting(),
             new ItalicsInsideWord(),
+            new MarkBoundary(),
             new ScriptBoundary(),
             new ParagraphHeaderCase(this.vocabulary()),
             new SplitCodeDlist(),
