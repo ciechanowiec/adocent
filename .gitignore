@@ -126,6 +126,3 @@ playwright-report/
 blob-report/
 playwright/.cache/
 # END AIRNESS MANAGED: node
-
-# The loopback registry endpoint the build writes while the harness is a SNAPSHOT.
-/adocent/src/main/frontend/.npmrc
