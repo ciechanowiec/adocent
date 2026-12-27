@@ -82,7 +82,9 @@ class ConversionProfileTest {
     @Test
     void writesTheOutputsWithoutAProfileAndOfEveryProfileForEveryFormat(@TempDir Path root) {
         SafePath document = fixture(root, PROFILES);
-        new ConversionRun(ProjectRuleSet.of(root), document).produced(EnumSet.allOf(OutputFormat.class));
+        new ConversionRun(ProjectRuleSet.of(root), document).produced(
+            EnumSet.allOf(OutputFormat.class), OutputPlacement.beside()
+        );
         assertEquals(
             List.of(
                 "fixture-external.docx", "fixture-external.html", "fixture-external.pdf", "fixture-print.docx",
@@ -95,14 +97,18 @@ class ConversionProfileTest {
     @Test
     void writesOnlyTheRequestedFormatsForEveryProfile(@TempDir Path root) {
         SafePath document = fixture(root, PROFILES);
-        new ConversionRun(ProjectRuleSet.of(root), document).produced(Set.of(OutputFormat.HTML));
+        new ConversionRun(ProjectRuleSet.of(root), document).produced(
+            Set.of(OutputFormat.HTML), OutputPlacement.beside()
+        );
         assertEquals(List.of("fixture-external.html", "fixture-print.html", "fixture.html"), outputs(root));
     }
 
     @Test
     void writesOnlyTheOutputsWithoutAProfileWhereNoneIsDeclared(@TempDir Path root) {
         SafePath document = fixture(root, "convert:\n  profiles: {}\n");
-        new ConversionRun(ProjectRuleSet.of(root), document).produced(Set.of(OutputFormat.HTML));
+        new ConversionRun(ProjectRuleSet.of(root), document).produced(
+            Set.of(OutputFormat.HTML), OutputPlacement.beside()
+        );
         assertEquals(List.of("fixture.html"), outputs(root));
     }
 
@@ -110,7 +116,9 @@ class ConversionProfileTest {
     void namesTheOutputOfADocumentWhoseNameCarriesALanguageAfterTheLanguage(@TempDir Path root) {
         ConvertWorkspace workspace = workspace(root, PROFILES);
         SafePath document = workspace.written("report.pl.adoc", "= Raport\n\nTreść raportu.\n");
-        new ConversionRun(ProjectRuleSet.of(root), document).produced(Set.of(OutputFormat.HTML));
+        new ConversionRun(ProjectRuleSet.of(root), document).produced(
+            Set.of(OutputFormat.HTML), OutputPlacement.beside()
+        );
         assertEquals(List.of("report.pl-external.html", "report.pl-print.html", "report.pl.html"), outputs(root));
     }
 
@@ -172,7 +180,7 @@ class ConversionProfileTest {
     private static ConvertWorkspace converted(Path root, Set<OutputFormat> formats) {
         ConvertWorkspace workspace = workspace(root, PROFILES);
         SafePath input = workspace.written(PRECEDENCE);
-        new ConversionRun(ProjectRuleSet.of(root), input).produced(formats);
+        new ConversionRun(ProjectRuleSet.of(root), input).produced(formats, OutputPlacement.beside());
         return workspace;
     }
 

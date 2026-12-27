@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Each document is linted as the command {@code adocent lint} lints it, by the application of the
  * version this plugin has, and every document is linted before the build fails.
  */
-@Mojo(name = "lint", defaultPhase = LifecyclePhase.VERIFY, threadSafe = true)
+@Mojo(name = "lint", defaultPhase = LifecyclePhase.TEST, threadSafe = true)
 public final class LintMojo extends AbstractMojo {
 
     private final RepositorySystem repositories;
@@ -43,9 +43,6 @@ public final class LintMojo extends AbstractMojo {
      */
     @Parameter(property = "skipTests", defaultValue = "${maven.test.skip}")
     private boolean skipTests;
-
-    @Parameter(defaultValue = "${plugin.version}", readonly = true, required = true)
-    private @Nullable String version;
 
     @Parameter(defaultValue = "${repositorySystemSession}", readonly = true, required = true)
     private @Nullable RepositorySystemSession session;
@@ -76,7 +73,7 @@ public final class LintMojo extends AbstractMojo {
         ResolvedFiles files = new ResolvedFiles(
             this.repositories, Objects.requireNonNull(this.session), Objects.requireNonNull(this.remotes)
         );
-        ApplicationProcess process = new Application(files, Objects.requireNonNull(this.version))
+        ApplicationProcess process = Application.of(files, this.getPluginContext())
             .startedIn(Objects.requireNonNull(this.directory).toPath());
         List<LintReport> reports = Objects.requireNonNull(this.documents).stream()
             .map(document -> new LintReport(document, process.ended("lint", document))).toList();

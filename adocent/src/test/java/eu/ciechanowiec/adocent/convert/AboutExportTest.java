@@ -182,7 +182,7 @@ class AboutExportTest {
         String configuration = "version: " + new JarVersion().reported() + "\n" + yaml;
         workspace.written(".adocent/adocent.yaml", configuration);
         ProjectRuleSet rules = ProjectRuleSet.of(workspace.root());
-        new ConversionRun(rules, input).produced(Set.of(OutputFormat.HTML));
+        new ConversionRun(rules, input).produced(Set.of(OutputFormat.HTML), OutputPlacement.beside());
         Path html = input.value().resolveSibling(input.value().getFileName().toString().replace(".adoc", ".html"));
         return List.of(Files.readString(html), docbook(workspace, input, configuration, rules));
     }

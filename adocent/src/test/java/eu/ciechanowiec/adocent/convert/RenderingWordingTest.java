@@ -64,7 +64,9 @@ class RenderingWordingTest {
     void usesTheResolvedPolishLanguageInHtmlAndWord(String name, @TempDir Path root) {
         ConvertWorkspace workspace = configured(root);
         SafePath input = workspace.written(name, SOURCE);
-        new ConversionRun(ProjectRuleSet.of(root), input).produced(Set.of(OutputFormat.HTML, OutputFormat.DOCX));
+        new ConversionRun(ProjectRuleSet.of(root), input).produced(
+            Set.of(OutputFormat.HTML, OutputFormat.DOCX), OutputPlacement.beside()
+        );
         String stem = name.substring(0, name.length() - ".adoc".length());
         String html = Files.readString(root.resolve(stem + ".html"));
         assertTrue(html.contains("lang=\"pl\""));
@@ -84,7 +86,7 @@ class RenderingWordingTest {
         String custom = SOURCE.replace(":toc:", ":toc:\n:toc-title: Plan\n:note-caption: Informacja\n:!table-caption:");
         SafePath input = workspace.written(custom);
         ConversionRun run = new ConversionRun(ProjectRuleSet.of(root), input);
-        run.produced(Set.of(OutputFormat.HTML));
+        run.produced(Set.of(OutputFormat.HTML), OutputPlacement.beside());
         String html = Files.readString(root.resolve("document.html"));
         assertTrue(html.contains(">Plan<"));
         assertTrue(html.contains("Informacja"));
@@ -99,7 +101,7 @@ class RenderingWordingTest {
         SafePath input = workspace.written(
             "notes.adoc", "= Przypisy\n\nZdanie.footnote:[" + "Dalsze objaśnienie. ".repeat(NOTE_REPETITIONS) + "]\n"
         );
-        new ConversionRun(ProjectRuleSet.of(root), input).produced(Set.of(OutputFormat.PDF));
+        new ConversionRun(ProjectRuleSet.of(root), input).produced(Set.of(OutputFormat.PDF), OutputPlacement.beside());
         String text = new WrittenPdf(root.resolve("notes.pdf")).text();
         assertTrue(text.contains("(ciąg dalszy)"), text);
         assertFalse(text.contains("(continued)"));
@@ -111,7 +113,7 @@ class RenderingWordingTest {
         ConvertWorkspace workspace = configured(root);
         SafePath input = workspace.written("sources.pl.adoc", RECORD);
         new ConversionRun(ProjectRuleSet.of(root), input).produced(
-            Set.of(OutputFormat.HTML, OutputFormat.PDF, OutputFormat.DOCX)
+            Set.of(OutputFormat.HTML, OutputFormat.PDF, OutputFormat.DOCX), OutputPlacement.beside()
         );
         String html = Files.readString(root.resolve("sources.pl.html"));
         String pdf = new WrittenPdf(root.resolve("sources.pl.pdf")).text();

@@ -39,7 +39,9 @@ class PlaceholderAddressTest {
     void showsTheAddressAsWrittenInEveryFormat(@TempDir Path root) {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
         SafePath input = workspace.written(DOCUMENT);
-        new ConversionRun(ProjectRuleSet.of(root), input).produced(EnumSet.allOf(OutputFormat.class));
+        new ConversionRun(ProjectRuleSet.of(root), input).produced(
+            EnumSet.allOf(OutputFormat.class), OutputPlacement.beside()
+        );
         assertShown(Files.readString(root.resolve("document.html")).replaceAll("<[^>]*>", ""));
         assertShown(
             WordRun.text(DocxArchive.read(root.resolve("document.docx")).text("word/document.xml"))

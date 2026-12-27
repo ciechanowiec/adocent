@@ -89,7 +89,7 @@ class ConversionMetadataTest {
     private static ConvertWorkspace converted(Path root, String attributes, OutputFormat format) {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
         SafePath input = workspace.written(SOURCE.formatted(attributes));
-        new ConversionRun(ProjectRuleSet.of(root), input).produced(Set.of(format));
+        new ConversionRun(ProjectRuleSet.of(root), input).produced(Set.of(format), OutputPlacement.beside());
         return workspace;
     }
 }

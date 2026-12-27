@@ -50,7 +50,8 @@
       "hidden": false,
       "options": [
         "help",
-        "format"
+        "format",
+        "outputDirectory"
       ]
     },
     {
@@ -118,6 +119,15 @@
       "description": "Output format to produce: html, pdf or docx. Repeat for several formats.",
       "label": "<format>",
       "required": true
+    },
+    "outputDirectory": {
+      "names": [
+        "--output-directory"
+      ],
+      "kind": "directory",
+      "description": "Directory for the pdf and docx files, inside the project. By default, each file is written beside the document.",
+      "label": "<directory>",
+      "required": false
     }
   },
   "document": {

@@ -16,7 +16,7 @@
     <packaging>maven-plugin</packaging>
 
     <name>adocent-maven-plugin</name>
-    <description>Lints AsciiDoc documents with adocent within a Maven build</description>
+    <description>Lints and exports AsciiDoc documents with adocent within a Maven build</description>
     <url>https://github.com/ciechanowiec/adocent</url>
     <inceptionYear>2026</inceptionYear>
 

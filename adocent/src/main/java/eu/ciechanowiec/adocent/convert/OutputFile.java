@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
 /**
- * The file one output format writes beside the document it was produced from.
+ * The file one output format writes for the document it was produced from.
  *
  * <p>The name is the one the output format writes for the document. Content reaches the file
  * through a scratch file next to it and a single move, so a reader of the output file sees either
@@ -28,23 +28,27 @@ import java.nio.file.StandardCopyOption;
  * @param format     the output format this file holds
  * @param suffix     what the name carries after the name of the document, empty without a
  *                   conversion profile
+ * @param placement  where the file goes
  */
-record OutputFile(ProjectRepository repository, SafePath document, OutputFormat format, String suffix) {
+record OutputFile(
+    ProjectRepository repository, SafePath document, OutputFormat format, String suffix, OutputPlacement placement
+) {
 
     private static final String SCRATCH_SUFFIX = ".part";
 
     OutputFile(ProjectRepository repository, SafePath document, OutputFormat format) {
-        this(repository, document, format, "");
+        this(repository, document, format, "", OutputPlacement.beside());
     }
 
     Path path() {
         Path input = this.document().value();
-        return this.verified(input.resolveSibling(this.format().filename(input, this.suffix())));
+        return this.verified(this.placement().of(input, this.format().filename(input, this.suffix())));
     }
 
     void replacedBy(Rendering rendering) {
         Path target = this.path();
         Path scratch = this.verified(target.resolveSibling(target.getFileName() + SCRATCH_SUFFIX));
+        created(target);
         boolean written = false;
         try {
             rendering.into(scratch);
@@ -59,6 +63,16 @@ record OutputFile(ProjectRepository repository, SafePath document, OutputFormat 
 
     private Path verified(Path written) {
         return this.repository().required(written).value();
+    }
+
+    private static void created(Path target) {
+        try {
+            Files.createDirectories(target.resolveSibling("."));
+        } catch (IOException exception) {
+            throw new FailedRunException(
+                "The directory of the output file %s cannot be created".formatted(target), exception
+            );
+        }
     }
 
     private static void moved(Path scratch, Path target) {

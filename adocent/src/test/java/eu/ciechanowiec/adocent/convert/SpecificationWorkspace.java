@@ -61,7 +61,7 @@ record SpecificationWorkspace(ConvertWorkspace repository) {
         new ConversionRun(
             ProjectRuleSet.of(root),
             this.repository().written(SPECIFICATION, Files.readString(Checkout.resolved(SPECIFICATION)))
-        ).produced(Set.of(OutputFormat.DOCX));
+        ).produced(Set.of(OutputFormat.DOCX), OutputPlacement.beside());
         return root.resolve(OUTPUT);
     }
 }

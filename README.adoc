@@ -212,7 +212,7 @@ adocent watch README.adoc
 ----
 adocent convert README.adoc --to html --to pdf --to docx
 ----
-. The outputs appear beside the input file. Open each xref:#output-format[format] intended for delivery and check its layout, links, figures, code, and notes. xref:#convert-command[Conversion] doesn't perform a xref:#lint-command[lint] run. The section xref:#preview-and-export[] explains output behavior and customization.
+. The outputs appear beside the input file, unless an xref:#output-directory[output directory] is given. Open each xref:#output-format[format] intended for delivery and check its layout, links, figures, code, and notes. xref:#convert-command[Conversion] doesn't perform a xref:#lint-command[lint] run. The section xref:#preview-and-export[] explains output behavior and customization.
 
 [[project-files]]
 == Project Files
@@ -412,7 +412,7 @@ printf 'Lint exit status: %s\n' "$status"
 [[maven-build]]
 === Maven Plugin
 
-. [[maven-plugin]]The _Maven plugin_ runs the xref:#lint-command[lint] of xref:#adocent[_adocent_] within a Maven build, so a document with an error fails the build. It also initializes a project. Maven downloads the plugin and everything it runs, so the machine needs no xref:#installer[installed launcher]. This requires a plugin version published to Maven Central.
+. [[maven-plugin]]The _Maven plugin_ runs the xref:#lint-command[lint] of xref:#adocent[_adocent_] within a Maven build, so a document with an error fails the build. It also exports documents and initializes a project. Maven downloads the plugin and everything it runs, so the machine needs no xref:#installer[installed launcher]. This requires a plugin version published to Maven Central.
 . The xref:#maven-plugin[plugin] requires Maven `3.9.0` or later, running on Java feature version `25`. The project itself can compile its code for an earlier Java. The supported platforms are the ones listed in the section xref:#requirements[].
 . Add the xref:#maven-plugin[plugin] to the project's `pom.xml`:
 +
@@ -439,7 +439,7 @@ mvn adocent:init
 ----
 . Commit the files that the xref:#init-goal[`init` goal] creates. Lint never creates or repairs them, because a build server would discard the repair.
 . The plugin's version must match the xref:#configured-version[`version`] value in the xref:#configuration-file[project settings]. After changing the plugin's version, update that value and run the xref:#init-goal[`init` goal] again. When lint asks for xref:#synchronization[synchronization], its message names this goal with its full coordinates. That form also works in a directory without a `pom.xml`.
-. The `lint` goal runs in the `verify` phase and lints the `README.adoc` file of the module. To lint other documents, list their paths relative to the module's directory:
+. The `lint` goal runs in the `test` phase and lints the `README.adoc` file of the module. To lint other documents, list their paths relative to the module's directory:
 +
 [source,xml,subs="verbatim"]
 ----
@@ -450,9 +450,33 @@ mvn adocent:init
     </documents>
 </configuration>
 ----
+. Place this `<configuration>` directly in `<plugin>`. Every goal then reads it, including a goal run from the command line.
 . The goal lints every listed document before it fails the build. A warning alone doesn't fail the build. An xref:#operational-failure[operational failure] does.
-. A build that skips its tests skips the lint as well, and says so in its log. Both `-DskipTests` and `-Dmaven.test.skip=true` have this effect. They don't affect the xref:#init-goal[`init` goal].
-. In a project with several modules, the `lint` goal of a xref:#maven-plugin[plugin] declared in the parent runs in every module. Set `<inherited>false</inherited>` to run that goal only where it's declared. The xref:#init-goal[`init` goal] runs once.
+. A build that skips its tests skips the lint as well, and says so in its log. Both `-DskipTests` and `-Dmaven.test.skip=true` have this effect. They don't affect the other goals of the plugin.
+. [[convert-goal]]The `convert` goal exports the listed documents as the xref:#convert-command[`convert` command] does. It runs only where the project declares it, in the `package` phase, so a document with an error stops the build before the export. Name the formats, `pdf`, `docx`, or both:
++
+[source,xml,subs="verbatim"]
+----
+<execution>
+    <id>export</id>
+    <goals>
+        <goal>convert</goal>
+    </goals>
+    <configuration>
+        <formats>
+            <format>pdf</format>
+            <format>docx</format>
+        </formats>
+    </configuration>
+</execution>
+----
+. The xref:#convert-goal[`convert` goal] writes to `target/adocent` in the module. To choose another xref:#output-directory[output directory], set `<outputDirectory>`. An export takes time in every build, so declare the goal in a Maven profile if only a release needs it. Each document must lie in the module. To export on request, run the goal by itself:
++
+[source,bash]
+----
+mvn adocent:convert -Dadocent.formats=pdf
+----
+. In a project with several modules, the `lint` and `convert` goals of a xref:#maven-plugin[plugin] declared in the parent run in every module. Set `<inherited>false</inherited>` to run them only where it's declared. If several modules share one xref:#output-directory[output directory], files of one name overwrite each other, so give each module a directory of its own. The xref:#init-goal[`init` goal] runs once.
 . A released xref:#adocent[_adocent_] names the exact libraries it runs with. The xref:#maven-plugin[plugin] checks the SHA-256 digest of each library before it runs xref:#adocent[_adocent_]. Maven resolves the plugin and the application by their version, without this check.
 . The files that the xref:#maven-plugin[plugin] runs are resolved only when one of its goals runs, so `dependency:go-offline` doesn't download them. Before an offline build, run the `lint` goal once online with the same local Maven repository.
 
@@ -1314,7 +1338,16 @@ include::adocent/src/main/resources/reference/source-formats.json[]
 [[export-behavior]]
 === Export Behavior
 
-. [[output-format]]An output format is the HTML, PDF, or DOCX form selected for export. xref:#convert-command[`convert`] writes each requested format beside its `.adoc` input. Only the final suffix is replaced, so `report.pl.adoc` becomes `report.pl.pdf`. Repeating a format option doesn't create a second output. Each xref:#conversion-profiles[conversion profile], a named attribute set, adds one more output for each format.
+. [[output-format]]An output format is the HTML, PDF, or DOCX form selected for export. xref:#convert-command[`convert`] writes each requested format beside its `.adoc` input, unless an xref:#output-directory[output directory] is given. Only the final suffix is replaced, so `report.pl.adoc` becomes `report.pl.pdf`. Repeating a format option doesn't create a second output. Each xref:#conversion-profiles[conversion profile], a named attribute set, adds one more output for each format.
+. [[output-directory]]To keep PDF and DOCX files apart from the sources, name an _output directory_ inside the xref:#writing-project[writing project]. The command creates it if necessary:
++
+[source,bash]
+----
+adocent convert docs/manual.adoc --to pdf --output-directory target/adocent
+----
+. The files keep the folders of their document below the xref:#output-directory[output directory]. The command above writes `target/adocent/docs/manual.pdf`. The folders count from the directory where the command runs, which must contain the document.
+. An HTML file refers to the local images beside its document, so `html` can't be combined with an xref:#output-directory[output directory].
+. PDF and DOCX files keep each relative link as written. In an xref:#output-directory[output directory], such a link works only if the linked file lies at the same relative path there.
 . Each completed xref:#output-format[output format] replaces its previous file atomically. If one format fails, its previous output remains unchanged. Outputs from formats that already finished remain in place.
 . Exports retain the xref:#document-language[resolved document language] and the configured document content. By default, exports omit the xref:#about-section[About section] identified by the effective `document.about` heading. The source section remains present for xref:#lint-command[linting].
 . [[html-language]]An HTML export and the xref:#preview[preview] declare the xref:#document-language[document language] as the language of the page. The xref:#language-declaration[`:lang:` declaration] in the document doesn't change it. Each element marked with a xref:#language-role[language role] declares the marked language as well. For example, `[.lang-en]_due date_` in a Polish document becomes an English passage on a Polish page, so a screen reader pronounces it in English. A role of `lang-` followed by any language code, such as `lang-de`, declares that code.

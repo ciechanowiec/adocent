@@ -141,7 +141,7 @@ class DocxConversionTest {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
         ConversionRun run = new ConversionRun(ProjectRuleSet.of(root), workspace.written("document.adoc", ENGLISH));
         FailedRunException refusal = assertThrows(
-            FailedRunException.class, () -> run.produced(Set.of(OutputFormat.DOCX))
+            FailedRunException.class, () -> run.produced(Set.of(OutputFormat.DOCX), OutputPlacement.beside())
         );
         assertEquals(
             "The reference document %s is not a DOCX archive".formatted(reference), refusal.getMessage()
@@ -179,7 +179,9 @@ class DocxConversionTest {
 
     private static DocxArchive converted(Path root, String name, String text) {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
-        new ConversionRun(ProjectRuleSet.of(root), workspace.written(name, text)).produced(Set.of(OutputFormat.DOCX));
+        new ConversionRun(ProjectRuleSet.of(root), workspace.written(name, text)).produced(
+            Set.of(OutputFormat.DOCX), OutputPlacement.beside()
+        );
         return DocxArchive.read(root.resolve(name.replace(".adoc", ".docx")));
     }
 

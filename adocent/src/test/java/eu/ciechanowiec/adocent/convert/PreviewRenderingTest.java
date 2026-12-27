@@ -127,7 +127,7 @@ class PreviewRenderingTest {
     void showsWhatTheHtmlExportWritesOnceTheMarksAreTakenAway(@TempDir Path root) {
         SafePath input = written(root);
         String previewed = this.run(root, input).previewed().html();
-        this.run(root, input).produced(List.of(OutputFormat.HTML));
+        this.run(root, input).produced(List.of(OutputFormat.HTML), OutputPlacement.beside());
         assertEquals(Files.readString(root.resolve("document.html")), MARK.matcher(previewed).replaceAll(""));
     }
 

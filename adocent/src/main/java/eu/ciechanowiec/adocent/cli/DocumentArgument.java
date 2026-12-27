@@ -66,6 +66,16 @@ record DocumentArgument(Path workingDirectory) {
     }
 
     /**
+     * Resolves a written path the way the document path is resolved.
+     *
+     * @param written the path as it was written, relative to the working directory when not absolute
+     * @return the path, absolute and normalized
+     */
+    Path absolute(String written) {
+        return this.workingDirectory().resolve(written).toAbsolutePath().normalize();
+    }
+
+    /**
      * Writes paths the way the invocation reads them, relative to the directory it was made in.
      *
      * @return the writer of paths for this invocation

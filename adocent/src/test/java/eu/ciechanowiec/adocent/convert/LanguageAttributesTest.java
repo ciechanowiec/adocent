@@ -103,7 +103,7 @@ class LanguageAttributesTest {
     @SneakyThrows
     private static String rendered(Path root, String name, String source) {
         SafePath input = ConvertWorkspace.at(root).written(name, source);
-        new ConversionRun(ProjectRuleSet.of(root), input).produced(Set.of(OutputFormat.HTML));
+        new ConversionRun(ProjectRuleSet.of(root), input).produced(Set.of(OutputFormat.HTML), OutputPlacement.beside());
         return Files.readString(root.resolve(name.substring(0, name.length() - ".adoc".length()) + ".html"));
     }
 }

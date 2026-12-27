@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.convert.ConversionRun;
 import eu.ciechanowiec.adocent.convert.OutputFormat;
+import eu.ciechanowiec.adocent.convert.OutputPlacement;
 import eu.ciechanowiec.adocent.convert.pdf.StyledEngine;
 import eu.ciechanowiec.adocent.document.engine.RubyRuntime;
 import eu.ciechanowiec.adocent.host.FailedRunException;
@@ -28,12 +29,14 @@ import java.util.stream.Stream;
  * <p>What a conversion produces are files rather than text, so the report is written from the files
  * themselves, once every requested format has been written in one run.
  *
- * @param document the document to convert
- * @param formats  the requested output formats, each named at most once
- * @param shown    how the report names the document and its output files to the person who asked
+ * @param document  the document to convert
+ * @param formats   the requested output formats, each named at most once
+ * @param placement where the output files go
+ * @param shown     how the report names the document and its output files to the person who asked
  */
-public record ConvertRequest(SafePath document, Set<OutputFormat> formats, ShownPath shown)
-                            implements CommandRequest {
+public record ConvertRequest(
+    SafePath document, Set<OutputFormat> formats, OutputPlacement placement, ShownPath shown
+) implements CommandRequest {
 
     private static final String SEPARATOR = ", ";
 
@@ -46,17 +49,20 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
      *
      * <p>Naming the same format twice changes nothing, because the formats become a set.
      *
-     * @param document the document to convert
-     * @param written  the values given to the format option
-     * @param shown    how the report names the document and its output files
+     * @param document  the document to convert
+     * @param written   the values given to the format option
+     * @param placement where the output files go
+     * @param shown     how the report names the document and its output files
      * @return the request naming the document and the distinct formats
      * @throws FailedRunException when a written value names no output format
      */
-    public static ConvertRequest of(SafePath document, Collection<String> written, ShownPath shown) {
+    public static ConvertRequest of(
+        SafePath document, Collection<String> written, OutputPlacement placement, ShownPath shown
+    ) {
         Set<OutputFormat> formats = written.stream()
             .map(OutputFormat::named)
             .collect(Collectors.toCollection(() -> EnumSet.noneOf(OutputFormat.class)));
-        return new ConvertRequest(document, formats, shown);
+        return new ConvertRequest(document, formats, placement, shown);
     }
 
     @Override
@@ -83,7 +89,7 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
     private void converted(ProjectEnvironment environment) {
         try (Progress _ = environment.progress(this.label())) {
             new ConversionRun(ProjectRuleSet.of(this.document().value()), this.document())
-                .produced(this.formats());
+                .produced(this.formats(), this.placement());
         }
     }
 
@@ -97,7 +103,9 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
      */
     public String reported(Elapsed elapsed, Decoration decoration) {
         return new ConversionReport(
-            this.name(), new ConvertedFiles(this.document(), this.shown()).listed(this.ordered().toList()), elapsed
+            this.name(), new ConvertedFiles(this.document(), this.placement(), this.shown()).listed(
+                this.ordered().toList()
+            ), elapsed
         ).text(decoration);
     }
 

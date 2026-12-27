@@ -63,21 +63,11 @@ public enum OutputFormat {
     }
 
     /**
-     * Names the file this format writes for a document.
+     * Names the file this format writes for a document under a conversion profile.
      *
      * <p>The name replaces only the final {@code .adoc} suffix of the input filename, which the
      * input-path contract guarantees is there, so a document written as {@code README.pl.adoc} keeps
      * the language marker its name carries.
-     *
-     * @param document the path of the document being converted
-     * @return the filename this format writes beside that document
-     */
-    public String filename(Path document) {
-        return this.filename(document, "");
-    }
-
-    /**
-     * Names the file this format writes for a document under a conversion profile.
      *
      * <p>The suffix of the profile follows the name the format writes without a profile, so a
      * document written as {@code README.pl.adoc} under the {@code external} profile writes
@@ -85,7 +75,7 @@ public enum OutputFormat {
      *
      * @param document the path of the document being converted
      * @param suffix   what the name carries after the name of the document, empty without a profile
-     * @return the filename this format writes beside that document
+     * @return the filename this format writes for that document
      */
     public String filename(Path document, String suffix) {
         String name = document.getFileName().toString();

@@ -57,13 +57,13 @@ class ConversionRunTest {
 
     @Test
     void writesOneReadableFileForEveryFormatItIsAsked(@TempDir Path root) {
-        run(root).produced(EnumSet.allOf(OutputFormat.class));
+        run(root).produced(EnumSet.allOf(OutputFormat.class), OutputPlacement.beside());
         assertEquals(List.of("fixture.html", "fixture.pdf", WRITTEN), readable(root));
     }
 
     @Test
     void finishesThePdfWithTheRecompressionIntoObjectStreams(@TempDir Path root) {
-        run(root).produced(EnumSet.of(OutputFormat.PDF));
+        run(root).produced(EnumSet.of(OutputFormat.PDF), OutputPlacement.beside());
         String written = read(root.resolve("fixture.pdf"));
         assertTrue(written.startsWith("%PDF-1.5"), written.substring(0, "%PDF-1.5".length()));
         assertTrue(written.contains("/ObjStm"));
@@ -82,7 +82,7 @@ class ConversionRunTest {
         written(root.resolve(WRITTEN));
         assertThrows(
             FailedRunException.class,
-            () -> run.produced(List.of(OutputFormat.DOCX, OutputFormat.HTML))
+            () -> run.produced(List.of(OutputFormat.DOCX, OutputFormat.HTML), OutputPlacement.beside())
         );
         assertEquals(List.of(WRITTEN), untouched(root));
     }
@@ -92,7 +92,9 @@ class ConversionRunTest {
         configuredBroken(root);
         written(root.resolve("broken.docx"));
         ConversionRun run = run(root);
-        assertThrows(FailedRunException.class, () -> run.produced(EnumSet.of(OutputFormat.DOCX)));
+        assertThrows(
+            FailedRunException.class, () -> run.produced(EnumSet.of(OutputFormat.DOCX), OutputPlacement.beside())
+        );
         try (Stream<Path> listed = Files.list(root)) {
             assertEquals(
                 List.of(), listed.map(path -> path.getFileName().toString()).filter(name -> name.endsWith(".part"))
@@ -106,9 +108,9 @@ class ConversionRunTest {
     @Test
     void writesTheSameArchiveEveryTimeItConvertsTheSameDocument(@TempDir Path root, @TempDir Path aside) {
         ConversionRun run = run(root);
-        run.produced(EnumSet.of(OutputFormat.DOCX));
+        run.produced(EnumSet.of(OutputFormat.DOCX), OutputPlacement.beside());
         ArchiveParts first = new ArchiveParts(moved(root.resolve(WRITTEN), aside.resolve("first.docx")));
-        run.produced(EnumSet.of(OutputFormat.DOCX));
+        run.produced(EnumSet.of(OutputFormat.DOCX), OutputPlacement.beside());
         ArchiveParts second = new ArchiveParts(root.resolve(WRITTEN));
         assertEquals(List.of(), first.differingFrom(second));
         assertEquals(first.all().keySet(), second.all().keySet());
@@ -116,7 +118,7 @@ class ConversionRunTest {
 
     @Test
     void writesAWordDocumentOutOfTheDocbook(@TempDir Path root) {
-        run(root).produced(EnumSet.of(OutputFormat.DOCX));
+        run(root).produced(EnumSet.of(OutputFormat.DOCX), OutputPlacement.beside());
         DocxArchive archive = DocxArchive.read(root.resolve(WRITTEN));
         assertTrue(
             archive.text("[Content_Types].xml").contains("wordprocessingml.document.main+xml"),
@@ -127,7 +129,7 @@ class ConversionRunTest {
 
     @Test
     void stylesTheArchiveAfterTheCarriedReferenceDocument(@TempDir Path root) {
-        run(root).produced(EnumSet.of(OutputFormat.DOCX));
+        run(root).produced(EnumSet.of(OutputFormat.DOCX), OutputPlacement.beside());
         DocxArchive written = DocxArchive.read(root.resolve(WRITTEN));
         DocxArchive carried = DocxArchive.read(StagedResources.reference());
         assertEquals(carried.text("word/theme/theme1.xml"), written.text("word/theme/theme1.xml"));

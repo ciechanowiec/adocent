@@ -39,6 +39,8 @@ public final class CommandGrammar {
 
     static final String FORMAT_OPTION = "--to";
 
+    static final String OUTPUT_DIRECTORY_OPTION = "--output-directory";
+
     private static final String DOCUMENT = "document";
 
     private static final JsonNode CATALOG = new CarriedJson("commands").parsed();

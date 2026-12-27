@@ -49,7 +49,9 @@ class FootnoteExportTest {
         Path config = root.resolve(".adocent/adocent.yaml");
         Files.writeString(config, Files.readString(config) + "convert:\n  footnotes: " + placement.value() + "\n");
         SafePath input = workspace.written(SOURCE);
-        new ConversionRun(ProjectRuleSet.of(root), input).produced(List.of(OutputFormat.HTML));
+        new ConversionRun(ProjectRuleSet.of(root), input).produced(
+            List.of(OutputFormat.HTML), OutputPlacement.beside()
+        );
         String html = Files.readString(root.resolve("document.html"));
         assertTrue(html.indexOf("id=\"footnotes\"") > html.indexOf("Final body paragraph."), html);
         assertEquals(1, ORDINARY_BODY.matcher(html).results().count());

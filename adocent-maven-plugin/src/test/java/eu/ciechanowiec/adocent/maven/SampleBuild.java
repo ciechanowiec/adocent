@@ -10,7 +10,7 @@ import java.util.stream.Stream;
 import lombok.SneakyThrows;
 
 /**
- * A project of its own that lints its documents with the plugin this build packaged.
+ * A project of its own that lints and exports its documents with the plugin this build packaged.
  *
  * <p>Maven runs the project offline. A local repository inside the workspace holds the archives this build
  * packaged, without the project files they are published with, and every library comes from the local
@@ -43,10 +43,30 @@ record SampleBuild(Path workspace) {
      * @param documents the documents the plugin is configured with
      * @return the project
      */
-    @SneakyThrows
     static SampleBuild linting(Path workspace, String... documents) {
+        return declaring(workspace, listed("document", documents), "lint");
+    }
+
+    /**
+     * Sets a writing project up whose plugin lints and exports the given documents.
+     *
+     * @param workspace the directory to hold the project
+     * @param format    the format the plugin is configured with
+     * @param documents the documents the plugin is configured with
+     * @return the project
+     */
+    static SampleBuild exporting(Path workspace, String format, String... documents) {
+        return declaring(workspace, listed("document", documents) + listed("format", format), "lint", "convert");
+    }
+
+    private static String listed(String name, String... values) {
+        return Stream.of(values).map(value -> "<%1$s>%2$s</%1$s>".formatted(name, value))
+            .collect(Collectors.joining("", "<%ss>".formatted(name), "</%ss>".formatted(name)));
+    }
+
+    @SneakyThrows
+    private static SampleBuild declaring(Path workspace, String configuration, String... goals) {
         SampleBuild build = supplied(workspace);
-        String listed = Stream.of(documents).map("<document>%s</document>"::formatted).collect(Collectors.joining());
         Files.writeString(
             build.project().resolve("pom.xml"), """
                 <project xmlns="http://maven.apache.org/POM/4.0.0">
@@ -59,11 +79,11 @@ record SampleBuild(Path workspace) {
                     <groupId>eu.ciechanowiec</groupId>
                     <artifactId>adocent-maven-plugin</artifactId>
                     <version>%s</version>
-                    <configuration><documents>%s</documents></configuration>
-                    <executions><execution><goals><goal>lint</goal></goals></execution></executions>
+                    <configuration>%s</configuration>
+                    <executions><execution>%s</execution></executions>
                   </plugin></plugins></build>
                 </project>
-                """.formatted(VERSION, listed)
+                """.formatted(VERSION, configuration, listed("goal", goals))
         );
         Outcome outcome = build.ran(Map.of(), INIT_GOAL);
         if (outcome.code() != 0) {

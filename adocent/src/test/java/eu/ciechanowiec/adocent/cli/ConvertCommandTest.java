@@ -28,6 +28,8 @@ class ConvertCommandTest {
 
     private static final String DOCX = "docx";
 
+    private static final String OUTPUT = "out";
+
     private static final List<String> WRITTEN = List.of("README.docx", "README.html", "README.pdf");
 
     @ParameterizedTest
@@ -86,6 +88,99 @@ class ConvertCommandTest {
         assertEquals(ExitCode.FAILED, outcome.code(), outcome.diagnostics());
         assertTrue(outcome.diagnostics().contains(".vale"), outcome.diagnostics());
         assertFalse(Files.exists(workspace.resolve("README.docx")));
+    }
+
+    /*
+     * Two documents of one name keep their folders, so neither replaces the output of the other.
+     */
+    @Test
+    void writesBelowTheOutputDirectoryInTheFoldersOfTheDocument(@TempDir Path workspace) {
+        CommandRun run = prepared(workspace);
+        run.document("docs/README.adoc");
+        for (String document : List.of(DOCUMENT, "docs/README.adoc")) {
+            Outcome outcome = run.perform(placed(document, DOCX, "target/adocent"));
+            assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
+            assertTrue(outcome.output().contains("target/adocent/"), outcome.output());
+        }
+        assertTrue(Files.isRegularFile(workspace.resolve("target/adocent/README.docx")));
+        assertTrue(Files.isRegularFile(workspace.resolve("target/adocent/docs/README.docx")));
+        assertFalse(Files.exists(workspace.resolve("README.docx")));
+    }
+
+    @Test
+    void writesAPdfBelowTheOutputDirectory(@TempDir Path workspace) {
+        Outcome outcome = prepared(workspace).perform(placed(DOCUMENT, PDF, OUTPUT));
+        assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
+        assertTrue(Files.isRegularFile(workspace.resolve("out/README.pdf")));
+    }
+
+    @Test
+    void refusesHtmlInAnOutputDirectory(@TempDir Path workspace) {
+        Outcome outcome = prepared(workspace).perform(placed(DOCUMENT, HTML, OUTPUT));
+        assertEquals(ExitCode.FAILED, outcome.code());
+        assertTrue(outcome.diagnostics().contains("cannot be written to"), outcome.diagnostics());
+        assertFalse(Files.exists(workspace.resolve(OUTPUT)));
+    }
+
+    @Test
+    void refusesAnOutputDirectoryOutsideTheProject(@TempDir Path workspace, @TempDir Path outside) {
+        Outcome outcome = prepared(workspace).perform(placed(DOCUMENT, DOCX, outside.resolve(OUTPUT).toString()));
+        assertEquals(ExitCode.FAILED, outcome.code());
+        assertTrue(outcome.diagnostics().contains("Project path safety rejected"), outcome.diagnostics());
+        assertFalse(Files.exists(outside.resolve(OUTPUT)));
+    }
+
+    @Test
+    @SneakyThrows
+    void refusesAnOutputDirectoryReachedThroughALink(@TempDir Path workspace, @TempDir Path outside) {
+        CommandRun run = prepared(workspace);
+        Files.createSymbolicLink(workspace.resolve(OUTPUT), outside);
+        Outcome outcome = run.perform(placed(DOCUMENT, DOCX, "out/deep"));
+        assertEquals(ExitCode.FAILED, outcome.code());
+        assertFalse(Files.exists(outside.resolve("deep")));
+    }
+
+    @Test
+    @SneakyThrows
+    void saysThatTheOutputDirectoryCannotBeCreated(@TempDir Path workspace) {
+        CommandRun run = prepared(workspace);
+        Files.writeString(workspace.resolve(OUTPUT), "a file");
+        Outcome outcome = run.perform(placed(DOCUMENT, DOCX, OUTPUT));
+        assertEquals(ExitCode.FAILED, outcome.code());
+        assertTrue(outcome.diagnostics().contains("cannot be created"), outcome.diagnostics());
+    }
+
+    /*
+     * Counted from any other directory, the file of this document could replace the one of the document
+     * with the same name in the folder.
+     */
+    @Test
+    @SneakyThrows
+    void refusesADocumentOutsideTheWorkingDirectoryForAnOutputDirectory(@TempDir Path workspace) {
+        prepared(workspace);
+        Path folder = Files.createDirectory(workspace.resolve("module"));
+        Outcome outcome = new CommandRun(folder).perform(placed("../" + DOCUMENT, DOCX, OUTPUT));
+        assertEquals(ExitCode.FAILED, outcome.code());
+        assertTrue(outcome.diagnostics().contains("lies outside"), outcome.diagnostics());
+        assertFalse(Files.exists(folder.resolve(OUTPUT)));
+    }
+
+    /*
+     * A script passes an empty value when the variable it meant to pass is not set.
+     */
+    @Test
+    void refusesAnOutputDirectoryWithoutAName(@TempDir Path workspace) {
+        Outcome outcome = prepared(workspace).perform(placed(DOCUMENT, DOCX, ""));
+        assertEquals(ExitCode.FAILED, outcome.code());
+        assertTrue(outcome.diagnostics().contains("--output-directory names no directory"), outcome.diagnostics());
+        assertFalse(Files.exists(workspace.resolve("README.docx")));
+    }
+
+    private static String[] placed(String document, String format, String directory) {
+        return new String[] {
+            CommandGrammar.CONVERT, document, CommandGrammar.FORMAT_OPTION, format,
+            CommandGrammar.OUTPUT_DIRECTORY_OPTION, directory
+        };
     }
 
     private static CommandRun prepared(Path workspace) {

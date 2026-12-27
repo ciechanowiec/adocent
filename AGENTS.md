@@ -34,7 +34,7 @@ Each directory a module lists in `airness.node.projects` is a node project. In i
 - `adocent` is the application. Its JAR carries no library and names every one in `META-INF/adocent/libraries.lock`, which the build writes from the libraries it resolved.
 - `adocent-models` holds the text recognition models, which change apart from the code.
 - `adocent-standalone` is the one executable JAR that carries every library. The installer installs it.
-- `adocent-maven-plugin` lints within a Maven build and initializes a project without the installed launcher. It fetches the files the lock names and never resolves them through the project files of the libraries, because LanguageTool declares a repository of its own there that every build would then ask.
+- `adocent-maven-plugin` lints and exports documents within a Maven build and initializes a project without the installed launcher. It fetches the files the lock names and never resolves them through the project files of the libraries, because LanguageTool declares a repository of its own there that every build would then ask.
 
 ## Usage contracts
 

@@ -24,6 +24,9 @@ record CommandOptions(JsonNode entry) {
             case "formats" -> builder.type(List.class).auxiliaryTypes(String.class)
                 .paramLabel(this.entry().get("label").asString())
                 .required(this.entry().get("required").asBoolean());
+            case "directory" -> builder.type(String.class)
+                .paramLabel(this.entry().get("label").asString())
+                .required(this.entry().get("required").asBoolean());
             case null, default -> throw new FailedRunException("Unknown command option kind in the bundled catalog");
         };
         return configured.build();

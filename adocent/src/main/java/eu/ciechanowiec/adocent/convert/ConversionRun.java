@@ -55,24 +55,27 @@ public record ConversionRun(ProjectRuleSet rules, SafePath input) {
     /**
      * Produces every requested format without a conversion profile and under each declared profile.
      *
-     * @param formats the formats to produce, each of them once for every profile as well
+     * @param formats   the formats to produce, each of them once for every profile as well
+     * @param placement where the files go
      * @throws FailedRunException when the document pulls in something outside the project repository,
      *                            when a configured resource cannot be used, or when a converter
      *                            cannot finish
      */
-    public void produced(Collection<OutputFormat> formats) {
-        this.produced(formats, Map.of(), "");
+    public void produced(Collection<OutputFormat> formats, OutputPlacement placement) {
+        this.produced(formats, placement, Map.of(), "");
         new ConfiguredConversion(this.rules().configuration()).profiles().forEach(
-            profile -> this.produced(formats, profile.attributes(), profile.suffix())
+            profile -> this.produced(formats, placement, profile.attributes(), profile.suffix())
         );
     }
 
-    private void produced(Collection<OutputFormat> formats, Map<String, String> attributes, String suffix) {
+    private void produced(
+        Collection<OutputFormat> formats, OutputPlacement placement, Map<String, String> attributes, String suffix
+    ) {
         ParsedDocument parsed = this.parsed(attributes);
         new LocalReferences(this.rules().repository(), this.input(), parsed.document()).verified();
         Renderings renderings = this.renderings(parsed, attributes);
         ordered(formats).forEach(
-            format -> new OutputFile(this.rules().repository(), this.input(), format, suffix)
+            format -> new OutputFile(this.rules().repository(), this.input(), format, suffix, placement)
                 .replacedBy(renderings.of(format))
         );
     }

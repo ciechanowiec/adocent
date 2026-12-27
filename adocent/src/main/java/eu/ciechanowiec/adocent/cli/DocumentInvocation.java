@@ -1,6 +1,11 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.convert.OutputFormat;
+import eu.ciechanowiec.adocent.convert.OutputPlacement;
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.SafePath;
+import java.nio.file.Path;
+import java.util.Collection;
 import java.util.List;
 import picocli.CommandLine.ParseResult;
 
@@ -24,10 +29,33 @@ record DocumentInvocation(DocumentArgument documents) {
     }
 
     private ConvertRequest conversion(ParseResult command, SafePath document) {
-        return ConvertRequest.of(
-            document,
-            command.matchedOptionValue(CommandGrammar.FORMAT_OPTION, List.of()),
-            this.documents().shown()
-        );
+        List<String> formats = command.matchedOptionValue(CommandGrammar.FORMAT_OPTION, List.of());
+        OutputPlacement placement = command.hasMatchedOption(CommandGrammar.OUTPUT_DIRECTORY_OPTION)
+            ? this.below(command.matchedOptionValue(CommandGrammar.OUTPUT_DIRECTORY_OPTION, ""), document, formats)
+            : OutputPlacement.beside();
+        return ConvertRequest.of(document, formats, placement, this.documents().shown());
+    }
+
+    /*
+     * The folders of the output are those between the directory the command runs in and the document. A
+     * document outside that directory has none, and its file could replace the one of another document.
+     */
+    private OutputPlacement below(String directory, SafePath document, Collection<String> formats) {
+        if (directory.isBlank()) {
+            throw new FailedRunException("%s names no directory".formatted(CommandGrammar.OUTPUT_DIRECTORY_OPTION));
+        }
+        if (formats.contains(OutputFormat.HTML.label())) {
+            throw new FailedRunException(
+                "An html file names the images beside the document, so it cannot be written to %s".formatted(directory)
+            );
+        }
+        Path origin = this.documents().absolute("");
+        if (!document.value().startsWith(origin)) {
+            throw new FailedRunException(
+                ("%s lies outside %s, from which the folders in the output directory are counted, "
+                    + "so it cannot be written to %s").formatted(document.value(), origin, directory)
+            );
+        }
+        return OutputPlacement.below(this.documents().absolute(directory), origin);
     }
 }

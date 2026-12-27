@@ -39,7 +39,8 @@
                   "help",
                   "version",
                   "json",
-                  "format"
+                  "format",
+                  "outputDirectory"
                 ]
               }
             }
@@ -84,7 +85,8 @@
                     "help",
                     "version",
                     "json",
-                    "format"
+                    "format",
+                    "outputDirectory"
                   ]
                 }
               }
@@ -119,7 +121,8 @@
                     "help",
                     "version",
                     "flag",
-                    "formats"
+                    "formats",
+                    "directory"
                   ]
                 },
                 "description": {
@@ -144,7 +147,10 @@
                   "if": {
                     "properties": {
                       "kind": {
-                        "const": "formats"
+                        "enum": [
+                          "formats",
+                          "directory"
+                        ]
                       }
                     }
                   },
@@ -173,7 +179,8 @@
                     "help",
                     "version",
                     "flag",
-                    "formats"
+                    "formats",
+                    "directory"
                   ]
                 },
                 "description": {
@@ -198,7 +205,10 @@
                   "if": {
                     "properties": {
                       "kind": {
-                        "const": "formats"
+                        "enum": [
+                          "formats",
+                          "directory"
+                        ]
                       }
                     }
                   },
@@ -227,7 +237,8 @@
                     "help",
                     "version",
                     "flag",
-                    "formats"
+                    "formats",
+                    "directory"
                   ]
                 },
                 "description": {
@@ -252,7 +263,10 @@
                   "if": {
                     "properties": {
                       "kind": {
-                        "const": "formats"
+                        "enum": [
+                          "formats",
+                          "directory"
+                        ]
                       }
                     }
                   },
@@ -281,7 +295,8 @@
                     "help",
                     "version",
                     "flag",
-                    "formats"
+                    "formats",
+                    "directory"
                   ]
                 },
                 "description": {
@@ -306,7 +321,68 @@
                   "if": {
                     "properties": {
                       "kind": {
-                        "const": "formats"
+                        "enum": [
+                          "formats",
+                          "directory"
+                        ]
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "label",
+                      "required"
+                    ]
+                  }
+                }
+              ]
+            },
+            "outputDirectory": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "names": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "kind": {
+                  "enum": [
+                    "help",
+                    "version",
+                    "flag",
+                    "formats",
+                    "directory"
+                  ]
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "required": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "names",
+                "kind",
+                "description"
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "formats",
+                          "directory"
+                        ]
                       }
                     }
                   },
@@ -324,7 +400,8 @@
             "help",
             "version",
             "json",
-            "format"
+            "format",
+            "outputDirectory"
           ]
         },
         "document": {

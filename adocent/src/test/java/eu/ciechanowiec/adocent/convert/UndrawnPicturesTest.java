@@ -176,7 +176,9 @@ class UndrawnPicturesTest {
         Files.writeString(pictures.resolve("whole.svg"), DRAWING + "/></svg>");
         Files.writeString(pictures.resolve("broken.svg"), DRAWING);
         SafePath input = workspace.written("= Gate\n" + document + "\n");
-        new ConversionRun(ProjectRuleSet.of(workspace.root()), input).produced(Set.of(OutputFormat.PDF));
+        new ConversionRun(ProjectRuleSet.of(workspace.root()), input).produced(
+            Set.of(OutputFormat.PDF), OutputPlacement.beside()
+        );
         return workspace.root().resolve("document.pdf");
     }
 

@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.cli;
 import eu.ciechanowiec.adocent.config.ConfiguredConversion;
 import eu.ciechanowiec.adocent.config.ConversionProfile;
 import eu.ciechanowiec.adocent.convert.OutputFormat;
+import eu.ciechanowiec.adocent.convert.OutputPlacement;
 import eu.ciechanowiec.adocent.host.ConfigurationFile;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
@@ -18,10 +19,11 @@ import java.util.stream.Stream;
 /**
  * The files a finished conversion of one document wrote, as its report lists them.
  *
- * @param document the converted document
- * @param shown    how the report names the files to the person who asked
+ * @param document  the converted document
+ * @param placement where the files went
+ * @param shown     how the report names the files to the person who asked
  */
-record ConvertedFiles(SafePath document, ShownPath shown) {
+record ConvertedFiles(SafePath document, OutputPlacement placement, ShownPath shown) {
 
     /**
      * Lists the files written for the given formats.
@@ -37,7 +39,8 @@ record ConvertedFiles(SafePath document, ShownPath shown) {
     List<ProducedFile> listed(List<OutputFormat> formats) {
         Path input = this.document().value();
         return Stream.concat(Stream.of(""), this.suffixes())
-            .flatMap(suffix -> formats.stream().map(format -> input.resolveSibling(format.filename(input, suffix))))
+            .flatMap(suffix -> formats.stream().map(format -> format.filename(input, suffix)))
+            .map(filename -> this.placement().of(input, filename))
             .map(file -> new ProducedFile(this.shown().of(file), sized(file)))
             .toList();
     }

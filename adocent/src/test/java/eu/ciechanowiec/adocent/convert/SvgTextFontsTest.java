@@ -67,7 +67,7 @@ class SvgTextFontsTest {
                 """.formatted(families, LABEL)
         );
         SafePath input = workspace.written(DOCUMENT);
-        new ConversionRun(ProjectRuleSet.of(root), input).produced(List.of(OutputFormat.PDF));
+        new ConversionRun(ProjectRuleSet.of(root), input).produced(List.of(OutputFormat.PDF), OutputPlacement.beside());
         return new WrittenPdf(input.value().resolveSibling("document.pdf"));
     }
 }

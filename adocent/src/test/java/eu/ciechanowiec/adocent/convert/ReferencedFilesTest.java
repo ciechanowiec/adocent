@@ -217,7 +217,9 @@ class ReferencedFilesTest {
      * The names of the output files the run left behind, which is empty when it stopped before any.
      */
     private static List<String> produced(Path root, SafePath document) {
-        new ConversionRun(ProjectRuleSet.of(root), document).produced(EnumSet.of(OutputFormat.HTML));
+        new ConversionRun(ProjectRuleSet.of(root), document).produced(
+            EnumSet.of(OutputFormat.HTML), OutputPlacement.beside()
+        );
         return Stream.of(OutputFormat.values())
             .map(format -> "document.%s".formatted(format.label()))
             .filter(name -> Files.isRegularFile(root.resolve(name)))

@@ -101,7 +101,7 @@ class RepositoryPathsTest {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
         String lines = header.replace(LINE, "\n").replace(OUTSIDE, outside.toString());
         SafePath input = workspace.written("= Probe\n" + lines + "\n");
-        new ConversionRun(ProjectRuleSet.of(root), input).produced(Set.of(format));
+        new ConversionRun(ProjectRuleSet.of(root), input).produced(Set.of(format), OutputPlacement.beside());
         return root.resolve("document." + format.label());
     }
 

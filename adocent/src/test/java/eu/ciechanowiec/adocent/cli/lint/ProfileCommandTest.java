@@ -10,6 +10,7 @@ import eu.ciechanowiec.adocent.cli.ConvertRequest;
 import eu.ciechanowiec.adocent.cli.ExitCode;
 import eu.ciechanowiec.adocent.cli.Outcome;
 import eu.ciechanowiec.adocent.cli.project.LintAnswer;
+import eu.ciechanowiec.adocent.convert.OutputPlacement;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.message.MarkupMessage;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
@@ -113,7 +114,7 @@ class ProfileCommandTest {
         Files.writeString(root.resolve("document.html"), "<html></html>");
         Files.writeString(root.resolve("document-external.html"), "<html></html>");
         String report = ConvertRequest.of(
-            new ProjectRepository(root).required(file), List.of("html"), new ShownPath(root)
+            new ProjectRepository(root).required(file), List.of("html"), OutputPlacement.beside(), new ShownPath(root)
         ).reported(new Elapsed(Duration.ofSeconds(1)), new Decoration(false));
         assertTrue(report.contains("document.html"), report);
         assertTrue(report.contains("document-external.html"), report);

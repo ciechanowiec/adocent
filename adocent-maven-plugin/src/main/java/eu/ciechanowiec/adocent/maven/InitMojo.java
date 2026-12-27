@@ -27,9 +27,6 @@ public final class InitMojo extends AbstractMojo {
     @Parameter(defaultValue = "${session.executionRootDirectory}", readonly = true, required = true)
     private @Nullable String directory;
 
-    @Parameter(defaultValue = "${plugin.version}", readonly = true, required = true)
-    private @Nullable String version;
-
     @Parameter(defaultValue = "${repositorySystemSession}", readonly = true, required = true)
     private @Nullable RepositorySystemSession session;
 
@@ -51,10 +48,9 @@ public final class InitMojo extends AbstractMojo {
         ResolvedFiles files = new ResolvedFiles(
             this.repositories, Objects.requireNonNull(this.session), Objects.requireNonNull(this.remotes)
         );
-        ProcessEnding ending = new Application(files, Objects.requireNonNull(this.version))
+        ProcessEnding ending = Application.of(files, this.getPluginContext())
             .startedIn(Path.of(Objects.requireNonNull(this.directory))).ended("init");
-        ending.output().lines().forEach(this.getLog()::info);
-        ending.diagnostics().lines().forEach(ending.completed() ? this.getLog()::warn : this.getLog()::error);
+        ending.loggedTo(this.getLog());
         if (!ending.completed()) {
             throw new MojoExecutionException("adocent could not initialize " + this.directory);
         }

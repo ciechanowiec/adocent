@@ -3,8 +3,11 @@ package eu.ciechanowiec.adocent.maven;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.apache.maven.plugin.descriptor.PluginDescriptor;
 import org.eclipse.aether.artifact.DefaultArtifact;
 
 /**
@@ -16,6 +19,20 @@ import org.eclipse.aether.artifact.DefaultArtifact;
 record Application(ResolvedFiles files, String version) {
 
     private static final String COORDINATES = "eu.ciechanowiec:adocent:jar:";
+
+    /**
+     * Gives the application of the version the running plugin has.
+     *
+     * @param files   the files the application and its libraries are resolved to
+     * @param context what Maven tells the goal about itself, the descriptor of its plugin among it
+     * @return the application
+     */
+    static Application of(ResolvedFiles files, Map<?, ?> context) {
+        return Optional.ofNullable(context.get("pluginDescriptor"))
+            .filter(PluginDescriptor.class::isInstance).map(PluginDescriptor.class::cast)
+            .map(plugin -> new Application(files, plugin.getVersion()))
+            .orElseThrow(() -> new IllegalStateException("Maven did not describe the running plugin"));
+    }
 
     /**
      * Gives the process the commands of the application run in.
