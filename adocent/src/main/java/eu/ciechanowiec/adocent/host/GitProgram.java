@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -40,7 +41,10 @@ public record GitProgram(String program, Map<String, String> environment) {
      * the ignore and attribute files of the account from where the account keeps its configuration
      * even when that configuration is not read, so both are named as nowhere as well. The repository
      * that a partial clone left without some of its objects fetches them when asked about them,
-     * which a run that reaches no network must not ask for either.
+     * which a run that reaches no network must not ask for either. A Git older than the variable that
+     * forbids the fetch ignores it, so no transport is allowed as well. A repository can name a program
+     * as its transport, under any name, and an empty list allows the transport with the empty name. The
+     * one name allowed is therefore made anew in each run, so no repository can hold it.
      *
      * The repository itself may come from somebody the person does not trust. Its configuration can name
      * a program that watches the file system, which Git starts whenever it reads the index, so none is
@@ -59,7 +63,8 @@ public record GitProgram(String program, Map<String, String> environment) {
         Map.entry("GIT_CONFIG_VALUE_2", "false"),
         Map.entry("GIT_CONFIG_KEY_3", "safe.bareRepository"),
         Map.entry("GIT_CONFIG_VALUE_3", "explicit"),
-        Map.entry("GIT_NO_LAZY_FETCH", SET)
+        Map.entry("GIT_NO_LAZY_FETCH", SET),
+        Map.entry("GIT_ALLOW_PROTOCOL", "none-" + UUID.randomUUID())
     );
 
     /**

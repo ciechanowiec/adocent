@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.List;
 import java.util.Map;
@@ -125,6 +126,30 @@ class GitProgramTest {
         attributed(account, asked);
         assertTrue(Files.deleteIfExists(started));
         attributed(account.documentary(), asked);
+        assertFalse(Files.exists(started));
+    }
+
+    /*
+     * A repository can allow a transport that is a program or define one under a name of its own, the empty
+     * one included, and older versions of Git reach for one when an object is missing. The account's Git
+     * starts it here.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"ext::touch %s", "::address"})
+    @SneakyThrows
+    void startsNoProgramAsATransport(String address, @TempDir Path workspace, @TempDir Path outside) {
+        IsolatedAccount.repositoryAt(workspace);
+        GitProgram account = IsolatedAccount.configured().git();
+        account.required(workspace, "Allowing the transport failed", List.of("config", "protocol.ext.allow", "always"));
+        Path started = outside.resolve("started");
+        Files.writeString(
+            workspace.resolve(".git/config"), "[alias]%n\tremote- = \"!touch %s #\"%n".formatted(started),
+            StandardOpenOption.APPEND
+        );
+        List<String> asking = List.of("ls-remote", address.formatted(started));
+        account.answer(workspace, asking);
+        assertTrue(Files.deleteIfExists(started));
+        account.documentary().answer(workspace, asking);
         assertFalse(Files.exists(started));
     }
 

@@ -1,18 +1,24 @@
 package eu.ciechanowiec.adocent.worker;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.GitProgram;
 import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class CommittedChangesTest {
 
@@ -154,12 +160,62 @@ class CommittedChangesTest {
         assertEquals(List.of(), changes(root, "missing.adoc"));
     }
 
-    @Test
-    void leavesEveryFileWithoutChangesWhenGitCannotStart(@TempDir Path root) {
+    /*
+     * Neither a program that does not exist nor one that fails to compare stops the preview.
+     */
+    @SneakyThrows
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void leavesEveryFileWithoutChangesWhenGitDoesNotAnswer(boolean present, @TempDir Path root) {
         committed(root, DOCUMENT, COMMITTED);
         written(root, DOCUMENT, "changed\n");
-        GitProgram absent = new GitProgram(root.resolve("no-git").toString(), Map.of());
-        assertEquals(List.of(), new CommittedChanges(root, absent).of(List.of(DOCUMENT)));
+        Path program = root.resolve("git");
+        if (present) {
+            Files.writeString(program, "#!/bin/sh\n[ \"$3\" = cat-file ] || exit 2\n");
+            Files.setPosixFilePermissions(program, PosixFilePermissions.fromString("rwx------"));
+        }
+        GitProgram silent = new GitProgram(program.toString(), Map.of());
+        assertEquals(List.of(), new CommittedChanges(root, silent).of(List.of(DOCUMENT)));
+    }
+
+    @Test
+    void countsNoLineThatDiffersInItsLineBreakAlone(@TempDir Path root) {
+        committed(root, DOCUMENT, COMMITTED);
+        written(root, DOCUMENT, "first\r\nSECOND\r\nthird\r\n");
+        assertEquals(
+            List.of(new SourceChange(DOCUMENT, 2, 1, 1, List.of("second"), List.of("SECOND"))),
+            changes(root, DOCUMENT)
+        );
+    }
+
+    /*
+     * A comparison inside the repository starts the planted filter, which is what makes the silence of the
+     * other one mean anything.
+     */
+    @SneakyThrows
+    @Test
+    void startsNoProgramTheRepositoryNames(@TempDir Path root, @TempDir Path outside) {
+        committed(root, DOCUMENT, COMMITTED);
+        written(root, ".gitattributes", "*.adoc filter=planted\n");
+        Path started = outside.resolve("started");
+        GIT.required(
+            root, "Planting the filter failed",
+            List.of("config", "filter.planted.clean", "touch '%s' && cat".formatted(started))
+        );
+        written(root, DOCUMENT, "first\nthird\n");
+        GIT.required(root, "Comparing failed", List.of("diff", "HEAD"));
+        assertTrue(Files.deleteIfExists(started));
+        GitProgram bound = new GitProgram(
+            Stream.concat(
+                GIT.environment().entrySet().stream(),
+                Stream.of(Map.entry("GIT_DIR", root.resolve(GIT_DIRECTORY).toString()))
+            ).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue))
+        );
+        assertEquals(
+            List.of(1, 1),
+            Stream.of(GIT, bound).map(git -> new CommittedChanges(root, git).of(List.of(DOCUMENT)).size()).toList()
+        );
+        assertFalse(Files.exists(started));
     }
 
     @Test

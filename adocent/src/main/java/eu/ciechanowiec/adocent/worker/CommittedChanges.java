@@ -20,8 +20,12 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Git compares each file as it stands now with the commit the repository is on. A file the commit
  * doesn't hold, because Git doesn't track it yet or because the repository has no commit at all, is
- * wholly added. Every path is passed to Git literally, one file to a call, so no path is read as a
- * pattern and no answer needs telling apart by file.
+ * wholly added. The files are compared one at a time, so no answer needs telling apart by file.
+ *
+ * <p>The repository may come from somebody the person does not trust, and a comparison Git makes inside
+ * it applies the filters and hooks its configuration names, which can be any program. Git is therefore
+ * only asked for the committed bytes there, which starts nothing, and compares the two files with no
+ * repository at all, even where one encloses the temporary directory or the environment names one.
  *
  * @param root the project repository root as this side sees it
  * @param git  the Git asked about the repository, which is asked as a document run asks it
@@ -31,8 +35,6 @@ record CommittedChanges(Path root, GitProgram git) {
     private static final Pattern HUNK = Pattern.compile(
         "^@@ -\\d+(?:,(\\d+))? \\+(\\d+)(?:,(\\d+))? @@.*$", Pattern.MULTILINE
     );
-
-    private static final String LITERAL = "--literal-pathspecs";
 
     CommittedChanges {
         git = git.documentary();
@@ -48,40 +50,59 @@ record CommittedChanges(Path root, GitProgram git) {
      * @return every run of lines that differs, file by file in the order given
      */
     List<SourceChange> of(Collection<String> paths) {
-        try {
-            boolean committed = this.git().answer(
-                this.root(), List.of("rev-parse", "--verify", "--quiet", "HEAD^{commit}")
-            ).code() == 0;
-            return paths.stream().distinct().flatMap(path -> this.compared(path, committed).stream()).toList();
-        } catch (FailedRunException _) {
-            return List.of();
-        }
+        return paths.stream().distinct().flatMap(path -> this.compared(path).stream()).toList();
     }
 
-    private List<SourceChange> compared(String path, boolean committed) {
+    /*
+     * The leading period makes Git read the path from the project root, which can lie below the top of the
+     * repository.
+     */
+    private List<SourceChange> compared(String path) {
         try {
-            return committed && this.tracked(path) ? this.differences(path) : this.added(path);
+            GitReply committed = this.git().answer(this.root(), List.of("cat-file", "blob", "HEAD:./" + path));
+            return committed.code() == 0 ? this.differences(path, committed.output()) : this.added(path);
         } catch (FailedRunException | UncheckedIOException _) {
             return List.of();
         }
     }
 
-    private boolean tracked(String path) {
-        return !this.git().required(
-            this.root(), "Git could not tell whether it tracks %s".formatted(path),
-            List.of(LITERAL, "ls-files", "-z", "--", path)
-        ).output().isEmpty();
+    private List<SourceChange> differences(String path, String committed) {
+        try {
+            return hunks(path, this.differenceFrom(committed, this.root().resolve(path)));
+        } catch (IOException exception) {
+            throw new UncheckedIOException("Comparing %s with the last commit failed".formatted(path), exception);
+        }
     }
 
-    private List<SourceChange> differences(String path) {
-        GitReply reply = this.git().required(
-            this.root(), "Git could not compare %s with the last commit".formatted(path),
+    private String differenceFrom(String committed, Path current) throws IOException {
+        Path directory = Files.createTempDirectory("adocent-changes-");
+        Path earlier = directory.resolve("committed");
+        try {
+            Files.writeString(earlier, committed);
+            return this.difference(directory, earlier, current);
+        } finally {
+            Files.deleteIfExists(earlier);
+            Files.delete(directory);
+        }
+    }
+
+    /*
+     * Git stores a line break as a line feed however the file writes it, so a carriage return before one
+     * is no change. The exit code 1 says that the files differ.
+     */
+    private String difference(Path directory, Path earlier, Path current) {
+        GitReply reply = this.git().answer(
+            directory,
             List.of(
-                LITERAL, "diff", "--no-color", "--no-ext-diff", "--no-textconv", "--no-renames", "--unified=0",
-                "HEAD", "--", path
+                "--git-dir=/dev/null", "diff", "--no-index", "--no-color", "--no-ext-diff", "--no-textconv",
+                "--ignore-cr-at-eol",
+                "--unified=0", "--", earlier.toString(), current.toString()
             )
         );
-        return hunks(path, reply.output());
+        if (reply.code() > 1) {
+            throw new FailedRunException("Git could not compare %s: %s".formatted(current, reply.reason()));
+        }
+        return reply.output();
     }
 
     /*
