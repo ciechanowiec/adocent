@@ -123,17 +123,9 @@ jobs:
           </settings>
           SETTINGS
 
-      # Maven Central answers the shared addresses of hosted runners with HTTP 429, so the release starts from
-      # the Maven repository the Verify workflow keeps for main rather than downloading every library again.
-      # The release only restores it and never saves one, so nothing a release downloads reaches a later build.
-      - name: 'Restore the Maven repository'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.m2/repository
-          key: maven-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/pom.xml') }}-
-          restore-keys: |
-            maven-${{ runner.os }}-${{ runner.arch }}-
-
+      # The release restores no Maven repository another run kept, because a library changed there would run beside
+      # the signing key. It downloads every library itself, and the managed script that starts the dev container
+      # makes Maven retry a download Maven Central refuses to the shared addresses of hosted runners.
       # Airness refuses a CI build outside the dev container its pinned .devcontainer files describe.
       - name: 'Start the dev container'
         # The mirror of the toolchain archives, when the repository has one, in a secret that masks the
