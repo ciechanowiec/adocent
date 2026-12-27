@@ -28,7 +28,7 @@ record RecordingProgram(Path executable, Path recording) {
     /**
      * The version the stood-in JAR reports as its answer to a version question.
      */
-    static final String VERSION = "0.0.1-SNAPSHOT";
+    static final String VERSION = "1.0.0-SNAPSHOT";
 
     private static final String RECORDING = "RECORDING";
 

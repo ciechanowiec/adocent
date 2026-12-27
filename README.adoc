@@ -421,7 +421,7 @@ printf 'Lint exit status: %s\n' "$status"
 <plugin>
     <groupId>eu.ciechanowiec</groupId>
     <artifactId>adocent-maven-plugin</artifactId>
-    <version>0.0.1</version>
+    <version>1.0.0</version>
     <executions>
         <execution>
             <goals>
