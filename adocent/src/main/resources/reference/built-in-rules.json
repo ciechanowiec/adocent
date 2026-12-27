@@ -1902,12 +1902,12 @@
     "summary": "Sentence whose mean word abstractness is above its configured cap",
     "rationale": "Prose the reader can picture is prose the reader can check, and a sentence made of abstract words gives nothing to picture and therefore nothing to disagree with.",
     "reference": "README-guideline-writing.adoc#concrete-vocabulary",
-    "failingExample": "The framework facilitates the optimization of resource utilization across the environment",
+    "failingExample": "The framework facilitates the alignment of strategic capabilities with overall objectives",
     "setting": {
       "name": "maxMeanAbstractness",
       "type": "integer",
-      "en": 69,
-      "pl": 58
+      "en": 68,
+      "pl": 64
     },
     "datasets": [
       {

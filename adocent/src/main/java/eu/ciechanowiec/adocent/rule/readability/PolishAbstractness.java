@@ -17,9 +17,10 @@ import org.languagetool.AnalyzedToken;
  * How abstract one Polish word is, on the graded lists the JAR carries.
  *
  * <p>The human-rated norms of ANPW_R grade 4,670 Polish words. A second list grades further words by
- * estimate, and the human rating wins wherever both grade a word. A Polish word is written in many
- * forms and both lists hold its dictionary form, so a word the lists don't hold as written is graded
- * by the lemma the dictionary reads it as.
+ * estimate, and the human rating wins wherever both grade a word. A third list overrides both and
+ * grades a word by the sense it usually has in work documents. A Polish word is written in many forms
+ * and the lists hold its dictionary form, so a word the lists don't hold as written is graded by the
+ * lemma the dictionary reads it as.
  *
  * <p>A function word carries no grade, as in English. The dictionary names most of them by their
  * part of speech: prepositions, conjunctions, particles, pronouns and numerals. A short list names
@@ -36,6 +37,8 @@ record PolishAbstractness(String word) {
 
     private static final String ESTIMATED = "/embedded/readability/abstractness_estimated_pl.tsv";
 
+    private static final String WORK_SENSES = "/embedded/readability/abstractness_extra_pl.tsv";
+
     private static final String FUNCTION_WORDS = "readability/function-words-pl";
 
     private static final Pattern FUNCTION_TAG = Pattern.compile(
@@ -43,6 +46,8 @@ record PolishAbstractness(String word) {
     );
 
     private static final WordReadings READINGS = new WordReadings(Language.POLISH);
+
+    private static final Map<String, Integer> AT_WORK = new GradedWords(List.of(WORK_SENSES)).assembled();
 
     private static final Map<String, Integer> GRADES = new GradedWords(List.of(ESTIMATED, HUMAN)).assembled();
 
@@ -79,7 +84,7 @@ record PolishAbstractness(String word) {
         String written = this.word().toLowerCase(Locale.ROOT);
         List<AnalyzedToken> readings = READINGS.of(written);
         return Optional.of(written)
-            .filter(candidate -> !function(candidate, readings))
+            .filter(candidate -> AT_WORK.containsKey(candidate) || !function(candidate, readings))
             .flatMap(candidate -> listed(candidate, readings));
     }
 
@@ -94,9 +99,12 @@ record PolishAbstractness(String word) {
 
     private static Optional<Integer> listed(String written, List<AnalyzedToken> readings) {
         return Stream.concat(Stream.of(written), readings.stream().map(PolishAbstractness::lemma))
-            .filter(GRADES::containsKey)
-            .findFirst()
-            .map(GRADES::get);
+            .flatMap(PolishAbstractness::entries)
+            .findFirst();
+    }
+
+    private static Stream<Integer> entries(String form) {
+        return Stream.of(AT_WORK, GRADES).filter(list -> list.containsKey(form)).map(list -> list.get(form));
     }
 
     private static String lemma(AnalyzedToken reading) {

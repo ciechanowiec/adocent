@@ -65,7 +65,7 @@ class TransitionMeaningCommandTest {
             "The amount remains as already stated in the signed agreement.",
             "The crack is visible, as can be seen from the photograph.",
             "The forecast predicts a loss, but in actuality the balance is positive.",
-            "The two designs differ in appearance but agree in essence.",
+            "The two bridge designs differ in color but agree in essence.",
             "The simulation predicts a loss, but in reality the balance is positive.",
             "Through the window, it can be seen that the tank is empty.",
             "The pipes hold lead. It has long been known that lead is toxic.",

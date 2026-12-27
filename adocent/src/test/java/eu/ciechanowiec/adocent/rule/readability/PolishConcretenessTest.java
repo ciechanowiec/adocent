@@ -17,8 +17,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 /**
  * How the concreteness rule reads a Polish sentence against the Polish cap.
  *
- * <p>The sentences come from the set the Polish cap was calibrated on. Sentences built from abstract
- * values and management vocabulary are reported. Contract clauses, reports and instructions, whose
+ * <p>Sentences built from abstract values and management vocabulary are reported. Contract clauses, reports and
+ * instructions, whose
  * legal or ordinary words the Polish norms rate in the middle of the scale, are not. A participle or
  * an inflected noun is graded by the dictionary form it is written from.
  */
@@ -59,7 +59,10 @@ class PolishConcretenessTest {
     @CsvSource(
         {
             "wzmiankowanej, wzmiankować",
-            "zastosowania, zastosowanie"
+            "zastosowania, zastosowanie",
+            "kroki, krok",
+            "koszty, koszt",
+            "celu, cel"
         }
     )
     void gradesAnInflectedFormByItsDictionaryForm(String inflected, String lemma) {

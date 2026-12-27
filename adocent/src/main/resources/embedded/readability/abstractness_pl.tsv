@@ -9,6 +9,7 @@
 # norms rate 1 as most concrete and 9 as most abstract. Single words only.
 # Estimated grades of further words belong in abstractness_estimated_pl.tsv,
 # which this list overrides.
+# abstractness_extra_pl.tsv overrides both.
 aborcja	32
 absolwent	30
 absurd	78

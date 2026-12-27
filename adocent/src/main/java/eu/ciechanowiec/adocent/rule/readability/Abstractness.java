@@ -6,19 +6,20 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
- * How abstract one word is, on the graded list the JAR carries.
+ * How abstract one word is, on the graded lists the JAR carries.
  *
  * <p>The grades run from nothing at all, for a word naming something a reader can point at, to a
- * hundred, for a word naming nothing a reader can picture. They are human-rated concreteness norms,
- * turned around so that a higher figure means the harder reading, with a curated list of project
- * vocabulary read after them so that a term this project uses differently is graded as this project
- * uses it.
+ * hundred, for a word naming nothing a reader can picture. The Glasgow Norms, in which people rated
+ * words, grade the first list. A second list grades further words by estimate, and the human rating
+ * wins wherever both grade a word. A third list is read after them and grades a word by the sense it
+ * usually has in work documents, where a key is rarely a thing in a pocket.
  *
- * <p>Two kinds of word carry no grade on purpose. A function word carries none because the norms
- * grade it and grading it would let grammar drown out the vocabulary the rule exists to measure. A
+ * <p>Two kinds of word carry no grade on purpose. A function word carries none because the lists
+ * may grade it and grading it would let grammar drown out the vocabulary the rule exists to measure. A
  * word the list never met carries none because guessing at a domain term, a product name or a
  * coinage would push a sentence over a cap for wording the list simply does not know.
  *
@@ -26,21 +27,41 @@ import java.util.stream.Stream;
  */
 record Abstractness(String word) {
 
-    private static final String BASE = "/embedded/readability/abstractness_en.tsv";
+    private static final String HUMAN = "/embedded/readability/abstractness_en.tsv";
 
-    private static final String CURATED = "/embedded/readability/abstractness_extra_en.tsv";
+    private static final String ESTIMATED = "/embedded/readability/abstractness_estimated_en.tsv";
+
+    private static final String WORK_SENSES = "/embedded/readability/abstractness_extra_en.tsv";
 
     private static final String FUNCTION_WORDS = "readability/function-words-en";
 
     private static final List<Map.Entry<String, String>> SINGULARS = List.of(
-        Map.entry("ies", "y"), Map.entry("es", ""), Map.entry("s", "")
+        Map.entry("ies", "y"), Map.entry("s", ""), Map.entry("es", "")
     );
 
-    private static final Map<String, Integer> GRADES = new GradedWords(List.of(BASE, CURATED)).assembled();
+    private static final Map<String, Integer> AT_WORK = new GradedWords(List.of(WORK_SENSES)).assembled();
+
+    private static final Map<String, Integer> GRADES = new GradedWords(List.of(ESTIMATED, HUMAN)).assembled();
+
+    private static final String CONTRACTED = "t";
 
     private static final Set<String> FUNCTION = Set.copyOf(
         new WordingCorpus(FUNCTION_WORDS).entries()
     );
+
+    /**
+     * Grades the words of a sentence, leaving out the first half of each contraction such as don't.
+     *
+     * @param words the words of the sentence, in the order they are written
+     * @return the grades of the words that carry one
+     */
+    static List<Integer> graded(List<String> words) {
+        return IntStream.range(0, words.size())
+            .filter(index -> index + 1 == words.size() || !CONTRACTED.equals(words.get(index + 1)))
+            .mapToObj(index -> new Abstractness(words.get(index)).grade())
+            .flatMap(Optional::stream)
+            .toList();
+    }
 
     /**
      * Gives the grade of the word.
@@ -51,15 +72,19 @@ record Abstractness(String word) {
         String written = this.word().toLowerCase(Locale.ROOT);
         return Optional.of(written)
             .filter(candidate -> !FUNCTION.contains(candidate))
-            .flatMap(Abstractness::graded);
+            .flatMap(Abstractness::listed);
     }
 
     /*
      * A plural is graded as the singular it inflects, tried in the order a longer ending is tried
-     * before a shorter one, so that a word ending in "ies" is not read as one ending in "s".
+     * before a shorter one, so that a word ending in "ies" is not read as one ending in "s". An ending in
+     * "es" comes last, because most words that have it only add an "s" to an "e": rates is the plural of
+     * rate and not of rat. The meaning at work is asked for in every form first.
      */
-    private static Optional<Integer> graded(String written) {
-        return forms(written).filter(GRADES::containsKey).findFirst().map(GRADES::get);
+    private static Optional<Integer> listed(String written) {
+        return Stream.of(AT_WORK, GRADES)
+            .flatMap(list -> forms(written).filter(list::containsKey).map(list::get))
+            .findFirst();
     }
 
     private static Stream<String> forms(String written) {

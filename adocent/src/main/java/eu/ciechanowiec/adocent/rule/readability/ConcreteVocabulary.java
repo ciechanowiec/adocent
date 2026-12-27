@@ -60,7 +60,7 @@ record ConcreteVocabulary(EffectiveConfiguration configuration) implements Built
         List<String> words = new ProseWords(wording).all();
         return parsed.document().language() == Language.POLISH
             ? PolishAbstractness.graded(words)
-            : words.stream().map(Abstractness::new).map(Abstractness::grade).flatMap(Optional::stream).toList();
+            : Abstractness.graded(words);
     }
 
     private static double mean(Collection<Integer> grades) {

@@ -186,7 +186,7 @@ Sekcja _Godziny otwarcia_ podaje, że basen jest otwarty w dni robocze od 07:00.
 .{bad-icon} Zły przykład
 ====
 // Ogólnikowe określenia zamiast pomiarów są celowym błędem w tym przykładzie.
-// adocent-disable-next-line Readability.ConcreteVocabulary, Prose.WeakeningWords
+// adocent-disable-next-line Prose.WeakeningWords
 Siewki rosły dość dobrze i były ogólnie całkiem zdrowe.
 
 (Dostarczony zapis próby pokazuje, że 27 z 30 siewek przetrwało sześć tygodni, a ich średnia wysokość wzrosła z 4 cm do 11 cm).
@@ -777,6 +777,8 @@ Aby każdy wynik pozostał przypisany do właściwej próbki, laboratorium nadaj
 [[kolejnosc-wyjasnien]]
 === Stwierdzenia w kolejności zależności
 
+// Nazwy pojęć w tym zdaniu są dokładne, choć abstrakcyjne.
+// adocent-disable-next-line Readability.ConcreteVocabulary
 [[regula-kolejnosci]]Informacja przechodzi od ogółu do szczegółu, od warunku wstępnego do tego, co od niego zależy, i od przyczyny do skutku. Czytelnik nigdy nie potrzebuje stwierdzenia, którego dokument jeszcze nie sformułował.
 
 [.bad-example]
@@ -1001,7 +1003,7 @@ Nasiona przechowuje się w szczelnych workach w chłodnym pomieszczeniu.
 . [[lista-wlasciwa]]_Lista właściwa_ przedstawia elementy jednego zbioru jako równoległe fragmenty. Każdy element listy nazywa jeden z elementów zbioru albo dopełnia zdanie rozpoczęte we wprowadzeniu.
 +
 [.good-example]
-.{good-icon} Dobry przykład: nazwanie elementów zbioru
+.{good-icon} Dobry przykład: lista wymagań
 ====
 Usługa egzekwuje następujące wymagania:
 
@@ -1037,7 +1039,7 @@ Obowiązują następujące dwa wymagania.
 ====
 +
 [.good-example]
-.{good-icon} Dobry przykład: bezpośrednie wprowadzenie numerowanych wyjaśnień
+.{good-icon} Dobry przykład: wprowadzenie podaje liczbę wymagań
 ====
 Usługa egzekwuje dwa wymagania.
 
@@ -1503,7 +1505,7 @@ Tekst używa naturalnych sformułowań starannego praktyka. Nie zawiera sztuczny
 .{bad-icon} Zły przykład
 ====
 // Rozwlekłe zwroty urzędowe są celowym błędem w tym przykładzie.
-// adocent-disable-next-line Prose.TooWordy
+// adocent-disable-next-line Prose.TooWordy, Readability.ConcreteVocabulary
 Wyżej wzmiankowane ustalenia winny zostać wykorzystane celem ukierunkowania późniejszej alokacji zasobów.
 ====
 
@@ -1699,8 +1701,6 @@ Muzeum jest zamknięte w poniedziałki.
 [[bez-pustych-lacznikow]]
 ==== Wyrażenia przejściowe wyjaśniające rzeczywiste związki
 
-// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
-// adocent-disable-next-line Readability.ConcreteVocabulary
 Wyrażenie przejściowe wyjaśnia rzeczywisty związek między stwierdzeniami. Słowa takie jak _dlatego_ i _zatem_ wprowadzają wniosek wynikający z poprzednich stwierdzeń. Słowa takie jak _także_ i _ponadto_ dodają kolejną istotną myśl. Wyrażenie przejściowe, które nie pomaga wyjaśnić związku, pomija się.
 
 [.bad-example]
@@ -1764,7 +1764,7 @@ Proponowana trasa łączy dworzec kolejowy, szpital i centrum miasta. Autobusy k
 ==== Zakaz zbędnych określeń
 
 // Określenia i pleonazmy wymieniono jako przykłady sformułowań do usunięcia.
-// adocent-disable-next-line LanguageTool.EFEKT_KONCOWY, Prose.TooWordy, Readability.ConcreteVocabulary, Prose.WeakeningWords
+// adocent-disable-next-line LanguageTool.EFEKT_KONCOWY, Prose.TooWordy, Prose.WeakeningWords
 Pomija się określenia, które nie zawężają twierdzenia: _bardzo_, _naprawdę_, _właściwie_, _dosłownie_, _całkiem_, _istotnie_ i podobne. Pomija się pleonazmy: _końcowy rezultat_, _ostateczny wynik końcowy_, _planowanie z wyprzedzeniem_, _plany na przyszłość_, _dodatkowy bonus_, _historia z przeszłości_ i podobne. Krótsza forma ma to samo znaczenie.
 
 [.bad-example]
@@ -1919,7 +1919,7 @@ Komisja nie otrzymała finansowania na podstawie pierwszego wniosku.
 ====
 
 [.good-example]
-.{good-icon} Dobry przykład: termin utrwalony w swojej dziedzinie
+.{good-icon} Dobry przykład: termin używany w księgowości
 ====
 Prognoza przepływów pieniężnych podaje oczekiwane wpływy i płatności według miesięcy.
 ====
@@ -1952,8 +1952,6 @@ Przykłady i rysunki wyjaśniają przedmiot dokumentu bez opierania się na info
 === Przykłady po wyjaśnieniach, z przypadkami brzegowymi
 
 . [[wymaganie-przykladu]]Pojęcie, które można zilustrować, ma przykład. Wyjaśnienie poprzedza przykład i jest zrozumiałe samo w sobie.
-// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
-// adocent-disable-next-line Readability.ConcreteVocabulary
 . Gdy pojęcie ma istotne przypadki brzegowe, przykłady obejmują przypadek typowy i co najmniej jeden przypadek brzegowy.
 +
 [.bad-example]
@@ -2218,7 +2216,7 @@ Wywołaj `commit`, aby utrwalić zmiany.
 [[znaczniki-i-formatowanie-asciidoc]]
 == Znaczniki i formatowanie AsciiDoc
 
-Ta sekcja określa sposób zapisu tekstu, xref:#odwolanie[odwołań] i xref:#odsylacz-zrodlowy[odsyłaczy źródłowych] w AsciiDoc. Pozostałe wymagania tych wytycznych nadal obowiązują.
+Ta sekcja określa sposób zapisu tekstu, xref:#odwolanie[odwołań] i xref:#odsylacz-zrodlowy[odsyłaczy źródłowych] w AsciiDoc. Tekst w AsciiDoc spełnia też pozostałe wymagania tych wytycznych.
 
 [[akapit-w-jednym-wierszu]]
 === Akapit w jednym wierszu źródłowym
@@ -2366,7 +2364,7 @@ W AsciiDoc znacznik elementu listy ma po jednej kropce na każdy poziom listy:
 ====
 +
 [.good-example]
-.{good-icon} Dobry przykład: dwa elementy na poziomie siódmym
+.{good-icon} Dobry przykład: dwa punkty listy na siódmym poziomie
 ====
 [source,asciidoc]
 ----
@@ -3184,11 +3182,7 @@ Ten przegląd potwierdza, że każdy xref:#odsylacz-zrodlowy[odsyłacz źródło
 .. Znajdź xref:#cytat[cytat] słowo w słowo i przeczytaj jego otoczenie. Dla faktu wizualnego obejrzyj obszar, który wskazuje xref:#lokalizator[lokalizator]. Jeśli tekstu lub lokalizacji nie ma, przeszukaj resztę xref:#zrodlo[źródła] w poszukiwaniu zamierzonego uzasadnienia. Popraw cytat i lokalizator, jeśli uzasadnienie znajduje się w innym miejscu źródła.
 .. [[sprawdzenie-uzasadnienia-twierdzenia]]Porównaj twierdzenie ze znalezionymi dowodami.
 ... xref:#twierdzenie-przytoczone[Twierdzenie przytoczone] jest uzasadnione, gdy dowody i ich kontekst, w tym to, czy xref:#zrodlo[źródło] jest xref:#status-zrodla[wersją roboczą], wspierają każdą jego część.
-// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
-// adocent-disable-next-line Readability.ConcreteVocabulary
 ... xref:#twierdzenie-wywnioskowane[Twierdzenie wywnioskowane] jest uzasadnione, gdy dowody wspierają każdą przesłankę, a wniosek wynika z tych przesłanek łącznie.
-// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
-// adocent-disable-next-line Readability.ConcreteVocabulary
 .. Zachowaj xref:#odsylacz-zrodlowy[odsyłacz źródłowy], którego twierdzenie jest uzasadnione. [[ocena-brak-uzasadnienia]]Odsyłacz źródłowy, którego twierdzenie nie jest uzasadnione, otrzymuje ocenę _brak uzasadnienia_. Zawęź lub popraw twierdzenie, aż dowody je uzasadnią, albo wskaż xref:#zrodlo[źródło], które je uzasadnia. Gdy żadne źródło nie uzasadnia twierdzenia, wskaż lukę lub usuń twierdzenie zgodnie z xref:#zakaz-wymyslania-faktow[zakazem wymyślania faktów]. Wraz z usuniętym twierdzeniem usuwa się jego odsyłacz.
 . Po xref:#odsylacz-zrodlowy[odsyłaczach źródłowych] przejrzyj stwierdzenia bez odsyłacza źródłowego. Za pomocą xref:#test-pochodzenia[testu pochodzenia] ustal, czy każde z nich jest xref:#twierdzenie-przytoczone[twierdzeniem przytoczonym], xref:#twierdzenie-wywnioskowane[twierdzeniem wywnioskowanym], czy xref:#twierdzenie-wlasne-autora[twierdzeniem własnym autora]. Stwierdzenie, które coś proponuje, poleca, postanawia lub do czegoś zobowiązuje, nie wymaga odsyłacza źródłowego zgodnie z xref:#wypowiedzi-wprowadzajace-i-relacjonujace[rozróżnieniem między wprowadzaniem a relacjonowaniem]. Dodaj odsyłacz źródłowy do każdego twierdzenia przytoczonego i każdego twierdzenia wywnioskowanego, a następnie sprawdź nowy odsyłacz według xref:#kroki-przegladu-odsylacza[kroków dla każdego odsyłacza źródłowego].
 
@@ -3211,6 +3205,8 @@ Ten przegląd wyszukuje stwierdzenia, które sobie przeczą, i rozstrzyga każd�
 
 . Zbierz stwierdzenia, które formułuje dokument, w tym te w tekście, nagłówkach, listach, tabelach, xref:#tresc-streszczenia[streszczeniu], przykładach, diagramach, podpisach i kodzie. Pogrupuj je według tematów. Stwierdzenie dotyczące kilku tematów należy do grupy każdego z nich.
 . Porównaj stwierdzenia w każdej grupie zgodnie z xref:#regula-spojnosci[regułą spójności] i zapisz każdą znalezioną sprzeczność.
+// Nazwy pojęć w tym zdaniu są dokładne, choć abstrakcyjne.
+// adocent-disable-next-line Readability.ConcreteVocabulary
 . Rozstrzygnij każdą sprzeczność i popraw każde stwierdzenie niezgodne z rozstrzygnięciem. O każdą nierozstrzygniętą sprzeczność zapytaj zlecającego. Gdy jego odpowiedź również jej nie rozstrzyga, oznacz sporną kwestię jako nieznaną zgodnie z xref:#zakaz-wymyslania-faktow[zakazem wymyślania faktów].
 
 [.bad-example]
@@ -3284,6 +3280,8 @@ Biblioteka jest otwarta sześć dni w tygodniu. Wypożycza książki, udostępni
 [[przeglad-terminologii]]
 === Przegląd spójności terminologii
 
+// Nazwy pojęć w tym zdaniu są dokładne, choć abstrakcyjne.
+// adocent-disable-next-line Readability.ConcreteVocabulary
 Ten przegląd sprawia, że każde pojęcie ma jeden xref:#termin-kanoniczny[termin kanoniczny], a każdy termin nazywa jedno pojęcie, zgodnie z xref:#scisle-nazewnictwo[regułą nazewnictwa].
 
 . Zbierz terminy używane w dokumencie, w tym te w tekście, nagłówkach, listach, tabelach, diagramach, podpisach i tekstach łączy xref:#odwolanie[odwołań], zgodnie z xref:#scisle-nazewnictwo[regułą nazewnictwa]. Przeczytaj każde użycie w kontekście, aby ustalić, które pojęcie nazywa.

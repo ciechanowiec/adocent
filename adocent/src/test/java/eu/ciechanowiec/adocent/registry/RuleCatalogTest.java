@@ -105,7 +105,7 @@ class RuleCatalogTest {
             "Readability.ParagraphLength, maxMeanWords, 40",
             "Readability.OpenerRuns, max, 4",
             "Readability.NominalizationDensity, max, 7",
-            "Readability.ConcreteVocabulary, maxMeanAbstractness, 69"
+            "Readability.ConcreteVocabulary, maxMeanAbstractness, 68"
         }
     )
     void givesEachSettingTheDefaultTheSpecificationGives(String written, String name, int value) {
