@@ -26,7 +26,10 @@
       "Edit(.agents/skills/scout/SKILL.md)",
       "Edit(adocent/src/main/frontend/eslint.config.mjs)",
       "Edit(adocent/src/main/frontend/vitest.config.mts)",
-      "Edit(adocent/src/main/frontend/.airness/npm-registry.py)"
+      "Edit(adocent/src/main/frontend/.airness/npm-registry.py)",
+      "Edit(site/eslint.config.mjs)",
+      "Edit(site/vitest.config.mts)",
+      "Edit(site/.airness/npm-registry.py)"
     ]
   }
 }

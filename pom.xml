@@ -48,6 +48,11 @@
     </scm>
 
     <properties>
+        <!--
+            The GitHub Pages site: the stylesheets, the footer script and the favicon that every document written
+            with adocent loads from https://www.ciechanowiec.eu/adocent/.
+        -->
+        <airness.node.projects>site</airness.node.projects>
         <airness.package.root>eu.ciechanowiec.adocent</airness.package.root>
         <!--
             These paths hold the fixtures of the rules that ban a typographic code point or a piece
@@ -93,6 +98,29 @@
                 </plugin>
             </plugins>
         </pluginManagement>
+        <plugins>
+            <!--
+                Builds the GitHub Pages site into site/target/site. The Pages workflow publishes that directory as the
+                site root, so every file keeps the address the documents name.
+            -->
+            <plugin>
+                <groupId>eu.ciechanowiec</groupId>
+                <artifactId>airness-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>adocent-site</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>node-run</goal>
+                        </goals>
+                        <configuration>
+                            <project>site</project>
+                            <script>build</script>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
     </build>
 
     <profiles>

@@ -1,0 +1,70 @@
+# Publishes the GitHub Pages site: the stylesheets, the footer script and the favicon that documents written with
+# adocent load from https://www.ciechanowiec.eu/adocent/. Maven builds them from site/ inside the Airness dev container
+# into site/target/site, which is deployed as the site root, so every file keeps its address.
+name: 'Pages'
+
+on:
+  push:
+    branches:
+      - 'main'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a newer push waits for the running one instead of cancelling it half-deployed.
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - name: 'Checkout'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The dev container binds its Maven repository to this runner directory, so the cache serves the build inside.
+      - name: 'Cache the Maven repository'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: pages-maven-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            pages-maven-${{ runner.os }}-${{ runner.arch }}-
+      # Airness fails every CI build that runs outside the dev container the managed files under .devcontainer
+      # describe, because only there does the build run the toolchain .airness/toolchain.properties pins. The
+      # managed script starts it, so this step stays as it is when Airness changes the toolchain.
+      - name: 'Start the dev container'
+        # The mirror of the toolchain archives, when the repository has one, in a secret that masks the credentials
+        # its address may carry. Only this step installs the toolchain, so only it receives the secret.
+        env:
+          AIRNESS_TOOLCHAIN_MIRROR: ${{ secrets.AIRNESS_TOOLCHAIN_MIRROR }}
+        run: sh .devcontainer/ci-start.sh
+      # The node-run execution of the root pom.xml builds the site in generate-resources, after the locked
+      # dependencies of site/ are installed with the pinned Node and pnpm. The workspace is bound into the dev
+      # container, so the site lands in site/target/site on the runner. The site needs no other module, so none is
+      # built.
+      - name: 'Build the site'
+        run: devcontainer exec --workspace-folder . mvn --batch-mode --non-recursive generate-resources
+      - name: 'Upload the site'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: 'site/target/site'
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: 'github-pages'
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 'Deploy the site'
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

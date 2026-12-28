@@ -38,6 +38,8 @@ Each directory a module lists in `airness.node.projects` is a node project. In i
 
 A release sends `adocent` and `adocent-maven-plugin` to Maven Central and offers the standalone JAR as a GitHub Release. The models have a release of their own through the same workflow. After changing them, raise the version in `adocent-models/pom.xml` and `adocent-models.version` in `adocent/pom.xml` together, run `mvn clean verify -Pextended -Padocent-models`, which tests adocent with models that are not published yet, and publish them. Until then a build without the profile fails. Maven Central counts every file and byte of a release against a monthly limit, so the workflow leaves the standalone module out, and `adocent-models` leaves the models out of its sources.
 
+The directory `site/` is a node project of the root module. It builds what the default document fragments load from `https://www.ciechanowiec.eu/adocent/`: the style sheets, the footer script, the favicon, and the fonts. The Pages workflow publishes it after every push to `main`, without a release, and every HTML page that exists loads it. Keep the names of the published files, and keep them working for pages exported earlier.
+
 ## Usage contracts
 
 - Keep writer-facing instructions and reference material in the manual. Keep maintainer guidance here.

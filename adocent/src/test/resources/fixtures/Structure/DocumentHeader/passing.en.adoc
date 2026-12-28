@@ -13,9 +13,9 @@
 :iconfont-remote!:
 :linkcss:
 :sourcedir: {docdir}
-:stylesdir: https://www.ciechanowiec.eu/linux_mantra/
+:stylesdir: https://www.ciechanowiec.eu/adocent/
 :stylesheet: adoc-css-style.css
-:favicon: https://www.ciechanowiec.eu/linux_mantra/favicon.png
+:favicon: https://www.ciechanowiec.eu/adocent/favicon.png
 :source-highlighter: rouge
 :rouge-css: style
 :!table-caption:

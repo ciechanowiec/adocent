@@ -24,7 +24,7 @@ class RequiredHeaderTest {
 
     private static final String PREFIX = "The document.header required document fragment ";
 
-    private static final String FAVICON = ":favicon: https://www.ciechanowiec.eu/linux_mantra/favicon.png";
+    private static final String FAVICON = ":favicon: https://www.ciechanowiec.eu/adocent/favicon.png";
 
     @Test
     void acceptsTheBuiltInDefaultFragment() {
@@ -115,7 +115,7 @@ class RequiredHeaderTest {
             ":email: herman@ciechanowiec.eu|`:email:` with a nonblank value",
             ":!example-caption:|`:!example-caption:`",
             ":idseparator: -|`:idseparator: -`",
-            ":favicon: https://www.ciechanowiec.eu/linux_mantra/favicon.png|`:favicon:` with an https:// address"
+            ":favicon: https://www.ciechanowiec.eu/adocent/favicon.png|`:favicon:` with an https:// address"
         }
     )
     void refusesAFragmentWithoutARequiredAttribute(String line, String expected) {

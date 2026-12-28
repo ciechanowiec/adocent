@@ -20,6 +20,6 @@ SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
 
 ifdef::backend-html5[]
 ++++
-<script src="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo-footer.js"></script>
+<script src="https://www.ciechanowiec.eu/adocent/adoc-docinfo-footer.js"></script>
 ++++
 endif::[]

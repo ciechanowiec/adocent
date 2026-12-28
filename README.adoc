@@ -14,9 +14,9 @@
 :iconfont-remote!:
 :linkcss:
 :sourcedir: {docdir}
-:stylesdir: https://www.ciechanowiec.eu/linux_mantra/
+:stylesdir: https://www.ciechanowiec.eu/adocent/
 :stylesheet: adoc-css-style.css
-:favicon: https://www.ciechanowiec.eu/linux_mantra/favicon.png
+:favicon: https://www.ciechanowiec.eu/adocent/favicon.png
 :source-highlighter: rouge
 :rouge-css: style
 :!table-caption:
@@ -29,7 +29,7 @@
 ifdef::backend-html5[]
 ifndef::env-github[]
 ++++
-<link href="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo.css" rel="stylesheet">
+<link href="https://www.ciechanowiec.eu/adocent/adoc-docinfo.css" rel="stylesheet">
 <style>
     table.tableblock {
         table-layout: fixed;
@@ -584,6 +584,7 @@ include::adocent/src/main/resources/reference/document-header.json[]
 . [[icon-font]]Every `header` xref:#required-document-fragment[fragment] declares `:icons: font`. The default fragment also declares `:iconfont-remote!:`, so Asciidoctor loads the icon style sheet `font-awesome.css` from the remote styles directory instead of a public content delivery network.
 . [[favicon]]Every `header` xref:#required-document-fragment[fragment] declares `:favicon:` with an `https://` address. A browser shows that icon beside the title of the HTML page. The default fragment names `favicon.png` in the remote styles directory. To use another icon, publish it at an `https://` address and declare that address in the configured fragment and in each document. Configuration validation rejects a relative path, because the path would depend on the folder of each document and would break in a page sent outside the repository.
 . [[html-fragments]]The `htmlPreamble` and `htmlFooter` xref:#required-document-fragment[fragments] hold the conditional HTML content. Preserve their blank-line boundaries and position. The default `htmlFooter` fragment loads one script from the remote styles directory. With the default fragments, the HTML page loads its style sheets, fonts, scripts, and icon from that directory alone.
+. The remote styles directory is `https://www.ciechanowiec.eu/adocent/`. An existing HTML page shows a change to its files without a new export.
 . [[about-section]]The `about` xref:#required-document-fragment[fragment] defines the About section that identifies the writing tools and commands.
 . The xref:#about-section[About section] remains needed in the source even when export omits it. The section xref:#export-settings[] explains retaining that section in an exported document.
 
@@ -1706,7 +1707,7 @@ adocent watch "{docname}{docfilesuffix}"
 ifdef::backend-html5[]
 ifndef::env-github[]
 ++++
-<script src="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo-footer.js"></script>
+<script src="https://www.ciechanowiec.eu/adocent/adoc-docinfo-footer.js"></script>
 ++++
 endif::[]
 endif::[]
