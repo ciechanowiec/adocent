@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -15,6 +16,9 @@ import tools.jackson.databind.JsonNode;
  *
  * <p>A header fragment also has to declare the attributes {@link RequiredHeader} requires of every
  * document header.
+ *
+ * <p>No fragment may name the address the files of the default fragments were published at before,
+ * because that address is going away and a page that loads it would lose its look.
  *
  * <p>Only a fragment the entry actually supplies is checked. A fragment left out is not wrong, it
  * merely falls through to the next place of the configuration resolution sequence.
@@ -37,11 +41,28 @@ record DocumentFragments(JsonNode document) {
 
     private static final String HEADING = "== ";
 
+    private static final String DEPRECATED = "ciechanowiec.eu/linux_mantra";
+
+    private static final String CURRENT = "ciechanowiec.eu/adocent";
+
     void validated() {
+        Stream.of("header", "htmlPreamble", "about", "htmlFooter").forEach(this::current);
         this.supplied("header").ifPresent(DocumentFragments::header);
         this.conditional("htmlPreamble");
         this.conditional("htmlFooter");
         this.supplied("about").ifPresent(DocumentFragments::about);
+    }
+
+    private void current(String key) {
+        this.supplied(key).filter(text -> text.contains(DEPRECATED)).ifPresent(
+            _ -> {
+                throw new FailedRunException(
+                    "The document.%s required document fragment names the deprecated address %s. ".formatted(
+                        key, DEPRECATED
+                    ) + "Write %s there and in every document of the project".formatted(CURRENT)
+                );
+            }
+        );
     }
 
     private static void header(String text) {

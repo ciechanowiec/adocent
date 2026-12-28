@@ -12,6 +12,7 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class DocumentFragmentsTest {
@@ -21,6 +22,9 @@ class DocumentFragmentsTest {
      * rather than by every test. What a test writes is only the part that test is about.
      */
     private static final String DECLARED = "version: " + new JarVersion().reported() + "\n";
+
+    private static final String DEPRECATED = "The document.%s required document fragment names the deprecated address "
+        + "ciechanowiec.eu/linux_mantra. Write ciechanowiec.eu/adocent there and in every document of the project";
 
     @ParameterizedTest
     @ValueSource(strings = {"htmlPreamble", "htmlFooter"})
@@ -60,6 +64,47 @@ class DocumentFragmentsTest {
                 """.formatted(written)
         );
         assertDoesNotThrow(() -> new ProjectConfiguration(workspace).validated());
+    }
+
+    /*
+     * Each configuration is valid once the address is current, so the refusal is owed to the address alone.
+     */
+    @ParameterizedTest
+    @CsvSource({"htmlPreamble, ''", "htmlFooter, ''", "htmlPreamble, languages.pl", "htmlFooter, languages.pl"})
+    @SneakyThrows
+    void refusesTheDeprecatedAddressOfTheDefaultFiles(String key, String language, @TempDir Path workspace) {
+        String written = """
+            document:
+              %s: |-
+                ifdef::backend-html5[]
+                ++++
+                <script src="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo-footer.js"></script>
+                ++++
+                endif::[]
+            """.formatted(key);
+        String placed = language.isEmpty() ? written : "languages:\n  pl:\n" + written.indent(4);
+        configured(workspace, placed);
+        FailedRunException failure = assertThrows(
+            FailedRunException.class, () -> new ProjectConfiguration(workspace).validated()
+        );
+        assertEquals(DEPRECATED.formatted(key), failure.getMessage());
+        configured(workspace, placed.replace("linux_mantra", "adocent"));
+        assertDoesNotThrow(() -> new ProjectConfiguration(workspace).validated());
+    }
+
+    @Test
+    @SneakyThrows
+    void refusesTheDeprecatedAddressInTheHeader(@TempDir Path workspace) {
+        String header = new BuiltInDefaults().fragment("header").orElseThrow();
+        configured(
+            workspace,
+            "document:\n  header: |-\n" + header.replace("ciechanowiec.eu/adocent", "ciechanowiec.eu/linux_mantra")
+                .indent(4)
+        );
+        FailedRunException failure = assertThrows(
+            FailedRunException.class, () -> new ProjectConfiguration(workspace).validated()
+        );
+        assertEquals(DEPRECATED.formatted("header"), failure.getMessage());
     }
 
     @Test
