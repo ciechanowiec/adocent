@@ -30,10 +30,10 @@ class PolishConcretenessTest {
     @ParameterizedTest
     @ValueSource(
         strings = {
-            "Kierujemy się wartościami, takimi jak uczciwość, odpowiedzialność i pasja.",
+            "Kierujemy się wartościami, takimi jak uczciwość, godność, odpowiedzialność, zaangażowanie i pasja.",
             "Autor analizuje sens cierpienia w kontekście nadziei i odpowiedzialności moralnej.",
             "Nowa marka odzwierciedla naszą tożsamość, ambicje i zaangażowanie w zrównoważony rozwój.",
-            "Priorytetem jest optymalizacja procesów oraz maksymalizacja wartości dla interesariuszy."
+            "Strategicznym priorytetem jest ciągła optymalizacja procesów i maksymalizacja wartości dla interesariuszy."
         }
     )
     void objectsToASentenceBuiltFromAbstractWords(String sentence) {
@@ -53,6 +53,21 @@ class PolishConcretenessTest {
     )
     void acceptsLegalReportAndInstructionSentences(String sentence) {
         assertEquals(List.of(), new LanguageText(this.root, Language.POLISH).checked(rule(), sentence), sentence);
+    }
+
+    /*
+     * The sentences differ in one abstract word, which brings the second one to seven graded words.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Nasze wartości to uczciwość, godność, odpowiedzialność, zaangażowanie i pasja.|0",
+            "Nasze wartości to uczciwość, godność, odpowiedzialność, zaangażowanie, szacunek i pasja.|1"
+        }
+    )
+    void judgesOnlyASentenceWithSevenGradedWords(String sentence, int expected) {
+        assertEquals(expected, new LanguageText(this.root, Language.POLISH).checked(rule(), sentence).size(), sentence);
     }
 
     @ParameterizedTest

@@ -226,8 +226,6 @@ Autor planu miasta z 1923 r. jest nieznany.
 [[twierdzenia-ogolne-bez-wyjatkow]]
 === Sformułowania ogólne tylko dla twierdzeń zawsze obowiązujących
 
-// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
-// adocent-disable-next-line Readability.ConcreteVocabulary
 Twierdzenie sformułowane jako ogólne obowiązuje w każdym przypadku, który obejmuje. Jeśli obowiązuje tylko w określonych warunkach lub ma wyjątki, wskazuje te ograniczenia. Przypadku przykładowego nie formułuje się jako twierdzenia ogólnego. Ma on etykietę przykładu zgodnie z xref:#oznaczanie-przypadkow-przykladowych[regułami dotyczącymi przypadków przykładowych].
 
 [.bad-example]
@@ -832,7 +830,7 @@ Okres wypowiedzenia to czas między zawiadomieniem o zakończeniu umowy a datą 
 ----
 ====
 +
-[.good-example,adocent-disable-next-line="Readability.ConcreteVocabulary"]
+[.good-example]
 .{good-icon} Dobry przykład: tematy nadrzędne i podrzędne
 ====
 [source,asciidoc]
@@ -1306,8 +1304,6 @@ Napis przy wejściu brzmi "[.lang-en]#Free admission#".
 [[konkretne-slownictwo]]
 ==== Konkretne opisy zamiast niejasnych etykiet
 
-// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
-// adocent-disable-next-line Readability.ConcreteVocabulary
 Sformułowanie jest na tyle konkretne, by mieć jedno jasne znaczenie w kontekście. Sformułowanie opisuje, co dany obiekt robi lub zapewnia, zamiast używać bez wyjaśnienia niejasnych etykiet, takich jak _elastyczny_, _solidny_, _nowoczesny_, _bezproblemowy_ lub _inteligentny_.
 
 [.bad-example]
@@ -1327,8 +1323,6 @@ Członkowie mogą korzystać z basenu codziennie od 06:00 do 22:00. Opłata mies
 [[proste-nazwy]]
 ==== Proste terminy zamiast rozbudowanych synonimów
 
-// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
-// adocent-disable-next-line Readability.ConcreteVocabulary
 . Dokument używa utrwalonego, prostego terminu, gdy ma on to samo znaczenie co termin bardziej rozbudowany. Inny termin jest uzasadniony tylko wtedy, gdy wyraża rzeczywistą różnicę znaczenia.
 +
 [.bad-example]
@@ -3206,7 +3200,6 @@ Ten przegląd wyszukuje stwierdzenia, które sobie przeczą, i rozstrzyga każd�
 . Zbierz stwierdzenia, które formułuje dokument, w tym te w tekście, nagłówkach, listach, tabelach, xref:#tresc-streszczenia[streszczeniu], przykładach, diagramach, podpisach i kodzie. Pogrupuj je według tematów. Stwierdzenie dotyczące kilku tematów należy do grupy każdego z nich.
 . Porównaj stwierdzenia w każdej grupie zgodnie z xref:#regula-spojnosci[regułą spójności] i zapisz każdą znalezioną sprzeczność.
 // Nazwy pojęć w tym zdaniu są dokładne, choć abstrakcyjne.
-// adocent-disable-next-line Readability.ConcreteVocabulary
 . Rozstrzygnij każdą sprzeczność i popraw każde stwierdzenie niezgodne z rozstrzygnięciem. O każdą nierozstrzygniętą sprzeczność zapytaj zlecającego. Gdy jego odpowiedź również jej nie rozstrzyga, oznacz sporną kwestię jako nieznaną zgodnie z xref:#zakaz-wymyslania-faktow[zakazem wymyślania faktów].
 
 [.bad-example]

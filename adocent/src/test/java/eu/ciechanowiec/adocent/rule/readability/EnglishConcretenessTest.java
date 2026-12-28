@@ -41,8 +41,8 @@ class EnglishConcretenessTest {
     @ParameterizedTest
     @ValueSource(
         strings = {
-            "Our values are integrity, responsibility, commitment and passion for excellence.",
-            "The priority is the optimization of processes and the maximization of value for stakeholders.",
+            "Our values are integrity, honesty, responsibility, commitment and passion for excellence.",
+            "The strategic priority is the optimization of processes and the maximization of value for stakeholders.",
             "Digital transformation unlocks synergies and drives sustainable value creation.",
             "Our strategic vision drives sustainable success and meaningful engagement."
         }
@@ -64,6 +64,21 @@ class EnglishConcretenessTest {
     )
     void acceptsLegalReportAndInstructionSentences(String sentence) {
         assertEquals(0, this.findings(sentence), sentence);
+    }
+
+    /*
+     * The sentences differ in one abstract word, which brings the second one to seven graded words.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Honesty, integrity, commitment, responsibility and dignity matter.|0",
+            "Honesty, integrity, commitment, responsibility, loyalty and dignity matter.|1"
+        }
+    )
+    void judgesOnlyASentenceWithSevenGradedWords(String sentence, int expected) {
+        assertEquals(expected, this.findings(sentence), sentence);
     }
 
     @ParameterizedTest

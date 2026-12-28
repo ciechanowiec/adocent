@@ -16,9 +16,9 @@ import java.util.Optional;
 /**
  * Rejects a sentence whose graded words are more abstract on average than the configured cap.
  *
- * <p>A sentence carrying fewer than five graded words is left alone, because a mean over four
- * figures says more about which words the list happens to know than about the prose. The
- * specification fixes that floor, so it is not a setting a project can move.
+ * <p>A sentence carrying fewer than seven graded words is left alone, because one or two words decide
+ * a mean over so few figures, and plain sentences then exceed the cap. The specification fixes that
+ * floor, so it is not a setting a project can move.
  *
  * <p>An italic span is scored rather than blanked out. A term written in italics could be read as a
  * term the sentence names rather than one it uses, but the specification fixes the contexts a rule
@@ -29,7 +29,7 @@ import java.util.Optional;
  */
 record ConcreteVocabulary(EffectiveConfiguration configuration) implements BuiltInCheck {
 
-    private static final int GRADED_FLOOR = 5;
+    private static final int GRADED_FLOOR = 7;
 
     @Override
     public RuleId id() {

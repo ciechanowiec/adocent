@@ -2,7 +2,7 @@
   {
     "path": "failing.en.adoc",
     "rule": "Readability.ConcreteVocabulary",
-    "message": "Sentence averages 77.2 of 100 in abstractness over 6 graded words, exceeding the cap of 68; anchor it in terms a reader can picture",
+    "message": "Sentence averages 76.1 of 100 in abstractness over 9 graded words, exceeding the cap of 68; anchor it in terms a reader can picture",
     "line": 3,
     "column": 1,
     "severity": "error"

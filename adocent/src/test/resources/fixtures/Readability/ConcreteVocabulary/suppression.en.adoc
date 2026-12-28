@@ -1,4 +1,4 @@
 = Title
 
 // adocent-disable-next-line Readability.ConcreteVocabulary
-The abstraction of the concept in this context is an aspect of the notion of the paradigm.
+The abstraction of the underlying concept in this theoretical context is an aspect of the general notion of the paradigm.
