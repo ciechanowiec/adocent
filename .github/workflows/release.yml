@@ -147,12 +147,16 @@ jobs:
         run: |
           set -eu
           if [ "$SUBJECT" = 'adocent' ]; then
-            set -- pom.xml adocent/pom.xml adocent-standalone/pom.xml adocent-maven-plugin/pom.xml
+            # Maven reads the modules together, because one of them imports another at the version being released,
+            # which Maven Central doesn't have yet.
+            selection='--projects'
+            set -- . adocent adocent-standalone adocent-maven-plugin
             if ! grep --quiet --line-regexp --fixed-strings "version: $RELEASE_VERSION" .adocent/adocent.yaml; then
               echo ".adocent/adocent.yaml does not declare the version $RELEASE_VERSION." >&2
               exit 1
             fi
           else
+            selection='--file'
             set -- adocent-models/pom.xml
             # Only a build in which adocent names this version tests these models rather than the published ones.
             if ! grep --quiet --fixed-strings "<adocent-models.version>$RELEASE_VERSION</adocent-models.version>" adocent/pom.xml; then
@@ -160,16 +164,16 @@ jobs:
               exit 1
             fi
           fi
-          for pom in "$@"; do
+          for module in "$@"; do
             # Maven prints its errors to the standard output this step captures, so a failure prints the capture.
             if ! declared_version="$(devcontainer exec --workspace-folder . \
-              mvn --quiet --non-recursive --file "$pom" help:evaluate -Dexpression=project.version -DforceStdout)"; then
+              mvn --quiet "$selection" "$module" help:evaluate -Dexpression=project.version -DforceStdout)"; then
               printf '%s\n' "$declared_version" >&2
-              echo "Maven could not evaluate the version $pom declares." >&2
+              echo "Maven could not evaluate the version $module declares." >&2
               exit 1
             fi
             if [ "$declared_version" != "$RELEASE_VERSION" ]; then
-              echo "$pom declares $declared_version, not $RELEASE_VERSION." >&2
+              echo "$module declares $declared_version, not $RELEASE_VERSION." >&2
               exit 1
             fi
           done
