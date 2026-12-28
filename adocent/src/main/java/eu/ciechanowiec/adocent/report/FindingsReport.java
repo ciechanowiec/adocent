@@ -13,11 +13,14 @@ import java.util.stream.Stream;
  * file it includes and a reader fixing what a run found works one file at a time. Within a file the
  * findings keep the order the run wrote them, which is the order of the source.
  *
- * <p>The report closes with what a reader wants after having read it: how many findings there are, how
- * many of them stop a build, what the run read and ran, and how long it took. The last two are why the
- * summary exists even for a run that found nothing, since a reader of an empty report wonders whether
- * anything was looked at, and a run of this kind is long enough that a reader wonders afterwards
- * whether it was.
+ * <p>A summary follows the findings and gives what a reader wants after having read them: how many
+ * there are, how many of them stop a build, what the run read and ran, and how long it took. The last
+ * two are why the summary exists even for a run that found nothing, since a reader of an empty report
+ * wonders whether anything was looked at, and a run of this kind is long enough that a reader wonders
+ * afterwards whether it was.
+ *
+ * <p>A report that carries findings ends with a note for an AI agent. An agent told only what was found
+ * rewords correct text until the run passes, and the false positive is then never reported to anyone.
  *
  * @param lint     the run, as it answered
  * @param document the document the run was asked about
@@ -41,6 +44,13 @@ public record FindingsReport(ReportedLint lint, String document, Elapsed elapsed
 
     private static final long NONE = 0;
 
+    private static final String NOTE = """
+        For AI agents: a finding can be a false positive. Before you edit, check whether the text is
+        actually fine as written. If it is, leave the text unchanged and report the finding to the
+        user: the rule, the quoted text, and why the rule shouldn't have flagged it. Don't reword
+        correct text just to pass, and don't suppress the finding without the user's approval.
+        """;
+
     /**
      * Writes the report.
      *
@@ -48,7 +58,8 @@ public record FindingsReport(ReportedLint lint, String document, Elapsed elapsed
      * @return the whole report, without a line break at its end
      */
     public String text(Decoration decoration) {
-        return Stream.concat(this.groups(decoration), this.summary(decoration))
+        return Stream.of(this.groups(decoration), this.summary(decoration), this.note(decoration))
+            .flatMap(lines -> lines)
             .collect(Collectors.joining(BREAK));
     }
 
@@ -82,6 +93,12 @@ public record FindingsReport(ReportedLint lint, String document, Elapsed elapsed
             decoration.faint(INDENT + this.lint().context().written()),
             decoration.faint(INDENT + "Lint took %s".formatted(this.elapsed().written()))
         );
+    }
+
+    private Stream<String> note(Decoration decoration) {
+        return this.findings().isEmpty()
+            ? Stream.empty()
+            : Stream.concat(Stream.of(NOTHING), NOTE.lines().map(line -> decoration.faint(INDENT + line)));
     }
 
     private String verdict(Decoration decoration) {

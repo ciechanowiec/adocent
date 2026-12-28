@@ -19,6 +19,14 @@ class FindingsReportTest {
 
     private static final String ESCAPE = "\033[";
 
+    private static final String NOTE = """
+
+          For AI agents: a finding can be a false positive. Before you edit, check whether the text is
+          actually fine as written. If it is, leave the text unchanged and report the finding to the
+          user: the rule, the quoted text, and why the rule shouldn't have flagged it. Don't reword
+          correct text just to pass, and don't suppress the finding without the user's approval.\
+        """;
+
     private static final Elapsed TOOK = new Elapsed(Duration.ofMillis(20_401));
 
     private static final Decoration PLAIN = new Decoration(false);
@@ -103,13 +111,27 @@ class FindingsReportTest {
     void statesWhatTheRunReadAndRanUnderTheVerdict() {
         String expected = "  English · 94 applied rules · 2,140 words in 132 sentences · about 1 printed page";
         assertEquals(expected, written(List.of()).get(1));
-        assertEquals(expected, written(List.of(REPEATED)).get(written(List.of(REPEATED)).size() - 2));
+        assertEquals(expected, summarized(written(List.of(REPEATED))).get(1));
     }
 
     @Test
-    void closesEveryReportWithHowLongTheRunTook() {
-        assertTrue(written(List.of(REPEATED)).getLast().contains("Lint took 20.4s"));
+    void closesEverySummaryWithHowLongTheRunTook() {
+        assertTrue(summarized(written(List.of(REPEATED))).getLast().contains("Lint took 20.4s"));
         assertTrue(written(List.of()).getLast().contains("Lint took 20.4s"));
+    }
+
+    /*
+     * A warning can be as wrong as an error, so the note follows either of them.
+     */
+    @Test
+    void endsAReportOfAnyFindingWithTheNoteOnFalsePositives() {
+        assertTrue(report(List.of(REPEATED)).text(PLAIN).endsWith(NOTE), report(List.of(REPEATED)).text(PLAIN));
+        assertTrue(report(List.of(ROUNDED)).text(PLAIN).endsWith(NOTE), report(List.of(ROUNDED)).text(PLAIN));
+    }
+
+    @Test
+    void leavesTheNoteOutWhenThereIsNoFindingToDoubt() {
+        assertFalse(report(List.of()).text(PLAIN).contains("false positive"));
     }
 
     /*
@@ -135,7 +157,15 @@ class FindingsReportTest {
     }
 
     private static String summary(List<String> lines) {
-        return lines.get(lines.size() - 3);
+        return summarized(lines).getFirst();
+    }
+
+    /*
+     * The three lines of the summary, which stand before the note that ends a report with findings.
+     */
+    private static List<String> summarized(List<String> lines) {
+        int end = lines.size() - NOTE.lines().toList().size();
+        return lines.subList(end - 3, end);
     }
 
     private static int indent(String line) {

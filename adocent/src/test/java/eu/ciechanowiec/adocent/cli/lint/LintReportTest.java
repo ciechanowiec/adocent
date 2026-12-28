@@ -38,6 +38,7 @@ class LintReportTest {
         assertTrue(outcome.output().contains("'is not' writes out in full"), outcome.output());
         assertTrue(outcome.output().contains("1 finding in " + DOCUMENT), outcome.output());
         assertTrue(outcome.output().contains("Lint took"), outcome.output());
+        assertTrue(outcome.output().contains("a finding can be a false positive"), outcome.output());
     }
 
     @Test

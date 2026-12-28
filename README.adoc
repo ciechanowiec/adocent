@@ -66,6 +66,7 @@ Don't run adocent usage during routine writing. Use it only for a specific usage
 that command help and lint diagnostics don't resolve. Save its output to a temporary file and read
 only the relevant sections. Don't load the full output into your context.
 Run adocent lint on the document and resolve its findings.
+If a finding is a false positive, leave the text unchanged and report the finding to me.
 Verify the evidence and inspect the rendered document before delivery.
 ----
 . After writing, ask the AI agent to run the xref:#review-skill[review skill] on the document.
@@ -318,7 +319,7 @@ Run guideline-review on the full README.adoc
 . To check the document against rule sections that the rule list doesn't name, name them in the request. The review then checks the named rule sections instead of the listed review checks.
 . The AI agent gives each listed review check to a separate subagent, which reports violations without editing. An AI agent that can't start subagents runs the review checks itself.
 . After the review checks, the AI agent asks the author all its questions at once and applies the corrections. It repeats the review checks, questions, and corrections until a round finds nothing, for at most three rounds.
-. After the last round, the AI agent runs the listed review procedures, lints the document, and reports the corrections, the author's decisions, and the violations left open.
+. After the last round, the AI agent runs the listed review procedures, lints the document, and reports the corrections, the author's decisions, the violations left open, and any xref:#false-positive[false positives].
 
 [[synchronization]]
 === Synchronization
@@ -398,6 +399,8 @@ adocent usage > /tmp/adocent-usage.adoc
 
 . Human-readable reports describe the result and the work performed. xref:#lint-command[Lint] reports identify the xref:#document-language[document language], the applied xref:#rule[rule] count, prose counts, estimated printed pages, and xref:#finding[findings]. xref:#rules-command[Rule reports] list the rules available under the current xref:#configuration-file[project settings], with their effective setting values for each applicable language.
 . [[finding-severity]]A xref:#finding[finding]'s severity is its error or warning level. The exit meanings are defined in the xref:#command-catalog[command catalog]. A warning alone doesn't make xref:#lint-command[lint] return an error status. [[operational-failure]]An operational failure means the command couldn't finish its assessment, so it isn't a successful lint result.
+. A [[false-positive]]_false positive_ is a xref:#finding[finding] about text that is correct as written. An AI agent leaves such text unchanged and reports the false positive to the user, with the xref:#rule[rule], the quoted text, and the reason. It doesn't add a xref:#suppression[suppression] without the user's approval.
+. A human-readable xref:#lint-command[lint] report that contains findings ends with a note that tells AI agents how to handle a xref:#false-positive[false positive]. The xref:#machine-answer[machine-readable result] doesn't contain the note.
 . An xref:#operational-failure[operational failure] writes a diagnostic to standard error and no result to standard output. A xref:#preview[preview] command that fails after startup retains the report it already printed. Interrupting the preview uses the operating system's signal status.
 . [[machine-answer]]Use `--json` with xref:#lint-command[`lint`] or xref:#rules-command[`rules`] when another program needs the answer. The result contains no terminal coloring or success marker. For example, preserve both the answer and the command's status:
 +
