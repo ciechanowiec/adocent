@@ -41,6 +41,9 @@ jobs:
       - name: 'List the libraries the Maven repository was restored with'
         run: |
           mkdir -p ~/.m2/repository
+          # Maven notes a library Maven Central lacked and doesn't ask for it again that day. A note kept from the
+          # run before a release would hide what the release published.
+          find ~/.m2/repository -type f -name '*.lastUpdated' -delete
           find ~/.m2/repository -type f \( -name '*.jar' -o -name '*.pom' \) | sort > "${RUNNER_TEMP}/maven-restored"
 
       # Airness refuses a CI build outside the dev container its pinned .devcontainer files describe. The managed
