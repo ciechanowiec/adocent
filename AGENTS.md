@@ -45,7 +45,7 @@ A release sends `adocent` and `adocent-maven-plugin` to Maven Central and offers
 - The JSON catalogs describe what adocent accepts and checks. Java implements their behavior. Do not introduce reflective command dispatch or project-configurable catalog replacement.
 - `adocent/src/main/resources/reference/adocent.schema.json` is the canonical schema shared by the manual and runtime validation. Initialization does not copy the schema into a writing project's `.adocent/`.
 - The project-file catalog declares the layout that lint requires. Change the layout there. Airness pins `.editorconfig` and `.gitattributes` byte for byte, so the settings the catalog requires of them must stay ones that the pinned files have.
-- Initialization templates remain under `adocent/src/main/resources/initialization/`. The starter README is a writer's document template, distinct from this repository's product manual.
+- Initialization templates remain under `adocent/src/main/resources/initialization/`. The starter README is a writer's document template, distinct from this repository's product manual, and is stored as `README.adoc.asset` so that a search for every `README.adoc` doesn't find it.
 - A catalog entry that references localized wording uses the stable identifiers from `wording.json`. Preserve their identity across languages. Keep source titles and quoted evidence untranslated.
 
 ## Runtime boundaries

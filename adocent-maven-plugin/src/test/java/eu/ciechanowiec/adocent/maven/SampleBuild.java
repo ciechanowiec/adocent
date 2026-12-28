@@ -51,6 +51,30 @@ record SampleBuild(Path workspace) {
     }
 
     /**
+     * Sets a writing project up whose plugin lints the given documents only where Maven is started.
+     *
+     * @param workspace the directory to hold the project
+     * @param documents the documents the plugin is configured with
+     * @return the project
+     */
+    static SampleBuild lintingOnceAtTheRoot(Path workspace, String... documents) {
+        return declaring(
+            workspace, listed("document", documents) + "<runOnlyAtExecutionRoot>true</runOnlyAtExecutionRoot>", "lint"
+        );
+    }
+
+    /**
+     * Sets a writing project up whose plugin reports the errors of the given documents without failing.
+     *
+     * @param workspace the directory to hold the project
+     * @param documents the documents the plugin is configured with
+     * @return the project
+     */
+    static SampleBuild reporting(Path workspace, String... documents) {
+        return declaring(workspace, listed("document", documents) + "<failOnError>false</failOnError>", "lint");
+    }
+
+    /**
      * Sets a writing project up whose plugin lints and exports the given documents.
      *
      * @param workspace the directory to hold the project
@@ -146,6 +170,31 @@ record SampleBuild(Path workspace) {
         return Files.createDirectories(directory).resolve(
             "%s-%s.jar".formatted(artifact.getArtifactId(), artifact.getVersion())
         );
+    }
+
+    /**
+     * Adds a module that inherits everything the project declares.
+     *
+     * @return the directory of the module
+     */
+    @SneakyThrows
+    Path withModule() {
+        Path module = Files.createDirectory(this.project().resolve("module"));
+        Files.writeString(
+            module.resolve("pom.xml"), """
+                <project xmlns="http://maven.apache.org/POM/4.0.0">
+                  <modelVersion>4.0.0</modelVersion>
+                  <parent><groupId>sample</groupId><artifactId>sample</artifactId><version>1</version></parent>
+                  <artifactId>module</artifactId>
+                  <packaging>pom</packaging>
+                </project>
+                """
+        );
+        Path pom = this.project().resolve("pom.xml");
+        Files.writeString(
+            pom, Files.readString(pom).replace("<build>", "<modules><module>module</module></modules><build>")
+        );
+        return module;
     }
 
     Path project() {

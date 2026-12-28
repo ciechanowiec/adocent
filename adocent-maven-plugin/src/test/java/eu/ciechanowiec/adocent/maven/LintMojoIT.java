@@ -47,6 +47,20 @@ class LintMojoIT {
         assertTrue(outcome.output().contains("adocent found errors in " + FAULTY + " "), outcome.output());
     }
 
+    @SneakyThrows
+    @Test
+    void onlyReportsErrorsWhenTheyDoNotFailTheBuild(@TempDir Path workspace) {
+        SampleBuild build = SampleBuild.reporting(workspace, FAULTY);
+        String starter = Files.readString(build.project().resolve(CLEAN));
+        Files.writeString(build.project().resolve(FAULTY), starter + "\nSee xref:#absent[the absent section].\n");
+        SampleBuild.Outcome outcome = build.verified(Map.of());
+        assertEquals(0, outcome.code(), outcome.output());
+        assertTrue(outcome.output().contains("Markup.XrefTargets"), outcome.output());
+        assertTrue(outcome.output().contains("adocent found errors in " + FAULTY + ","), outcome.output());
+        Files.delete(build.project().resolve(FAULTY));
+        assertEquals(1, build.verified(Map.of()).code());
+    }
+
     @Test
     void saysThatADocumentCouldNotBeLinted(@TempDir Path workspace) {
         SampleBuild.Outcome outcome = SampleBuild.linting(workspace, "absent.adoc").verified(Map.of());
@@ -111,6 +125,42 @@ class LintMojoIT {
 
     @SneakyThrows
     @Test
+    void reportsAProblemOfTheWholeProjectOnce(@TempDir Path workspace) {
+        String second = "second.adoc";
+        SampleBuild build = SampleBuild.linting(workspace, CLEAN, second);
+        Files.copy(build.project().resolve(CLEAN), build.project().resolve(second));
+        Files.writeString(build.project().resolve(".gitattributes"), "*.java text\n");
+        SampleBuild.Outcome outcome = build.verified(Map.of());
+        assertEquals(1, reported(outcome, "Run '" + SampleBuild.INIT_COMMAND + "' in "), outcome.output());
+        assertTrue(
+            outcome.output().contains("adocent could not lint %s, %s".formatted(CLEAN, second)), outcome.output()
+        );
+    }
+
+    /*
+     * The module inherits the plugin and holds a document of its own, which the run at the root reads.
+     */
+    @SneakyThrows
+    @Test
+    void lintsTheDocumentsOfEveryModuleOnceAtTheRoot(@TempDir Path workspace) {
+        SampleBuild build = SampleBuild.lintingOnceAtTheRoot(workspace, "**/README.adoc");
+        Files.copy(build.project().resolve(CLEAN), build.withModule().resolve(CLEAN));
+        SampleBuild.Outcome outcome = build.verified(Map.of());
+        assertEquals(0, outcome.code(), outcome.output());
+        assertEquals(1, reported(outcome, "No findings in " + CLEAN), outcome.output());
+        assertEquals(1, reported(outcome, "No findings in module/" + CLEAN), outcome.output());
+        assertEquals(1, reported(outcome, "adocent has no document to lint in this module"), outcome.output());
+    }
+
+    @Test
+    void passesABuildWhosePatternMatchesNoDocument(@TempDir Path workspace) {
+        SampleBuild.Outcome outcome = SampleBuild.linting(workspace, "**/absent.adoc").verified(Map.of());
+        assertEquals(0, outcome.code(), outcome.output());
+        assertEquals(1, reported(outcome, "adocent has no document to lint in this module"), outcome.output());
+    }
+
+    @SneakyThrows
+    @Test
     void showsTheFindingsThatFailAQuietBuild(@TempDir Path workspace) {
         SampleBuild build = SampleBuild.linting(workspace, FAULTY);
         String starter = Files.readString(build.project().resolve(CLEAN));
@@ -118,5 +168,9 @@ class LintMojoIT {
         SampleBuild.Outcome outcome = build.verified(Map.of(), "--quiet");
         assertEquals(1, outcome.code(), outcome.output());
         assertTrue(outcome.output().contains("Markup.XrefTargets"), outcome.output());
+    }
+
+    private static long reported(SampleBuild.Outcome outcome, String said) {
+        return outcome.output().lines().filter(line -> line.contains(said)).count();
     }
 }

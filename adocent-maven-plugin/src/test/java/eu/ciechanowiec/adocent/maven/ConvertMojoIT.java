@@ -40,6 +40,18 @@ class ConvertMojoIT {
 
     @SneakyThrows
     @Test
+    void exportsEveryDocumentAPatternMatches(@TempDir Path workspace) {
+        SampleBuild build = SampleBuild.exporting(workspace, "docx", "docs/*.adoc");
+        Files.createDirectory(build.project().resolve("docs"));
+        Files.copy(build.project().resolve(DOCUMENT), build.project().resolve(NESTED));
+        SampleBuild.Outcome outcome = build.ran(Map.of(), "package", "-DskipTests");
+        assertEquals(0, outcome.code(), outcome.output());
+        assertTrue(Files.isRegularFile(build.project().resolve(OUTPUT + "/docs/manual.docx")), outcome.output());
+        assertFalse(Files.exists(build.project().resolve(OUTPUT + "/README.docx")), outcome.output());
+    }
+
+    @SneakyThrows
+    @Test
     void exportsNothingWhenTheLintFindsAnError(@TempDir Path workspace) {
         SampleBuild build = SampleBuild.exporting(workspace, "docx", DOCUMENT);
         String starter = Files.readString(build.project().resolve(DOCUMENT));

@@ -21,7 +21,8 @@ import java.util.Arrays;
  *
  * <p>The files of an agent skill are stored under an added {@code .asset} suffix, because an agent
  * discovers a skill by its directory and would otherwise load the bundled copy as a skill of adocent
- * itself.
+ * itself. The starter document is stored under the suffix too, because a search for every
+ * {@code README.adoc} of a repository would otherwise take it for a document of adocent.
  *
  * @param path the path of the file the resource supplies, relative to the project repository root
  */
@@ -32,6 +33,8 @@ record InitializationResource(String path) {
     private static final String STORED_SUFFIX = ".asset";
 
     private static final String SKILL_DIRECTORY = ".agents/";
+
+    private static final String STARTER = "README.adoc";
 
     void copiedTo(ProjectRepository repository, SafePath target) {
         new StagedWrite(repository, target).written(this.content(), this.path());
@@ -54,6 +57,7 @@ record InitializationResource(String path) {
     }
 
     private String stored() {
-        return this.path().startsWith(SKILL_DIRECTORY) ? this.path() + STORED_SUFFIX : this.path();
+        boolean suffixed = this.path().startsWith(SKILL_DIRECTORY) || STARTER.equals(this.path());
+        return suffixed ? this.path() + STORED_SUFFIX : this.path();
     }
 }

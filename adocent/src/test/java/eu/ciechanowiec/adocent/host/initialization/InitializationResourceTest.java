@@ -93,7 +93,7 @@ class InitializationResourceTest {
      */
     @Test
     void writesTheReadmeTemplateAroundEveryFragmentOfTheDefaultConfiguration() {
-        String template = new CarriedResource("/initialization/README.adoc").text();
+        String template = new CarriedResource("/initialization/README.adoc.asset").text();
         String configuration = new CarriedResource("/initialization/.adocent/adocent.yaml").text();
         List<String> fragments = Stream.of("header", "htmlPreamble", "about", "htmlFooter")
             .map(key -> fragment(configuration, key))

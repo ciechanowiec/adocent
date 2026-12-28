@@ -415,6 +415,9 @@ printf 'Lint exit status: %s\n' "$status"
 [[maven-build]]
 === Maven Plugin
 
+[[plugin-setup]]
+==== Plugin Setup
+
 . [[maven-plugin]]The _Maven plugin_ runs the xref:#lint-command[lint] of xref:#adocent[_adocent_] within a Maven build, so a document with an error fails the build. It also exports documents and initializes a project. Maven downloads the plugin and everything it runs, so the machine needs no xref:#installer[installed launcher]. This requires a plugin version published to Maven Central.
 . The xref:#maven-plugin[plugin] requires Maven `3.9.0` or later, running on Java feature version `25`. The project itself can compile its code for an earlier Java. The supported platforms are the ones listed in the section xref:#requirements[].
 . Add the xref:#maven-plugin[plugin] to the project's `pom.xml`:
@@ -442,6 +445,10 @@ mvn adocent:init
 ----
 . Commit the files that the xref:#init-goal[`init` goal] creates. Lint never creates or repairs them, because a build server would discard the repair.
 . The plugin's version must match the xref:#configured-version[`version`] value in the xref:#configuration-file[project settings]. After changing the plugin's version, update that value and run the xref:#init-goal[`init` goal] again. When lint asks for xref:#synchronization[synchronization], its message names this goal with its full coordinates. That form also works in a directory without a `pom.xml`.
+
+[[plugin-documents]]
+==== Documents to Lint
+
 . The `lint` goal runs in the `test` phase and lints the `README.adoc` file of the module. To lint other documents, list their paths relative to the module's directory:
 +
 [source,xml,subs="verbatim"]
@@ -453,9 +460,21 @@ mvn adocent:init
     </documents>
 </configuration>
 ----
+. [[document-pattern]]A `<document>` can also hold a _document pattern_. In a pattern, `+*+` and `?` stand for characters of one name, and `**` stands for any number of directories. For example, this entry names every `README.adoc` below the module's directory:
++
+[source,xml,subs="verbatim"]
+----
+<document>**/README.adoc</document>
+----
+. A xref:#document-pattern[document pattern] doesn't match an untracked file that the repository's `.gitignore` files exclude, a symbolic link, or a file in a Git submodule. A pattern without a match doesn't fail the build, but a path without a file does.
 . Place this `<configuration>` directly in `<plugin>`. Every goal then reads it, including a goal run from the command line.
 . The goal lints every listed document before it fails the build. A warning alone doesn't fail the build. An xref:#operational-failure[operational failure] does.
+. To report errors without failing the build, set `<failOnError>` to `false`. An xref:#operational-failure[operational failure] still fails it.
 . A build that skips its tests skips the lint as well, and says so in its log. Both `-DskipTests` and `-Dmaven.test.skip=true` have this effect. They don't affect the other goals of the plugin.
+
+[[plugin-exports]]
+==== Exports, Modules, and Downloads
+
 . [[convert-goal]]The `convert` goal exports the listed documents as the xref:#convert-command[`convert` command] does. It runs only where the project declares it, in the `package` phase, so a document with an error stops the build before the export. Name the formats, `pdf`, `docx`, or both:
 +
 [source,xml,subs="verbatim"]
@@ -480,6 +499,7 @@ mvn adocent:init
 mvn adocent:convert -Dadocent.formats=pdf
 ----
 . In a project with several modules, the `lint` and `convert` goals of a xref:#maven-plugin[plugin] declared in the parent run in every module. Set `<inherited>false</inherited>` to run them only where it's declared. If several modules share one xref:#output-directory[output directory], files of one name overwrite each other, so give each module a directory of its own. The xref:#init-goal[`init` goal] runs once.
+. To run the goals only in the project where Maven starts, set `<runOnlyAtExecutionRoot>` to `true`. One run with a xref:#document-pattern[document pattern] then covers the documents of every module. A build that leaves that project out, such as one with `-pl`, skips the goals.
 . A released xref:#adocent[_adocent_] names the exact libraries it runs with. The xref:#maven-plugin[plugin] checks the SHA-256 digest of each library before it runs xref:#adocent[_adocent_]. Maven resolves the plugin and the application by their version, without this check.
 . The files that the xref:#maven-plugin[plugin] runs are resolved only when one of its goals runs, so `dependency:go-offline` doesn't download them. Before an offline build, run the `lint` goal once online with the same local Maven repository.
 
