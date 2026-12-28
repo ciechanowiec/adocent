@@ -37,12 +37,6 @@ record AboutSection(EffectiveConfiguration configuration) implements BuiltInChec
 
     private static final int ONE = 1;
 
-    /*
-     * A line number no line of a document carries, which stands for a document writing no
-     * bibliography at all and therefore leaving every section of it in the reading.
-     */
-    private static final int ABSENT = -1;
-
     @Override
     public RuleId id() {
         return StructureReading.rule("AboutSection");
@@ -67,10 +61,10 @@ record AboutSection(EffectiveConfiguration configuration) implements BuiltInChec
     private static List<Finding> raised(
         StructureReading reading, FragmentBlock block, SourcesSection bibliography, Language language
     ) {
-        int sources = bibliography.heading().map(SourceLine::number).orElse(ABSENT);
+        Optional<SourceLine> sources = bibliography.heading();
         List<Heading> sections = reading.headings().stream()
             .filter(heading -> heading.level() == LEVEL)
-            .filter(heading -> heading.line().written().number() != sources)
+            .filter(heading -> sources.filter(heading.line().written()::equals).isEmpty())
             .toList();
         List<Heading> written = sections.stream()
             .filter(

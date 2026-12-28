@@ -99,8 +99,9 @@ public record SwallowedMarkup(
      */
     private static Optional<SourceSpan> written(Paragraph paragraph) {
         return paragraph.listItem()
-            .filter(item -> item.span().startLine() == paragraph.span().startLine())
-            .map(ListItem::span);
+            .map(ListItem::span)
+            .filter(item -> item.path().equals(paragraph.span().path()))
+            .filter(item -> item.startLine() == paragraph.span().startLine());
     }
 
     private static boolean opens(SourceSpan span, StructureLine line) {

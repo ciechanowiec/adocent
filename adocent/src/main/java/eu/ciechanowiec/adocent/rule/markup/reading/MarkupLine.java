@@ -36,9 +36,12 @@ public record MarkupLine(SourceLine written, MarkupBlock block) {
     }
 
     /**
-     * Gives the one-based number of the line.
+     * Gives the one-based number of the line in the file that writes it.
      *
-     * @return where the line stands in the expanded sources
+     * <p>An include directive moves the lines below it, so this isn't the position of the line in the
+     * expanded sources.
+     *
+     * @return where the line stands in its file
      */
     public int number() {
         return this.written().number();

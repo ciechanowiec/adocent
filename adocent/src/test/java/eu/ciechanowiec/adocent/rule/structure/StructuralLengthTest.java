@@ -8,9 +8,12 @@ import eu.ciechanowiec.adocent.rule.structure.heading.HeadingLength;
 import eu.ciechanowiec.adocent.rule.structure.reading.StructureWorkspace;
 import eu.ciechanowiec.adocent.rule.structure.section.SectionBodyLength;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.Normalizer;
 import java.util.List;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -27,6 +30,8 @@ class StructuralLengthTest {
     private static final String COMPOSED = "NFC";
 
     private static final String DECOMPOSED = "NFD";
+
+    private static final String PART = "part.adoc";
 
     private static final int SECTION_CAP = 600;
 
@@ -153,6 +158,34 @@ class StructuralLengthTest {
         String body = this.words(SECTION_CAP, form);
         String document = section(body) + "\n\n=== Child\n\n" + body;
         assertEquals(List.of(), this.workspace().messages(document, SectionBodyLength::new));
+    }
+
+    /*
+     * The lines of the included file move the section to another place in the expanded sources than the one
+     * its lines have in the file.
+     */
+    @SneakyThrows
+    @Test
+    void countsTheWordsOfASectionWrittenBelowAnInclude() {
+        Files.writeString(this.root.resolve(PART), (this.word + "\n\n").repeat(9));
+        assertEquals(List.of(this.tooLong()), this.belowAnInclude());
+    }
+
+    @Test
+    void countsTheWordsOfASectionWrittenBelowAnIncludeOfAMissingFile() {
+        assertEquals(List.of(this.tooLong()), this.belowAnInclude());
+    }
+
+    private List<String> belowAnInclude() {
+        String document = "= Test\n\ninclude::" + PART + "[]\n\n== Section\n\n"
+            + this.words(SECTION_CAP + 1, Normalizer.Form.NFC);
+        return this.workspace().messages(document, SectionBodyLength::new);
+    }
+
+    private String tooLong() {
+        return WordingCatalog.carried().formatted(
+            StructureHeadingMessage.LONG_SECTION_BODY, this.language, SECTION_CAP + 1, SECTION_CAP
+        );
     }
 
     private String words(int count, Normalizer.Form form) {

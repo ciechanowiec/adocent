@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.document.prose;
 
+import eu.ciechanowiec.adocent.facts.ListItem;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import java.util.Set;
 
@@ -34,7 +35,9 @@ public record ParagraphShape(Paragraph paragraph) {
     public boolean standing() {
         boolean onItemLine = this.paragraph()
             .listItem()
-            .filter(item -> item.span().startLine() == this.paragraph().span().startLine())
+            .map(ListItem::span)
+            .filter(item -> item.path().equals(this.paragraph().span().path()))
+            .filter(item -> item.startLine() == this.paragraph().span().startLine())
             .isPresent();
         boolean independent = !onItemLine || this.sentenceShaped();
         return !this.paragraph().blockTitle() && this.paragraph().cell().isEmpty() && independent;

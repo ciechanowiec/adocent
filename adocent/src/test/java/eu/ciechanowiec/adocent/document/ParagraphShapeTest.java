@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * A paragraph stands as a sentence of its own unless it is written in a table cell or on the line of
@@ -54,6 +56,20 @@ class ParagraphShapeTest {
         Document document = parsed(root, "* one report%n+%nthe second report arrived.".formatted());
         Paragraph attached = document.body().paragraphs().getLast();
         assertTrue(new ParagraphShape(attached).standing());
+    }
+
+    /*
+     * The item stands on the third line of the document, so one of the attached paragraphs has the same line
+     * number in its own file.
+     */
+    @ParameterizedTest
+    @ValueSource(ints = {2, 3, 4})
+    @SneakyThrows
+    void readsAnIncludedParagraphAttachedToAListItemAsStanding(int line, @TempDir Path root) {
+        Files.writeString(root.resolve("part.adoc"), "\n".repeat(line - 1) + "the second report arrived.\n");
+        Document document = parsed(root, "* one report%n+%ninclude::part.adoc[]".formatted());
+        assertEquals(3, document.body().listItems().getFirst().span().startLine());
+        assertTrue(new ParagraphShape(document.body().paragraphs().getLast()).standing());
     }
 
     @ParameterizedTest

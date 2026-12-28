@@ -58,8 +58,9 @@ record ProseRun(List<MarkupLine> lines, boolean excluded) {
         Set<Integer> excluded = reading.excluded();
         List<ProseRun> runs = new ArrayList<>();
         List<MarkupLine> current = new ArrayList<>();
-        for (MarkupLine line : reading.lines()) {
-            read(line, excluded.contains(line.number()), runs, current);
+        List<MarkupLine> lines = reading.lines();
+        for (int index = 0; index < lines.size(); index++) {
+            read(lines.get(index), excluded.contains(index + 1), runs, current);
         }
         closed(runs, current, false);
         return List.copyOf(runs);

@@ -9,10 +9,13 @@ import eu.ciechanowiec.adocent.host.YamlText;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import eu.ciechanowiec.adocent.rule.structure.reading.StructureWorkspace;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedClass;
@@ -227,6 +230,25 @@ class FragmentDefectTest {
                     )
                 ),
                 AboutSection::new
+            )
+        );
+    }
+
+    /*
+     * The included section stands on the line number of its file that the bibliography has in the document.
+     */
+    @SneakyThrows
+    @Test
+    void reportsAnAboutSectionAnIncludedSectionFollows(@TempDir Path root) {
+        List<String> before = Stream.of(
+            List.of(TITLE, BLANK, ALPHA, BLANK, PROSE, BLANK), fragment("about"),
+            List.of(BLANK, "include::part.adoc[]", BLANK, "[[sources]]")
+        ).flatMap(List::stream).toList();
+        Files.writeString(root.resolve("part.adoc"), "\n".repeat(before.size()) + "== Beta\n\n" + PROSE + "\n");
+        assertEquals(
+            List.of(WordingCatalog.carried().formatted(StructureMessage.FRAGMENT_MISPLACED, this.language, "about")),
+            new StructureWorkspace(root, this.language).messages(
+                document(List.of(before, List.of("== Sources", BLANK, PROSE))), AboutSection::new
             )
         );
     }

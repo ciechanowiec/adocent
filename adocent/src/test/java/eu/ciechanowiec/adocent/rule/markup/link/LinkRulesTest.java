@@ -262,6 +262,18 @@ class LinkRulesTest {
     }
 
     /*
+     * An attribute entry isn't prose, wherever an included file moves it in the expanded sources.
+     */
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    @SneakyThrows
+    void readsNoBareAddressInAnAttributeEntryBelowAnInclude(Language language, @TempDir Path root) {
+        Files.writeString(root.resolve("part.adoc"), "Alfa.\n\n".repeat(4));
+        String prose = "include::part.adoc[]\n\n:address: https://example.com/limits\n\nBeta.";
+        assertEquals(List.of(), messages(root, prose, language));
+    }
+
+    /*
      * The run under a title written on two lines belongs to the title, so a link after it is read,
      * while the same run under a block attribute line or a paragraph line of another length opens a
      * listing whose links stay unread.

@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.rule.structure.section;
 
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
-import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;
@@ -37,15 +36,14 @@ public record SectionBodyLength(EffectiveConfiguration configuration) implements
     public List<Finding> findings(ParsedDocument parsed) {
         int cap = new ConfiguredSetting(this.configuration(), this.id()).value();
         StructureReading reading = new StructureReading(parsed);
-        DocumentSource masked = reading.masked();
         return reading.bodies().stream()
-            .map(body -> finding(body, masked, cap, parsed.document().language()))
+            .map(body -> finding(body, cap, parsed.document().language()))
             .flatMap(Optional::stream)
             .toList();
     }
 
-    private static Optional<Finding> finding(SectionBody body, DocumentSource masked, int cap, Language language) {
-        long words = words(body, masked);
+    private static Optional<Finding> finding(SectionBody body, int cap, Language language) {
+        long words = words(body);
         return Optional.of(words)
             .filter(counted -> counted > cap)
             .map(
@@ -57,10 +55,9 @@ public record SectionBodyLength(EffectiveConfiguration configuration) implements
             );
     }
 
-    private static long words(SectionBody body, DocumentSource masked) {
+    private static long words(SectionBody body) {
         return body.prose().stream()
-            .map(line -> masked.at(line.written().number()).text())
-            .mapToLong(text -> new StructuralWords(text).count())
+            .mapToLong(line -> new StructuralWords(line.wording()).count())
             .sum();
     }
 }
