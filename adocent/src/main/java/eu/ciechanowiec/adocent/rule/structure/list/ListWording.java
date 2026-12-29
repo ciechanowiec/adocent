@@ -12,6 +12,7 @@ import eu.ciechanowiec.adocent.rule.structure.reading.LinePlace;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The author-written portion of list items, with quotations and inline examples left intact.
@@ -38,18 +39,19 @@ record ListWording(ParsedDocument parsed) {
      * @param member the item whose direct child blocks supply the evidence
      * @return whether its first attached block is a presentation
      */
-    static boolean introducesBlock(ListMember member) {
+    static boolean introducesPresentation(ListMember member) {
         return member.blockKinds().stream().findFirst().filter(PRESENTATIONS::contains).isPresent();
     }
 
     /**
-     * Recognizes a native quote block attached to an item, which a colon ending the item introduces.
+     * Recognizes a presentation or a native quote block attached to an item, which a colon ending the item introduces.
      *
      * @param member the item whose direct child blocks supply the evidence
-     * @return whether its first attached block is a quotation
+     * @return whether its first attached block is a presentation or a quotation
      */
-    static boolean introducesQuotation(ListMember member) {
-        return member.blockKinds().stream().findFirst().filter(QUOTATION::equals).isPresent();
+    static boolean introducesAttachment(ListMember member) {
+        return introducesPresentation(member)
+            || member.blockKinds().stream().findFirst().filter(QUOTATION::equals).isPresent();
     }
 
     /**
@@ -95,11 +97,18 @@ record ListWording(ParsedDocument parsed) {
     }
 
     /**
-     * Gives the locations of quotation blocks that the fragment rule does not rewrite.
+     * Gives the prose attached to an item, without quotations and without the titles of attached blocks.
      *
-     * @return the first-line identities of every quoted source line
+     * @param item the item whose continuations are read
+     * @return the wording of each attached paragraph, in source order
      */
-    Set<LinePlace> quoted() {
+    Stream<String> attached(Paragraph item) {
+        Set<LinePlace> quoted = this.quoted();
+        return item.continuations().stream().filter(paragraph -> !paragraph.blockTitle())
+            .filter(paragraph -> !quoted.contains(LinePlace.opening(paragraph.span()))).map(this::of);
+    }
+
+    private Set<LinePlace> quoted() {
         return new QuotationLines(this.document().source()).lines().stream()
             .map(index -> LinePlace.of(this.document().source().at(index)))
             .collect(Collectors.toUnmodifiableSet());

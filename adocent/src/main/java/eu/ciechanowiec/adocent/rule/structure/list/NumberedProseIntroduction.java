@@ -9,7 +9,6 @@ import eu.ciechanowiec.adocent.facts.parse.ListGroup;
 import eu.ciechanowiec.adocent.facts.parse.ListMember;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.structure.reading.LinePlace;
 import eu.ciechanowiec.adocent.rule.structure.reading.StructureReading;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
@@ -94,15 +93,13 @@ record NumberedProseIntroduction(Vocabulary vocabulary) implements BuiltInCheck 
     ) {
         String text = wording.of(paragraph);
         boolean finite = wording.sentences(paragraph) > 1 || clause.matches(paragraph, wording);
-        boolean presentation = text.stripTrailing().endsWith(":") && ListWording.introducesBlock(member);
+        boolean presentation = text.stripTrailing().endsWith(":") && ListWording.introducesPresentation(member);
         boolean ending = END.matcher(text).find() || presentation;
         return ending && finite;
     }
 
     private static boolean continued(Paragraph paragraph, ListWording wording) {
-        return paragraph.continuations().stream()
-            .filter(continuation -> !wording.quoted().contains(LinePlace.opening(continuation.span())))
-            .map(wording::of)
+        return wording.attached(paragraph)
             .anyMatch(value -> END.matcher(value).find() && value.codePoints().anyMatch(Character::isLetter));
     }
 }

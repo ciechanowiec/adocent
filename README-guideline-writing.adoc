@@ -1014,8 +1014,8 @@ The service rejects a request when:
 Each item completes a sentence: "The service rejects a request when the token is missing."
 ====
 
-. [[list-introductions]]The introduction immediately precedes the xref:#genuine-list[genuine list] and ends with a colon. It may contain _the following_. _The following_ may also introduce tables, figures, and code listings. In a table cell, a concise label may serve as the introduction. An item introducing a nested genuine list serves as that list's introduction and ends with a colon.
-. Genuine-list items begin with a lowercase letter and end with commas, except that the final item ends with a period. The last item of a nested genuine list ends with a comma instead when an enclosing genuine list continues after it, because one period closes the whole list. Proper names, acronyms, quoted labels, and xref:#technical-literal-formatting[technical literals] keep their required capitalization.
+. [[list-introductions]]The introduction immediately precedes the xref:#genuine-list[genuine list] and ends with a colon. It may contain _the following_. _The following_ may also introduce tables, figures, and code listings. In a table cell, a concise label may serve as the introduction.
+. A xref:#genuine-list[genuine list], together with the lists nested in it, reads as one sentence. Its items begin with a lowercase letter, commas separate them, and the only period stands at the very end. Proper names, acronyms, quoted labels, and xref:#technical-literal-formatting[technical literals] keep their required capitalization.
 . A xref:#genuine-list[genuine list] has at least two items at every level. A lone item's content is written in prose, following the xref:#no-lone-subsection[rule against lone subsections].
 . [[numbered-prose-introductions]]A [[numbered-explanation]]_numbered explanation_ is one of several separate statements, each written in complete sentences and numbered in sequence. An introduction to numbered explanations states their shared subject, purpose, or conditions and ends with a period. It doesn't announce them with _the following_.
 +

@@ -10,7 +10,6 @@ import eu.ciechanowiec.adocent.facts.parse.ListGroup;
 import eu.ciechanowiec.adocent.facts.parse.ListMember;
 import eu.ciechanowiec.adocent.facts.parse.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.structure.reading.LinePlace;
 import eu.ciechanowiec.adocent.rule.structure.reading.StructureReading;
 import eu.ciechanowiec.adocent.rule.wording.CapitalizedWord;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
@@ -33,9 +32,10 @@ import java.util.stream.Stream;
  * any introduction, directly under a heading, such a group is numbered prose and gets none. A
  * final period that belongs to an abbreviation closes no sentence.
  *
- * <p>In a group whose items all open with a capital, an item ending with a colon that introduces a nested
- * list needs no sentence punctuation while an item before the last one closes a sentence. The last item
- * alone is no evidence, since a period also ends a list of fragments.
+ * <p>An item ending with a colon that introduces a nested list or an attached block needs neither the comma
+ * nor the period of a fragment. In a group whose items all open with a capital, it needs no sentence
+ * punctuation either while an item before the last one closes a sentence. The last item alone is no
+ * evidence, since a period also ends a list of fragments.
  *
  * <p>Nested fragment lists share one closing period, whose place {@link FragmentList} decides.
  *
@@ -133,7 +133,7 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static boolean introducing(ListMember member, ListWording wording) {
         return member.item().header().filter(item -> wording.of(item).strip().endsWith(":")).isPresent()
-            && wording.nested(member);
+            && (ListWording.introducesAttachment(member) || wording.nested(member));
     }
 
     /*
@@ -224,10 +224,7 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
     }
 
     private static boolean continued(Paragraph item, ListWording wording) {
-        Set<LinePlace> quoted = wording.quoted();
-        return item.continuations().stream()
-            .filter(paragraph -> !quoted.contains(LinePlace.opening(paragraph.span())))
-            .anyMatch(paragraph -> !wording.of(paragraph).isBlank());
+        return wording.attached(item).anyMatch(text -> !text.isBlank());
     }
 
     /**

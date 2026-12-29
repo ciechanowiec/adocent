@@ -118,6 +118,18 @@ class NumberedIntroductionStructureTest {
 
     @ParameterizedTest
     @EnumSource(Language.class)
+    void readsNoExplanationInTheTitleOfAnAttachedBlock(Language language, @TempDir Path root) {
+        String sentence = language == Language.ENGLISH
+            ? "The worker confirms parcels." : "Pracownik potwierdza paczki.";
+        String label = document(language, language == Language.ENGLISH ? "*Confirmation*" : "*Potwierdzenie*");
+        String titled = label + "+\n." + sentence + "\n[source,text]\n----\nparcel: sample\n----\n";
+        assertEquals(List.of(), findings(root, titled, language));
+        assertEquals(1, findings(root, titled + "+\n" + sentence, language).size());
+        assertEquals(1, findings(root, label + "+\n" + sentence, language).size());
+    }
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
     void preservesGenuineListsWithTheExtendedWording(Language language, @TempDir Path root) {
         String source = language == Language.ENGLISH ? """
             = Supplies
