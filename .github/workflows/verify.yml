@@ -25,6 +25,9 @@ jobs:
       - name: 'Checkout complete history'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The head of a pull request, not the test merge GitHub makes of it, whose message and second parent
+          # break the commit policy.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           # Airness checks commit policy, typography, linearity, and secrets over the complete history.
           fetch-depth: 0
 
