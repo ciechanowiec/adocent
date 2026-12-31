@@ -1,9 +1,20 @@
 import { readFile } from 'node:fs/promises'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { element } from './support'
 
 // The whole footer script over a real Asciidoctor rendering, with the tocbot it bundles and no global copy.
 describe('the footer script over a rendered document', (): void => {
+  // tocbot starts a debounced update on a timer it keeps to itself. Fake timers keep that timer inside the test, as in
+  // toc.component.spec.ts, so it can't fire after the test environment is gone.
+  beforeEach((): void => {
+    vi.useFakeTimers()
+  })
+
+  afterEach((): void => {
+    vi.clearAllTimers()
+    vi.useRealTimers()
+  })
+
   it('applies every behaviour of the original script', async (): Promise<void> => {
     document.body.insertAdjacentHTML('beforeend', await readFile('tests/fixtures/rendered-document.txt', 'utf8'))
     await import('@/main')
