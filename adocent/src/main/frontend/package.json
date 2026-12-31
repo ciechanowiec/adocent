@@ -20,6 +20,43 @@
         "pattern": "src/main.ts",
         "reason": "the browser entry point, which only hands the browser's own EventSource, fetch and frame navigation to started(); the component specs drive started() with stand-ins, and happy-dom offers no EventSource to run the entry with"
       }
+    ],
+    "vulnerabilityAllowlist": [
+      {
+        "package": "minimatch",
+        "advisory": "GHSA-2mvf-44v5-7m6v",
+        "reason": "Only type-coverage-core, the analyzer that measures typing during the build, resolves this version. The defect needs matching options from outside passed through minimatch.defaults(). The analyzer calls minimatch with a file name and a pattern alone, passes no options and never calls defaults().",
+        "mitigation": "The analyzer runs only in the build and is no part of what adocent ships. Airness 1.0.20 approves no other minimatch version for it. Remove this entry when the project moves to the Airness release that approves minimatch 11.0.30, which fixes the advisory.",
+        "addedOn": "2026-12-31"
+      },
+      {
+        "package": "minimatch",
+        "advisory": "GHSA-49wm-jrhm-7jr8",
+        "reason": "Only type-coverage-core, the analyzer that measures typing during the build, resolves this version. The defect needs outside values for the options braceExpandMax or maxGlobstarRecursion. The analyzer calls minimatch with a file name and a pattern alone and passes no options.",
+        "mitigation": "The analyzer runs only in the build and is no part of what adocent ships. Airness 1.0.20 approves no other minimatch version for it. Remove this entry when the project moves to the Airness release that approves minimatch 11.0.30, which fixes the advisory.",
+        "addedOn": "2026-12-31"
+      },
+      {
+        "package": "minimatch",
+        "advisory": "GHSA-69rp-mmxg-f33g",
+        "reason": "Only type-coverage-core, the analyzer that measures typing during the build, resolves this version. The defect needs a long-lived process that matches many file names an attacker chose. The analyzer matches only the source files of this project, in a process that ends with the check.",
+        "mitigation": "The analyzer runs only in the build and is no part of what adocent ships. Airness 1.0.20 approves no other minimatch version for it. Remove this entry when the project moves to the Airness release that approves minimatch 11.0.30, which fixes the advisory.",
+        "addedOn": "2026-12-31"
+      },
+      {
+        "package": "minimatch",
+        "advisory": "GHSA-p9q2-3w37-w9wr",
+        "reason": "Only type-coverage-core, the analyzer that measures typing during the build, resolves this version. The defect needs a pattern built by an attacker with thousands of characters. The patterns are the fixed ignore globs of the build harness and the settings in this package.json, never outside input.",
+        "mitigation": "The analyzer runs only in the build and is no part of what adocent ships. Airness 1.0.20 approves no other minimatch version for it. Remove this entry when the project moves to the Airness release that approves minimatch 11.0.30, which fixes the advisory.",
+        "addedOn": "2026-12-31"
+      },
+      {
+        "package": "minimatch",
+        "advisory": "GHSA-x3pc-7mcg-p4r2",
+        "reason": "Only type-coverage-core, the analyzer that measures typing during the build, resolves this version. The defect needs the option optimizationLevel set to 2 and a pattern with many parent directory segments. The analyzer passes no options. The patterns are the fixed ignore globs of the build harness and the settings in this package.json, never outside input.",
+        "mitigation": "The analyzer runs only in the build and is no part of what adocent ships. Airness 1.0.20 approves no other minimatch version for it. Remove this entry when the project moves to the Airness release that approves minimatch 11.0.30, which fixes the advisory.",
+        "addedOn": "2026-12-31"
+      }
     ]
   }
 }
