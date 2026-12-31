@@ -38,7 +38,7 @@ public final class EnglishMatches {
             .filter(CoordinatedSeries::keeps)
             .filter(DeterminedParticiple::keeps)
             .filter(GerundObject::keeps)
-            .filter(HyphenatedSubject::keeps)
+            .filter(HyphenatedNoun::keeps)
             .filter(IdentifyingNumber::keeps)
             .filter(IntroducingVerb::keeps)
             .filter(LaterNounPhrase::keeps);
@@ -50,6 +50,7 @@ public final class EnglishMatches {
             .filter(ModifiedOther::keeps)
             .filter(NominalEnd::keeps)
             .filter(match -> NominalHead.keeps(match, standing))
+            .filter(OutsideObject::keeps)
             .filter(ParallelQuestion::keeps)
             .filter(PluralSubject::keeps)
             .filter(PossessiveIts::keeps)
