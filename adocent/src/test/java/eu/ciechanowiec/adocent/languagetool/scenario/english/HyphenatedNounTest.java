@@ -9,9 +9,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * Hyphenated noun subjects and genuine verb errors at the upstream {@code SIGN_IN} boundary.
+ * Hyphenated nouns and genuine verb errors at the upstream {@code SIGN_IN} boundary.
  */
-class HyphenatedSubjectTest {
+class HyphenatedNounTest {
 
     private static final RuleId RULE = RuleId.of("LanguageTool", "SIGN_IN");
 
@@ -53,6 +53,43 @@ class HyphenatedSubjectTest {
         }
     )
     void retainsHyphenatedVerbFindings(String prose, @TempDir Path root) {
+        assertEquals(1, new EnglishFindings(root, RULE).count(prose));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "The audit trail is the record of one sign-in that the application keeps.",
+            "The trail records one sign-in that the application keeps.",
+            "The one sign-in that the application keeps is the last.",
+            "One sign-in that fails locks the account.",
+            "The trail records one sign-in that usually fails.",
+            "The trail is the record of one sign-in that you made.",
+            "The page shows one sign-in that the vendor made.",
+            "The trail records one recent sign-in that the application keeps.",
+            "The trail is the record of one log-in that the application keeps.",
+            "The trail is the record of one sign-up that the application keeps.",
+            "The trail is the record of one sign-off that the application keeps."
+        }
+    )
+    void acceptsOneCountedNounWithARelativeClause(String prose, @TempDir Path root) {
+        assertEquals(0, new EnglishFindings(root, RULE).count(prose));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Members of team one sign-in that way.",
+            "Members of team one sign-in that same evening.",
+            "Members of team one sign-in that evening the application starts.",
+            "Members of team one sign-in that often.",
+            "Members of team one sign-in that quickly after the application starts.",
+            "In step one sign-in to your account.",
+            "One must sign-in that way.",
+            "The trail records one sign-in that the log."
+        }
+    )
+    void retainsTheFindingWhenNoRelativeClauseFollowsOne(String prose, @TempDir Path root) {
         assertEquals(1, new EnglishFindings(root, RULE).count(prose));
     }
 }
