@@ -41,11 +41,15 @@ record SuppressionScan(DocumentSource source) {
     /*
      * A block attribute list carrying an attribute named like a directive. The rule IDs are quoted,
      * because an attribute list separates its attributes by commas, so an unquoted list would keep
-     * only its first rule and leave the rest as attributes of their own.
+     * only its first rule and leave the rest as attributes of their own. The list is read up to the
+     * first such attribute in one stretch, so its length costs no stack.
      */
+    private static final String ITEM = "(?:[^]\"]|\"[^\"]*\")";
+
+    private static final String STRETCH = "(?:(?!(?<=[\\[,])[ \\t]*adocent-[a-z-]+=)" + ITEM + ")*+";
+
     private static final Pattern ATTRIBUTE = Pattern.compile(
-        "^[ \\t]*\\[(?:[^]\"]|\"[^\"]*\")*?(?<=[\\[,])[ \\t]*(adocent-[a-z-]+)=(\"([^\"]*)\"|[^],]*)"
-            + "(?:[^]\"]|\"[^\"]*\")*][ \\t]*$"
+        "^[ \\t]*\\[" + STRETCH + "[ \\t]*(adocent-[a-z-]+)=(\"([^\"]*)\"|[^],]*)" + ITEM + "*+][ \\t]*$"
     );
 
     private static final int NAME = 1;

@@ -299,6 +299,16 @@ class LinkRulesTest {
         assertEquals(expected, found.stream().filter(target(language)::equals).count(), prose);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"<text>", "<text> [.abbr]#Acas#", "[.abbr]#Acas# <text>", "<text> [open"})
+    void readsALinkTextOfAnyLength(String shown, @TempDir Path root) {
+        String link = "The vendor documents https://example.com/limits[" + shown.replace(
+            "<text>", "retained ".repeat(12_000).strip()
+        );
+        assertEquals(List.of(), messages(root, link + "^].", Language.ENGLISH));
+        assertEquals(List.of(TARGET), messages(root, link + "].", Language.ENGLISH));
+    }
+
     private static String target(Language language) {
         return WordingCatalog.carried().text(MarkupTextMessage.SAME_TAB, language);
     }

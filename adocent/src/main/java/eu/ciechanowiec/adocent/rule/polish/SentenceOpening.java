@@ -18,7 +18,7 @@ import lombok.experimental.UtilityClass;
 final class SentenceOpening {
 
     private static final Pattern HIDDEN = Pattern.compile(
-        "footnote:[\\p{L}\\p{N}_-]*\\[(?:\\\\.|[^]\\\\])*]"
+        "footnote:[\\p{L}\\p{N}_-]*\\[(?:\\\\.|[^]\\\\])*+]"
             + "|(?<![\\p{L}\\p{N}])\\p{L}[\\p{L}\\p{N}+_-]*:[^\\s\\[]*\\["
             + "|<<[^,>]+,|\\[\\[[^]]*]]|\\[#[^]]*]"
     );

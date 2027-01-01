@@ -40,7 +40,7 @@ record ReferencedAct(LegalReferenceWording wording, List<LegalUnitSpan> units, L
             .collect(Collectors.joining("|")) + ")\\s+)?"
     );
 
-    private static final Pattern CLAUSE = Pattern.compile("(?U)^(?:\\br\\.|[^.;!?])*");
+    private static final Pattern CLAUSE = Pattern.compile("(?U)^(?:\\br\\.|[^.;!?])*+");
 
     ReferencedAct {
         units = List.copyOf(units);

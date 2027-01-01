@@ -24,7 +24,7 @@ record BoxOpening(BoxLook look) implements PartTransform {
 
     private static final String CAPTION = "<w:pStyle w:val=\"Caption\" />";
 
-    private static final Pattern UNSEEN = Pattern.compile("(?U)(?:\\s|<w:bookmark(?:Start|End)\\b[^>]*/>)*");
+    private static final Pattern UNSEEN = Pattern.compile("(?U)(?:\\s|<w:bookmark(?:Start|End)\\b[^>]*/>)*+");
 
     @Override
     public String applied(String xml) {

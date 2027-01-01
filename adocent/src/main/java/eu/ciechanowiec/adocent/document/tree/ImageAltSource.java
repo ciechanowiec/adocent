@@ -15,11 +15,11 @@ import java.util.stream.IntStream;
  */
 record ImageAltSource(String source) {
 
-    private static final String QUOTED = "(?:\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*')";
+    private static final String QUOTED = "(?:\"(?:\\\\.|[^\"\\\\])*+\"|'(?:\\\\.|[^'\\\\])*+')";
 
     private static final Pattern MACRO = Pattern.compile("image::[^\\[\\]\\s]+\\[(.*)]\\s*");
 
-    private static final Pattern FIELD = Pattern.compile("(?:" + QUOTED + "|\\\\.|[^,\"'\\\\])+");
+    private static final Pattern FIELD = Pattern.compile("(?:" + QUOTED + "|\\\\.|[^,\"'\\\\])++");
 
     private static final Pattern ALT = Pattern.compile("alt\\s*=.*");
 

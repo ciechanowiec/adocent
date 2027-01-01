@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup.link;
 
+import eu.ciechanowiec.adocent.document.inline.LinkWording;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import java.util.List;
 import java.util.regex.MatchResult;
@@ -21,7 +22,8 @@ import java.util.regex.Pattern;
 record LinkMacro(ProseRun run, MatchResult macro) {
 
     static final Pattern LINK = Pattern.compile(
-        "(?:link:[^\\[\\]\\s]+|(?:https?|ftp|irc|file)://[^\\[\\]\\s]+)\\[((?:\\[[^]\\[]*]|[^]])*)]"
+        "(?:link:[^\\[\\]\\s]+|(?:https?|ftp|irc|file)://[^\\[\\]\\s]+)\\[("
+            + LinkWording.ELEMENT + "*+)]"
     );
 
     private static final Pattern NAVIGATED = Pattern.compile("(?:https?|ftp|irc|file)://.*");

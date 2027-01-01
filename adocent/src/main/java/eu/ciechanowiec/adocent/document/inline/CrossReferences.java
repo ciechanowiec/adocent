@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 public record CrossReferences(String written) {
 
     private static final Pattern MACRO = Pattern.compile(
-        "(?<![\\p{L}\\p{N}_\\\\])xref:([\\p{L}\\p{N}_#/.:{][^\\[\\x00]*?)\\[((?:\\\\.|[^]\\\\\\x00])*)]"
+        "(?<![\\p{L}\\p{N}_\\\\])xref:([\\p{L}\\p{N}_#/.:{][^\\[\\x00]*?)\\[((?:\\\\.|[^]\\\\\\x00])*+)]"
     );
 
     private static final Pattern ANGLE = Pattern.compile(

@@ -11,6 +11,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class ImageAltSourceTest {
 
+    private static final String LONG = "retained ".repeat(12_000).strip();
+
     @ParameterizedTest
     @ValueSource(
         strings = {
@@ -43,5 +45,26 @@ class ImageAltSourceTest {
     )
     void leavesUnsupportedOrIncompleteProvenanceUnassessed(String source) {
         assertEquals(Optional.empty(), new ImageAltSource(source).authored());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\"<text>, \\\" inlet\",default-alt=marker", "'<text>, \\' inlet'", "<text>", "alt=<text>"})
+    void recognisesAnAuthoredFieldOfAnyLength(String attributes) {
+        String written = attributes.replace("<text>", LONG);
+        assertEquals(Optional.of(true), new ImageAltSource("image::gate.svg[" + written + "]").authored());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"title=\"<text>, alt=inner\"", "title='<text>, alt=inner'", "title=<text>"})
+    void establishesAbsenceBesideAFieldOfAnyLength(String attributes) {
+        String written = attributes.replace("<text>", LONG);
+        assertEquals(Optional.of(false), new ImageAltSource("image::gate.svg[" + written + "]").authored());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\"<text>", "'<text>"})
+    void leavesAnUnclosedValueOfAnyLengthUnassessed(String attributes) {
+        String written = attributes.replace("<text>", LONG);
+        assertEquals(Optional.empty(), new ImageAltSource("image::gate.svg[" + written + "]").authored());
     }
 }

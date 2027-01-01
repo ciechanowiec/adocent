@@ -40,7 +40,7 @@ record FootnotePunctuation() implements BuiltInCheck {
     );
 
     private static final Pattern SENTENCE_END = Pattern.compile(
-        "[.!?](?:[\"'\\u2019\\u201D\\u00BB)*_`+#^~\\]]|\\\\])*$"
+        "[.!?](?:[\"'\\u2019\\u201D\\u00BB)*_`+#^~\\]]|\\\\])*+$"
     );
 
     @Override

@@ -241,6 +241,14 @@ class AnchorFormatTest {
         assertEquals(2, findings.getFirst().span().startColumn());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"\"", "'"})
+    void masksAQuotedValueOfAnyLength(String quote, @TempDir Path root) {
+        String role = "[role=" + quote + "retained ".repeat(12_000) + "\\" + quote + ",reftext=unused" + quote;
+        assertEquals(List.of(), findings(root, role + "]\nBody."));
+        assertEquals(1, findings(root, role + ",reftext=Label]\nBody.").size());
+    }
+
     private List<Finding> findings(Path root, String prose) {
         return new AnchorFormat().findings(parsed(root, prose));
     }

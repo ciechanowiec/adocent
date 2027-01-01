@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.document.inline.AnchorText;
 import eu.ciechanowiec.adocent.document.inline.CrossReference;
 import eu.ciechanowiec.adocent.document.inline.CrossReferences;
 import eu.ciechanowiec.adocent.document.inline.FootnoteMarkup;
+import eu.ciechanowiec.adocent.document.inline.LinkWording;
 import eu.ciechanowiec.adocent.document.inline.ReferenceText;
 import eu.ciechanowiec.adocent.document.inline.ReferenceValue;
 import java.text.Normalizer;
@@ -78,12 +79,13 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean rendered,
     /*
      * A link opens wherever no letter or digit runs into it. The underscore of an italic mark is the
      * one word character that may stand right before one, and a renderer still reads a link there,
-     * so a word boundary alone would leave the address of a link in italics standing as prose. The
-     * words a link shows may hold a bracketed role, as in [.abbr]#Acas#, whose closing bracket is not
-     * the one closing the link.
+     * so a word boundary alone would leave the address of a link in italics standing as prose.
      */
     private static final List<Pattern> REFERENCES = List.of(
-        Pattern.compile("(?<![A-Za-z0-9])(?:link|https?|ftp):[^\\s\\[]*\\[((?:\\[[^]\\[]*]|[^]])*?)\\^?]"),
+        Pattern.compile(
+            "(?<![A-Za-z0-9])(?:link|https?|ftp):[^\\s\\[]*\\["
+                + "((?:(?!\\^?])" + LinkWording.ELEMENT + ")*+)\\^?]"
+        ),
         Pattern.compile("<<[^>,]*,([^>]*)>>"),
         Pattern.compile("(?<!\\[)\\[\\[[^],]+,([^]]*)]]")
     );

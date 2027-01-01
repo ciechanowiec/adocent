@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
  */
 class InlineProtectionLengthTest {
 
-    private static final int REPETITIONS = 4096;
+    private static final int REPETITIONS = 12_000;
 
     private static final String PAYLOAD = "retained ".repeat(REPETITIONS);
 
@@ -27,6 +27,20 @@ class InlineProtectionLengthTest {
         String source = "`" + PAYLOAD + "footnote:ignored[Text.]` A claim.footnote:actual[Text.]";
         assertEquals(
             List.of("actual"), FootnoteMarkup.in(source).stream().map(FootnoteOccurrence::identifier).toList()
+        );
+    }
+
+    @Test
+    void readsALongReferenceTextWithEscapedBracketsAndTheFollowingReference() {
+        String shown = PAYLOAD + "[bracket\\] end";
+        assertEquals(
+            List.of("gate", "actual"),
+            new CrossReferences("xref:gate[" + shown + "] <<actual>>").all().stream().map(CrossReference::target)
+                .toList()
+        );
+        assertEquals(
+            List.of("actual"),
+            new CrossReferences("<<actual>> xref:gate[" + shown).all().stream().map(CrossReference::target).toList()
         );
     }
 }

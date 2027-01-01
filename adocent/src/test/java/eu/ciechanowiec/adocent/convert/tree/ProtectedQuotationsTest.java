@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.convert.tree;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.document.engine.AsciidoctorEngine;
@@ -14,6 +15,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  * Literal-span boundaries agree with the pinned renderer for both ASCII and Polish surroundings.
  */
 class ProtectedQuotationsTest {
+
+    private static final String LONG = "retained ".repeat(12_000).strip();
 
     @ParameterizedTest
     @ValueSource(
@@ -57,6 +60,38 @@ class ProtectedQuotationsTest {
         String prepared = new ProtectedQuotations(text).prepared();
         assertEquals(text, prepared);
         assertEquals(rendered(text), rendered(prepared));
+    }
+
+    @Test
+    void exposesASuperscriptInAMacroPayloadOfAnyLength() {
+        String text = "pass:s[filler [bracket\\] art. 21^2^]";
+        String prepared = new ProtectedQuotations(text).prepared();
+        assertNotEquals(text, prepared);
+        assertEquals(
+            prepared.replace("filler", LONG), new ProtectedQuotations(text.replace("filler", LONG)).prepared()
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"pass:[<text> +art. 21^2^+ [bracket\\] end]", "pass:q,a[<text> +art. 21^2^+]"})
+    void consumesARawPassageOfAnyLengthWhole(String passage) {
+        String raw = passage.replace("<text>", LONG);
+        String quotation = "(+art. 21^2^+)";
+        assertEquals(
+            raw + " " + new ProtectedQuotations(quotation).prepared(),
+            new ProtectedQuotations(raw + " " + quotation).prepared()
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"pass:s[", "pass:["})
+    void readsTheTextAfterAnUnclosedPassageOfAnyLength(String opening) {
+        String unclosed = opening + LONG + " [bracket\\] ";
+        String quotation = "(+art. 21^2^+)";
+        assertEquals(
+            unclosed + new ProtectedQuotations(quotation).prepared(),
+            new ProtectedQuotations(unclosed + quotation).prepared()
+        );
     }
 
     private static String rendered(String text) {

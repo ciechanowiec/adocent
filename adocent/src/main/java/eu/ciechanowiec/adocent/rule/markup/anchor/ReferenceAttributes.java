@@ -22,7 +22,7 @@ record ReferenceAttributes(List<MarkupLine> lines) {
 
     private static final Pattern ATTRIBUTE = Pattern.compile("^\\s*\\[(?!\\[)[^]\\n]*]\\s*$");
 
-    private static final Pattern QUOTED = Pattern.compile("\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'");
+    private static final Pattern QUOTED = Pattern.compile("\"(?:\\\\.|[^\"\\\\])*+\"|'(?:\\\\.|[^'\\\\])*+'");
 
     private static final Pattern LABEL = Pattern.compile("(?<=[\\[,])\\s*reftext\\s*=");
 

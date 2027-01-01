@@ -22,9 +22,9 @@ public record DateScan(CharSequence wording, Language language, List<MatchResult
      * What follows a Polish date whose year the marker closes, and what follows one whose year the
      * word roku closes instead.
      */
-    private static final Pattern MARKER = Pattern.compile("(?:[ \\t\\u00A0]|\\{nbsp})+r\\.");
+    private static final Pattern MARKER = Pattern.compile("(?:[ \\t\\u00A0]|\\{nbsp})++r\\.");
 
-    private static final Pattern WORD_MARKER = Pattern.compile("(?:[ \\t\\u00A0]|\\{nbsp})+roku(?![\\p{L}\\p{N}_])");
+    private static final Pattern WORD_MARKER = Pattern.compile("(?:[ \\t\\u00A0]|\\{nbsp})++roku(?![\\p{L}\\p{N}_])");
 
     private static final Pattern FOUR_DIGIT_YEAR = Pattern.compile("(?<![0-9])[0-9]{4}$");
 

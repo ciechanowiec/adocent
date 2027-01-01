@@ -250,6 +250,17 @@ class FootnotePunctuationTest {
         assertEquals(prose.lastIndexOf("footnote:") + 1, found.getLast().span().startColumn());
     }
 
+    @Test
+    void readsClosingMarksOfAnyNumberAfterTheFinalPunctuation(@TempDir Path root) {
+        String marks = "'".repeat(100_000);
+        assertEquals(List.of(), findings(root, macro("The hall is ready." + marks), Language.ENGLISH));
+        assertEquals(
+            List.of(ORDINARY),
+            findings(root, macro("The hall is ready." + marks + "x"), Language.ENGLISH).stream().map(Finding::message)
+                .toList()
+        );
+    }
+
     private static String macro(String body) {
         return "The notice explains the decision.footnote:[" + body + "]";
     }

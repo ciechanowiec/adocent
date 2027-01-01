@@ -59,4 +59,11 @@ class BoxOpeningTest {
         assertEquals(table, new BoxOpening(LABELLED).applied(table));
         assertEquals("", new BoxOpening(LABELLED).applied(""));
     }
+
+    @Test
+    void keepsATitlePastWhiteSpaceOfAnyLength() {
+        String space = " ".repeat(100_000) + "<w:bookmarkEnd w:id=\"1\" />";
+        assertEquals(space + KEPT_CAPTION + TEXT, new BoxOpening(PLAIN).applied(space + CAPTION + TEXT));
+        assertEquals(space + "x" + CAPTION, new BoxOpening(PLAIN).applied(space + "x" + CAPTION));
+    }
 }

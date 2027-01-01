@@ -162,6 +162,14 @@ class ActReferenceSuffixTest {
         assertTrue(found.getFirst().message().contains("'art. 17 § 1'"));
     }
 
+    @Test
+    void readsATitleClauseOfAnyLength(@TempDir Path root) {
+        String clause = "Przepis art. 210 § 1 ustawy z dnia 15 września 2000 r. " + "oraz, dalej, ".repeat(8_000);
+        List<Finding> missing = missing(root, clause + "reguluje umowę.");
+        assertEquals(1, missing.size());
+        assertTrue(missing.getFirst().message().startsWith(TITLED), missing.getFirst().message());
+    }
+
     private static List<Finding> missing(Path root, String body) {
         return findings(root, body).stream().filter(ActReferenceSuffixTest::missing).toList();
     }
